@@ -5986,11 +5986,13 @@ input[type="range"]::-moz-range-thumb {
   overflow-wrap: break-word;
 }
 /* What velocity plays (Arrange › Velocity plays): a tick over the ring's
-   corner, so no word in the cell moves for it. */
+   corner, so no word in the cell moves for it, in the cell's own corner,
+   where the round dial leaves room (an inset of s1 brought it onto the
+   ring: 0.3 px clear at 1024 x 768, touching at 360 px, #520). */
 .pf-k-vel {
   position: absolute;
-  top: var(--s1);
-  left: var(--s1);
+  top: 0;
+  left: 0;
   display: none;
   font-size: var(--t-label);
   color: var(--phos-a-dim);
@@ -9179,7 +9181,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   /* EVOLVE's card corner: CIRCUIT and PATCH share the corner's width, each
      its words whole inside its box. */
-  .duel-corner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* Each at least its words' width (⇄ CIRCUIT is the longer: in half the
+     corner it ran a pixel past its box at 360 px, #520), the rest shared. */
+  .duel-corner { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); }
   .duel-corner .inspect-btn { min-width: 0; padding-left: var(--s1); padding-right: var(--s1); font-size: var(--t-label); letter-spacing: 0; justify-content: center; text-align: center; }
   /* PLAY and PICK the card's width. */
   .duel-foot { flex-direction: column; align-items: stretch; }
@@ -9360,16 +9364,20 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    under BLEND. Where the well is short (a phone, or any touch screen, whose
    corner buttons are a finger's size) the two faces stand under the
    corner's row while B holds an offer, so the label, never above its box,
-   is never under the corner; and B's words are anchored to the box's foot,
-   above BLEND, whatever their length. On a phone they are what changed, on
-   one line (the whole, with where it grew from, in B's title): the rest
-   ran four lines in a column a third of the screen wide. */
+   is never under the corner (B's words keep above BLEND, below). On a
+   phone B's words are what changed, on one line (the whole, with where it
+   grew from, in B's title): the rest ran four lines in a column a third of
+   the screen wide. */
 .pf-offer-label, .pf-ghost-label { top: max(calc(33% - var(--s5)), 0px); }
 @media (pointer: coarse) { .pf-well { --pf-corner-h: 44px; } }
 @media (pointer: coarse), (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); }
-  .pf-offer.ready .pf-offer-body, .pf-ghost-body { top: auto; bottom: 0; }
 }
+/* B's words start under its floor (82%) and end at its box's foot, above
+   BLEND: words longer than that room rise over the floor rather than run
+   down under BLEND (they did at 1280 px, five lines in a column 165 px
+   wide). */
+.pf-offer.ready .pf-offer-body, .pf-ghost-body { top: auto; bottom: 0; min-height: 18%; align-content: start; }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-offer-how, .pf-ghost-how { display: none; }
   .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
@@ -9392,4 +9400,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    a line landing with a measurement moved the pads under it. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-k-sub { height: calc(1.3 * var(--t-label)); min-height: 0; overflow: hidden; }
+}
+/* Narrow phones, word by word (#520): PERFORM's two tabs each take their
+   words' width and share the rest (in two equal halves "under the hood"
+   was cut, 80 px in 78 at 375 px). */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pf-ctlhead .lv-panes [role="tab"] { flex: 1 1 auto; }
 }

@@ -199,7 +199,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel, placeTitle,
+  dealRule, jobEta, knobLabel, keepTogether, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -8296,7 +8296,7 @@ function renderDealRule() {
   const line = dealRule(duelMeta.method, dealRuleRead);
   dealRuleRead = line.rule;
   if (!line.said) return;
-  el.textContent = line.said.text;
+  el.textContent = keepTogether(line.said.text);
   el.title = line.said.title;
   el.classList.toggle("check", line.check);
 }

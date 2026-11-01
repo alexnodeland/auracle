@@ -108,6 +108,7 @@ import {
   knobNames,
   knobCaption,
   CAPTION_CHARS,
+  keepTogether,
   placeTitle,
 } from "../words.js";
 import { readFileSync } from "node:fs";
@@ -956,6 +957,15 @@ test("a control's caption names two knobs, or one and how many more, and never s
   for (const names of [["pitch shift mod depth", "x", "y", "z"], ["compressor threshold", "a", "b", "c"]]) {
     assert.ok(knobCaption(names).length <= CAPTION_CHARS, knobCaption(names));
   }
+});
+
+test("a line of phrases breaks between them: its mark keeps to its word, each separator to the phrase before it", () => {
+  assert.equal(keepTogether(DEAL_RULE.random.text), "◇\u00a0random pair\u00a0· a fair test");
+  assert.equal(keepTogether(DEAL_RULE.check.text), "◇\u00a0fair test\u00a0· dealt at random");
+  // Nothing to keep together: the words as they were.
+  assert.equal(keepTogether(DEAL_RULE.bald.text), DEAL_RULE.bald.text);
+  // Read as text, the line is the words it was.
+  for (const { text } of Object.values(DEAL_RULE)) assert.equal(keepTogether(text).replace(/\u00a0/g, " "), text);
 });
 
 test("two modules of one title under the hood say which is which, counted left to right as the rack lays them out", () => {
