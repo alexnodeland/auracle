@@ -49,8 +49,8 @@
 //   the page changes, so the hold would not show.
 //
 // What it does not claim: anything with the keys' drawer up on a phone,
-// where PERFORM keeps no band a toast fits on some (390 × 664, 360 × 640)
-// and it stands over the foot of the knobs (web-runtime.md § Toasts), that a finger held on the banner
+// where on some (on its side, or with larger text) PERFORM keeps no band a
+// toast fits and it stands over the knobs (web-runtime.md § Toasts), that a finger held on the banner
 // holds it as the pointer does (main.js `laneTouched`), anything of what is drawn on TASTE's
 // map or on PATCH's rack, whose sounds and modules reach to every corner (a
 // toast on TASTE lets the pointer through: taste_toast.spec.js), or where

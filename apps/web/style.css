@@ -9411,3 +9411,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-ctlhead .lv-panes [role="tab"] { flex: 1 1 auto; }
 }
+/* With the keys up a phone's dials grow to share the column (above); WANDER,
+   in the pad row, keeps its size there, so the row stays the pads' height
+   rather than a 53 to 64 px dial's. */
+@media (max-width: 700px) and (min-height: 501px) {
+  body.keys-open .pf-pads .pf-wander svg { width: 40px; height: 40px; }
+}
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 759px) {
+  body.keys-open .pf-pads .pf-wander svg { width: 30px; height: 30px; }
+}
