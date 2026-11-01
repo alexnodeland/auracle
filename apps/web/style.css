@@ -942,9 +942,13 @@ body.model-view .model-tag.aside { opacity: 0; }
 /* SAVED at the save cap: the one state of the budget worth seeing without
    hovering (its title says the numbers). */
 .btab .bt-n.cap { color: var(--phos-b); }
-/* POOL's "+N": sounds still on their way in (`renderFillHint`). */
+/* POOL's "+N": sounds still on their way in (`renderFillHint`). Where it
+   would end outside POOL's own tab (a bank column: over SAVED's tab, at
+   228 px over its word), it is clipped away (`tight`, `fitFillHint`): still
+   in the tab's name for a screen reader, and POOL's tooltip says it. */
 .btab .bt-fresh { position: absolute; top: 0; left: calc(100% + var(--s1)); font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; color: var(--phos-a-dim); }
 .btab .bt-fresh:empty { display: none; }
+.btab .bt-fresh.tight { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* The tab the walkthrough's step is about. */
 .btab.tour-lit { box-shadow: 0 0 0 1px var(--phos-b), 0 0 0 3px var(--phos-b-25); }
 

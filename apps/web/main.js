@@ -10901,9 +10901,13 @@ function renderBankNote() {
     const k = b.dataset.bank;
     // SAVED carries the budget from the moment the cap is known, including
     // at zero: releasing your last save is exactly when it changes.
+    // POOL, while it fills: how many are still on their way (`fillSays`),
+    // which its "+N" has no room to show in a bank column.
     b.title = k === "saved" && cap
       ? `${used} of ${cap} saved. ${BANK_NOTES.saved}`
-      : BANK_NOTES[k] || "";
+      : k === "pool" && fillSays()
+        ? `${BANK_NOTES.pool} ${fillSays()}`
+        : BANK_NOTES[k] || "";
   }
 }
 /** The walkthrough's first step about the bank you are looking at. */
@@ -25927,14 +25931,42 @@ function dropBootVeil() {
 // read "BANK 40" directly above "Nothing saved yet." It keeps only the thing
 // no chip can say, which is that patches are still landing.
 // Since the shell's head (Plan-008 PR B) it is POOL's own "+N", the mock's
-// mark for sounds on their way into the pool; its title says the sentence.
+// mark for sounds on their way into the pool; its title says the sentence,
+// and so does POOL's tab's (`renderBankNote`).
 function renderFillHint() {
   const el = $("bank-count");
   if (!el) return;
   const arriving = Math.max(0, fillTarget - fillPool);
   el.textContent = arriving ? `+${arriving}` : "";
-  el.title = arriving ? `${plural(arriving, "more sound")} still rendering` : "";
+  el.title = fillSays();
+  fitFillHint();
+  renderBankNote();
 }
+/** How many sounds are still on their way into the pool, as a sentence, or
+ *  "" with the pool whole. */
+function fillSays() {
+  const arriving = Math.max(0, fillTarget - fillPool);
+  return arriving ? `${plural(arriving, "more sound")} still rendering.` : "";
+}
+/** The "+N" hangs after POOL's count, out of the flow, so its coming and
+ *  going moves no word (#521); it shows only where it ends inside POOL's
+ *  own tab. In a bank column (228 or 263 px) the three tabs' words and
+ *  counts leave it no room there: it would hang over SAVED's tab, at
+ *  228 px over its word. There it stays in the tab's name for a screen
+ *  reader (`.tight`, clipped), and POOL's tooltip says the sentence, as the
+ *  boot's toast does. On a phone's sheet it has the room. Again whenever
+ *  the tabs or POOL's count change size. */
+function fitFillHint() {
+  const el = $("bank-count");
+  if (!el) return;
+  el.classList.remove("tight");
+  if (!el.textContent) return;
+  const r = el.getBoundingClientRect();
+  const tab = $("bank-tab-pool").getBoundingClientRect();
+  if (r.width && tab.width && r.right > tab.right + 0.5) el.classList.add("tight");
+}
+const fillRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitFillHint()) : null;
+for (const el of document.querySelectorAll(".bank-tabs, .btab .bt-c")) fillRoom?.observe(el);
 
 function bootField(pool, target) {
   const canvas = $("boot-field");
