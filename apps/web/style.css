@@ -5567,7 +5567,10 @@ input[type="range"]::-moz-range-thumb {
 
 /* Fewer, wider keys deserve bigger markings, and the strike-position velocity
    law (top of the key is soft, bottom is hard) is finally a real gesture at
-   this height — so the hint sits clear of where the finger lands. */
+   this height — so the hint sits clear of where the finger lands. The line
+   between the keys is drawn heavier with a mouse; on a touch screen it
+   stays 1 px (below), as the keybed's fit pays for (keybed.js
+   `KEY_EDGE_PX`), so TALL changes the keys' height and not how many fit. */
 .app.bigkeys .pkey { border-right-width: 2px; }
 .app.bigkeys .pkey .hint { bottom: 10px; font-size: var(--t-body); }
 .app.bigkeys .bkey .hint { font-size: var(--t-label); }
@@ -8912,9 +8915,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A black key widened to its floor grows about its middle, so it stays
    where its pitch class puts it (.pc1 to .pc10) rather than reaching into
    the white key on its right. */
+/* And the tall keybed keeps the 1 px line between its white keys: a
+   heavier one is width the fit does not pay for (at 360 px the last key
+   came to 43.25 px, and at 1024 the third octave's to 43.1), and TALL is
+   height, not width. */
 @media (pointer: coarse) {
   .bkey { min-width: 28px; margin-left: min(0px, (55% - 28px) / 2); } /* token-exempt: half what the floor adds to the key's width, not spacing */
   .app.bigkeys .bkey { margin-left: min(0px, (58% - 28px) / 2); } /* token-exempt: the same, at the tall keybed's black key */
+  .app.bigkeys .pkey { border-right-width: 1px; }
 }
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
   .app { grid-template-rows: var(--menubar-h) minmax(0, 1fr) auto; }

@@ -34,6 +34,12 @@
 // - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
 //   selector beside it") where SPAN has a choice, on the tablet, and not on
 //   a phone, where it offers one octave alone.
+// - ⇕ TALL makes the keybed taller and keeps as many keys, each still a
+//   finger wide, where an octave has least room to spare: a phone 360 px
+//   wide held upright (8 keys) and a tablet 1024 px wide on its side (three
+//   octaves, 22 keys, with 1 px over). (The line between the keys went to
+//   2 px with TALL, which the fit did not pay for: the last key came to
+//   43.25 px at 360 and 43.1 at 1024.)
 // - On a phone too narrow for an octave of 44 px keys (under 359 px held
 //   upright; on its side under about 720 px, or 840 with the arp's chip up
 //   beside the keys) the keybed draws part of an octave, each key a finger
@@ -71,6 +77,7 @@ const KEYBED = () => {
     left: box.left,
     right: box.right,
     top: box.top,
+    height: box.height,
     controlsEnd: Math.max(...over),
     screen: window.innerWidth,
   };
@@ -242,6 +249,31 @@ test.describe("⇕ TALL on a phone held upright, 390 × 844", () => {
     await app.toast(/^Tall keybed\.$/, { since, timeout: 20_000 });
   });
 });
+
+for (const [width, height, whites, what] of [[360, 640, 8, "a phone held upright"], [1024, 768, 22, "a tablet on its side"]]) {
+  test.describe(`⇕ TALL on ${what}, ${width} × ${height}`, () => {
+    test.use(what.startsWith("a phone") ? phone(width, height) : { hasTouch: true, viewport: { width, height } });
+
+    test(`on ${what} ${width} px wide ⇕ TALL makes the keys taller and keeps as many, each a finger wide`, async ({ page, app }) => {
+      await app.boot();
+      if (what.startsWith("a phone")) {
+        await page.locator("#keys-toggle").tap();
+        await expect(page.locator("#keybar")).toBeVisible();
+      }
+      const before = await keybedDrawn(page);
+      expect(before.whites, "white keys").toBe(whites);
+      expect(before.narrowestWhite, "the narrowest white key").toBeGreaterThanOrEqual(44);
+      await openKeys(page);
+      await page.locator("#bigkeys-btn").tap();
+      await expect(page.locator(".app")).toHaveClass(/\bbigkeys\b/);
+      await expect.poll(() => page.evaluate(KEYBED).then((k) => k.height), "the keybed taller").toBeGreaterThan(before.height);
+      const tall = await keybedDrawn(page);
+      expect(tall.whites, "white keys, tall").toBe(whites);
+      expect(tall.narrowestWhite, "the narrowest white key, tall").toBeGreaterThanOrEqual(44);
+      expect(tall.narrowestBlack, "the narrowest black key, tall").toBeGreaterThanOrEqual(28);
+    });
+  });
+}
 
 test.describe("a phone on its side, 844 × 390", () => {
   test.use(phone(844, 390));

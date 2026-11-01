@@ -24,7 +24,9 @@ export const PART_SPANS = [0, 2, 4, 5, 7, 9, 11];
 export const FINGER_PX = 44;
 
 /** The line between two white keys: every one but the last has a 1 px
- *  right border (style.css `.pkey`), which the keybed's width pays for. */
+ *  right border (style.css `.pkey`), which the keybed's width pays for. The
+ *  tall keybed keeps it 1 px on a touch screen (a mouse's is 2), so ⇕ TALL
+ *  never changes how many keys fit. */
 export const KEY_EDGE_PX = 1;
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
