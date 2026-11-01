@@ -803,7 +803,8 @@ export function createTaste(host) {
     ctx.fillStyle = inkAlpha(INK.silk, scrub != null ? 0.9 : 0.5);
     ctx.fillRect(hx - 0.5, 3, 1, h - 6);
     ctx.beginPath();
-    ctx.arc(hx, base, 5.5, 0, Math.PI * 2);
+    // The thumb, larger under a finger (the track is a finger's height there).
+    ctx.arc(hx, base, matchMedia("(pointer: coarse)").matches ? 8 : 5.5, 0, Math.PI * 2);
     ctx.fillStyle = INK.silk;
     ctx.fill();
     ctx.lineWidth = 2;

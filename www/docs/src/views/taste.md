@@ -103,7 +103,9 @@ where the map was redrawn, a green diamond for a generation, with how many
 sounds joined (*+3*), and a bright full-height line where you opened a taste
 file. The label says which moment the map shows: *now · after 26 picks* at
 the right-hand end, counting your picks as the title does; an earlier moment
-counts the picks the model had taken then.
+counts the picks the model had taken then. On a phone the label sits over
+the track, so the track has the bar’s width, and on a touch screen the track
+and its **▶** are a finger’s height.
 
 1. Drag along the track, or click it, to look back. The line under the title
    reads *Looking back.*, and the map shows the glows and places as the

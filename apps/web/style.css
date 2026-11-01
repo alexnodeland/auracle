@@ -2420,6 +2420,31 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-track { flex: 1; min-width: 0; height: 36px; cursor: pointer; touch-action: none; border-radius: var(--r1); }
 .ts-track canvas { display: block; width: 100%; height: 100%; }
 .ts-tlabel { flex: none; min-width: 13ch; text-align: right; white-space: nowrap; font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
+/* Under a finger the track and its ▶ are a finger's height, the bar's
+   whole inside (taste.js draws the thumb larger there too). */
+@media (pointer: coarse) {
+  .ts-tplay { width: 44px; height: 44px; }
+  .ts-track { height: 44px; }
+}
+/* A narrow map (under 520 px, a phone held upright: taste-geom `mapFrame`'s
+   `small`, which keeps the sounds clear of this taller bar): the label over
+   the track, so the track has the bar's width beside ▶. Beside it, the
+   label took about 60% of the bar and left the track 40 to 50 px (#529). */
+.ts-well { container-type: inline-size; }
+@container (width < 520px) {
+  .ts-time.on {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "play label" "play track";
+    align-items: center;
+    height: auto;
+    gap: 0 var(--s2);
+    padding: var(--s1) var(--s1) 0;
+  }
+  .ts-tplay { grid-area: play; }
+  .ts-track { grid-area: track; }
+  .ts-tlabel { grid-area: label; min-width: 0; line-height: 1.25; padding-right: var(--s3); }
+}
 
 /* ---- LEARNING: the model room ---- */
 .md {
@@ -8474,10 +8499,26 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* A touch tablet, and a phone on its side: the cross's stops a finger's
-   size, and the levels give it the room a desktop's has. */
+   size, EVOLVE's close beside PERFORM's and the lines between them through
+   their middles (22 px in from the cross's edge). */
 @media (pointer: coarse) and (min-width: 701px), (pointer: coarse) and (max-height: 500px) {
+  .rail { right: 6px; }
   .rail-stop, .rail-stop.aside, .rail-keys { width: 44px; height: 44px; }
-  .rail-line { height: 12px; }
+  .rail-branch { width: 6px; }
+  .rail-line { height: 12px; margin-right: calc(var(--s5) - 2.5px); }
+}
+/* On a touch tablet the levels leave the cross its whole width: it stands
+   100 px in from the stage's edge (6 + 44 + 6 + 44), and they keep 104, as a
+   desktop's keep 96 for its 94. Leaving it a mouse's 76 laid EVOLVE's stop
+   over SPACE's dial and EVOLVE's B card (#529). */
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  .stage { --rail-w: 104px; }
+  /* PERFORM's controls keep the room for three dials whose two ends read
+     whole on one line: the palette's longest, steady · throbbing, is 119 px
+     of mono at --t-label, a dial's tile 4 px more, and the deck's two gaps
+     16. The well takes the rest. At 820 px the ends had 105 px, and
+     still · restless wrapped (#529). */
+  .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(388px, 1fr); }
 }
 
 /* Narrower than a 360 px phone (or larger text): PATCH's acts take a second

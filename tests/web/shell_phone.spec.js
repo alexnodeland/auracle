@@ -27,6 +27,11 @@
 // - A tablet held upright (900 × 1180) gets the whole instrument with its
 //   keys bar and the cross at the stage's edge, and the bank a sheet from the
 //   left behind BANK. It keeps the keybed's letters, which a phone leaves off.
+// - On a touch tablet (820 × 1180, 1024 × 1366, 1180 × 820), whose cross
+//   has a finger's stops, each level is laid out beside the cross, its edge
+//   left of the cross's and nothing in it under a stop; and each of
+//   PERFORM's dials' two ends reads on one line, the palette's longest
+//   (steady · throbbing) included (#529).
 // - A phone on its side (844 × 390): KEYS sits under the cross and opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
@@ -281,6 +286,70 @@ test.describe("a tablet held upright, 900 × 1180", () => {
     await expect.poll(() => page.evaluate(PAST_THE_EDGE)).toEqual([]);
   });
 });
+
+/** Where a level's content runs under the cross: each stop of it and each
+ *  thing in the level shown (a control, a heading, a dial's words, a card or
+ *  a panel) whose boxes meet, and how the level's right edge stands to the
+ *  cross's left one. */
+const UNDER_THE_CROSS = () => {
+  const rail = document.getElementById("rail").getBoundingClientRect();
+  const view = document.querySelector("section.view.on");
+  const stops = [...document.querySelectorAll("#rail .rail-stop")].map((s) => [s.dataset.level, s.getBoundingClientRect()]);
+  const under = [];
+  for (const el of view.querySelectorAll("button, h1, h2, .pf-knob, .pf-k-ends, .duel-card, .md-panel, .ts-well")) {
+    const b = el.getBoundingClientRect();
+    if (!b.width || !b.height) continue;
+    for (const [level, s] of stops) {
+      if (b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top) under.push(`${el.id || el.className} under ${level}'s stop`);
+    }
+  }
+  return { clear: view.getBoundingClientRect().right <= rail.left, under };
+};
+
+/** How many lines each of PERFORM's dials' two ends take ("dark · bright"),
+ *  and how many the palette's longest (steady · throbbing, THROB's) would
+ *  take in the same dial: written into a copy of its ends, measured, and
+ *  taken out. */
+const ENDS_LINES = () => {
+  const lines = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  };
+  const ends = [...document.querySelectorAll("#view-perform .pf-deck .pf-k-ends")].filter((e) => e.offsetParent);
+  const out = Object.fromEntries(ends.map((e) => [e.textContent, lines(e)]));
+  const copy = ends[0].cloneNode(false);
+  copy.textContent = "steady · throbbing";
+  ends[0].after(copy);
+  out[copy.textContent] = lines(copy);
+  copy.remove();
+  return out;
+};
+
+for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
+  test.describe(`a touch tablet, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`at ${width} × ${height} each level is laid out beside the cross, never under it, and each dial's two ends read on one line`, async ({ page, app }) => {
+      await app.boot();
+      // The cross's stops are a finger's size here (44 px, EVOLVE's beside
+      // PERFORM's), and it stands 100 px in from the stage's edge: the
+      // levels kept a mouse's 76 px for it, and EVOLVE's stop stood over
+      // SPACE's dial and EVOLVE's B card (#529).
+      for (const level of LEVELS) {
+        await goLevel(page, level);
+        await expect.poll(() => page.evaluate(UNDER_THE_CROSS), `${level} beside the cross`).toEqual({ clear: true, under: [] });
+      }
+      // The dials' ends, each on one line, and the palette's longest too:
+      // at 820 px still · restless wrapped to "still ·" and "restless".
+      await goLevel(page, "perform");
+      await expect(page.locator("#view-perform .pf-deck .pf-k-ends").first()).toBeVisible();
+      const ends = await page.evaluate(ENDS_LINES);
+      expect(Object.keys(ends).length, "the six dials and the longest").toBeGreaterThanOrEqual(7);
+      expect(Object.entries(ends).filter(([, n]) => n !== 1), "ends on more than one line").toEqual([]);
+    });
+  });
+}
 
 test.describe("a phone on its side, 844 × 390", () => {
   test.use({ ...PHONE, viewport: { width: 844, height: 390 } });

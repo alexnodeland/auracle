@@ -1,5 +1,5 @@
-// TASTE and LEARNING on a phone: what they draw is drawn at the size it
-// shows (#524).
+// TASTE and LEARNING under a finger: what they draw is drawn at the size it
+// shows (#524), and TASTE's track of taste over time has room (#529).
 //
 // What this claims, on a phone held upright at its own pixel ratio (390 ×
 // 844 at 3, 375 × 667 at 2), with touch:
@@ -12,6 +12,12 @@
 //   strip, hidden at first, was sized then: 120 px at a floor, stretched to
 //   its pane's 293 px when its tab showed it, "0% 50% 100%" blurred and about
 //   2.4 times wide.
+// - TASTE's track takes most of its bar (over 75% of it), its label (*now ·
+//   before any picks*) whole over it rather than beside it, where it took
+//   about 60% of the bar and left the track 40 to 50 px; the track and its ▶
+//   are a finger's height (44 px). On a touch tablet (820 × 1180), where the
+//   label stays beside it, the track still has most of the bar (over 60%)
+//   and the two are a finger's height.
 const { test, expect, goLevel, landed } = require("./fixtures");
 
 const PHONE = { hasTouch: true, isMobile: true };
@@ -54,3 +60,53 @@ for (const [width, height, dpr] of [[390, 844, 3], [375, 667, 2]]) {
     });
   });
 }
+
+/** TASTE's bar of taste over time, as laid out: the bar, its ▶, its track
+ *  and its label, each `{left, top, right, bottom, width, height}`. */
+const timeBoxes = (page) => page.evaluate(() => Object.fromEntries(
+  [["bar", "taste-time"], ["play", "taste-tplay"], ["track", "taste-track"], ["label", "taste-tlabel"]].map(([k, id]) => {
+    const b = document.getElementById(id).getBoundingClientRect();
+    return [k, { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }];
+  })));
+
+/** Open TASTE and wait for its track, which shows once there are two
+ *  moments to move between. */
+async function trackUp(page, app) {
+  await app.boot();
+  await goLevel(page, "taste");
+  await landed(page);
+  await app.engine((timeout) => expect(page.locator("#taste-time")).toBeVisible({ timeout }), { ms: 60_000 });
+  await expect(page.locator("#taste-tlabel")).toHaveText(/^now · /);
+}
+
+for (const [width, height] of [[390, 844], [375, 667]]) {
+  test.describe(`TASTE's track on a phone, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`TASTE's track has most of its bar at ${width} × ${height}, its label over it, and its ▶ and track a finger's height`, async ({ page, app }) => {
+      await trackUp(page, app);
+      const b = await timeBoxes(page);
+      // Beside the track, "now · before any picks" took about 60% of the bar
+      // and left the track 40 to 50 px between ▶ and it (#529).
+      expect(b.track.width, `the track's share of a ${b.bar.width.toFixed(0)} px bar`).toBeGreaterThan(0.75 * b.bar.width);
+      expect(b.label.bottom, "the label over the track, not beside it").toBeLessThanOrEqual(b.track.top + 1);
+      expect(b.label.right, "…inside the bar").toBeLessThanOrEqual(b.bar.right);
+      expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
+      expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
+      // Whole: the label is not cut.
+      await expect.poll(() => page.locator("#taste-tlabel").evaluate((l) => l.scrollWidth <= l.clientWidth)).toBe(true);
+    });
+  });
+}
+
+test.describe("TASTE's track on a touch tablet, 820 × 1180", () => {
+  test.use({ hasTouch: true, viewport: { width: 820, height: 1180 } });
+
+  test("TASTE's track has most of its bar on a tablet, and its ▶ and track a finger's height", async ({ page, app }) => {
+    await trackUp(page, app);
+    const b = await timeBoxes(page);
+    expect(b.track.width, `the track's share of a ${b.bar.width.toFixed(0)} px bar`).toBeGreaterThan(0.6 * b.bar.width);
+    expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
+    expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
+  });
+});

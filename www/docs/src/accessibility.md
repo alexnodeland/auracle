@@ -249,7 +249,10 @@ at least 44 px. Switching **ARP** or **SYNC** on takes none of that width:
 reach: it says *Taller keys need a taller screen*, and keeps the choice for
 one.
 Each level is one screen there too, LEARNING's map beside what it weighs and
-its forecasts. On any touch screen the levels' stops are a finger's size.
+its forecasts. On any touch screen the levels' stops are a finger's size. On
+a tablet each level is laid out beside them, never under them, and PERFORM
+keeps its controls wide enough that each dial's two ends (*dark · bright*)
+read on one line.
 
 A toast keeps clear of every control and each level's heading, at every
 size but one: PERFORM with the keys up on a small phone (below). It stands
