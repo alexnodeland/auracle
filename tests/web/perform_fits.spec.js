@@ -1,29 +1,39 @@
 // PERFORM keeps its well and holds still at every size (#520, #526).
 //
-// What this claims, at 375 × 667 and 390 × 844 (phones, touch), 1024 × 768
-// (a touch tablet), 1280 × 800 and 1440 × 900:
+// What this claims, at 375 × 667 and 390 × 844 (phones held upright,
+// touch), 667 × 375 and 844 × 390 (phones on their side), 1024 × 768 (a
+// touch tablet), 1280 × 800 and 1440 × 900:
 //
 // - The pads (OFFER, PEEK, TAKE, PASS) share one height, their names stand
 //   on one baseline (±1 px) and each pad's words are whole in it; WANDER's
 //   name stands clear of OFFER (4 px or more where they share a row), and
 //   where WANDER takes a row of its own its word stands on its name's line
 //   (±1.5 px). OFFER's hint is under the row, as OFFER's description.
-// - On a phone the well keeps a face to read: 100 px or more of well and a
-//   face 64 px or more tall at 375 × 667, with the guide pill up (it was a
-//   2 px strip), and its XY and stage buttons inside it, whole.
+// - On a phone held upright the well keeps a face to read: 100 px or more
+//   of well and a face 64 px or more tall at 375 × 667, with the guide pill
+//   up (it was a 2 px strip), and its XY and stage buttons inside it, whole.
+// - On a phone on its side a one-way control's arrow and its end's word are
+//   whole in the line under the control (Glass Pad's → bloom, → thin and
+//   → far: the word was cut, the arrow alone shown, at 667 × 375).
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
 //   frame to the hood filled with the measurement, the status line, the
 //   controls, the hood and the pads keep their boxes (±0.5 px), and in
 //   Chromium the layout shift of PERFORM's column and well is under 0.01
 //   (the toast lane's own moves are not counted: they are the lane's,
 //   #517; nor the head's share button, which moves aside for the sound's
-//   name as it first lands).
-//   The tick saying velocity plays BRIGHT stands clear of its dial's ring.
+//   name as it first lands; Firefox records no layout shift, and the test
+//   says so in its annotations).
+//   Upright, and on a tablet or a desk, the tick saying velocity plays
+//   BRIGHT stands clear of its dial's ring.
 // - With B holding an offer (a test of its own, @slow: it waits on the
 //   engine growing one): B's label stands under none of the well's
 //   controls (XY, stage mode, BLEND), B's words stand clear of BLEND, and
 //   the status line, the controls, the hood and the pads keep their boxes
 //   from before the press, with the layout shift under 0.01 in Chromium.
+//   On a tablet and a desk B says all its words, what changed and then
+//   where it grew from and how to hear it, starting under its floor (4 px
+//   over it at most): at 1280 × 800 and 1024 × 768 the second line was left
+//   out, B's column being under 200 px.
 // - The scope's trace is hidden at rest, shows while a note sounds, and
 //   goes again when the sound has stopped.
 // - Under the hood, on Two Minds (two LFOs) and on Long Way Down with BODY
@@ -37,15 +47,25 @@
 //
 // What it does not claim: anything of the toast lane, which may stand over
 // the well (#517); the faces' size while B holds an offer on a short phone
-// (they are small: the guide pill's and BLEND's rooms come first); or the
-// synced sequencer's rate (no preset puts one under the hood), whose value
-// the same column holds.
+// (they are small: the guide pill's and BLEND's rooms come first), or that
+// they hold still when B fills (on a phone or a touch screen they step down
+// under the corner's row, a layout shift of the well under 0.01, and in a
+// well under 486 px wide they stand two lines higher); B's second line on a
+// phone (left out); the velocity tick on a phone on its side, where the
+// dial (44 px) is as wide as its cell and the tick stands over the ring's
+// corner; a one-way control's word on its side when it is wider than its
+// cell (*restless*, *thumping*: it runs into the gap beside it, never
+// broken); the controls' names on its side under 740 px, which run into
+// each other (as before #520); or the synced sequencer's rate (no preset
+// puts one under the hood), whose value the same column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
   { width: 375, height: 667, touch: PHONE, phone: true },
   { width: 390, height: 844, touch: PHONE, phone: true },
+  { width: 667, height: 375, touch: PHONE, phone: true, side: true },
+  { width: 844, height: 390, touch: PHONE, phone: true, side: true },
   { width: 1024, height: 768, touch: { hasTouch: true }, phone: false },
   { width: 1280, height: 800, touch: {}, phone: false },
   { width: 1440, height: 900, touch: {}, phone: false },
@@ -69,6 +89,14 @@ const SHIFTS = `(() => {
   } catch (_) {}
 })();`;
 const shifted = (page, from = 0) => page.evaluate((t) => (window.__pfShifts || []).filter((e) => e.t >= t).reduce((s, e) => s + e.v, 0), from);
+/** The layout shift since `from` where the browser records one (Chromium);
+ *  elsewhere 0, and the test's annotations say it was not measured (Firefox
+ *  records no layout-shift entries: its boxes, COLUMN, are still held). */
+async function shiftIn(page, browserName, from = 0) {
+  if (browserName === "chromium") return shifted(page, from);
+  test.info().annotations.push({ type: "not measured", description: `the layout shift: ${browserName} records no layout-shift entries` });
+  return 0;
+}
 const now = (page) => page.evaluate(() => performance.now());
 
 /** The boxes of what a hand reaches for in PERFORM's column. */
@@ -145,6 +173,24 @@ const VEL_CLEAR = () => {
   return Math.round((Math.hypot(nx - cx, ny - cy) - r) * 10) / 10;
 };
 
+/** Each one-way control's line not whole in its box (its arrow and its
+ *  end's word, `data-short`, drawn after it): an empty list when all are. */
+const ARROWS_CUT = () => [...document.querySelectorAll(".pf-deck .pf-k-sub[data-short]")]
+  .filter((e) => e.getClientRects().length)
+  .filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)
+  .map((e) => `${e.dataset.short}: ${e.scrollWidth} × ${e.scrollHeight} in ${e.clientWidth} × ${e.clientHeight}`);
+
+/** B's words: whether the second line (where it grew from, how to hear it)
+ *  is shown, and how far they start over B's floor (82% of its box; + is
+ *  over it). */
+const B_WORDS = () => {
+  const b = document.querySelector(".pf-offer").getBoundingClientRect();
+  const body = document.querySelector(".pf-offer-body");
+  const how = document.querySelector(".pf-offer-how");
+  const w = body.getClientRects().length ? body.getBoundingClientRect() : null;
+  return { how: !!(how && how.getClientRects().length && how.getBoundingClientRect().height), over: w ? Math.round(b.top + 0.82 * b.height - w.top) : 0 };
+};
+
 /** `name`, from the presets, on PERFORM: by the bank's sheet on a phone. */
 async function openOnPerform(page, app, name, phone) {
   if (!phone) return app.openOnPerform(name);
@@ -160,11 +206,11 @@ async function openOnPerform(page, app, name, phone) {
   return app.reached();
 }
 
-for (const { width, height, touch, phone } of SIZES) {
+for (const { width, height, touch, phone, side } of SIZES) {
   test.describe(`${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...touch });
 
-    test(`PERFORM's pads share a height and a baseline, and nothing in PERFORM moves on its own at boot, at ${width} × ${height}`, async ({ page, app }) => {
+    test(`PERFORM's pads share a height and a baseline, and nothing in PERFORM moves on its own at boot, at ${width} × ${height}`, async ({ page, app, browserName }) => {
       await page.addInitScript(SHIFTS);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await expect(page.locator(".pf-pads .pf-pad").first()).toBeVisible();
@@ -173,12 +219,14 @@ for (const { width, height, touch, phone } of SIZES) {
       await app.reached();
       await expect.poll(() => page.locator(".pf-hood-row").count()).toBeGreaterThan(0);
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column, filled, against its first frame").toEqual(first);
-      expect(await shifted(page), "PERFORM's layout shift on boot").toBeLessThan(0.01);
+      expect(await shiftIn(page, browserName), "PERFORM's layout shift on boot").toBeLessThan(0.01);
       await expect.poll(() => page.evaluate(PADS), "what is wrong with the pad row").toEqual([]);
-      expect(await page.evaluate(VEL_CLEAR), "px between the velocity tick and BRIGHT's ring").toBeGreaterThanOrEqual(2);
+      // On its side the dial is as wide as its cell: the tick stands over
+      // the ring's corner there (not claimed).
+      expect(side ? 2 : await page.evaluate(VEL_CLEAR), "px between the velocity tick and BRIGHT's ring").toBeGreaterThanOrEqual(2);
     });
 
-    test(`B's label stands under none of the well's controls, and nothing moves when B fills, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
+    test(`B's label stands under none of the well's controls, B says all its words on a desk, and nothing moves when B fills, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app, browserName }) => {
       await page.addInitScript(SHIFTS);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", phone);
@@ -188,7 +236,7 @@ for (const { width, height, touch, phone } of SIZES) {
       await page.locator(".pf-pad.primary").dispatchEvent("pointerdown");
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column with B full, against before the press").toEqual(before);
-      expect(await shifted(page, t0), "PERFORM's layout shift on an offer").toBeLessThan(0.01);
+      expect(await shiftIn(page, browserName, t0), "PERFORM's layout shift on an offer").toBeLessThan(0.01);
       const over = await page.evaluate(() => {
         const r = (e) => e.getBoundingClientRect();
         const meets = (a, b) => a.width && b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -201,6 +249,25 @@ for (const { width, height, touch, phone } of SIZES) {
         ];
       });
       expect(over, "what B's label or words stand under").toEqual([]);
+      // On a tablet and a desk B says where it grew from and how to hear it,
+      // under its floor; on a phone what changed alone (not claimed).
+      const words = await page.evaluate(B_WORDS);
+      expect(words.how, "B's second line is shown").toBe(!phone);
+      expect(phone ? 0 : words.over, "px B's words start over its floor").toBeLessThanOrEqual(4);
+    });
+  });
+}
+
+for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
+  test.describe(`a phone on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, ...PHONE });
+
+    test(`a one-way control's arrow and its end's word are whole at ${width} × ${height}`, async ({ page, app }) => {
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await openOnPerform(page, app, "Glass Pad", true);
+      // SNAP, BODY and SPACE turn one way on Glass Pad.
+      await expect.poll(() => page.locator(".pf-deck .pf-k-sub[data-short]").count()).toBeGreaterThanOrEqual(2);
+      await expect.poll(() => page.evaluate(ARROWS_CUT), "the one-way controls' lines that are cut").toEqual([]);
     });
   });
 }
