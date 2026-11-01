@@ -2429,7 +2429,8 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 /* A narrow map (under 520 px, a phone held upright: taste-geom `mapFrame`'s
    `small`, which keeps the sounds clear of this taller bar): the label over
    the track, so the track has the bar's width beside ▶. Beside it, the
-   label took about 60% of the bar and left the track 40 to 50 px (#529). */
+   label took about 60% of the bar and left the track 72 px at 390 × 844
+   and 57 px at 375 × 667 (#529). */
 .ts-well { container-type: inline-size; }
 @container (width < 520px) {
   .ts-time.on {
