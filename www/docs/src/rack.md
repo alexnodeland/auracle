@@ -242,7 +242,8 @@ the same ▾, releases them all.
 
 The button reads **⚡ EVOLVING…**, and the job slot in the menu bar shows
 *⚡ evolving Soft Pad* with **STOP**, which drops the walk and adds nothing;
-⚡'s ▾ has **STOP EVOLVING** too.
+⚡'s ▾ has **STOP EVOLVING** too (on a phone, where the menu bar has room for
+⚡ alone, it is the one STOP).
 The rack, the bank, and the pairs go on answering while it walks. When the
 child lands it becomes the sound you're playing by itself only if nothing has
 changed under your hands since the press: you're still on the sound ⚡
