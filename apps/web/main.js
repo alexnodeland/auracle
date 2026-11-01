@@ -177,7 +177,7 @@ const [
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
-  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, spanFits, shownSpan },
+  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, shownSpan },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -6692,18 +6692,29 @@ const SPAN_DEFAULT_TOUCH = KEY_SPANS[KEY_SPANS.length - 1];
 const TOUCH = window.matchMedia("(pointer: coarse)");
 // The span the keybed was last built with: what it shows (`keybedSpan`).
 let builtSpan = 0;
+/** The most a touch screen's keybed holds with each white key a finger
+ *  wide: at its width, or while it has none (the keys' drawer put away, on
+ *  a phone) a guess at what the drawer will hold, so SPAN and ⌘K's hint say
+ *  it before it is up: on a phone held upright the window's width; on one
+ *  on its side one octave, as its drawer's one row never holds two (two
+ *  need 660 px beside about 360 of controls, and a short screen is at most
+ *  999 wide). */
+function keybedRoom() {
+  const most = KEY_SPANS[KEY_SPANS.length - 1];
+  return shownSpan(most, $("piano").clientWidth) ?? (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(most, window.innerWidth));
+}
 /** The span the keybed shows: the one chosen, on a touch screen as much of
  *  it as fits the keybed's width with a white key a finger wide. While the
- *  keybed has no size (the keys' drawer put away, on a phone) it keeps what
- *  it shows, or first guesses what the drawer will hold, so SPAN and ⌘K's
- *  hint say it before it is up: on a phone held upright the window's width;
- *  on one on its side one octave, as its drawer's one row never holds two
- *  (two need 660 px beside about 360 of controls, and a short screen is at
- *  most 999 wide). Its ResizeObserver builds it again once it has a size. */
+ *  keybed has no size it keeps what it shows, or first shows what the
+ *  drawer will hold of it (`keybedRoom`). Its ResizeObserver builds it
+ *  again once it has a size. */
 function keybedSpan() {
   if (!TOUCH.matches) return perf.keySpan;
-  const guess = () => (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(perf.keySpan, window.innerWidth));
-  return shownSpan(perf.keySpan, $("piano").clientWidth) ?? (builtSpan || guess() || perf.keySpan);
+  const width = $("piano").clientWidth;
+  if (width > 0) return shownSpan(perf.keySpan, width);
+  if (builtSpan) return builtSpan;
+  const room = keybedRoom();
+  return KEY_SPANS.includes(perf.keySpan) ? Math.min(perf.keySpan, room) : room;
 }
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const KEYMAP = {
@@ -6773,12 +6784,15 @@ const pianoPointers = new Map(); // pointerId -> midi
 // another span: built again then, but never under a finger (a key is not
 // rebuilt under a held pointer; it waits for the last to lift). The
 // keybed's own size never depends on its keys, so building it moves
-// nothing it observes.
+// nothing it observes. A new width that shows the same span still changes
+// what fits, so SPAN is said again for it (it kept what it offered at the
+// old width: all four on a phone, whose drawer had no width at boot).
 let keybedOwed = false;
 function refitKeybed() {
   const owed = keybedSpan() !== builtSpan;
   keybedOwed = owed && pianoPointers.size > 0;
   if (owed && !keybedOwed) buildPiano();
+  else paintSpan();
 }
 if (typeof ResizeObserver === "function") new ResizeObserver(refitKeybed).observe($("piano"));
 TOUCH.addEventListener?.("change", () => buildPiano());
@@ -7299,6 +7313,9 @@ function setKeysPop(open) {
   $("keys-pop").classList.toggle("hidden", !open);
   $("keys-btn").setAttribute("aria-expanded", String(!!open));
   $("arp-chip").setAttribute("aria-expanded", String(!!open));
+  // SPAN offers what fits the keybed's width now: ⌘K opens it in the same
+  // task as it brings a phone's drawer up, before its ResizeObserver says.
+  if (open) paintSpan();
   paintArpDrawer();
   fitKeysPop();
   positionToastLane();
@@ -7421,14 +7438,16 @@ function applyKeybed() {
 }
 /** SPAN says what the keybed shows. On a touch screen a span whose white
  *  keys would be narrower than a finger is not offered (disabled) at the
- *  keybed's width now, and the one shown is the one it reads. */
+ *  keybed's width now (`keybedRoom`), and the one shown is the one it reads
+ *  (offered while a finger holds the keybed a new width no longer fits: it
+ *  is built again when the finger lifts). */
 function paintSpan() {
   const sel = $("key-span");
   if (!sel) return;
-  const touch = TOUCH.matches;
-  const width = $("piano").clientWidth;
-  for (const opt of sel.options) opt.disabled = touch && width > 0 && Number(opt.value) !== KEY_SPANS[0] && !spanFits(Number(opt.value), width);
-  sel.value = String(builtSpan || perf.keySpan);
+  const room = TOUCH.matches ? keybedRoom() : Infinity;
+  const shown = builtSpan || perf.keySpan;
+  for (const opt of sel.options) opt.disabled = Number(opt.value) > room && Number(opt.value) !== shown;
+  sel.value = String(shown);
 }
 // Switching either on shows its settings: that is when they are wanted.
 $("arp-btn").onclick = () => { perf.arp = !perf.arp; sendArp(); if (perf.arp) setKeysPop(true); scheduleSave(); };
