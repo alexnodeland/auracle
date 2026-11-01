@@ -646,9 +646,11 @@ for an [aimed offer](#amber-dashed-search-controls)), its face in amber, and
 under its floor what changed, then where it grew from and how to hear it
 (*grown toward your taste · offered · hold B to peek*). While an offer grows,
 B says so where its face will be (*growing an offer…*). With nothing in B,
-your sound stands alone. On a phone, under its face, B says what changed on
-one line (where it grew from is in B's tooltip with a mouse), and the two
-faces stand under the well's corner, so its label is never under **XY**. In
+your sound stands alone. Where B's column is narrower than 200 pixels (on a
+laptop, a tablet or a phone), B says only what changed, on one line on a
+phone: where it grew from and how to hear it are in its tooltip, with a
+mouse. Its words end above **BLEND**, and on a phone or a touch screen the
+two faces stand under the well's corner, so B's label is never under **XY**. In
 a well too short for the corner, two faces and **BLEND** (a phone held
 upright shorter than 760 pixels with the first steps' pill up, or a phone
 on its side), **BLEND** stands in the corner's row, left of **XY**, and B's

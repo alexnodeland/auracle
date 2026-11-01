@@ -18,8 +18,9 @@
 - **B's label is never under XY.** In a short well B's amber **B** rose
   under the corner's buttons, and its words ran down under **BLEND**. Now
   the two faces stand under the corner's row on a phone, B's words end
-  above **BLEND** (one line on a phone), and in a well too short for both a
-  phone's **BLEND** stands in the corner's row instead.
+  above **BLEND** (in a narrow column, what changed alone: where it grew
+  from and how to hear it are in B's tooltip), and in a well too short for
+  both a phone's **BLEND** stands in the corner's row instead.
 - **PERFORM holds still.** The controls moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and
