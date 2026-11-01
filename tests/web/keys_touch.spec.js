@@ -31,6 +31,9 @@
 // - On a phone on its side (844 × 390) the drawer keeps one row of one
 //   octave, eight white keys, and a white key is at least 44 px wide, the
 //   arp's chip up too (it was 37). SPAN offers that octave alone.
+// - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
+//   selector beside it") where SPAN has a choice, on the tablet, and not on
+//   a phone, where it offers one octave alone.
 //
 // What it does not claim: a white key's 44 px on a phone narrower than an
 // octave of them (under 354 px held upright, under 844 px on its side), where
@@ -125,6 +128,11 @@ test.describe("a touch tablet", () => {
     await openKeys(page);
     await expect(page.locator("#key-span")).toHaveValue("24");
     expect(await page.evaluate(SPAN_OFFERS)).toEqual(["12", "24", "36 not offered", "48 not offered"]);
+    // ⇕ TALL points to SPAN, which has a choice here. (Its toast waits its
+    // turn behind boot's, which stay 4.2 s each.)
+    const since = await app.toastMark();
+    await page.locator("#bigkeys-btn").tap();
+    await app.toast(/^Tall keybed\. Narrow the keys with the octave selector beside it\.$/, { since, timeout: 20_000 });
   });
 
   test("turned on its side the tablet's keybed shows three octaves, and turned back two, each key a finger wide", async ({ page, app }) => {
@@ -204,6 +212,21 @@ for (const [width, height] of [[390, 844], [375, 667], [360, 640]]) {
     });
   });
 }
+
+test.describe("⇕ TALL on a phone held upright, 390 × 844", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("on a phone ⇕ TALL's toast says the keybed is tall and points to no octave selector, SPAN offering one octave alone", async ({ page, app }) => {
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await openKeys(page);
+    expect(await page.evaluate(SPAN_OFFERS), "SPAN's offers").toEqual(ONE_OCTAVE);
+    const since = await app.toastMark();
+    await page.locator("#bigkeys-btn").tap();
+    // Its toast waits its turn behind boot's, which stay 4.2 s each.
+    await app.toast(/^Tall keybed\.$/, { since, timeout: 20_000 });
+  });
+});
 
 test.describe("a phone on its side, 844 × 390", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });

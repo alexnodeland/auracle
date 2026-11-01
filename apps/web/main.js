@@ -7464,8 +7464,11 @@ $("uni-btn").onclick = () => { perf.uni = !perf.uni; sendUni(); scheduleSave(); 
 $("bigkeys-btn").onclick = () => {
   perf.bigKeys = !perf.bigKeys;
   applyKeybed();
+  // SPAN is pointed to only where it offers a choice: on a phone it offers
+  // one octave alone, a finger's keys (`paintSpan`).
+  const choice = !TOUCH.matches || keybedRoom() > KEY_SPANS[0];
   note(perf.bigKeys
-    ? "Tall keybed. Narrow the keys with the octave selector beside it."
+    ? `Tall keybed.${choice ? " Narrow the keys with the octave selector beside it." : ""}`
     : "Keybed back to a control strip.");
   scheduleSave();
 };
