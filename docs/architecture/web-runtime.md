@@ -1772,7 +1772,11 @@ knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
 The caption is two names, or one and how many more where two would run
-past 24 characters or say a word twice (`knobCaption`).
+past 24 characters or say a word twice (`knobCaption`). The hood's rows are
+the one place a module is numbered: where the bench's rack of the sound has
+two of a title, the row says which, left to right as the rack lays them out
+(`placed`, words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), and until
+that rack holds the sound it reads the names above (`hoodKnob`).
 
 No wiring lands under the hand (#304). A first measurement, a background
 re-check, a guess's measurement and a Take's all wait while a control or the
