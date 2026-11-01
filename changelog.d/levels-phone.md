@@ -4,9 +4,9 @@
   where LEARNING shows one panel at a time, the strip under *its forecasts*
   was drawn small while its tab was hidden and then stretched to the
   screen's width, so *0% 50% 100%* came out blurred and about two and a
-  half times wide. Every picture in LEARNING and TASTE is now drawn at the
-  size it is shown, at the screen's own sharpness, once its panel is on the
-  screen (`taste_phone.spec.js`, #524).
+  half times wide. Every picture in LEARNING and TASTE, and EVOLVE's small
+  taste map, is now drawn at the size it is shown, at the screen's own
+  sharpness, once its panel is on the screen (`taste_phone.spec.js`, #524).
 
 ### Fixed: TASTE's track and the levels have room on a phone and a tablet
 

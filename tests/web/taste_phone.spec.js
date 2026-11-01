@@ -23,6 +23,9 @@
 //   375 × 667; the track and its ▶ are a finger's height (44 px). On a touch
 //   tablet (820 × 1180), where the label stays beside it, the track still has
 //   most of the bar (over 60%) and the two are a finger's height.
+// - EVOLVE's small taste map, which taste.js also draws, is drawn at the size
+//   it shows too, at 360 × 640 at 3×, where its box is 55.6 px tall: sized
+//   from its box in whole pixels it had a bitmap of 168 rows for 166.8.
 const { test, expect, goLevel, landed } = require("./fixtures");
 const { PAST_ITS_WORDS } = require("./learning_page");
 
@@ -66,6 +69,18 @@ for (const [width, height, dpr] of [[390, 844, 3], [375, 667, 2]]) {
     });
   });
 }
+
+test.describe("EVOLVE's small taste map on a phone, 360 × 640 at 3×", () => {
+  test.use({ ...PHONE, viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 });
+
+  test("EVOLVE's small taste map is drawn at the size it shows, 3 pixels to the CSS pixel", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "evolve");
+    // Drawn once the engine has a map, with the pair on the table ringed.
+    await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 30_000 });
+    await expect.poll(() => drawnAt(page, "ev-map-cv"), "EVOLVE's small taste map").toBe("crisp");
+  });
+});
 
 /** TASTE's bar of taste over time, as laid out: the bar, its ▶, its track
  *  and its label, each `{left, top, right, bottom, width, height}`. */

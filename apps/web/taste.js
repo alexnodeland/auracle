@@ -44,6 +44,11 @@ const { createHand, holdRegion } = await import(`./hand.js${new URL(import.meta.
 
 const newHand = () => createHand({ now: () => performance.now(), setTimer: setTimeout, clearTimer: clearTimeout });
 
+// A finger's screen: the track's thumb is drawn larger there, as the
+// stylesheet makes the track a finger's height. One list, asked at each draw
+// (the track redraws at every step of its replay).
+const COARSE = window.matchMedia("(pointer: coarse)");
+
 export function createTaste(host) {
   const { geom, words, INK, inkAlpha, canvasFont, motionMs, tok } = host;
   const $ = (id) => document.getElementById(id);
@@ -810,7 +815,7 @@ export function createTaste(host) {
     ctx.fillRect(hx - 0.5, 3, 1, h - 6);
     ctx.beginPath();
     // The thumb, larger under a finger (the track is a finger's height there).
-    ctx.arc(hx, base, matchMedia("(pointer: coarse)").matches ? 8 : 5.5, 0, Math.PI * 2);
+    ctx.arc(hx, base, COARSE.matches ? 8 : 5.5, 0, Math.PI * 2);
     ctx.fillStyle = INK.silk;
     ctx.fill();
     ctx.lineWidth = 2;
@@ -1754,14 +1759,15 @@ export function createTaste(host) {
     /** Redraw with whatever views main now holds. */
     draw: sync,
     /** EVOLVE's small TASTE map (Plan-008 C1), drawn into `cv` at its CSS
-     *  size: every sound in the pool where the engine's map puts it
+     *  size, to the fraction (`boxOf`, as TASTE's and LEARNING's canvases
+     *  are, #524): every sound in the pool where the engine's map puts it
      *  (`taste_map`), the model's liking a faint amber halo once it has
      *  fitted (`WasmEngine::belief`), and the pair on the table, `a` and `b`,
      *  ringed and lettered where they are on it. Still: it is redrawn when a
      *  views post, a pick's ratings or a new pair changes what it shows, and
      *  draws nothing before the engine has a map. */
     drawMini(cv, { a = null, b = null } = {}) {
-      const w = cv.clientWidth, h = cv.clientHeight;
+      const { w, h } = boxOf(cv);
       if (!w || !h) return;
       const ctx = sizeCanvas(cv, w, h);
       ctx.clearRect(0, 0, w, h);
