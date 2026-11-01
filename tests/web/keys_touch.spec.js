@@ -73,6 +73,7 @@
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
 // enough for `pointer: coarse`.
 const { test, expect, openKeys, commandRow } = require("./fixtures");
+const { recordNotes, notesPlayed } = require("./keys_page");
 
 /** A phone's screen: a touch screen, in Chromium's mobile mode too. */
 const phone = (width, height) => ({ hasTouch: true, viewport: { width, height }, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
@@ -271,16 +272,21 @@ test.describe("⇕ TALL on a phone held upright, 390 × 844", () => {
   });
 });
 
-for (const [width, height, whites, what] of [[360, 640, 8, "a phone held upright"], [1024, 768, 22, "a tablet on its side"]]) {
+/** The keys in sight: on a phone, brought up from the bar (a drawer); on a
+ *  tablet they always are. */
+async function keysUp(page, drawer) {
+  if (!drawer) return;
+  await page.locator("#keys-toggle").tap();
+  await expect(page.locator("#keybar")).toBeVisible();
+}
+
+for (const [width, height, whites, what, drawer] of [[360, 640, 8, "a phone held upright", true], [1024, 768, 22, "a tablet on its side", false]]) {
   test.describe(`⇕ TALL on ${what}, ${width} × ${height}`, () => {
-    test.use(what.startsWith("a phone") ? phone(width, height) : { hasTouch: true, viewport: { width, height } });
+    test.use(drawer ? phone(width, height) : { hasTouch: true, viewport: { width, height } });
 
     test(`on ${what} ${width} px wide ⇕ TALL makes the keys taller and keeps as many, each a finger wide`, async ({ page, app }) => {
       await app.boot();
-      if (what.startsWith("a phone")) {
-        await page.locator("#keys-toggle").tap();
-        await expect(page.locator("#keybar")).toBeVisible();
-      }
+      await keysUp(page, drawer);
       const before = await keybedDrawn(page);
       expect(before.whites, "white keys").toBe(whites);
       expect(before.narrowestWhite, "the narrowest white key").toBeGreaterThanOrEqual(44);
@@ -397,6 +403,16 @@ async function holds(page, { whites, finger }, lo, what) {
   expect(await page.locator("#key-span").evaluate((s) => s.selectedOptions[0].textContent), `what SPAN reads ${what}`).toBe(reads);
 }
 
+/** ARP on, its chip up: on a phone on its side (`side`) it takes room
+ *  beside the keys, and this waits for the keybed to narrow (to a width
+ *  read `before`); held upright it sits over the controls, and the keybed
+ *  keeps its width. */
+async function chipUp(page, side, before) {
+  await page.locator("#arp-btn").tap();
+  await expect(page.locator("#arp-chip")).toBeVisible();
+  if (side) await expect.poll(() => page.evaluate(DRAWN).then((d) => d.inside), "the keybed narrower beside the chip").toBeLessThan(before);
+}
+
 const SEVEN = { whites: 7, finger: true };
 const SEVEN_NARROW = { whites: 7, finger: false };
 for (const [width, height, side, rest, chip] of [
@@ -424,22 +440,14 @@ for (const [width, height, side, rest, chip] of [
       await holds(page, rest, 60, "back down");
       // The arp's chip takes room beside the keys on a phone on its side,
       // and the keybed follows it.
-      const before = (await page.evaluate(DRAWN)).inside;
-      await page.locator("#arp-btn").tap();
-      await expect(page.locator("#arp-chip")).toBeVisible();
-      if (side) await expect.poll(() => page.evaluate(DRAWN).then((d) => d.inside), "the keybed narrower beside the chip").toBeLessThan(before);
+      await chipUp(page, side, (await page.evaluate(DRAWN)).inside);
       await holds(page, chip, 60, "the arp's chip up");
       // The C dropped from the top still plays, from the computer's K and
       // from MIDI, and a finger plays the B.
       await expect(page.locator("#midi-ind")).toContainText("●");
       await app.audioState("running");
-      await page.evaluate(() => {
-        const lv = window.__aur.getLive();
-        window.__played = [];
-        const on = lv.noteOn.bind(lv);
-        lv.noteOn = (n, ...rest) => (window.__played.push(n), on(n, ...rest));
-      });
-      const played = () => page.evaluate(() => window.__played);
+      await recordNotes(page);
+      const played = () => notesPlayed(page);
       await page.keyboard.press("k");
       await expect.poll(played, "K plays the C above the keys").toEqual([72]);
       await page.evaluate(() => window.__midiNote(72));
