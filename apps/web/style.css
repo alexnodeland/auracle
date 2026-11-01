@@ -9382,8 +9382,15 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* B's words start under its floor (82%) and end at its box's foot, above
    BLEND: words longer than that room rise over the floor rather than run
    down under BLEND (they did at 1280 px, five lines in a column 165 px
-   wide). */
+   wide). In a column under 200 px (a laptop's, a tablet's, a phone's) they
+   are what changed, which that room holds: where it grew from and how to
+   hear it ran three and four more lines up over B's face; they are in B's
+   title (`renderOffer`). */
 .pf-offer.ready .pf-offer-body, .pf-ghost-body { top: auto; bottom: 0; min-height: 18%; align-content: start; }
+.pf-offer, .pf-offer-ghost { container: pf-offer / inline-size; }
+@container pf-offer (max-width: 199px) {
+  .pf-offer-how, .pf-ghost-how { display: none; }
+}
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-offer-how, .pf-ghost-how { display: none; }
   .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
