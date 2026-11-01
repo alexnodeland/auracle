@@ -17,6 +17,14 @@ const { test, expect, goLevel, landed } = require("./fixtures");
 
 const QUESTION = "Pick the one you’d reach for.";
 
+/** EVOLVE's teaching line drawn by the app (main.js `renderTeach`, which
+ *  draws the six pips and writes the line), not as index.html ships it:
+ *  the page arrives with the desktop's first-pick line already in it, so a
+ *  read before the app has drawn it would pass on the markup alone. */
+async function teachDrawn(page) {
+  await expect(page.locator("#teach-pips i"), "the six pips, drawn").toHaveCount(6);
+}
+
 /** What EVOLVE's head says, as drawn: the headline (empty where it is not
  *  drawn) and the teaching line, each as the eye reads it (innerText). */
 const headSays = (page) => page.evaluate(() => {
@@ -51,6 +59,7 @@ test.describe("a desktop, 1440 × 900", () => {
     await app.boot();
     await goLevel(page, "evolve");
     await landed(page);
+    await teachDrawn(page);
     await expect.poll(() => headSays(page)).toEqual({ headline: QUESTION, line: "6 more picks and it redraws your taste map." });
     const pips = await page.evaluate(PIP_CONTRAST);
     expect(pips.unlit, "six pips, none lit").toBe(6);
@@ -66,6 +75,7 @@ test.describe("a phone, 390 × 844", () => {
     await goLevel(page, "evolve");
     await landed(page);
     await expect(page.locator("#view-evolve .ev-title")).toBeHidden();
+    await teachDrawn(page);
     await expect.poll(() => headSays(page)).toEqual({ headline: "", line: `Play both. ${QUESTION}` });
   });
 });

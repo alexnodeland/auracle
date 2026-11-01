@@ -19,11 +19,12 @@
 //   room under it, and REPLAY is not there with nothing to replay (#531).
 // - TASTE's track takes most of its bar (over 75% of it), its label (*now ·
 //   before any picks*) whole over it rather than beside it, where it took
-//   about 60% of the bar and left the track 40 to 50 px; the track and its ▶
-//   are a finger's height (44 px). On a touch tablet (820 × 1180), where the
-//   label stays beside it, the track still has most of the bar (over 60%)
-//   and the two are a finger's height.
+//   about 60% of the bar and left the track 72 px at 390 × 844 and 57 px at
+//   375 × 667; the track and its ▶ are a finger's height (44 px). On a touch
+//   tablet (820 × 1180), where the label stays beside it, the track still has
+//   most of the bar (over 60%) and the two are a finger's height.
 const { test, expect, goLevel, landed } = require("./fixtures");
+const { PAST_ITS_WORDS } = require("./learning_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
 
@@ -92,7 +93,8 @@ for (const [width, height] of [[390, 844], [375, 667]]) {
       await trackUp(page, app);
       const b = await timeBoxes(page);
       // Beside the track, "now · before any picks" took about 60% of the bar
-      // and left the track 40 to 50 px between ▶ and it (#529).
+      // and left the track 72 px (390 × 844) or 57 px (375 × 667) between ▶
+      // and it (#529).
       expect(b.track.width, `the track's share of a ${b.bar.width.toFixed(0)} px bar`).toBeGreaterThan(0.75 * b.bar.width);
       expect(b.label.bottom, "the label over the track, not beside it").toBeLessThanOrEqual(b.track.top + 1);
       expect(b.label.right, "…inside the bar").toBeLessThanOrEqual(b.bar.right);
@@ -115,21 +117,6 @@ test.describe("TASTE's track on a touch tablet, 820 × 1180", () => {
     expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
   });
 });
-
-/** How far a LEARNING panel runs past what it holds: its bottom, less its
- *  own padding and border, below the lowest of what is drawn in it with
- *  something in it (words or a canvas; an empty list stretched to fill the
- *  panel is not something); 0 or less when it is only as tall as what it
- *  says. `heading` is the id of its heading. */
-const PAST_ITS_WORDS = (heading) => {
-  const box = document.getElementById(heading).closest(".md-panel");
-  const cs = getComputedStyle(box);
-  const inner = box.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth);
-  const drawn = [...box.children]
-    .filter((c) => c.getClientRects().length && (c.textContent.trim() || c.querySelector("canvas")))
-    .map((c) => c.getBoundingClientRect().bottom);
-  return Math.round(inner - Math.max(...drawn));
-};
 
 test.describe("LEARNING's empty panels on a phone, 390 × 844", () => {
   test.use({ ...PHONE, viewport: { width: 390, height: 844 } });

@@ -22,21 +22,7 @@
 // coefficients the spec chooses — one settled, one a guess — delivered as the
 // worker would.
 const { test, expect, goLevel, openCatalog, modelView } = require("./fixtures");
-
-/** How far a LEARNING panel runs past what it holds: its bottom, less its
- *  own padding and border, below the lowest of what is drawn in it with
- *  something in it (words or a canvas; an empty list stretched to fill the
- *  panel is not something); 0 or less when it is only as tall as what it
- *  says. `heading` is the id of its heading. */
-const PAST_ITS_WORDS = (heading) => {
-  const box = document.getElementById(heading).closest(".md-panel");
-  const cs = getComputedStyle(box);
-  const inner = box.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth);
-  const drawn = [...box.children]
-    .filter((c) => c.getClientRects().length && (c.textContent.trim() || c.querySelector("canvas")))
-    .map((c) => c.getBoundingClientRect().bottom);
-  return Math.round(inner - Math.max(...drawn));
-};
+const { PAST_ITS_WORDS } = require("./learning_page");
 
 async function openView(page, view) {
   await goLevel(page, view);
