@@ -2703,7 +2703,7 @@ and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
 The lane keeps clear of every control and level heading (#517), but in the
-one case the last rung below describes. Each time a toast comes on screen,
+cases the last rung below describes. Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in
@@ -2754,17 +2754,18 @@ steps down until one is:
 1. the guide pill gives way while the toast stands over it, its place
    kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
-   accessibility tree. Measured on PERFORM: at 360 × 640 with the face or
-   the XY pad up, and at 375 × 667 and 390 × 664 with the XY pad up, where
-   the band under the pads is the pill's (with the pad down the well keeps
-   its room there since #520, and the toast stands over its floor); at
-   360 × 640, 375 × 667 and 390 × 664 with the keys' drawer up, in the band
+   accessibility tree. Measured on PERFORM with a pick's receipt (46 px on
+   a phone, its action under its words): at 360 × 640 in each of the well's
+   modes; at 375 × 667 and 390 × 664 with the XY pad up, where the band
+   under the pads is the pill's (with the pad down the well keeps its room
+   there since #520, and the receipt stands over its floor); at 360 × 640,
+   375 × 667, 390 × 664 and 390 × 844 with the keys' drawer up, in the band
    between the pads and the keys (55 to 64 px since #520 kept WANDER's dial
-   the pads' height); at 390 × 844 with the XY pad or HOW IT WORKS up; at
-   312 × 675 (a 390 × 844 phone with its text at 125%) with the face or
-   the XY pad up, as one row (below); at 844 × 390
-   for a short toast with the XY pad up; and, for some toasts, at
-   1280 × 720 with the XY pad up;
+   the pads' height); at 390 × 844 with the XY pad or HOW IT WORKS up; and
+   at 312 × 675 (a 390 × 844 phone with its text at 125%) with the face or
+   the XY pad up, as one row (below). On a phone on its side a short toast
+   (one line, no action) with the XY pad up takes this rung at 667 × 375,
+   and stands free at 844 × 390;
 2. on a phone held upright, the banner is one row (`.toasts.tight`): its
    words (two lines at most, the phone's clamp on them) beside its action
    rather than over it (on PERFORM at 312 × 675, in the pill's band);
@@ -2781,9 +2782,16 @@ steps down until one is:
 The last rung is reached with the keys' drawer up on a phone with larger
 text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
 stands above the pads, over the foot of the second row of knobs (their
-labels and the lower edge of their dials, their middles still pressed); on
-a phone on its side it stands over the knobs' labels. Nothing is free there
-to move it to.
+labels and the lower edge of their dials, their middles still pressed). On
+a phone on its side it is reached with the keys up by any toast, and with
+them down by a pick's receipt: at 844 × 390 with the XY pad up, and at
+667 × 375 in each of the well's modes, it stands over the knobs' labels
+and their one-way lines (at 667 × 375 over the top 11 px of the well's XY
+and stage buttons too, their middles free), as on main before #520 (the
+same places, a few pixels apart). At 1280 × 720 with the XY pad up the
+receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
+PATCH stop, also as before; a short toast stands free. Nothing is free
+there to move it to.
 
 On a phone held upright the toast is a banner across the screen, so only
 its height is chosen: the free band nearest the foot of the level, over the
