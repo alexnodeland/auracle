@@ -10,18 +10,24 @@
 // its 44 px ▶ standing outside it over TAUGHT, and the job's words were cut
 // to "refittin…".
 //
-// What this claims, at 1440 × 900, 1280 × 720, 820 × 1180 (a tablet, by
-// finger), 390 × 844 and 375 × 667:
+// What this claims, at 1440 × 900, 1280 × 720, 1040 × 800 (the bank's
+// narrow column), 820 × 1180 (a tablet, by finger), 390 × 844 and
+// 375 × 667:
 //
-// - With main.js held back until the first frame is drawn (its fonts in), the bar's
-//   controls (BANK, the wordmark, ▶, TAUGHT, MODEL, ⌘K), the sound in
-//   hand's right edge and the bank's three tab words stand where they stand
-//   once the boot is over and the pool whole, to half a pixel; and the
-//   layout shifts the browser reports for the bar and the tabs (a
-//   PerformanceObserver for `layout-shift`, scored per source by the API's
-//   own impact × distance) add to under 0.01. The platform is set to
+// - With main.js held back until the first frame is drawn (its fonts in),
+//   the bar's controls (BANK, the wordmark, ▶, TAUGHT, MODEL, ⌘K), the
+//   sound in hand's right edge and the bank's three tab words stand where
+//   they stand once the boot is over and the pool whole, to half a pixel,
+//   and where they stand while POOL's "+N" says sounds are on their way;
+//   and no part of the bar or the tabs is reported moved by the browser (a
+//   PerformanceObserver for `layout-shift`: the largest move of any source,
+//   under a pixel; the bar's old move was 42 px). The platform is set to
 //   Windows, so it reads the same on a Mac and on CI's Linux. Firefox
 //   reports no layout shifts: there the boxes are the claim.
+// - POOL's "+N" stands inside POOL's own tab: shown on a phone's sheet,
+//   where it has the room, and in a bank column, where it has none (at
+//   1040 × 800 it fell over SAVED's word), clipped away, with POOL's
+//   tooltip saying how many are on their way.
 // - With a refit running (the warm start's, held from the engine), the pill
 //   holds its ▶, and the pill, the job slot and TAUGHT do not overlap; the
 //   slot shows its words whole at a desk, and on a phone nothing but the
@@ -30,13 +36,13 @@
 //   alone.
 //
 // What it does not claim: that nothing else at the level moves at boot
-// (PERFORM's own layout settles as its measurements land), or the sound in
-// hand's left edge, which moves as its name does (it grows to the left, so
-// nothing right of it moves).
+// (PERFORM's own layout settles as its measurements land), or the left
+// edges of the sound in hand and the job slot, which move as their words
+// do (each grows to the left, so nothing right of it moves).
 const { test, expect, goLevel } = require("./fixtures");
 
-/** Off Apple platforms, the bar's boxes at the first frame, and the layout
- *  shifts of the bar and the bank's tabs, scored per source. */
+/** Off Apple platforms, the bar's boxes at the first frame, and the largest
+ *  layout shift of any part of the bar or the bank's tabs, in px. */
 const WATCH = `(() => {
   Object.defineProperty(Navigator.prototype, "platform", { configurable: true, get: () => "Win32" });
   Object.defineProperty(Navigator.prototype, "userAgentData", { configurable: true, get: () => ({ platform: "Windows", mobile: false, brands: [] }) });
@@ -50,21 +56,19 @@ const WATCH = `(() => {
     for (const s of LEFT) out[s] = half(document.querySelector(s).getBoundingClientRect().left);
     return out;
   };
-  window.__barShift = { score: 0, sources: [] };
+  window.__barShift = { most: 0, sources: [] };
   try {
     new PerformanceObserver((list) => {
-      const vw = innerWidth, vh = innerHeight;
       for (const e of list.getEntries()) {
         if (e.hadRecentInput) continue;
         for (const s of e.sources || []) {
           const n = s.node && (s.node.nodeType === 1 ? s.node : s.node.parentElement);
-          if (!n || !n.closest(".menubar, .bank-tabs")) continue;
+          // The sound in hand and the job slot grow to the left with their words.
+          if (!n || !n.closest(".menubar, .bank-tabs") || n.closest(".inhand, #job-slot")) continue;
           const a = s.previousRect, b = s.currentRect;
-          const w = Math.min(vw, Math.max(a.right, b.right)) - Math.max(0, Math.min(a.left, b.left));
-          const h = Math.min(vh, Math.max(a.bottom, b.bottom)) - Math.max(0, Math.min(a.top, b.top));
-          const moved = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top)) / Math.max(vw, vh);
-          window.__barShift.score += (Math.max(0, w) * Math.max(0, h)) / (vw * vh) * moved;
-          window.__barShift.sources.push((n.id ? "#" + n.id : n.className) + " at " + Math.round(e.startTime) + " ms");
+          const moved = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top));
+          window.__barShift.most = Math.max(window.__barShift.most, moved);
+          window.__barShift.sources.push((n.id ? "#" + n.id : n.className) + " " + Math.round(moved) + " px at " + Math.round(e.startTime) + " ms");
         }
       }
     }).observe({ type: "layout-shift", buffered: true });
@@ -75,19 +79,37 @@ const WATCH = `(() => {
   document.addEventListener("DOMContentLoaded", () => document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); }))));
 })();`;
 
-// Each size, and what the job slot shows there for a refit: its words whole
-// (""), or nothing but the lamp ("none").
+// Each size, whether POOL's "+N" has the room to show there (`fresh`), and
+// what the job slot shows there for a refit: its words whole (""), or
+// nothing but the lamp ("none").
 const SIZES = [
-  { width: 1440, height: 900, refit: "" },
-  { width: 1280, height: 720, refit: "" },
-  { width: 820, height: 1180, touch: true, refit: "" },
-  { width: 390, height: 844, touch: true, phone: true, refit: "none" },
-  { width: 375, height: 667, touch: true, phone: true, refit: "none" },
+  { width: 1440, height: 900, fresh: false, refit: "" },
+  { width: 1280, height: 720, fresh: false, refit: "" },
+  { width: 1040, height: 800, fresh: false, refit: "" },
+  { width: 820, height: 1180, touch: true, fresh: true, refit: "" },
+  { width: 390, height: 844, touch: true, phone: true, fresh: true, refit: "none" },
+  { width: 375, height: 667, touch: true, phone: true, fresh: true, refit: "none" },
 ];
 
+/** POOL's "+N": its text, whether it shows (not clipped away), and whether
+ *  its box stands inside POOL's tab and clear of SAVED's word. */
+const FRESH = () => {
+  const el = document.getElementById("bank-count");
+  const r = el.getBoundingClientRect();
+  const tab = document.getElementById("bank-tab-pool").getBoundingClientRect();
+  const saved = document.getElementById("bank-tab-saved-w").getBoundingClientRect();
+  return {
+    text: el.textContent,
+    shows: r.width > 2 && r.height > 2,
+    inside: r.left >= tab.left - 0.5 && r.right <= tab.right + 0.5,
+    clear: r.right <= saved.left - 0.5,
+  };
+};
+
 /** The menu bar with a job up: the form the slot shows and its words, what
- *  it shows of them, and every clash (▶ outside the pill, two of the pill,
- *  the slot and TAUGHT overlapping, the words shown cut short). */
+ *  it shows of them, whether the keyboard reaches its STOP, and every clash
+ *  (▶ outside the pill, two of the pill, the slot and TAUGHT overlapping,
+ *  the words shown cut short). */
 const BAR_WITH_A_JOB = () => {
   const box = (s) => document.querySelector(s).getBoundingClientRect();
   const meets = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
@@ -103,22 +125,28 @@ const BAR_WITH_A_JOB = () => {
   const names = Object.keys(parts);
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (meets(parts[names[i]], parts[names[j]])) clash.push(`${names[i]} meets ${names[j]}`);
   if (form !== "none" && words.scrollWidth > words.clientWidth + 0.5) clash.push(`the words shown are cut: "${words.textContent}"`);
+  // Whether the keyboard reaches the slot's STOP.
+  const stop = document.getElementById("job-stop");
+  stop.focus();
+  const reached = document.activeElement === stop;
+  stop.blur();
   return {
     form,
     shown: form === "none" || getComputedStyle(slot).display === "none" ? "" : words.textContent,
     words: document.getElementById("job-text").textContent,
     lamp: document.getElementById("wm-lamp").classList.contains("thinking"),
+    stop: reached,
     clash,
   };
 };
 
 for (const size of SIZES) {
-  const { width, height, touch, phone } = size;
+  const { width, height, touch, phone, fresh } = size;
 
   test.describe(`${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!phone });
 
-    test(`at ${width} × ${height} the menu bar's controls and the bank's tabs are where they stay from the first frame`, async ({ page, app }) => {
+    test(`at ${width} × ${height} the menu bar's controls and the bank's tabs are where they stay from the first frame, and POOL's +N stands inside its own tab`, async ({ page, app }) => {
       await page.addInitScript(WATCH);
       // main.js held until the first frame is read: the frame before it runs.
       await page.route(/\/main\.js(\?.*)?$/, async (route) => {
@@ -131,8 +159,21 @@ for (const size of SIZES) {
       await expect(page.locator("#bank-count"), "POOL's +N gone: the pool whole").toHaveText("");
       await expect(page.locator("#cmdk-btn kbd")).toHaveText("Ctrl K");
       await expect.poll(() => page.evaluate(() => window.__barBoxes()), { message: "the bar and the tabs, against the first frame" }).toEqual(first);
+
+      // Sounds on their way, as the fill says it while it runs: POOL's "+N"
+      // moves no word, and stands inside POOL's tab, shown where it has the
+      // room; POOL's tooltip says it either way.
+      await app.inject({ type: "fill_progress", pool: 12, target: 40, stage: 0, stages: 1 });
+      await expect(page.locator("#bank-count")).toHaveText("+28");
+      await expect.poll(() => page.evaluate(FRESH), "POOL's +N").toEqual({ text: "+28", shows: fresh, inside: true, clear: true });
+      await expect(page.locator("#bank-tab-pool")).toHaveAttribute("title", /28 more sounds still rendering\.$/);
+      await expect.poll(() => page.evaluate(() => window.__barBoxes()), { message: "the bar and the tabs with the +N up, against the first frame" }).toEqual(first);
+      await app.inject({ type: "fill_progress", pool: 40, target: 40, stage: 0, stages: 1 });
+      await expect(page.locator("#bank-count")).toHaveText("");
+      await expect(page.locator("#bank-tab-pool")).not.toHaveAttribute("title", /still rendering/);
+
       const shift = await page.evaluate(() => window.__barShift);
-      expect(shift.score, `the bar's and the tabs' layout shifts: ${shift.sources.join(", ")}`).toBeLessThan(0.01);
+      expect(shift.most, `the bar's and the tabs' layout shifts: ${shift.sources.join(", ")}`).toBeLessThan(1);
     });
 
     test(`at ${width} × ${height} a refit in the menu bar overlaps neither the sound in hand, its ▶ nor TAUGHT, and shows no words cut short`, async ({ page, app }) => {
@@ -149,6 +190,7 @@ for (const size of SIZES) {
         shown: size.refit ? "" : "refitting your taste map…",
         words: "refitting your taste map…",
         lamp: true,
+        stop: false,
         clash: [],
       });
     });
@@ -156,12 +198,21 @@ for (const size of SIZES) {
 }
 
 // On a phone, ⚡ evolve from this (its walk held from the engine, after the
-// warm start's refit has landed) is ⚡ alone in the bar.
-for (const { width, height } of SIZES.filter((s) => s.phone)) {
+// warm start's refit has landed, and said to be stoppable as the worker
+// says it) is ⚡ alone in the bar, and on the smallest the lamp alone. With
+// no room for STOP, the slot offers none: not one unseen that the keyboard
+// could still reach (it could, at 320 px), and its title names the STOP in
+// ⚡'s ▾ on PATCH instead.
+const ZAP_SIZES = [
+  { width: 390, height: 844, form: "icon" },
+  { width: 375, height: 667, form: "icon" },
+  { width: 320, height: 640, form: "none" },
+];
+for (const { width, height, form } of ZAP_SIZES) {
   test.describe(`a phone, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
-    test(`on a phone at ${width} × ${height} ⚡ in the menu bar is its mark alone, clear of the sound in hand and TAUGHT`, async ({ page, app }) => {
+    test(`on a phone at ${width} × ${height} ⚡ in the menu bar is ${form === "icon" ? "its mark" : "the lamp"} alone, clear of the sound in hand and TAUGHT, with no STOP the keyboard can reach unseen`, async ({ page, app }) => {
       await app.holdRequests("refine_from");
       await app.boot({ warmed: false });
       await app.warmStart([1, 4, 7]);
@@ -170,13 +221,18 @@ for (const { width, height } of SIZES.filter((s) => s.phone)) {
       await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
       await page.locator("#rack-evolve").click();
       await expect(page.locator("#job-text")).toHaveText(`⚡ evolving ${name}`);
+      const [asked] = await app.sent({ type: "refine_from" });
+      await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: true });
+      await expect(page.locator("#pt-evolve-stop")).not.toHaveClass(/\bhidden\b/);
       await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), "the bar with ⚡ up").toEqual({
-        form: "icon",
-        shown: "⚡",
+        form,
+        shown: form === "icon" ? "⚡" : "",
         words: `⚡ evolving ${name}`,
         lamp: true,
+        stop: false,
         clash: [],
       });
+      await expect(page.locator("#job-slot")).toHaveAttribute("title", /Stop evolving, in ⚡’s ▾ at PATCH, drops the walk/);
     });
   });
 }
