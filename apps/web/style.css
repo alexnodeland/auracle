@@ -6178,8 +6178,12 @@ input[type="range"]::-moz-range-thumb {
 .pf-hood-n { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; visibility: hidden; }
 .pf-hood.scrolls .pf-hood-n { visibility: visible; }
 /* What is true of a sound whose controls turn none of its knobs (or are
-   still listening), where the rows would be (#526: the pane was blank). */
+   still listening), where the rows would be (#526: the pane was blank).
+   Still listening, or not measured, the status line over the controls says
+   it already: the hood says it where that line is out of sight, a phone's
+   hood pane (below), and keeps its room empty beside it. */
 .pf-hood-none { font-size: var(--t-value); color: var(--silk-dim); text-wrap: balance; }
+.pf-hood.echo { visibility: hidden; }
 /* The rows: one list (a scroller of their own), a fade at each edge that
    cuts one (#526: two or three of seven showed, with no sign of the rest),
    and one column of values sized to the longest value in it (a subgrid),
@@ -8747,6 +8751,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-perform[data-pane="controls"] .pf-hood { display: none; }
   #view-perform[data-pane="hood"] :is(.pf-deck, .pf-pads, .pf-status) { display: none; }
   #view-perform[data-pane="hood"] .pf-hood { flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
+  #view-perform[data-pane="hood"] .pf-hood.echo { visibility: visible; }
   .view.perform .pf-right { padding-bottom: 0; }
 
   /* LEARNING: one of its three panels, the tabs under its headline. */
