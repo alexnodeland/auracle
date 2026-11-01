@@ -1,13 +1,14 @@
-### Fixed: PERFORM on a phone keeps its well, and nothing in PERFORM moves on its own
+### Fixed: PERFORM on a phone keeps its well, and its controls hold still
 
 - **On a small phone the sound's face is back.** At 375 × 667 (an iPhone
   SE) the well holding the sound's face shrank to a strip two pixels tall
   once a preset opened, its **XY** and stage buttons cut off by its edge.
-  A phone held upright shorter than 760 pixels now gives the well what is
-  said elsewhere (the sound's blurb, the line over the controls, each
-  control's two ends and the line under the pads), and the well keeps a
-  face you can read: 114 pixels tall at 375 × 667 with the first steps'
-  pill up.
+  A phone held upright shorter than 760 pixels now gives the well the room
+  of the sound's blurb (not shown on that phone), the line over the
+  controls (a screen reader still hears it), each control's two ends
+  (**HOW IT WORKS** names them) and the line under the pads (read with
+  **OFFER**), and the well keeps a face you can read: 114 pixels tall at
+  375 × 667 with the first steps' pill up.
 - **The pads are one height.** **OFFER** carried *then peek, take or pass*
   inside it, on two to four lines, so it stood twice the height of **PEEK**,
   **TAKE** and **PASS**; at 1440 pixels **PEEK**'s and **TAKE**'s keys sat
@@ -17,29 +18,35 @@
   **OFFER** on a phone, and its word (*still*) sits on its name's line.
 - **B's label is never under XY.** In a short well B's amber **B** rose
   under the corner's buttons, and its words ran down under **BLEND**. Now
-  the two faces stand under the corner's row on a phone, B's words end
-  above **BLEND** (in a narrow column, what changed alone: where it grew
-  from and how to hear it are in B's tooltip), and in a well too short for
-  both a phone's **BLEND** stands in the corner's row instead.
-- **PERFORM holds still.** The controls moved by themselves a few seconds
+  on a phone or a touch screen the two faces stand under the corner's row
+  while B holds an offer, and B's words end above **BLEND**. On a laptop or
+  a tablet, where B's column is narrow, what changed is one line and where
+  it grew from and how to hear it are a size smaller, the two faces
+  standing a little higher to leave them room. On a phone B says only what
+  changed (the rest is in B's tooltip), and in a well too short for all of
+  it, **BLEND** stands in the corner's row instead.
+- **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and
   again when B filled (**OFFER**'s words changed length). The hood, the
-  line over the controls and each control's own line now keep their room
-  whatever they say.
+  line over the controls and each control's own line (two lines, on a
+  phone on its side too, where a one-way control's arrow stands over its
+  word) now keep their room whatever they say.
 - **Under the hood, every value and name is whole.** Values were cut to
-  *1.54 k…* or *a +12…*, and names to *ENV / OU…*. The values now share one
-  column as wide as the longest, and a name too long for its room wraps.
-  Two modules of a kind are numbered as the rack lays them out, left to
-  right (*LFO 1 rate*, *LFO 2 rate*), where two rows read *LFO rate*. When
-  the hood has more rows than it shows, its heading says how many are in
-  sight (*3 of 9*) and the edge that cuts them fades. A row you press shows
-  it, and on a phone a sound whose controls turn none of its knobs says so
-  under the hood, where the pane was blank.
+  *1.54 k…* or *a +12…* (a mix's balance such as *a +2.7 dB* lost its
+  unit, and in Chromium on Linux so did *1.78 kHz* and *−12.0 dB*), and
+  names to *ENV / OU…*. The values now share one column as wide as the
+  longest, so each keeps its unit, and a name too long for its room wraps. Two modules of a kind are numbered there as the rack lays them
+  out, left to right (*LFO 1 rate*, *LFO 2 rate*), where two rows read
+  *LFO rate*. When the hood has more rows than it shows, its heading says
+  how many are in sight (*3 of 9*) and the edge that cuts them fades. A row
+  you press shows it, and on a phone a sound whose controls turn none of
+  its knobs says so under the hood, where the pane was blank.
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.
 - **Words on a narrow phone fit.** PERFORM's **under the hood** tab, cut by
   two pixels at 375 wide, and EVOLVE's **⇄ CIRCUIT**, a pixel past its box
-  at 360, are whole; *re-checking* no longer breaks at its hyphen; the
-  *vel* tick stands clear of BRIGHT's dial; and EVOLVE's *◇ random pair · a
-  fair test* breaks after its dot, never before it.
+  at 360, are whole; *re-checking* no longer breaks at its hyphen; on a
+  phone held upright, a tablet or a desk the *vel* tick stands clear of
+  BRIGHT's dial; and EVOLVE's *◇ random pair · a fair test* breaks after
+  its dot, never before it.
