@@ -2,9 +2,10 @@
 // for is on that screen, everything pressed is a finger's size, and no label
 // is stood one word to a line.
 //
-// What this claims, on a phone held upright (360 × 640; 390 × 664, an
-// iPhone 13 in Safari with its bars; 390 × 844; 430 × 932) and on its side
-// (844 × 390), with touch, with the keys' drawer closed and open:
+// What this claims, on a phone held upright (360 × 640; 375 × 667, an
+// iPhone SE; 390 × 664, an iPhone 13 in Safari with its bars; 390 × 844;
+// 430 × 932) and on its side (844 × 390), with touch, with the keys'
+// drawer closed and open:
 //
 // - At every level the page scrolls neither way, the level does not run
 //   past its screen, and nothing in it scrolls (an element that scrolls and
@@ -83,7 +84,7 @@ const { rackAtRest, walkRightEdge } = require("./patch_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
 // The lists a finger scrolls (a phone's own lists do): nothing else may.
-const LISTS = ["#bank-list", ".nb-body", "#nb-groups", ".pf-hood", ".md-weighs", "#cmdk-list"];
+const LISTS = ["#bank-list", ".nb-body", "#nb-groups", ".pf-hood-grid", ".md-weighs", "#cmdk-list"];
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 // With the keys up, what a level keeps for the hands (PERFORM's controls,
 // EVOLVE's PLAY and PICK, the rack, the maps); what is for looking at gives
@@ -202,6 +203,13 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     if (!reachable(e) || getComputedStyle(e).textOverflow !== "ellipsis") continue;
     if (e.scrollWidth > e.clientWidth) out.push(`${name(e)} is cut: ${e.scrollWidth} in ${e.clientWidth}`);
   }
+  // …nor by its box, where a label is clipped rather than cut (PERFORM's
+  // tab's words ran past it unseen, "under the hood" 80 px in 78 at 375 px;
+  // EVOLVE's ⇄ CIRCUIT 63 in 62 at 360), nor a value or a name under the
+  // hood, each whole in its column (#520, #526).
+  for (const e of view.querySelectorAll("#view-perform [role=tab], .duel-corner button, .pf-hood-val, .pf-hood-name")) {
+    if (reachable(e) && e.scrollWidth > e.clientWidth) out.push(`${name(e)} runs past its box: ${e.scrollWidth} in ${e.clientWidth}`);
+  }
   // Each stop's name in the bar along the bottom is whole.
   for (const rl of document.querySelectorAll("#rail .rl")) {
     if (rl.offsetParent && rl.scrollWidth > rl.clientWidth + 1) out.push(`"${rl.textContent}" is cut: ${rl.scrollWidth} in ${rl.clientWidth}`);
@@ -273,7 +281,7 @@ async function eachLevelFits(page, keys) {
   }
 }
 
-for (const [width, height] of [[360, 640], [390, 664], [390, 844], [430, 932], [844, 390]]) {
+for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [844, 390]]) {
   test.describe(`a phone, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
