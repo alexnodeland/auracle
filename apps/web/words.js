@@ -616,6 +616,14 @@ export function capital(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+/** A line of short phrases (`◇ random pair · a fair test`) that breaks
+ *  between them, never inside a mark: a leading mark keeps to its word and
+ *  each separator to the phrase before it, so a second line never opens on
+ *  "·" (#520: EVOLVE's foot read "◇ random pair" over "· a fair test"). */
+export function keepTogether(line) {
+  return String(line).replace(/^([◇⇄↓]) /, "$1 ").replace(/ · /g, " · ");
+}
+
 /** A module's name under the hood: its rack title, and where the rack has
  *  more than one module of that title, its place among them, counted as
  *  the rack lays them out, left to right from the patch's start toward OUT
