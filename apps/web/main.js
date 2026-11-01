@@ -163,7 +163,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //    over what it would move (a refit's views land through it, #300);
 //    refit.js: what a refit landing does.
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
-//    finger wide (#518): as many octaves as fit, or part of one.
+//    finger wide (#518): as many octaves as fit, or C to B.
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest

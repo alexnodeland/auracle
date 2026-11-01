@@ -203,8 +203,9 @@ On a phone held upright:
 - **KEYS** at the bar's end brings the keys up over it: the octave, the
   volume, **REC** (its dot) and **KEYS ⋯** on one row, and one octave across
   the screen under them, each white key at least 44 px wide and each black
-  key 28 (on a phone narrower than 359 px, part of an octave from its C, C
-  to B at 320 px, which **SPAN** in **KEYS ⋯** names). **KEYS ⋯** rises
+  key 28 (on a phone narrower than 359 px, C to B, which **SPAN** in
+  **KEYS ⋯** names: the top C is the next octave’s lowest key, a tap on the
+  octave’s up arrow away). **KEYS ⋯** rises
   from them as wide as the screen, its controls in full rows, MIDI a button
   among them. **KEYS** again puts them away.
 - The bank rises from the bottom. Pull its handle down, or tap it, to put it
@@ -233,11 +234,13 @@ On a phone held upright:
 
 On a phone on its side, the levels stay at the right edge with the keys'
 button (a small keybed) under them, and the keys come up from the bottom in
-one row, between the octave's arrows and the volume, each white key at least
-44 px wide: an octave of them from about 720 px across (840 with the
-arpeggiator's chip beside them), and on a narrower phone part of one, from
-its C; **KEYS ⋯** rises from them with its rows two to a line. **⇕ TALL** leaves them one row there, so
-PERFORM's pads above them stay in reach.
+one row, between the octave's arrows and the volume: an octave of them from
+about 720 px across (840 with the arpeggiator's chip beside them), each
+white key at least 44 px wide, and on a narrower phone C to B, at 44 px a
+key from about 677 px (796 with the chip) and narrower under that, so every
+note keeps a key; **KEYS ⋯** rises from them with its rows two to a line.
+**⇕ TALL** leaves them one row there, so PERFORM's pads above them stay in
+reach, and says it waits for a taller screen.
 Each level is one screen there too, LEARNING's map beside what it weighs and
 its forecasts. On any touch screen the levels' stops are a finger's size.
 
