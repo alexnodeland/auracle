@@ -6694,12 +6694,16 @@ const TOUCH = window.matchMedia("(pointer: coarse)");
 let builtSpan = 0;
 /** The span the keybed shows: the one chosen, on a touch screen as much of
  *  it as fits the keybed's width with a white key a finger wide. While the
- *  keybed has no size (the keys' drawer put away) it keeps what it shows,
- *  or first guesses from the window's width (the drawer's, on a phone held
- *  upright), and its ResizeObserver builds it again once it has one. */
+ *  keybed has no size (the keys' drawer put away, on a phone) it keeps what
+ *  it shows, or first guesses what the drawer will hold, so SPAN and ⌘K's
+ *  hint say it before it is up: on a phone held upright the window's width;
+ *  on one on its side one octave, as its drawer's one row never holds two
+ *  (two need 660 px beside about 360 of controls, and a short screen is at
+ *  most 999 wide). Its ResizeObserver builds it again once it has a size. */
 function keybedSpan() {
   if (!TOUCH.matches) return perf.keySpan;
-  return shownSpan(perf.keySpan, $("piano").clientWidth) ?? (builtSpan || shownSpan(perf.keySpan, window.innerWidth) || perf.keySpan);
+  const guess = () => (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(perf.keySpan, window.innerWidth));
+  return shownSpan(perf.keySpan, $("piano").clientWidth) ?? (builtSpan || guess() || perf.keySpan);
 }
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const KEYMAP = {

@@ -8921,11 +8921,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A phone on its side keeps its drawer one row, so the level over it keeps
    its room (a second line hid PERFORM's pads), and the row gives the keybed
    what it can: the octave's arrows close, the volume without its words,
-   REC its dot, and the keybed as tall as the drawer was. An octave of
-   44 px keys fits beside them from 844 px wide, the arp's chip up too. */
+   REC its dot, and the keybed as tall as the drawer was (⇕ TALL, which
+   did nothing here, makes it taller). An octave of 44 px keys fits beside
+   them from 844 px wide, the arp's chip up too. */
 @media (max-height: 500px) and (max-width: 999px) {
   .keybar { gap: var(--s2); padding: var(--s2); }
   .piano { height: 64px; }
+  .app.bigkeys .piano { height: clamp(88px, 28vh, 140px); }
   .keys-side { width: auto; flex-direction: row; align-items: center; }
   .keys-side .panel-label { display: none; }
   .keys-side .oct { gap: 0; }
