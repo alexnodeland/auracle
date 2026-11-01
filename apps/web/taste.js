@@ -90,6 +90,15 @@ export function createTaste(host) {
     ctx.fillText(s, x * dpr, y * dpr);
     ctx.restore();
   }
+  /** A canvas's own box, in CSS px as it is laid out (a move's scale
+   *  aside, and to the fraction: a box 293.3 px wide is drawn 293.3 px
+   *  wide), or 0 × 0 while it is not drawn at all (its pane or its level
+   *  hidden). */
+  function boxOf(cv) {
+    if (!cv.getClientRects().length) return { w: 0, h: 0 };
+    const cs = getComputedStyle(cv);
+    return { w: parseFloat(cs.width) || 0, h: parseFloat(cs.height) || 0 };
+  }
   function sizeCanvas(cv, w, h) {
     const dpr = window.devicePixelRatio || 1;
     const W = Math.round(w * dpr);
@@ -265,9 +274,9 @@ export function createTaste(host) {
     }
   }
 
+  // The map's canvas fills the well: drawn at its box, to the fraction.
   function measureMap() {
-    W = Math.max(200, well.clientWidth);
-    H = Math.max(160, well.clientHeight);
+    ({ w: W, h: H } = boxOf(cv));
     // The switch stands in the well, whose corner is the map's: its offsets
     // are px on the map, at the size this pointer draws it (44 px tall on a
     // touch screen, style.css), and no move between the levels scales them.
@@ -734,8 +743,8 @@ export function createTaste(host) {
     const on = trackOn();
     time.classList.toggle("on", on);
     if (!on || visible !== "taste") return;
-    const w = Math.max(40, track.clientWidth);
-    const h = Math.max(20, track.clientHeight);
+    const { w, h } = boxOf(tcv);
+    if (!w || !h) return;
     const ctx = sizeCanvas(tcv, w, h);
     ctx.clearRect(0, 0, w, h);
     const es = history.entries;
@@ -1355,9 +1364,9 @@ export function createTaste(host) {
 
   // ---------- its forecasts ----------
   const stripCv = $("md-strip-cv");
-  let SW = 0;
-  // Tall enough that the labels' descenders stay inside it.
-  const SH = 48;
+  // Its box (`.md-strip`, tall enough that the labels' descenders stay
+  // inside it), as laid out: 0 while its pane is hidden.
+  let SW = 0, SH = 0;
   function scored() {
     return geom.scoredForecasts(host.engine().forecasts);
   }
@@ -1505,11 +1514,14 @@ export function createTaste(host) {
     drawDirection();
     drawStrip();
   }
+  // Each canvas is drawn at the size its box has when it shows, at the
+  // screen's pixel ratio. A canvas in a hidden pane (a phone shows one of
+  // LEARNING's panels at a time) has no box, and is not drawn until its tab
+  // shows it: it used to be sized then, at a floor of 120 px, and stretched
+  // to its pane's width when shown (#524).
   function resizeLearning() {
-    const wl = mdCv.parentElement;
-    MW = Math.max(160, wl.clientWidth);
-    MH = Math.max(120, wl.clientHeight);
-    SW = Math.max(120, stripCv.parentElement.clientWidth);
+    ({ w: MW, h: MH } = boxOf(mdCv));
+    ({ w: SW, h: SH } = boxOf(stripCv));
   }
 
   // =====================================================================
@@ -1526,12 +1538,16 @@ export function createTaste(host) {
   });
   mapSized.observe(well);
   mapSized.observe(tog);
-  new ResizeObserver(() => {
+  // The canvases themselves, not the level: a pane's tab showing one
+  // changes its box and not the level's.
+  const learningBoxes = new ResizeObserver(() => {
     if (visible !== "learning") return;
     resizeLearning();
     drawDirection();
     drawStrip();
-  }).observe($("view-learning"));
+  });
+  learningBoxes.observe(mdCv);
+  learningBoxes.observe(stripCv);
 
   // Whether the places' settle, when it comes, is a refit's, said aloud.
   let settleSays = false;
