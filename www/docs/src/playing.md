@@ -94,20 +94,24 @@ is on, and its tooltip names which:
 | **SYNC** | Puts the patch’s step sequencers on the tempo, below |
 | **GLIDE** | How long a note takes to slide into the next when you play a line. Chords stay clean |
 | **⇕ TALL** | A taller keybed, for fingers. The rack zooms to fit what is left |
-| **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys. On a touch screen it offers only those that fit with each white key a finger wide |
+| **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys. On a touch screen it offers only those that fit with each white key a finger wide, and on a phone too narrow for one octave it names the notes shown (*C–B*) |
 | **◼ SILENCE** | Silences every voice at once |
 
 **KEYS ⋯** stays open while you play through it (the keybed, the octave,
 HOLD), and folds on a click outside the keys bar or <kbd>Esc</kbd>.
 
 The keybed’s width starts at three octaves for a mouse. On a touch screen a
-white key is never narrower than a finger, 44 px, wherever an octave of them
-fits, and a black key never under 28 px: the keybed starts with as many
-octaves as fit at that size, and shows that many again when you turn the
-screen (on a tablet two held upright and three on its side, on a larger one
-three and four, on a phone one). The narrow sizes center on the computer
-keyboard’s octave, so what you see matches what your keys play. The height
-and width persist.
+white key is never narrower than a finger, 44 px, and a black key never
+under 28 px: the keybed starts with as many octaves as fit at that size, and
+shows that many again when you turn the screen (on a tablet two held upright
+and three on its side, on a larger one three and four, on a phone one). A
+phone too narrow for an octave of them (under 359 px held upright; on its
+side under about 720 px, or 840 with the arpeggiator’s chip beside the keys)
+shows part of one: from its C up as far as fits, C to B on a 320 px phone.
+The octave’s label still names that C, and the computer’s keys and MIDI
+still play every note. The narrow sizes center on the computer keyboard’s
+octave, so what you see matches what your keys play. The height and width
+persist.
 
 On a touch tablet the octave and the controls sit on a line of their own,
 with the keybed the width of the screen under them. On a phone the keys are a

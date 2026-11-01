@@ -5,13 +5,21 @@
   volume: 15 keys of 18 px on an iPad held upright, the black ones 9 px. The
   octave and the controls now sit on a line of their own, with the keybed
   the width of the screen under them. On a touch screen a white key is now
-  at least 44 px wide and a black key at least 28, wherever an octave of
-  them fits: the keybed shows as many octaves as fit at that size (on a
-  tablet two held upright and three on its side, on a larger one three and
-  four, on a phone one) and fits itself again when you turn the screen.
-  **SPAN** in **KEYS ⋯** offers only the widths that fit, and a phone's
-  keybed now runs edge to edge, so its octave is a finger wide down to a
-  360 px phone (`keys_touch.spec.js`, #518).
+  at least 44 px wide and a black key at least 28: the keybed shows as many
+  octaves as fit at that size (on a tablet two held upright and three on
+  its side, on a larger one three and four, on a phone one) and fits itself
+  again when you turn the screen. **SPAN** in **KEYS ⋯** offers only the
+  widths that fit, and a phone's keybed now runs edge to edge
+  (`keys_touch.spec.js`, #518).
+- **A phone too narrow for an octave plays part of one, a finger wide a
+  key.** Where eight white keys of 44 px don't fit (a phone under 359 px
+  held upright; on its side, under about 720 px, or 840 with the
+  arpeggiator's chip beside the keys), the keybed drew its octave narrower,
+  down to 38 px a key and 23 with the chip. It now draws part of an octave
+  from its C, as far up as fits: C to B on a 320 px phone, C to A on a
+  667 px phone on its side. **SPAN** names the notes shown (*C–B*), and the
+  computer's keys and MIDI still play every note (`keys_touch.spec.js`,
+  #518).
 - **On a phone, KEYS ⋯ rises from the keys and takes a finger.** It floated
   in the middle of the screen over PERFORM's dials, its first row a lone
   *midi ?* that did not look like a button, and **SYNC** on a row of its
@@ -19,7 +27,6 @@
   controls in full rows, with **MIDI** a button saying its state beside
   **⇕ TALL**. Every control in it is at least 44 px tall on a touch screen,
   **GLIDE**'s fader (26 px) and the arpeggiator's settings included. On a
-  phone on its side the keys stay one row, and an octave of them is a
-  finger wide from 844 px across (`keys_touch.spec.js`, #533).
+  phone on its side the keys stay one row (`keys_touch.spec.js`, #533).
 - **In Firefox the arpeggiator's tempo is a plain field**, without the spin
   arrows the other browsers never showed.

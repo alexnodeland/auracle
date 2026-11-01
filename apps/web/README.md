@@ -415,7 +415,11 @@ to a pinned `role="alert"` strip that stays until resolved.
   under 44 px (`keybed.js` `shownSpan`, over the width main.js measures,
   `keybedSpan`, built again when the width changes but never under a
   finger), a black key under 28, and SPAN offers only what fits, said again
-  at every new width (`keybedRoom`; #518). A touch tablet's bar is two
+  at every new width (`keybedRoom`; #518). Where not even an octave fits (a
+  phone under 359 px held upright, or on its side beside the drawer's
+  controls) the keybed is part of one, from its C up as far as fits, and
+  SPAN's one option reads its notes (*C–B*, `spanLabel`); the saved span
+  stays whole octaves. A touch tablet's bar is two
   lines, the octave and the cluster over a keybed the screen's width.
 - **A phone and a narrow window** (#134): every size boots, and the
   stylesheet alone picks the shape (its last section). At 999 px and under
