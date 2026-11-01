@@ -15,15 +15,26 @@
   TAUGHT count, and the job's words were cut to *refittin…*. The pill keeps
   its size. Held upright, a phone shows a generation or ⚡ as ⚡ (on one
   320 px wide, as the lit lamp after the wordmark), and a refit, a file or
-  an edit you kept as the lamp alone; STOP is then EVOLVE POOL's, or STOP
-  EVOLVING in ⚡'s ▾ on PATCH. At any size, where the words don't fit the
-  menu bar shows a shorter word (*⚡ 3/10*, *refitting…*) rather than a cut
-  one, and the whole words are its tooltip. On a phone, Space waiting for
-  an edit is ▶'s dotted ring, and a screen reader hears the words.
+  an edit you kept as the lamp alone. At any size, where the words don't fit
+  the menu bar shows a shorter word (*⚡ 3/10*, *refitting…*) rather than a
+  cut one, and the whole words are its tooltip. On a phone, Space waiting
+  for an edit is ▶'s dotted ring, and a screen reader hears the words. On a
+  phone under 440 px wide the wordmark drops its word and keeps its lamp, so
+  the bar has room for a TAUGHT count of four figures (at 412 px a count of
+  10 ran the bar off the screen's edge).
+- **On a phone, the lit lamp opens the job.** Where the menu bar has no room
+  for the job's words, tap the lit lamp after the wordmark: a small sheet
+  under the bar says the job's words and what it is, with STOP while the job
+  can be stopped. A tap anywhere else, or Esc, closes it; Tab reaches the
+  lamp and Enter opens it. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ on
+  PATCH, still stop it too. Nothing in the bar moves as the sheet opens or
+  as a job starts or ends.
 - **The model view's tag no longer covers the buttons and headings under
   it.** *What it believes, from 8 picks* stood centered under the menu bar,
   over KEEP and BACK on a desktop, over CONTROLS on a laptop and over each
   level's title on a phone. It now stands in the menu bar where there's
   room, and otherwise in the first free strip of the level you're at, clear
-  of every control, heading and word the view shows. Toasts keep clear of
-  it.
+  of every control, heading and word the view shows. On a small phone, where
+  PERFORM has no free strip, the first steps' pill makes way for it, as it
+  does for a toast, and is back once the view goes or the tag has said its
+  words. Toasts keep clear of it.

@@ -229,9 +229,18 @@ On a phone held upright:
   as ⚡ while ⚡ or a generation breeds (on a phone 320 px wide, as the lamp
   after the wordmark alone), and as the lamp alone while a refit runs, an
   edit you kept waits, or a file is on its way; the job’s words are read by
-  a screen reader. Its **STOP** is then in the level: **EVOLVE POOL**’s for
-  a generation, and **STOP EVOLVING** in ⚡’s ▾ on PATCH for ⚡. Nothing in
-  the bar overlaps, and nothing in it moves as the instrument starts.
+  a screen reader. Then the lit lamp is a button, a finger's size: a tap on
+  it opens a small sheet under the menu bar with the job’s words, what it
+  is, and its **STOP** while it can be stopped; a tap anywhere else closes
+  it. From the keyboard, <kbd>Tab</kbd> reaches the lamp, <kbd>Enter</kbd>
+  opens the sheet with the focus on **STOP**, and <kbd>Esc</kbd> closes it
+  with the focus back on the lamp; a screen reader hears the sheet as a
+  dialog named by the job’s words. **EVOLVE POOL**’s **STOP** and **STOP
+  EVOLVING** in ⚡’s ▾ on PATCH are there too. On a phone under 440 px wide
+  the wordmark keeps its lamp and drops its word, so the bar has room for
+  **TAUGHT** at four figures. Nothing in the bar overlaps, and nothing in
+  it moves as the instrument starts, as a job starts or ends, or as the
+  sheet opens.
 - In the levels, the bank and the keys, every button, tab and field is at
   least 44 px each way, a finger's size. Two things are the exception: what is
   drawn on the rack at its zoom (a tapped module opens its settings in a

@@ -122,8 +122,12 @@ believes, from 18 picks*, or *still guessing · 4 more picks and it fits*
 before its first fit. The tag stands where it covers no control, heading or
 word of the view: in the menu bar where it has room, else in the first free
 strip of the level, over its picture if need be, so it moves from level to
-level. On a phone with no free strip (PERFORM on a small phone) it isn’t
-shown, and a screen reader still reads it. A key pressed while you hold <kbd>⌥</kbd> (a level key
+level. On a phone with no free strip (PERFORM on a small phone, whose last
+strip is the first steps’ pill’s) the pill makes way, as it does for a
+toast: the tag stands in its place, and the pill is back when the view goes,
+or, with the view tapped on, once the tag has said its words and settled
+away. On a phone 320 px wide, where even the pill’s place has PERFORM’s pads
+under it, the tag isn’t shown, and a screen reader still reads it. A key pressed while you hold <kbd>⌥</kbd> (a level key
 such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up; in a text
 field or under a dialog <kbd>⌥</kbd> is left alone.
 

@@ -70,7 +70,7 @@ fitted again from it.
 
 The job slot in the menu bar says *Downloading your taste…*, with the lamp
 lit (on a phone, with no room in the menu bar for the words, the lamp
-alone), from the moment you choose it until the file is ready. Then a toast
+alone, and a tap on it says them), from the moment you choose it until the file is ready. Then a toast
 counts what it holds: *Downloaded your taste
 (auracle-profile.json): 52 picks, 4 stars, and 2 cuts.*
 

@@ -213,14 +213,22 @@ TASTE's map), inside a picture if need be and never across its edge. On a
 phone held upright with no such spot it is a banner across the screen, as a
 toast is there (over both EVOLVE cards, under their corners); with nowhere
 free even so (PERFORM at 375 × 667, whose one band under the pads is the
-guide pill's and the toasts') it stands aside (`.aside`), unseen, still a
-status. It is placed as the view comes up, as a level lands, on a resize, and
+guide pill's), the guide pill makes way for it, by the toast lane's own rung
+and rule: each place is tried again with the pill's box out of what it keeps
+clear of (`laneObstacles`' `guide`), and while the tag says its words over
+the pill, `laneOverGuide` keeps the pill unseen (`.under-toast`), for the
+tag or a toast alike, until both have gone or moved off it (the view down,
+or a tapped view's words settled away: shell.js's `host.modelTagSettled`).
+Only with no pill to make way, or its place no freer (PERFORM at 320 × 640,
+whose pill stands over the pads), does it stand aside (`.aside`), unseen,
+still a status. It is placed as the view comes up, as a level lands, on a resize, and
 a frame after anything the lane watches, the bar's parts or the tag itself
 change size (`tagLater`); it takes no pointer, so no hand holds it. A toast
 keeps clear of it while it says its words (`modelTagSaid`, in
 `laneObstacles`). It used to stand centered under the bar whatever was there:
 over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720 and each
-level's title on a phone. `model_view_tag.spec.js` holds it at six sizes. A
+level's title on a phone. `model_view_tag.spec.js` holds it at six sizes,
+and the pill making way for it at 375 × 667, held and tapped. A
 hold never ends a tapped view. The
 timer starts in the same capture listener as the level keys, under the same
 rules (a text field and a modal dialog keep ⌥), and any other keydown while it
@@ -2560,21 +2568,50 @@ exactly while it holds one: both are drawn from `lampJobs` (`lampOn`/`lampOff`,
 one count per job kind) in `renderJobSlot`. The estimate counts down from the
 worker's last one (`breedLeft`), in words.js's words (`jobEta`). Where the
 bar has no room for the words, the slot shows a word (`short`: *⚡ 3/10*,
-*⚡ evolving*, *refitting…*, *keeping…*, *Opening…*), then ⚡ alone for ⚡'s
-and a generation's jobs (`icon`), and with no room for that either, or for
-a job with no mark, it stands aside (`none`) and the lamp is the sign: never
-words cut short (#521). Neither of the last two has STOP, nor a tab stop for
-one unseen: EVOLVE POOL's STOP and STOP EVOLVING in PATCH's ⚡ menu have it,
-and the slot's title names that one (`stopThere`) where it would name its
-own (`stopHere`). `fitJobSlot` tries each form longest first in one task and
+*⚡ evolving*, *refitting…*, *keeping…*, *Opening…*, *Downloading…*, the
+words voice.md's table holds), then ⚡ alone for ⚡'s and a generation's jobs
+(`icon`), and with no room for that either, or for a job with no mark, it
+stands aside (`none`) and the lamp is the sign: never words cut short
+(#521). Neither of the last two has STOP, nor a tab stop for one unseen:
+EVOLVE POOL's STOP and STOP EVOLVING in PATCH's ⚡ menu have it, and the
+slot's title names that one (`stopThere`) where it would name its own
+(`stopHere`). `fitJobSlot` tries each form longest first in one task and
 keeps the first not cut, again whenever the bar's other parts change size
 and on a resize; the words stay the slot's text, for a screen reader, and
 its title.
+
+With either of the last two, the lit lamp is a button (`#lamp-btn`,
+`lampAsks`; the maintainer's call of 2026-11-01: state stays in sight, and
+the job and its STOP one tap away in the bar). It is 44 px, absolutely
+placed over the lamp and the end of the wordmark in the wordmark's box
+(`.brand-box`), a sibling of the link and not inside it, so it comes and
+goes with no change to the bar's flow; it is named by the job's words, with
+`aria-haspopup="dialog"` and `aria-expanded`. Its tap, or Enter or Space on
+it, opens the job sheet (`#job-sheet`, `setJobSheet`): a non-modal dialog
+outside the menu bar (which clips what hangs off it), fixed under the bar
+from the lamp and inside the window, named by the job's words and described
+by what the job is (the slot's title, which a touch screen never shows), with
+STOP while the job can be stopped (`stopSlotJob`, the slot's own STOP's).
+The focus goes into it, so a screen reader says the dialog: opened from the
+keyboard, to its STOP; with a tap or a click, to the sheet itself, since a
+click parks the focus on no button (main.js's click rule: Space on a STOP
+holding the focus would stop the job rather than play). A press anywhere but the sheet
+and the lamp closes it (a capture listener, as KEYS ⋯'s), and so do Esc
+(`escFloats`, the focus back on the lamp, the model view left as it is) and
+the focus leaving it for anything but the lamp. Its words follow the job in
+place (the estimate counts down in it), so its STOP is never rebuilt under
+a finger; a STOP that goes while it has the focus hands it to the sheet;
+the job over, or its words back in the slot with their STOP, the button and
+the sheet go, the focus, if it was in the sheet, to the wordmark.
 The sound in hand's pill never narrows for it (`flex: none`): on a phone it
 shrank to 47 px with its ▶ over TAUGHT. On a phone the pill is its face and
 ▶ only, Space's waiting words said to a screen reader and not shown, so at
-390 × 844 and 375 × 667 a refit is the lamp and ⚡ a chip of its own (at
-320 × 640, the lamp too). GENERATIONS
+412 × 915, 390 × 844 and 375 × 667 a refit is the lamp and ⚡ a chip of its
+own (at 320 × 640, the lamp too). Under 440 px the wordmark keeps its lamp
+and drops its word (it used to under 400): with the pill keeping its size,
+the word, the lamp, the pill, TAUGHT, MODEL and ⌘K ran the bar past a
+412 px window by 8 px once TAUGHT reached 10, and cut ⌘K at 100; under 440
+TAUGHT has room for four figures. GENERATIONS
 (`#gen-count`) is on EVOLVE's cap line.
 EVOLVE POOL is its own progress bar while it breeds, with a stop beside it.
 
@@ -2593,7 +2630,10 @@ is clipped, kept in the tab's name, and POOL's title says the sentence
 (`fillSays`). Off Apple platforms the hints used to arrive with main.js,
 about 0.4 s in, and widen both buttons, pushing the sound in hand 42 px
 left. `menu_bar_still.spec.js` holds the bar's boxes at the first frame
-against the boot's end and against the *+N* up.
+against the boot's end and against the *+N* up, the bar inside the window
+with TAUGHT at 1280, and the lamp's button and sheet at five sizes with the
+bar's boxes the same before a job, during it, with the sheet open and after
+it.
 
 ## Toasts
 
@@ -2661,7 +2701,8 @@ With no spot free of every control (a level crowded at its size), it
 steps down until one is:
 
 1. the guide pill gives way while the toast stands over it, its place
-   kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
+   kept, and is back when it goes (`laneOverGuide`, which does the same for
+   the model view's tag while it says its words): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
    accessibility tree. Measured on PERFORM: at 375 × 667 in each of the
    well's modes, where the band under the pads is the pill's; at 390 × 844

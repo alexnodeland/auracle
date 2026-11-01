@@ -186,7 +186,7 @@ anything you ask for while it runs waits for it.
 
 While a refit runs, the job slot in the menu bar says *refitting your taste
 map…*, and the amber lamp after the wordmark is lit (on a phone, with no room
-in the menu bar for the words, the lamp alone). The reference has [the fit and the
+in the menu bar for the words, the lamp alone, and a tap on it says them). The reference has [the fit and the
 reweighting](../../reference/taste/posterior.html) and [how pairs are
 dealt](../../reference/search/acquisition.html).
 ```
@@ -208,7 +208,8 @@ unchanged*, or *couldn’t start*. The job slot in the menu bar shows it at
 every level: the walks with the time left (*⚡ breeding 3/10 · about 40 s*)
 and **STOP**, or *⚡ 3/10* and **STOP** where the menu bar has less room. On
 a phone held upright it is ⚡ alone (on one 320 px wide, the lamp alone),
-and **EVOLVE POOL**’s is the one **STOP**.
+with no **STOP**: a tap on the lit lamp after the wordmark shows the words
+and **STOP**, and **EVOLVE POOL**’s **STOP** is there too.
 **GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will
