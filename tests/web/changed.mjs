@@ -78,7 +78,7 @@ export const MODULES = {
   // fixture writes and reads the store through it too (`reuseRenders`).
   "apps/web/render-store.js": ["faces", "farm_close", "evolve_breeds_beside_you", "evolve_generation_timing", "fixture_renders"],
   // The toast lane's queue: main.js's `note` hands it every toast.
-  "apps/web/toasts.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear"],
+  "apps/web/toasts.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear", "model_view_tag"],
   // What waits for the hand: a refit's views over the bank and the maps,
   // and a measurement over PERFORM's controls (`heldOrTouched`).
   "apps/web/hand.js": ["evolve_refit", "taste_marks", "taste_hold", "bank_row", "perform_recentre", "perform_wire_time"],

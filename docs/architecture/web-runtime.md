@@ -197,7 +197,31 @@ Holding ⌥ (220 ms, `MODEL_HOLD_MS`) or pressing **MODEL** (`#model-btn`,
 (Plan-008 §2.5). `shell.js` owns the gesture and the DOM: `body.model-view`,
 MODEL's `aria-pressed` (true only for a tapped view), and the tag
 (`#model-tag`, a status; its words are `host.modelTag()`, `words.modelTag`
-from the counts TASTE's line uses). A hold never ends a tapped view. The
+from the counts TASTE's line uses). Where the tag stands is main.js's
+(`placeModelTag`, #525), measured as the toast lane's place is: the free spot
+nearest the top and, of those, the nearest the middle (toasts.js
+`placeLane`'s `"head"`), clear of what the lane keeps clear of
+(`laneObstacles`), of the menu bar's parts (with the bar's own gap beside
+each) and of what the view itself draws (`TAG_VALUES`: PATCH's worth chips,
+EVOLVE's guess on a card, TASTE's legend, PERFORM's leans). The menu bar is a
+place it stands wholly inside, on the bar's middle line, or not at all, so
+the bar's band between the level's line and the sound in hand comes first
+where it has the room (every level at 1440 × 900); else the level's first
+free strip, which differs level to level (at 1280 × 720 the top of PERFORM's
+well beside XY, the top of PATCH's rack, under EVOLVE's question, the top of
+TASTE's map), inside a picture if need be and never across its edge. On a
+phone held upright with no such spot it is a banner across the screen, as a
+toast is there (over both EVOLVE cards, under their corners); with nowhere
+free even so (PERFORM at 375 × 667, whose one band under the pads is the
+guide pill's and the toasts') it stands aside (`.aside`), unseen, still a
+status. It is placed as the view comes up, as a level lands, on a resize, and
+a frame after anything the lane watches, the bar's parts or the tag itself
+change size (`tagLater`); it takes no pointer, so no hand holds it. A toast
+keeps clear of it while it says its words (`modelTagSaid`, in
+`laneObstacles`). It used to stand centered under the bar whatever was there:
+over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720 and each
+level's title on a phone. `model_view_tag.spec.js` holds it at six sizes. A
+hold never ends a tapped view. The
 timer starts in the same capture listener as the level keys, under the same
 rules (a text field and a modal dialog keep ⌥), and any other keydown while it
 counts cancels it, so ⌥↑ never flashes the view; while it counts (and while
@@ -2577,8 +2601,9 @@ remark nearest the front of the queue is cut (a queue position, not an age:
 and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
-The lane keeps clear of every control and level heading (#517), but in the
-one case the last rung below describes. Each time a toast comes on screen,
+The lane keeps clear of every control and level heading (#517), and of the
+model view's tag while it says its words, but in the one case the last rung
+below describes. Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in

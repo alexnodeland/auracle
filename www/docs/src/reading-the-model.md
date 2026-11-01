@@ -117,9 +117,13 @@ you tap it again or press <kbd>Esc</kbd> with nothing nearer to close: a press
 closes the nearest thing first (a menu, a panel, PERFORM’s XY, a sound’s card
 on TASTE’s map, the module you selected in PATCH), and the view goes on the
 press after. A tapped view is still up after a reload. Its light is lit while the view is
-up, and a tag under the menu bar says what it is reading from: *what it
+up, and a tag says what it is reading from: *what it
 believes, from 18 picks*, or *still guessing · 4 more picks and it fits*
-before its first fit. A key pressed while you hold <kbd>⌥</kbd> (a level key
+before its first fit. The tag stands where it covers no control, heading or
+word of the view: in the menu bar where it has room, else in the first free
+strip of the level, over its picture if need be, so it moves from level to
+level. On a phone with no free strip (PERFORM on a small phone) it isn’t
+shown, and a screen reader still reads it. A key pressed while you hold <kbd>⌥</kbd> (a level key
 such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up; in a text
 field or under a dialog <kbd>⌥</kbd> is left alone.
 

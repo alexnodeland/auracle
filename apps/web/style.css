@@ -649,6 +649,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .model-tag .mt-voice { font-family: var(--font-voice); font-style: italic; font-size: var(--t-voice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.model-view .model-tag { opacity: 1; transform: translate(-50%, 0); }
 body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, -4px); }
+/* Where it stands is main.js's (`placeModelTag`, #525): the free spot
+   nearest the top, in the menu bar's band where it has room; on a phone
+   with no such spot a banner across the screen; with none at all it
+   stands aside, unseen, its words still a status. */
+.model-tag.banner { width: calc(100vw - 2 * var(--s3)); max-width: none; justify-content: center; }
+body.model-view .model-tag.aside { opacity: 0; }
 
 
 /* ⌘K in the bar (the mock's): a glass, the words, its key. The words go
