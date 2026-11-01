@@ -197,7 +197,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel,
+  dealRule, jobEta, knobLabel, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -6214,7 +6214,8 @@ async function bootPerform() {
     // address both share can be another module there. The knob is then its
     // label in the rack's words, with no module (`knobLabel`).
     knobInfo: (addr, v) => {
-      for (const m of (voicesAheadOfRack() ? null : wb.rack?.modules) || []) {
+      const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
+      for (const m of mods) {
         const k = (m.knobs || []).find((x) => x.addr === addr);
         if (!k) continue;
         const fk = m.knobs.find((x) => x.addr.endsWith("#fkind"));
@@ -6226,7 +6227,7 @@ async function bootPerform() {
         // uses (`heardUnit`), with the room the strip has.
         let text = knobUnit(addr, v, m.kind, variant);
         if (perf.sync && addr.endsWith("#srate")) text = `${fmtHz(syncedStepHz(v, perf.bpm))} · sync`;
-        return { module: m.title, label: k.label, text };
+        return { module: placeTitle(m, mods), label: k.label, text };
       }
       return { module: "", label: knobLabel(addr), text: knobUnit(addr, v) };
     },

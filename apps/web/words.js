@@ -616,6 +616,19 @@ export function capital(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+/** A module's name under the hood: its rack title, and where the rack has
+ *  more than one module of that title, its place among them, counted as
+ *  the rack lays them out, left to right from the patch's start toward OUT
+ *  (the farther from OUT, `column`, the earlier; one column, the rack's own
+ *  order): FILTER 1, FILTER 2 (#526: two rows read "FILTER cutoff"). */
+export function placeTitle(m, modules) {
+  const same = (modules || []).filter((x) => x.title === m.title);
+  if (same.length < 2) return m.title;
+  const at = (x) => modules.indexOf(x);
+  same.sort((a, b) => b.column - a.column || at(a) - at(b));
+  return `${m.title} ${same.indexOf(m) + 1}`;
+}
+
 /** What the model makes of a module it is sure about, on the module rail's
  *  spec card: a sentence after "In 12 of 40 sounds.", where it used to
  *  run on in lowercase ("in analog sustain (60% of your pool) you lean

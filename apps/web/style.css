@@ -6161,27 +6161,55 @@ input[type="range"]::-moz-range-thumb {
    new sound empties it (#526): at boot it grew from 77 to 106 px under the
    deck and the pads. Short of room the column takes it down to its floor,
    which depends on the window, never on the rows. */
-.pf-hood { flex: 0 1 auto; height: 9.5em; min-height: 5.5em; max-height: 9.5em; overflow-y: auto; overscroll-behavior: contain; }
+.pf-hood { flex: 0 1 auto; height: 9.5em; min-height: 5.5em; max-height: 9.5em; display: flex; flex-direction: column; overflow: hidden; container: pf-hood / inline-size; }
 .pf-ctlhead, .pf-status, .pf-deck, .pf-pads { flex: none; }
-.pf-hood-h { font-family: var(--font-silk); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--t-label); color: var(--silk-dim); margin-bottom: var(--s1); }
-.pf-hood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px var(--s4); }
-/* The value's column holds nine of the mono value's characters: a +2.7 dB,
-   1.78 kHz, −12.0 dB whole. At the label's size a character is 7 px in
-   Chromium on Linux, which sets each on a whole pixel, and 6.6 px in
-   Firefox on Linux; at 5em the column cut nine in both, and eight to
-   "1.78 k…" in Chromium. Two values are longer. The balance's far ends
-   (a +12.3 dB) are ten, 70 px in Chromium: where the rows stand side by
-   side, that room would come out of every name, so they get it only where
-   a row has the column's width (max-width: 1180px, below). A sequencer's
-   rate with SYNC on (4.00 Hz · sync, main.js's knobInfo) is fourteen, and
-   is cut at every width. */
-.pf-hood-row {
+/* Its heading stays while its rows scroll under it, and says how many are
+   in sight when they don't all fit (perform.js `paintHoodScroll`: "3 of
+   7"), on its own line's room, so it moves nothing when it comes. */
+.pf-hood-h { flex: none; display: flex; justify-content: space-between; gap: var(--s2); font-family: var(--font-silk); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--t-label); color: var(--silk-dim); margin-bottom: var(--s1); }
+.pf-hood-n { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; visibility: hidden; }
+.pf-hood.scrolls .pf-hood-n { visibility: visible; }
+/* What is true of a sound whose controls turn none of its knobs (or are
+   still listening), where the rows would be (#526: the pane was blank). */
+.pf-hood-none { font-size: var(--t-value); color: var(--silk-dim); text-wrap: balance; }
+/* The rows: one list (a scroller of their own), a fade at each edge that
+   cuts one (#526: two or three of seven showed, with no sign of the rest),
+   and one column of values sized to the longest value in it (a subgrid),
+   so every value is whole with its unit and the names keep the rest. A
+   name too long for its room wraps. One column of rows under 480 px of
+   hood, two to 720, three past it. */
+.pf-hood-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 6em);
+  grid-template-columns: minmax(0, 1fr) 44px max-content;
+  align-content: start;
+  gap: 2px var(--s2);
+}
+.pf-hood.cut-bottom .pf-hood-grid { mask-image: linear-gradient(to bottom, var(--black) calc(100% - 1.6em), transparent); }
+.pf-hood.cut-top .pf-hood-grid { mask-image: linear-gradient(to top, var(--black) calc(100% - 1.6em), transparent); }
+.pf-hood.cut-top.cut-bottom .pf-hood-grid { mask-image: linear-gradient(to bottom, transparent, var(--black) 1.6em, var(--black) calc(100% - 1.6em), transparent); }
+@container pf-hood (min-width: 480px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
+  .pf-hood-row:nth-child(odd) { grid-column: 1 / span 3; }
+  .pf-hood-row:nth-child(even) { grid-column: 5 / span 3; }
+}
+@container pf-hood (min-width: 720px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
+  .pf-hood-row:nth-child(3n + 1) { grid-column: 1 / span 3; }
+  .pf-hood-row:nth-child(3n + 2) { grid-column: 5 / span 3; }
+  .pf-hood-row:nth-child(3n) { grid-column: 9 / span 3; }
+}
+.pf-hood-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--s2);
   background: none;
   border: 0;
+  border-radius: var(--r1);
   padding: 2px 0;
   color: var(--silk-dim);
   font: inherit;
@@ -6190,12 +6218,16 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 .pf-hood-row:hover .pf-hood-name, .pf-hood-row:focus-visible .pf-hood-name { color: var(--silk); }
-.pf-hood-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Pressed: a finger sees the row it is on (perform.js puts `down` on it
+   from the press to the lift; a scroll takes it off). */
+.pf-hood-row.down { background: var(--panel-hi); }
+.pf-hood-row.down .pf-hood-name { color: var(--silk); }
+.pf-hood-name { min-width: 0; overflow-wrap: break-word; }
 .pf-hood-mod { font-family: var(--font-silk); text-transform: uppercase; letter-spacing: 0.08em; color: var(--silk); }
 .pf-hood-track { position: relative; height: 6px; border-radius: 3px; background: var(--bezel); border: 1px solid var(--hairline); overflow: hidden; }
 .pf-hood-fill { position: absolute; inset: 0 auto 0 0; background: var(--phos-a-deep); }
 .pf-hood-home { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--silk-dim); }
-.pf-hood-val { color: var(--phos-a-dim); text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pf-hood-val { color: var(--phos-a-dim); text-align: right; white-space: nowrap; }
 #rack-svg .hood-pulse { animation: hood-pulse 1.4s ease-out; } /* token-exempt: one attention beat, slower than any move */
 @keyframes hood-pulse { 0%, 40% { filter: drop-shadow(0 0 6px var(--phos-a)); } 100% { filter: none; } }
 @media (prefers-reduced-motion: reduce) { #rack-svg .hood-pulse { animation: none; outline: 2px solid var(--phos-a); } }
@@ -6228,9 +6260,6 @@ input[type="range"]::-moz-range-thumb {
   .view.perform { padding: var(--s4) var(--s3) var(--s3); }
   .pf-knob svg { max-width: 68px; }
   .pf-pad { letter-spacing: 0.1em; padding-inline: var(--s1); }
-  .pf-hood-grid { grid-template-columns: minmax(0, 1fr); }
-  /* A row the column's width: its value's column holds the balance's ten. */
-  .pf-hood-row { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 6.5em); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pf-pad.flash, .pf-mv.flash { animation: none; }
@@ -6724,7 +6753,9 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   .pf-deck { row-gap: var(--s1); }
   .pf-knob svg { max-width: 56px; }
   .pf-pad { min-height: 44px; }
-  .pf-hood { height: 6.5em; min-height: 3.6em; max-height: 6.5em; }
+  /* The hood asks for its room as on a taller screen and gives way to its
+     floor here: how much it gives depends on the window, never its rows. */
+  .pf-hood { min-height: 3.6em; }
 }
 
 /* ---------- Explain anything (explain.js, Plan-005 task 10) ----------
@@ -8705,7 +8736,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-actions { gap: var(--s1); }
   #view-perform[data-pane="controls"] .pf-hood { display: none; }
   #view-perform[data-pane="hood"] :is(.pf-deck, .pf-pads, .pf-status) { display: none; }
-  #view-perform[data-pane="hood"] .pf-hood { flex: 1 1 0; height: auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  #view-perform[data-pane="hood"] .pf-hood { flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
   .view.perform .pf-right { padding-bottom: 0; }
 
   /* LEARNING: one of its three panels, the tabs under its headline. */

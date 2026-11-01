@@ -3526,6 +3526,10 @@ export function createPerform(host) {
   const HOOD_MAX = 10;
   let hoodRows = new Map(); // addr -> {fill, home, val}
   let hoodKey = "";
+  // The rows' scroller and the heading's count, while the hood has rows.
+  let hoodGrid = null;
+  let hoodCount = null;
+  const hoodSeen = new ResizeObserver(() => paintHoodScroll());
   function hoodAddrs() {
     const out = [];
     const add = (a) => {
@@ -3542,24 +3546,52 @@ export function createPerform(host) {
     }
     return out;
   }
+  // A knob as the hood's row names it: as the controls name it (`knobOf`),
+  // its module numbered where the bench's rack of this sound has two of
+  // one title (words.js `placeTitle`: LFO 1, LFO 2; #526), once that rack
+  // is the sound's own. Until then the module as the tree's names have it.
+  function hoodKnob(addr) {
+    const k = knobOf(addr);
+    const placed = host.knobInfo ? host.knobInfo(addr, 0) : null;
+    return placed && placed.module ? { module: placed.module, label: placed.label } : k;
+  }
   function renderHood() {
     paintMoved();
     const addrs = hoodAddrs();
     // The names are part of the key: a sound with no names sent with its
     // tree reaches PERFORM before the bench's rack names its modules, so rows
     // built then read the knobs' labels alone and are rebuilt once the
-    // modules arrive (`knobOf`).
-    const info = knobOf;
-    const key = addrs.map((a) => `${a}=${info(a).module} ${info(a).label}`).join("|");
+    // modules arrive (`hoodKnob`).
+    const info = hoodKnob;
+    // With no rows, what is true instead (#526: on a phone the pane was
+    // blank, without even its heading): none of the controls turns any of
+    // its knobs, or they are still listening to it, or the engine couldn't
+    // measure it (the status line's words). "-": nothing to say at all.
+    const none = addrs.length
+      ? ""
+      : !state.cur
+        ? "-"
+        : state.wire
+          ? "None of the controls turns a knob on this sound."
+          : state.measuring
+            ? "listening to this sound…"
+            : state.wireError || "-";
+    const key = addrs.length ? addrs.map((a) => `${a}=${info(a).module} ${info(a).label}`).join("|") : `none:${none}`;
     if (key === hoodKey) return paintHood();
     hoodKey = key;
     hood.innerHTML = "";
     hoodRows = new Map();
-    if (!addrs.length) return;
-    const h = el("div", "pf-hood-h", "under the hood");
+    hoodGrid = null;
+    hoodCount = null;
+    hoodSeen.disconnect();
+    hood.classList.remove("scrolls", "cut-top", "cut-bottom");
+    if (none === "-") return;
+    const h = el("div", "pf-hood-h");
+    h.append(el("span", "", "under the hood"), (hoodCount = el("span", "pf-hood-n", "")));
     h.title =
       "The patch’s own knobs these controls are turning now. Click one to open it in PATCH, which shows the kept sound until you press Keep.";
     hood.append(h);
+    if (none) return hood.append(el("div", "pf-hood-none", none));
     const grid = el("div", "pf-hood-grid");
     for (const a of addrs) {
       const { module, label } = info(a);
@@ -3575,11 +3607,40 @@ export function createPerform(host) {
       const val = el("span", "pf-hood-val mono", "");
       row.append(name, track, val);
       row.onclick = () => host.showKnob && host.showKnob(a);
+      // Pressed, from the press to the lift: a scroll that takes the finger
+      // (pointercancel) or a finger that leaves takes it off.
+      row.addEventListener("pointerdown", () => row.classList.add("down"));
+      for (const t of ["pointerup", "pointercancel", "pointerleave"]) row.addEventListener(t, () => row.classList.remove("down"));
       grid.append(row);
       hoodRows.set(a, { fill, home, val });
     }
+    grid.addEventListener("scroll", paintHoodScroll, { passive: true });
+    hoodGrid = grid;
     hood.append(grid);
+    hoodSeen.observe(grid);
     paintHood();
+    paintHoodScroll();
+  }
+  // A hood whose rows don't all fit says so: how many are in sight of how
+  // many ("3 of 7"), and a fade at each edge that cuts one (#526). Read off
+  // the rows where they are, on a scroll, a new list and a resize.
+  function paintHoodScroll() {
+    const g = hoodGrid;
+    if (!g || !g.isConnected) return;
+    const top = g.scrollTop;
+    const scrolls = g.scrollHeight > g.clientHeight + 1;
+    hood.classList.toggle("scrolls", scrolls);
+    hood.classList.toggle("cut-top", scrolls && top > 1);
+    hood.classList.toggle("cut-bottom", scrolls && top + g.clientHeight < g.scrollHeight - 1);
+    if (!hoodCount) return;
+    const box = g.getBoundingClientRect();
+    const rows = [...g.children];
+    const seen = rows.filter((r) => {
+      const b = r.getBoundingClientRect();
+      return b.top + b.height / 2 >= box.top && b.top + b.height / 2 <= box.bottom;
+    }).length;
+    const words = scrolls ? `${seen} of ${rows.length}` : "";
+    if (hoodCount.textContent !== words) hoodCount.textContent = words;
   }
   function paintHood() {
     if (!state.cur) return;
