@@ -8884,7 +8884,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* The keys' drawer on a phone held upright, one row on every phone
    (312 to 430 px wide; #134): the octave's arrows drawn small inside their
    44 px, the volume as short as a thumb's throw, REC its dot (its words
-   are its name), KEYS ⋯; MIDI is a row of KEYS ⋯ here (main.js). */
+   are its name), KEYS ⋯; MIDI is in KEYS ⋯ here, at the head of its last
+   row (main.js). */
 @media (max-width: 700px) and (min-height: 501px) {
   body.keys-open .keybar { flex-wrap: wrap; row-gap: var(--s1); column-gap: var(--s1); }
   .keybar .keys-side, .keybar .keys-cluster { flex-wrap: nowrap; }
@@ -8921,13 +8922,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A phone on its side keeps its drawer one row, so the level over it keeps
    its room (a second line hid PERFORM's pads), and the row gives the keybed
    what it can: the octave's arrows close, the volume without its words,
-   REC its dot, and the keybed as tall as the drawer was (⇕ TALL, which
-   did nothing here, makes it taller). An octave of 44 px keys fits beside
-   them from 844 px wide, the arp's chip up too. */
+   REC its dot, and the keybed as tall as the drawer was. ⇕ TALL leaves it
+   so, as it always has here: a taller drawer covers PERFORM's pads too. An
+   octave of 44 px keys fits beside them from 844 px wide, the arp's chip up
+   too. */
 @media (max-height: 500px) and (max-width: 999px) {
   .keybar { gap: var(--s2); padding: var(--s2); }
   .piano { height: 64px; }
-  .app.bigkeys .piano { height: clamp(88px, 28vh, 140px); }
   .keys-side { width: auto; flex-direction: row; align-items: center; }
   .keys-side .panel-label { display: none; }
   .keys-side .oct { gap: 0; }

@@ -233,7 +233,8 @@ On a phone on its side, the levels stay at the right edge with the keys'
 button (a small keybed) under them, and the keys come up from the bottom in
 one row, an octave of them between the octave's arrows and the volume, each
 white key at least 44 px wide on a phone 844 px wide; **KEYS ⋯** rises from
-them with its rows two to a line.
+them with its rows two to a line. **⇕ TALL** leaves them one row there, so
+PERFORM's pads above them stay in reach.
 Each level is one screen there too, LEARNING's map beside what it weighs and
 its forecasts. On any touch screen the levels' stops are a finger's size.
 

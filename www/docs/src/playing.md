@@ -112,7 +112,8 @@ and width persist.
 On a touch tablet the octave and the controls sit on a line of their own,
 with the keybed the width of the screen under them. On a phone the keys are a
 drawer (**KEYS**, in the bar along the bottom), and **KEYS ⋯** rises from it,
-as wide as the screen.
+as wide as the screen. On a phone on its side the drawer is one row, and
+**⇕ TALL** leaves it so, which keeps PERFORM's pads above it in reach.
 
 ## The arpeggiator
 

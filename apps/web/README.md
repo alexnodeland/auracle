@@ -405,17 +405,18 @@ to a pinned `role="alert"` strip that stays until resolved.
   glyphs get an invisible `fingerPad`, created only for coarse pointers, so
   desktop hit areas are byte-for-byte what they were.
 - **Keybed size**: `⇕ tall` is height (the dock grows via `--keybar-h`, the
-  deck re-zooms into what's left; on a touch screen the keybed's own
-  height); `span` is width, 1–4 octaves. Both are in KEYS ⋯. Both persist
-  in `perf`. The width defaults by input device (three octaves for a mouse;
-  for a finger the most, shown as far as fits) and the narrow sizes anchor
-  on the computer keymap's octave rather than an octave below it. On a
-  touch screen a white key is never drawn under 44 px (`keybed.js`
-  `shownSpan`, over the width main.js measures, `keybedSpan`, built again
-  when the width changes but never under a finger), a black key under 28,
-  and SPAN offers only what fits, said again at every new width
-  (`keybedRoom`; #518). A touch tablet's bar is two lines,
-  the octave and the cluster over a keybed the screen's width.
+  deck re-zooms into what's left; on a touch tablet and a phone held upright
+  the keybed's own height; on a phone on its side nothing, as a taller
+  one-row drawer would cover PERFORM's pads); `span` is width, 1–4 octaves.
+  Both are in KEYS ⋯. Both persist in `perf`. The width defaults by input
+  device (three octaves for a mouse; for a finger the most, shown as far as
+  fits) and the narrow sizes anchor on the computer keymap's octave rather
+  than an octave below it. On a touch screen a white key is never drawn
+  under 44 px (`keybed.js` `shownSpan`, over the width main.js measures,
+  `keybedSpan`, built again when the width changes but never under a
+  finger), a black key under 28, and SPAN offers only what fits, said again
+  at every new width (`keybedRoom`; #518). A touch tablet's bar is two
+  lines, the octave and the cluster over a keybed the screen's width.
 - **A phone and a narrow window** (#134): every size boots, and the
   stylesheet alone picks the shape (its last section). At 999 px and under
   the bank is a sheet from the left behind BANK in the menu bar; on a phone
