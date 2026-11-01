@@ -13,7 +13,7 @@
 // What this claims, at 1440 × 900, 1280 × 720, 820 × 1180 (a tablet, by
 // finger), 390 × 844 and 375 × 667:
 //
-// - With main.js held back until the first frame is drawn, the bar's
+// - With main.js held back until the first frame is drawn (its fonts in), the bar's
 //   controls (BANK, the wordmark, ▶, TAUGHT, MODEL, ⌘K), the sound in
 //   hand's right edge and the bank's three tab words stand where they stand
 //   once the boot is over and the pool whole, to half a pixel; and the
@@ -69,7 +69,10 @@ const WATCH = `(() => {
       }
     }).observe({ type: "layout-shift", buffered: true });
   } catch (_) { /* Firefox reports none */ }
-  document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(() => requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); })));
+  // The first frame with the page's fonts in (preloaded, they are in by the
+  // first frame here; a runner that drew before they came would see their
+  // swap, which is not what this is about).
+  document.addEventListener("DOMContentLoaded", () => document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); }))));
 })();`;
 
 // Each size, and what the job slot shows there for a refit: its words whole
