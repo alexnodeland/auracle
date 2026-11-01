@@ -569,7 +569,7 @@ test("no sound is drawn under the map's SOUND / TASTE switch or its track: every
   for (const s0 of [20, 26, 32]) assert.ok(mapMarkRoom(s0) >= Math.max(s0 * MAP_MARK_REACH, MAP_R_UNSURE + MAP_FOCUS_RING + 0.5));
 });
 
-test("beside the switch the map's top is the sounds': a sound past every other's top sits where it did before #594, and so does a row along the top, past the switch", () => {
+test("beside the switch the map's top is the sounds': a sound past every other's top sits where it did before #594, and so does a row along the top, past the switch, which the opening up may push four tenths into the top's margin", () => {
   for (const { screen, w, h, tog } of SCREENS) {
     // The margin every sound's place is laid out from, at the top: 48 px on
     // a map under 520 px wide, 56 on a wider one (#594 made it the switch's
@@ -578,9 +578,16 @@ test("beside the switch the map's top is the sounds': a sound past every other's
     const pts = cornerPool(5).map((p) => ({ ...p, y: p.y + 1 }));
     pts[0] = { id: 0, x: 6, y: -2 };
     const f = mapFrame(w, h, pts.length, { track: true, tog });
+    assert.equal(f.box.top, top, `${screen}: the top's margin`);
     const q = mapLayout(pts, f.box, f.minD).get(0);
     assert.ok(fromSwitch(q, tog) > 0, `${screen}: the sound is beside the switch, not under it`);
     assert.ok(q.y <= top + 1e-9, `${screen}: the topmost sound, right of the switch, at y ${q.y.toFixed(1)}, below the top's margin (${top})`);
+    // Alone at the top, it sits on the margin, where a map with room for two
+    // rows of marks leaves it; on a shorter one (the 667 × 375 phone held
+    // sideways, 39 px between the margins) the opening up lifts it into the
+    // margin, never past four tenths of it.
+    if (h - f.box.top - f.box.bottom >= 2 * f.minD) assert.ok(top - q.y <= 1, `${screen}: the topmost sound at y ${q.y.toFixed(1)}, not on the top's margin (${top})`);
+    assert.ok(q.y >= 0.6 * top - 1e-9, `${screen}: the topmost sound at y ${q.y.toFixed(1)}, past four tenths of the top's margin`);
     // A row along the top, under the switch and past it: the ones past it
     // reach the top's margin, or open up into it.
     let highest = Infinity;
@@ -591,6 +598,14 @@ test("beside the switch the map's top is the sounds': a sound past every other's
     }
     assert.ok(highest <= top + 1e-9, `${screen}: the highest sound right of the switch is at y ${highest.toFixed(1)}, below the top's margin (${top})`);
   }
+  // How far into the top's margin the opening up may push a mark: four
+  // tenths of it, and no further. On the 667 × 375 phone held sideways, in
+  // Firefox's canvas, the row along the top is pushed that far.
+  const { screen, w, h, tog } = SCREENS[6];
+  const row = topRowPool(1);
+  const g = mapFrame(w, h, row.length, { track: true, tog });
+  const ys = [...mapLayout(row, g.box, g.minD).values()].map((r) => r.y);
+  assert.ok(Math.abs(Math.min(...ys) - 0.6 * g.box.top) < 1e-9, `${screen}: the highest mark at y ${Math.min(...ys).toFixed(2)}, not at four tenths into the top's margin (${(0.6 * g.box.top).toFixed(1)})`);
 });
 
 test("a sound the opening up would put in the switch's corner goes out of it the nearer way: below the switch, or past its right", () => {
@@ -620,6 +635,13 @@ test("a sound the opening up would put in the switch's corner goes out of it the
   const low = mapFrame(340, 160, 3, { track: true, tog });
   const short = mapLayout([{ id: "P", x: -1, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 1, y: 0.5 }], low.box, low.minD).get("P");
   assert.ok(fromSwitch(short, tog) >= mapMarkRoom(low.s0) + MAP_EDGE_GAP - 1e-9, `on a 160 px map, P at (${short.x.toFixed(1)}, ${short.y.toFixed(1)}) is out of the corner`);
+  assert.ok(short.x >= low.box.corner.right - 1e-9 && short.y <= 160 - low.box.bottom + 1e-9, `on a 160 px map, P at (${short.x.toFixed(1)}, ${short.y.toFixed(1)}) went across, and kept above the foot's margin (${(160 - low.box.bottom).toFixed(1)})`);
+  // A map too narrow to hold a sound right of the switch (200 px, the least
+  // taste.js lays out) sends it down, though across is nearer: P at the far
+  // right as well as the top.
+  const thin = mapFrame(200, 400, 3, { track: true, tog });
+  const narrow = mapLayout([{ id: "P", x: 1, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 0.5, y: 0.5 }], thin.box, thin.minD).get("P");
+  assert.ok(narrow.y >= thin.box.corner.bottom - 1e-9 && narrow.x <= 200 - thin.box.right * 0.5 + 1e-9, `on a 200 px map, P at (${narrow.x.toFixed(1)}, ${narrow.y.toFixed(1)}) went down, and kept inside the side's margin (${(200 - thin.box.right * 0.5).toFixed(1)})`);
 });
 
 test("a crowded map keeps every sound inside its frame: the opening up pushes none past the bottom margin, more than four tenths into the top one, or into the switch's corner", () => {
