@@ -17,12 +17,16 @@
 //   tall as what it says (what it weighs, its one line; its forecasts, its
 //   line and the strip), not the pane's whole height, the map filling the
 //   room under it, and REPLAY is not there with nothing to replay (#531).
-// - TASTE's track takes most of its bar (over 75% of it), its label (*now ·
-//   before any picks*) whole over it rather than beside it, where it took
-//   about 60% of the bar and left the track 72 px at 390 × 844 and 57 px at
-//   375 × 667; the track and its ▶ are a finger's height (44 px). On a touch
-//   tablet (820 × 1180), where the label stays beside it, the track still has
-//   most of the bar (over 60%) and the two are a finger's height.
+// - On a narrow map (under 520 px: a phone held upright, and a small phone
+//   on its side, 640 × 360, its map 494 px wide), TASTE's track takes most
+//   of its bar (over 75% of it), its label (*now · before any picks*) whole
+//   over it rather than beside it, where it took about 60% of the bar and
+//   left the track 72 px at 390 × 844 and 57 px at 375 × 667; the track and
+//   its ▶ are a finger's height (44 px). What decides it is the map's width,
+//   not which way the phone is held: on a phone on its side with a wider
+//   map (844 × 390, 698 px) the label sits beside the track, at its right,
+//   as on a touch tablet (820 × 1180), where the track still has most of
+//   the bar (over 60%) and the two are a finger's height.
 // - EVOLVE's small taste map, which taste.js also draws, is drawn at the size
 //   it shows too, at 360 × 640 at 3×, where its box is 55.6 px tall: sized
 //   from its box in whole pixels it had a bitmap of 168 rows for 166.8.
@@ -100,7 +104,7 @@ async function trackUp(page, app) {
   await expect(page.locator("#taste-tlabel")).toHaveText(/^now · /);
 }
 
-for (const [width, height] of [[390, 844], [375, 667]]) {
+for (const [width, height] of [[390, 844], [375, 667], [640, 360]]) {
   test.describe(`TASTE's track on a phone, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -120,6 +124,22 @@ for (const [width, height] of [[390, 844], [375, 667]]) {
     });
   });
 }
+
+test.describe("TASTE's track on a phone on its side, 844 × 390", () => {
+  test.use({ ...PHONE, viewport: { width: 844, height: 390 } });
+
+  test("on a map 520 px wide or more, a phone on its side, TASTE's track label sits beside the track", async ({ page, app }) => {
+    await trackUp(page, app);
+    const b = await timeBoxes(page);
+    // The layout follows the map's width (a container query on the well),
+    // so a phone on its side with a wide map keeps the label at the track's
+    // right, level with it; a small one on its side has it over the track.
+    expect(b.label.left, "the label beside the track, at its right").toBeGreaterThanOrEqual(b.track.right - 1);
+    expect(b.label.top < b.track.bottom && b.label.bottom > b.track.top, "…level with the track").toBe(true);
+    expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
+    expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
+  });
+});
 
 test.describe("TASTE's track on a touch tablet, 820 × 1180", () => {
   test.use({ hasTouch: true, viewport: { width: 820, height: 1180 } });
