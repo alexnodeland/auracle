@@ -22,12 +22,12 @@
 //   own impact × distance) add to under 0.01. The platform is set to
 //   Windows, so it reads the same on a Mac and on CI's Linux. Firefox
 //   reports no layout shifts: there the boxes are the claim.
-// - With a refit running (the warm start's, held from the engine), and
-//   then ⚡ evolve from this (its request held), the pill holds its ▶, and
-//   the pill, the job slot and TAUGHT do not overlap; the slot shows its
-//   words whole at a desk, and on a phone ⚡'s mark for ⚡, and for a
-//   refit nothing but the lamp (the words stay the slot's text, for a
-//   screen reader); never words cut short.
+// - With a refit running (the warm start's, held from the engine), the pill
+//   holds its ▶, and the pill, the job slot and TAUGHT do not overlap; the
+//   slot shows its words whole at a desk, and on a phone nothing but the
+//   lamp (the words stay the slot's text, for a screen reader); never words
+//   cut short. On a phone, ⚡ evolve from this (its request held) is ⚡
+//   alone.
 //
 // What it does not claim: that nothing else at the level moves at boot
 // (PERFORM's own layout settles as its measurements land), or the sound in
@@ -72,14 +72,14 @@ const WATCH = `(() => {
   document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(() => requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); })));
 })();`;
 
-// Each size, and what the job slot shows there: its words whole (""), ⚡'s
-// mark ("icon"), or nothing but the lamp ("none").
+// Each size, and what the job slot shows there for a refit: its words whole
+// (""), or nothing but the lamp ("none").
 const SIZES = [
-  { width: 1440, height: 900, refit: "", evolve: "" },
-  { width: 1280, height: 720, refit: "", evolve: "" },
-  { width: 820, height: 1180, touch: true, refit: "", evolve: "" },
-  { width: 390, height: 844, touch: true, phone: true, refit: "none", evolve: "icon" },
-  { width: 375, height: 667, touch: true, phone: true, refit: "none", evolve: "icon" },
+  { width: 1440, height: 900, refit: "" },
+  { width: 1280, height: 720, refit: "" },
+  { width: 820, height: 1180, touch: true, refit: "" },
+  { width: 390, height: 844, touch: true, phone: true, refit: "none" },
+  { width: 375, height: 667, touch: true, phone: true, refit: "none" },
 ];
 
 /** The menu bar with a job up: the form the slot shows and its words, what
@@ -132,8 +132,7 @@ for (const size of SIZES) {
       expect(shift.score, `the bar's and the tabs' layout shifts: ${shift.sources.join(", ")}`).toBeLessThan(0.01);
     });
 
-    test(`at ${width} × ${height} a job in the menu bar overlaps neither the sound in hand, its ▶ nor TAUGHT, and shows no words cut short`, async ({ page, app }) => {
-      test.setTimeout(150_000);
+    test(`at ${width} × ${height} a refit in the menu bar overlaps neither the sound in hand, its ▶ nor TAUGHT, and shows no words cut short`, async ({ page, app }) => {
       // The warm start's refit held from the engine: the job stays up.
       await app.holdRequests("fit");
       await app.boot({ warmed: false });
@@ -149,19 +148,28 @@ for (const size of SIZES) {
         lamp: true,
         clash: [],
       });
+    });
+  });
+}
 
-      // The refit lets go; ⚡ evolve from this, its walk held from the engine.
+// On a phone, ⚡ evolve from this (its walk held from the engine, after the
+// warm start's refit has landed) is ⚡ alone in the bar.
+for (const { width, height } of SIZES.filter((s) => s.phone)) {
+  test.describe(`a phone, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`on a phone at ${width} × ${height} ⚡ in the menu bar is its mark alone, clear of the sound in hand and TAUGHT`, async ({ page, app }) => {
       await app.holdRequests("refine_from");
-      await app.releaseRequests();
-      await app.reply("fitted");
+      await app.boot({ warmed: false });
+      await app.warmStart([1, 4, 7]);
       await goLevel(page, "patch");
       const name = (await page.locator("#rack-subject").textContent()).trim();
       await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
       await page.locator("#rack-evolve").click();
       await expect(page.locator("#job-text")).toHaveText(`⚡ evolving ${name}`);
       await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), "the bar with ⚡ up").toEqual({
-        form: size.evolve,
-        shown: size.evolve ? "⚡" : `⚡ evolving ${name}`,
+        form: "icon",
+        shown: "⚡",
         words: `⚡ evolving ${name}`,
         lamp: true,
         clash: [],
