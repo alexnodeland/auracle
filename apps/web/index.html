@@ -99,16 +99,25 @@
 
   <!-- ===================== menu bar ===================== -->
   <header class="menubar">
-    <!-- The wordmark and its lamp. The lamp is lit exactly while the model
-         works (a generation, ⚡, a refit): main.js, `renderJobSlot`, which
-         also gives it the job's words as its title. The word goes to
-         PERFORM, the level at rest. -->
     <!-- The bank, on a window too narrow to keep it beside the stage (999 px
          and under: a tablet, a phone, a narrow window): it opens as a sheet
          over the stage and goes away as you choose a sound (shell.js,
          `sheets`). Hidden wherever the bank has its own column. -->
     <button class="bank-btn" id="bank-btn" type="button" aria-controls="bank" aria-expanded="false" aria-label="The bank: your sounds" title="The bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></button>
-    <a class="brand" href="./#perform" aria-label="Auracle"><span class="word">AURACLE</span><span class="lamp" id="wm-lamp"></span></a>
+    <!-- The wordmark and its lamp. The lamp is lit exactly while the model
+         works (a generation, ⚡, a refit): main.js, `renderJobSlot`, which
+         also gives it the job's words as its title. The word goes to
+         PERFORM, the level at rest. Where the job slot has no room for the
+         job's words and its STOP (a phone held upright: main.js
+         `fitJobSlot`'s ⚡ alone, or nothing), the lit lamp is a button too
+         (`#lamp-btn`, 44 px, over the lamp and the end of the word, out of
+         the flow, so nothing moves as it comes and goes): it opens the job
+         sheet (`#job-sheet`, below the bar), the job's words and its STOP.
+         A sibling of the link, not inside it. -->
+    <div class="brand-box">
+      <a class="brand" href="./#perform" aria-label="Auracle"><span class="word">AURACLE</span><span class="lamp" id="wm-lamp"></span></a>
+      <button class="lamp-btn hidden" id="lamp-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="job-sheet"></button>
+    </div>
     <!-- Where you are: the level's name and what it is (shell.js). A polite
          live region, so a level key says where it went. -->
     <div class="where" id="where" aria-live="polite"><span class="where-n">Perform</span><span class="where-d">the sound, under your hands</span></div>
@@ -129,7 +138,8 @@
          (`job-short`, main.js `fitJobSlot`), or, with room for neither,
          stands aside for the wordmark's lamp; `job-text` keeps the words
          for a screen reader. Its mark alone, or the lamp, has no stop: the
-         slot's title names the one the job keeps elsewhere. -->
+         slot's title names the one the job keeps elsewhere, and the lit
+         lamp opens the job sheet, the words and STOP (`#lamp-btn`). -->
     <div class="job-slot hidden" id="job-slot">
       <span class="job-fill" id="job-fill" aria-hidden="true"></span>
       <span class="job-text mono" id="job-text"></span>
@@ -898,6 +908,19 @@
   <ul class="cmp-diff mono" id="compare-diff"></ul>
   <p class="cmp-rated voice" id="compare-rated"></p>
   <div class="cmp-play" id="compare-play"></div>
+</div>
+
+<!-- The job sheet (#521): the lit lamp's, where the menu bar has no room
+     for the job's words and its STOP (main.js `setJobSheet`). Under the bar,
+     from the lamp: the job's words, what it is (the slot's tooltip, which a
+     touch screen never shows), and STOP while the job can be stopped (the
+     slot's own STOP's). A tap elsewhere or Esc closes it, and Esc hands the
+     focus back to the lamp. Out of the menu bar, which clips what hangs off
+     it. -->
+<div class="job-sheet hidden" id="job-sheet" role="dialog" aria-labelledby="job-sheet-words" aria-describedby="job-sheet-says" tabindex="-1">
+  <p class="job-sheet-words mono" id="job-sheet-words"></p>
+  <p class="job-sheet-says" id="job-sheet-says"></p>
+  <button class="job-sheet-stop hidden" id="job-sheet-stop" type="button">stop</button>
 </div>
 
 <!-- The model view's tag (shell.js): while ⌥ is held or MODEL is on, what

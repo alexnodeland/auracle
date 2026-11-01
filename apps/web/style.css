@@ -447,6 +447,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--hairline);
   background: var(--panel);
 }
+/* The wordmark's box: the link, and the lamp's button over its end. */
+.brand-box { flex: none; position: relative; display: flex; align-items: center; }
 .brand {
   flex: none;
   display: flex;
@@ -481,6 +483,30 @@ button, input, select, textarea { font: inherit; color: inherit; }
   animation: listen 1.1s ease-in-out infinite; /* token-exempt: a loop's period, not a transition */
 }
 @keyframes listen { 50% { opacity: 0.55; } }
+/* The lit lamp as a button (#521), where the job slot has no room for the
+   job's words and its STOP (main.js `fitJobSlot`, `.hidden` otherwise): a
+   finger's 44 px over the lamp and the end of the word, out of the flow, so
+   nothing in the bar moves as it comes and goes, and drawn as nothing but
+   its focus ring: the lamp under it is what shows. It opens the job sheet
+   (`setJobSheet`). On the smallest phones, where the word is gone, it is
+   the whole wordmark while a job runs; the wordmark's PERFORM is the
+   levels' first stop. */
+.lamp-btn { display: none; }
+.lamp-btn:not(.hidden) {
+  display: block;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r2);
+  background: transparent;
+  cursor: pointer;
+}
+.lamp-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
 
 /* Where you are (shell.js): the level's name in silk caps, and what it is. */
 .where {
@@ -727,8 +753,9 @@ body.model-view .model-tag.aside { opacity: 0; }
    the lamp after the wordmark, lit while the job runs, is its sign. The
    whole words stay the slot's text for a screen reader, and its title says
    them. ⚡ alone, or none, takes no STOP (nor a tab stop for one unseen):
-   EVOLVE POOL's own STOP and PATCH's ⚡ menu have it, and the slot's title
-   says so. */
+   the lit lamp's job sheet has it (`.lamp-btn`, `.job-sheet`), and so do
+   EVOLVE POOL's own STOP and PATCH's ⚡ menu, which the slot's title
+   names. */
 .job-slot .job-short { display: none; position: relative; }
 .job-slot[data-form="short"] .job-short, .job-slot[data-form="icon"] .job-short { display: block; }
 .job-slot[data-form="short"] .job-text, .job-slot[data-form="icon"] .job-text, .job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -754,6 +781,53 @@ body.model-view .model-tag.aside { opacity: 0; }
 .job-slot .job-stop:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .job-slot .job-fill { transition: none; } }
 @media (max-width: 1240px) { .job-slot { max-width: 270px; } }
+
+/* The job sheet (#521): the lit lamp's, under the menu bar from the lamp
+   (main.js `setJobSheet` places it), in the scope panel's shell. The job's
+   words in the slot's amber mono, what it is, and STOP as the slot draws
+   it. Among the popovers (40–45): over the toasts and the bank's sheet,
+   under ⌘K's scrim. */
+.job-sheet {
+  position: fixed;
+  top: calc(var(--menubar-h) + 6px);
+  left: var(--s3);
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  width: max-content;
+  max-width: min(320px, calc(100vw - 2 * var(--s3)));
+  padding: var(--s3);
+  border-radius: var(--r1);
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  text-align: left;
+}
+.job-sheet.hidden { display: none; }
+.job-sheet:focus { outline: none; }
+.job-sheet-words { margin: 0; font-size: var(--t-value); color: var(--phos-b); overflow-wrap: anywhere; }
+.job-sheet-says { margin: 0; font-size: var(--t-label); line-height: 1.5; color: var(--silk-dim); }
+.job-sheet-says:empty { display: none; }
+.job-sheet-stop {
+  min-width: 44px;
+  min-height: 44px;
+  font-family: var(--font-silk);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--silk);
+  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
+  border: 1px solid var(--shadow-ink);
+  border-radius: 999px;
+  padding: 0 var(--s3);
+  cursor: pointer;
+}
+.job-sheet-stop.hidden { display: none; }
+.job-sheet-stop:hover { color: var(--phos-b); }
+.job-sheet-stop:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 
 /* The film of this level (main.js, pointFilmChip), folded after the level's
    name. Folded, a quiet "▶ film"; open, on a level's first visit, the one

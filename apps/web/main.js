@@ -4760,6 +4760,8 @@ function renderJobSlot() {
   if (!job) {
     if (slotTicker) clearInterval(slotTicker);
     slotTicker = null;
+    // No job, no lamp to ask: its button and its sheet go with it.
+    lampAsks(null);
     return;
   }
   slot.dataset.job = job.kind;
@@ -4807,21 +4809,120 @@ function fitJobSlot(job = slotJob()) {
     if (f === "none" || !cut(f ? short : $("job-text"))) break;
   }
   // STOP is in the slot with its words or its word; with ⚡ alone, or none,
-  // the title names the STOP the job keeps elsewhere.
+  // the title names the STOP the job keeps elsewhere, and the lit lamp
+  // opens the job's words and its STOP (`lampAsks`).
   const stopIn = form === "" || form === "short";
   const says = [job.title, job.stop ? (stopIn ? job.stopHere : job.stopThere) : ""].filter(Boolean).join(" ");
   slot.title = form ? [job.text, says].filter(Boolean).join("\n") : says;
+  lampAsks(stopIn ? null : job);
 }
 const jobRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitJobSlot()) : null;
 for (const el of document.querySelectorAll(".menubar > :not(#job-slot)")) jobRoom?.observe(el);
 window.addEventListener("resize", () => fitJobSlot());
 
-$("job-stop").onclick = () => {
+/** Stop the job the slot shows, from the slot's STOP or the sheet's. */
+function stopSlotJob() {
   const job = slotJob();
   if (!job) return;
   if (job.kind === "refine") stopBreeding();
   else if (job.kind === "refine_from") stopEvolveFrom();
-};
+}
+$("job-stop").onclick = stopSlotJob;
+
+// ---------- the lamp opens the job ----------
+// Where the job slot has no room for the job's words and its STOP (⚡ alone,
+// or nothing but the lamp: every job on a phone held upright), the lit lamp
+// is a button (#521, the maintainer's call of 2026-11-01: state stays in
+// sight, and STOP one tap away in the bar). A tap on it, or Enter or Space
+// on it (the focus then on its STOP), opens the job sheet under the bar: the
+// job's words, what it is
+// (the slot's tooltip, which a touch screen never shows), and STOP while the
+// job can be stopped, the slot's own. A tap anywhere else closes it, as
+// KEYS ⋯'s does, and so does Esc (`escFloats`), which hands the focus back
+// to the lamp. The button stands over the lamp out of the bar's flow and the
+// sheet is outside the bar, so nothing in the bar moves as either comes or
+// goes, nor as a job starts or ends. The sheet's words follow the job
+// (the estimate counts down in it), changed in place, so its STOP is never
+// rebuilt under a finger; with the job over, or the words back in the slot
+// with their STOP, the button and the sheet go.
+
+/** The lamp asks for `job` (a job whose words the slot cannot show, or
+ *  null): its button shown, named by the job's words, and an open sheet
+ *  kept to the job. */
+function lampAsks(job) {
+  const btn = $("lamp-btn");
+  if (!btn) return;
+  btn.classList.toggle("hidden", !job);
+  if (!job) {
+    btn.removeAttribute("aria-label");
+    btn.removeAttribute("title");
+    if (jobSheetOpen()) setJobSheet(false);
+    return;
+  }
+  btn.setAttribute("aria-label", job.text);
+  btn.title = job.text;
+  if (jobSheetOpen()) paintJobSheet(job);
+}
+function jobSheetOpen() {
+  return !!$("job-sheet") && !$("job-sheet").classList.contains("hidden");
+}
+/** The sheet's words, what the job is, and its STOP, in place. A STOP
+ *  that goes while it has the focus hands it to the sheet. */
+function paintJobSheet(job) {
+  const sheet = $("job-sheet");
+  $("job-sheet-words").textContent = job.text;
+  $("job-sheet-says").textContent = [job.title, job.stop ? job.stopHere : ""].filter(Boolean).join(" ");
+  const stop = $("job-sheet-stop");
+  const had = document.activeElement === stop;
+  stop.classList.toggle("hidden", !job.stop);
+  if (had && !job.stop) sheet.focus();
+}
+/** Under the bar, from the lamp's button, inside the window. */
+function placeJobSheet() {
+  const sheet = $("job-sheet");
+  const from = $("lamp-btn").getBoundingClientRect();
+  const bar = document.querySelector(".menubar").getBoundingClientRect();
+  const w = sheet.getBoundingClientRect().width;
+  sheet.style.top = `${Math.round(bar.bottom + LANE_GAP)}px`;
+  sheet.style.left = `${Math.round(Math.max(LANE_GAP, Math.min(from.left, window.innerWidth - LANE_GAP - w)))}px`;
+}
+/** Open the sheet, the focus in it so a screen reader says the dialog (the
+ *  job's words, what it is, STOP): opened from the keyboard (`keys`), on its
+ *  STOP; with a tap or a click, on the sheet itself, as a click parks the
+ *  focus on no button (the click rule below `escSteps`: Space there would
+ *  press STOP, not play). Or close it; closed with the focus inside, the
+ *  focus goes back to the lamp, or with the lamp gone, to the wordmark
+ *  beside it. */
+function setJobSheet(open, { keys = false } = {}) {
+  const sheet = $("job-sheet");
+  const btn = $("lamp-btn");
+  const job = open ? slotJob() : null;
+  const on = !!job && !btn.classList.contains("hidden");
+  const inside = sheet.contains(document.activeElement);
+  sheet.classList.toggle("hidden", !on);
+  btn.setAttribute("aria-expanded", String(on));
+  if (on) {
+    paintJobSheet(job);
+    placeJobSheet();
+    const stop = $("job-sheet-stop");
+    (keys && !stop.classList.contains("hidden") ? stop : sheet).focus();
+  } else if (inside) {
+    (btn.classList.contains("hidden") ? document.querySelector(".brand") : btn).focus();
+  }
+}
+$("lamp-btn").onclick = (e) => setJobSheet(!jobSheetOpen(), { keys: e.detail === 0 });
+$("job-sheet-stop").onclick = stopSlotJob;
+// A press anywhere but the sheet and the lamp closes it, and goes on to
+// what it pressed.
+document.addEventListener("pointerdown", (e) => {
+  if (jobSheetOpen() && !$("job-sheet").contains(e.target) && !$("lamp-btn").contains(e.target)) setJobSheet(false);
+}, true);
+// The focus leaving it for anything but the lamp (Tab past STOP) closes it.
+$("job-sheet").addEventListener("focusout", (e) => {
+  const to = e.relatedTarget;
+  if (to && !$("job-sheet").contains(to) && to !== $("lamp-btn")) setJobSheet(false);
+});
+window.addEventListener("resize", () => { if (jobSheetOpen()) placeJobSheet(); });
 
 // ---------- next step ----------
 // Nothing in the app ever answered "what should I do now?". This chip always
@@ -7119,6 +7220,11 @@ function escFloats() {
       closeScopePanel();
       closeImagePanel();
       $("cmdk-btn").focus();
+    }],
+    // The lit lamp's job sheet: the focus back on the lamp (`setJobSheet`).
+    [jobSheetOpen, () => {
+      setJobSheet(false);
+      $("lamp-btn").focus();
     }],
     [() => shown("bank-tour"), () => { endBankTour(); $("bank-tour-btn").focus(); }],
     [keysPopOpen, () => {
