@@ -43,7 +43,8 @@ beside two glows, or *still a guess* beside a dashed ring.
 
 The switch at the map’s top left chooses how the sounds are shown. No
 sound is drawn under it, or under the track along the map’s foot, so every
-sound can be pointed at, clicked or touched.
+sound can be pointed at, clicked or touched: a sound the map would place
+under the switch sits just below it or beside it.
 
 - **SOUND**, the default, shows the sounds as they are. Once the model has
   fitted, their glows show too; before that, there are none.
