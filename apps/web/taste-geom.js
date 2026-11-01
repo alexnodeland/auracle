@@ -208,38 +208,49 @@ export function haloOf(like, s0) {
 /** A mark's reach on the map, in marks (`s0`): the ring a sound with no
  *  guess wears and the distance a mouse finds it from (taste.js). */
 export const MAP_MARK_REACH = 0.62;
+/** The keyboard's ring round the sound it is on, in px beyond the mark's
+ *  dot: taste.js draws it at the dot's radius plus this, 1 px wide. */
+export const MAP_FOCUS_RING = 11;
 
-/** What stands over the map's edges, in CSS px from the edge, as style.css
- *  draws it: the SOUND / TASTE switch at its top (`.ts-tog`: `--s3` in, and
- *  44 px tall on a touch screen, 30 with a mouse; the frame keeps clear of
- *  the taller at every width, as a tablet's canvas is a desktop's width and
- *  its switch a finger's height), and the taste-over-time track at its foot
- *  (`.ts-time`: `--s3` in, 46 px tall). A press there is the control's, not
- *  the map's, so no sound is drawn there. */
-export const MAP_TOG_FOOT = 12 + 44;
+/** How far a mark of size `s0` reaches from its centre, in px: its reach,
+ *  or the keyboard's ring round the largest dot (`MAP_R_UNSURE`), half its
+ *  line included, whichever is further. */
+export function mapMarkRoom(s0) {
+  return Math.max(s0 * MAP_MARK_REACH, MAP_R_UNSURE + MAP_FOCUS_RING + 0.5);
+}
+
+/** The taste-over-time track at the map's foot, in CSS px from the edge, as
+ *  style.css draws it (`.ts-time`: `--s3` in, 46 px tall). A press there is
+ *  the track's, not the map's, so no sound is drawn there. */
 export const MAP_TRACK_ROOM = 12 + 46;
-/** The space left between such a control and the nearest mark's reach
- *  (`--s1`): a mark never touches it, and the map's size, read in whole px,
- *  can differ from the page's by a fraction without bringing one under. */
+/** The space left between a control over the map and the nearest mark
+ *  (`--s1`): a mark never touches it, and a size read in whole px can differ
+ *  from the page's by a fraction without bringing one under. */
 export const MAP_EDGE_GAP = 4;
 
 /** The map's frame for a canvas `w` × `h` CSS px holding `n` sounds: the
  *  margins `mapLayout` keeps (`box`), the mark size the halos are drawn to
  *  (`s0`, sized to the room the sounds share: legible on a small screen,
  *  never crowding a large one), and the nearest two marks may sit (`minD`).
- *  Every mark, its reach included, stays clear of the switch along the top
- *  and, with `track`, of the track along the foot (`MAP_TOG_FOOT`,
- *  `MAP_TRACK_ROOM`, and `MAP_EDGE_GAP` beyond), so a finger or a mouse can
- *  reach every sound. */
-export function mapFrame(w, h, n, { track = false } = {}) {
+ *  With `track`, every mark, its reach included, keeps clear of the track
+ *  along the foot (`MAP_TRACK_ROOM`, and `MAP_EDGE_GAP` beyond). `tog` is
+ *  the SOUND / TASTE switch's box on the map (`{right, bottom}`, in px from
+ *  the map's top left, where it stands, as taste.js measures `.ts-tog` at the
+ *  size this pointer draws it: 44 px tall on a touch screen). The room it
+ *  takes is the corner up to its right and its foot, `mapMarkRoom` and
+ *  `MAP_EDGE_GAP` beyond them (`box.corner`): no mark's centre is inside it,
+ *  so no mark, its reach and the keyboard's ring included, comes under the
+ *  switch. The rest of the top is the sounds'. */
+export function mapFrame(w, h, n, { track = false, tog = null } = {}) {
   const small = w < 520;
   const m = small ? Math.max(22, w * 0.06) : Math.max(48, w * 0.07);
   const s0 = Math.round(Math.max(20, Math.min(32, Math.sqrt((w * h) / Math.max(1, n)) * 0.5)));
   const reach = s0 * MAP_MARK_REACH;
-  const top = MAP_TOG_FOOT + MAP_EDGE_GAP + reach;
   // With the taste-over-time track along the bottom, the sounds keep clear of it.
   const bottom = track ? Math.max(small ? 78 : 96, MAP_TRACK_ROOM + MAP_EDGE_GAP + reach) : small ? 40 : 48;
-  return { box: { w, h, left: m, right: m, top, bottom }, s0, minD: s0 * 1.05 };
+  const room = mapMarkRoom(s0) + MAP_EDGE_GAP;
+  const corner = tog ? { right: tog.right + room, bottom: tog.bottom + room } : null;
+  return { box: { w, h, left: m, right: m, top: small ? 48 : 56, bottom, corner }, s0, minD: s0 * 1.05 };
 }
 
 /** LEARNING's small map: each pool point `[{id, x, y}]` min–max scaled into
@@ -301,12 +312,13 @@ export const MAP_RANK_PULL = 0.55;
  *  coordinates) in a box `{w, h, left, right, top, bottom}` (size and px
  *  margins): each axis min–max scaled, pulled toward its ranks, then relaxed
  *  so no two marks sit closer than `minD` px, each held toward its own place.
- *  The relaxing may push a mark into the side margins, halfway, but never
- *  past the top or bottom one: those keep the marks clear of what stands
- *  over the map's edges (`mapFrame`). Pure and deterministic: the same
- *  points give the same layout. Returns a Map from id to `{x, y}`. y grows
- *  downward with the engine's second coordinate, as the map has always been
- *  drawn. */
+ *  The relaxing may push a mark into the side margins, halfway, and into the
+ *  top one, four tenths of the way, but never past the bottom one, which
+ *  keeps the marks clear of the track, nor into `box.corner`, the switch's
+ *  (`mapFrame`): a mark it would put there goes out of it the nearer way,
+ *  below it or past its right. Pure and deterministic: the same points give
+ *  the same layout. Returns a Map from id to `{x, y}`. y grows downward with
+ *  the engine's second coordinate, as the map has always been drawn. */
 export function mapLayout(points, box, minD, iterations = 90) {
   const pts = (points || []).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y));
   const out = new Map();
@@ -332,8 +344,19 @@ export function mapLayout(points, box, minD, iterations = 90) {
   });
   const xmin = box.left * 0.5;
   const xmax = box.w - box.right * 0.5;
-  const ymin = box.top;
+  const ymin = box.top * 0.6;
   const ymax = box.h - box.bottom;
+  // Out of the switch's corner, the nearer way the frame has room for: down
+  // to its foot, or across to its right (a map too short to hold a mark
+  // below the switch has only the second).
+  const c = box.corner;
+  const outOfCorner = (a) => {
+    if (!c || a.x >= c.right || a.y >= c.bottom) return;
+    const down = c.bottom <= ymax ? c.bottom - a.y : Infinity;
+    const across = c.right <= xmax ? c.right - a.x : Infinity;
+    if (down <= across && down < Infinity) a.y = c.bottom;
+    else if (across < Infinity) a.x = c.right;
+  };
   for (let it = 0; it < iterations; it++) {
     for (let i = 0; i < arr.length; i++) {
       for (let j = i + 1; j < arr.length; j++) {
@@ -356,6 +379,7 @@ export function mapLayout(points, box, minD, iterations = 90) {
       a.y += (a.ay - a.y) * 0.06;
       a.x = Math.max(xmin, Math.min(xmax, a.x));
       a.y = Math.max(ymin, Math.min(ymax, a.y));
+      outOfCorner(a);
     }
   }
   for (const a of arr) out.set(a.id, { x: a.x, y: a.y });

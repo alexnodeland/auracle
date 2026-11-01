@@ -57,8 +57,10 @@ function mapPositions(page, points = null) {
     const W = Math.max(200, well.clientWidth);
     const H = Math.max(160, well.clientHeight);
     const pts = (given || window.__tap.facts.views.map.points).filter((p) => p.id != null);
-    // The track's room along the map's foot is kept from the start.
-    const f = geom.mapFrame(W, H, pts.length, { track: true });
+    // The track's room along the map's foot is kept from the start, and the
+    // switch's corner, its box as taste.js measures it.
+    const tog = document.getElementById("taste-tog");
+    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     const pos = geom.mapLayout(pts, f.box, f.minD);
     return { s0: f.s0, pos: Object.fromEntries([...pos].map(([id, q]) => [id, q])) };
   }, points);
@@ -530,7 +532,8 @@ function dimming(page, ids) {
     const f = window.__tap.facts;
     const well = document.getElementById("taste-well");
     const pts = f.views.map.points.filter((p) => p.id != null);
-    const frame = geom.mapFrame(Math.max(200, well.clientWidth), Math.max(160, well.clientHeight), pts.length, { track: true });
+    const tog = document.getElementById("taste-tog");
+    const frame = geom.mapFrame(Math.max(200, well.clientWidth), Math.max(160, well.clientHeight), pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     const pos = geom.mapLayout(pts, frame.box, frame.minD);
     const mean = new Map(f.ratings.ranked.map((r) => [r.id, r.mean]));
     const ctx = document.getElementById("taste-crt").getContext("2d");
@@ -543,7 +546,6 @@ function dimming(page, ids) {
       const q = pos.get(id);
       return q ? ctx.getImageData(Math.round(q.x * d) - hw, Math.round(q.y * d) - hh, w, 2 * hh + 1).data : null;
     };
-    const tog = document.getElementById("taste-tog");
     tog.click();
     const taste = { pressed: tog.getAttribute("aria-pressed"), px: ids.map(box) };
     tog.click();

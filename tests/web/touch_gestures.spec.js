@@ -27,10 +27,14 @@
 //   through.
 // - Every sound on TASTE's map can be touched: none is drawn under the
 //   SOUND / TASTE switch at its top left or the time track along its foot,
-//   where a press is the control's (#573). A sound placed past every other's
-//   left and top sits below the switch, where a long press on it shows the
-//   model view and a tap opens it. (That the layout keeps every sound clear
-//   of both however crowded is taste-geom.test.mjs's; this, its wiring.)
+//   where a press is the control's (#573), on the engine's own map and on
+//   one crowding both. A sound placed past every other's left and top sits
+//   below the switch, where a long press on it shows the model view and a
+//   tap opens it. Only the switch's own corner is kept clear (#596): a
+//   sound placed past the others' top beside the switch sits higher than
+//   the switch's foot. (That the layout keeps every sound clear of both
+//   however crowded is taste-geom.test.mjs's; this, its wiring: the switch
+//   measured at a finger's size, and handed to the layout.)
 //
 // In Chromium the touches are the browser's own (CDP's
 // `Input.dispatchTouchEvent`), so pointer events, touch events and the click
@@ -259,7 +263,9 @@ async function dotAt(page, n) {
     const W = Math.max(200, well.clientWidth);
     const H = Math.max(160, well.clientHeight);
     const pts = window.__tap.facts.views.map.points.filter((p) => p.id != null);
-    const f = geom.mapFrame(W, H, pts.length, { track: true });
+    // The switch's box on the map, as taste.js measures it.
+    const tog = document.getElementById("taste-tog");
+    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     // Not the sound in hand: the nth of the others.
     const live = document.querySelector("#bank-list .bank-item.live")?.dataset.id;
     const [id, at] = [...geom.mapLayout(pts, f.box, f.minD)].filter(([k]) => String(k) !== live)[n];
@@ -317,6 +323,12 @@ test("a long press on a card, a bank row and a dot on TASTE's map shows the mode
   }), { timeout, message: "the map's views placing every sound in the pool" }).toBe(true));
   await goLevel(page, "taste");
   await landed(page);
+  // On the engine's own map (another every run in the flake hunt, which
+  // boots unseeded), what a finger at each sound touches is the map, and no
+  // mark reaches under the SOUND / TASTE switch (#573).
+  const own = await marksOnMap(page, (await app.facts()).views.map.points);
+  expect(own.marks.filter((m) => m.under !== "taste-crt"), "sounds drawn under a control").toEqual([]);
+  expect(own.marks.filter((m) => m.fromTog < own.room).map((m) => m.id), "sounds whose mark reaches under the switch").toEqual([]);
   const held = await dotAt(page, 0);
   const rowOf = (id) => page.locator(`#bank-list .bank-item[data-id="${id}"]`);
   await touch(cdp, "touchStart", [{ x: held.x, y: held.y }]);
@@ -331,11 +343,15 @@ test("a long press on a card, a bank row and a dot on TASTE's map shows the mode
   await app.engine((timeout) => expect(rowOf(tapped.id)).toHaveClass(/\blive\b/, { timeout }), { ms: 30_000 });
 });
 
-/** TASTE's map with one sound past every other's left and top, at the
- *  map's top left where the SOUND / TASTE switch stands, and six crowding
- *  in past the others' foot, toward the time track; the rest where the
- *  engine put them. The corner lands at the switch's side of the map's top,
- *  where the old frame drew it under the switch. The six crowd the foot,
+/** TASTE's map of the whole pool with one sound past every other's left
+ *  and top, at the map's top left where the SOUND / TASTE switch stands,
+ *  three as far up beside it, across the map's right part (the first of
+ *  them furthest right: of sounds as far up, the layout puts the first
+ *  highest), and six crowding in past the others' foot, toward the time
+ *  track; the rest where the engine put them. The corner lands at the
+ *  switch's side of the map's top, where the frame before #594 drew it
+ *  under the switch; the first beside it at the map's top, higher than the
+ *  switch's foot, where #594's frame kept no sound. The six crowd the foot,
  *  but seldom far enough to have reached the track even on the old frame:
  *  they check the wiring there (what a finger touches at the foot of the
  *  map as drawn, and style.css's track where the frame expects it). The
@@ -354,17 +370,22 @@ function edgeViews(page) {
     const others = pts.filter((p) => String(p.id) !== live);
     Object.assign(others[0], { x: x0 - (x1 - x0) * 0.25, y: y0 - (y1 - y0) * 0.25 });
     for (const p of others.slice(1, 7)) Object.assign(p, { x: (x0 + x1) / 2, y: y1 + (y1 - y0) * 0.25 });
+    const beside = others.slice(7, 10);
+    beside.forEach((p, i) => Object.assign(p, { x: x1 - (x1 - x0) * 0.3 * i, y: y0 - (y1 - y0) * 0.25 }));
     const mirrored = JSON.parse(JSON.stringify(v));
     for (const p of mirrored.map.points) p.x = -p.x;
-    return { views: v, mirrored, corner: others[0].id, status: window.__tap.facts.status };
+    return { views: v, mirrored, corner: others[0].id, beside: beside.map((p) => p.id), status: window.__tap.facts.status };
   });
 }
 
 /** Every sound on TASTE's map, for the map's `points`, by the app's own
- *  layout (taste-geom.js): its centre on the page and the id of what a
- *  finger there touches (`elementFromPoint`); and, against the frame the
- *  layout keeps, where style.css draws the switch's foot and the track's
- *  top, in px on the map. */
+ *  layout (taste-geom.js, handed the switch's box as taste.js measures
+ *  it): its centre on the page, the id of what a finger there touches
+ *  (`elementFromPoint`), its y on the map, and how far it is from the
+ *  switch as style.css draws it; the room a mark takes from its centre
+ *  (its reach, or the keyboard's ring); the switch's box as drawn, in px on
+ *  the map; and, against the frame the layout keeps, where the track's top
+ *  is. */
 function marksOnMap(page, points) {
   return page.evaluate(async (points) => {
     const geom = await import("/taste-geom.js");
@@ -373,17 +394,20 @@ function marksOnMap(page, points) {
     const W = Math.max(200, well.clientWidth);
     const H = Math.max(160, well.clientHeight);
     const pts = points.filter((p) => p.id != null);
-    const f = geom.mapFrame(W, H, pts.length, { track: true });
+    const el = document.getElementById("taste-tog");
+    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight } });
     const reach = f.s0 * geom.MAP_MARK_REACH;
+    const r = el.getBoundingClientRect();
+    const tog = { left: r.left - crt.left, top: r.top - crt.top, right: r.right - crt.left, bottom: r.bottom - crt.top };
     const marks = [...geom.mapLayout(pts, f.box, f.minD)].map(([id, q]) => {
       const x = crt.left + q.x, y = crt.top + q.y;
-      return { id, x: Math.round(x), y: Math.round(y), under: document.elementFromPoint(x, y)?.id || null };
+      const fromTog = Math.hypot(Math.max(tog.left - q.x, 0, q.x - tog.right), Math.max(tog.top - q.y, 0, q.y - tog.bottom));
+      return { id, x: Math.round(x), y: Math.round(y), mapY: q.y, fromTog, under: document.elementFromPoint(x, y)?.id || null };
     });
     return {
       marks,
-      // The switch's foot, and the highest a mark's reach may come.
-      togFoot: document.getElementById("taste-tog").getBoundingClientRect().bottom - crt.top,
-      reachTop: f.box.top - reach,
+      room: geom.mapMarkRoom(f.s0),
+      tog,
       // The track's top, and the lowest a mark's reach may come.
       trackTop: document.getElementById("taste-time").getBoundingClientRect().top - crt.top,
       reachFoot: H - f.box.bottom + reach,
@@ -412,13 +436,19 @@ function soundAt(page, at) {
 }
 
 test("every sound on TASTE's map can be touched: none is drawn under its SOUND / TASTE switch or its time track", async ({ page, app }) => {
-  await app.boot();
-  // The views main asks for once the app is playable: an engine's reply,
-  // which may wait behind a fill batch.
-  await app.engine((timeout) => expect.poll(() => page.evaluate(() => (window.__tap.facts.views?.map?.points || []).filter((p) => p.id != null).length), {
-    timeout,
-    message: "a map of 8 sounds or more",
-  }).toBeGreaterThanOrEqual(8));
+  // The whole pool, so a sound's rank on the map's axes moves it a few px:
+  // on a map of the first eight, the second of the sounds as far up sits
+  // an eighth of the way down. Only the pool is read, and its renders are
+  // the cache's.
+  await app.boot({ reuseRenders: true });
+  await app.filled();
+  // The views placing every sound in it: an engine's reply, which may wait
+  // behind the fill's last batch.
+  await app.engine((timeout) => expect.poll(() => page.evaluate(() => {
+    const f = window.__tap.facts;
+    const placed = new Set((f.views?.map?.points || []).filter((p) => p.id != null).map((p) => p.id));
+    return f.ranked.every((r) => placed.has(r.id));
+  }), { timeout, message: "the map's views placing every sound in the pool" }).toBe(true));
   // Only the maps the test posts land from here.
   await app.hold([{ views: true }]);
   await goLevel(page, "taste");
@@ -426,7 +456,7 @@ test("every sound on TASTE's map can be touched: none is drawn under its SOUND /
   // The sound in hand (its row live, once the engine answers boot's
   // edit_begin), so the corner is another, and only the tap can open it.
   await app.engine((timeout) => expect(page.locator("#bank-list .bank-item.live")).toHaveCount(1, { timeout }));
-  const { views, mirrored, corner, status } = await edgeViews(page);
+  const { views, mirrored, corner, beside, status } = await edgeViews(page);
   // Two new maps are two moments: the track along the foot shows.
   await app.inject({ type: "fitted", views: mirrored, status });
   await app.inject({ type: "fitted", views, status });
@@ -436,13 +466,21 @@ test("every sound on TASTE's map can be touched: none is drawn under its SOUND /
   // The places glide to the posted map: the corner's sound is where the
   // layout puts it once its card comes up there.
   await expect.poll(() => soundAt(page, at), { message: "the corner's sound where the layout puts it" }).toBe(corner);
+  // The highest of the three beside the switch, where the map draws it.
+  const high = map.marks.filter((m) => beside.includes(m.id)).sort((a, b) => a.mapY - b.mapY)[0];
+  await expect.poll(() => soundAt(page, high), { message: "the highest sound beside the switch where the layout puts it" }).toBe(high.id);
   await expect(page.locator("#taste-plate")).not.toHaveClass(/\bon\b/);
+  // The switch at a finger's size, as the layout was handed it.
+  expect(Math.round(map.tog.bottom - map.tog.top), "the switch's height on a touch screen").toBe(44);
   // What a finger at each sound touches is the map, never the switch or the
-  // track; and the frame keeps a mark's reach clear of both as style.css
-  // draws them.
+  // track; and no mark, its reach and the keyboard's ring, comes under the
+  // switch or the track as style.css draws them.
   expect(map.marks.filter((m) => m.under !== "taste-crt"), "sounds drawn under a control").toEqual([]);
-  expect(map.togFoot, "the switch's foot, against the highest a mark reaches").toBeLessThanOrEqual(map.reachTop);
+  expect(map.marks.filter((m) => m.fromTog < map.room).map((m) => m.id), "sounds whose mark reaches under the switch").toEqual([]);
   expect(map.trackTop, "the track's top, against the lowest a mark reaches").toBeGreaterThanOrEqual(map.reachFoot);
+  // Beside the switch the map's top is the sounds': the highest of the
+  // three placed past the others' top sits higher than the switch's foot.
+  expect(high.mapY, "the highest sound beside the switch, against the switch's foot").toBeLessThan(map.tog.bottom);
   // The corner's sound, under a finger: a long press shows the model view,
   // and a tap opens it.
   const cdp = await cdpOf(page);
