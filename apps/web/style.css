@@ -5406,6 +5406,8 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: var(--lift), 0 2px 4px var(--black-60);
 }
 .perf-sel, .perf-num { appearance: none; -webkit-appearance: none; }
+/* …and Firefox's spinners go only for a text field's appearance. */
+.perf-num { -moz-appearance: textfield; }
 .perf-sel {
   padding-right: var(--s4);
   background-image: linear-gradient(45deg, transparent 50%, var(--silk-dim) 50%),
@@ -8940,6 +8942,72 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   .piano { margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); border-left: 0; border-right: 0; border-radius: 0; }
 }
+
+/* KEYS ⋯ never runs up past the menu bar: where its rows do not fit over
+   the keys it scrolls to the rest (main.js `fitKeysPop` bounds it). */
+.keys-pop { overflow-y: auto; overscroll-behavior: contain; }
+/* KEYS ⋯ on a touch screen: every control in it a finger tall, GLIDE's and
+   the arp's faders and the tempo too (#533; GLIDE's was 26 px). */
+@media (pointer: coarse) {
+  .keys-pop input[type="range"], .keys-pop .perf-num { min-height: 44px; }
+}
+/* KEYS ⋯ on a phone (#533): a sheet rising from the keys' drawer, the
+   drawer's width, its bottom edge on the drawer's top (it floated over the
+   level from the cluster's end), its controls in full rows, each control
+   stretched to share its row's width. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .keys-more { position: static; }
+  .keys-pop {
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    max-width: none;
+    justify-items: stretch;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    border-bottom: 0;
+    border-radius: var(--r3) var(--r3) 0 0;
+    animation: keys-rise var(--d-move) var(--e-settle);
+  }
+  .keys-pop .kp-row { flex-wrap: nowrap; }
+  .keys-pop .kp-row > * { flex: 1 1 auto; }
+  .keys-pop .perf-glide input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
+  #arp-ctl.open { display: grid; gap: var(--s2); }
+  #arp-ctl .pc > :not(.pc-cap) { width: 100%; }
+}
+/* Held upright, a row each, top to bottom: HOLD, UNI, ARP and SYNC; the
+   arp's settings while it runs, three to a row; GLIDE; and MIDI (a button
+   saying its state), ⇕ TALL, SPAN and ◼ SILENCE. A row more (the voices',
+   #320) still fits under the menu bar from a 360 × 640 phone up, the arp's
+   settings showing. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .keys-pop button.midi-ind {
+    flex: 1 1 auto;
+    min-height: 44px;
+    font-family: var(--font-silk);
+    font-size: var(--t-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
+    border: 1px solid var(--black);
+    box-shadow: var(--lift), 0 2px 0 var(--shadow-ink);
+  }
+  #arp-ctl.open { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* On its side, two rows to a line (HOLD to SYNC beside GLIDE, the arp's
+   settings across, then ⇕ TALL, SPAN and ◼ SILENCE, a half line left for
+   the voices', #320), so it fits over the keys on a phone 375 px tall. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .keys-pop { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: center; column-gap: var(--s4); }
+  #arp-ctl.open { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* It rises from behind the drawer's top edge: drawn only above it (the
+   clip's two ends are both insets, or it would flip half way). */
+@keyframes keys-rise {
+  from { transform: translateY(100%); clip-path: inset(0 0 100% 0); }
+  to { transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) { .keys-pop { animation: none; } }
 
 /* Under the hood, the pane takes the column's room for its rows (#134). */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {

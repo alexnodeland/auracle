@@ -7296,8 +7296,25 @@ function setKeysPop(open) {
   $("keys-btn").setAttribute("aria-expanded", String(!!open));
   $("arp-chip").setAttribute("aria-expanded", String(!!open));
   paintArpDrawer();
+  fitKeysPop();
   positionToastLane();
 }
+/** KEYS ⋯ stands on the keys (its bottom edge is where the stylesheet puts
+ *  it) and never runs up past the menu bar: on a screen too short for its
+ *  rows (a small phone on its side, with the arp's settings showing) it
+ *  holds what fits and scrolls to the rest. Measured from the layout, not
+ *  the box drawn, which is moving while it rises. */
+function fitKeysPop() {
+  const pop = $("keys-pop");
+  if (!keysPopOpen()) return;
+  pop.style.maxHeight = "";
+  const parent = pop.offsetParent;
+  if (!parent) return;
+  const bottom = parent.getBoundingClientRect().top + parent.clientTop + pop.offsetTop + pop.offsetHeight;
+  const ceiling = document.querySelector(".menubar")?.getBoundingClientRect().bottom || 0;
+  pop.style.maxHeight = `${Math.max(0, Math.floor(bottom - ceiling))}px`;
+}
+window.addEventListener("resize", fitKeysPop);
 /** KEYS ⋯ lit while the keybed plays differently, and saying how. */
 function paintKeysBtn() {
   const btn = $("keys-btn");
@@ -7311,21 +7328,23 @@ $("arp-chip").onclick = () => setKeysPop(!keysPopOpen());
 document.addEventListener("pointerdown", (e) => {
   // The MIDI panel opens up out of the dock but is a dialog of its own, over
   // the rack: a press in it is not a press on the instrument.
-  // (On a phone MIDI is a row of KEYS ⋯ itself, below, and a press in its
+  // (On a phone MIDI is in KEYS ⋯ itself, below, and a press in its
   // panel is one inside.)
   if (keysPopOpen() && (!e.target.closest(".keybar") || (e.target.closest("#midi-panel") && !$("keys-pop").contains(e.target)))) setKeysPop(false);
 }, true);
 // On a phone held upright the keys' drawer is one row over the keybed
-// (#134): MIDI, which a phone's browser seldom has, is a row of KEYS ⋯
-// there, as it is put back in the row on a wider screen.
+// (#134): MIDI, which a phone's browser seldom has, is in KEYS ⋯ there, at
+// the head of its last row (⇕ TALL, SPAN, ◼ SILENCE: #533, a row of its own
+// read as a lone word), as it is put back in the row on a wider screen.
 {
   const PHONE_UP = window.matchMedia("(max-width: 700px) and (min-height: 501px)");
   const wrap = document.querySelector(".midi-wrap");
   const home = wrap?.parentElement;
   const after = wrap?.nextElementSibling;
+  const rows = $("keys-pop").querySelectorAll(".kp-row");
   const place = () => {
     if (!wrap) return;
-    if (PHONE_UP.matches) $("keys-pop").prepend(wrap);
+    if (PHONE_UP.matches) rows[rows.length - 1].prepend(wrap);
     else home.insertBefore(wrap, after);
   };
   place();
