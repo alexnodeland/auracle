@@ -727,8 +727,8 @@ body.model-view .model-tag.aside { opacity: 0; }
    the lamp after the wordmark, lit while the job runs, is its sign. The
    whole words stay the slot's text for a screen reader, and its title says
    them. ⚡ alone, or none, takes no STOP (nor a tab stop for one unseen):
-   EVOLVE POOL's own STOP and PATCH's ⚡ menu have it, and the title says
-   so. */
+   EVOLVE POOL's own STOP and PATCH's ⚡ menu have it, and the slot's title
+   says so. */
 .job-slot .job-short { display: none; position: relative; }
 .job-slot[data-form="short"] .job-short, .job-slot[data-form="icon"] .job-short { display: block; }
 .job-slot[data-form="short"] .job-text, .job-slot[data-form="icon"] .job-text, .job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
