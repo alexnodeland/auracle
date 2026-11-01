@@ -54,9 +54,9 @@ well on top, then two tabs, **controls** and **under the hood**, beside
 pad row, Wander at its head (its dial and its name); under **under the hood**
 the hood's rows, a list that scrolls. A control that turns only one way says
 so as an arrow and its end's word (*→ bright*); the sentence is its name for
-a screen reader and in its tooltip. The line under each control keeps two
-lines' room whether it says one or none, so nothing moves when a
-measurement lands.
+a screen reader and in its tooltip. The line under each control keeps its
+room (two lines held upright, one on its side) whether it says anything or
+not, so nothing moves when a measurement lands.
 
 On a phone held upright shorter than 760 pixels (an iPhone SE's 667, or a
 larger phone with Safari's bars), the well keeps a face you can read: the
