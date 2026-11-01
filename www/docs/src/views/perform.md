@@ -54,9 +54,10 @@ well on top, then two tabs, **controls** and **under the hood**, beside
 pad row, Wander at its head (its dial and its name); under **under the hood**
 the hood's rows, a list that scrolls. A control that turns only one way says
 so as an arrow and its end's word (*→ bright*); the sentence is its name for
-a screen reader and in its tooltip. The line under each control keeps its
-room (two lines held upright, one on its side) whether it says anything or
-not, so nothing moves when a measurement lands.
+a screen reader and in its tooltip. The line under each control keeps two
+lines' room whether it says anything or not, so nothing moves when a
+measurement lands; on a phone on its side the arrow stands over its word
+where the two don't fit side by side.
 
 On a phone held upright shorter than 760 pixels (an iPhone SE's 667, or a
 larger phone with Safari's bars), the well keeps a face you can read: the
@@ -647,14 +648,16 @@ under its floor what changed, then where it grew from and how to hear it
 (*grown toward your taste · offered · hold B to peek*). While an offer grows,
 B says so where its face will be (*growing an offer…*). With nothing in B,
 your sound stands alone. Where B's column is narrower than 200 pixels (on a
-laptop, a tablet or a phone), B says only what changed, on one line on a
-phone: where it grew from and how to hear it are in its tooltip, with a
-mouse. Its words end above **BLEND**, and on a phone or a touch screen the
-two faces stand under the well's corner, so B's label is never under **XY**. In
-a well too short for the corner, two faces and **BLEND** (a phone held
-upright shorter than 760 pixels with the first steps' pill up, or a phone
-on its side), **BLEND** stands in the corner's row, left of **XY**, and B's
-words are left out.
+laptop or a tablet), what changed is one line, where it grew from and how
+to hear it are set a size smaller, and the two faces stand a little higher
+while B holds an offer, to leave them room under B's floor. On a phone B
+says only what changed, on one line: where it grew from and how to hear it
+are in its tooltip, with a mouse. B's words end above **BLEND**, and on a
+phone or a touch screen the two faces stand under the well's corner while B
+holds an offer, so B's label is never under **XY**. In a well too short for
+the corner, two faces and **BLEND** (a phone held upright shorter than 760
+pixels with the first steps' pill up, or a phone on its side), **BLEND**
+stands in the corner's row, left of **XY**, and B's words are left out.
 
 - **BLEND**, the slider under the two faces while B holds an offer, sets the
   mix, from *home* at the left to *B* at the right.
