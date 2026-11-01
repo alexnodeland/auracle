@@ -8908,8 +8908,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    15 keys of 18 px, the black ones 9), so a touch tablet has the phone's
    drawer: the octave and the cluster on one line, the keybed the width of
    the screen under them. */
+/* A black key widened to its floor grows about its middle, so it stays
+   where its pitch class puts it (.pc1 to .pc10) rather than reaching into
+   the white key on its right. */
 @media (pointer: coarse) {
-  .bkey { min-width: 28px; }
+  .bkey { min-width: 28px; margin-left: min(0px, (55% - 28px) / 2); } /* token-exempt: half what the floor adds to the key's width, not spacing */
+  .app.bigkeys .bkey { margin-left: min(0px, (58% - 28px) / 2); } /* token-exempt: the same, at the tall keybed's black key */
 }
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
   .app { grid-template-rows: var(--menubar-h) minmax(0, 1fr) auto; }
