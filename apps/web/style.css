@@ -9399,11 +9399,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-offer.ready .pf-offer-body { display: none; }
   .pf-well.offered .pf-scope { display: none; }
 }
-/* On a phone on its side each control's line is one line's room, shown or
-   not (only its arrow is drawn, and a hidden line kept its words' height):
-   a line landing with a measurement moved the pads under it. */
+/* On a phone on its side a line's room is kept, shown or not (only a
+   control's arrow is drawn, and a hidden line kept its words' height): a
+   line landing with a measurement moved the pads under it. A control's is
+   two lines, its arrow over its end's word where the six-across cell (42 px
+   at 667 x 375) is narrower than both: in one line the word was cut, and
+   only the arrow showed (#520). The word is never broken: a longer one than
+   its cell runs into the gap beside it. WANDER's, beside its name, is one. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-k-sub { height: calc(1.3 * var(--t-label)); min-height: 0; overflow: hidden; }
+  .pf-deck .pf-k-sub { height: calc(2 * 1.3 * var(--t-label)); }
+  .pf-deck .pf-k-sub[data-short] { overflow: visible; overflow-wrap: normal; }
 }
 /* Narrow phones, word by word (#520): PERFORM's two tabs each take their
    words' width and share the rest (in two equal halves "under the hood"
