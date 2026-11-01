@@ -2478,6 +2478,15 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   color: var(--silk-dim);
 }
 .md-none { margin: 0; font-family: var(--font-silk); font-size: var(--t-body); color: var(--silk-dim); }
+/* A panel with nothing in it yet (taste.js: no weights before the first
+   fit, no forecast to score) is only as tall as what it says, not the
+   height of the room (#531). */
+.md-panel.empty { align-self: start; }
+.md-panel.empty .md-bars { display: none; }
+/* REPLAY keeps its place in the panel's head while there is nothing to
+   replay, unseen and out of reach, so the rows under it never move when it
+   comes (a finger's 44 px on a touch screen). */
+.md-replay.away { visibility: hidden; }
 /* The styles: pick one to see its weights, name it, hear what it rates
    highest. */
 .md-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -2655,6 +2664,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   .md { grid-template-rows: auto auto; align-content: start; }
   .md-body { display: flex; flex-direction: column; }
   .md-body > *, .md-right > * { flex: none; }
+  .md-body .md-panel.empty { align-self: stretch; }
   .md-right { display: contents; }
   .md-mapp { order: 1; }
   .md-weighs { order: 2; }
@@ -4741,11 +4751,14 @@ html:not(.engineer) .dn-sig { display: none; }
    The first six votes used to produce no pixel change anywhere. */
 .teach { display: flex; align-items: center; gap: var(--s3); }
 .teach-pips { display: flex; gap: var(--s1); }
+/* An unlit pip is an empty one, its ring drawn: filled with an unlit amber
+   cell it was near-black on the black stage, and unseen until a pick lit
+   it (#531). */
 .teach-pips i {
   width: 9px; height: 9px;
   border-radius: 50%;
-  background: var(--amber-off);
-  box-shadow: inset 0 0 2px var(--black);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--phos-b-dim);
   transition: background var(--d-state) ease, box-shadow var(--d-state) ease;
 }
 .teach-pips i.lit {
@@ -4759,6 +4772,10 @@ html:not(.engineer) .dn-sig { display: none; }
   color: var(--silk-dim);
   text-align: left;
 }
+/* Before the first pick the line counts to the redraw under the headline's
+   question, and asks the question only where the headline is not drawn
+   (a phone, below). */
+.teach-ask { display: none; }
 /* The sentence that teaches the whole product lands whole, not as three
    ragged lines beside 900px of empty bar. */
 @media (min-width: 1200px) {
@@ -8738,6 +8755,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning .md-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #view-learning .md-right { display: contents; }
   #view-learning .md-panel { flex: 1 1 0; min-height: 0; }
+  #view-learning .md-panel.empty { align-self: stretch; }
   #view-learning:not([data-pane="weighs"]) .md-weighs,
   #view-learning:not([data-pane="map"]) .md-mapp,
   #view-learning:not([data-pane="forecasts"]) .md-fcp { display: none; }
@@ -8745,6 +8763,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning:not([data-pane="map"]) .md-mapp { display: none; }
   #view-learning .md-map { flex: 1 1 0; min-height: 0; height: auto; }
   #view-learning .md-weighs { overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* LEARNING on a phone held upright, before the first fit: what it weighs
+   and its forecasts each say one line, and a panel is only as tall as what
+   it says (#531). The room under it is the map's, which LEARNING has from
+   the start, so the screen keeps no empty band (#134). On a phone on its
+   side the pane is little taller than the panel, which keeps it. */
+@media (max-width: 700px) and (min-height: 501px) {
+  #view-learning .md-panel.empty { flex: none; }
+  #view-learning .md-foot { order: 5; }
+  #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
 }
 
 /* Each level on one screen, a phone held upright, the keys' drawer open or
@@ -8784,6 +8813,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      the foot. Its cap and headline go: the bar names the level, and the
      line says the question. */
   #view-evolve .ev-cap, #view-evolve .ev-title { display: none; }
+  #view-evolve .teach-ask { display: inline; }
+  #view-evolve .teach-ask + .teach-count { display: none; }
   #view-evolve .duel-mid, #view-evolve .teach { margin: 0; }
   .duel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-body); }
   .duel-fam { display: none; }
@@ -8897,6 +8928,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A phone on its side (#134): the same, in a short screen. */
 @media (max-height: 500px) and (max-width: 999px) {
   #view-evolve .ev-cap, #view-evolve .ev-title, :is(#view-taste, #view-learning) .lv-eyebrow { display: none; }
+  #view-evolve .teach-ask { display: inline; }
+  #view-evolve .teach-ask + .teach-count { display: none; }
   body.keys-open #view-evolve :is(.ev-map, .ev-foot) { display: none; }
   body.keys-open #view-evolve .ev-head { min-height: 0; }
   body.keys-open :is(#view-taste, #view-learning) :is(.lv-sub) { display: none; }

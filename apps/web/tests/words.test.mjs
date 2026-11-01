@@ -17,6 +17,7 @@ import {
   onApple,
   platformKeys,
   fittedFrom,
+  nothingYet,
   modelTag,
   pairGuess,
   mapFoot,
@@ -338,12 +339,15 @@ test("TASTE and LEARNING say what the model was fitted from, or how far it is", 
   assert.equal(fittedFrom({ fitted: false, left: 3 }), "3 more picks and it fits your taste.");
   assert.equal(fittedFrom({ fitted: false, left: 1 }), "1 more pick and it fits your taste.");
   assert.equal(fittedFrom({ fitted: false, left: 0 }), "Fitting your taste…");
+  // TASTE's, under *What it has learned*, before the first fit.
+  assert.equal(nothingYet(fittedFrom({ fitted: false, left: 6 })), "Nothing yet: 6 more picks and it fits your taste.");
+  assert.equal(nothingYet(fittedFrom({ fitted: false, left: 0 })), "Nothing yet: fitting your taste…");
 });
 
 test("TASTE's and LEARNING's sentences are in the voice", () => {
   const facts = { audio: 18, structural: 26, draws: 500, styles: 2, styles_max: 5, obs_per_style: 20 };
   const all = [
-    fittedFrom({ fitted: true, picks: 18 }), mapFoot(40, 0.312), haloLegend(true), haloLegend(false),
+    fittedFrom({ fitted: true, picks: 18 }), nothingYet(fittedFrom({ fitted: false, left: 3 })), mapFoot(40, 0.312), haloLegend(true), haloLegend(false),
     pickSaid("Glass Pad", "Soft Wash"), pickSaid(null, null), refitSaid(), weightSaid("grit", -0.12, 0.3, true),
     weightsMore(true, 44, 6), weightsMore(false, 44, 6), directionLegend({ r2: 0.16 }), directionLegend(null),
     forecastNote({ expected: 0.64, was: 0.58 }), noForecasts(true), noForecasts(false), stripSaid(1),

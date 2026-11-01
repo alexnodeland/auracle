@@ -608,7 +608,9 @@ export function createTaste(host) {
   });
 
   function syncTasteText() {
-    $("taste-sub").textContent = scrub != null ? words.LOOKING_BACK : host.fittedFrom();
+    // Under *What it has learned*: what it was fitted from, or before its
+    // first fit, that it has learned nothing yet and what fits it (#531).
+    $("taste-sub").textContent = scrub != null ? words.LOOKING_BACK : fitted() ? host.fittedFrom() : words.nothingYet(host.fittedFrom());
     const map = mapOf();
     const n = poolPoints().length;
     $("taste-foot").textContent = map && n ? words.mapFoot(n, (map.explained?.[0] || 0) + (map.explained?.[1] || 0)) : "";
@@ -1020,12 +1022,16 @@ export function createTaste(host) {
     $("md-weights-none").classList.toggle("hidden", !!s);
     $("md-weights-none").textContent = words.NO_WEIGHTS;
     $("md-scale").classList.toggle("hidden", !s);
+    // With nothing to weigh the panel is only as tall as its one line
+    // (style.css `.md-panel.empty`), not the height of the room (#531).
+    $("md-weighs-h").closest(".md-panel").classList.toggle("empty", !s);
     if (!s) {
       box.replaceChildren();
       rowEls.clear();
       shownK = null;
       barHover = null;
       more.classList.add("hidden");
+      syncReplayButton();
       return;
     }
     if (s.k !== shownK) {
@@ -1136,10 +1142,14 @@ export function createTaste(host) {
     }
     return out;
   }
+  // REPLAY is there once there is something to replay, two moments with
+  // their weights; before that it is not seen (#531), its place kept, and
+  // R does nothing.
   function syncReplayButton() {
     const can = replayList().length >= 2;
     replayBtn.disabled = !can && !barReplay;
-    replayBtn.title = can ? words.TASTE_LABELS.replayTitle : words.TASTE_LABELS.noReplayTitle;
+    replayBtn.classList.toggle("away", replayBtn.disabled);
+    replayBtn.title = words.TASTE_LABELS.replayTitle;
   }
   // A step is credited to what it was: a pick only when both moments are
   // picks and one observation apart (`obs`); a refit, a generation, an
@@ -1379,6 +1389,8 @@ export function createTaste(host) {
     const key = JSON.stringify([sc, fitted()]);
     const same = key === fcKey;
     fcKey = key;
+    // With none to score the panel is only as tall as what it says (#531).
+    fc.closest(".md-panel").classList.toggle("empty", !sc);
     // Rebuilt only when what it says changed: it is a live region, and a
     // rebuild is read out again.
     if (!same) {

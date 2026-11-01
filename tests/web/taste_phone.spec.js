@@ -1,5 +1,6 @@
 // TASTE and LEARNING under a finger: what they draw is drawn at the size it
-// shows (#524), and TASTE's track of taste over time has room (#529).
+// shows (#524), TASTE's track of taste over time has room (#529), and an
+// empty panel is only as tall as what it says (#531).
 //
 // What this claims, on a phone held upright at its own pixel ratio (390 ×
 // 844 at 3, 375 × 667 at 2), with touch:
@@ -12,6 +13,10 @@
 //   strip, hidden at first, was sized then: 120 px at a floor, stretched to
 //   its pane's 293 px when its tab showed it, "0% 50% 100%" blurred and about
 //   2.4 times wide.
+// - Before the first fit each of LEARNING's panes holds a panel only as
+//   tall as what it says (what it weighs, its one line; its forecasts, its
+//   line and the strip), not the pane's whole height, the map filling the
+//   room under it, and REPLAY is not there with nothing to replay (#531).
 // - TASTE's track takes most of its bar (over 75% of it), its label (*now ·
 //   before any picks*) whole over it rather than beside it, where it took
 //   about 60% of the bar and left the track 40 to 50 px; the track and its ▶
@@ -108,5 +113,45 @@ test.describe("TASTE's track on a touch tablet, 820 × 1180", () => {
     expect(b.track.width, `the track's share of a ${b.bar.width.toFixed(0)} px bar`).toBeGreaterThan(0.6 * b.bar.width);
     expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
     expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
+  });
+});
+
+/** How far a LEARNING panel runs past what it holds: its bottom, less its
+ *  own padding and border, below the lowest of what is drawn in it with
+ *  something in it (words or a canvas; an empty list stretched to fill the
+ *  panel is not something); 0 or less when it is only as tall as what it
+ *  says. `heading` is the id of its heading. */
+const PAST_ITS_WORDS = (heading) => {
+  const box = document.getElementById(heading).closest(".md-panel");
+  const cs = getComputedStyle(box);
+  const inner = box.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth);
+  const drawn = [...box.children]
+    .filter((c) => c.getClientRects().length && (c.textContent.trim() || c.querySelector("canvas")))
+    .map((c) => c.getBoundingClientRect().bottom);
+  return Math.round(inner - Math.max(...drawn));
+};
+
+test.describe("LEARNING's empty panels on a phone, 390 × 844", () => {
+  test.use({ ...PHONE, viewport: { width: 390, height: 844 } });
+
+  test("before the first fit each of LEARNING's panes holds a panel only as tall as what it says, the map under it, and no REPLAY", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "learning");
+    await landed(page);
+    // What it weighs stood the pane's whole height (about 520 px here)
+    // round its one line, with REPLAY drawn disabled (#531).
+    await page.locator('#view-learning .lv-panes [data-pane="weighs"]').tap();
+    await expect(page.locator("#md-weights-none")).toHaveText("none yet: it weighs nothing until it first fits");
+    await expect.poll(() => page.evaluate(PAST_ITS_WORDS, "md-weighs-h"), "what it weighs past what it says").toBeLessThanOrEqual(0);
+    await expect(page.locator("#md-replay")).toBeHidden();
+    // The room under it is the map's (phone_fits.spec.js holds the screen
+    // to no empty band), drawn at its size there.
+    await expect.poll(() => drawnAt(page, "md-map-cv"), "the map under what it weighs").toBe("crisp");
+    // Its forecasts: the line and the strip, then the panel ends, and the
+    // map under it.
+    await page.locator('#view-learning .lv-panes [data-pane="forecasts"]').tap();
+    await expect(page.locator("#md-fc .md-fcnote")).toHaveText("none yet: it starts guessing when it first fits");
+    await expect.poll(() => page.evaluate(PAST_ITS_WORDS, "md-fc-h"), "its forecasts past what they say").toBeLessThanOrEqual(0);
+    await expect.poll(() => drawnAt(page, "md-map-cv"), "the map under its forecasts").toBe("crisp");
   });
 });

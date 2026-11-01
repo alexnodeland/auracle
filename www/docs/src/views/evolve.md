@@ -93,10 +93,13 @@ mean something: Auracle calls a sound a Swell, a Pad or a Wash when it is one of
 your slower ones, never when it starts at once.
 
 **The teaching line.** Under the question, six pips count down to the next
-refit, and the line says how far it is:
+refit (an empty ring for each pick still to come, filled as you pick), and
+the line says how far it is:
 
-- *Play both. Pick the one you’d reach for.* before your first pick;
-- *3 more picks and it redraws your taste map.* on the way;
+- *6 more picks and it redraws your taste map.* before your first pick, and
+  *3 more picks …* on the way. On a phone, where the question has no
+  headline, the line asks it before your first pick instead: *Play both.
+  Pick the one you’d reach for.*;
 - *● learning from your last 6 picks…* while the refit runs;
 - *● it just learned: see what changed ▸* when it lands. The link opens the
   [TASTE](./taste.md) map, and the line says so until your next pick.

@@ -20,7 +20,9 @@ taste.*).
 On a phone LEARNING is one screen that stands still: three tabs under the
 title show one of its panels at a time, **where liking rises** (the map,
 first), **what it weighs** (a list that scrolls) and **its forecasts**, with
-**COPY AS JSON** and **THE MATH** under them.
+**COPY AS JSON** and **THE MATH** under them. Before the first fit, on a
+phone held upright, what it weighs and its forecasts each have one line to
+say, and the map fills the room under it.
 
 ## What it weighs
 
@@ -58,8 +60,9 @@ them or rest a second. A refit that lands then waits whole, the same way.
 sound by how much of that quality it has: brighter and larger for more,
 dimmer for less. The legend names it (*dots: grit*).
 
-**REPLAY** (or <kbd>R</kbd>) steps the bars through the moments this session
-kept, one after another, and each bar moves to where that moment left it. The
+**REPLAY** (or <kbd>R</kbd>), there once the session has kept two moments
+of weights, steps the bars through the moments this session kept, one after
+another, and each bar moves to where that moment left it. The
 label beside it says which moment: *after 21 picks* for a pick, *refit ·
 after 24 picks* for a refit, and likewise a generation, an opened taste file,
 a star or a cut. A step is credited to what it was. Only a step from one pick
@@ -71,8 +74,8 @@ before. It ends on now, and starts from the first moment the session kept, as
 TASTE’s track does.
 
 On a narrow window the six that weigh most show, and **ALL 44 WEIGHTS** opens
-the rest. Before the first fit there are none: *none yet: it weighs nothing
-until it first fits*.
+the rest. Before the first fit there are none: the panel holds the one line
+*none yet: it weighs nothing until it first fits*, and is only as tall as it.
 
 ## Where liking rises
 
@@ -111,9 +114,11 @@ it.
   *edits you asserted*, *offers you took or passed*, each with its own skill.
 
 Pairs in EVOLVE and PATCH’s strip, **KEEP AS NEW**’s comparison and PERFORM’s
-offers are all forecast. Nothing is forecast before the first fit, so the warm
+offers are all forecast. Nothing is forecast before the first fit (the
+panel says *none yet: it starts guessing when it first fits*), so the warm
 start’s picks have none, and after it the panel says *none yet: it guesses
-before each pick from here* until your next pick.
+before each pick from here* until your next pick. With no forecast to score,
+the panel is only as tall as what it says.
 
 ```admonish info collapsible=true title="How it works: why skill, and not the count"
 The count is accuracy, and accuracy alone would mislead. A model that says

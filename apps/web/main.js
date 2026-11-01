@@ -2899,7 +2899,11 @@ worker.onmessage = (e) => {
       } else if (m.restored > 0) {
         note(`Welcome back: ${plural(m.restored, "sound")} restored.`);
       } else if (fillTarget > fillPool) {
-        note(`Start picking. ${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`);
+        // What is true at the level it is said at (#531): on EVOLVE there is
+        // a pair to pick; anywhere else (PERFORM, where the app opens) only
+        // that the pool is still filling.
+        const arriving = `${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`;
+        note(currentView === "evolve" ? `Start picking. ${arriving}` : arriving);
       }
       break;
     }
@@ -4830,13 +4834,18 @@ function renderTeach() {
   // TAUGHT that pairs are), so the line and the menubar move on the same
   // click, and stars and cuts never read as picks.
   const n = picksMade();
+  const left = FIT_EVERY - into;
+  const toRedraw = `${left} more pick${left > 1 ? "s" : ""} and it redraws your taste map.`;
   if (n === 0) {
-    copy.innerHTML = "Play both. Pick the one you’d reach for.";
+    // The question is the headline's, said once (#531): under it the line
+    // counts to the redraw, as it does after a pick. Where the headline is
+    // not drawn (a phone: the bar along the bottom names the level), the
+    // line asks it instead (style.css, `.teach-ask`).
+    copy.innerHTML = `<span class="teach-ask">Play both. Pick the one you’d reach for.</span><span class="teach-count">${toRedraw}</span>`;
   } else {
-    const left = FIT_EVERY - into;
     copy.innerHTML = left === FIT_EVERY
       ? `<b>${n}</b> ${n === 1 ? "pick" : "picks"} in. Every ${FIT_EVERY} it redraws your taste map.`
-      : `${left} more pick${left > 1 ? "s" : ""} and it redraws your taste map.`;
+      : toRedraw;
   }
 }
 

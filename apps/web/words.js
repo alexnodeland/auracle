@@ -643,6 +643,13 @@ export function fittedFrom({ fitted = false, picks = 0, stars = 0, cuts = 0, lef
   return left > 0 ? `${count(left, "more pick")} and it fits your taste.` : "Fitting your taste…";
 }
 
+/** TASTE's line before the model's first fit: under its title, *What it has
+ *  learned*, the line says it has learned nothing yet and what fits it
+ *  (`line`, `fittedFrom`'s count), so the two agree (#531). */
+export function nothingYet(line) {
+  return `Nothing yet: ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
+}
+
 /** The map's footer: how many sounds, and how much of how they differ two
  *  axes can hold (`TasteMap::explained`). */
 export function mapFoot(n, share) {
@@ -830,7 +837,6 @@ export const TASTE_LABELS = {
   trackStop: "Stop the replay",
   replay: "replay",
   replayTitle: "Replay · R",
-  noReplayTitle: "Nothing to replay yet",
 };
 
 /** The picks a moment on the track came after: "after 7 picks", or before

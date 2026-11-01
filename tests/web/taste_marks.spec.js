@@ -10,6 +10,10 @@
 // - Every early state counts from where the player is. MAP said "Start 6
 //   quick picks →" at five picks of six; TASTE and LEARNING now say how many
 //   picks are left before it fits, and LEARNING says what it has none of yet.
+//   TASTE's line agrees with its title, *What it has learned*: before the
+//   first fit it has learned nothing yet (#531). An empty LEARNING panel is
+//   only as tall as what it says, and REPLAY is not there until there is
+//   something to replay.
 // - The map's footer is in words.
 //
 // The engine's replies are read through the fixture's tap (fixtures.js). A
@@ -18,6 +22,21 @@
 // coefficients the spec chooses — one settled, one a guess — delivered as the
 // worker would.
 const { test, expect, goLevel, openCatalog, modelView } = require("./fixtures");
+
+/** How far a LEARNING panel runs past what it holds: its bottom, less its
+ *  own padding and border, below the lowest of what is drawn in it with
+ *  something in it (words or a canvas; an empty list stretched to fill the
+ *  panel is not something); 0 or less when it is only as tall as what it
+ *  says. `heading` is the id of its heading. */
+const PAST_ITS_WORDS = (heading) => {
+  const box = document.getElementById(heading).closest(".md-panel");
+  const cs = getComputedStyle(box);
+  const inner = box.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth);
+  const drawn = [...box.children]
+    .filter((c) => c.getClientRects().length && (c.textContent.trim() || c.querySelector("canvas")))
+    .map((c) => c.getBoundingClientRect().bottom);
+  return Math.round(inner - Math.max(...drawn));
+};
 
 async function openView(page, view) {
   await goLevel(page, view);
@@ -137,9 +156,11 @@ test("TASTE's and LEARNING's early states count what is left, and the map says w
   await app.reply("duel", { where: { pair: true }, timeout: 60_000 });
 
   // No fit yet: both count the picks to the first one, and LEARNING says
-  // what it has none of yet.
+  // what it has none of yet. TASTE's line agrees with its title: it has
+  // learned nothing yet (#531).
   await openView(page, "taste");
-  await app.engine((timeout) => expect(page.locator("#taste-sub")).toHaveText("6 more picks and it fits your taste.", { timeout }), { ms: 30_000 });
+  await expect(page.locator("#view-taste .lv-title")).toHaveText("What it has learned");
+  await app.engine((timeout) => expect(page.locator("#taste-sub")).toHaveText("Nothing yet: 6 more picks and it fits your taste.", { timeout }), { ms: 30_000 });
   await expect(page.locator("#taste-legend .tl-words")).toHaveText("still a guess");
   // As in the prototype: before a fit SOUND shows no glow at all, and TASTE
   // shows each as a guess (a dashed ring, and the legend saying so).
@@ -151,6 +172,11 @@ test("TASTE's and LEARNING's early states count what is left, and the map says w
   await expect(page.locator("#md-sub")).toHaveText("6 more picks and it fits your taste.");
   await expect(page.locator("#md-weights-none")).toHaveText("none yet: it weighs nothing until it first fits");
   await expect(page.locator("#md-fc .md-fcnote")).toHaveText("none yet: it starts guessing when it first fits");
+  // Each empty panel is only as tall as what it says, and REPLAY is not
+  // there with nothing to replay (#531): what it weighs stood the height of
+  // the room (about 600 px) round its one line, REPLAY drawn disabled.
+  await expect.poll(() => page.evaluate(PAST_ITS_WORDS, "md-weighs-h"), "what it weighs past what it says").toBeLessThanOrEqual(0);
+  await expect(page.locator("#md-replay")).toBeHidden();
 
   // Five picks in, the count has moved with them.
   await goLevel(page, "evolve");
@@ -160,7 +186,7 @@ test("TASTE's and LEARNING's early states count what is left, and the map says w
     await page.waitForTimeout(PICK_PACE_MS);
   }
   await openView(page, "taste");
-  await expect(page.locator("#taste-sub")).toHaveText("1 more pick and it fits your taste.");
+  await expect(page.locator("#taste-sub")).toHaveText("Nothing yet: 1 more pick and it fits your taste.");
 
   // The sixth fits it: the halos light, and the map says what it shows.
   await goLevel(page, "evolve");
