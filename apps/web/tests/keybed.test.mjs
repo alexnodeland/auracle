@@ -3,14 +3,15 @@
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { KEY_SPANS, PART_SPANS, FINGER_PX, KEY_EDGE_PX, whiteKeys, spanFits, shownSpan, spanLabel } from "../keybed.js";
+import { KEY_SPANS, PART_SPAN, FINGER_PX, KEY_EDGE_PX, whiteKeys, spanFits, shownSpan, spanLabel } from "../keybed.js";
 
 test("a span draws C to C: one octave is 8 white keys, four are 29", () => {
   assert.deepEqual(KEY_SPANS.map(whiteKeys), [8, 15, 22, 29]);
 });
 
-test("part of an octave keeps its C and one white key more at each step: the C alone to C–B", () => {
-  assert.deepEqual(PART_SPANS.map(whiteKeys), [1, 2, 3, 4, 5, 6, 7]);
+test("where an octave does not fit, the keybed draws C to B: its top C dropped, seven white keys, every pitch class", () => {
+  assert.equal(PART_SPAN, 11);
+  assert.equal(whiteKeys(PART_SPAN), 7);
 });
 
 test("a span fits when every white key gets a finger's width beside the lines between them, and not a pixel less", () => {
@@ -48,29 +49,26 @@ test("a span that does not fit gives way to the most octaves that do", () => {
   assert.equal(shownSpan(48, 359), 12);
 });
 
-test("where an octave does not fit, part of one from its C, the top C dropped first and then more from the top", () => {
-  // A phone 358 px or narrower held upright, edge to edge: C–B, 7 keys.
+test("where an octave does not fit, C to B, a finger wide a key where its seven fit", () => {
+  // A phone 358 px or narrower held upright, edge to edge: C–B, 7 keys,
+  // which need 7 * 44 + 6 = 314 px.
   assert.equal(shownSpan(48, 358), 11);
   assert.equal(shownSpan(12, 340), 11);
   assert.equal(shownSpan(24, 320), 11);
-  // The keybed beside a phone's controls on its side: 305 px at 667 (C–A),
-  // 258 px at 740 with the arp's chip up (C–G), 185 px at 667 with it
-  // (C–F).
-  assert.equal(shownSpan(48, 305), 9);
-  assert.equal(shownSpan(48, 258), 7);
-  assert.equal(shownSpan(48, 185), 5);
-  // Each step at its edge: n keys need n * 45 - 1 px.
-  for (const [i, span] of PART_SPANS.entries()) {
-    if (i === 0) continue;
-    const need = (i + 1) * 45 - 1;
-    assert.equal(shownSpan(48, need), span, `${i + 1} keys at ${need} px`);
-    assert.equal(shownSpan(48, need - 1), PART_SPANS[i - 1], `${i} keys at ${need - 1} px`);
-  }
+  assert.equal(spanFits(11, 314), true);
+  assert.equal(spanFits(11, 313), false);
+  assert.equal(spanFits(11, 320), true);
 });
 
-test("never less than the C, even where one key is narrower than a finger", () => {
-  assert.equal(shownSpan(48, 88), 0);
-  assert.equal(shownSpan(12, 20), 0);
+test("never less than C to B, where its seven keys are narrower than a finger, so no pitch class is left without a key", () => {
+  // The keybed beside a phone's controls on its side: about 310 px at
+  // 667, 262 at 740 with the arp's chip up, 189 at 667 with it. Each is
+  // C–B, drawn as wide as the keybed lets it.
+  assert.equal(shownSpan(48, 310), 11);
+  assert.equal(shownSpan(48, 262), 11);
+  assert.equal(shownSpan(48, 189), 11);
+  assert.equal(shownSpan(12, 88), 11);
+  assert.equal(shownSpan(12, 1), 11);
 });
 
 test("a keybed with no size (its drawer put away) says nothing", () => {
@@ -84,7 +82,7 @@ test("a span SPAN does not offer is read as the widest", () => {
   assert.equal(shownSpan(undefined, 786), 24);
 });
 
-test("SPAN reads whole octaves as its options do, and part of one by its notes", () => {
+test("SPAN reads whole octaves as its options do, and C to B by its notes", () => {
   assert.deepEqual(KEY_SPANS.map(spanLabel), ["1 oct", "2 oct", "3 oct", "4 oct"]);
-  assert.deepEqual(PART_SPANS.map(spanLabel), ["C", "C–D", "C–E", "C–F", "C–G", "C–A", "C–B"]);
+  assert.equal(spanLabel(PART_SPAN), "C–B");
 });

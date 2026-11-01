@@ -8906,8 +8906,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* The keys on a touch screen (#518): a white key at least a finger wide
    (44 px) and a black one at least 28, with as many octaves as fit at that
-   size, or on a phone too narrow for one, part of one from its C (main.js
-   `keybedSpan`, keybed.js). In one row the keybed had only
+   size, or on a phone too narrow for one, C to B, narrower than a finger
+   only where even its seven keys don't fit (main.js `keybedSpan`,
+   keybed.js). In one row the keybed had only
    what the octave and the cluster left it (274 px on a tablet 820 px wide:
    15 keys of 18 px, the black ones 9), so a touch tablet has the phone's
    drawer: the octave and the cluster on one line, the keybed the width of
@@ -8915,13 +8916,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A black key widened to its floor grows about its middle, so it stays
    where its pitch class puts it (.pc1 to .pc10) rather than reaching into
    the white key on its right. */
-/* And the tall keybed keeps the 1 px line between its white keys: a
+/* The floor gives way only where C to B is drawn narrower than a finger
+   and a white key is under 25.5 px (a 568 px phone on its side with the
+   arp's chip up): a black key there is at most 110% of a white one, so two
+   black keys side by side never overlap and a tap plays the key under it.
+   And the tall keybed keeps the 1 px line between its white keys: a
    heavier one is width the fit does not pay for (at 360 px the last key
    came to 43.25 px, and at 1024 the third octave's to 43.1), and TALL is
    height, not width. */
 @media (pointer: coarse) {
-  .bkey { min-width: 28px; margin-left: min(0px, (55% - 28px) / 2); } /* token-exempt: half what the floor adds to the key's width, not spacing */
-  .app.bigkeys .bkey { margin-left: min(0px, (58% - 28px) / 2); } /* token-exempt: the same, at the tall keybed's black key */
+  .bkey { min-width: min(28px, 110%); margin-left: min(0px, (55% - min(28px, 110%)) / 2); } /* token-exempt: half what the floor adds to the key's width, not spacing */
+  .app.bigkeys .bkey { margin-left: min(0px, (58% - min(28px, 110%)) / 2); } /* token-exempt: the same, at the tall keybed's black key */
   .app.bigkeys .pkey { border-right-width: 1px; }
 }
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
@@ -8937,9 +8942,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    what it can: the octave's arrows close, the volume without its words,
    REC its dot, and the keybed as tall as the drawer was. ⇕ TALL leaves it
    so, as it always has here: a taller drawer covers PERFORM's pads too. An
-   octave of 44 px keys fits beside them from about 720 px wide, and from
-   844 with the arp's chip up too; on a narrower phone the keybed draws part
-   of one. */
+   octave of 44 px keys fits beside them from about 722 px wide, and from
+   841 with the arp's chip up too; on a narrower phone the keybed draws C
+   to B, at 44 px a key from about 677 px (796 with the chip) and narrower
+   under that. */
 @media (max-height: 500px) and (max-width: 999px) {
   .keybar { gap: var(--s2); padding: var(--s2); }
   .piano { height: 64px; }

@@ -41,17 +41,25 @@
 //   2 px with TALL, which the fit did not pay for: the last key came to
 //   43.25 px at 360 and 43.1 at 1024.)
 // - On a phone too narrow for an octave of 44 px keys (under 359 px held
-//   upright; on its side under about 720 px, or 840 with the arp's chip up
-//   beside the keys) the keybed draws part of an octave, each key a finger
-//   wide: from its C, the top C dropped first, then more from the top
-//   (320 × 568 and 340 × 720: C to B; 667 × 375: C to A, and C to F with
-//   the chip; 740 × 360: the whole octave, and C to G with the chip), as
-//   many keys as fit and no more. The octave's label names the lowest key,
-//   Z and X move the part as they move an octave, SPAN's one option reads
-//   the notes shown ("C–B"), and the computer's keys and MIDI still play the
-//   pitches with no key drawn. (An octave was drawn there at the width
-//   there was: 40 px a key at 320, 43 at 340, 38 at 667, and 23 and 32 at
-//   667 and 740 with the chip.)
+//   upright; on its side under about 722 px, or 841 with the arp's chip up
+//   beside the keys) the keybed draws C to B: the top C dropped, which is
+//   the next octave's C, so every pitch class keeps a key. At 320 × 568 and
+//   340 × 720 each of its keys is a finger wide, and an octave would not
+//   be. It never draws fewer: where C to B's seven keys don't fit at 44 px
+//   (667 × 375 and 568 × 320, and those and 740 × 360 with the chip up)
+//   they are drawn as wide as the keybed lets them (42.6 and 28.5 px, and
+//   25.5, 11.4 and 35.9 px with the chip, in Chromium), and every pitch
+//   class is still drawn. A black key is 28 px wide or more, but where a
+//   white key is under 25.5 px (568 × 320 with the chip) 110% of a white
+//   one, and two black keys side by side never overlap (a 28 px black key
+//   over an 11 px white one would have covered its neighbour, so a tap
+//   could play the wrong one). The octave's label names the lowest key,
+//   X and Z move it as they move an octave (up, the C it dropped is the
+//   lowest key), SPAN's one option reads the notes shown ("C–B"), and the
+//   dropped C still plays from the computer's K and from MIDI, and a finger
+//   on the B plays B (each note counted by its pitch). (An octave was drawn
+//   there at the width there was: 40 px a key at 320, 43 at 340, 38 at 667,
+//   and 23 and 32 at 667 and 740 with the chip.)
 //
 // It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
@@ -68,12 +76,17 @@ const KEYBED = () => {
   const width = (els) => els.map((e) => e.getBoundingClientRect().width);
   const whites = width([...piano.querySelectorAll(".pkey")]);
   const blacks = width([...piano.querySelectorAll(".bkey")]);
+  // How far a black key runs over the next one to its right (under 0, the
+  // gap between them).
+  const bk = [...piano.querySelectorAll(".bkey")].map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+  const blackOverlap = Math.max(-Infinity, ...bk.slice(1).map((r, i) => bk[i].right - r.left));
   const box = piano.getBoundingClientRect();
   const over = ["oct-down", "oct-up", "vol", "keys-btn"].map((id) => document.getElementById(id).getBoundingClientRect().bottom);
   return {
     whites: whites.length,
     narrowestWhite: Math.min(...whites),
     narrowestBlack: Math.min(...blacks),
+    blackOverlap,
     left: box.left,
     right: box.right,
     top: box.top,
@@ -328,73 +341,105 @@ const DRAWN = () => {
   };
 };
 
-/** What one span shows, from its C: the semitones above it, and what
- *  SPAN reads for it. */
+/** What the keybed shows, by its white keys: the semitones from its C,
+ *  and what SPAN reads for it. */
 const SHOWS = {
   8: { span: 12, reads: "1 oct" },
   7: { span: 11, reads: "C–B" },
-  6: { span: 9, reads: "C–A" },
-  5: { span: 7, reads: "C–G" },
-  4: { span: 5, reads: "C–F" },
 };
 const from = (lo, span) => Array.from({ length: span + 1 }, (_, i) => lo + i);
 
-/** The keybed holds `whites` white keys from `lo`, each a finger wide and
- *  no more than fit, and SPAN (in KEYS ⋯, open) reads it as its one option. */
-async function holds(page, whites, lo, what) {
-  await expect.poll(() => page.evaluate(KEYBED).then((k) => k.whites), `white keys ${what}`).toBe(whites);
+/** The keybed holds `whites` white keys from `lo`, an octave or C to B,
+ *  with every pitch class on a key, and SPAN (in KEYS ⋯, open) reads it as
+ *  its one option. `finger`: each white key at least 44 px wide, and no
+ *  more keys than fit; else C to B where even its seven don't fit at
+ *  44 px, each as wide as the keybed lets it. */
+async function holds(page, { whites, finger }, lo, what) {
+  const name = `C${lo / 12 - 1}`;
+  const { span, reads } = SHOWS[whites];
+  // The shift landed, and the keybed was built again for it.
+  await expect(page.locator("#oct-label"), `the octave's label ${what}`).toHaveText(name);
+  await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), `the notes drawn ${what}`).toEqual(from(lo, span));
   const k = await keybedDrawn(page);
   const d = await page.evaluate(DRAWN);
-  const { span, reads } = SHOWS[whites];
-  expect(k.narrowestWhite, `the narrowest white key ${what}`).toBeGreaterThanOrEqual(44);
-  expect(k.narrowestBlack, `the narrowest black key ${what}`).toBeGreaterThanOrEqual(28);
-  // From its C, the top dropped: every note from the C up to the last
-  // white key that fits, and nothing above it.
+  expect(k.whites, `white keys ${what}`).toBe(whites);
+  // From its C, never fewer than C to B: every note from the C up to B
+  // (and its top C where an octave fits), so a finger has every pitch class.
   expect(d.notes, `the notes drawn ${what}`).toEqual(from(lo, span));
-  // As many as fit: one key more would be under a finger, the lines
-  // between the keys (1 px) paid for.
-  if (whites < 8) expect((d.inside - whites) / (whites + 1), `a key more ${what}`).toBeLessThan(44);
-  const name = `C${lo / 12 - 1}`;
+  expect(new Set(d.notes.map((n) => n % 12)).size, `pitch classes with a key ${what}`).toBe(12);
   expect(d.octave, `the octave's label ${what}`).toBe(name);
   expect(d.lowest, `the lowest key's label ${what}`).toBe(name);
+  // A black key 28 px wide, or 110% of a white key under 25.5 px, and none
+  // running over the next.
+  expect(k.narrowestBlack, `the narrowest black key ${what}`).toBeGreaterThanOrEqual(Math.min(28, 1.1 * k.narrowestWhite) - 0.5);
+  expect(k.blackOverlap, `a black key over the next ${what}`).toBeLessThanOrEqual(0);
+  // A white key's width at an octave and at C to B, the 1 px lines between
+  // the keys paid for.
+  const octaveKey = (d.inside - 7) / 8;
+  const partKey = (d.inside - 6) / 7;
+  if (finger) {
+    expect(k.narrowestWhite, `the narrowest white key ${what}`).toBeGreaterThanOrEqual(44);
+    if (whites === 7) expect(octaveKey, `a key of an octave ${what}`).toBeLessThan(44);
+  } else {
+    expect(partKey, `a key of C to B ${what}`).toBeLessThan(44);
+    expect(k.narrowestWhite, `the narrowest white key ${what}, as wide as the keybed lets it`).toBeGreaterThanOrEqual(partKey - 0.5);
+  }
   expect(await page.evaluate(SPAN_OFFERS), `SPAN's offers ${what}`).toEqual(["12", "24 not offered", "36 not offered", "48 not offered"]);
   await expect(page.locator("#key-span"), `SPAN ${what}`).toHaveValue("12");
   expect(await page.locator("#key-span").evaluate((s) => s.selectedOptions[0].textContent), `what SPAN reads ${what}`).toBe(reads);
 }
 
-for (const [width, height, whites, withChip] of [[320, 568, 7, 7], [340, 720, 7, 7], [667, 375, 6, 4], [740, 360, 8, 5]]) {
+const SEVEN = { whites: 7, finger: true };
+const SEVEN_NARROW = { whites: 7, finger: false };
+for (const [width, height, side, rest, chip] of [
+  [320, 568, false, SEVEN, SEVEN],
+  [340, 720, false, SEVEN, SEVEN],
+  [667, 375, true, SEVEN_NARROW, SEVEN_NARROW],
+  [568, 320, true, SEVEN_NARROW, SEVEN_NARROW],
+  [740, 360, true, { whites: 8, finger: true }, SEVEN_NARROW],
+]) {
   test.describe(`a phone too narrow for an octave of 44 px keys, ${width} × ${height}`, () => {
     test.use(phone(width, height));
 
-    test(`at ${width} × ${height} the keybed draws part of an octave from its C, each key a finger wide, SPAN and the octave saying so, and every pitch still plays`, async ({ page, app }) => {
+    test(`at ${width} × ${height} the keybed draws C to B where an octave of finger-wide keys doesn't fit, never fewer, SPAN and the octave saying so, and the C it drops still plays`, async ({ page, app }) => {
       await page.addInitScript(FAKE_MIDI);
       await app.boot();
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
       await openKeys(page);
-      await holds(page, whites, 60, "at rest");
-      // X and Z move it an octave, as they move a whole one.
+      await holds(page, rest, 60, "at rest");
+      // X and Z move it an octave, as they move a whole one: up, the C it
+      // dropped is the lowest key.
       await page.locator("#oct-up").tap();
-      await holds(page, whites, 72, "an octave up");
+      await holds(page, rest, 72, "an octave up");
       await page.locator("#oct-down").tap();
-      await holds(page, whites, 60, "back down");
+      await holds(page, rest, 60, "back down");
       // The arp's chip takes room beside the keys on a phone on its side,
-      // and the part follows it.
+      // and the keybed follows it.
+      const before = (await page.evaluate(DRAWN)).inside;
       await page.locator("#arp-btn").tap();
       await expect(page.locator("#arp-chip")).toBeVisible();
-      await holds(page, withChip, 60, "the arp's chip up");
-      // The computer's keys and MIDI still play the pitches with no key
-      // drawn: K, the dropped C above, and on MIDI that C and the B under it
-      // (drawn at C–B, not at C–G or C–F).
+      if (side) await expect.poll(() => page.evaluate(DRAWN).then((d) => d.inside), "the keybed narrower beside the chip").toBeLessThan(before);
+      await holds(page, chip, 60, "the arp's chip up");
+      // The C dropped from the top still plays, from the computer's K and
+      // from MIDI, and a finger plays the B.
       await expect(page.locator("#midi-ind")).toContainText("●");
       await app.audioState("running");
-      await app.audioCounts({ reset: true });
+      await page.evaluate(() => {
+        const lv = window.__aur.getLive();
+        window.__played = [];
+        const on = lv.noteOn.bind(lv);
+        lv.noteOn = (n, ...rest) => (window.__played.push(n), on(n, ...rest));
+      });
+      const played = () => page.evaluate(() => window.__played);
       await page.keyboard.press("k");
-      await expect.poll(async () => (await app.audioCounts()).notes, "K, the C above the keys, reached the voice").toBe(1);
+      await expect.poll(played, "K plays the C above the keys").toEqual([72]);
       await page.evaluate(() => window.__midiNote(72));
-      await expect.poll(async () => (await app.audioCounts()).notes, "MIDI's C above the keys reached the voice").toBe(2);
-      await page.evaluate(() => window.__midiNote(71));
-      await expect.poll(async () => (await app.audioCounts()).notes, "MIDI's B reached the voice").toBe(3);
+      await expect.poll(played, "MIDI plays the C above the keys").toEqual([72, 72]);
+      const b = page.locator('#piano [data-note="71"]');
+      const box = await b.boundingBox();
+      await b.tap({ position: { x: box.width / 2, y: box.height * 0.85 } });
+      await expect.poll(played, "a finger on the B").toEqual([72, 72, 71]);
     });
   });
 }

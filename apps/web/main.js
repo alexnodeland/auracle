@@ -6678,14 +6678,17 @@ const PIANO_HI = 84; // C6
 // The keybed's width is a performance decision, not a constant (SPAN, in
 // KEYS ⋯: fewer octaves, wider keys). Range costs little: z/x move the whole
 // keybed, so nothing becomes unreachable, it just takes a shift to get there.
-// On a touch screen a finger sets a floor under it (#518): a white key is
-// never drawn under 44 px wide, so the keybed shows the span chosen where it
-// fits at that size, else the most octaves that do, and where not even one
-// does (a small phone), part of one from its C, the top dropped (keybed.js
-// `shownSpan`, over the width the stylesheet gives the keybed: the screen's,
-// on a touch screen). A tablet's bar once drew 15 keys of 18 px, and a
-// 320 px phone an octave of 40. MIDI and the computer's keys play every
-// pitch all the same: a note with no key drawn lights nothing.
+// On a touch screen a finger sets a floor under it (#518): a white key 44 px
+// wide, so the keybed shows the span chosen where it fits at that size,
+// else the most octaves that do, and where not even one does (a small
+// phone), C to B, the top C dropped, which is the next octave's C (X brings
+// it up as the lowest key); where even C to B's seven keys don't fit at
+// 44 px (a phone on its side under about 677 px) they are drawn narrower
+// rather than dropping a pitch class (keybed.js `shownSpan`, over the width
+// the stylesheet gives the keybed: the screen's, on a touch screen). A
+// tablet's bar once drew 15 keys of 18 px, and a 320 px phone an octave of
+// 40. MIDI and the computer's keys play every pitch all the same: a note
+// with no key drawn lights nothing.
 const SPAN_DEFAULT_FINE = 36; // three octaves, as it has always been
 // …and for a finger, as many as fit: the most SPAN offers, shown as far as
 // the screen holds it.
@@ -6698,14 +6701,14 @@ const TOUCH = window.matchMedia("(pointer: coarse)");
 let builtSpan = null;
 /** The most a touch screen's keybed holds with each white key a finger
  *  wide: at its width, or while it has none (the keys' drawer put away, on
- *  a phone) a guess at what the drawer will hold, so SPAN and ⌘K's hint say
- *  it before it is up: on a phone held upright the window's width (the
+ *  a phone) a guess at what the drawer will hold, for SPAN's offers and the
+ *  keybed's first build: on a phone held upright the window's width (the
  *  keybed runs edge to edge); on one on its side one octave, as its
  *  drawer's one row never holds two (two need 674 px beside about 360 of
  *  controls, and a short screen is at most 999 wide). That one is only a
- *  guess under about 720 px, where the row holds part of an octave: the
- *  keybed is built again for its width before the drawer is first drawn,
- *  and only ⌘K's hint has said "1 oct" until then. */
+ *  guess under about 720 px, where the row holds C to B: the keybed is
+ *  built again for its width before the drawer is first drawn, and only
+ *  ⌘K's hint has said "1 oct" until then. */
 function keybedRoom() {
   const most = KEY_SPANS[KEY_SPANS.length - 1];
   return shownSpan(most, $("piano").clientWidth) ?? (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(most, window.innerWidth));
@@ -6749,9 +6752,9 @@ function buildPiano() {
   builtSpan = span;
   const anchor = span >= 36 ? PIANO_LO : PIANO_LO + 12;
   // …but never below C0 or above C8: at the ends of the shift the wide keybed
-  // would otherwise show keys off either end of a piano. Part of an octave
-  // starts on its C as a whole one does, so the root is under the finger
-  // and the octave's label names the lowest key.
+  // would otherwise show keys off either end of a piano. C to B starts on
+  // its C as a whole octave does, so the root is under the finger and the
+  // octave's label names the lowest key.
   const lo = Math.max(PIANO_MIN, Math.min(PIANO_MAX - Math.max(span, 12), anchor + 12 * octShift));
   const hi = lo + span;
   for (let n = lo; n <= hi; n++) {
@@ -7449,8 +7452,8 @@ function applyKeybed() {
  *  keys would be narrower than a finger is not offered (disabled) at the
  *  keybed's width now (`keybedRoom`), and the one shown is the one it reads
  *  (offered while a finger holds the keybed a new width no longer fits: it
- *  is built again when the finger lifts). Part of an octave is read on the
- *  one octave's option, by its notes ("C–B"), the one SPAN offers there. */
+ *  is built again when the finger lifts). C to B is read on the one
+ *  octave's option, by its notes ("C–B"), the one SPAN offers there. */
 function paintSpan() {
   const sel = $("key-span");
   if (!sel) return;
