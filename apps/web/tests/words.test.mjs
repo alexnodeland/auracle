@@ -108,6 +108,7 @@ import {
   knobNames,
   knobCaption,
   CAPTION_CHARS,
+  placeTitle,
 } from "../words.js";
 import { readFileSync } from "node:fs";
 
@@ -955,4 +956,23 @@ test("a control's caption names two knobs, or one and how many more, and never s
   for (const names of [["pitch shift mod depth", "x", "y", "z"], ["compressor threshold", "a", "b", "c"]]) {
     assert.ok(knobCaption(names).length <= CAPTION_CHARS, knobCaption(names));
   }
+});
+
+test("two modules of one title under the hood say which is which, counted left to right as the rack lays them out", () => {
+  // Root-first, depth-first, as the rack describes a patch: the farther
+  // from OUT (`column`), the earlier in the sound's path.
+  const out = { key: "node", title: "filter", column: 0 };
+  const first = { key: "node/0/0", title: "filter", column: 2 };
+  const vco = { key: "node/0/0/0", title: "vco", column: 3 };
+  const amp = { key: "amp", title: "env / out", column: 0 };
+  const rack = [amp, out, first, vco];
+  assert.equal(placeTitle(first, rack), "filter 1");
+  assert.equal(placeTitle(out, rack), "filter 2");
+  // One of its title: its title alone.
+  assert.equal(placeTitle(vco, rack), "vco");
+  assert.equal(placeTitle(amp, rack), "env / out");
+  // One column (two LFOs on one slot's chain): the rack's own order.
+  const a = { key: "node/m/0", title: "lfo", column: 1 };
+  const b = { key: "node/m/1", title: "lfo", column: 1 };
+  assert.deepEqual([placeTitle(a, [out, a, b]), placeTitle(b, [out, a, b])], ["lfo 1", "lfo 2"]);
 });
