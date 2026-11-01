@@ -28,16 +28,17 @@
 //   reach, its step still a status a screen reader hears.
 // - The toast covers none of the level's heading (HEADS: its title, PERFORM's
 //   share button and KEEP/BACK, EVOLVE's pips and line and its small map),
-//   each of which must be in the level (a phone hides EVOLVE's title), nor
-//   the label of TASTE's track, which says the moment the map shows: on a
-//   phone held upright it is a row of its own over the track, and the
-//   banner stood on it, clear of the ▶ and the track under it (#529).
+//   each of which must be in the level (a phone hides EVOLVE's title).
 // - On a phone held upright at PATCH, with the patch wider than the well,
 //   the toast stands clear of the edges (*n ›*, and *‹ n* once a tap on
 //   *n ›* brings it up under the toast), which are controls like any other,
 //   and on PATCH's first visit the guide pill does not give way to it.
 // - On a phone, a swipe up on the banner puts it away: the swipe itself
 //   (`.swiped`, which nothing but a swipe adds), not its window running out.
+// - The toast covers none of the label of TASTE's track either (in HEADS,
+//   beside TASTE's title), which says the moment the map shows: on a phone
+//   held upright it is a row of its own over the track, and the banner
+//   stood on it, clear of the ▶ and the track under it (#529).
 // - A change under the receipt (what each generation did, opened from the
 //   keyboard where it stands) does not move it while the pointer rests on
 //   it (ADR-025); it moves clear once the pointer leaves.
