@@ -34,11 +34,26 @@
 // - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
 //   selector beside it") where SPAN has a choice, on the tablet, and not on
 //   a phone, where it offers one octave alone.
+// - On a phone too narrow for an octave of 44 px keys (under 359 px held
+//   upright; on its side under about 720 px, or 840 with the arp's chip up
+//   beside the keys) the keybed draws part of an octave, each key a finger
+//   wide: from its C, the top C dropped first, then more from the top
+//   (320 × 568 and 340 × 720: C to B; 667 × 375: C to A, and C to F with
+//   the chip; 740 × 360: the whole octave, and C to G with the chip), as
+//   many keys as fit and no more. The octave's label names the lowest key,
+//   Z and X move the part as they move an octave, SPAN's one option reads
+//   the notes shown ("C–B"), and the computer's keys and MIDI still play the
+//   pitches with no key drawn. (An octave was drawn there at the width
+//   there was: 40 px a key at 320, 43 at 340, 38 at 667, and 23 and 32 at
+//   667 and 740 with the chip.)
 //
-// What it does not claim: a white key's 44 px on a phone narrower than an
-// octave of them (under 354 px held upright, under 844 px on its side), where
-// the keybed's one octave is drawn at the width there is.
+// It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
+// touch screen without Playwright's mobile mode, which Firefox refuses, is
+// enough for `pointer: coarse`.
 const { test, expect, openKeys } = require("./fixtures");
+
+/** A phone's screen: a touch screen, in Chromium's mobile mode too. */
+const phone = (width, height) => ({ hasTouch: true, viewport: { width, height }, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
 
 /** The keybed as drawn: how many white keys, the narrowest white and
  *  black key, its box, and the lowest edge of the controls over it. */
@@ -168,7 +183,7 @@ test.describe("a touch tablet", () => {
 
 for (const [width, height] of [[390, 844], [375, 667], [360, 640]]) {
   test.describe(`a phone held upright, ${width} × ${height}`, () => {
-    test.use({ hasTouch: true, isMobile: true, viewport: { width, height } });
+    test.use(phone(width, height));
 
     test(`KEYS ⋯ rises from the keys' drawer at ${width} × ${height}, its rows full, MIDI a button, every control a finger tall`, async ({ page, app }) => {
       await app.boot();
@@ -214,7 +229,7 @@ for (const [width, height] of [[390, 844], [375, 667], [360, 640]]) {
 }
 
 test.describe("⇕ TALL on a phone held upright, 390 × 844", () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test.use(phone(390, 844));
 
   test("on a phone ⇕ TALL's toast says the keybed is tall and points to no octave selector, SPAN offering one octave alone", async ({ page, app }) => {
     await app.boot();
@@ -229,7 +244,7 @@ test.describe("⇕ TALL on a phone held upright, 390 × 844", () => {
 });
 
 test.describe("a phone on its side, 844 × 390", () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  test.use(phone(844, 390));
 
   test("on its side the keys' drawer keeps one row and a white key is a finger wide, the arp's chip up too", async ({ page, app }) => {
     await app.boot();
@@ -254,3 +269,100 @@ test.describe("a phone on its side, 844 × 390", () => {
     expect(s.short, "what in KEYS ⋯ is under 44 px tall").toEqual([]);
   });
 });
+
+// A MIDI device, stood in for by replacing navigator.requestMIDIAccess
+// before the app runs, with one input the spec plays notes on.
+const FAKE_MIDI = `(() => {
+  const input = { id: "kt", name: "Test keys", manufacturer: "", state: "connected", onmidimessage: null };
+  const access = { inputs: new Map([["kt", input]]), outputs: new Map(), onstatechange: null, sysexEnabled: false };
+  Object.defineProperty(navigator, "requestMIDIAccess", { configurable: true, value: () => Promise.resolve(access) });
+  window.__midiNote = (n) => {
+    const send = (data) => input.onmidimessage && input.onmidimessage({ data: new Uint8Array(data), timeStamp: performance.now() });
+    send([0x90, n, 100]);
+    send([0x80, n, 0]);
+  };
+})();`;
+
+/** The keybed's notes as drawn, lowest first, and what says where it is:
+ *  the octave's label and the lowest key's own. */
+const DRAWN = () => {
+  const piano = document.getElementById("piano");
+  const keys = [...piano.querySelectorAll("[data-note]")];
+  return {
+    notes: keys.map((k) => Number(k.dataset.note)).sort((a, b) => a - b),
+    inside: piano.clientWidth,
+    octave: document.getElementById("oct-label").textContent,
+    lowest: piano.querySelector(".pkey .hint b")?.textContent ?? null,
+  };
+};
+
+/** What one span shows, from its C: the semitones above it, and what
+ *  SPAN reads for it. */
+const SHOWS = {
+  8: { span: 12, reads: "1 oct" },
+  7: { span: 11, reads: "C–B" },
+  6: { span: 9, reads: "C–A" },
+  5: { span: 7, reads: "C–G" },
+  4: { span: 5, reads: "C–F" },
+};
+const from = (lo, span) => Array.from({ length: span + 1 }, (_, i) => lo + i);
+
+/** The keybed holds `whites` white keys from `lo`, each a finger wide and
+ *  no more than fit, and SPAN (in KEYS ⋯, open) reads it as its one option. */
+async function holds(page, whites, lo, what) {
+  await expect.poll(() => page.evaluate(KEYBED).then((k) => k.whites), `white keys ${what}`).toBe(whites);
+  const k = await keybedDrawn(page);
+  const d = await page.evaluate(DRAWN);
+  const { span, reads } = SHOWS[whites];
+  expect(k.narrowestWhite, `the narrowest white key ${what}`).toBeGreaterThanOrEqual(44);
+  expect(k.narrowestBlack, `the narrowest black key ${what}`).toBeGreaterThanOrEqual(28);
+  // From its C, the top dropped: every note from the C up to the last
+  // white key that fits, and nothing above it.
+  expect(d.notes, `the notes drawn ${what}`).toEqual(from(lo, span));
+  // As many as fit: one key more would be under a finger, the lines
+  // between the keys (1 px) paid for.
+  if (whites < 8) expect((d.inside - whites) / (whites + 1), `a key more ${what}`).toBeLessThan(44);
+  const name = `C${lo / 12 - 1}`;
+  expect(d.octave, `the octave's label ${what}`).toBe(name);
+  expect(d.lowest, `the lowest key's label ${what}`).toBe(name);
+  expect(await page.evaluate(SPAN_OFFERS), `SPAN's offers ${what}`).toEqual(["12", "24 not offered", "36 not offered", "48 not offered"]);
+  await expect(page.locator("#key-span"), `SPAN ${what}`).toHaveValue("12");
+  expect(await page.locator("#key-span").evaluate((s) => s.selectedOptions[0].textContent), `what SPAN reads ${what}`).toBe(reads);
+}
+
+for (const [width, height, whites, withChip] of [[320, 568, 7, 7], [340, 720, 7, 7], [667, 375, 6, 4], [740, 360, 8, 5]]) {
+  test.describe(`a phone too narrow for an octave of 44 px keys, ${width} × ${height}`, () => {
+    test.use(phone(width, height));
+
+    test(`at ${width} × ${height} the keybed draws part of an octave from its C, each key a finger wide, SPAN and the octave saying so, and every pitch still plays`, async ({ page, app }) => {
+      await page.addInitScript(FAKE_MIDI);
+      await app.boot();
+      await page.locator("#keys-toggle").tap();
+      await expect(page.locator("#keybar")).toBeVisible();
+      await openKeys(page);
+      await holds(page, whites, 60, "at rest");
+      // X and Z move it an octave, as they move a whole one.
+      await page.locator("#oct-up").tap();
+      await holds(page, whites, 72, "an octave up");
+      await page.locator("#oct-down").tap();
+      await holds(page, whites, 60, "back down");
+      // The arp's chip takes room beside the keys on a phone on its side,
+      // and the part follows it.
+      await page.locator("#arp-btn").tap();
+      await expect(page.locator("#arp-chip")).toBeVisible();
+      await holds(page, withChip, 60, "the arp's chip up");
+      // The computer's keys and MIDI still play the pitches with no key
+      // drawn: K, the dropped C above, and on MIDI that C and the B under it
+      // (drawn at C–B, not at C–G or C–F).
+      await expect(page.locator("#midi-ind")).toContainText("●");
+      await app.audioState("running");
+      await app.audioCounts({ reset: true });
+      await page.keyboard.press("k");
+      await expect.poll(async () => (await app.audioCounts()).notes, "K, the C above the keys, reached the voice").toBe(1);
+      await page.evaluate(() => window.__midiNote(72));
+      await expect.poll(async () => (await app.audioCounts()).notes, "MIDI's C above the keys reached the voice").toBe(2);
+      await page.evaluate(() => window.__midiNote(71));
+      await expect.poll(async () => (await app.audioCounts()).notes, "MIDI's B reached the voice").toBe(3);
+    });
+  });
+}
