@@ -3572,7 +3572,9 @@ export function createPerform(host) {
       : !state.cur
         ? "-"
         : state.wire
-          ? "None of the controls turns a knob on this sound."
+          ? state.wire.some((w) => w && w.pending)
+            ? "listening to this sound…"
+            : "None of the controls turns a knob on this sound."
           : state.measuring
             ? "listening to this sound…"
             : state.wireError || "-";
