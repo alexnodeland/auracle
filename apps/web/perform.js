@@ -2622,6 +2622,16 @@ export function createPerform(host) {
     g.style.top = `${r.top}px`;
     g.style.width = `${r.width}px`;
     g.style.height = `${r.height}px`;
+    // B's words where B shows them, or not at all: the well's own rules (a
+    // short well leaves them out, a narrow one lowers them under B's box)
+    // do not reach a copy on the page's body (#520).
+    const words = offerCard.querySelector(".pf-offer-body");
+    const copy = g.querySelector(".pf-ghost-body");
+    if (words && copy) {
+      const w = words.getBoundingClientRect();
+      if (!w.height) copy.style.display = "none";
+      else Object.assign(copy.style, { top: `${w.top - r.top}px`, bottom: "auto", minHeight: `${w.height}px` });
+    }
     return { g, r, ms, gone: () => g.remove() };
   }
   // Played when the bench has taken the offer's tree (`patchChanged` sees

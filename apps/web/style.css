@@ -6432,15 +6432,17 @@ body.model-view .pf-knob.leaning .pf-k-wait { visibility: hidden; }
   z-index: 30;
   margin: 0;
   box-sizing: border-box;
-  overflow: hidden;
   pointer-events: none;
   transform-origin: 0 0;
   border-radius: var(--r2);
 }
 .pf-offer-ghost > .pf-face { position: absolute; inset: 0; }
+/* Its fill keeps to its rounded box; B's words may stand under the box, as
+   B's do in a narrow well (perform.js `snapshot`), and are not cut. */
 .pf-ghost-fill {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: var(--phos-a-24);
   transform-origin: 50% 100%;
   transform: scaleY(0);
@@ -9382,14 +9384,24 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* B's words start under its floor (82%) and end at its box's foot, above
    BLEND: words longer than that room rise over the floor rather than run
    down under BLEND (they did at 1280 px, five lines in a column 165 px
-   wide). In a column under 200 px (a laptop's, a tablet's, a phone's) they
-   are what changed, which that room holds: where it grew from and how to
-   hear it ran three and four more lines up over B's face; they are in B's
-   title (`renderOffer`). */
+   wide). In a column under 200 px (a laptop's, a tablet's) what changed is
+   one line and where it grew from and how to hear it are set at the
+   label's size, and in a well under 486 px wide (where B's column is under
+   200) the two faces stand two of those lines higher, B's words running
+   down into that band: so all of them are said, under B's floor, above
+   BLEND (#520: at 1280 x 800 and 1024 x 768 the second line rose four and
+   five lines over B's face). */
 .pf-offer.ready .pf-offer-body, .pf-ghost-body { top: auto; bottom: 0; min-height: 18%; align-content: start; }
 .pf-offer, .pf-offer-ghost { container: pf-offer / inline-size; }
 @container pf-offer (max-width: 199px) {
-  .pf-offer-how, .pf-ghost-how { display: none; }
+  .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
+  .pf-offer-how, .pf-ghost-how { font-size: var(--t-label); }
+}
+@media (min-width: 701px) and (min-height: 501px), (min-width: 1000px) {
+  @container pf-well (max-width: 485px) and (min-height: 160px) {
+    .pf-well.offered .pf-faces { bottom: calc(var(--s7) + var(--s2) + 2 * 1.35 * var(--t-label)); }
+    .pf-offer.ready .pf-offer-body { bottom: calc(-2 * 1.35 * var(--t-label)); min-height: calc(18% + 2 * 1.35 * var(--t-label)); }
+  }
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-offer-how, .pf-ghost-how { display: none; }
