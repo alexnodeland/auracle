@@ -290,6 +290,24 @@ export function predictedOf(first) {
   if (p.z && p.z.length) return p;
   return { ...p, wiring: p.wiring.map((w) => ({ ...w, position: null })) };
 }
+// What UNDER THE HOOD says where it has no rows (#526: on a phone the pane
+// was blank, without even its heading): none of the controls turns any of
+// the sound's knobs, or they are still listening to it, or the engine
+// couldn't measure it (the status line's words). `words` null: nothing to
+// say, not even the heading. `echo`: the status line over the controls says
+// it already, so the hood says it only where that line is out of sight (a
+// phone's hood pane, the stylesheet's `.pf-hood.echo`), never twice.
+export function hoodNone({ rows, cur, wire, measuring, wireError }) {
+  if (rows) return { words: "", echo: false };
+  if (!cur) return { words: null, echo: false };
+  if (wire) {
+    return wire.some((w) => w && w.pending)
+      ? { words: "listening to this sound…", echo: true }
+      : { words: "None of the controls turns a knob on this sound.", echo: false };
+  }
+  if (measuring) return { words: "listening to this sound…", echo: true };
+  return wireError ? { words: wireError, echo: true } : { words: null, echo: false };
+}
 // How far a search control has to be turned before letting go asks for
 // something (a graft or an offer). Short of it, it springs back and asks
 // nothing; the dial draws a notch there while it is being turned.
@@ -3559,10 +3577,11 @@ export function createPerform(host) {
   // A knob as the hood's row names it: as the controls name it (`knobOf`),
   // its module numbered where the bench's rack of this sound has two of
   // one title (words.js `placeTitle`: LFO 1, LFO 2; #526), once that rack
-  // is the sound's own. Until then the module as the tree's names have it.
+  // is the sound's own, here only. Until then the module as the tree's
+  // names have it.
   function hoodKnob(addr) {
     const k = knobOf(addr);
-    const placed = host.knobInfo ? host.knobInfo(addr, 0) : null;
+    const placed = host.knobInfo ? host.knobInfo(addr, 0, { placed: true }) : null;
     return placed && placed.module ? { module: placed.module, label: placed.label } : k;
   }
   function renderHood() {
@@ -3573,21 +3592,10 @@ export function createPerform(host) {
     // built then read the knobs' labels alone and are rebuilt once the
     // modules arrive (`hoodKnob`).
     const info = hoodKnob;
-    // With no rows, what is true instead (#526: on a phone the pane was
-    // blank, without even its heading): none of the controls turns any of
-    // its knobs, or they are still listening to it, or the engine couldn't
-    // measure it (the status line's words). "-": nothing to say at all.
-    const none = addrs.length
-      ? ""
-      : !state.cur
-        ? "-"
-        : state.wire
-          ? state.wire.some((w) => w && w.pending)
-            ? "listening to this sound…"
-            : "None of the controls turns a knob on this sound."
-          : state.measuring
-            ? "listening to this sound…"
-            : state.wireError || "-";
+    // With no rows, what is true instead (`hoodNone`). "-": nothing to say.
+    const said = hoodNone({ rows: addrs.length, cur: state.cur, wire: state.wire, measuring: state.measuring, wireError: state.wireError });
+    const none = said.words == null ? "-" : said.words;
+    hood.classList.toggle("echo", said.echo);
     const key = addrs.length ? addrs.map((a) => `${a}=${info(a).module} ${info(a).label}`).join("|") : `none:${none}`;
     if (key === hoodKey) return paintHood();
     hoodKey = key;

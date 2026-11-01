@@ -6434,7 +6434,10 @@ async function bootPerform() {
     // (`voicesAheadOfRack`): the rack is still the last sound's, and an
     // address both share can be another module there. The knob is then its
     // label in the rack's words, with no module (`knobLabel`).
-    knobInfo: (addr, v) => {
+    // `placed`: the module numbered where the rack has two of its title
+    // (the hood's rows; everywhere else a module is named as the rack names
+    // it).
+    knobInfo: (addr, v, { placed = false } = {}) => {
       const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
       for (const m of mods) {
         const k = (m.knobs || []).find((x) => x.addr === addr);
@@ -6448,7 +6451,7 @@ async function bootPerform() {
         // uses (`heardUnit`), with the room the strip has.
         let text = knobUnit(addr, v, m.kind, variant);
         if (perf.sync && addr.endsWith("#srate")) text = `${fmtHz(syncedStepHz(v, perf.bpm))} · sync`;
-        return { module: placeTitle(m, mods), label: k.label, text };
+        return { module: placed ? placeTitle(m, mods) : m.title, label: k.label, text };
       }
       return { module: "", label: knobLabel(addr), text: knobUnit(addr, v) };
     },
