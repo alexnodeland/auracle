@@ -8,11 +8,13 @@
 // sound in hand's face was 30 px wide until main.js set it to 20. On a
 // phone, with a job running, the sound in hand's pill shrank to 47 px with
 // its 44 px ▶ standing outside it over TAUGHT, and the job's words were cut
-// to "refittin…".
+// to "refittin…". With the pill keeping its size, the wordmark's word, the
+// lamp, the pill, TAUGHT, MODEL and ⌘K ran the bar past the window at
+// 412 px once TAUGHT reached 10 (⌘K cut at 100).
 //
 // What this claims, at 1440 × 900, 1280 × 720, 1040 × 800 (the bank's
-// narrow column), 820 × 1180 (a tablet, by finger), 390 × 844 and
-// 375 × 667:
+// narrow column), 820 × 1180 (a tablet, by finger), 412 × 915, 390 × 844
+// and 375 × 667:
 //
 // - With main.js held back until the first frame is drawn (its fonts in),
 //   the bar's controls (BANK, the wordmark, ▶, TAUGHT, MODEL, ⌘K), the
@@ -28,12 +30,33 @@
 //   where it has the room, and in a bank column, where it has none (at
 //   1040 × 800 it fell over SAVED's word), clipped away, with POOL's
 //   tooltip saying how many are on their way.
+// - With TAUGHT at four figures (the engine's status saying 1280 picks),
+//   every part of the bar stands inside the window, and the bar does not
+//   run past it.
 // - With a refit running (the warm start's, held from the engine), the pill
 //   holds its ▶, and the pill, the job slot and TAUGHT do not overlap; the
 //   slot shows its words whole at a desk, and on a phone nothing but the
 //   lamp (the words stay the slot's text, for a screen reader); never words
-//   cut short. On a phone, ⚡ evolve from this (its request held) is ⚡
-//   alone.
+//   cut short. Where the slot has no room for the words, the lit lamp is a
+//   44 px button over it, named by the job's words, and its sheet says the
+//   job's words and what it is, with no STOP for a refit; at a desk the
+//   lamp is no button and the keyboard does not reach one.
+// - The lamp opens the job (the maintainer's call of 2026-11-01), at
+//   390 × 844, 375 × 667, 320 × 640, 412 × 915 and 1440 × 900, with ⚡
+//   evolve from this held from the engine and said stoppable: on a phone ⚡
+//   alone in the slot (the lamp alone at 320 px), no STOP the keyboard
+//   reaches unseen in it, and the lit lamp a 44 px button inside the bar,
+//   the one thing under the lamp; a tap opens the job sheet under the bar,
+//   inside the window, a dialog named by the job's words, saying what the
+//   job is and what its STOP does, the focus on the sheet (a click parks
+//   it on no button); a tap elsewhere closes it; Enter on the lamp opens
+//   it, the focus on STOP, and Esc closes it with the focus back on the
+//   lamp and the model view not raised; its STOP stops the walk; and the
+//   job over, the button and the sheet are gone (with the refit's sheet
+//   open as it lands, the focus to the wordmark). BANK, the
+//   wordmark, the pill, TAUGHT, MODEL and ⌘K stand where they stood before
+//   the job, while it runs, with the sheet open and once it is over. At a
+//   desk the slot holds the words and STOP and the lamp is no button.
 //
 // What it does not claim: that nothing else at the level moves at boot
 // (PERFORM's own layout settles as its measurements land), or the left
@@ -87,6 +110,7 @@ const SIZES = [
   { width: 1280, height: 720, fresh: false, refit: "" },
   { width: 1040, height: 800, fresh: false, refit: "" },
   { width: 820, height: 1180, touch: true, fresh: true, refit: "" },
+  { width: 412, height: 915, touch: true, phone: true, fresh: true, refit: "none" },
   { width: 390, height: 844, touch: true, phone: true, fresh: true, refit: "none" },
   { width: 375, height: 667, touch: true, phone: true, fresh: true, refit: "none" },
 ];
@@ -104,6 +128,63 @@ const FRESH = () => {
     inside: r.left >= tab.left - 0.5 && r.right <= tab.right + 0.5,
     clear: r.right <= saved.left - 0.5,
   };
+};
+
+/** Every part of the menu bar that runs past the window, or the bar itself
+ *  when its parts run past its end. */
+const PAST_THE_WINDOW = () => {
+  const bar = document.querySelector(".menubar");
+  const out = [...bar.children]
+    .filter((e) => e.getBoundingClientRect().width > 1)
+    .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5)
+    .map((e) => e.id || e.className);
+  if (bar.scrollWidth > bar.clientWidth + 0.5) out.push(`the bar, ${bar.scrollWidth} px of ${bar.clientWidth}`);
+  return out;
+};
+
+/** The lit lamp's button and its sheet: the button's size, whether it is
+ *  inside the bar and the one thing under the lamp, its name and
+ *  `aria-expanded`; the sheet's role, the name its label gives it, what it
+ *  says, whether its STOP shows, and whether it stands under the bar and
+ *  inside the window; and what has the focus. */
+const LAMP = () => {
+  const btn = document.getElementById("lamp-btn");
+  const b = btn.getBoundingClientRect();
+  const lamp = document.getElementById("wm-lamp").getBoundingClientRect();
+  const bar = document.querySelector(".menubar").getBoundingClientRect();
+  const sheet = document.getElementById("job-sheet");
+  const s = sheet.getBoundingClientRect();
+  const stop = document.getElementById("job-sheet-stop");
+  const at = document.elementFromPoint(lamp.left + lamp.width / 2, lamp.top + lamp.height / 2);
+  return {
+    button: b.width > 0 ? {
+      size: `${Math.round(b.width)} × ${Math.round(b.height)}`,
+      inBar: b.left >= bar.left - 0.5 && b.right <= bar.right + 0.5 && b.top >= bar.top - 0.5 && b.bottom <= bar.bottom + 0.5,
+      onLamp: at === btn,
+      name: btn.getAttribute("aria-label"),
+      expanded: btn.getAttribute("aria-expanded"),
+    } : null,
+    sheet: s.width > 0 ? {
+      role: sheet.getAttribute("role"),
+      named: document.getElementById(sheet.getAttribute("aria-labelledby")).textContent,
+      says: document.getElementById(sheet.getAttribute("aria-describedby")).textContent,
+      stop: stop.getBoundingClientRect().width > 0,
+      underBar: s.top >= bar.bottom - 0.5,
+      inside: s.left >= -0.5 && s.right <= window.innerWidth + 0.5 && s.bottom <= window.innerHeight + 0.5,
+    } : null,
+    focus: document.activeElement === document.body ? "" : (document.activeElement.id || document.activeElement.className),
+  };
+};
+
+/** The bar's parts, to half a pixel. */
+const BAR_BOXES = () => {
+  const half = (v) => Math.round(v * 2) / 2;
+  const out = {};
+  for (const s of ["#bank-btn", ".brand", ".inhand", "#taught", "#model-btn", "#cmdk-btn"]) {
+    const r = document.querySelector(s).getBoundingClientRect();
+    out[s] = [half(r.left), half(r.top), half(r.width), half(r.height)].join(" ");
+  }
+  return out;
 };
 
 /** The menu bar with a job up: the form the slot shows and its words, what
@@ -142,9 +223,14 @@ const BAR_WITH_A_JOB = () => {
 
 for (const size of SIZES) {
   const { width, height, touch, phone, fresh } = size;
+  const refitLamp = size.refit === "none"
+    ? { size: "44 × 44", inBar: true, onLamp: true, name: "refitting your taste map…", expanded: "false" }
+    : null;
 
   test.describe(`${width} × ${height}`, () => {
-    test.use({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!phone });
+    // Firefox has no mobile mode (Playwright refuses it there); a touch
+    // screen is enough for its `pointer: coarse`.
+    test.use({ viewport: { width, height }, hasTouch: !!touch, isMobile: async ({ browserName }, use) => use(!!phone && browserName !== "firefox") });
 
     test(`at ${width} × ${height} the menu bar's controls and the bank's tabs are where they stay from the first frame, and POOL's +N stands inside its own tab`, async ({ page, app }) => {
       await page.addInitScript(WATCH);
@@ -174,6 +260,13 @@ for (const size of SIZES) {
 
       const shift = await page.evaluate(() => window.__barShift);
       expect(shift.most, `the bar's and the tabs' layout shifts: ${shift.sources.join(", ")}`).toBeLessThan(1);
+
+      // TAUGHT at four figures, as the engine's status would say it: the bar
+      // keeps every part inside the window.
+      const { status } = await app.facts();
+      await app.inject({ type: "status", status: { ...status, picks: 1280, stars: 0, cuts: 0 } });
+      await expect(page.locator("#duel-count")).toHaveText("1280");
+      expect(await page.evaluate(PAST_THE_WINDOW), "the bar with TAUGHT at 1280").toEqual([]);
     });
 
     test(`at ${width} × ${height} a refit in the menu bar overlaps neither the sound in hand, its ▶ nor TAUGHT, and shows no words cut short`, async ({ page, app }) => {
@@ -193,46 +286,144 @@ for (const size of SIZES) {
         stop: false,
         clash: [],
       });
+      // With the words in the slot the lamp is no button (and no Tab reaches
+      // one); with the lamp alone, it is the way to them.
+      await expect.poll(async () => (await page.evaluate(LAMP)).button, "the lamp with the refit up").toEqual(refitLamp);
     });
   });
 }
 
-// On a phone, ⚡ evolve from this (its walk held from the engine, after the
-// warm start's refit has landed, and said to be stoppable as the worker
-// says it) is ⚡ alone in the bar, and on the smallest the lamp alone. With
-// no room for STOP, the slot offers none: not one unseen that the keyboard
+/** A point in the menu bar with nothing under it: between the wordmark's
+ *  box and the next part shown after it. */
+const BARE_BAR = () => {
+  const brand = document.querySelector(".brand-box").getBoundingClientRect();
+  const next = ["#job-slot", ".inhand"].map((sel) => document.querySelector(sel).getBoundingClientRect()).find((r) => r.width > 2);
+  return { x: (brand.right + next.left) / 2, y: brand.top + brand.height / 2 };
+};
+
+// The lamp opens the job (the maintainer's call of 2026-11-01). On a phone
+// held upright the slot has no room for a job's words or its STOP: the
+// warm start's refit (held from the engine) is the lamp alone, and ⚡
+// evolve from this (its walk held, after the refit has landed, and said to
+// be stoppable as the worker says it) is ⚡ alone, and on the smallest the
+// lamp alone. The slot offers no STOP, not one unseen that the keyboard
 // could still reach (it could, at 320 px), and its title names the STOP in
-// ⚡'s ▾ on PATCH instead.
+// ⚡'s ▾ on PATCH. The lit lamp is the bar's way to the job's words and its
+// STOP. At a desk the slot holds both, and the lamp is no button.
 const ZAP_SIZES = [
   { width: 390, height: 844, form: "icon" },
   { width: 375, height: 667, form: "icon" },
   { width: 320, height: 640, form: "none" },
+  { width: 412, height: 915, form: "icon" },
 ];
+const REFIT = "refitting your taste map…";
 for (const { width, height, form } of ZAP_SIZES) {
   test.describe(`a phone, ${width} × ${height}`, () => {
-    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
 
-    test(`on a phone at ${width} × ${height} ⚡ in the menu bar is ${form === "icon" ? "its mark" : "the lamp"} alone, clear of the sound in hand and TAUGHT, with no STOP the keyboard can reach unseen`, async ({ page, app }) => {
-      await app.holdRequests("refine_from");
+    test(`at ${width} × ${height} the lit lamp opens the job's words and its STOP, and nothing in the bar moves as a job comes, opens or goes`, async ({ page, app }) => {
+      // The refit: the lamp alone, and its sheet the refit's words with no STOP.
+      await app.holdRequests("fit");
       await app.boot({ warmed: false });
-      await app.warmStart([1, 4, 7]);
+      await app.engine((timeout) => expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/, { timeout }));
+      const items = page.locator(".warm-cell .warm-item");
+      for (const i of [1, 4, 7]) await items.nth(i).click();
+      await page.locator("#warm-go").click();
+      await expect(page.locator("#job-text")).toHaveText(REFIT);
+      await page.locator("#lamp-btn").tap();
+      await expect.poll(() => page.evaluate(LAMP), "the refit's sheet").toEqual({
+        button: { size: "44 × 44", inBar: true, onLamp: true, name: REFIT, expanded: "true" },
+        sheet: { role: "dialog", named: REFIT, says: "Redrawing your taste from everything you taught it.", stop: false, underBar: true, inside: true },
+        focus: "job-sheet",
+      });
+      // The refit lands with the sheet open: the button and the sheet go,
+      // the focus to the wordmark beside the lamp.
+      await app.releaseRequests();
+      await app.engine((timeout) => expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout }), { ms: 60_000 });
+      await expect.poll(() => page.evaluate(LAMP), "the lamp, the refit landed").toEqual({ button: null, sheet: null, focus: "brand" });
+
+      // ⚡, its walk held.
+      await app.holdRequests("refine_from");
       await goLevel(page, "patch");
       const name = (await page.locator("#rack-subject").textContent()).trim();
       await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
+      const before = await page.evaluate(BAR_BOXES);
       await page.locator("#rack-evolve").click();
-      await expect(page.locator("#job-text")).toHaveText(`⚡ evolving ${name}`);
+      const words = `⚡ evolving ${name}`;
+      await expect(page.locator("#job-text")).toHaveText(words);
       const [asked] = await app.sent({ type: "refine_from" });
       await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: true });
       await expect(page.locator("#pt-evolve-stop")).not.toHaveClass(/\bhidden\b/);
       await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), "the bar with ⚡ up").toEqual({
         form,
         shown: form === "icon" ? "⚡" : "",
-        words: `⚡ evolving ${name}`,
+        words,
         lamp: true,
         stop: false,
         clash: [],
       });
       await expect(page.locator("#job-slot")).toHaveAttribute("title", /Stop evolving, in ⚡’s ▾ at PATCH, drops the walk/);
+      const says = "⚡ evolve from this is breeding from the sound you’re playing. Stop drops the walk, and nothing is added.";
+      const button = { size: "44 × 44", inBar: true, onLamp: true, name: words };
+      const sheet = { role: "dialog", named: words, says, stop: true, underBar: true, inside: true };
+      await expect.poll(async () => (await page.evaluate(LAMP)).button, "the lamp with ⚡ up").toEqual({ ...button, expanded: "false" });
+      expect(await page.evaluate(BAR_BOXES), "the bar with ⚡ up").toEqual(before);
+
+      // A tap on the lamp: its sheet, the focus on the sheet, not parked on
+      // STOP, where Space would press it rather than play.
+      await page.locator("#lamp-btn").tap();
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, tapped open").toEqual({ button: { ...button, expanded: "true" }, sheet, focus: "job-sheet" });
+      expect(await page.evaluate(BAR_BOXES), "the bar with the sheet open").toEqual(before);
+      // A tap on the bar where nothing is closes it.
+      const bare = await page.evaluate(BARE_BAR);
+      await page.touchscreen.tap(bare.x, bare.y);
+      await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, a tap elsewhere").toBeNull();
+
+      // From the keyboard: Enter on the lamp opens it, the focus on STOP, and
+      // Esc closes it, the focus back on the lamp and the model view not
+      // raised.
+      await page.locator("#lamp-btn").focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, opened with Enter").toEqual({ button: { ...button, expanded: "true" }, sheet, focus: "job-sheet-stop" });
+      await page.keyboard.press("Escape");
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, closed with Esc").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: "lamp-btn" });
+      await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+
+      // Its STOP stops the walk, as the slot's would.
+      await page.locator("#lamp-btn").tap();
+      await expect(page.locator("#job-sheet-stop")).toBeVisible();
+      await page.locator("#job-sheet-stop").tap();
+      await expect.poll(async () => (await app.sent({ type: "refine_from_stop" })).length, "STOP's request").toBe(1);
+
+      // The walk out and back: the job over, the button and the sheet gone
+      // (the focus nowhere, as a tap on STOP leaves it), and the bar where
+      // it stood.
+      await app.releaseRequests();
+      await app.engine((timeout) => expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout }), { ms: 60_000 });
+      await expect.poll(() => page.evaluate(LAMP), "the lamp, the job over").toEqual({ button: null, sheet: null, focus: "" });
+      expect(await page.evaluate(BAR_BOXES), "the bar, the job over").toEqual(before);
     });
   });
 }
+
+test.describe("a desk, 1440 × 900", () => {
+  test("at 1440 × 900 ⚡ in the menu bar has its words and STOP, nothing in the bar moves for it, and the lamp is no button", async ({ page, app }) => {
+    await app.holdRequests("refine_from");
+    await app.boot({ warmed: false });
+    await app.warmStart([1, 4, 7]);
+    await goLevel(page, "patch");
+    const name = (await page.locator("#rack-subject").textContent()).trim();
+    await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
+    const before = await page.evaluate(BAR_BOXES);
+    await page.locator("#rack-evolve").click();
+    const words = `⚡ evolving ${name}`;
+    await expect(page.locator("#job-text")).toHaveText(words);
+    const [asked] = await app.sent({ type: "refine_from" });
+    await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: true });
+    await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), "the bar with ⚡ up").toEqual({ form: "", shown: words, words, lamp: true, stop: true, clash: [] });
+    await expect(page.locator("#job-slot")).toHaveAttribute("title", "⚡ evolve from this is breeding from the sound you’re playing. Stop drops the walk, and nothing is added.");
+    await expect(page.locator("#lamp-btn")).toBeHidden();
+    expect((await page.evaluate(LAMP)).button, "the lamp at a desk").toBeNull();
+    expect(await page.evaluate(BAR_BOXES), "the bar with ⚡ up").toEqual(before);
+  });
+});

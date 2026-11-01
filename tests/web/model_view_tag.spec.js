@@ -20,9 +20,13 @@
 // no heading (each level's title and the lines read with it, PERFORM's
 // share button, KEEP/BACK and CONTROLS, EVOLVE's pips, line and small map,
 // the panels' labels), and nothing the view itself draws (PATCH's worth
-// chips, EVOLVE's guess on a card, TASTE's legend, PERFORM's leans). Where
-// no strip is free (PERFORM at 375 × 667) it stands aside: unseen, and
-// still a status whose words a screen reader hears.
+// chips, EVOLVE's guess on a card, TASTE's legend, PERFORM's leans), and it
+// never stands aside unseen. Where no strip is free (PERFORM at 375 × 667,
+// whose band under the pads is the first steps' pill's), the pill makes way
+// for it, as it does for a toast (the maintainer's call of 2026-11-01): the
+// tag stands in the pill's place, the pill unseen while it does, and back
+// once the view goes; and, the view tapped on, back once the tag has said
+// its words and settled away.
 //
 // What it does not claim: where exactly it stands (toasts.test.mjs holds
 // `placeLane`'s choices), or a toast beside it (the lane keeps clear of the
@@ -69,6 +73,22 @@ const UNDER_THE_TAG = () => {
   return [...controls, ...heads, ...values].filter((e) => shown(e) && meets(seen(e))).map((e) => `the tag covers ${name(e)}`);
 };
 
+/** The first steps' pill and the tag: whether the pill is up at this
+ *  level, whether it has made way (unseen, `under-toast`), and whether the
+ *  tag, saying its words, stands over the pill's place. */
+const PILL_AND_TAG = () => {
+  const pill = document.getElementById("guide");
+  const tag = document.getElementById("model-tag");
+  const p = pill.getBoundingClientRect();
+  const t = tag.getBoundingClientRect();
+  const saying = document.body.classList.contains("model-view") && !document.body.classList.contains("model-quiet") && !tag.classList.contains("aside");
+  return {
+    up: !pill.classList.contains("hidden") && p.width > 0,
+    madeWay: pill.classList.contains("under-toast") && getComputedStyle(pill).opacity === "0",
+    tagThere: saying && t.left < p.right && t.right > p.left && t.top < p.bottom && t.bottom > p.top,
+  };
+};
+
 /** PERFORM's sound moved from home, so KEEP and BACK are up (a knob turned
  *  up from the keyboard, as toasts_keep_clear.spec.js turns one). */
 async function moveFromHome(page) {
@@ -79,16 +99,18 @@ async function moveFromHome(page) {
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
 }
 
-for (const { width, height, touch, phone, crowded } of [
+for (const { width, height, touch, phone } of [
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
   { width: 820, height: 1180, touch: true },
   { width: 390, height: 844, touch: true, phone: true },
-  { width: 375, height: 667, touch: true, phone: true, crowded: ["perform"] },
+  { width: 375, height: 667, touch: true, phone: true },
   { width: 844, height: 390, touch: true, phone: true },
 ]) {
   test.describe(`${width} × ${height}`, () => {
-    test.use({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!phone });
+    // Firefox has no mobile mode (Playwright refuses it there); a touch
+    // screen is enough for its `pointer: coarse`.
+    test.use({ viewport: { width, height }, hasTouch: !!touch, isMobile: async ({ browserName }, use) => use(!!phone && browserName !== "firefox") });
 
     test(`at ${width} × ${height} the model view's tag covers no control, heading or word of the view at any level`, async ({ page, app }) => {
       await app.boot();
@@ -97,11 +119,44 @@ for (const { width, height, touch, phone, crowded } of [
         await goLevel(page, level);
         // Held up with ⌥, as a glance is: a tapped view's words settle away.
         await page.keyboard.down("Alt");
-        await expect.poll(() => page.evaluate(UNDER_THE_TAG), { message: `what the tag covers at ${level}` })
-          .toEqual((crowded || []).includes(level) ? ["stands aside"] : []);
+        await expect.poll(() => page.evaluate(UNDER_THE_TAG), { message: `what the tag covers at ${level}` }).toEqual([]);
         await page.keyboard.up("Alt");
         await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
       }
     });
   });
 }
+
+// PERFORM at 375 × 667 has no free strip for the tag: the band under its
+// pads is the first steps' pill's, and the pill makes way.
+test.describe("375 × 667, PERFORM", () => {
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
+
+  test("at 375 × 667 on PERFORM the first steps' pill makes way for the model view's tag, and is back once the view goes or the tag has said its words", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "perform");
+    // The pill's making way is the tag's alone: no toast over it. The pool
+    // whole first (its "more sounds are still arriving" stays till then),
+    // then the last toast's time.
+    await app.filled();
+    await expect(page.locator("#toasts > *"), "the toasts gone").toHaveCount(0, { timeout: 15_000 });
+    expect(await page.evaluate(PILL_AND_TAG), "the pill before the view").toEqual({ up: true, madeWay: false, tagThere: false });
+    // Held up with ⌥: the tag in the pill's place, covering nothing else.
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(PILL_AND_TAG), "the tag in the pill's place").toEqual({ up: true, madeWay: true, tagThere: true });
+    await expect.poll(() => page.evaluate(UNDER_THE_TAG), "what the tag covers").toEqual([]);
+    await page.keyboard.up("Alt");
+    await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+    expect(await page.evaluate(PILL_AND_TAG), "the pill back, the view down").toEqual({ up: true, madeWay: false, tagThere: false });
+    // Tapped on, the tag says its words in the pill's place, and once it
+    // has settled away the pill is back, the view still up.
+    await page.locator("#model-btn").click();
+    await expect(page.locator("#model-btn")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => page.evaluate(PILL_AND_TAG), "the tapped view's tag in the pill's place").toEqual({ up: true, madeWay: true, tagThere: true });
+    await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/, { timeout: 6_000 });
+    await expect.poll(() => page.evaluate(PILL_AND_TAG), "the pill back, the tag settled").toEqual({ up: true, madeWay: false, tagThere: false });
+    await expect(page.locator("body")).toHaveClass(/\bmodel-view\b/);
+    await page.locator("#model-btn").click();
+    await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+  });
+});
