@@ -263,11 +263,11 @@ EVOLVE under the cards' corners, away from the thumb that swipes a card up).
 Over PATCH's rack, when the patch is wider than the well, it is narrowed to
 stand beside the edges (*n ›*, *‹ n*) rather than across them.
 On a phone on its side it stands where it is free, as on a wider screen.
-Where PERFORM has no other room (with the XY pad or HOW IT WORKS filling
-the well, or on a phone with the keys up, a small phone or larger text), the
-first-steps pill steps aside while the toast stands in its place: unseen,
-its × out of reach until the toast goes, its step still read as it comes
-up. On a phone the banner then keeps to one row if two would not fit, its
+Where PERFORM has no other room (on a phone: with the XY pad or HOW IT
+WORKS filling the well, with the keys up, on a small one or with larger
+text), the first-steps pill steps aside while the toast stands in its
+place: unseen, its × out of reach until the toast goes, its step still read
+as it comes up. On a phone the banner then keeps to one row if two would not fit, its
 words beside its action. With the keys up on a phone with larger text, and
 on a phone on its side (with the keys up, or for a toast with an action,
 such as a pick's receipt), PERFORM has no room left even so, and a toast
