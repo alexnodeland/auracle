@@ -223,6 +223,12 @@ On a phone held upright:
   as a phone's own lists do: the bank's, the catalog's, the rows under the
   hood, and what LEARNING weighs. On a smaller phone, or with larger text, a level that cannot
   fit scrolls rather than cutting anything off. Nothing scrolls sideways.
+- The menu bar holds the sound in hand as its face and **▶**: while
+  <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring says so, and a
+  screen reader hears the words. Long work shows as ⚡ while ⚡ or a
+  generation breeds, and as the lamp after the wordmark alone while a refit
+  runs; the job’s words are read by a screen reader. Nothing in the bar
+  overlaps, and nothing in it moves as the instrument starts.
 - In the levels, the bank and the keys, every button, tab and field is at
   least 44 px each way, a finger's size. Two things are the exception: what is
   drawn on the rack at its zoom (a tapped module opens its settings in a

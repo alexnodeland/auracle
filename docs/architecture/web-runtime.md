@@ -2530,13 +2530,37 @@ the voices' input in the worklet, and each input's clip in the engine.
 
 Long work has one home, in the menu bar just left of the sound in hand:
 "⚡ breeding 3/10 · about 40 s", "⚡ evolving Glass Pad", "refitting your
-taste map…", with **stop** where the job can be stopped. It shows only while
-such a job runs, and the round lamp after the wordmark (`#wm-lamp`) is lit
-exactly while it shows: both are drawn from `lampJobs` (`lampOn`/`lampOff`,
+taste map…", with **stop** where the job can be stopped. It holds a job only
+while one runs, and the round lamp after the wordmark (`#wm-lamp`) is lit
+exactly while it holds one: both are drawn from `lampJobs` (`lampOn`/`lampOff`,
 one count per job kind) in `renderJobSlot`. The estimate counts down from the
-worker's last one (`breedLeft`), in words.js's words (`jobEta`). GENERATIONS
+worker's last one (`breedLeft`), in words.js's words (`jobEta`). Where the
+bar has no room for the words, the slot shows a word (`short`: *⚡ 3/10*,
+*⚡ evolving*, *refitting…*, *keeping…*, *Opening…*), then ⚡ alone for ⚡'s
+and a generation's jobs (`icon`, with no STOP: EVOLVE POOL's and PATCH's ⚡
+menu have it), and with no room for that either, or for a job with no mark,
+it stands aside (`none`) and the lamp is the sign: never words cut short
+(#521). `fitJobSlot` tries each form longest first in one task and keeps the
+first not cut, again whenever the bar's other parts change size and on a
+resize; the words stay the slot's text, for a screen reader, and its title.
+The sound in hand's pill never narrows for it (`flex: none`): on a phone it
+shrank to 47 px with its ▶ over TAUGHT. On a phone the pill is its face and
+▶ only, Space's waiting words said to a screen reader and not shown, so at
+390 × 844 and 375 × 667 a refit is the lamp and ⚡ a chip of its own. GENERATIONS
 (`#gen-count`) is on EVOLVE's cap line.
 EVOLVE POOL is its own progress bar while it breeds, with a stop beside it.
+
+The menu bar is laid out at its final size from the first frame (#521).
+MODEL's and ⌘K's key hints are written for the platform as the bar is parsed,
+by a classic script in `index.html` from each hint's `data-off-apple`
+(`platformKeys`' words, held to it by `tests/words.test.mjs`); main.js writes
+every other key later, in places not yet drawn. The sound in hand's face has
+its drawn size (`FACE_SIZE.inhand`) in the stylesheet, and the bank's tab
+counts are two figures wide before they are written, POOL's *+N* out of the
+flow. Off Apple platforms the hints used to arrive with main.js, about 0.4 s
+in, and widen both buttons, pushing the sound in hand 42 px left.
+`menu_bar_still.spec.js` holds the bar's boxes at the first frame against
+the boot's end.
 
 ## Toasts
 

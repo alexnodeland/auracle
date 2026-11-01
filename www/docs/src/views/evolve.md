@@ -185,7 +185,8 @@ workers the engine does the refit itself, after the pair’s sounds, and
 anything you ask for while it runs waits for it.
 
 While a refit runs, the job slot in the menu bar says *refitting your taste
-map…*, and the amber lamp after the wordmark is lit. The reference has [the fit and the
+map…*, and the amber lamp after the wordmark is lit (on a phone, with no room
+in the menu bar for the words, the lamp alone). The reference has [the fit and the
 reweighting](../../reference/taste/posterior.html) and [how pairs are
 dealt](../../reference/search/acquisition.html).
 ```

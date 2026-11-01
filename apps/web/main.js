@@ -4678,18 +4678,23 @@ function breedLeft() {
   return Math.max(0, breeding.eta - (performance.now() - breeding.etaAt));
 }
 
-/** The job the slot shows, most important first, or null. */
+/** The job the slot shows, most important first, or null. Each says its
+ *  words (`text`), a word for a bar with no room for them (`short`), and
+ *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
+ *  `fitJobSlot` chooses among. */
 function slotJob() {
   // The player's own presses first: a file on its way, and KEEP AS NEW or
   // ⚡ waiting for an edit.
   if (lampJobs.has("file") && fileWaits.size) {
-    return { kind: "file", text: [...fileWaits.values()].pop() };
+    const text = [...fileWaits.values()].pop();
+    return { kind: "file", text, short: `${text.split(" ")[0]}…` };
   }
   if (lampJobs.has("keep")) {
     const evolving = !!(commitOnSettle && commitOnSettle.evolving);
     return {
       kind: "keep",
       text: "keeping your edit first…",
+      short: "keeping…",
       title: evolving
         ? "Your last edit is still on its way. It is kept as new when it lands, and ⚡ evolves from it."
         : "Your last edit is still on its way. It is kept as new when it lands.",
@@ -4698,13 +4703,15 @@ function slotJob() {
   if (lampJobs.has("refine")) {
     const b = breeding || {};
     const total = b.total || 0;
-    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", fill: total ? b.done / total : 0 };
+    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", short: "⚡ stopping…", icon: "⚡", fill: total ? b.done / total : 0 };
     const count = total ? ` ${b.done}/${total}` : "…";
     // "about 40 s" (words.js `jobEta`, tests/words.test.mjs).
     const left = total && b.done < total ? jobEta(breedLeft()) : "";
     return {
       kind: "refine",
       text: `⚡ breeding${count}${left ? ` · ${left}` : ""}`,
+      short: total ? `⚡${count}` : "⚡ breeding…",
+      icon: "⚡",
       fill: total ? b.done / total : 0,
       stop: total > 0,
       title: "EVOLVE POOL is breeding a generation beside you, so keep playing. Stop ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end.",
@@ -4715,6 +4722,8 @@ function slotJob() {
     return {
       kind: "refine_from",
       text: `⚡ evolving ${e.name || "this sound"}`,
+      short: "⚡ evolving",
+      icon: "⚡",
       stop: !!e.stoppable,
       title: e.stoppable
         ? "⚡ evolve from this is breeding from the sound you’re playing. Stop drops the walk, and nothing is added."
@@ -4722,7 +4731,7 @@ function slotJob() {
     };
   }
   if (lampJobs.has("fit")) {
-    return { kind: "fit", text: "refitting your taste map…", title: "Redrawing your taste from everything you taught it." };
+    return { kind: "fit", text: "refitting your taste map…", short: "refitting…", title: "Redrawing your taste from everything you taught it." };
   }
   return null;
 }
@@ -4741,11 +4750,11 @@ function renderJobSlot() {
     return;
   }
   slot.dataset.job = job.kind;
-  slot.title = job.title || "";
   $("job-text").textContent = job.text;
   const fill = $("job-fill");
   fill.style.width = job.fill != null ? `${Math.round(job.fill * 100)}%` : "0";
   $("job-stop").classList.toggle("hidden", !job.stop);
+  fitJobSlot(job);
   // The estimate counts down between the worker's updates.
   const ticking = job.kind === "refine" && breeding && breeding.eta != null;
   if (ticking && !slotTicker) {
@@ -4758,6 +4767,37 @@ function renderJobSlot() {
     slotTicker = null;
   }
 }
+
+/** The job's words where the bar has room for them, else a word, else
+ *  ⚡'s mark, else nothing but the lamp (#521): on a phone the slot has the
+ *  width of a mark between the wordmark's lamp and the sound in hand, and
+ *  the words used to be cut to "refittin…" while the pill shrank until its
+ *  ▶ stood over TAUGHT. The pill keeps its size now (style.css `.inhand`);
+ *  the slot tries each form, longest first, and keeps the first not cut
+ *  short, in one task, so only that one is drawn. With no room even for
+ *  ⚡ (or for a job with no mark: a refit, a keep, a file), the slot stands
+ *  aside (`none`) and the lamp, lit while it runs, is the sign. Whole, the
+ *  words are its text; otherwise they stay its text for a screen reader,
+ *  and its title (the lamp's too) says them. Again whenever the bar's other
+ *  parts change size (`jobRoom`) and on a resize. */
+function fitJobSlot(job = slotJob()) {
+  const slot = $("job-slot");
+  if (!slot || !job || slot.classList.contains("hidden")) return;
+  const short = $("job-short");
+  const cut = (el) => el.scrollWidth > el.clientWidth + 0.5;
+  const forms = [["", job.text], ["short", job.short], ["icon", job.icon], ["none", ""]].filter(([, words]) => words != null);
+  let form = "";
+  for (const [f, words] of forms) {
+    form = f;
+    slot.dataset.form = f;
+    short.textContent = f ? words : "";
+    if (f === "none" || !cut(f ? short : $("job-text"))) break;
+  }
+  slot.title = form ? [job.text, job.title].filter(Boolean).join("\n") : job.title || "";
+}
+const jobRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitJobSlot()) : null;
+for (const el of document.querySelectorAll(".menubar > :not(#job-slot)")) jobRoom?.observe(el);
+window.addEventListener("resize", () => fitJobSlot());
 
 $("job-stop").onclick = () => {
   const job = slotJob();
