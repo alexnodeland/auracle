@@ -204,8 +204,11 @@ dealt](../../reference/search/acquisition.html).
 **EVOLVE POOL** becomes its own progress bar, with **STOP** beside it. It
 says each walk as it comes back, and what came of it: **WALK 3 OF 10**
 *joined the pool*, *rated below the pool*, *already in the pool*, *came back
-unchanged*, or *couldn’t start*. The job slot in the menu bar counts the
-walks with the time left (*⚡ breeding 3/10 · about 40 s*), at every level.
+unchanged*, or *couldn’t start*. The job slot in the menu bar shows it at
+every level: the walks with the time left (*⚡ breeding 3/10 · about 40 s*)
+and **STOP**, or *⚡ 3/10* and **STOP** where the menu bar has less room. On
+a phone held upright it is ⚡ alone (on one 320 px wide, the lamp alone),
+and **EVOLVE POOL**’s is the one **STOP**.
 **GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will

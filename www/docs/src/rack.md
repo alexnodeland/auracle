@@ -184,8 +184,8 @@ after this one ([the bank](./bank.md#a-sound-you-keep-as-new-is-safe-until-its-b
 
 Pressed while your last turn of a knob is still on its way to the engine,
 KEEP AS NEW waits for it, so what is kept is what you hear: the job slot in
-the menu bar says *keeping your edit first…*, with the lamp lit, until the
-edit lands, and then KEEP AS NEW goes on as if you had pressed it then. ⚡
+the menu bar says *keeping your edit first…*, with the lamp lit (on a
+phone held upright, the lamp alone), until the edit lands, and then KEEP AS NEW goes on as if you had pressed it then. ⚡
 EVOLVE FROM THIS on an edited sound waits the same way, and says the same.
 
 - **CANCEL**, or <kbd>Esc</kbd>, closes the card and keeps nothing. Your edit
@@ -242,8 +242,8 @@ the same ▾, releases them all.
 
 The button reads **⚡ EVOLVING…**, and the job slot in the menu bar shows
 *⚡ evolving Soft Pad* with **STOP**, which drops the walk and adds nothing;
-⚡'s ▾ has **STOP EVOLVING** too (on a phone, where the menu bar has room for
-⚡ alone, it is the one STOP).
+⚡'s ▾ has **STOP EVOLVING** too (on a phone, where the menu bar has no room
+for STOP, it is the one).
 The rack, the bank, and the pairs go on answering while it walks. When the
 child lands it becomes the sound you're playing by itself only if nothing has
 changed under your hands since the press: you're still on the sound ⚡

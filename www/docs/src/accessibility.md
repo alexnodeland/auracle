@@ -225,10 +225,13 @@ On a phone held upright:
   fit scrolls rather than cutting anything off. Nothing scrolls sideways.
 - The menu bar holds the sound in hand as its face and **▶**: while
   <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring says so, and a
-  screen reader hears the words. Long work shows as ⚡ while ⚡ or a
-  generation breeds, and as the lamp after the wordmark alone while a refit
-  runs; the job’s words are read by a screen reader. Nothing in the bar
-  overlaps, and nothing in it moves as the instrument starts.
+  screen reader hears the words. Held upright, the menu bar shows long work
+  as ⚡ while ⚡ or a generation breeds (on a phone 320 px wide, as the lamp
+  after the wordmark alone), and as the lamp alone while a refit runs, an
+  edit you kept waits, or a file is on its way; the job’s words are read by
+  a screen reader. Its **STOP** is then in the level: **EVOLVE POOL**’s for
+  a generation, and **STOP EVOLVING** in ⚡’s ▾ on PATCH for ⚡. Nothing in
+  the bar overlaps, and nothing in it moves as the instrument starts.
 - In the levels, the bank and the keys, every button, tab and field is at
   least 44 px each way, a finger's size. Two things are the exception: what is
   drawn on the rack at its zoom (a tapped module opens its settings in a

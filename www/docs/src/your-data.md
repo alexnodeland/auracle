@@ -69,7 +69,8 @@ standardizer has lost its units. The log is the source; the model can be
 fitted again from it.
 
 The job slot in the menu bar says *Downloading your taste…*, with the lamp
-lit, from the moment you choose it until the file is ready. Then a toast
+lit (on a phone, with no room in the menu bar for the words, the lamp
+alone), from the moment you choose it until the file is ready. Then a toast
 counts what it holds: *Downloaded your taste
 (auracle-profile.json): 52 picks, 4 stars, and 2 cuts.*
 
@@ -82,7 +83,7 @@ To bring it back, or to move a taught model to another machine:
    **REPLACE IT**.
 
 While the file is read the job slot says *Opening auracle-profile.json…*,
-with the lamp lit. Once it’s open, the model fits from the file: *Opened that taste file: 52
+with the lamp lit (on a phone held upright, the lamp alone). Once it’s open, the model fits from the file: *Opened that taste file: 52
 picks, 4 stars, and 2 cuts. Redrawing your taste map…* Until that fit lands
 there is no guess yet, and [TASTE](./views/taste.md) draws every glow as a
 dashed ring.
@@ -92,8 +93,8 @@ dashed ring.
 **Download this patch** writes the sound you’re playing as a patch file.
 **Open a patch file…** opens one, and accepts `.json`, `.png`, and `.svg`.
 You can also drop a file on the window. From the drop until the sound is in
-the pool the job slot says *Opening Glass Pad…*, with the lamp lit, by the
-name the file carries. The sound it opens joins the pool the way a sound you
+the pool the job slot says *Opening Glass Pad…*, with the lamp lit (on a
+phone held upright, the lamp alone), by the name the file carries. The sound it opens joins the pool the way a sound you
 keep as new does, and is just as safe until it has been in a
 pick ([the bank](./bank.md#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)).
 

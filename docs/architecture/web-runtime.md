@@ -2561,16 +2561,20 @@ one count per job kind) in `renderJobSlot`. The estimate counts down from the
 worker's last one (`breedLeft`), in words.js's words (`jobEta`). Where the
 bar has no room for the words, the slot shows a word (`short`: *⚡ 3/10*,
 *⚡ evolving*, *refitting…*, *keeping…*, *Opening…*), then ⚡ alone for ⚡'s
-and a generation's jobs (`icon`, with no STOP: EVOLVE POOL's and PATCH's ⚡
-menu have it), and with no room for that either, or for a job with no mark,
-it stands aside (`none`) and the lamp is the sign: never words cut short
-(#521). `fitJobSlot` tries each form longest first in one task and keeps the
-first not cut, again whenever the bar's other parts change size and on a
-resize; the words stay the slot's text, for a screen reader, and its title.
+and a generation's jobs (`icon`), and with no room for that either, or for
+a job with no mark, it stands aside (`none`) and the lamp is the sign: never
+words cut short (#521). Neither of the last two has STOP, nor a tab stop for
+one unseen: EVOLVE POOL's STOP and STOP EVOLVING in PATCH's ⚡ menu have it,
+and the slot's title names that one (`stopThere`) where it would name its
+own (`stopHere`). `fitJobSlot` tries each form longest first in one task and
+keeps the first not cut, again whenever the bar's other parts change size
+and on a resize; the words stay the slot's text, for a screen reader, and
+its title.
 The sound in hand's pill never narrows for it (`flex: none`): on a phone it
 shrank to 47 px with its ▶ over TAUGHT. On a phone the pill is its face and
 ▶ only, Space's waiting words said to a screen reader and not shown, so at
-390 × 844 and 375 × 667 a refit is the lamp and ⚡ a chip of its own. GENERATIONS
+390 × 844 and 375 × 667 a refit is the lamp and ⚡ a chip of its own (at
+320 × 640, the lamp too). GENERATIONS
 (`#gen-count`) is on EVOLVE's cap line.
 EVOLVE POOL is its own progress bar while it breeds, with a stop beside it.
 
@@ -2581,10 +2585,15 @@ by a classic script in `index.html` from each hint's `data-off-apple`
 every other key later, in places not yet drawn. The sound in hand's face has
 its drawn size (`FACE_SIZE.inhand`) in the stylesheet, and the bank's tab
 counts are two figures wide before they are written, POOL's *+N* out of the
-flow. Off Apple platforms the hints used to arrive with main.js, about 0.4 s
-in, and widen both buttons, pushing the sound in hand 42 px left.
-`menu_bar_still.spec.js` holds the bar's boxes at the first frame against
-the boot's end.
+flow. The *+N* shows only where it ends inside POOL's own tab
+(`fitFillHint`, again when the tabs or POOL's count change size): in a bank
+column (228 or 263 px) the three tabs' words and counts leave it no room,
+and it would fall over SAVED's tab (at 228 px over its word), so there it
+is clipped, kept in the tab's name, and POOL's title says the sentence
+(`fillSays`). Off Apple platforms the hints used to arrive with main.js,
+about 0.4 s in, and widen both buttons, pushing the sound in hand 42 px
+left. `menu_bar_still.spec.js` holds the bar's boxes at the first frame
+against the boot's end and against the *+N* up.
 
 ## Toasts
 

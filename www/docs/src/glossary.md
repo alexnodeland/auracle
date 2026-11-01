@@ -113,11 +113,14 @@ show with their lower bounds.
 
 The place in the menu bar where long work shows while it runs, just left of
 the sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*),
-⚡ evolve from this, or a refit. It has **STOP** where the job can be stopped.
-The amber lamp after the wordmark is lit exactly while long work runs. Where
-the menu bar has no room for the words, it shows a shorter one (*⚡ 3/10*,
-*refitting…*), then ⚡ alone; on a phone a refit is the lamp alone. The
-words are its tooltip, and a screen reader reads them.
+⚡ evolve from this, or a refit. It has **STOP** where the job can be stopped
+and the menu bar has the room. The amber lamp after the wordmark is lit
+exactly while long work runs. Where the menu bar has no room for the words,
+it shows a shorter one (*⚡ 3/10*, *refitting…*), then ⚡ alone, with no
+**STOP** (EVOLVE POOL’s, or ⚡’s ▾ on PATCH, has it); on a phone held upright
+a refit, a file or an edit you kept is the lamp alone, and on one 320 px
+wide ⚡ is too.
+The words are its tooltip, and a screen reader reads them.
 
 ### Keep as new
 
