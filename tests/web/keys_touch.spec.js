@@ -60,11 +60,19 @@
 //   on the B plays B (each note counted by its pitch). (An octave was drawn
 //   there at the width there was: 40 px a key at 320, 43 at 340, 38 at 667,
 //   and 23 and 32 at 667 and 740 with the chip.)
+// - On a phone on its side (844 × 390) ⇕ TALL changes no height (a taller
+//   drawer would cover PERFORM's pads), and its toast and title say it is
+//   kept for a taller screen ("Tall keybed on a taller screen. Here the
+//   keys stay one row.", and off "Keybed back to a control strip on a
+//   taller screen."); they said "Tall keybed." and "Taller keybed".
+// - On a phone on its side (667 × 375), ⌘K's hint for SPAN says nothing
+//   while the keys' drawer is away (it said "1 oct", a guess, where the
+//   drawer shows C to B), and with the drawer up reads "C–B".
 //
 // It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
 // enough for `pointer: coarse`.
-const { test, expect, openKeys } = require("./fixtures");
+const { test, expect, openKeys, commandRow } = require("./fixtures");
 
 /** A phone's screen: a touch screen, in Chromium's mobile mode too. */
 const phone = (width, height) => ({ hasTouch: true, viewport: { width, height }, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
@@ -443,3 +451,54 @@ for (const [width, height, side, rest, chip] of [
     });
   });
 }
+
+test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
+  test.use(phone(844, 390));
+
+  test("on a phone on its side ⇕ TALL changes no height and says it waits for a taller screen, on and off, its title too", async ({ page, app }) => {
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    const before = await keybedDrawn(page);
+    await openKeys(page);
+    const tall = page.locator("#bigkeys-btn");
+    await expect(tall).toHaveAttribute("title", "Taller keybed on a taller screen; here the keys stay one row");
+    let since = await app.toastMark();
+    await tall.tap();
+    await expect(tall).toHaveAttribute("aria-pressed", "true");
+    // Its toast waits its turn behind boot's, which stay 4.2 s each.
+    await app.toast(/^Tall keybed on a taller screen\. Here the keys stay one row\.$/, { since, timeout: 20_000 });
+    expect((await keybedDrawn(page)).height, "the keybed's height, TALL on").toBe(before.height);
+    since = await app.toastMark();
+    await tall.tap();
+    await expect(tall).toHaveAttribute("aria-pressed", "false");
+    await app.toast(/^Keybed back to a control strip on a taller screen\.$/, { since, timeout: 20_000 });
+  });
+});
+
+test.describe("⌘K's SPAN on a phone on its side, 667 × 375", () => {
+  test.use(phone(667, 375));
+
+  test("before the keys' drawer is up ⌘K's hint for SPAN says no span, and with it up the notes the keybed shows", async ({ page, app }) => {
+    await app.boot();
+    const label = "How much of the keybed to show: fewer octaves, wider keys";
+    const hint = async () => {
+      await page.locator("#cmdk-btn").tap();
+      await expect(page.locator("#cmdk")).toBeVisible();
+      await page.locator("#cmdk-input").fill(label);
+      const row = commandRow(page, label);
+      await expect(row).toHaveCount(1);
+      const text = (await row.locator(".cmdk-hint").textContent()) ?? "";
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#cmdk")).toBeHidden();
+      return text;
+    };
+    // The drawer away, the keybed has no width: its guess (one octave) is
+    // not said as what it shows.
+    expect(await hint(), "SPAN's hint, the keys put away").toBe("");
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "C to B drawn").toEqual(from(60, 11));
+    expect(await hint(), "SPAN's hint, the keys up").toBe("C–B");
+  });
+});

@@ -6707,8 +6707,8 @@ let builtSpan = null;
  *  drawer's one row never holds two (two need 674 px beside about 360 of
  *  controls, and a short screen is at most 999 wide). That one is only a
  *  guess under about 720 px, where the row holds C to B: the keybed is
- *  built again for its width before the drawer is first drawn, and only
- *  ⌘K's hint has said "1 oct" until then. */
+ *  built again for its width before the drawer is first drawn, and while
+ *  the drawer is away ⌘K's hint for SPAN says nothing. */
 function keybedRoom() {
   const most = KEY_SPANS[KEY_SPANS.length - 1];
   return shownSpan(most, $("piano").clientWidth) ?? (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(most, window.innerWidth));
@@ -7442,12 +7442,24 @@ function applyKeybed() {
   document.querySelector(".app").classList.toggle("bigkeys", perf.bigKeys);
   $("bigkeys-btn").classList.toggle("lit", perf.bigKeys);
   $("bigkeys-btn").setAttribute("aria-pressed", String(perf.bigKeys));
+  paintTallTitle();
   buildPiano();
   // The dock changing height is a layout change like any other — the rack
   // above it has to re-zoom into what's left, and the canvases have to be
   // re-measured. The app already knows how to answer that question.
   window.dispatchEvent(new Event("resize"));
 }
+/** ⇕ TALL says what it does here. On a screen too short for a taller
+ *  drawer (a phone on its side, where the keys' one row keeps PERFORM's
+ *  pads above it in reach) it changes no height: it is kept for a taller
+ *  screen, and its title and its toast say so rather than "Taller keybed". */
+function paintTallTitle() {
+  const btn = $("bigkeys-btn");
+  btn.dataset.title ??= btn.title;
+  btn.title = SHORT_SCREEN.matches ? "Taller keybed on a taller screen; here the keys stay one row" : btn.dataset.title;
+}
+SHORT_SCREEN.addEventListener?.("change", paintTallTitle);
+paintTallTitle();
 /** SPAN says what the keybed shows. On a touch screen a span whose white
  *  keys would be narrower than a finger is not offered (disabled) at the
  *  keybed's width now (`keybedRoom`), and the one shown is the one it reads
@@ -7482,11 +7494,18 @@ $("bigkeys-btn").onclick = () => {
   perf.bigKeys = !perf.bigKeys;
   applyKeybed();
   // SPAN is pointed to only where it offers a choice: on a phone it offers
-  // one octave alone, a finger's keys (`paintSpan`).
+  // one octave alone, a finger's keys (`paintSpan`). On a short screen
+  // TALL changes no height (`paintTallTitle`), and says where it will.
   const choice = !TOUCH.matches || keybedRoom() > KEY_SPANS[0];
-  note(perf.bigKeys
-    ? `Tall keybed.${choice ? " Narrow the keys with the octave selector beside it." : ""}`
-    : "Keybed back to a control strip.");
+  if (SHORT_SCREEN.matches) {
+    note(perf.bigKeys
+      ? "Tall keybed on a taller screen. Here the keys stay one row."
+      : "Keybed back to a control strip on a taller screen.");
+  } else {
+    note(perf.bigKeys
+      ? `Tall keybed.${choice ? " Narrow the keys with the octave selector beside it." : ""}`
+      : "Keybed back to a control strip.");
+  }
   scheduleSave();
 };
 $("key-span").onchange = (e) => {
@@ -26706,7 +26725,11 @@ shell.cmd({ id: "keys-sync", label: "Tempo sync: step sequencers play the neares
 shell.cmd({ id: "keys-arp-set", label: "Arp and tempo settings", when: () => perf.arp || perf.sync, run: () => keysSetting("arp-mode") });
 shell.cmd({ id: "keys-glide", label: "Glide: how long a note takes to slide to the next one in a line", hint: () => $("glide-val")?.textContent || "", run: () => keysSetting("glide") });
 shell.cmd({ id: "keys-tall", label: "Taller keybed, for fingers rather than a mouse", icon: "⇕", hint: pressedHint("bigkeys-btn"), run: press("bigkeys-btn") });
-shell.cmd({ id: "keys-span", label: "How much of the keybed to show: fewer octaves, wider keys", hint: () => $("key-span")?.selectedOptions?.[0]?.textContent || "", run: () => keysSetting("key-span") });
+// SPAN's reading, while the keybed is drawn: on a touch screen with the
+// keys' drawer put away it has no width, and how much of it the drawer
+// will hold is known only once it is up (`keybedRoom` guesses), so the
+// hint says nothing rather than a guess.
+shell.cmd({ id: "keys-span", label: "How much of the keybed to show: fewer octaves, wider keys", hint: () => (TOUCH.matches && !$("piano").clientWidth ? "" : $("key-span")?.selectedOptions?.[0]?.textContent || ""), run: () => keysSetting("key-span") });
 shell.cmd({ id: "keys-silence", label: "Silence all voices", icon: "◼", run: press("panic-btn") });
 // What the ⋯ menu held: files, your taste, the scope, the warm start,
 // measurements, booth mode, and the guide and the films.
