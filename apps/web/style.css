@@ -5987,8 +5987,11 @@ input[type="range"]::-moz-range-thumb {
 }
 /* What velocity plays (Arrange › Velocity plays): a tick over the ring's
    corner, so no word in the cell moves for it, in the cell's own corner,
-   where the round dial leaves room (an inset of s1 brought it onto the
-   ring: 0.3 px clear at 1024 x 768, touching at 360 px, #520). */
+   where the round dial leaves room on a phone held upright, a tablet and a
+   desk (an inset of s1 brought it onto the ring: 0.3 px clear at
+   1024 x 768, touching at 360 px, #520). On a phone on its side the dial
+   (44 px) is as wide as its cell, and the tick stands over the ring's
+   corner there. */
 .pf-k-vel {
   position: absolute;
   top: 0;
