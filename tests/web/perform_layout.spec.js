@@ -63,7 +63,8 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
           const b = document.querySelector(sel).getBoundingClientRect();
           return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height };
         };
-        const pads = [...document.querySelectorAll(".pf-pads > *")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
+        // The row's controls (the line under them is OFFER's description).
+        const pads = [...document.querySelectorAll(".pf-pads > :is(.pf-knob, .pf-pad)")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
         const cut = [...document.querySelectorAll(".pf-pads .pf-pad, .pf-pads .pf-k-name, .pf-ctlhead button, .pf-cap")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());

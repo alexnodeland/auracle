@@ -613,6 +613,8 @@ export function createPerform(host) {
   const pads = el("div", "pf-pads");
   pads.setAttribute("role", "group");
   pads.setAttribute("aria-label", "Performance pads");
+  // The line under the pads: what OFFER's press does beyond its name.
+  const padHint = el("div", "pf-pad-hint mono", "");
   // What velocity plays: a row of the Arrange panel (`renderPalette`).
   const touchRow = el("div", "pf-touch mono");
   const offerCard = el("div", "pf-offer");
@@ -3897,7 +3899,11 @@ export function createPerform(host) {
     } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(state.wireError);
     // Written only when the words change.
     const text = parts.join(" · ");
-    if (statusEl.textContent !== text) statusEl.textContent = text;
+    if (statusEl.textContent !== text) {
+      // A hyphenated word is one word: a line breaks around it, never at its
+      // hyphen ("re-" at a line's end and "checking" on the next, #520).
+      statusEl.replaceChildren(...text.split(/(\S+-\S+)/).map((w, i) => (i % 2 ? el("span", "nobr", w) : document.createTextNode(w))));
+    }
     const said = parts.filter((x) => x !== "re-checking").join(" · ");
     if (statusSaid.textContent !== said) statusSaid.textContent = said;
   }
@@ -3953,13 +3959,14 @@ export function createPerform(host) {
       if (!padEls[k]) continue;
       padEls[k].disabled = !state.offer;
     }
-    // While B holds an offer, pressing Offer passes on it: the pad says so
-    // before it is pressed, not in a toast after. Until then it says what
-    // the dashed pads beside it wait for.
+    // While B holds an offer, pressing Offer passes on it: the line under
+    // it says so before it is pressed, not a toast after. Until then it says
+    // what the dashed pads beside it wait for. It is OFFER's description
+    // (`aria-describedby`), so a screen reader hears it with the pad.
     const op = padEls.offer;
     if (op) {
       op.textContent = state.offer ? "Next" : "Offer";
-      op.dataset.sub = state.offer ? "passes on B" : "then peek, take or pass";
+      padHint.textContent = state.offer ? "passes on B" : "then peek, take or pass";
       op.title = state.offer ? "Pass on the offer in B and hear the next one" : "Grow a variant from here into B";
     }
   }
@@ -4976,6 +4983,13 @@ export function createPerform(host) {
   // A pass on B without growing another (Next is a pass and an Offer):
   // recorded as Next's pass is, once B has been heard, with its UNDO.
   pad("pass", "Pass", "Pass on the offer in B without growing another", () => passOffer(), null, { cls: "pf-pad pf-pass" });
+  // What OFFER's press does beyond its name, on a line of its own under the
+  // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
+  // twice the height of PEEK, TAKE and PASS (#520). The line keeps its height
+  // whatever it says, so the row never moves when B fills or empties (#526).
+  padHint.id = "pf-pad-hint";
+  pads.append(padHint);
+  padEls.offer.setAttribute("aria-describedby", padHint.id);
   knobs.forEach(paintKnob);
   renderOffer();
   renderStatus();
@@ -4999,6 +5013,15 @@ export function createPerform(host) {
   }, 1000);
 
   // ---------- scope ----------
+  // Under −60 dBFS is silence, for the trace; it stays up for half a second
+  // after the last sound it heard.
+  const SCOPE_QUIET = 1e-3;
+  const SCOPE_HOLD_MS = 500;
+  let scopeHeard = -Infinity;
+  function showScope(on) {
+    if (scope.classList.contains("on") !== on) scope.classList.toggle("on", on);
+    return on;
+  }
   function drawScope() {
     requestAnimationFrame(drawScope);
     if (!state.visible) return;
@@ -5017,9 +5040,17 @@ export function createPerform(host) {
     const an = live && live.analyser;
     const g = scope.getContext("2d");
     g.clearRect(0, 0, scope.width, scope.height);
-    if (!an) return;
+    if (!an) return showScope(false);
     const buf = new Float32Array(an.fftSize);
     an.getFloatTimeDomainData(buf);
+    // At rest the trace is a flat line with nothing to say, which read as a
+    // stray rule or a progress bar (#520): it shows while something sounds,
+    // and for a moment after, so a phrase's gaps don't blink it.
+    let peak = 0;
+    for (let i = 0; i < buf.length; i += 4) peak = Math.max(peak, Math.abs(buf[i]));
+    const now = performance.now();
+    if (peak > SCOPE_QUIET) scopeHeard = now;
+    if (!showScope(now - scopeHeard < SCOPE_HOLD_MS)) return;
     g.strokeStyle = host.ink.green;
     g.lineWidth = 1.4 * dpr;
     g.beginPath();
