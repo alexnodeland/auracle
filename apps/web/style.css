@@ -6141,6 +6141,12 @@ input[type="range"]::-moz-range-thumb {
 .pf-wander.held .pf-k-half { stroke: var(--phos-b); }
 .pf-wander.held svg { filter: drop-shadow(0 0 6px var(--phos-b-45)); }
 .pf-knob.held .pf-k-sub { color: var(--phos-b); }
+/* Beside WANDER (over 1360 px) the four pads are 70 to 84 px wide, and a
+   pad's name and key, on one line, need its inset: Firefox sets Jost wider,
+   and TAKE's ran 5 px past its box at 1440 px. */
+@media (min-width: 1361px) {
+  .pf-pad { gap: 2px var(--s1); padding-inline: var(--s1); }
+}
 /* Narrower, the row takes two lines: Wander across the first, the four pads
    under it (the same order). */
 @media (max-width: 1360px) {
