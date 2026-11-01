@@ -8327,9 +8327,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .md { grid-template-rows: auto auto; }
 }
 
-/* The narrowest phones: the wordmark gives the sound in hand its room, and
-   the bar's names their width. */
-@media (max-width: 400px) {
+/* The narrower phones: the wordmark gives the sound in hand its room, and
+   the bar's names their width. Under 440 px, not 400 (#521): the sound in
+   hand's pill keeps its size now, and with the word, the lamp, the pill,
+   TAUGHT, MODEL and ⌘K in one row, a TAUGHT of 10 or more ran the bar past
+   the window at 412 px (by 8 px, and at 100 ⌘K was cut); under 440 TAUGHT
+   has room for four figures. */
+@media (max-width: 439px) {
   .brand .word { display: none; }
 }
 @media (max-width: 380px) and (min-height: 501px) {
