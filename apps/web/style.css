@@ -8903,7 +8903,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* The keys on a touch screen (#518): a white key at least a finger wide
    (44 px) and a black one at least 28, with as many octaves as fit at that
-   size (main.js `keybedSpan`, keybed.js). In one row the keybed had only
+   size, or on a phone too narrow for one, part of one from its C (main.js
+   `keybedSpan`, keybed.js). In one row the keybed had only
    what the octave and the cluster left it (274 px on a tablet 820 px wide:
    15 keys of 18 px, the black ones 9), so a touch tablet has the phone's
    drawer: the octave and the cluster on one line, the keybed the width of
@@ -8928,8 +8929,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    what it can: the octave's arrows close, the volume without its words,
    REC its dot, and the keybed as tall as the drawer was. ⇕ TALL leaves it
    so, as it always has here: a taller drawer covers PERFORM's pads too. An
-   octave of 44 px keys fits beside them from 844 px wide, the arp's chip up
-   too. */
+   octave of 44 px keys fits beside them from about 720 px wide, and from
+   844 with the arp's chip up too; on a narrower phone the keybed draws part
+   of one. */
 @media (max-height: 500px) and (max-width: 999px) {
   .keybar { gap: var(--s2); padding: var(--s2); }
   .piano { height: 64px; }
@@ -8945,7 +8947,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* A phone held upright: the keybed the screen's whole width, edge to edge,
    so one octave's white keys are a finger wide down to a 360 px phone
-   (43 px there inside the drawer's margins). */
+   (43 px there inside the drawer's margins), and a narrower one draws C to
+   B. */
 @media (max-width: 700px) and (min-height: 501px) {
   .piano { margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); border-left: 0; border-right: 0; border-radius: 0; }
 }
