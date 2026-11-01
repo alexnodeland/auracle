@@ -677,8 +677,9 @@ body.model-view .model-tag { opacity: 1; transform: translate(-50%, 0); }
 body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, -4px); }
 /* Where it stands is main.js's (`placeModelTag`, #525): the free spot
    nearest the top, in the menu bar's band where it has room; on a phone
-   with no such spot a banner across the screen; with none at all it
-   stands aside, unseen, its words still a status. */
+   with no such spot a banner across the screen; with none, the guide
+   pill's place, the pill making way (`.guide.under-toast`); and with no
+   pill to make way it stands aside, unseen, its words still a status. */
 .model-tag.banner { width: calc(100vw - 2 * var(--s3)); max-width: none; justify-content: center; }
 body.model-view .model-tag.aside { opacity: 0; }
 
@@ -6732,8 +6733,9 @@ g.performed .knob-value { fill: var(--phos-b); }
 .guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc((100% - var(--rail-w)) / 2 - var(--s5)); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
 /* Where a level has no other room for a toast (PERFORM on a small phone, or
-   with the XY pad or HOW IT WORKS filling the well), the pill gives way
-   while the toast stands over it, its place kept (main.js `laneOverGuide`):
+   with the XY pad or HOW IT WORKS filling the well), or for the model view's
+   tag (#525), the pill gives way while the toast, or the tag saying its
+   words, stands over it, its place kept (main.js `laneOverGuide`):
    unseen and out of the pointer's way, its × out of reach, and its step
    still a status a screen reader hears as it comes up (hidden whole, it
    left the accessibility tree, and a step that came up then went unsaid). */

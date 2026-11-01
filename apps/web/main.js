@@ -205,6 +205,12 @@ const shell = createShell({
   // The model view (hold ⌥, or MODEL): what it shows is `modelViewChanged`'s,
   // below; its tag says what it believes from the counts TASTE's line uses.
   modelViewChanged: (on) => modelViewChanged(on),
+  // A tapped view's tag has said its words and settled away: a guide pill
+  // that made way for it is back, and its room the toasts' again.
+  modelTagSettled: () => {
+    laneOverGuide();
+    laneLater();
+  },
   modelTag: () => words.modelTag({ fitted: !!(views && views.styles), ...taughtKinds(), left: picksToRefit() }),
   // A modal dialog keeps the level keys: the level behind it must not change
   // unseen.
@@ -5027,8 +5033,9 @@ const toastLane = createToastLane({
     },
     remove(el) {
       el.remove();
-      // The lane empty, the guide pill it stood over is back.
-      if (!$("toasts").firstChild) $("guide")?.classList.remove("under-toast");
+      // The lane empty, the guide pill it stood over is back, unless the
+      // model view's tag stands there too (`laneOverGuide`).
+      if (!$("toasts").firstChild) laneOverGuide();
     },
     // The action retires on the window boundary (toasts.js `dismiss`), and the
     // element fades out (`.toast.out`, over `--d-move`).
@@ -5347,14 +5354,16 @@ function positionToastLane({ fresh = false } = {}) {
   laneOverGuide(guide);
 }
 
-/** The guide pill stands aside (hidden, its place kept) while the toast
- *  stands over it, and comes back when the toast goes or moves off it. */
-function laneOverGuide(guide) {
+/** The guide pill stands aside (hidden, its place kept) while the toast,
+ *  or the model view's tag while it says its words (`modelTagSaid`), stands
+ *  over it, and comes back when both have gone or moved off it: one rule
+ *  for both, and `under-toast` the class for either. */
+function laneOverGuide(guide = laneObstacles().guide) {
   const pill = $("guide");
   if (!pill) return;
   const t = $("toasts")?.firstChild ? $("toasts").getBoundingClientRect() : null;
-  const over = !!(t && guide && t.left < guide.right && t.right > guide.left && t.top < guide.bottom && t.bottom > guide.top);
-  pill.classList.toggle("under-toast", over);
+  const meets = (r) => !!(r && guide && r.left < guide.right && r.right > guide.left && r.top < guide.bottom && r.bottom > guide.top);
+  pill.classList.toggle("under-toast", meets(t) || meets(modelTagSaid()));
 }
 
 /** A phone's banner standing over one picture (PERFORM's well, the rack,
@@ -5487,15 +5496,19 @@ window.addEventListener("resize", () => positionToastLane());
 // edge. On a phone held upright with no such spot it is a banner across the
 // screen, as a toast is there (over both EVOLVE cards, under their
 // corners). With nowhere free even so (PERFORM on a small phone, whose
-// band under the pads is the guide pill's and the toasts'), it stands aside
-// (`.aside`): unseen, its words still a status, and MODEL's lit LED and
-// what the view draws say the view is up. It used to stand centered under
-// the bar whatever was there: over KEEP and BACK at 1440 × 900, PERFORM's
-// CONTROLS at 1280 × 720, and each level's title on a phone. It takes no
-// pointer and nothing is under a hand on it, so it is placed again whenever
-// the page under it changes (the lane's watched parts, the bar's, its own
-// words) and as the level lands. A toast keeps clear of it while it says
-// its words (`modelTagSaid`).
+// band under the pads is the guide pill's), the guide pill makes way, as it
+// does for a toast (`positionToastLane`'s rung, `laneOverGuide`): the tag
+// takes the pill's place, the pill unseen while the tag says its words
+// there and back once it has (the view down, or a tapped view's words
+// settled away). Only where even that leaves nowhere (no pill to make way)
+// does it stand aside (`.aside`): unseen, its words still a status, and
+// MODEL's lit LED and what the view draws say the view is up. It used to
+// stand centered under the bar whatever was there: over KEEP and BACK at
+// 1440 × 900, PERFORM's CONTROLS at 1280 × 720, and each level's title on
+// a phone. It takes no pointer and nothing is under a hand on it, so it is
+// placed again whenever the page under it changes (the lane's watched
+// parts, the bar's, its own words) and as the level lands. A toast keeps
+// clear of it while it says its words (`modelTagSaid`).
 const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ".menubar > *", "#model-tag"];
 const TAG_VALUES = ["#pt-worth", ".duel-guess", "#taste-legend", ".pf-k-leanw"];
 function placeModelTag() {
@@ -5513,7 +5526,7 @@ function placeModelTag() {
   const spread = Math.max(0, (parseFloat(getComputedStyle(menubar).columnGap) || 0) - LANE_GAP);
   const parts = [...menubar.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1)
     .map((r) => ({ left: r.left - spread, right: r.right + spread, top: r.top, bottom: r.bottom }));
-  const { reserved, pictures } = laneObstacles({ tag: false });
+  const { reserved, pictures, guide } = laneObstacles({ tag: false });
   const values = [...document.querySelectorAll(TAG_VALUES.join(", "))]
     .filter((el) => !el.closest(".view.leaving, .view:not(.on)") && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true })))
     .map((el) => el.getBoundingClientRect())
@@ -5530,19 +5543,33 @@ function placeModelTag() {
   const bounds = { left: stage.left + LANE_GAP, right: window.innerWidth - LANE_GAP, top: bar.top + (bar.height - size.h) / 2, bottom: floor };
   const keep = [...parts, ...reserved, ...values];
   const around = [bar, ...pictures];
-  let at = placeLane({ size, bounds, reserved: keep, pictures: around, prefer: "head" });
-  if (!at && PHONE_SCREEN.matches && !SHORT_SCREEN.matches) {
+  // At its own shape, then on a phone held upright as a banner; each clear
+  // of the guide pill, and then, as the toast's rung does, over it.
+  const own = size;
+  const banner = PHONE_SCREEN.matches && !SHORT_SCREEN.matches;
+  const placed = (kept) => {
+    tag.classList.remove("banner");
+    size = own;
+    const here = placeLane({ size, bounds, reserved: kept, pictures: around, prefer: "head" });
+    if (here || !banner) return here;
     tag.classList.add("banner");
     const b = tag.getBoundingClientRect();
     size = { w: b.width, h: b.height };
-    at = placeLane({ size, bounds: { ...bounds, left: b.left, right: b.right }, reserved: keep, pictures: around, prefer: "top" });
-    if (!at) tag.classList.remove("banner");
-  }
+    const there = placeLane({ size, bounds: { ...bounds, left: b.left, right: b.right }, reserved: kept, pictures: around, prefer: "top" });
+    if (!there) {
+      tag.classList.remove("banner");
+      size = own;
+    }
+    return there;
+  };
+  let at = placed(keep);
+  if (!at && guide) at = placed(keep.filter((r) => r !== guide));
   tag.classList.toggle("aside", !at);
   if (at) {
     tag.style.left = `${Math.round(at.left + size.w / 2)}px`;
     tag.style.top = `${Math.round(at.top)}px`;
   }
+  laneOverGuide(guide);
   laneLater();
 }
 /** The tag's box while it says its words (the model view up, and a tapped
@@ -24353,9 +24380,12 @@ function modelViewChanged(on) {
   renderSpecDock();
   if (perform) perform.modelViewChanged(on);
   // The tag, clear of what the view has just drawn; gone, its room is the
-  // toasts' again.
+  // toasts' again, and the guide pill's if it stood there.
   if (on) placeModelTag();
-  else laneLater();
+  else {
+    laneOverGuide();
+    laneLater();
+  }
 }
 /** Redraw the bank, and let each row that moved glide from where it was.
  *  Under reduced motion (`motionMs` 0) the rows are simply in their places. */

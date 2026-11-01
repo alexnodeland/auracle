@@ -107,7 +107,13 @@ export function createShell(host = {}) {
     if (btn) btn.setAttribute("aria-pressed", String(model.on && !model.held));
     clearTimeout(quietTimer);
     document.body.classList.remove("model-quiet");
-    if (model.on && !model.held) quietTimer = setTimeout(() => document.body.classList.add("model-quiet"), TAG_SAYS_MS);
+    if (model.on && !model.held) {
+      quietTimer = setTimeout(() => {
+        document.body.classList.add("model-quiet");
+        // What made way for the tag has its place back (main.js).
+        if (host.modelTagSettled) host.modelTagSettled();
+      }, TAG_SAYS_MS);
+    }
     if (was !== model.on) paintModelTag();
     if (was !== model.on && host.modelViewChanged) host.modelViewChanged(model.on);
     // A tap is a choice to leave it up (or take it down), kept across a
