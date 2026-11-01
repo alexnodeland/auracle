@@ -218,9 +218,15 @@ export const MAP_FOCUS_RING = 11;
 export const MAP_MARK_ROOM = MAP_R_UNSURE + MAP_FOCUS_RING + 0.5;
 
 /** The taste-over-time track at the map's foot, in CSS px from the edge, as
- *  style.css draws it (`.ts-time`: `--s3` in, 46 px tall). A press there is
- *  the track's, not the map's, so no sound is drawn there. */
+ *  style.css draws it (`.ts-time`: `--s3` in, 46 px tall). On a narrow map
+ *  (`mapFrame`'s `small`, under 520 px, the width style.css's container
+ *  query on `.ts-well` lays the bar out in two rows at) the track's label
+ *  stands over it, and the bar is 65 px tall on a touch screen, 57 with a
+ *  mouse: the frame keeps clear of the taller (`MAP_TRACK_ROOM_NARROW`,
+ *  #529). A press there is the track's, not the map's, so no sound is drawn
+ *  there. */
 export const MAP_TRACK_ROOM = 12 + 46;
+export const MAP_TRACK_ROOM_NARROW = 12 + 65;
 /** The space left between a control over the map and the nearest mark
  *  (`--s1`): a mark never touches it, and a size read in whole px can differ
  *  from the page's by a fraction without bringing one under. */
@@ -232,7 +238,8 @@ export const MAP_EDGE_GAP = 4;
  *  never crowding a large one), and how near two marks may sit where the
  *  frame has room (`minD`).
  *  With `track`, every mark, its reach included, keeps clear of the track
- *  along the foot (`MAP_TRACK_ROOM`, and `MAP_EDGE_GAP` beyond). `tog` is
+ *  along the foot (`MAP_TRACK_ROOM`, or `MAP_TRACK_ROOM_NARROW` on a narrow
+ *  map, and `MAP_EDGE_GAP` beyond). `tog` is
  *  the SOUND / TASTE switch's box on the map (`{right, bottom}`, in px from
  *  the map's top left, where it stands, as taste.js measures `.ts-tog` at the
  *  size this pointer draws it: 44 px tall on a touch screen). The room it
@@ -245,8 +252,10 @@ export function mapFrame(w, h, n, { track = false, tog = null } = {}) {
   const m = small ? Math.max(22, w * 0.06) : Math.max(48, w * 0.07);
   const s0 = Math.round(Math.max(20, Math.min(32, Math.sqrt((w * h) / Math.max(1, n)) * 0.5)));
   const reach = s0 * MAP_MARK_REACH;
-  // With the taste-over-time track along the bottom, the sounds keep clear of it.
-  const bottom = track ? Math.max(small ? 78 : 96, MAP_TRACK_ROOM + MAP_EDGE_GAP + reach) : small ? 40 : 48;
+  // With the taste-over-time track along the bottom, the sounds keep clear
+  // of it: of its label too, on a narrow map, where it stands over it.
+  const trackRoom = small ? MAP_TRACK_ROOM_NARROW : MAP_TRACK_ROOM;
+  const bottom = track ? Math.max(small ? 78 : 96, trackRoom + MAP_EDGE_GAP + reach) : small ? 40 : 48;
   const room = MAP_MARK_ROOM + MAP_EDGE_GAP;
   const corner = tog ? { right: tog.right + room, bottom: tog.bottom + room } : null;
   return { box: { w, h, left: m, right: m, top: small ? 48 : 56, bottom, corner }, s0, minD: s0 * 1.05 };

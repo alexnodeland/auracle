@@ -2386,7 +2386,8 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-tog:disabled { cursor: default; opacity: 0.7; }
 /* Taste over time: a slim track along the map's foot, once there are two
    moments to move between. Its inset and height are taste-geom.js's
-   MAP_TRACK_ROOM: the map draws no sound below that. */
+   MAP_TRACK_ROOM (on a narrow map, where its label stands over the track
+   below, MAP_TRACK_ROOM_NARROW): the map draws no sound below that. */
 .ts-time {
   position: absolute;
   left: var(--s3);
@@ -2426,11 +2427,13 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   .ts-tplay { width: 44px; height: 44px; }
   .ts-track { height: 44px; }
 }
-/* A narrow map (under 520 px, a phone held upright: taste-geom `mapFrame`'s
-   `small`, which keeps the sounds clear of this taller bar): the label over
-   the track, so the track has the bar's width beside ▶. Beside it, the
-   label took about 60% of the bar and left the track 72 px at 390 × 844
-   and 57 px at 375 × 667 (#529). */
+/* A narrow map (under 520 px: a phone held upright, or a small phone on its
+   side; taste-geom `mapFrame`'s `small`): the label over the track, so the
+   track has the bar's width beside ▶. The bar is then 65 px tall under a
+   finger and 57 with a mouse, and the map draws no sound under it
+   (taste-geom's MAP_TRACK_ROOM_NARROW, the taller). Beside it, the label
+   took about 60% of the bar and left the track 72 px at 390 × 844 and
+   57 px at 375 × 667 (#529). */
 .ts-well { container-type: inline-size; }
 @container (width < 520px) {
   .ts-time.on {

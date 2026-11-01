@@ -23,6 +23,7 @@ import {
   mapLayout,
   MAP_MARK_REACH,
   MAP_TRACK_ROOM,
+  MAP_TRACK_ROOM_NARROW,
   MAP_EDGE_GAP,
   MAP_FOCUS_RING,
   MAP_MARK_ROOM,
@@ -494,7 +495,8 @@ test("the track keeps the sounds clear of it", () => {
 // --s3 (12 px) in; its width is its words' at --t-label, which no screen
 // changes, and its height the pointer's: 44 px on a touch screen (the four
 // phones and the tablet, `pointer: coarse` in both browsers), 30 with a
-// mouse.
+// mouse. On the narrow ones (under 520 px) the track's label stands over it,
+// and the bar is taller (#529).
 const TOUCH = { right: 165, bottom: 56 };
 const MOUSE = { right: 165, bottom: 42 };
 const SCREENS = [
@@ -567,10 +569,11 @@ test("no sound is drawn under the map's SOUND / TASTE switch or its track: every
       for (const pts of [edgePool(seed), topRowPool(seed), cornerPool(seed)]) {
         const f = mapFrame(w, h, pts.length, { track: true, tog });
         const reach = f.s0 * MAP_MARK_REACH;
+        const trackRoom = w < 520 ? MAP_TRACK_ROOM_NARROW : MAP_TRACK_ROOM;
         for (const [id, q] of mapLayout(pts, f.box, f.minD)) {
           const d = fromSwitch(q, tog);
           assert.ok(d >= MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `${screen}, seed ${seed}: sound ${id} at (${q.x.toFixed(1)}, ${q.y.toFixed(1)}) is ${d.toFixed(1)} px from the switch, under ${(MAP_MARK_ROOM + MAP_EDGE_GAP).toFixed(1)}`);
-          assert.ok(q.y + reach <= h - MAP_TRACK_ROOM + 1e-9, `${screen}, seed ${seed}: sound ${id} at y ${q.y.toFixed(1)} reaches under the track (its top at ${h - MAP_TRACK_ROOM})`);
+          assert.ok(q.y + reach <= h - trackRoom + 1e-9, `${screen}, seed ${seed}: sound ${id} at y ${q.y.toFixed(1)} reaches under the track (its top at ${h - trackRoom})`);
         }
       }
     }
