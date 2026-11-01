@@ -28,7 +28,10 @@
 //   reach, its step still a status a screen reader hears.
 // - The toast covers none of the level's heading (HEADS: its title, PERFORM's
 //   share button and KEEP/BACK, EVOLVE's pips and line and its small map),
-//   each of which must be in the level (a phone hides EVOLVE's title).
+//   each of which must be in the level (a phone hides EVOLVE's title), nor
+//   the label of TASTE's track, which says the moment the map shows: on a
+//   phone held upright it is a row of its own over the track, and the
+//   banner stood on it, clear of the ▶ and the track under it (#529).
 // - On a phone held upright at PATCH, with the patch wider than the well,
 //   the toast stands clear of the edges (*n ›*, and *‹ n* once a tap on
 //   *n ›* brings it up under the toast), which are controls like any other,
@@ -73,7 +76,7 @@ const HEADS = {
   evolve: [".ev-title", "#teach-pips", "#teach-copy", "#ev-map"],
   perform: [".pf-title", ".pf-share", ".pf-moved"],
   patch: ["#rack-subject"],
-  taste: ["#view-taste .lv-title"],
+  taste: ["#view-taste .lv-title", "#taste-tlabel"],
   learning: ["#view-learning .lv-title"],
 };
 

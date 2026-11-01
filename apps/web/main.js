@@ -5195,7 +5195,10 @@ function dropToast(el) {
 //  - the teaching strips and the panels that open over the stage or beside
 //    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
 //    over by hand (#517: EVOLVE's footer was not among them, and the receipt
-//    of every pick covered EVOLVE POOL).
+//    of every pick covered EVOLVE POOL), and TASTE's track of taste over
+//    time along the map's foot, its label with it: on a narrow map the label
+//    is a row of its own over the track, neither a control nor a head, and
+//    a phone's banner stood on it (#529).
 // What it may stand over is a level's picture (LANE_PICTURES): PERFORM's
 // well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels;
 // wholly inside one, never across its edge.
@@ -5205,7 +5208,7 @@ const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".d
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
 // Every `.duel-controls`, not the first: B's buttons are the ones at the
 // lane's edge.
-const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", ".pf-pads", "#taste-foot", ".lineage-strip", "#pt-foot", "#tray"];
+const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", ".pf-pads", "#taste-foot", "#taste-time", ".lineage-strip", "#pt-foot", "#tray"];
 const LANE_COLUMNS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
 // On a phone held upright (#134) the toast is a banner as wide as the
 // screen, so only its height is chosen: the free band nearest the bottom of
