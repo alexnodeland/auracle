@@ -231,7 +231,8 @@ export const MAP_EDGE_GAP = 4;
 /** The map's frame for a canvas `w` × `h` CSS px holding `n` sounds: the
  *  margins `mapLayout` keeps (`box`), the mark size the halos are drawn to
  *  (`s0`, sized to the room the sounds share: legible on a small screen,
- *  never crowding a large one), and the nearest two marks may sit (`minD`).
+ *  never crowding a large one), and how near two marks may sit where the
+ *  frame has room (`minD`).
  *  With `track`, every mark, its reach included, keeps clear of the track
  *  along the foot (`MAP_TRACK_ROOM`, and `MAP_EDGE_GAP` beyond). `tog` is
  *  the SOUND / TASTE switch's box on the map (`{right, bottom}`, in px from
@@ -311,9 +312,13 @@ export const MAP_RANK_PULL = 0.55;
 /** Screen positions for the map's pool points `[{id, x, y}]` (the engine's
  *  coordinates) in a box `{w, h, left, right, top, bottom}` (size and px
  *  margins): each axis min–max scaled, pulled toward its ranks, then relaxed
- *  so no two marks sit closer than `minD` px, each held toward its own place.
- *  The relaxing may push a mark into the side margins, halfway, and into the
- *  top one, four tenths of the way, but never past the bottom one, which
+ *  toward no two marks closer than `minD` px, each held toward its own place.
+ *  Where the frame has no room for that, marks sit closer: below the switch's
+ *  corner on a map too short to stack two marks `minD` apart there (a
+ *  667 × 375 phone held sideways), a pool crowded at the top left can put two
+ *  almost on one another. The relaxing may push a mark into the side
+ *  margins, halfway, and into the top one, four tenths of the way, but never
+ *  past the bottom one, which
  *  keeps the marks clear of the track, nor into `box.corner`, the switch's
  *  (`mapFrame`): a mark it would put there goes out of it the nearer way,
  *  below it or past its right. Pure and deterministic: the same points give

@@ -160,7 +160,9 @@ most: the principal components of what the model measures, computed from the
 pool and the sounds you have heard. Their orientation is pinned from one
 redraw to the next. Each axis is then pulled about halfway toward its ranks,
 which opens the crowded middle while keeping every sound’s order along both
-axes, and marks that would sit on each other are nudged apart.
+axes, and marks that would sit on each other are nudged apart as far as the
+map has room. On a phone held sideways, whose map is short, sounds crowded at
+the top left, below the switch, can still sit close together.
 
 The glow is the logistic of the model’s average rating of the sound, the same
 number as the percentage on its card. After a pick, that is the rating under

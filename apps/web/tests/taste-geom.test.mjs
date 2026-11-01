@@ -657,3 +657,36 @@ test("a crowded map keeps every sound inside its frame: the opening up pushes no
     }
   }
 });
+
+/** The distance between the nearest two marks of a layout. */
+function closestPair(pos) {
+  const qs = [...pos.values()];
+  let d = Infinity;
+  for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++) d = Math.min(d, Math.hypot(qs[i].x - qs[j].x, qs[i].y - qs[j].y));
+  return d;
+}
+// How near two marks come with the switch's corner kept clear. The opening
+// up aims for `minD` and gives way where the frame has no room for it: with
+// a pool crowded beside the corner, never under half of `minD` at eight of
+// the canvases. On the 667 × 375 phone held sideways the frame keeps #594's
+// foot (its 96 px margin), and the strip below the switch's corner (14.5 px
+// tall in Chromium's canvas, 10.5 in Firefox's) holds no row of marks
+// (`minD` 26.25): a pool crowded at the top left puts two marks almost on
+// one another there, 0.2 px apart at worst. That screen's floors are what
+// it measures, by pool, while whether the foot gives that room back is the
+// maintainer's to decide (#596).
+const SIDEWAYS = new Set(["a 667 × 375 phone on its side", "a 667 × 375 phone on its side, in Firefox"]);
+const SIDEWAYS_FLOOR = { edge: 10, top: 9.5, corner: 0.1 };
+test("the opening up keeps the sounds apart with the switch's corner kept clear: never under half of minD, but on a 667 × 375 phone held sideways, where a crowd at the top left can sit close", () => {
+  for (const { screen, w, h, tog } of SCREENS) {
+    for (const [name, pool] of [["edge", edgePool], ["top", topRowPool], ["corner", cornerPool]]) {
+      for (let seed = 1; seed <= 30; seed++) {
+        const pts = pool(seed);
+        const f = mapFrame(w, h, pts.length, { track: true, tog });
+        const floor = SIDEWAYS.has(screen) ? SIDEWAYS_FLOOR[name] : f.minD / 2;
+        const d = closestPair(mapLayout(pts, f.box, f.minD));
+        assert.ok(d >= floor, `${screen}, the ${name} pool of seed ${seed}: two marks ${d.toFixed(1)} px apart, under ${floor.toFixed(1)}`);
+      }
+    }
+  }
+});
