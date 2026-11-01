@@ -192,7 +192,8 @@ stage, and a sound chosen in it, a tap beside it, <kbd>Esc</kbd> or that
 button again puts it away. On a touch tablet the keys bar is two lines, the
 octave and its controls over a keybed the width of the screen, with as many
 octaves as fit with each white key at least 44 px wide and each black key
-28 (two held upright, three on its side).
+28 (on a tablet two held upright and three on its side, on a larger one
+three and four).
 
 On a phone held upright:
 
@@ -201,8 +202,8 @@ On a phone held upright:
   then EVOLVE beside them. A tap goes there.
 - **KEYS** at the bar's end brings the keys up over it: the octave, the
   volume, **REC** (its dot) and **KEYS ⋯** on one row, and one octave across
-  the screen under them, each white key at least 44 px wide and each black
-  key 28. **KEYS ⋯** rises from them as wide as the screen, its controls in
+  the screen under them, each white key at least 44 px wide (on a phone
+  360 px wide or more) and each black key 28. **KEYS ⋯** rises from them as wide as the screen, its controls in
   full rows, MIDI a button among them. **KEYS** again puts them away.
 - The bank rises from the bottom. Pull its handle down, or tap it, to put it
   away.

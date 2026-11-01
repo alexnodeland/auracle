@@ -423,8 +423,9 @@ On a phone held upright the keys bar is out of the way until you ask for it:
 **KEYS**, at the end of the bar along the bottom, brings it up over that bar,
 the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line and the
 keybed under them, and **KEYS** again puts it away. It shows one octave, each
-white key at least 44 px wide. **KEYS ⋯** rises from it as wide as the
-screen, its controls in full rows, MIDI among them (beside **⇕ TALL**).
+white key at least 44 px wide on a phone 360 px wide or more. **KEYS ⋯**
+rises from it as wide as the screen, its controls in full rows, MIDI among
+them (beside **⇕ TALL**).
 
 ## On a touch screen
 

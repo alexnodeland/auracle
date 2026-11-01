@@ -4,10 +4,11 @@
   keys bar drew the desktop's keybed, squeezed between the octave and the
   volume: 15 keys of 18 px on an iPad held upright, the black ones 9 px. The
   octave and the controls now sit on a line of their own, with the keybed
-  the width of the screen under them, and on any touch screen a white key is
-  at least 44 px wide and a black key at least 28. The keybed shows as many
-  octaves as fit at that size (two on a tablet held upright, three on its
-  side, one on a phone) and fits itself again when you turn the screen.
+  the width of the screen under them. On a touch screen a white key is now
+  at least 44 px wide and a black key at least 28, wherever an octave of
+  them fits: the keybed shows as many octaves as fit at that size (on a
+  tablet two held upright and three on its side, on a larger one three and
+  four, on a phone one) and fits itself again when you turn the screen.
   **SPAN** in **KEYS ⋯** offers only the widths that fit, and a phone's
   keybed now runs edge to edge, so its octave is a finger wide down to a
   360 px phone (`keys_touch.spec.js`, #518).
