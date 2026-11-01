@@ -274,9 +274,13 @@ export function createTaste(host) {
     }
   }
 
-  // The map's canvas fills the well: drawn at its box, to the fraction.
+  // The places are laid out in the well's whole pixels; the canvas is drawn
+  // at its own box, to the fraction, so it is never stretched (#524).
+  let box = { w: 0, h: 0 };
   function measureMap() {
-    ({ w: W, h: H } = boxOf(cv));
+    W = Math.max(200, well.clientWidth);
+    H = Math.max(160, well.clientHeight);
+    box = boxOf(cv);
     // The switch stands in the well, whose corner is the map's: its offsets
     // are px on the map, at the size this pointer draws it (44 px tall on a
     // touch screen, style.css), and no move between the levels scales them.
@@ -312,8 +316,8 @@ export function createTaste(host) {
     const gliding = !!(tween && tween.move);
     step(now);
     if (gliding && active != null) placePlate();
-    const ctx = sizeCanvas(cv, W, H);
-    ctx.clearRect(0, 0, W, H);
+    const ctx = sizeCanvas(cv, box.w || W, box.h || H);
+    ctx.clearRect(0, 0, box.w || W, box.h || H);
     // A quiet field: a dot every 44 px, and the plane's two axes through it.
     ctx.fillStyle = inkAlpha(INK.silk, 0.07);
     for (let gx = 22; gx < W; gx += 44) for (let gy = 22; gy < H; gy += 44) ctx.fillRect(gx, gy, 1, 1);
