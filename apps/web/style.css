@@ -623,9 +623,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ⌥ (or MODEL) held, not yet for long enough to raise the view: the LED
    half-lit, from the keydown (shell.js `arming`). */
 .model-btn.arming .led { background: var(--phos-b-60); }
-/* The model view's tag: what it believes, in the model's voice, under the
-   bar while the view is up. A tapped view says it once and the tag settles
-   away (`model-quiet`); the amber stays. */
+/* The model view's tag: what it believes, in the model's voice, while the
+   view is up, where main.js places it (below). A tapped view says it once
+   and the tag settles away (`model-quiet`); the amber stays. */
 .model-tag {
   position: fixed;
   top: calc(var(--menubar-h) + var(--s2));
@@ -726,14 +726,15 @@ body.model-view .model-tag.aside { opacity: 0; }
    room for neither (a phone, a refit), the slot stands aside (`none`) and
    the lamp after the wordmark, lit while the job runs, is its sign. The
    whole words stay the slot's text for a screen reader, and its title says
-   them. ⚡ alone takes no STOP: EVOLVE POOL's own STOP and PATCH's ⚡ menu
-   have it. */
+   them. ⚡ alone, or none, takes no STOP (nor a tab stop for one unseen):
+   EVOLVE POOL's own STOP and PATCH's ⚡ menu have it, and the title says
+   so. */
 .job-slot .job-short { display: none; position: relative; }
 .job-slot[data-form="short"] .job-short, .job-slot[data-form="icon"] .job-short { display: block; }
 .job-slot[data-form="short"] .job-text, .job-slot[data-form="icon"] .job-text, .job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .job-slot[data-form="none"] { padding: 0; border: 0; margin: 0; }
 .job-slot[data-form="icon"] { padding-left: var(--s1); }
-.job-slot[data-form="icon"] .job-stop { display: none; }
+.job-slot[data-form="icon"] .job-stop, .job-slot[data-form="none"] .job-stop { display: none; }
 .job-slot .job-stop {
   flex: none;
   font-family: var(--font-silk);

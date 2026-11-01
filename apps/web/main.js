@@ -460,9 +460,9 @@ let learnedShown = false;
 let breeding = null;
 let evolvingFrom = null;
 const EVOLVE_WAITS_FOR_ZAP =
-  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. The job slot in the menu bar shows it.";
+  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. The menu bar shows it.";
 const ZAP_WAITS_FOR_GENERATION =
-  "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it in the menu bar, or let it finish.";
+  "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it at EVOLVE, or let it finish.";
 // The generation whose children the bank's "new" group holds (`lastBorn`).
 let bornGen = 0;
 // Children that landed since the last bank render: they glow once.
@@ -4674,6 +4674,12 @@ function lampOff(job) {
   renderJobSlot();
 }
 
+/** A stoppable job's sentence for its title, naming the STOP it has in the
+ *  slot and the one where the slot has no room for it: `[here, there]`. */
+function stopSays([here, there], does) {
+  return { stopHere: `${here} ${does}`, stopThere: `${there} ${does}` };
+}
+
 /** What the generation still owes, counted down from the worker's last
  *  estimate. */
 function breedLeft() {
@@ -4684,7 +4690,9 @@ function breedLeft() {
 /** The job the slot shows, most important first, or null. Each says its
  *  words (`text`), a word for a bar with no room for them (`short`), and
  *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
- *  `fitJobSlot` chooses among. */
+ *  `fitJobSlot` chooses among; and a job that can be stopped, what its stop
+ *  does, said of the slot's STOP (`stopHere`) and of the one it keeps where
+ *  the slot has no room for STOP (`stopThere`). */
 function slotJob() {
   // The player's own presses first: a file on its way, and KEEP AS NEW or
   // ⚡ waiting for an edit.
@@ -4717,7 +4725,8 @@ function slotJob() {
       icon: "⚡",
       fill: total ? b.done / total : 0,
       stop: total > 0,
-      title: "EVOLVE POOL is breeding a generation beside you, so keep playing. Stop ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end.",
+      title: "EVOLVE POOL is breeding a generation beside you, so keep playing.",
+      ...stopSays(["Stop", "EVOLVE POOL’s stop, at EVOLVE,"], "ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end."),
     };
   }
   if (lampJobs.has("refine_from")) {
@@ -4729,8 +4738,9 @@ function slotJob() {
       icon: "⚡",
       stop: !!e.stoppable,
       title: e.stoppable
-        ? "⚡ evolve from this is breeding from the sound you’re playing. Stop drops the walk, and nothing is added."
+        ? "⚡ evolve from this is breeding from the sound you’re playing."
         : "⚡ evolve from this is breeding from the sound you’re playing, in the engine itself, where it can’t be stopped.",
+      ...stopSays(["Stop", "Stop evolving, in ⚡’s ▾ at PATCH,"], "drops the walk, and nothing is added."),
     };
   }
   if (lampJobs.has("fit")) {
@@ -4796,7 +4806,11 @@ function fitJobSlot(job = slotJob()) {
     short.textContent = f ? words : "";
     if (f === "none" || !cut(f ? short : $("job-text"))) break;
   }
-  slot.title = form ? [job.text, job.title].filter(Boolean).join("\n") : job.title || "";
+  // STOP is in the slot with its words or its word; with ⚡ alone, or none,
+  // the title names the STOP the job keeps elsewhere.
+  const stopIn = form === "" || form === "short";
+  const says = [job.title, job.stop ? (stopIn ? job.stopHere : job.stopThere) : ""].filter(Boolean).join(" ");
+  slot.title = form ? [job.text, says].filter(Boolean).join("\n") : says;
 }
 const jobRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitJobSlot()) : null;
 for (const el of document.querySelectorAll(".menubar > :not(#job-slot)")) jobRoom?.observe(el);
@@ -18940,8 +18954,8 @@ function renderEvolveFrom() {
 function evolveFromWhy() {
   if (evolvingFrom) {
     return evolvingFrom.stoppable
-      ? "⚡ is evolving this sound. The job slot in the menu bar shows it, with stop"
-      : "⚡ is evolving this sound. The job slot in the menu bar shows it";
+      ? "⚡ is evolving this sound, and the menu bar shows it. ▾ has stop evolving"
+      : "⚡ is evolving this sound, and the menu bar shows it";
   }
   if (breeding) return ZAP_WAITS_FOR_GENERATION;
   return null;

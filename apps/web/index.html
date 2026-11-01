@@ -126,8 +126,10 @@
          level's name and the sound in hand, so at rest the bar is the
          mock's. Not a live region: its estimate changes every second. Where
          the bar has no room for its words it shows a word or its mark
-         (`job-short`, main.js `fitJobSlot`), and `job-text` keeps the words
-         for a screen reader. -->
+         (`job-short`, main.js `fitJobSlot`), or, with room for neither,
+         stands aside for the wordmark's lamp; `job-text` keeps the words
+         for a screen reader. Its mark alone, or the lamp, has no stop: the
+         title names the one the job keeps elsewhere. -->
     <div class="job-slot hidden" id="job-slot">
       <span class="job-fill" id="job-fill" aria-hidden="true"></span>
       <span class="job-text mono" id="job-text"></span>
@@ -138,7 +140,10 @@
          which is Space (ADR-016): the patch as it stands, waiting for an
          edit still on its way, with ▶'s dotted ring and the wait said in
          the name's place (main.js, paintLiveLabel; `#live-wait` is a polite
-         live region of its own, so the name's ellipsis cannot clip it). -->
+         live region of its own, so the name's ellipsis cannot clip it). On
+         a phone the pill is its face and ▶ alone: the ring shows the wait,
+         and `#live-wait` still says it to a screen reader (style.css, the
+         menu bar on a phone). -->
     <div class="inhand" role="group" aria-label="The sound in hand">
       <span class="inhand-face" id="inhand-face"></span>
       <div class="live-slot">
