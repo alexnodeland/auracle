@@ -2754,19 +2754,20 @@ steps down until one is:
 1. the guide pill gives way while the toast stands over it, its place
    kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
-   accessibility tree. Measured on PERFORM: at 360 × 640 in each of the
-   well's modes, and at 375 × 667 and 390 × 664 with the XY pad up, where
+   accessibility tree. Measured on PERFORM: at 360 × 640 with the face or
+   the XY pad up, and at 375 × 667 and 390 × 664 with the XY pad up, where
    the band under the pads is the pill's (with the pad down the well keeps
    its room there since #520, and the toast stands over its floor); at
-   375 × 667 with the keys' drawer up, in the band between the pads and
-   the keys; at 390 × 844 with the XY pad or HOW IT WORKS up; at 844 × 390
+   360 × 640, 375 × 667 and 390 × 664 with the keys' drawer up, in the band
+   between the pads and the keys (55 to 64 px since #520 kept WANDER's dial
+   the pads' height); at 390 × 844 with the XY pad or HOW IT WORKS up; at
+   312 × 675 (a 390 × 844 phone with its text at 125%) with the face or
+   the XY pad up, as one row (below); at 844 × 390
    for a short toast with the XY pad up; and, for some toasts, at
    1280 × 720 with the XY pad up;
 2. on a phone held upright, the banner is one row (`.toasts.tight`): its
    words (two lines at most, the phone's clamp on them) beside its action
-   rather than over it (on PERFORM with the keys' drawer up at 390 × 664
-   and 360 × 640, measured since #520; at 375 × 667 the band under the pads
-   holds it at its own shape);
+   rather than over it (on PERFORM at 312 × 675, in the pill's band);
 3. elsewhere, the toast is narrowed to the inside of a picture, the
    nearest its corner first, down to `LANE_NARROWEST` (240 px): PERFORM's
    well on a phone on its side, a little narrower than a toast, with the
@@ -2777,10 +2778,8 @@ steps down until one is:
 5. then it keeps clear of the strips and panels, as it did before #517,
    and failing that stands in its corner.
 
-The last rung is reached with the keys' drawer up on a small phone, at
-390 × 664 and 360 × 640: PERFORM then keeps no band a toast fits (the band
-under the pads is 52 and 34 px, where a one-row banner and the lane's gap
-take 54; at 375 × 667 it is 54, and the toast stands there), and the toast
+The last rung is reached with the keys' drawer up on a phone with larger
+text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
 stands above the pads, over the foot of the second row of knobs (their
 labels and the lower edge of their dials, their middles still pressed); on
 a phone on its side it stands over the knobs' labels. Nothing is free there
