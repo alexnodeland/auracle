@@ -409,17 +409,21 @@ In **KEYS ⋯**:
 | **SYNC** | Step sequencers play the nearest division of the tempo |
 | **GLIDE** | Glide between single notes; chords stay clean |
 | **⇕ TALL** | A taller keybed |
-| **SPAN** | Keybed width, one to four octaves |
+| **SPAN** | Keybed width, one to four octaves (on a touch screen, those whose white keys are 44 px or wider) |
 | **◼ SILENCE** | Silence every voice |
 
 It stays open while you play through it (the keybed, the octave, HOLD), and
 folds on a click outside the keys bar or <kbd>Esc</kbd>.
 
+On a touch tablet the keys bar is two lines: **KEYS**, the octave and the
+controls on the first, and the keybed the width of the screen under them,
+with as many octaves as fit with each white key at least 44 px wide.
+
 On a phone held upright the keys bar is out of the way until you ask for it:
 **KEYS**, at the end of the bar along the bottom, brings it up over that bar,
 the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line (MIDI
-is a row inside **KEYS ⋯** there) and the keybed under them, and
-**KEYS** again puts it away. It starts at one octave, a finger wide a key.
+is a row inside **KEYS ⋯** there) and the keybed under them, and **KEYS**
+again puts it away. It shows one octave, each white key at least 44 px wide.
 
 ## On a touch screen
 

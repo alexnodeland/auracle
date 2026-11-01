@@ -189,7 +189,10 @@ Every size starts the instrument. On a window under 1000 px wide (a tablet
 held upright, a narrow desktop window) the bank leaves its column: the button
 of three lines at the start of the menu bar opens it as a sheet over the
 stage, and a sound chosen in it, a tap beside it, <kbd>Esc</kbd> or that
-button again puts it away.
+button again puts it away. On a touch tablet the keys bar is two lines, the
+octave and its controls over a keybed the width of the screen, with as many
+octaves as fit with each white key at least 44 px wide and each black key
+28 (two held upright, three on its side).
 
 On a phone held upright:
 
@@ -198,8 +201,8 @@ On a phone held upright:
   then EVOLVE beside them. A tap goes there.
 - **KEYS** at the bar's end brings the keys up over it: the octave, the
   volume, **REC** (its dot) and **KEYS ⋯** on one row, MIDI a row inside
-  **KEYS ⋯**, and one octave across the screen under them, each key a finger wide (**span** in **KEYS ⋯** shows
-  more). **KEYS** again puts them away.
+  **KEYS ⋯**, and one octave across the screen under them, each white key at
+  least 44 px wide and each black key 28. **KEYS** again puts them away.
 - The bank rises from the bottom. Pull its handle down, or tap it, to put it
   away.
 - Each level is one screen and stands still, as an app's view does, with
@@ -225,7 +228,9 @@ On a phone held upright:
   print).
 
 On a phone on its side, the levels stay at the right edge with the keys'
-button (a small keybed) under them, and the keys come up from the bottom.
+button (a small keybed) under them, and the keys come up from the bottom in
+one row, an octave of them between the octave's arrows and the volume, each
+white key at least 44 px wide on a phone 844 px wide.
 Each level is one screen there too, LEARNING's map beside what it weighs and
 its forecasts. On any touch screen the levels' stops are a finger's size.
 

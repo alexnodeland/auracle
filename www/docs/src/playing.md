@@ -94,15 +94,22 @@ is on, and its tooltip names which:
 | **SYNC** | Puts the patch’s step sequencers on the tempo, below |
 | **GLIDE** | How long a note takes to slide into the next when you play a line. Chords stay clean |
 | **⇕ TALL** | A taller keybed, for fingers. The rack zooms to fit what is left |
-| **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys |
+| **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys. On a touch screen it offers only those that fit with each white key a finger wide |
 | **◼ SILENCE** | Silences every voice at once |
 
 **KEYS ⋯** stays open while you play through it (the keybed, the octave,
 HOLD), and folds on a click outside the keys bar or <kbd>Esc</kbd>.
 
-The keybed’s width starts at three octaves for a mouse and two for a finger.
-The narrow sizes center on the computer keyboard’s octave, so what you see
-matches what your keys play. The height and width persist.
+The keybed’s width starts at three octaves for a mouse. On a touch screen a
+white key is never narrower than a finger, 44 px, and a black key 28 px: the
+keybed starts with as many octaves as fit at that size, and shows that many
+again when you turn the screen (two on a tablet held upright, three on its
+side, one on a phone). The narrow sizes center on the computer keyboard’s
+octave, so what you see matches what your keys play. The height and width
+persist.
+
+On a touch tablet the octave and the controls sit on a line of their own,
+with the keybed the width of the screen under them.
 
 ## The arpeggiator
 
