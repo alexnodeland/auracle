@@ -126,7 +126,8 @@ level. On a phone with no free strip (PERFORM on a small phone, whose last
 strip is the first steps’ pill’s) the pill makes way, as it does for a
 toast: the tag stands in its place, and the pill is back when the view goes,
 or, with the view tapped on, once the tag has said its words and settled
-away. On a phone 320 px wide, where even the pill’s place has PERFORM’s pads
+away. A toast keeps that place first: while one stands there, the tag waits
+for it to go. On a phone 320 px wide, where even the pill’s place has PERFORM’s pads
 under it, the tag isn’t shown, and a screen reader still reads it. A key pressed while you hold <kbd>⌥</kbd> (a level key
 such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up; in a text
 field or under a dialog <kbd>⌥</kbd> is left alone.

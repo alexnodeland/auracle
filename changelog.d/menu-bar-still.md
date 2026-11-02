@@ -38,4 +38,5 @@
   of every control, heading and word the view shows. On a small phone, where
   PERFORM has no free strip, the first steps' pill makes way for it, as it
   does for a toast, and is back once the view goes or the tag has said its
-  words. Toasts keep clear of it.
+  words. A toast keeps clear of the tag; where the pill's place is the only
+  room for either, the toast has it, and the tag waits for it to go.

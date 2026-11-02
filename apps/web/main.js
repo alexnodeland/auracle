@@ -5053,9 +5053,13 @@ const toastLane = createToastLane({
     },
     remove(el) {
       el.remove();
-      // The lane empty, the guide pill it stood over is back, unless the
-      // model view's tag stands there too (`laneOverGuide`).
-      if (!$("toasts").firstChild) laneOverGuide();
+      // The lane empty, the model view's tag takes the guide pill's place if
+      // it gave way to the toast (`placeModelTag`), and the pill the toast
+      // stood over is back unless the tag stands there (`laneOverGuide`).
+      if (!$("toasts").firstChild) {
+        placeModelTag();
+        laneOverGuide();
+      }
     },
     // The action retires on the window boundary (toasts.js `dismiss`), and the
     // element fades out (`.toast.out`, over `--d-move`).
@@ -5202,6 +5206,9 @@ let laneTouched = false;
 let laneHovered = false;
 // A move the hand held back, made when it leaves (`laneUnderHand`).
 let laneOwed = false;
+// The model view's tag stands in the guide pill's place (`placeModelTag`'s
+// last rung), which a toast coming on screen takes from it.
+let tagOnPill = false;
 
 /** Is the hand on the lane? A background change never moves what is under
  *  it (ADR-025): a mouse or a pen resting on a toast, or a finger on the
@@ -5224,6 +5231,10 @@ function positionToastLane({ fresh = false } = {}) {
     return;
   }
   laneOwed = false;
+  // The model view's tag in the guide pill's place gives way to a toast: it
+  // stands aside first (`placeModelTag`, with a toast on screen), so the
+  // toast has the place, rather than landing over the tag by the last rung.
+  if (tagOnPill) placeModelTag();
   watchLane();
   // Bottom-right, just above the keybar: the one corner of every view that
   // holds the least being worked on. The lane used to sit at the top of the
@@ -5520,15 +5531,24 @@ window.addEventListener("resize", () => positionToastLane());
 // does for a toast (`positionToastLane`'s rung, `laneOverGuide`): the tag
 // takes the pill's place, the pill unseen while the tag says its words
 // there and back once it has (the view down, or a tapped view's words
-// settled away). Only where even that leaves nowhere (no pill to make way)
+// settled away). Not while a toast is on screen: the toast has that place
+// (the tag would stand under it, or the toast, finding no room, over the
+// tag), so the tag stands aside until the lane is empty, and a toast that
+// comes while the tag stands there sends it aside first. Only where even
+// the pill's place leaves nowhere (no pill to make way) or a toast holds it
 // does it stand aside (`.aside`): unseen, its words still a status, and
 // MODEL's lit LED and what the view draws say the view is up. It used to
 // stand centered under the bar whatever was there: over KEEP and BACK at
 // 1440 × 900, PERFORM's CONTROLS at 1280 × 720, and each level's title on
 // a phone. It takes no pointer and nothing is under a hand on it, so it is
 // placed again whenever the page under it changes (the lane's watched
-// parts, the bar's, its own words) and as the level lands. A toast keeps
-// clear of it while it says its words (`modelTagSaid`).
+// parts, the bar's, its own words), as the level lands and as the toast
+// lane empties. A toast keeps clear of it while it says its words
+// (`modelTagSaid`), and where only the pill's place is left the toast has
+// it. The two meet only where the lane's last rung puts a toast (nothing
+// free even of the tag: the keys' drawer up on a small phone), or while a
+// hand rests on a toast where the tag comes up (it moves once the hand
+// leaves).
 const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ".menubar > *", "#model-tag"];
 const TAG_VALUES = ["#pt-worth", ".duel-guess", "#taste-legend", ".pf-k-leanw"];
 function placeModelTag() {
@@ -5583,7 +5603,16 @@ function placeModelTag() {
     return there;
   };
   let at = placed(keep);
-  if (!at && guide) at = placed(keep.filter((r) => r !== guide));
+  // The pill's place only while no toast is on screen: one there has it,
+  // or comes to it over the tag (its layer is above the tag's), so the tag
+  // stands aside until the lane is empty (the lane's `remove` places it
+  // again), and gives the place up to a toast that comes
+  // (`positionToastLane`).
+  tagOnPill = false;
+  if (!at && guide && !$("toasts")?.firstChild) {
+    at = placed(keep.filter((r) => r !== guide));
+    tagOnPill = !!at;
+  }
   tag.classList.toggle("aside", !at);
   if (at) {
     tag.style.left = `${Math.round(at.left + size.w / 2)}px`;
@@ -24403,6 +24432,7 @@ function modelViewChanged(on) {
   // toasts' again, and the guide pill's if it stood there.
   if (on) placeModelTag();
   else {
+    tagOnPill = false;
     laneOverGuide();
     laneLater();
   }

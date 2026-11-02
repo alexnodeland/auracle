@@ -219,16 +219,26 @@ clear of (`laneObstacles`' `guide`), and while the tag says its words over
 the pill, `laneOverGuide` keeps the pill unseen (`.under-toast`), for the
 tag or a toast alike, until both have gone or moved off it (the view down,
 or a tapped view's words settled away: shell.js's `host.modelTagSettled`).
-Only with no pill to make way, or its place no freer (PERFORM at 320 × 640,
-whose pill stands over the pads), does it stand aside (`.aside`), unseen,
-still a status. It is placed as the view comes up, as a level lands, on a resize, and
-a frame after anything the lane watches, the bar's parts or the tag itself
-change size (`tagLater`); it takes no pointer, so no hand holds it. A toast
-keeps clear of it while it says its words (`modelTagSaid`, in
-`laneObstacles`). It used to stand centered under the bar whatever was there:
+A toast has the pill's place first: the tag takes it only while the lane
+is empty, and a toast that comes while it stands there sends it aside
+before the toast is placed (`tagOnPill`, at the head of
+`positionToastLane`), so neither stands over the other; the lane empty
+again (its `remove`), the tag is placed again and takes it. At 375 × 667
+the boot's *more sounds are still arriving* is up in a session's first
+seconds, and the tag held up then stood under it. Only with no pill to make
+way, its place no freer (PERFORM at 320 × 640, whose pill stands over the
+pads), or a toast in it, does it stand aside (`.aside`), unseen, still a
+status. It is placed as the view comes up, as a level lands, on a resize,
+as the toast lane empties, and a frame after anything the lane watches, the
+bar's parts or the tag itself change size (`tagLater`); it takes no
+pointer, so no hand holds it. A toast keeps clear of it while it says its
+words (`modelTagSaid`, in `laneObstacles`); the two meet only where the
+lane's last rung puts a toast (Toasts, below) or a hand holds a toast where
+the tag comes up. It used to stand centered under the bar whatever was there:
 over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720 and each
 level's title on a phone. `model_view_tag.spec.js` holds it at six sizes,
-and the pill making way for it at 375 × 667, held and tapped. A
+the pill making way for it at 375 × 667, held and tapped, and a toast
+keeping the pill's place there, come before the view or after it. A
 hold never ends a tapped view. The
 timer starts in the same capture listener as the level keys, under the same
 rules (a text field and a modal dialog keep ⌥), and any other keydown while it
@@ -2661,7 +2671,9 @@ age.
 
 The lane keeps clear of every control and level heading (#517), and of the
 model view's tag while it says its words, but in the one case the last rung
-below describes. Each time a toast comes on screen,
+below describes; where the tag would need the guide pill's place, the
+toast has it, and the tag stands aside until the lane is empty (The model
+view). Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in
