@@ -20,30 +20,40 @@
 // no heading (each level's title and the lines read with it, PERFORM's
 // share button, KEEP/BACK and CONTROLS, EVOLVE's pips, line and small map,
 // the panels' labels), and nothing the view itself draws (PATCH's worth
-// chips, EVOLVE's guess on a card, TASTE's legend, PERFORM's leans), and it
-// never stands aside unseen. Where no strip is free (PERFORM at 375 × 667,
-// whose band under the pads is the first steps' pill's), the pill makes way
-// for it, as it does for a toast (the maintainer's call of 2026-11-01): the
-// tag stands in the pill's place, the pill unseen while it does, and back
-// once the view goes; and, the view tapped on, back once the tag has said
-// its words and settled away.
+// chips, EVOLVE's guess on a card, TASTE's legend, PERFORM's leans), nor a
+// toast on screen, and it never stands aside unseen but while a toast holds
+// the one place left. Where no strip is free (PERFORM at 375 × 667, whose
+// band under the pads is the first steps' pill's), the pill makes way for
+// it, as it does for a toast (the maintainer's call of 2026-11-01): the tag
+// stands in the pill's place, the pill unseen while it does, and back once
+// the view goes; and, the view tapped on, back once the tag has said its
+// words and settled away. A toast has that place before the tag: with one
+// up there as the view comes up, or coming while the tag stands there (the
+// boot's own "more sounds are still arriving" is up in a small phone's
+// first seconds, where the tag used to stand under it), the tag stands
+// aside, unseen and still a status, and nothing of the two meets; once the
+// toast has gone the tag takes the place.
 //
 // What it does not claim: where exactly it stands (toasts.test.mjs holds
-// `placeLane`'s choices), or a toast beside it (the lane keeps clear of the
-// tag while it says its words, `laneObstacles`).
+// `placeLane`'s choices), or that a toast never meets it where the lane's
+// last rung puts one (the keys' drawer up on a small phone) or a hand holds
+// one.
 const { test, expect, goLevel } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 
-/** Everything the tag at rest covers; ["stands aside"] when it stands
- *  aside unseen with its words still a status, and ["rising"] while its
- *  rise plays. */
+/** Everything the tag at rest covers, a toast on screen it meets among
+ *  them; ["stands aside"] when it stands aside unseen with its words still
+ *  a status (["gives way to a toast"] with one on screen), and ["rising"]
+ *  while its rise plays. */
 const UNDER_THE_TAG = () => {
   const tag = document.getElementById("model-tag");
   if (!document.body.classList.contains("model-view")) return ["the view is down"];
+  const toasts = [...document.querySelectorAll("#toasts .toast")];
   if (tag.classList.contains("aside")) {
     const said = tag.getAttribute("role") === "status" && tag.textContent.trim().length > 0;
-    return [getComputedStyle(tag).opacity === "0" && said ? "stands aside" : "stands aside, but seen or silent"];
+    if (getComputedStyle(tag).opacity !== "0" || !said) return ["stands aside, but seen or silent"];
+    return [toasts.length ? "gives way to a toast" : "stands aside"];
   }
   if (tag.getAnimations().length || getComputedStyle(tag).opacity !== "1") return ["rising"];
   const t = tag.getBoundingClientRect();
@@ -70,8 +80,34 @@ const UNDER_THE_TAG = () => {
   ].filter((e) => !e.closest("#taste-crt, #rack-svg") && e.id !== "taste-crt");
   const heads = view.querySelectorAll("h1, h2, h3, .panel-label, .lv-title, .lv-sub, .pf-title, .pf-share, .pf-moved, .pf-ctlhead, .pf-status, .ev-title, #teach-pips, #teach-copy, #ev-map, .md-ph, #rack-subject, .pt-sub");
   const values = document.querySelectorAll("#pt-worth, .duel-guess, #taste-legend, .pf-k-leanw");
-  return [...controls, ...heads, ...values].filter((e) => shown(e) && meets(seen(e))).map((e) => `the tag covers ${name(e)}`);
+  return [...controls, ...heads, ...values, ...toasts].filter((e) => shown(e) && meets(seen(e))).map((e) => `the tag covers ${name(e)}`);
 };
+
+/** A toast on screen and the tag: whether one is up, whether it stands
+ *  over the first steps' pill's place, where the tag is (in the pill's
+ *  place, elsewhere, or aside: unseen and still a status), and whether the
+ *  two meet. Any toast will do: `toastFromTheEngine` raises one. */
+const TAG_AND_TOAST = () => {
+  const pill = document.getElementById("guide").getBoundingClientRect();
+  const tag = document.getElementById("model-tag");
+  const t = tag.getBoundingClientRect();
+  const toast = [...document.querySelectorAll("#toasts .toast")].find((e) => !e.classList.contains("out"));
+  const r = toast ? toast.getBoundingClientRect() : null;
+  const meets = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+  const aside = tag.classList.contains("aside");
+  const where = !document.body.classList.contains("model-view") ? "down"
+    : aside ? (getComputedStyle(tag).opacity === "0" && tag.getAttribute("role") === "status" ? "aside" : "aside, but seen or silent")
+    : meets(t, pill) ? "in the pill's place" : "elsewhere";
+  return { toast: !!toast, overPill: !!r && meets(r, pill), tag: where, meet: !!r && !aside && meets(r, t) };
+};
+
+/** A toast, from the engine: ⚡'s answer to a stop, as the worker gives it
+ *  ("⚡ stopped. Nothing was added to the pool."). Any toast would do; this
+ *  one is short, one row on a phone. */
+async function toastFromTheEngine(app) {
+  const facts = await app.facts();
+  await app.inject({ type: "evolved_from", seedId: 0, childId: 0, reason: "stopped", views: facts.views, status: facts.status });
+}
 
 /** The first steps' pill and the tag: whether the pill is up at this
  *  level, whether it has made way (unseen, `under-toast`), and whether the
@@ -118,8 +154,11 @@ for (const { width, height, touch, phone } of [
       for (const level of LEVELS) {
         await goLevel(page, level);
         // Held up with ⌥, as a glance is: a tapped view's words settle away.
+        // A toast up (the boot's, in its first seconds) has the one place
+        // left on PERFORM at 375 × 667 until its time is out, so the tag
+        // may give way to it first.
         await page.keyboard.down("Alt");
-        await expect.poll(() => page.evaluate(UNDER_THE_TAG), { message: `what the tag covers at ${level}` }).toEqual([]);
+        await expect.poll(() => page.evaluate(UNDER_THE_TAG), { message: `what the tag covers at ${level}`, timeout: 20_000 }).toEqual([]);
         await page.keyboard.up("Alt");
         await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
       }
@@ -153,10 +192,45 @@ test.describe("375 × 667, PERFORM", () => {
     await page.locator("#model-btn").click();
     await expect(page.locator("#model-btn")).toHaveAttribute("aria-pressed", "true");
     await expect.poll(() => page.evaluate(PILL_AND_TAG), "the tapped view's tag in the pill's place").toEqual({ up: true, madeWay: true, tagThere: true });
-    await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/, { timeout: 6_000 });
+    await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/);
     await expect.poll(() => page.evaluate(PILL_AND_TAG), "the pill back, the tag settled").toEqual({ up: true, madeWay: false, tagThere: false });
     await expect(page.locator("body")).toHaveClass(/\bmodel-view\b/);
     await page.locator("#model-btn").click();
     await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+  });
+
+  test("at 375 × 667 on PERFORM a toast keeps the first steps' pill's place: the model view's tag stands aside while one is up there, and takes the place once it has gone", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "perform");
+    await app.filled();
+    await expect(page.locator("#toasts > *"), "the toasts gone").toHaveCount(0, { timeout: 15_000 });
+
+    // The tag in the pill's place, and a toast comes: the toast takes the
+    // place, the tag stands aside, and once the toast has gone the tag is
+    // back there.
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(TAG_AND_TOAST), "the tag in the pill's place").toEqual({ toast: false, overPill: false, tag: "in the pill's place", meet: false });
+    await toastFromTheEngine(app);
+    await expect.poll(() => page.evaluate(TAG_AND_TOAST), "a toast come while the tag stands there").toEqual({ toast: true, overPill: true, tag: "aside", meet: false });
+    await expect(page.locator("#guide"), "the pill made way for the toast").toHaveClass(/\bunder-toast\b/);
+    await expect(page.locator("#toasts > *"), "the toast gone").toHaveCount(0, { timeout: 15_000 });
+    await expect.poll(() => page.evaluate(PILL_AND_TAG), "the tag back in the pill's place").toEqual({ up: true, madeWay: true, tagThere: true });
+    await expect.poll(() => page.evaluate(UNDER_THE_TAG), "what the tag covers, back").toEqual([]);
+    await page.keyboard.up("Alt");
+    await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+
+    // A toast up there first, as the boot's is: the view comes up and the
+    // tag stands aside, unseen and still a status, under nothing and over
+    // nothing; once the toast has gone it takes the place.
+    await toastFromTheEngine(app);
+    await expect.poll(() => page.evaluate(TAG_AND_TOAST), "a toast in the pill's place").toEqual({ toast: true, overPill: true, tag: "down", meet: false });
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(TAG_AND_TOAST), "the view come up with the toast there").toEqual({ toast: true, overPill: true, tag: "aside", meet: false });
+    await expect(page.locator("#model-tag")).toHaveText(/\S/);
+    await expect(page.locator("#toasts > *"), "the toast gone").toHaveCount(0, { timeout: 15_000 });
+    await expect.poll(() => page.evaluate(PILL_AND_TAG), "the tag in the pill's place, the toast gone").toEqual({ up: true, madeWay: true, tagThere: true });
+    await page.keyboard.up("Alt");
+    await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+    expect(await page.evaluate(PILL_AND_TAG), "the pill back, the view down").toEqual({ up: true, madeWay: false, tagThere: false });
   });
 });
