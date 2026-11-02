@@ -2713,8 +2713,8 @@ level's heading and the lines read with it (PERFORM's head with KEEP/BACK's
 slot, kept while it is empty, and its status line; EVOLVE's question and
 pips, each card's foot with its name, PLAY and PICK, and the line saying
 how the pair was dealt), and the teaching strips and panels, TASTE's track
-of taste over time among them, its label with it (on a narrow map the label
-is a row of its own over the track)
+of taste over time among them, its label with it (on a narrow map with the
+height for it the label is a row of its own over the track)
 (`LANE_CONTROLS`, `LANE_HEADS`, `LANE_STRIPS`, `LANE_COLUMNS`). What it may
 stand over is a level's picture (`LANE_PICTURES`: PERFORM's well, an EVOLVE
 card's well, the rack, TASTE's map, LEARNING's panels), wholly inside one

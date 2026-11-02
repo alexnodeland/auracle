@@ -10,14 +10,16 @@
 
 ### Fixed: TASTE's track and the levels have room on a phone and a tablet
 
-- **TASTE's track of taste over time takes the width of its bar on a narrow
-  map.** Its label (*now · after 3 picks*) stood beside it and took more
-  than half the bar, leaving a track 57 px long on a 375 px phone and 72 px
-  on a 390 px one. On a narrow map (a phone held upright, or a small phone
-  on its side) the label now sits over the track, and on a touch screen the
-  track and its **▶** are a finger's height. No sound on the map is drawn
-  under the track or its label, and the sounds still reach down to just
-  above it (`taste_phone.spec.js`, #529).
+- **TASTE's track of taste over time takes the width of its bar on a phone
+  held upright.** Its label (*now · after 3 picks*) stood beside it and
+  took more than half the bar, leaving a track 72 px long on a 390 px
+  phone, 57 px on a 375 px one and under 2 px on a 320 px one. On a narrow
+  map with the height for it (a phone held upright) the label now sits over
+  the track. There no sound on the map is drawn under the track or its
+  label, and the sounds still reach down to just above it. On a small phone
+  on its side the label stays beside the track, as before, where a taller
+  bar would leave the sounds no room. On a touch screen the track and its
+  **▶** are a finger's height (`taste_phone.spec.js`, #529).
 - **On a tablet each level is laid out beside the levels' stops, not under
   them.** The stops were made finger-sized there, but the levels left them a
   mouse's room: EVOLVE's stop stood over PERFORM's SPACE dial and over

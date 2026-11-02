@@ -104,10 +104,11 @@ where the map was redrawn, a green diamond for a generation, with how many
 sounds joined (*+3*), and a bright full-height line where you opened a taste
 file. The label says which moment the map shows: *now · after 26 picks* at
 the right-hand end, counting your picks as the title does; an earlier moment
-counts the picks the model had taken then. On a narrow map (a phone held
-upright, or a small phone on its side) the label sits over the track, so the
-track has the bar’s width; on a wider map it sits beside it. On a touch
-screen the track and its **▶** are a finger’s height.
+counts the picks the model had taken then. On a narrow map with the height
+for it (a phone held upright) the label sits over the track, so the track has
+the bar’s width; on a wider map, or a narrow one too short for it (a small
+phone on its side), it sits beside it. On a touch screen the track and its
+**▶** are a finger’s height.
 
 1. Drag along the track, or click it, to look back. The line under the title
    reads *Looking back.*, and the map shows the glows and places as the
