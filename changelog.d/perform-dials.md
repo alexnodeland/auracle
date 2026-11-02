@@ -7,10 +7,9 @@
   *attack · dec +2*), and the same sound later said *filter cutoff +2* and
   *attack +3*. It now says the knobs' names (*cutoff*, *mod depth · lfo rate
   +2*) straight away, with the module beside a name two knobs share, and
-  never says a word twice: two filters' cutoffs read *filter cutoff +1*. The
-  tooltips and the hood use the same names, the hood numbering two modules
-  of one kind (*LFO 1 rate*, *LFO 2 rate*) where a tooltip says *LFO rate*
-  (`perform_dials.spec.js`, #532).
+  never says a word twice: two filters' cutoffs read *filter 1 cutoff +1*.
+  The tooltips and the hood use the same names (`perform_dials.spec.js`,
+  #532).
 - **Dragging a control or the XY pad with the mouse no longer draws a green
   focus ring around it.** Once you had pressed any key (in Chrome; Tab in
   Firefox), every drag showed the ring for as long as you held the control,

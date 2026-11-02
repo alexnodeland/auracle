@@ -199,7 +199,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel, keepTogether, placeTitle,
+  dealRule, jobEta, knobLabel, knobName, keepTogether, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -6399,7 +6399,10 @@ async function bootPerform() {
     // each input's it reads, named as the engine's render key names them.
     clipTag: (json) => audioIn.clipTag(json),
     // The offer strip names what B changed, in the lineage's words.
-    describeDiff: (diff) => humanizeDiff(diff),
+    // What an offer changed from the sound in hand, its knobs named from the
+    // bench's rack of it (not while the voices play a sound on its way there:
+    // `voicesAheadOfRack`, as `knobInfo` reads it).
+    describeDiff: (diff) => humanizeDiff(diff, voicesAheadOfRack() ? null : wb.rack?.modules),
     engineer: () => engineerMode,
     // The model view is up (shell.js): PERFORM draws each control's lean.
     modelOn: () => modelOn,
@@ -6433,11 +6436,10 @@ async function bootPerform() {
     // Not while the voices play a sound on its way to the bench
     // (`voicesAheadOfRack`): the rack is still the last sound's, and an
     // address both share can be another module there. The knob is then its
-    // label in the rack's words, with no module (`knobLabel`).
-    // `placed`: the module numbered where the rack has two of its title
-    // (the hood's rows; everywhere else a module is named as the rack names
-    // it).
-    knobInfo: (addr, v, { placed = false } = {}) => {
+    // label in the rack's words, with no module (`knobLabel`). The module is
+    // numbered where the rack has two of its title (words.js `placeTitle`:
+    // LFO 1, LFO 2), as everywhere a knob is named (#526).
+    knobInfo: (addr, v) => {
       const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
       for (const m of mods) {
         const k = (m.knobs || []).find((x) => x.addr === addr);
@@ -6451,7 +6453,7 @@ async function bootPerform() {
         // uses (`heardUnit`), with the room the strip has.
         let text = knobUnit(addr, v, m.kind, variant);
         if (perf.sync && addr.endsWith("#srate")) text = `${fmtHz(syncedStepHz(v, perf.bpm))} · sync`;
-        return { module: placed ? placeTitle(m, mods) : m.title, label: k.label, text };
+        return { module: placeTitle(m, mods), label: k.label, text };
       }
       return { module: "", label: knobLabel(addr), text: knobUnit(addr, v) };
     },
@@ -12032,7 +12034,7 @@ function paintLaneLength(kg, value) {
 }
 
 /** Draw a module's step lane into its control group `g`. */
-function drawStepLane(g, m, box, interactive, locks) {
+function drawStepLane(g, m, box, interactive, locks, title = m.title) {
   const L = laneGeom(m, box);
   const lane = svgEl("g", { transform: `translate(0,${L.top})` }, "step-lane");
   lane.appendChild(svgEl("line", {
@@ -12067,13 +12069,13 @@ function drawStepLane(g, m, box, interactive, locks) {
         x: -2, y: -2, width: L.barW + 4, height: STEP_BAR_H + 4,
       }, "step-hit");
       const tt = svgEl("title", {});
-      tt.dataset.label = `${m.title} ${k.label}`;
+      tt.dataset.label = `${title} ${k.label}`;
       hit.appendChild(tt);
       kg.appendChild(hit);
       attachStepDrag(hit, kg, k);
       kg.setAttribute("tabindex", "-1");
       kg.setAttribute("role", "slider");
-      kg.setAttribute("aria-label", `${m.title} ${k.label}${latent ? " (not playing)" : ""}`);
+      kg.setAttribute("aria-label", `${title} ${k.label}${latent ? " (not playing)" : ""}`);
       kg.setAttribute("aria-valuemin", "0");
       kg.setAttribute("aria-valuemax", "1");
       kg.dataset.addr = k.addr;
@@ -13886,6 +13888,10 @@ function buildRack(svg, rack, opts) {
   for (const m of rack.modules) {
     const p = pos.get(m.key);
     const box = { w: p.w, h: p.h, perRow: p.perRow };
+    // The module as its knobs' names say it: numbered where the rack has two
+    // of its title (LFO 1 rate), as everywhere a knob is named (#526). The
+    // plate's silkscreen is its title alone.
+    const knobModule = placeTitle(m, rack.modules);
     // `plateG` is the faceplate — panel, bevel, screws, silkscreen — and lives
     // under the cables. `g` is everything you can put a hand on, and lives
     // over them. Same transform, same `data-kind`, so every existing selector
@@ -14457,7 +14463,7 @@ function buildRack(svg, rack, opts) {
         kg.setAttribute("role", k.kind.t === "continuous" ? "slider" : "button");
         // Space and Enter cycle a setting, as for any button; with ⇧, back.
         if (k.kind.t !== "continuous") kg.setAttribute("aria-keyshortcuts", "Shift+Enter Shift+Space");
-        kg.dataset.name = `${m.title} ${k.label}`;
+        kg.dataset.name = `${knobModule} ${k.label}`;
         // A setting's name carries its value ("VCO wave, sin"), so cycling
         // it says what it is now (`nameSetting`).
         if (k.kind.t === "continuous") kg.setAttribute("aria-label", kg.dataset.name);
@@ -14525,7 +14531,7 @@ function buildRack(svg, rack, opts) {
         g.appendChild(cg);
       });
     }
-    if (!compact && !isEmpty && m.lane) drawStepLane(g, m, box, interactive, locks);
+    if (!compact && !isEmpty && m.lane) drawStepLane(g, m, box, interactive, locks, knobModule);
     // AUDIO IN's lane belongs to the player's inputs, so only the bench draws
     // it; a picture of another patch leaves the space plain. Drawn in compact
     // too: its buttons (MONITOR, NEW CLIP, RECORD) are the ones a touch
@@ -18421,8 +18427,9 @@ function eqBand(x) {
  *  anyone has been shown, so the plate's own silkscreen answers where it can
  *  and the port name is the fallback. */
 function addrLabel(addr) {
-  for (const m of wb.rack?.modules || []) {
-    for (const k of m.knobs || []) if (k.addr === addr) return `${m.title} ${k.label}`;
+  const mods = wb.rack?.modules || [];
+  for (const m of mods) {
+    for (const k of m.knobs || []) if (k.addr === addr) return `${placeTitle(m, mods)} ${k.label}`;
   }
   const port = String(addr || "").split("#").pop();
   return port ? `the ${port} control` : "that control";
@@ -24565,8 +24572,22 @@ const SITE_NAMES = {
 
 // STRUCT_SITES and SKIP_SITES come from words.js, with `changeParts`.
 
-function humanizeDiff(diff) {
+// `modules`: the rack the diff's addresses are of, when it is on hand (B's
+// offer, a change to the sound in hand: the bench's rack of it). A knob of
+// one of two modules of a title is then named as everywhere else, with its
+// module's number ("lfo 2 rate", words.js `placeTitle`, #526), where its
+// site's name alone ("lfo rate") would say either.
+function humanizeDiff(diff, modules = null) {
   if (!diff || diff.length === 0) return "no visible change";
+  const placed = (addr) => {
+    for (const m of modules || []) {
+      const k = (m.knobs || []).find((x) => x.addr === addr);
+      if (!k) continue;
+      const title = placeTitle(m, modules);
+      return title !== m.title ? `${title} ${knobName(k)}` : null;
+    }
+    return null;
+  };
   const parts = [];
   const added = diff.filter((d) => d.before == null);
   const removed = diff.filter((d) => d.after == null);
@@ -24579,7 +24600,7 @@ function humanizeDiff(diff) {
   for (const d of shown.slice(0, 3)) {
     const site = d.addr.split("#").pop();
     if (STRUCT_SITES.has(site)) { parts.push(`${d.before} → ${d.after}`); continue; }
-    const name = SITE_NAMES[site] || site;
+    const name = placed(d.addr) || SITE_NAMES[site] || site;
     // A continuous site's display value is its latent position, two decimals
     // in [0, 1] (grammar `display_value`); anything else (an octave "+1", an
     // enum name) is already in words.

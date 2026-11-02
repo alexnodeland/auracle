@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -1691,7 +1691,10 @@ export function createPerform(host) {
   // (`shippedRack`: a preset voiced from memory at the click, before its
   // `bench_opening`), at once; else from the bench's rack once it holds this
   // sound (`host.knobInfo`); else its label alone, in the rack's words
-  // (`knobLabel`), never the site it is addressed by ("cut").
+  // (`knobLabel`), never the site it is addressed by ("cut"). Each source
+  // numbers two modules of one title (LFO 1, LFO 2: words.js `placeTitle`,
+  // #526), so a knob's name is the same in its control's caption, its
+  // tooltip, a toast, HOW IT WORKS and the hood.
   function knobOf(addr) {
     const json = state.cur && state.cur.json;
     const hit = (json && named.get(json)?.get(addr)) || shippedRack(json)?.get(addr);
@@ -2066,8 +2069,9 @@ export function createPerform(host) {
           if (!p || typeof p.tree !== "string" || !p.data) continue;
           shipped.set(wireKey(p.tree), { data: p.data, rev: f.rev ?? 0, shipped: true, shape: p.shape, set: "" });
           shippedByName.set(p.name, p.tree);
-          const names = new Map();
-          for (const m of (p.rack && p.rack.modules) || []) for (const k of m.knobs || []) names.set(k.addr, { module: m.title || "", label: k.label || knobLabel(k.addr) });
+          // Named as the worker names a tree's knobs (`rackKnobNames`: two
+          // modules of one title numbered, LFO 1 and LFO 2, #526).
+          const names = new Map(rackKnobNames(p.rack && p.rack.modules).map(([a, module, label]) => [a, { module, label: label || knobLabel(a) }]));
           if (names.size) shippedRacks.set(wireKey(p.tree), names);
         }
       })();
@@ -3574,24 +3578,15 @@ export function createPerform(host) {
     }
     return out;
   }
-  // A knob as the hood's row names it: as the controls name it (`knobOf`),
-  // its module numbered where the bench's rack of this sound has two of
-  // one title (words.js `placeTitle`: LFO 1, LFO 2; #526), once that rack
-  // is the sound's own, here only. Until then the module as the tree's
-  // names have it.
-  function hoodKnob(addr) {
-    const k = knobOf(addr);
-    const placed = host.knobInfo ? host.knobInfo(addr, 0, { placed: true }) : null;
-    return placed && placed.module ? { module: placed.module, label: placed.label } : k;
-  }
   function renderHood() {
     paintMoved();
     const addrs = hoodAddrs();
     // The names are part of the key: a sound with no names sent with its
     // tree reaches PERFORM before the bench's rack names its modules, so rows
     // built then read the knobs' labels alone and are rebuilt once the
-    // modules arrive (`hoodKnob`).
-    const info = hoodKnob;
+    // modules arrive (`knobOf`: two of one title numbered, LFO 1 and LFO 2,
+    // as the controls' captions and tooltips name them, #526).
+    const info = knobOf;
     // With no rows, what is true instead (`hoodNone`). "-": nothing to say.
     const said = hoodNone({ rows: addrs.length, cur: state.cur, wire: state.wire, measuring: state.measuring, wireError: state.wireError });
     const none = said.words == null ? "-" : said.words;

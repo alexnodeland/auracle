@@ -1772,11 +1772,21 @@ knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
 The caption is two names, or one and how many more where two would run
-past 24 characters or say a word twice (`knobCaption`). The hood's rows are
-the one place a module is numbered: where the bench's rack of the sound has
-two of a title, the row says which, left to right as the rack lays them out
-(`placed`, words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), and until
-that rack holds the sound it reads the names above (`hoodKnob`).
+past 24 characters or say a word twice (`knobCaption`). Where a rack has
+two modules of one title, each is numbered, left to right as the rack lays
+them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
+source above: the worker numbers the `names` it sends (`rackKnobNames`,
+imported at `init` beside the engine), PERFORM reads a preset's shipped rack
+through the same function, and main's `knobInfo` numbers the bench's. So a
+knob's name is the same in its control's caption and tooltip, a toast, HOW
+IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
+rack of the sound in hand) and PATCH's knobs (their names for a screen
+reader, a step's tooltip, the refusal of an edit to a knob the patch no
+longer has), from the click on; a plate's silkscreen is its title alone.
+Until then the hood alone numbered them, and a tooltip said *raises lfo
+rate* for either. The lineage's line for what a generation changed has no
+rack of the sounds it describes, and still names a knob by its site
+(`SITE_NAMES`: *lfo rate*).
 
 No wiring lands under the hand (#304). A first measurement, a background
 re-check, a guess's measurement and a Take's all wait while a control or the

@@ -97,7 +97,9 @@ A setting on the rack (a wave, a filter mode) is a button: reached with the
 keyboard, <kbd>Space</kbd> or <kbd>Enter</kbd> cycles it, and with
 <kbd>Shift</kbd> it goes back. A click leaves no focus on it, so Space after a
 click plays the sound you’re playing, as it does with a knob focused. Its name
-says what it is set to (*VCO wave, sin*), and each change is read out.
+says what it is set to (*VCO wave, sin*), and each change is read out. A
+knob's or a setting's name carries its module's number where the patch has
+two of a kind (*VCO 2 wave, saw*), as PERFORM names it.
 
 PATCH's modules are announced as you walk them (*filter, module 3 of 5*);
 the selected one's name and what it does are in the readout at the well's
