@@ -624,17 +624,33 @@ export function keepTogether(line) {
   return String(line).replace(/^([◇⇄↓]) /, "$1 ").replace(/ · /g, " · ");
 }
 
-/** A module's name under the hood: its rack title, and where the rack has
- *  more than one module of that title, its place among them, counted as
- *  the rack lays them out, left to right from the patch's start toward OUT
- *  (the farther from OUT, `column`, the earlier; one column, the rack's own
- *  order): FILTER 1, FILTER 2 (#526: two rows read "FILTER cutoff"). */
+/** A module's name wherever one of its knobs is named (PERFORM's captions,
+ *  tooltips and hood, its toasts, PATCH's knobs): its rack title, and where
+ *  the rack has more than one module of that title, its place among them,
+ *  counted as the rack lays them out, left to right from the patch's start
+ *  toward OUT (the farther from OUT, `column`, the earlier; one column, the
+ *  rack's own order): FILTER 1, FILTER 2 (#526: two hood rows read "FILTER
+ *  cutoff", and a tooltip "raises filter cutoff" for either). */
 export function placeTitle(m, modules) {
   const same = (modules || []).filter((x) => x.title === m.title);
   if (same.length < 2) return m.title;
   const at = (x) => modules.indexOf(x);
   same.sort((a, b) => b.column - a.column || at(a) - at(b));
   return `${m.title} ${same.indexOf(m) + 1}`;
+}
+
+/** Each knob of a rack as every place names it, `[addr, module, label]` in
+ *  the rack's order: its module's title numbered where the rack has two of
+ *  it (`placeTitle`). The engine worker sends these with a tree (`names`,
+ *  #532), and PERFORM reads a preset's shipped rack through it, so a knob
+ *  is named the same before the bench's rack of its sound lands as after. */
+export function rackKnobNames(modules) {
+  const out = [];
+  for (const m of modules || []) {
+    const title = placeTitle(m, modules) || "";
+    for (const k of m.knobs || []) out.push([k.addr, title, k.label || ""]);
+  }
+  return out;
 }
 
 /** What the model makes of a module it is sure about, on the module rail's
@@ -764,7 +780,7 @@ const sharesWord = (a, b) => {
  *  (`knobNames`): two of them, then how many more ("mod depth · lfo rate
  *  +2"), or the first and how many more where two would run past
  *  `CAPTION_CHARS` ("wavefolder mod depth +1") or say a word twice: two
- *  filters' cutoffs are "filter cutoff +1", a chorus's rate and an lfo's
+ *  filters' cutoffs are "filter 1 cutoff +1", a chorus's rate and an lfo's
  *  "chorus rate +1". The caption wraps in three lines, and three lines of
  *  the narrowest column (1000 px) hold 24 characters on any renderer; the
  *  tooltip and the under-the-hood strip list every knob. */

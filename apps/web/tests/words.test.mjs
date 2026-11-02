@@ -110,6 +110,7 @@ import {
   CAPTION_CHARS,
   keepTogether,
   placeTitle,
+  rackKnobNames,
 } from "../words.js";
 import { readFileSync } from "node:fs";
 
@@ -968,7 +969,7 @@ test("a line of phrases breaks between them: its mark keeps to its word, each se
   for (const { text } of Object.values(DEAL_RULE)) assert.equal(keepTogether(text).replace(/\u00a0/g, " "), text);
 });
 
-test("two modules of one title under the hood say which is which, counted left to right as the rack lays them out", () => {
+test("two modules of one title say which is which, counted left to right as the rack lays them out", () => {
   // Root-first, depth-first, as the rack describes a patch: the farther
   // from OUT (`column`), the earlier in the sound's path.
   const out = { key: "node", title: "filter", column: 0 };
@@ -985,4 +986,28 @@ test("two modules of one title under the hood say which is which, counted left t
   const a = { key: "node/m/0", title: "lfo", column: 1 };
   const b = { key: "node/m/1", title: "lfo", column: 1 };
   assert.deepEqual([placeTitle(a, [out, a, b]), placeTitle(b, [out, a, b])], ["lfo 1", "lfo 2"]);
+});
+
+test("a rack's knobs are named with their module numbered where it has two of a title, the same names every place reads", () => {
+  const lfo = (key, column, addrs) => ({ key, title: "lfo", column, knobs: addrs.map((a) => ({ addr: a, label: a.split("#")[1] })) });
+  const rack = [
+    { key: "amp", title: "env / out", column: 0, knobs: [{ addr: "amp#attack", label: "attack" }] },
+    { key: "node", title: "filter", column: 1, knobs: [{ addr: "node#cut", label: "cutoff" }] },
+    lfo("node/m/0", 3, ["node/m/0#rate"]),
+    lfo("node/m/1", 3, ["node/m/1#rate"]),
+  ];
+  assert.deepEqual(rackKnobNames(rack), [
+    ["amp#attack", "env / out", "attack"],
+    ["node#cut", "filter", "cutoff"],
+    ["node/m/0#rate", "lfo 1", "rate"],
+    ["node/m/1#rate", "lfo 2", "rate"],
+  ]);
+  // Two LFOs' rates on one control: each said with its number, never "lfo
+  // rate" twice, and the caption the first and how many more.
+  const names = knobNames(rackKnobNames(rack).slice(2).map(([, module, label]) => ({ module, label })));
+  assert.deepEqual(names, ["lfo 1 rate", "lfo 2 rate"]);
+  assert.equal(knobCaption(names), "lfo 1 rate +1");
+  // No rack: no names; a module with no title or label is named "".
+  assert.deepEqual(rackKnobNames(null), []);
+  assert.deepEqual(rackKnobNames([{ key: "x", column: 0, knobs: [{ addr: "x#k" }] }]), [["x#k", "", ""]]);
 });

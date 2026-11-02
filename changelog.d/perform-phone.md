@@ -36,12 +36,17 @@
   *1.54 k…* or *a +12…* (a mix's balance such as *a +2.7 dB* lost its
   unit, and in Chromium on Linux so did *1.78 kHz* and *−12.0 dB*), and
   names to *ENV / OU…*. The values now share one column as wide as the
-  longest, so each keeps its unit, and a name too long for its room wraps. Two modules of a kind are numbered there as the rack lays them
-  out, left to right (*LFO 1 rate*, *LFO 2 rate*), where two rows read
-  *LFO rate*. When the hood has more rows than it shows, its heading says
-  how many are in sight (*3 of 9*) and the edge that cuts them fades. A row
-  you press shows it, and on a phone a sound whose controls turn none of
-  its knobs says so under the hood, where the pane was blank.
+  longest, so each keeps its unit, and a name too long for its room wraps.
+  When the hood has more rows than it shows, its heading says how many are
+  in sight (*3 of 9*) and the edge that cuts them fades. A row you press
+  shows it, and on a phone a sound whose controls turn none of its knobs
+  says so under the hood (*None of the controls turns a knob on this
+  sound.*), where the pane was blank.
+- **Two modules of a kind are numbered wherever a knob is named.** On a
+  sound with two LFOs, a control's line and tooltip, B's line, a toast,
+  **UNDER THE HOOD** and PATCH's knobs said *LFO rate* for either. Now each
+  is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
+  2 rate*), and a knob has the same name in every place.
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.
 - **Words on a narrow phone fit.** PERFORM's **under the hood** tab, cut by

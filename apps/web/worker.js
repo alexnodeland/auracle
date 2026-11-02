@@ -12,6 +12,11 @@ const V = new URL(self.location.href).searchParams.get("v") || Date.now();
 let engine = null;
 let WasmEngine = null;
 let glue = null; // the wasm-bindgen module: its free functions (`farm_walk`)
+// words.js's rule for naming a rack's knobs (`rackKnobNames`: two modules of
+// one title numbered, LFO 1 and LFO 2), so the names a tree carries to
+// PERFORM (`names`) are the ones every place says (#526). Imported at
+// `init`, beside the engine, before anything can be named.
+let rackKnobNames = null;
 
 // ---------- replies ----------
 //
@@ -2482,14 +2487,16 @@ function performFirst(json) {
 // `[[addr, module, label], …]`, riding with the tree to the voices beside
 // `first`, so PERFORM's controls name their knobs as PATCH's rack will from
 // the moment the sound opens, where they read the last sound's rack until
-// the bench's of this one came back (#532). Undefined from a binary
-// without it, or when the rack can't be read: PERFORM then names a knob by
-// its label until the bench's rack lands.
+// the bench's of this one came back (#532). `module` is the module as every
+// place names it: its title, numbered where the rack has two of it, left
+// to right as the rack lays them out ("lfo 1", "lfo 2": words.js
+// `rackKnobNames`, #526). Undefined from a binary without it, or when the
+// rack can't be read: PERFORM then names a knob by its label until the
+// bench's rack lands.
 function knobNamesOf(describe) {
   try {
     const rack = JSON.parse(describe());
-    const out = [];
-    for (const mod of rack.modules) for (const k of mod.knobs || []) out.push([k.addr, mod.title || "", k.label || ""]);
+    const out = rackKnobNames(rack.modules);
     return out.length ? out : undefined;
   } catch (_) {
     return undefined;
@@ -3605,6 +3612,9 @@ async function dispatch(m) {
       // a degraded state rather than hanging on it.
       let readied = false;
       try {
+        // Fetched while the engine compiles: words.js imports nothing.
+        const words = import(`./words.js?v=${V}`);
+        words.catch(() => {}); // a failure is the engine's to report, below
         const mod = await import(`./pkg/auracle_wasm.js?v=${V}`);
         await mod.default({
           // Main compiled the binary once and shares the `WebAssembly.Module`
@@ -3614,6 +3624,7 @@ async function dispatch(m) {
             m.module || new URL(`./pkg/auracle_wasm_bg.wasm?v=${V}`, self.location.href),
         });
         glue = mod;
+        ({ rackKnobNames } = await words);
         WasmEngine = mod.WasmEngine;
         engine = new WasmEngine(BigInt(m.seed >>> 0), m.poolSize);
         knobTableFetch();
