@@ -34,7 +34,8 @@
 //   sound placed past the others' top beside the switch sits higher than
 //   the switch's foot. (That the layout keeps every sound clear of both
 //   however crowded is taste-geom.test.mjs's; this, its wiring: the switch
-//   measured at a finger's size, and handed to the layout.)
+//   measured at a finger's size, handed to the layout, and the map drawn by
+//   it, so a pointer just inside the switch finds no sound.)
 //
 // In Chromium the touches are the browser's own (CDP's
 // `Input.dispatchTouchEvent`), so pointer events, touch events and the click
@@ -384,10 +385,10 @@ function edgeViews(page) {
  *  layout (taste-geom.js, handed the switch's box as taste.js measures
  *  it): its centre on the page, the id of what a finger there touches
  *  (`elementFromPoint`), its y on the map, and how far it is from the
- *  switch as style.css draws it; the room a mark takes from its centre
- *  (its reach, or the keyboard's ring); the switch's box as drawn, in px on
- *  the map; and, against the frame the layout keeps, the top's margin and
- *  where the track's top is. */
+ *  switch as style.css draws it; the map's top left on the page; the room a
+ *  mark takes from its centre (its reach, or the keyboard's ring); the
+ *  switch's box as drawn, in px on the map; and, against the frame the
+ *  layout keeps, the top's margin and where the track's top is. */
 function marksOnMap(page, points) {
   return page.evaluate(async (points) => {
     const geom = await import("/taste-geom.js");
@@ -408,6 +409,8 @@ function marksOnMap(page, points) {
     });
     return {
       marks,
+      // The map's top left on the page, for a point on the map.
+      origin: { x: crt.left, y: crt.top },
       room: geom.mapMarkRoom(f.s0),
       tog,
       top: f.box.top,
@@ -473,6 +476,23 @@ test("every sound on TASTE's map can be touched: none is drawn under its SOUND /
   const high = map.marks.filter((m) => beside.includes(m.id)).sort((a, b) => a.mapY - b.mapY)[0];
   await expect.poll(() => soundAt(page, high), { message: "the highest sound beside the switch where the layout puts it" }).toBe(high.id);
   await expect(page.locator("#taste-plate")).not.toHaveClass(/\bon\b/);
+  // What the map drew, and not only where this spec's layout puts a sound:
+  // a pointer just inside the switch, along its foot and at its right side,
+  // finds no sound, for no mark's reach (taste.js `hit`) comes under the
+  // switch. When taste.js hands the layout no switch, the corner's sound is
+  // drawn higher, under the switch yet still within its reach of where the
+  // layout puts it: the check above passes then, and this one does not.
+  const { x: ox, y: oy } = map.origin;
+  const { left, top, right, bottom } = map.tog;
+  const probes = {
+    "the foot's left": [left + (right - left) * 0.1, bottom - 2],
+    "the foot's middle": [left + (right - left) * 0.5, bottom - 2],
+    "the foot's right": [left + (right - left) * 0.9, bottom - 2],
+    "the right side": [right - 2, (top + bottom) / 2],
+  };
+  for (const [where, [x, y]] of Object.entries(probes)) {
+    expect(await soundAt(page, { x: ox + x, y: oy + y }), `a sound found just inside the switch, at ${where}`).toBeNull();
+  }
   // The switch at a finger's size, as the layout was handed it.
   expect(Math.round(map.tog.bottom - map.tog.top), "the switch's height on a touch screen").toBe(44);
   // What a finger at each sound touches is the map, never the switch or the
