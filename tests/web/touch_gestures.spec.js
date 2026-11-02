@@ -345,13 +345,15 @@ test("a long press on a card, a bank row and a dot on TASTE's map shows the mode
 
 /** TASTE's map of the whole pool with one sound past every other's left
  *  and top, at the map's top left where the SOUND / TASTE switch stands,
- *  three as far up beside it, across the map's right part (the first of
- *  them furthest right: of sounds as far up, the layout puts the first
- *  highest), and six crowding in past the others' foot, toward the time
- *  track; the rest where the engine put them. The corner lands at the
- *  switch's side of the map's top, where the frame before #594 drew it
- *  under the switch; the first beside it at the map's top, higher than the
- *  switch's foot, where #594's frame kept no sound. The six crowd the foot,
+ *  three beside it across the map's right part (the first furthest right
+ *  and highest of all, the other two as far up as the corner), and six
+ *  crowding in past the others' foot, toward the time track; the rest
+ *  where the engine put them. The corner lands at the switch's side of the
+ *  map's top, where the frame before #594 drew it under the switch. The
+ *  first beside it is the pool's highest, so its place is the top's margin
+ *  whatever the map's size or the pool (the rank pull puts the highest
+ *  there, and nothing near it moves it): higher than the switch's foot,
+ *  where #594's frame kept no sound. The six crowd the foot,
  *  but seldom far enough to have reached the track even on the old frame:
  *  they check the wiring there (what a finger touches at the foot of the
  *  map as drawn, and style.css's track where the frame expects it). The
@@ -371,7 +373,7 @@ function edgeViews(page) {
     Object.assign(others[0], { x: x0 - (x1 - x0) * 0.25, y: y0 - (y1 - y0) * 0.25 });
     for (const p of others.slice(1, 7)) Object.assign(p, { x: (x0 + x1) / 2, y: y1 + (y1 - y0) * 0.25 });
     const beside = others.slice(7, 10);
-    beside.forEach((p, i) => Object.assign(p, { x: x1 - (x1 - x0) * 0.3 * i, y: y0 - (y1 - y0) * 0.25 }));
+    beside.forEach((p, i) => Object.assign(p, { x: x1 - (x1 - x0) * 0.3 * i, y: y0 - (y1 - y0) * (i ? 0.25 : 0.3) }));
     const mirrored = JSON.parse(JSON.stringify(v));
     for (const p of mirrored.map.points) p.x = -p.x;
     return { views: v, mirrored, corner: others[0].id, beside: beside.map((p) => p.id), status: window.__tap.facts.status };
@@ -384,8 +386,8 @@ function edgeViews(page) {
  *  (`elementFromPoint`), its y on the map, and how far it is from the
  *  switch as style.css draws it; the room a mark takes from its centre
  *  (its reach, or the keyboard's ring); the switch's box as drawn, in px on
- *  the map; and, against the frame the layout keeps, where the track's top
- *  is. */
+ *  the map; and, against the frame the layout keeps, the top's margin and
+ *  where the track's top is. */
 function marksOnMap(page, points) {
   return page.evaluate(async (points) => {
     const geom = await import("/taste-geom.js");
@@ -408,6 +410,7 @@ function marksOnMap(page, points) {
       marks,
       room: geom.mapMarkRoom(f.s0),
       tog,
+      top: f.box.top,
       // The track's top, and the lowest a mark's reach may come.
       trackTop: document.getElementById("taste-time").getBoundingClientRect().top - crt.top,
       reachFoot: H - f.box.bottom + reach,
@@ -478,8 +481,10 @@ test("every sound on TASTE's map can be touched: none is drawn under its SOUND /
   expect(map.marks.filter((m) => m.under !== "taste-crt"), "sounds drawn under a control").toEqual([]);
   expect(map.marks.filter((m) => m.fromTog < map.room).map((m) => m.id), "sounds whose mark reaches under the switch").toEqual([]);
   expect(map.trackTop, "the track's top, against the lowest a mark reaches").toBeGreaterThanOrEqual(map.reachFoot);
-  // Beside the switch the map's top is the sounds': the highest of the
-  // three placed past the others' top sits higher than the switch's foot.
+  // Beside the switch the map's top is the sounds': the pool's highest
+  // sound, placed there, sits on the top's margin, as before #594, higher
+  // than the switch's foot.
+  expect(Math.abs(high.mapY - map.top), `the highest sound beside the switch at y ${high.mapY}, against the top's margin`).toBeLessThanOrEqual(1);
   expect(high.mapY, "the highest sound beside the switch, against the switch's foot").toBeLessThan(map.tog.bottom);
   // The corner's sound, under a finger: a long press shows the model view,
   // and a tap opens it.
