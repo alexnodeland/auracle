@@ -1,14 +1,16 @@
 ### Fixed: PERFORM on a phone keeps its well, and its controls hold still
 
-- **On a small phone the sound's face is back.** At 375 × 667 (an iPhone
-  SE) the well holding the sound's face shrank to a strip two pixels tall
-  once a preset opened, its **XY** and stage buttons cut off by its edge.
-  A phone held upright shorter than 760 pixels now gives the well the room
-  of the sound's blurb (not shown on that phone), the line over the
-  controls (a screen reader still hears it), each control's two ends
-  (**HOW IT WORKS** names them) and the line under the pads (read with
-  **OFFER**), and the well keeps a face you can read: 114 pixels tall at
-  375 × 667 with the first steps' pill up.
+- **On a small phone the sound's face is back, and what to do stays.** At
+  375 × 667 (an iPhone SE) the well holding the sound's face shrank to a
+  strip two pixels tall once a preset opened, its **XY** and stage buttons
+  cut off by its edge. A phone held upright shorter than 760 pixels now
+  gives the well the room of the sound's blurb (not shown on that phone)
+  and each control's two ends (**HOW IT WORKS** names them), sets the dials
+  a little smaller, and keeps the line over the controls (*turn an amber
+  one to ask for it*) and the line under the pads (*then peek, take or
+  pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
+  first steps' pill up, a face 46 pixels tall, and 144 once the pill has
+  gone.
 - **The pads are one height.** **OFFER** carried *then peek, take or pass*
   inside it, on two to four lines, so it stood twice the height of **PEEK**,
   **TAKE** and **PASS**; at 1440 pixels **PEEK**'s and **TAKE**'s keys sat

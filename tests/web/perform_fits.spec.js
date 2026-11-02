@@ -1,17 +1,23 @@
 // PERFORM keeps its well and holds still at every size (#520, #526).
 //
-// What this claims, at 375 × 667 and 390 × 844 (phones held upright,
-// touch), 667 × 375 and 844 × 390 (phones on their side), 1024 × 768 (a
-// touch tablet), 1280 × 800 and 1440 × 900:
+// What this claims, at 375 × 667, 390 × 664 (an iPhone in Safari, its bars
+// up) and 390 × 844 (phones held upright, touch), 667 × 375 and 844 × 390
+// (phones on their side), 1024 × 768 (a touch tablet), 1280 × 800 and
+// 1440 × 900:
 //
 // - The pads (OFFER, PEEK, TAKE, PASS) share one height, their names stand
 //   on one baseline (±1 px) and each pad's words are whole in it; WANDER's
 //   name stands clear of OFFER (4 px or more where they share a row), and
 //   where WANDER takes a row of its own its word stands on its name's line
 //   (±1.5 px). OFFER's hint is under the row, as OFFER's description.
-// - On a phone held upright the well keeps a face to read: 100 px or more
-//   of well and a face 64 px or more tall at 375 × 667, with the guide pill
-//   up (it was a 2 px strip), and its XY and stage buttons inside it, whole.
+// - On a phone held upright shorter than 760 px (375 × 667, 390 × 664), with
+//   the guide pill up, what to do stays on screen: the line over the
+//   controls (*… controls reach this patch · turn an amber one to ask for
+//   it*, on two lines at most) and OFFER's hint (*then peek, take or
+//   pass*), each whole; the well keeps what is left, 80 px or more (its
+//   floor) with a face 40 px or more tall (88 and 46 at 375 × 667 here: it
+//   was a 2 px strip before #520) and its XY and stage buttons inside it,
+//   whole. At 390 × 844, 100 px of well or more and a face 64 px or more.
 // - On a phone on its side a one-way control's arrow and its end's word
 //   stand whole in the line's room under the control, none taller than it
 //   (Glass Pad's, once its measurement has landed and nothing is out: → bloom,
@@ -66,6 +72,7 @@ const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
   { width: 375, height: 667, touch: PHONE, phone: true },
+  { width: 390, height: 664, touch: PHONE, phone: true },
   { width: 390, height: 844, touch: PHONE, phone: true },
   { width: 667, height: 375, touch: PHONE, phone: true, side: true },
   { width: 844, height: 390, touch: PHONE, phone: true, side: true },
@@ -146,9 +153,22 @@ const PADS = () => {
   return out;
 };
 
-/** What is wrong with a phone's well at rest. */
-const WELL = ({ minWell, minFace }) => {
+/** What is wrong with a phone's well at rest, and, on a short phone, with
+ *  the words that say what to do. */
+const WELL = ({ minWell, minFace, short }) => {
   const out = [];
+  if (short) {
+    const said = (q, words) => {
+      const e = document.querySelector(q);
+      if (!e || !e.getClientRects().length || !e.getBoundingClientRect().height) return out.push(`${q} is not shown`);
+      if (!words.test(e.textContent)) out.push(`${q} says "${e.textContent}"`);
+      if (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1) out.push(`${q} is cut: ${e.scrollWidth} × ${e.scrollHeight} in ${e.clientWidth} × ${e.clientHeight}`);
+      const lines = Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+      if (lines > 2 && e.textContent.trim()) out.push(`${q} takes ${lines} lines`);
+    };
+    said(".pf-status", /controls reach this patch/);
+    said(".pf-pad-hint", /^then peek, take or pass$/);
+  }
   const well = document.querySelector(".pf-well").getBoundingClientRect();
   const face = document.querySelector(".pf-faces > .pf-face img.face, .pf-faces > .pf-face canvas");
   const f = face ? face.getBoundingClientRect() : { height: 0 };
@@ -286,14 +306,18 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, heig
   });
 }
 
-for (const { width, height } of [{ width: 375, height: 667 }, { width: 390, height: 844 }]) {
+// A short phone's well keeps what the words leave it, down to its floor; a
+// tall one's keeps a face to read.
+const SHORT_WELL = { minWell: 80, minFace: 40, short: true };
+const TALL_WELL = { minWell: 100, minFace: 64, short: false };
+for (const { width, height, at } of [{ width: 375, height: 667, at: SHORT_WELL }, { width: 390, height: 664, at: SHORT_WELL }, { width: 390, height: 844, at: TALL_WELL }]) {
   test.describe(`a phone, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
 
-    test(`the well keeps a face to read and its corner whole at ${width} × ${height}`, async ({ page, app }) => {
+    test(`the well keeps a face to read and its corner whole, and a short phone keeps what to do on screen, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", true);
-      await expect.poll(() => page.evaluate(WELL, { minWell: 100, minFace: 64 }), "what is wrong with the well").toEqual([]);
+      await expect.poll(() => page.evaluate(WELL, at), "what is wrong with the well or the words").toEqual([]);
     });
   });
 }

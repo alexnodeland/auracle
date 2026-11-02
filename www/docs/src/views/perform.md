@@ -60,19 +60,18 @@ lines' room whether it says anything or not, so nothing moves when a
 measurement lands; on a phone on its side the arrow stands over its word
 where the two don't fit side by side.
 
-On a phone held upright shorter than 760 pixels (an iPhone SE's 667, or a
-larger phone with Safari's bars), the well keeps a face you can read: the
-sound's blurb, the line over the controls, each control's two ends and the
-line under the pads give it their room (a screen reader still hears the
-line over the controls and the one under the pads with OFFER, and **HOW IT
-WORKS** names each control's two ends); WANDER's dial is the pads' height.
-
-On a phone held upright with the keys down, 760 pixels tall or more, the
-line over the controls says how many reach the patch, what it is listening
-to, and to turn an amber one to ask for it. With the keys up, on a shorter
-phone, and on a phone on its side, that line goes:
-each control's own line says what it is listening to, and an amber control is
-still the one to turn to ask.
+On a phone held upright with the keys down, the line over the controls
+says how many reach the patch, what it is listening to, and to turn an
+amber one to ask for it, and the line under the pads says what OFFER's
+press does beyond its name. On one shorter than 760 pixels (an iPhone SE's
+667, or a larger phone with Safari's bars) both stay, and the sound's
+blurb and each control's two ends give the well their room (**HOW IT
+WORKS** names each control's two ends); the dials are a little smaller,
+and the well keeps what is left: at 375 × 667, 88 pixels with the first
+steps' pill up and 144 once it has gone. With the keys up, and on a phone
+on its side, the line over the controls goes: each control's own line says
+what it is listening to, and an amber control is still the one to turn to
+ask.
 
 On a phone on its side the well is on the left and the controls one row of
 six on the right; with the keys up the well gives its room to them. Six across, a control's line shows only its one-way arrow; the knobs it
