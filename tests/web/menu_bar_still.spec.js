@@ -49,11 +49,21 @@
 //   the one thing under the lamp; a tap opens the job sheet under the bar,
 //   inside the window, a dialog named by the job's words, saying what the
 //   job is and what its STOP does, the focus on the sheet (a click parks
-//   it on no button); a tap elsewhere closes it; Enter on the lamp opens
-//   it, the focus on STOP, and Esc closes it with the focus back on the
-//   lamp and the model view not raised; its STOP stops the walk; and the
-//   job over, the button and the sheet are gone (with the refit's sheet
-//   open as it lands, the focus to the wordmark). BANK, the
+//   it on no button), shown within the tap's own task (its time to the
+//   painted frame a budget, ADR-025's 100 ms); a second tap on the lamp
+//   closes it, and so does a tap elsewhere; Enter on the lamp opens it, the
+//   focus on STOP, and Esc closes it with the focus back on the lamp and
+//   the model view not raised; Shift+Tab from STOP closes it with the
+//   focus on the lamp, and Tab past STOP (past the sheet itself, for the
+//   refit's, which has none) closes it and goes on to what follows the
+//   lamp in the bar, where it used to leave the page with the sheet open;
+//   a tap on its STOP asks the engine to stop the walk and leaves the
+//   sheet up; and the engine's answer, given as the worker gives it (the
+//   walk itself held from the engine, so the stop is a request with no
+//   walk behind it), takes the job down, and the button and the sheet with
+//   it (with the refit's sheet open as it lands, the focus to the
+//   wordmark). That the stop ends a real walk is
+//   evolve_breeds_beside_you.spec.js's. BANK, the
 //   wordmark, the pill, TAUGHT, MODEL and ⌘K stand where they stood before
 //   the job, while it runs, with the sheet open and once it is over. At a
 //   desk the slot holds the words and STOP and the lamp is no button.
@@ -206,11 +216,12 @@ const BAR_WITH_A_JOB = () => {
   const names = Object.keys(parts);
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (meets(parts[names[i]], parts[names[j]])) clash.push(`${names[i]} meets ${names[j]}`);
   if (form !== "none" && words.scrollWidth > words.clientWidth + 0.5) clash.push(`the words shown are cut: "${words.textContent}"`);
-  // Whether the keyboard reaches the slot's STOP.
+  // Whether the keyboard reaches the slot's STOP: drawn (no `display:
+  // none` on it or around it, though a 1 px slot may clip it unseen),
+  // enabled and in the Tab order. Read, not tried, so the read moves no
+  // focus.
   const stop = document.getElementById("job-stop");
-  stop.focus();
-  const reached = document.activeElement === stop;
-  stop.blur();
+  const reached = stop.checkVisibility({ visibilityProperty: true }) && !stop.disabled && stop.tabIndex >= 0;
   return {
     form,
     shown: form === "none" || getComputedStyle(slot).display === "none" ? "" : words.textContent,
@@ -301,6 +312,38 @@ const BARE_BAR = () => {
   return { x: (brand.right + next.left) / 2, y: brand.top + brand.height / 2 };
 };
 
+/** What Tab reaches after the lamp's button: the first stop of the sound
+ *  in hand (the job slot, ⚡ alone or the lamp alone, has none). */
+const AFTER_THE_LAMP = "inhand-play";
+
+/** A tap on the lit lamp, timed: whether the sheet was shown by the end of
+ *  the click's own task (`inTask`), and how long from the lift to the
+ *  frame that shows it, painted (`ms`: the task after that frame, as
+ *  cmdk.spec.js times the list), on the page's clock, read as the page
+ *  changes rather than by a poll. */
+async function lampTapTimed(page) {
+  await page.evaluate(() => {
+    const T = (window.__lampTimed = { lift: null, at: null, inTask: null });
+    const sheet = document.getElementById("job-sheet");
+    const shown = () => !sheet.classList.contains("hidden");
+    const mo = new MutationObserver(() => {
+      if (!shown()) return;
+      mo.disconnect();
+      requestAnimationFrame(() => {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = () => { T.at = performance.now(); };
+        ch.port2.postMessage(0);
+      });
+    });
+    mo.observe(sheet, { attributes: true, attributeFilter: ["class"] });
+    addEventListener("pointerup", (e) => { T.lift = e.timeStamp; }, { capture: true, once: true });
+    document.getElementById("lamp-btn").addEventListener("click", () => setTimeout(() => { T.inTask = shown(); }, 0), { once: true });
+  });
+  await page.locator("#lamp-btn").tap();
+  await expect.poll(() => page.evaluate(() => window.__lampTimed.at != null && window.__lampTimed.inTask != null), "the timed tap's sheet").toBe(true);
+  return page.evaluate(() => ({ inTask: window.__lampTimed.inTask, ms: window.__lampTimed.at - window.__lampTimed.lift }));
+}
+
 // The lamp opens the job (the maintainer's call of 2026-11-01). On a phone
 // held upright the slot has no room for a job's words or its STOP: the
 // warm start's refit (held from the engine) is the lamp alone, and ⚡
@@ -330,16 +373,32 @@ for (const { width, height, form } of ZAP_SIZES) {
       for (const i of [1, 4, 7]) await items.nth(i).click();
       await page.locator("#warm-go").click();
       await expect(page.locator("#job-text")).toHaveText(REFIT);
+      const refitSheet = { role: "dialog", named: REFIT, says: "Redrawing your taste from everything you taught it.", stop: false, underBar: true, inside: true };
+      // From the keyboard: Enter on the lamp, the focus on the sheet (it has
+      // no STOP), and Tab past it closes it and goes on from the lamp.
+      await page.locator("#lamp-btn").focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => page.evaluate(LAMP), "the refit's sheet, opened with Enter").toEqual({
+        button: { size: "44 × 44", inBar: true, onLamp: true, name: REFIT, expanded: "true" },
+        sheet: refitSheet,
+        focus: "job-sheet",
+      });
+      await page.keyboard.press("Tab");
+      await expect.poll(() => page.evaluate(LAMP), "the refit's sheet, Tab past it").toEqual({
+        button: { size: "44 × 44", inBar: true, onLamp: true, name: REFIT, expanded: "false" },
+        sheet: null,
+        focus: AFTER_THE_LAMP,
+      });
       await page.locator("#lamp-btn").tap();
       await expect.poll(() => page.evaluate(LAMP), "the refit's sheet").toEqual({
         button: { size: "44 × 44", inBar: true, onLamp: true, name: REFIT, expanded: "true" },
-        sheet: { role: "dialog", named: REFIT, says: "Redrawing your taste from everything you taught it.", stop: false, underBar: true, inside: true },
+        sheet: refitSheet,
         focus: "job-sheet",
       });
       // The refit lands with the sheet open: the button and the sheet go,
       // the focus to the wordmark beside the lamp.
       await app.releaseRequests();
-      await app.engine((timeout) => expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout }), { ms: 60_000 });
+      await app.engine((timeout) => expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout }));
       await expect.poll(() => page.evaluate(LAMP), "the lamp, the refit landed").toEqual({ button: null, sheet: null, focus: "brand" });
 
       // ⚡, its walk held.
@@ -374,7 +433,12 @@ for (const { width, height, form } of ZAP_SIZES) {
       await page.locator("#lamp-btn").tap();
       await expect.poll(() => page.evaluate(LAMP), "the sheet, tapped open").toEqual({ button: { ...button, expanded: "true" }, sheet, focus: "job-sheet" });
       expect(await page.evaluate(BAR_BOXES), "the bar with the sheet open").toEqual(before);
+      // A second tap on the lamp closes it.
+      await page.locator("#lamp-btn").tap();
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, the lamp tapped again").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: "" });
       // A tap on the bar where nothing is closes it.
+      await page.locator("#lamp-btn").tap();
+      await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, tapped open again").toEqual(sheet);
       const bare = await page.evaluate(BARE_BAR);
       await page.touchscreen.tap(bare.x, bare.y);
       await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, a tap elsewhere").toBeNull();
@@ -388,18 +452,37 @@ for (const { width, height, form } of ZAP_SIZES) {
       await page.keyboard.press("Escape");
       await expect.poll(() => page.evaluate(LAMP), "the sheet, closed with Esc").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: "lamp-btn" });
       await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+      // Shift+Tab from STOP closes it, the focus back on the lamp; Tab past
+      // STOP closes it and goes on from the lamp to what follows it in the
+      // bar (it used to leave the page, the sheet still open).
+      await page.keyboard.press("Enter");
+      await expect.poll(async () => (await page.evaluate(LAMP)).focus, "the sheet, opened with Enter again").toBe("job-sheet-stop");
+      await page.keyboard.press("Shift+Tab");
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, Shift+Tab from STOP").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: "lamp-btn" });
+      await page.keyboard.press("Enter");
+      await expect.poll(async () => (await page.evaluate(LAMP)).focus, "the sheet, opened with Enter once more").toBe("job-sheet-stop");
+      await page.keyboard.press("Tab");
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, Tab past STOP").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: AFTER_THE_LAMP });
 
-      // Its STOP stops the walk, as the slot's would.
-      await page.locator("#lamp-btn").tap();
-      await expect(page.locator("#job-sheet-stop")).toBeVisible();
+      // Tapped open, shown in the tap's own task, and how long to its frame.
+      const open = await lampTapTimed(page);
+      expect(open.inTask, "the sheet shown in the tap's own task").toBe(true);
+      app.budget("the lit lamp → its job sheet", open.ms, 100);
+      await expect.poll(() => page.evaluate(LAMP), "the sheet, tapped open and timed").toEqual({ button: { ...button, expanded: "true" }, sheet, focus: "job-sheet" });
+      // Its STOP asks the engine to stop the walk, as the slot's would, and
+      // the sheet stays up until the engine answers.
       await page.locator("#job-sheet-stop").tap();
       await expect.poll(async () => (await app.sent({ type: "refine_from_stop" })).length, "STOP's request").toBe(1);
+      await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, STOP tapped").toEqual(sheet);
 
-      // The walk out and back: the job over, the button and the sheet gone
-      // (the focus nowhere, as a tap on STOP leaves it), and the bar where
-      // it stood.
-      await app.releaseRequests();
-      await app.engine((timeout) => expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout }), { ms: 60_000 });
+      // The engine's answer to a stopped ⚡, as the worker gives it
+      // (worker.js `evolveStop`; the walk itself was held from the engine,
+      // and is never let through): the job over, the button and the sheet
+      // gone (the focus nowhere, as a tap on STOP leaves it), and the bar
+      // where it stood.
+      const facts = await app.facts();
+      await app.inject({ type: "evolved_from", seedId: asked.id, childId: 0, reason: "stopped", views: facts.views, status: facts.status, re: asked.rid });
+      await expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/);
       await expect.poll(() => page.evaluate(LAMP), "the lamp, the job over").toEqual({ button: null, sheet: null, focus: "" });
       expect(await page.evaluate(BAR_BOXES), "the bar, the job over").toEqual(before);
     });
