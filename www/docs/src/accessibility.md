@@ -233,8 +233,10 @@ On a phone held upright:
   it opens a small sheet under the menu bar with the job’s words, what it
   is, and its **STOP** while it can be stopped; a tap anywhere else closes
   it. From the keyboard, <kbd>Tab</kbd> reaches the lamp, <kbd>Enter</kbd>
-  opens the sheet with the focus on **STOP**, and <kbd>Esc</kbd> closes it
-  with the focus back on the lamp; a screen reader hears the sheet as a
+  opens the sheet with the focus on **STOP** (or on the sheet, for a job
+  with no **STOP**), <kbd>Esc</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+  closes it with the focus back on the lamp, and <kbd>Tab</kbd> past it
+  closes it and goes on along the menu bar; a screen reader hears the sheet as a
   dialog named by the job’s words. **EVOLVE POOL**’s **STOP** and **STOP
   EVOLVING** in ⚡’s ▾ on PATCH are there too. On a phone under 440 px wide
   the wordmark keeps its lamp and drops its word, so the bar has room for

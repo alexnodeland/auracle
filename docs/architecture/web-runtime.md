@@ -2597,8 +2597,17 @@ keyboard, to its STOP; with a tap or a click, to the sheet itself, since a
 click parks the focus on no button (main.js's click rule: Space on a STOP
 holding the focus would stop the job rather than play). A press anywhere but the sheet
 and the lamp closes it (a capture listener, as KEYS ⋯'s), and so do Esc
-(`escFloats`, the focus back on the lamp, the model view left as it is) and
-the focus leaving it for anything but the lamp. Its words follow the job in
+(`escFloats`, the focus back on the lamp, the model view left as it is),
+Shift+Tab in it (the focus back on the lamp), Tab past its last stop (STOP,
+or the sheet itself for a job with none), which hands the focus to the lamp
+and lets the browser's Tab go on from there to what follows it in the bar,
+as if the sheet stood after the lamp (it is the page's last part, so Tab
+past STOP used to leave the page with the sheet still open), and the focus
+moving to anything else but the lamp. A focus moving to nothing does not
+close it: main.js's click rule takes the focus off a STOP just pressed,
+which leaves the sheet up until the job ends, and a click on a button that
+takes no focus (Safari's and Firefox's on a Mac, the lamp's own) moves it
+nowhere. Its words follow the job in
 place (the estimate counts down in it), so its STOP is never rebuilt under
 a finger; a STOP that goes while it has the focus hands it to the sheet;
 the job over, or its words back in the slot with their STOP, the button and

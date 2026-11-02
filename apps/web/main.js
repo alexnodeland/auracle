@@ -4845,7 +4845,8 @@ $("job-stop").onclick = stopSlotJob;
 // (the slot's tooltip, which a touch screen never shows), and STOP while the
 // job can be stopped, the slot's own. A tap anywhere else closes it, as
 // KEYS ⋯'s does, and so does Esc (`escFloats`), which hands the focus back
-// to the lamp. The button stands over the lamp out of the bar's flow and the
+// to the lamp, and Tab past its last stop, which goes on from the lamp to
+// what follows it. The button stands over the lamp out of the bar's flow and the
 // sheet is outside the bar, so nothing in the bar moves as either comes or
 // goes, nor as a job starts or ends. The sheet's words follow the job
 // (the estimate counts down in it), changed in place, so its STOP is never
@@ -4923,10 +4924,29 @@ $("job-sheet-stop").onclick = stopSlotJob;
 document.addEventListener("pointerdown", (e) => {
   if (jobSheetOpen() && !$("job-sheet").contains(e.target) && !$("lamp-btn").contains(e.target)) setJobSheet(false);
 }, true);
-// The focus leaving it for anything but the lamp (Tab past STOP) closes it.
+// Tab past its last stop (STOP, or the sheet itself for a job with none)
+// closes it and goes on from the lamp, to what follows the lamp in the bar,
+// as if the sheet stood there in the order; Shift+Tab closes it with the
+// focus back on the lamp. The sheet is the page's last part, so Tab past
+// STOP used to leave the page with the sheet still open (#521).
+$("job-sheet").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || !jobSheetOpen()) return;
+  const stop = $("job-sheet-stop");
+  const last = stop.classList.contains("hidden") ? $("job-sheet") : stop;
+  if (!e.shiftKey && e.target !== last) return;
+  if (e.shiftKey) e.preventDefault();
+  setJobSheet(false);
+  // The browser's own Tab then moves on from here.
+  $("lamp-btn").focus();
+});
+// The focus moving to anything else but the lamp closes it. Not a move to
+// nothing: main.js's click rule takes the focus off a STOP just pressed, and
+// a click on a button that takes no focus (Safari, Firefox on a Mac: the
+// lamp itself) moves it nowhere; a press elsewhere is the capture
+// listener's above.
 $("job-sheet").addEventListener("focusout", (e) => {
   const to = e.relatedTarget;
-  if (to && !$("job-sheet").contains(to) && to !== $("lamp-btn")) setJobSheet(false);
+  if (jobSheetOpen() && to && !$("job-sheet").contains(to) && to !== $("lamp-btn")) setJobSheet(false);
 });
 window.addEventListener("resize", () => { if (jobSheetOpen()) placeJobSheet(); });
 

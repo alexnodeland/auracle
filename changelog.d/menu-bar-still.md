@@ -26,7 +26,8 @@
   for the job's words, tap the lit lamp after the wordmark: a small sheet
   under the bar says the job's words and what it is, with STOP while the job
   can be stopped. A tap anywhere else, or Esc, closes it; Tab reaches the
-  lamp and Enter opens it. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ on
+  lamp, Enter opens it, and Tab past it closes it and goes on along the menu
+  bar. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ on
   PATCH, still stop it too. Nothing in the bar moves as the sheet opens or
   as a job starts or ends.
 - **The model view's tag no longer covers the buttons and headings under
