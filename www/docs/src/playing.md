@@ -106,14 +106,13 @@ the keybed starts with as many octaves as fit at that size, and shows that
 many again when you turn the screen (on a tablet two held upright and three
 on its side, on a larger one three and four, on a phone one). **⇕ TALL**
 changes the keys’ height, never how many fit. A phone too narrow for an
-octave of them (under 359 px held upright; on its side under about 720 px,
-or 840 with the arpeggiator’s chip beside the keys) shows C to B, as on a
-320 px phone: the top C is left off, and it is the next octave’s C, which
-the octave’s up arrow brings in as the lowest key. C to B is the least it
-shows. Where even its seven keys don’t fit at 44 px, as on a phone on its
-side under about 677 px wide (796 with the chip), they are drawn narrower
-(on the narrowest, the black keys too, so they never overlap), and every
-note keeps a key under your finger. The octave’s label still names that C,
+octave of them (under 359 px held upright; on its side under 721 px, counting
+only the width clear of its notch) shows C to B, as on a 320 px phone: the
+top C is left off, and it is the next octave’s C, which the octave’s up arrow
+brings in as the lowest key.
+C to B is the least it shows. Where even its seven keys don’t fit at 44 px,
+as on a phone on its side under 676 px clear of its notch, they are drawn
+narrower, and every note keeps a key. The octave’s label names the lowest key,
 and the computer’s keys and MIDI still play every note. The narrow sizes
 center on the computer keyboard’s octave, so what you see matches what your
 keys play. The height and width persist.
@@ -123,7 +122,10 @@ with the keybed the width of the screen under them. On a phone the keys are a
 drawer (**KEYS**, in the bar along the bottom), and **KEYS ⋯** rises from it,
 as wide as the screen. On a phone on its side the drawer is one row, and
 **⇕ TALL** leaves it so, which keeps PERFORM's pads above it in reach: it
-keeps your choice for a taller screen, and its toast says so.
+keeps your choice for a taller screen, and its toast says so. What the
+controls beside the keys say never changes the keys’ width there, or how many
+there are: switching **ARP** on, or its rate, takes no key from under your
+hand.
 
 ## The arpeggiator
 
@@ -142,7 +144,8 @@ keeps your choice for a taller screen, and its toast says so.
 
 While ARP or SYNC runs, a chip at the head of the keys bar’s cluster says what
 it is set to (`arp 1/8 · 120`), and opens the settings again after **KEYS ⋯**
-folds.
+folds. On a phone on its side there is no chip: **KEYS ⋯**, lit, says it under
+its own name and opens the same settings, so the keys keep their width.
 
 The arpeggiator runs inside the audio engine rather than on a page timer, so
 it doesn’t drift, and it doesn’t stutter when the screen is busy.

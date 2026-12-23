@@ -405,7 +405,7 @@ In **KEYS ⋯**:
 |---|---|
 | **HOLD** | Latch notes |
 | **UNI** | All four voices on one note, detuned |
-| **ARP** | Pattern, rate, tempo, range, gate, and swing, shown while it runs. The chip at the head of the bar’s cluster says what it is set to (*arp 1/8 · 120*) and opens them |
+| **ARP** | Pattern, rate, tempo, range, gate, and swing, shown while it runs. The chip at the head of the bar’s cluster says what it is set to (*arp 1/8 · 120*) and opens them; on a phone on its side **KEYS ⋯** says it, under its own name |
 | **SYNC** | Step sequencers play the nearest division of the tempo |
 | **GLIDE** | Glide between single notes; chords stay clean |
 | **⇕ TALL** | A taller keybed (on a phone on its side, kept for a taller screen: the keys stay one row there) |
@@ -424,8 +424,8 @@ On a phone held upright the keys bar is out of the way until you ask for it:
 the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line and the
 keybed under them, and **KEYS** again puts it away. It shows one octave, each
 white key at least 44 px wide, and on a phone narrower than 359 px C to B:
-its top C is the next octave’s lowest key, which the octave’s up arrow
-brings in, and the computer’s keys still play it. **KEYS ⋯** rises from it
+its top C is the next octave’s lowest key, which the octave’s up
+arrow brings in, and the computer’s keys still play it. **KEYS ⋯** rises from it
 as wide as the screen, its controls in full rows, MIDI among them (beside
 **⇕ TALL**).
 

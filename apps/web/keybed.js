@@ -5,10 +5,9 @@
 // octaves that do, and where not even one octave fits, C to B: the top C
 // dropped, which is the next octave's C, so every pitch class keeps a key
 // under a finger. C to B is as little as it shows: where even its seven
-// keys don't fit at 44 px (a phone on its side under about 677 px, or 796
-// with the arp's chip beside the keys) they are drawn as wide as the
-// keybed lets them, narrower than a finger, rather than dropping a note no
-// other key would play. A tablet's bar once drew 15 keys of 18 px between
+// keys don't fit at 44 px (a phone on its side under 676 px wide, inside
+// its insets) they are drawn as wide as the keybed lets them, narrower than
+// a finger, rather than dropping a note no other key would play. A tablet's bar once drew 15 keys of 18 px between
 // the octave and the cluster; now the stylesheet gives the keybed the
 // width of the screen on every touch screen, and this says how much of it
 // fits. Pure: main.js measures the keybed and hands the width in

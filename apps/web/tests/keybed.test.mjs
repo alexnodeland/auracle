@@ -61,12 +61,10 @@ test("where an octave does not fit, C to B, a finger wide a key where its seven 
 });
 
 test("never less than C to B, where its seven keys are narrower than a finger, so no pitch class is left without a key", () => {
-  // The keybed beside a phone's controls on its side: about 310 px at
-  // 667, 262 at 740 with the arp's chip up, 189 at 667 with it. Each is
-  // C–B, drawn as wide as the keybed lets it.
-  assert.equal(shownSpan(48, 310), 11);
-  assert.equal(shownSpan(48, 262), 11);
-  assert.equal(shownSpan(48, 189), 11);
+  // The keybed beside a phone's controls on its side: 304 px at 667, 205
+  // at 568. Each is C–B, drawn as wide as the keybed lets it.
+  assert.equal(shownSpan(48, 304), 11);
+  assert.equal(shownSpan(48, 205), 11);
   assert.equal(shownSpan(12, 88), 11);
   assert.equal(shownSpan(12, 1), 11);
 });

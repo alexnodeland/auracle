@@ -14,16 +14,23 @@
   (`keys_touch.spec.js`, #518).
 - **A phone too narrow for an octave plays C to B.** Where eight white
   keys of 44 px don't fit (a phone under 359 px held upright; on its side,
-  under about 720 px, or 840 with the arpeggiator's chip beside the keys),
-  the keybed drew its octave narrower, down to 38 px a key and 23 with the
-  chip. It now leaves off the top C, which is the next octave's C (the
-  octave's up arrow brings it in as the lowest key), and draws C to B: keys
-  of 45 px on a 320 px phone. Where even those seven don't fit at 44 px, as
-  on a phone on its side under about 677 px (796 with the chip), they are
+  under 721 px, counting only the width clear of its notch), the keybed drew
+  its octave narrower, down to 38 px a key. It now leaves off the top C,
+  which is the next octave's C (the octave's up arrow brings it in as the
+  lowest key), and
+  draws C to B: keys of 45 px on a 320 px phone. Where even those seven
+  don't fit at 44 px, as on a phone on its side under 676 px, they are
   drawn as wide as there is room for, 43 px on a 667 px phone, so every
   note keeps a key under a finger. **SPAN** names the notes shown (*C–B*),
   and the computer's keys and MIDI still play every note
   (`keys_touch.spec.js`, #518).
+- **On a phone on its side the arpeggiator takes no room from the keys.** Its
+  chip (*arp 1/8 · 120*) stood in the row beside them and took 98 to 127 px
+  of their width: on a phone with a notch the keys came to 31 to 40 px while
+  **ARP** or **SYNC** ran, and going from 1/8 to 1/16 could take a key from
+  under your hand. **KEYS ⋯**, which lights while either runs, now says it
+  under its own name and opens the same settings, and nothing beside the keys
+  changes their width (`keys_touch.spec.js`, #518).
 - **On a phone, KEYS ⋯ rises from the keys and takes a finger.** It floated
   in the middle of the screen over PERFORM's dials, its first row a lone
   *midi ?* that did not look like a button, and **SYNC** on a row of its

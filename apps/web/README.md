@@ -421,12 +421,17 @@ to a pinned `role="alert"` strip that stays until resolved.
   an octave fits (a
   phone under 359 px held upright, or on its side beside the drawer's
   controls) the keybed is C to B, the top C dropped (it is the next
-  octave's lowest key), and SPAN's one option reads its notes (*C–B*,
-  `spanLabel`); the saved span stays whole octaves. C to B is the floor:
-  where its seven keys don't fit at 44 px (a phone on its side under about
-  677 px, 796 with the arp's chip) they are drawn narrower rather than
-  leaving a pitch class without a key, and a black key there is at most
-  110% of a white one so two never overlap. While a phone's keys are put
+  octave's lowest key),
+  and SPAN's one option reads its notes (*C–B*, `spanLabel`); the saved span
+  stays whole octaves. C to B is the floor: where its seven keys don't fit
+  at 44 px (a phone on its side under 676 px) they are drawn narrower rather
+  than leaving a pitch class without a key, and a black key there is at most
+  110% of a white one so two never overlap. On its side the drawer is one
+  row, and everything beside the keybed keeps its width whatever it says, so
+  the keybed is the screen's width inside its insets less 362 px: an octave
+  from 721 px. The arp's chip is not in that row (it took 98 to 127 px of
+  the keys, more at 1/16 than at 1/8): KEYS ⋯ says what the chip says under
+  its own name (`#keys-say`, `renderArpChip`). While a phone's keys are put
   away ⌘K's hint for SPAN says nothing (the keybed has no width to fit). A
   touch tablet's bar is two lines, the octave and the cluster over a keybed
   the screen's width.

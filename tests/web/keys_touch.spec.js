@@ -29,8 +29,23 @@
 //   showing, a row more (a control and the gap above it) still fits
 //   between the sheet's top and the menu bar.
 // - On a phone on its side (844 × 390) the drawer keeps one row of one
-//   octave, eight white keys, and a white key is at least 44 px wide, the
-//   arp's chip up too (it was 37). SPAN offers that octave alone.
+//   octave, eight white keys, and a white key is at least 44 px wide. SPAN
+//   offers that octave alone.
+// - On a phone on its side what stands beside the keys takes nothing from
+//   them, whatever it says: with ARP on at 1/8 and 1/16 and 300 BPM, and
+//   with SYNC on alone, the keybed's width, how many keys it draws and the
+//   drawer's height are what they were with both off. So at 844 × 390 with
+//   a 47 px notch and at 852 × 393 with 59 an octave of 44 px keys, at
+//   812 × 375 with 50 C to B at 44, and at 844 × 390 and 740 × 360 with no
+//   notch an octave. (The arp's chip stood in the row and took 98 to 127 px:
+//   37, 35 and 32 px a key on the three with a notch, and at 844 with none
+//   1/16 for 1/8 took the octave's top C away.) KEYS ⋯, lit, says what the
+//   chip says there, a finger's size, and a tap on it opens the settings.
+//   The notch is Chromium's (CDP), and the app's padding is read to prove
+//   it took.
+// - The widths the guide states are where the keybed changes: on its side,
+//   an octave at 721 px and C to B at 720, C to B at 44 px a key at 676 and
+//   narrower at 675.
 // - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
 //   selector beside it") where SPAN has a choice, on the tablet, and not on
 //   a phone, where it offers one octave alone.
@@ -41,25 +56,23 @@
 //   2 px with TALL, which the fit did not pay for: the last key came to
 //   43.25 px at 360 and 43.1 at 1024.)
 // - On a phone too narrow for an octave of 44 px keys (under 359 px held
-//   upright; on its side under about 722 px, or 841 with the arp's chip up
-//   beside the keys) the keybed draws C to B: the top C dropped, which is
+//   upright; on its side under 721 px) the keybed draws C to B: the top C dropped, which is
 //   the next octave's C, so every pitch class keeps a key. At 320 × 568 and
 //   340 × 720 each of its keys is a finger wide, and an octave would not
 //   be. It never draws fewer: where C to B's seven keys don't fit at 44 px
-//   (667 × 375 and 568 × 320, and those and 740 × 360 with the chip up)
-//   they are drawn as wide as the keybed lets them (42.6 and 28.5 px, and
-//   25.5, 11.4 and 35.9 px with the chip, in Chromium), and every pitch
-//   class is still drawn. A black key is 28 px wide or more, but where a
-//   white key is under 25.5 px (568 × 320 with the chip) 110% of a white
-//   one, and two black keys side by side never overlap (a 28 px black key
-//   over an 11 px white one would have covered its neighbour, so a tap
-//   could play the wrong one). The octave's label names the lowest key,
+//   (667 × 375 and 568 × 320) they are drawn as wide as the keybed lets
+//   them (42.7 and 28.5 px, in Chromium), and every pitch class is still
+//   drawn. A black key is 28 px wide or more, but where a white key is
+//   under 25.5 px (a window 500 × 320) 110% of a white one, and two black
+//   keys side by side never overlap (a 28 px black key over a narrow white
+//   one would cover its neighbour, so a tap could play the wrong one). The
+//   octave's label names the lowest key,
 //   X and Z move it as they move an octave (up, the C it dropped is the
 //   lowest key), SPAN's one option reads the notes shown ("C–B"), and the
 //   dropped C still plays from the computer's K and from MIDI, and a finger
 //   on the B plays B (each note counted by its pitch). (An octave was drawn
-//   there at the width there was: 40 px a key at 320, 43 at 340, 38 at 667,
-//   and 23 and 32 at 667 and 740 with the chip.)
+//   there at the width there was: 40 px a key at 320, 43 at 340, 38 at
+//   667.)
 // - On a phone on its side (844 × 390) ⇕ TALL changes no height (a taller
 //   drawer would cover PERFORM's pads), and its toast and title say it is
 //   kept for a taller screen ("Tall keybed on a taller screen. Here the
@@ -305,7 +318,7 @@ for (const [width, height, whites, what, drawer] of [[360, 640, 8, "a phone held
 test.describe("a phone on its side, 844 × 390", () => {
   test.use(phone(844, 390));
 
-  test("on its side the keys' drawer keeps one row and a white key is a finger wide, the arp's chip up too", async ({ page, app }) => {
+  test("on its side the keys' drawer keeps one row and a white key is a finger wide, KEYS ⋯ standing under the menu bar with the arp's settings", async ({ page, app }) => {
     await app.boot();
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
@@ -319,10 +332,7 @@ test.describe("a phone on its side, 844 × 390", () => {
     expect(await page.evaluate(SPAN_OFFERS), "SPAN's offers").toEqual(ONE_OCTAVE);
     await expect(page.locator("#key-span")).toHaveValue("12");
     await page.locator("#arp-btn").tap();
-    await expect(page.locator("#arp-chip")).toBeVisible();
-    const chip = await keybedDrawn(page);
-    expect(chip.whites, "white keys, the arp's chip up").toBe(8);
-    expect(chip.narrowestWhite, "the narrowest white key, the arp's chip up").toBeGreaterThanOrEqual(44);
+    await expect(page.locator("#arp-ctl")).toBeVisible();
     const s = await sheetUp(page);
     expect(s.pop.top, "KEYS ⋯ under the menu bar").toBeGreaterThanOrEqual(s.menubar);
     expect(s.short, "what in KEYS ⋯ is under 44 px tall").toEqual([]);
@@ -403,24 +413,15 @@ async function holds(page, { whites, finger }, lo, what) {
   expect(await page.locator("#key-span").evaluate((s) => s.selectedOptions[0].textContent), `what SPAN reads ${what}`).toBe(reads);
 }
 
-/** ARP on, its chip up: on a phone on its side (`side`) it takes room
- *  beside the keys, and this waits for the keybed to narrow (to a width
- *  read `before`); held upright it sits over the controls, and the keybed
- *  keeps its width. */
-async function chipUp(page, side, before) {
-  await page.locator("#arp-btn").tap();
-  await expect(page.locator("#arp-chip")).toBeVisible();
-  if (side) await expect.poll(() => page.evaluate(DRAWN).then((d) => d.inside), "the keybed narrower beside the chip").toBeLessThan(before);
-}
-
 const SEVEN = { whites: 7, finger: true };
 const SEVEN_NARROW = { whites: 7, finger: false };
-for (const [width, height, side, rest, chip] of [
-  [320, 568, false, SEVEN, SEVEN],
-  [340, 720, false, SEVEN, SEVEN],
-  [667, 375, true, SEVEN_NARROW, SEVEN_NARROW],
-  [568, 320, true, SEVEN_NARROW, SEVEN_NARROW],
-  [740, 360, true, { whites: 8, finger: true }, SEVEN_NARROW],
+// Each with what says ARP is on there: held upright its chip, over the
+// keys; on its side KEYS ⋯ itself, beside them.
+for (const [width, height, keys, says] of [
+  [320, 568, SEVEN, "#arp-chip"],
+  [340, 720, SEVEN, "#arp-chip"],
+  [667, 375, SEVEN_NARROW, "#keys-say"],
+  [568, 320, SEVEN_NARROW, "#keys-say"],
 ]) {
   test.describe(`a phone too narrow for an octave of 44 px keys, ${width} × ${height}`, () => {
     test.use(phone(width, height));
@@ -431,17 +432,19 @@ for (const [width, height, side, rest, chip] of [
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
       await openKeys(page);
-      await holds(page, rest, 60, "at rest");
+      await holds(page, keys, 60, "at rest");
       // X and Z move it an octave, as they move a whole one: up, the C it
       // dropped is the lowest key.
       await page.locator("#oct-up").tap();
-      await holds(page, rest, 72, "an octave up");
+      await holds(page, keys, 72, "an octave up");
       await page.locator("#oct-down").tap();
-      await holds(page, rest, 60, "back down");
-      // The arp's chip takes room beside the keys on a phone on its side,
-      // and the keybed follows it.
-      await chipUp(page, side, (await page.evaluate(DRAWN)).inside);
-      await holds(page, chip, 60, "the arp's chip up");
+      await holds(page, keys, 60, "back down");
+      // ARP on, the bar saying so, the keys are as they were.
+      const { inside } = await page.evaluate(DRAWN);
+      await page.locator("#arp-btn").tap();
+      await expect(page.locator(says)).toBeVisible();
+      await holds(page, keys, 60, "with ARP on");
+      expect((await page.evaluate(DRAWN)).inside, "the keybed's width with ARP on").toBe(inside);
       // The C dropped from the top still plays, from the computer's K and
       // from MIDI, and a finger plays the B.
       await expect(page.locator("#midi-ind")).toContainText("●");
@@ -459,6 +462,131 @@ for (const [width, height, side, rest, chip] of [
     });
   });
 }
+
+/** A phone's notch: `px` each side of the screen, as it is on its side, and
+ *  the home indicator's 21 under it (CDP, so Chromium only). What the app
+ *  pads itself by says it took. */
+async function notch(page, px) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { left: px, right: px, top: 0, bottom: 21 } });
+  await expect(page.locator(".app")).toHaveCSS("padding-left", `${px}px`);
+  await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
+}
+
+/** The keys' row on a phone on its side, once drawn: the keybed's width,
+ *  its keys and the drawer's height, which nothing beside them may
+ *  change. */
+async function sideRow(page) {
+  await keybedDrawn(page);
+  return page.evaluate(() => {
+    const box = (el) => el.getBoundingClientRect();
+    const piano = document.getElementById("piano");
+    const keys = [...piano.querySelectorAll(".pkey")];
+    return { inside: piano.clientWidth, whites: keys.length, narrowest: Math.min(...keys.map((k) => box(k).width)), drawer: box(document.getElementById("keybar")).height };
+  });
+}
+
+/** ARP or SYNC on or off (`#arp-btn`, `#sync-btn`), KEYS ⋯ opened for it
+ *  and folded again. */
+async function turn(page, id, on) {
+  await openKeys(page);
+  await page.locator(id).tap();
+  await expect(page.locator(id)).toHaveAttribute("aria-pressed", String(on));
+  await page.locator("#keys-btn").tap();
+  await expect(page.locator("#keys-pop")).toBeHidden();
+}
+
+/** With ARP on at 1/8, at 1/16 and at 300 BPM, and with SYNC on alone, the
+ *  keys' row is as it is with both off; KEYS ⋯, lit, says which and its
+ *  tempo at each, a finger's size, and a tap on it opens the settings. */
+async function arpTakesNothing(page, { whites }) {
+  const rest = await sideRow(page);
+  expect(rest.whites, "white keys").toBe(whites);
+  expect(rest.narrowest, "the narrowest white key").toBeGreaterThanOrEqual(44);
+  const says = page.locator("#keys-say > span");
+  const keysBtn = page.locator("#keys-btn");
+  await expect(page.locator("#keys-say")).toBeHidden();
+  await turn(page, "#arp-btn", true);
+  await expect(says).toHaveText(["arp 1/8", "120"]);
+  await expect(page.locator("#keys-say")).toBeVisible();
+  await expect(keysBtn).toHaveClass(/\blit\b/);
+  await expect(keysBtn).toHaveAccessibleName("keys ⋯ arp 1/8 120");
+  expect(await sideRow(page), "the keys' row with ARP on").toEqual(rest);
+  const box = await keysBtn.boundingBox();
+  expect(Math.min(box.width, box.height), `KEYS ⋯'s size, ${JSON.stringify(box)}`).toBeGreaterThanOrEqual(44);
+  // Its settings are a tap on it away.
+  await keysBtn.tap();
+  await page.locator("#arp-div").selectOption({ label: "1/16" });
+  await expect(says).toHaveText(["arp 1/16", "120"]);
+  expect(await sideRow(page), "the keys' row at 1/16").toEqual(rest);
+  await page.locator("#bpm").fill("300");
+  await page.locator("#bpm").press("Enter");
+  await expect(says).toHaveText(["arp 1/16", "300"]);
+  expect(await sideRow(page), "the keys' row at 300 BPM").toEqual(rest);
+  await turn(page, "#arp-btn", false);
+  await expect(page.locator("#keys-say")).toBeHidden();
+  await turn(page, "#sync-btn", true);
+  await expect(says).toHaveText(["sync", "300"]);
+  expect(await sideRow(page), "the keys' row with SYNC on").toEqual(rest);
+}
+
+for (const [width, height, px, whites] of [[844, 390, 47, 8], [852, 393, 59, 8], [812, 375, 50, 7]]) {
+  test.describe(`a phone with a notch on its side, ${width} × ${height}`, () => {
+    test.use(phone(width, height));
+
+    test(`with a ${px} px notch at ${width} × ${height} ARP and SYNC take nothing from the keys, and KEYS ⋯ says what they are set to`, async ({ page, app, browserName }) => {
+      // eslint-disable-next-line playwright/no-skipped-test -- a notch is Chromium's safe-area override (CDP), and no other browser has one
+      test.skip(browserName !== "chromium", "a notch is Chromium's safe-area override (CDP)");
+      await app.boot();
+      await notch(page, px);
+      await page.locator("#keys-toggle").tap();
+      await expect(page.locator("#keybar")).toBeVisible();
+      await arpTakesNothing(page, { whites });
+    });
+  });
+}
+
+for (const [width, height] of [[844, 390], [740, 360]]) {
+  test.describe(`a phone with no notch on its side, ${width} × ${height}`, () => {
+    test.use(phone(width, height));
+
+    test(`at ${width} × ${height} ARP and SYNC take nothing from the keys, 1/16 no more than 1/8, and KEYS ⋯ says what they are set to`, async ({ page, app }) => {
+      await app.boot();
+      await page.locator("#keys-toggle").tap();
+      await expect(page.locator("#keybar")).toBeVisible();
+      await arpTakesNothing(page, { whites: 8 });
+    });
+  });
+}
+
+test.describe("the widths the guide states, on a phone on its side", () => {
+  test.use(phone(721, 390));
+
+  test("on its side the keybed shows an octave from 721 px and C to B under it, a finger wide a key from 676 px", async ({ page, app }) => {
+    await page.addInitScript(FAKE_MIDI);
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    // MIDI's longest word there, a device connected: it takes no key either.
+    await expect(page.locator("#midi-ind")).toContainText("●");
+    const at = async (width) => {
+      await page.setViewportSize({ width, height: 390 });
+      const { whites, narrowest } = await sideRow(page);
+      return { whites, finger: narrowest >= 44 };
+    };
+    expect(await at(721), "at 721 px").toEqual({ whites: 8, finger: true });
+    expect(await at(720), "at 720 px").toEqual({ whites: 7, finger: true });
+    expect(await at(676), "at 676 px").toEqual({ whites: 7, finger: true });
+    expect(await at(675), "at 675 px").toEqual({ whites: 7, finger: false });
+    // Where a white key is under 25.5 px a black one is 110% of it, and none
+    // runs over the next.
+    await page.setViewportSize({ width: 500, height: 320 });
+    const narrow = await keybedDrawn(page);
+    expect(narrow.narrowestWhite, "a white key at 500 px").toBeLessThan(25.5);
+    expect(narrow.narrowestBlack, "a black key at 500 px").toBeGreaterThanOrEqual(1.1 * narrow.narrowestWhite - 0.5);
+    expect(narrow.blackOverlap, "a black key over the next at 500 px").toBeLessThanOrEqual(0);
+  });
+});
 
 test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
   test.use(phone(844, 390));

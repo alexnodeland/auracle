@@ -781,7 +781,9 @@
     <div class="piano" id="piano" role="group" aria-label="Musical keyboard"></div>
     <!-- The cluster: volume, MIDI and REC in reach, and KEYS ⋯ for how the
          keybed plays. While ARP or SYNC runs, the chip says what it is set
-         to and opens the same settings. -->
+         to and opens the same settings; on a phone on its side, where the
+         keybed is in this row, KEYS ⋯ says it instead (`keys-say`), in the
+         width it has. -->
     <div class="keys-cluster">
       <button type="button" class="perf-sel arp-chip hidden" id="arp-chip" aria-controls="keys-pop" aria-expanded="false" title="Arp and tempo settings"></button>
       <label class="perf-glide vol mono" title="Master volume: live keys and every ▶"><span class="pc-cap">vol</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Master volume"><span class="pc-val" id="vol-val">−2 dB</span></label>
@@ -791,7 +793,7 @@
       </div>
       <button class="util-btn" id="rec-btn" type="button" title="Record what you play; stop to download a WAV"><span class="rec-mark">●</span> <span class="rec-w">rec</span></button>
       <div class="keys-more">
-        <button class="util-btn" id="keys-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="keys-pop" title="How the keybed plays: hold, unison, arp, sync, glide, its size, and silence">keys ⋯</button>
+        <button class="util-btn" id="keys-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="keys-pop" title="How the keybed plays: hold, unison, arp, sync, glide, its size, and silence">keys ⋯ <span class="keys-say hidden" id="keys-say"><span></span> <span></span></span></button>
         <!-- Everything else the keybed does, one press away. It stays open
              while you play through it (the keybed, the octave, HOLD: an
              arpeggio is set up by latching a chord and then setting the rate

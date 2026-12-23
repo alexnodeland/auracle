@@ -6471,6 +6471,16 @@ button.midi-ind:hover, button.midi-ind:focus-visible { border-color: var(--hairl
                     linear-gradient(135deg, var(--silk-dim) 50%, transparent 50%),
                     linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
 }
+/* On a phone on its side the keybed shares the row, so KEYS ⋯ says the
+   chip's words instead, under its own and in the width it has (shown there,
+   in the last section). */
+.keys-say {
+  display: none;
+  font-family: var(--font-mono);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
 /* …inside KEYS ⋯, which floats above the dock rather than growing it. As a
    third row of the dock it widened a column by ~120 px and made the dock
    taller, so switching the arp on moved every key out from under the hand
@@ -8917,9 +8927,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    where its pitch class puts it (.pc1 to .pc10) rather than reaching into
    the white key on its right. */
 /* The floor gives way only where C to B is drawn narrower than a finger
-   and a white key is under 25.5 px (a 568 px phone on its side with the
-   arp's chip up): a black key there is at most 110% of a white one, so two
-   black keys side by side never overlap and a tap plays the key under it.
+   and a white key is under 25.5 px (a window on its side under 547 px, or a
+   568 px phone with insets): a black key there is at most 110% of a white
+   one, so two black keys side by side never overlap and a tap plays the key
+   under it.
    And the tall keybed keeps the 1 px line between its white keys: a
    heavier one is width the fit does not pay for (at 360 px the last key
    came to 43.25 px, and at 1024 the third octave's to 43.1), and TALL is
@@ -8938,26 +8949,39 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .app.bigkeys .piano { height: clamp(160px, 32vh, 260px); }
 }
 /* A phone on its side keeps its drawer one row, so the level over it keeps
-   its room (a second line hid PERFORM's pads), and the row gives the keybed
-   what it can: the octave's arrows close, the volume without its words,
-   REC its dot, and the keybed as tall as the drawer was. ⇕ TALL leaves it
-   so, as it always has here: a taller drawer covers PERFORM's pads too. An
-   octave of 44 px keys fits beside them from about 722 px wide, and from
-   841 with the arp's chip up too; on a narrower phone the keybed draws C
-   to B, at 44 px a key from about 677 px (796 with the chip) and narrower
-   under that. */
+   its room (a second line hid PERFORM's pads), and the keybed as tall as the
+   drawer was. ⇕ TALL leaves it so, as it always has here: a taller drawer
+   covers PERFORM's pads too. */
 @media (max-height: 500px) and (max-width: 999px) {
   .keybar { gap: var(--s2); padding: var(--s2); }
   .piano { height: 64px; }
   .keys-side { width: auto; flex-direction: row; align-items: center; }
   .keys-side .panel-label { display: none; }
-  .keys-side .oct { gap: 0; }
-  .kcap#oct-down, .kcap#oct-up { border-color: transparent; background: none; box-shadow: none; }
   .keys-cluster { gap: var(--s1); }
+}
+/* The row gives the keybed what it can: the octave's arrows
+   close, the volume without its words, REC its dot, and KEYS ⋯ saying what
+   the arp's chip says (`keys-say`), in the width it has. Nothing beside the
+   keys changes its width with what it says (MIDI's state is held to its
+   box), so the keybed is always the window's width, inside a phone's
+   insets (`.app` is padded by them), less 362 px: an octave of 44 px keys
+   (359 px) from 721 px, C to B under that, at 44 px a key (314 px) from
+   676 px and narrower on the smallest phones. The chip stood in this row
+   and took 98 to 127 px of the keys: a phone with a notch had keys of 31
+   to 40 px while ARP or SYNC ran, and at 844 px with none, 1/16 for 1/8
+   dropped a key under the player. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .keys-side .oct { gap: 0; }
+  #oct-label { min-width: 26px; }
+  .kcap#oct-down, .kcap#oct-up { border-color: transparent; background: none; box-shadow: none; }
   .keys-cluster .vol :is(.pc-cap, .pc-val) { display: none; }
   #vol { width: 44px; }
   #rec-btn { position: relative; width: 44px; min-width: 44px; padding: 0; }
   #rec-btn .rec-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #arp-chip { display: none; }
+  .midi-ind { width: 48px; padding-left: 0; padding-right: 0; text-align: center; white-space: nowrap; }
+  #keys-btn { width: 66px; padding-left: 0; padding-right: 0; }
+  .keys-say { display: grid; justify-items: center; }
 }
 /* A phone held upright: the keybed the screen's whole width, edge to edge,
    so one octave's white keys are a finger wide down to a 360 px phone

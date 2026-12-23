@@ -6682,10 +6682,11 @@ const PIANO_HI = 84; // C6
 // wide, so the keybed shows the span chosen where it fits at that size,
 // else the most octaves that do, and where not even one does (a small
 // phone), C to B, the top C dropped, which is the next octave's C (X brings
-// it up as the lowest key); where even C to B's seven keys don't fit at
-// 44 px (a phone on its side under about 677 px) they are drawn narrower
-// rather than dropping a pitch class (keybed.js `shownSpan`, over the width
-// the stylesheet gives the keybed: the screen's, on a touch screen). A
+// it up as the lowest key); where even C to B's seven
+// keys don't fit at 44 px (a phone on its side under 676 px, inside its
+// insets) they are drawn narrower rather than dropping a pitch class
+// (keybed.js `shownSpan`, over the width the stylesheet gives the keybed:
+// the screen's, or on a phone on its side what one row leaves it). A
 // tablet's bar once drew 15 keys of 18 px, and a 320 px phone an octave of
 // 40. MIDI and the computer's keys play every pitch all the same: a note
 // with no key drawn lights nothing.
@@ -6706,9 +6707,9 @@ let builtSpan = null;
  *  keybed runs edge to edge); on one on its side one octave, as its
  *  drawer's one row never holds two (two need 674 px beside about 360 of
  *  controls, and a short screen is at most 999 wide). That one is only a
- *  guess under about 720 px, where the row holds C to B: the keybed is
- *  built again for its width before the drawer is first drawn, and while
- *  the drawer is away ⌘K's hint for SPAN says nothing. */
+ *  guess under 721 px, where the row holds C to B: the keybed is built
+ *  again for its width before the drawer is first drawn, and while the
+ *  drawer is away ⌘K's hint for SPAN says nothing. */
 function keybedRoom() {
   const most = KEY_SPANS[KEY_SPANS.length - 1];
   return shownSpan(most, $("piano").clientWidth) ?? (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(most, window.innerWidth));
@@ -7294,7 +7295,8 @@ function repaintSyncedRates() {
 // cluster. HOLD, UNI, ARP, SYNC, glide, the keybed's height and span, and
 // silence; and while ARP or SYNC runs, their settings (the arp's drawer, as
 // it was). The chip in the cluster says what the arp is set to, "arp 1/8 ·
-// 120", and opens the same settings; KEYS ⋯ is lit while any of HOLD, UNI,
+// 120", and opens the same settings (on a phone on its side KEYS ⋯ says it
+// itself, `renderArpChip`); KEYS ⋯ is lit while any of HOLD, UNI,
 // ARP or SYNC is on, and its title names them, so a keybed that plays
 // differently says so on the bar.
 //
@@ -7312,7 +7314,16 @@ function renderArpChip() {
   const on = perf.arp || perf.sync;
   chip.classList.toggle("hidden", !on);
   const rate = $("arp-div").selectedOptions[0]?.textContent || "";
-  chip.textContent = perf.arp ? `arp ${rate} · ${perf.bpm}` : `sync · ${perf.bpm}`;
+  const what = perf.arp ? `arp ${rate}` : "sync";
+  chip.textContent = `${what} · ${perf.bpm}`;
+  // The same reading under KEYS ⋯'s own word, a line each, for a phone on
+  // its side: there the keybed shares the row, and a chip in it took 98 to
+  // 127 px of the keys, more at 1/16 than at 1/8 (the stylesheet shows one
+  // or the other).
+  const say = $("keys-say");
+  say.classList.toggle("hidden", !on);
+  say.firstElementChild.textContent = what;
+  say.lastElementChild.textContent = String(perf.bpm);
 }
 function keysPopOpen() {
   return !$("keys-pop").classList.contains("hidden");
