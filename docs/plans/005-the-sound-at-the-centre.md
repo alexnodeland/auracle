@@ -257,11 +257,11 @@ Tasks still open, each an issue (`docs/process.md`):
        foot. It writes through `sendEdit` and the ordered lane, holding
        `knobDragging` while a finger is down;
      - **cables by measured level:** the workbench's audio cables at rest
-       carry the level `cable_levels` measured (−54 to 0 dB re 1 V, the
-       meter's mapping), with the specimen's level mark on each, asked once
+       carry the level `cable_levels` measured (−18 to +18 dB re 1 V since
+       #642, `cableLight`; −54 to 0 as built), with the specimen's level mark on each, asked once
        an edit settles while PATCH is shown; a structure not yet measured is
        unlit with hollow marks. Modulation cables are not measured: unlit, no
-       mark, still pulsing at their modulator's rate as set (`modBreath`);
+       mark, still pulsing at their modulator's rate (`cableRate`);
      - **from nothing:** NEW PATCH (one `edit_set_tree`: the root becomes an
        empty `Silence` socket, the amp is kept), CLEAR and BACK TO ‹name›
        (Esc), each with an undo; deleting a source now leaves its socket

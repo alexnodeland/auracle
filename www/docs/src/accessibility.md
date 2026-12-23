@@ -329,7 +329,11 @@ patch in PATCH.
 ## Motion
 
 The rack pulses modulation cables at their modulator’s rate. That pulse is
-information, not decoration.
+information, not decoration, and never faster than three times a second: a
+faster modulator’s cable holds still, and the words beside it give the rate. A
+cable whose modulator doesn’t repeat, or that joins modulators at different
+rates, holds still too. With your system’s reduced motion setting on, none of
+them pulse.
 
 Moving between the levels, the level you leave fades and the one you reach
 comes in from the other side while the face of the sound you’re playing

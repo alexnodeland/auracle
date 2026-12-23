@@ -44,19 +44,27 @@ everywhere in the instrument.
   backwards.
   Each carries light by its level: once an edit settles, the engine renders
   the phrase once more and measures every audio cable, and the brighter the
-  cable, the louder the signal on it. A mark on its middle lights one bar per
-  third of the meter's range (−54 dB to 0 dB re 1 V); point at it for the
-  number, *measured at rest: −14 dB*. Until a new structure is measured its
+  cable, the louder the signal on it. A mark on its middle lights one, two or
+  three bars: up to −6 dB, up to +6 dB, or louder (re 1 V; the levels patches
+  really carry run from about −34 to +15 dB). A cable with nothing on it lights
+  none. Point at the mark for the number, *measured at rest: −14 dB*. Until a
+  new structure is measured its
   cables sit dim and its marks hollow, and after a knob turn the marks go
   hollow until the change is measured. While notes sound, the cables move at
-  the level the live voice measures instead.
+  the level the live voice measures instead, and one with nothing on it stops.
 - **Modulation cables** are dashed amber, and each one ends in a named
   destination under its module: `PITCH`, `THRESHOLD`, `MORPH`, `DEPTH` (one
   nothing is plugged into is drawn faintly until you point at the module). A modulation cable
   pulses at its modulator’s rate, so you can see a 0.2 Hz sweep before you
   hear it, and it says how far and how fast it moves the knob: *depth 25% ·
-  0.51 Hz*, the module's mod depth and the modulator's rate as their knobs are
-  set. It is not measured, so it has no level mark and carries no light.
+  0.51 Hz*, the module's mod depth and the modulator's rate as they sound now,
+  **PERFORM**'s moves and **SYNC** included. A step sequencer's or a clocked
+  modulator's pulses once a step. Past
+  three times a second it holds still and leaves the rate to the words, since
+  faster flashing can be harmful. One from an envelope or a follower, which
+  doesn't repeat, never pulses, nor does one joining modulators that run at
+  different rates. It is not measured, so it has no level mark and carries no
+  light.
 - **The last module** is always `ENV / OUT`: the amp envelope. Every patch has
   one, with a limiter before it that you can’t remove. Its lead runs to
   **OUT**, and past OUT stands the sound's [face](./faces.md), measured on its

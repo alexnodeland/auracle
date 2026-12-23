@@ -266,6 +266,34 @@ async function pinPulls(app, sure, unsure) {
   await app.inject({ type: "fitted", views: { ...f.views, styles }, status: f.status });
 }
 
+/** How many taps the next reading of the live meter has with a level on any:
+ *  resolves once the audio thread has posted one. */
+const tapsHeard = (page) => page.evaluate(() => new Promise((done) => {
+  const { port } = window.__aur.getLive().node;
+  const hear = (e) => {
+    if (e.data.type !== "meter" || !e.data.db.some(Number.isFinite)) return;
+    port.removeEventListener("message", hear);
+    done(e.data.db.length);
+  };
+  port.addEventListener("message", hear);
+}));
+
+/** Hand the page a reading of the live meter (dB, one per tap), as the audio
+ *  thread would, the moment the cables stop flowing: after the page has put
+ *  the meter off, and before the audio thread can answer that it is. Resolves
+ *  once its handler has run. */
+const landLateLevels = (page, db) => page.evaluate((levels) => new Promise((done) => {
+  const svg = document.getElementById("rack-svg");
+  const watch = new MutationObserver(() => {
+    if (svg.classList.contains("flowing")) return;
+    watch.disconnect();
+    const data = { type: "meter", db: levels };
+    window.__aur.getLive().node.port.dispatchEvent(new MessageEvent("message", { data }));
+    done();
+  });
+  watch.observe(svg, { attributes: true, attributeFilter: ["class"] });
+}), db);
+
 module.exports = {
-  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLateLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };
