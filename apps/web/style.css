@@ -5655,9 +5655,10 @@ input[type="range"]::-moz-range-thumb {
   min-width: 0;
   min-height: 0;
 }
-/* On a tablet held upright the column's parts stand closer, which leaves a
-   toast the band over the controls: 8 px lower, it had nowhere to stand but
-   over B's words (768 x 1024). */
+/* On a tablet held upright, and in a window as narrow, the column's parts
+   stand closer, which makes up for the line under the pads: a toast keeps
+   the band over the controls (744 x 1133, 834 x 1112), and the hood its
+   fifth row (701 x 900). */
 @media (min-width: 701px) and (max-width: 1180px) {
   .pf-right { gap: var(--s3); }
 }
@@ -9448,7 +9449,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    200) the two faces stand two of those lines higher, B's words running
    down into that band: so all of them are said, under B's floor, above
    BLEND (#520: at 1280 x 800 and 1024 x 768 the second line rose four and
-   five lines over B's face). */
+   five lines over B's face). Three lines higher in a well under 400 px tall
+   on a touch screen, whose corner takes 16 px more (1024 x 768, the keys on
+   two lines). */
 .pf-offer.ready .pf-offer-body, .pf-ghost-body { top: auto; bottom: 0; min-height: 18%; align-content: start; }
 .pf-offer, .pf-offer-ghost { container: pf-offer / inline-size; }
 @container pf-offer (max-width: 199px) {
@@ -9457,8 +9460,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 @media (min-width: 701px) and (min-height: 501px), (min-width: 1000px) {
   @container pf-well (max-width: 485px) and (min-height: 160px) {
-    .pf-well.offered .pf-faces { bottom: calc(var(--s7) + var(--s2) + 2 * 1.35 * var(--t-label)); }
-    .pf-offer.ready .pf-offer-body { bottom: calc(-2 * 1.35 * var(--t-label)); min-height: calc(18% + 2 * 1.35 * var(--t-label)); }
+    .pf-well.offered .pf-faces { --pf-lift: calc(2 * 1.35 * var(--t-label)); bottom: calc(var(--s7) + var(--s2) + var(--pf-lift)); }
+    .pf-offer.ready .pf-offer-body { bottom: calc(-1 * var(--pf-lift)); min-height: calc(18% + var(--pf-lift)); }
+  }
+  @media (pointer: coarse) {
+    @container pf-well (max-width: 485px) and (min-height: 160px) and (max-height: 399px) {
+      .pf-well.offered .pf-faces { --pf-lift: calc(3 * 1.35 * var(--t-label)); }
+    }
   }
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
