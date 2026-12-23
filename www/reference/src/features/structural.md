@@ -53,9 +53,9 @@ would render it beside coefficients fitted on hundreds, at the same visual
 weight.
 
 Measured over 1,200 draws, the extreme case: each of the four CV processors
-appears in under 4% of patches and each of the six combiners in **under 1%**. A
-column that is zero in 99 rows of every 100 is not a coefficient, it is a
-rounding error with a name in the UI.
+appears in under 4% of patches and each of the six combiners in **about 1% or
+less**. A column that is zero in 99 rows of every 100 is not a coefficient, it
+is a rounding error with a name in the UI.
 
 Sixteen sparse columns would also cost sixteen dimensions of posterior variance
 for the cold start to pay down before the model says anything at all.
@@ -172,7 +172,7 @@ reconstructed. `n_dynamics` supplies three of the six binary terms and nothing
 supplies the other three.
 
 Confirmed empirically: on the 1,200-draw sweep every structural coordinate comes
-back well under 10, with `n_dynamics` at **1.7** (1.9 when this was first
+back well under 10, with `n_dynamics` at **1.5** (1.9 when this was first
 measured).
 
 ### `depth`, a weaker but real argument
@@ -183,16 +183,16 @@ per-feature weights as though they were. Dropped.
 
 ## Health of the retained set
 
-Every family count comes back **at 3.0 or under** on the 1,200-draw sweep, the
-highest being `n_noise`. That is the reason the families exist; forty separate
+Every family count comes back **at 3.1 or under** on the 1,200-draw sweep, the
+highest being `n_lfo`. That is the reason the families exist; forty separate
 module columns would not have managed it. The term-level numbers run higher,
-and still well under 10: `amp_attack` is the highest of all twenty-six at 6.3,
-then `mod_density` 4.6, `amp_release` 4.3 and `mod_depth_mean` 4.1.
+and still well under 10: `amp_attack` is the highest of all twenty-six at 4.7,
+then `amp_release` 4.5, `mod_density` 4.1 and `mod_depth_mean` 3.5.
 
 When the three most recent additions arrived they measured `n_mod_shape` 1.6,
 `n_mod_logic` 1.3 and `mod_depth_mean` 3.8, with `mod_density` rising from 2.7
 to 4.1 as the one visible cost of adding a second modulation-shape coordinate
-beside it. The same sweep today reads 1.8, 1.2, 4.1 and 4.6.
+beside it. The same sweep today reads 1.7, 1.2, 3.5 and 4.1.
 
 Reproduce with:
 

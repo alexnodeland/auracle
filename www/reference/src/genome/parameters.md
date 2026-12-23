@@ -1,7 +1,8 @@
 # Parameter sites and their domains
 
-<p class="lede">Every continuous knob in the genome is a draw from
-$\mathrm{Uniform}(0,1)$. The musical meaning is the compiler’s job.</p>
+<p class="lede">Every continuous knob in the genome is a number in $[0,1)$,
+drawn evenly unless it is one of three. The musical meaning is the compiler’s
+job.</p>
 
 ## One domain, everywhere
 
@@ -16,7 +17,8 @@ pub fn in_domain(v: f64) -> bool {
 
 Every continuous site is normalized to $[0,1)$ and the mapping to Hz, seconds,
 dB, or cents happens in the compiler. **Half-open**, because that is what
-$\mathrm{Uniform}(0,1)$ is: fugue’s `log_prob` is $-\infty$ at $x \ge 1$. The
+$\mathrm{Uniform}(0,1)$ is, and the [shaped draws](#three-shaped-knobs) with it:
+`log_prob` is $-\infty$ at $x \ge 1$. The
 domain used to be `0.0..=1.0`, which made exactly `1.0` legal here and
 impossible under the prior: a knob dragged to its stop, two shipped presets,
 and the default vibrato insert all had $\log p = -\infty$, so `init_from`
@@ -26,11 +28,12 @@ than the next float down so that a JSON round trip cannot put it back on the
 boundary. No mapping in the compiler can hear the difference. Three things fall
 out of the shared domain:
 
-- **The prior is trivially correct.** $\mathrm{Uniform}(0,1)$ at every site,
-  with no per-parameter range table to get wrong.
+- **The prior needs no range table.** Every site has the same support, so
+  there is no per-parameter range to get wrong; a shaped knob is likelier in
+  one part of it, and keeps all of it.
 - **A proposal cannot leave the domain.** MH moves are in normalized space.
 - **The panel can read in musical units** (`840 Hz`, `24 ms`, `−6.0 dB`, `+12
-  ¢`) while the genome stays uniform. The knob and the number under it are two
+  ¢`) while the genome stays on one scale. The knob and the number under it are two
   representations of the same site.
 
 Note that `in_domain` requires **finite**: `NaN` compares false against every
@@ -50,6 +53,56 @@ for.
 It is not a substitute for [vetting](../audition/vetting.md), which catches
 pathology that arises from *composition*: a bounded resonant filter fed by a
 bounded distortion fed by a bounded fold can still scream.
+
+## Three shaped knobs
+
+Three knobs are not drawn evenly, because an even draw of them is seldom what
+anyone wants to play. Each is cut into bands, and a band takes a fixed share of
+the draws, evenly within it (`KnobBands`, in `prior.rs`):
+
+| Site | Most draws | The rest | Constant |
+|---|---|---|---|
+| `#det` of a VCO | 80% within 10 cents of the note | out to ±50 cents | `DETUNE` |
+| `#mdepth` of a VCO or a supersaw | 75% within 30 cents | out to ±6 semitones | `PITCH_DEPTH` |
+| `amp#attack` | 90% from 1 ms to 1 s, evenly on a log scale | 1 s to 10 s | `AMP_ATTACK` |
+
+Played through the live engine, the 400 sounds of ten fresh pools compare like
+this with the same seeds’ sounds when the three were drawn evenly:
+
+| Of 400 dealt sounds | Even | Shaped |
+|---|---|---|
+| Pitch modulation takes it off its note | 128 | 42 |
+| Over 10 cents off the key, of those with a pitch to read | 131 of 307 | 51 of 309 |
+| Over 1 s to come up at C4 | 110 | 56 |
+| Two oscillators, 5 to 30 cents apart | 23 of 39 | 24 of 50 |
+
+The last row is the one that was not to change: detune between two oscillators
+is character, and only the offset from the key is a fault. Two sounds of one
+pool are as far apart as they were (a median of 1.28 spreads, 1.27 before).
+
+**The shape is on the draw, not on the knob.** The compiler maps a knob’s value
+to cents or seconds as it always did, so a preset, a saved session and a shared
+patch sound the same under any shape.
+
+**No value is out of reach.** Every band has a density above zero, so a siren, a
+sour unison and a ten-second swell are still drawn, now and then, and still
+bred from: at density zero $\log p$ would be $-\infty$, and refinement would
+refuse to start from a patch whose knob a hand had put there. A flat band also
+exerts no pull within itself. A walk that starts from a slow pad moves its
+attack as freely as before, and only the step across the band’s edge is weighed
+by the ratio of the two densities.
+
+**Every move reads the same shape.** The fill draws from it. A generation, ⚡
+and PERFORM’s offers walk a target it is part of, so a knob they move settles in
+the common band as a draw does, unless your taste pulls it out. Wander’s drift
+weighs its steps by it too ([The target](../search/target.md)).
+
+**One shape serves a lone oscillator and a stack.** A detune is an offset from
+the key when an oscillator is alone, and beating when there are two. The grammar
+draws each oscillator without knowing what stands beside it, and a centered shape
+does both jobs: the note stays put, and two oscillators each a few cents off sit
+apart by a few cents more. A supersaw’s `#det` is not an offset but the spread
+of its own seven saws around the note, so it is drawn evenly.
 
 ## Latent sites
 

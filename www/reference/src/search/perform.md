@@ -181,8 +181,8 @@ $$
 Purity and reach below are computed from the clamped travel $t$, so they
 describe the move the control actually makes.
 
-The upper clip is `KNOB_MAX`. Every continuous site is $\mathrm{Uniform}(0,1)$
-on the half-open interval, so a knob at exactly $1$ has log-prior $-\infty$ and
+The upper clip is `KNOB_MAX`. Every continuous site is drawn on the half-open
+interval $[0,1)$, so a knob at exactly $1$ has log-prior $-\infty$ and
 would make the patch un-evolvable. A performance gesture must never do that.
 
 **Reach** is the predicted movement along $\hat e$ at a full turn, in $z$
@@ -428,15 +428,19 @@ not say a patch *can't*).
 
 | Control | Wired | Named way | Bound | |
 |---|---|---|---|---|
-| Bright | 139 | 82% | 0.746 | passes |
-| Snap | 231 | 83% | 0.776 | passes |
-| Motion | 108 | 60% | 0.506 | |
-| Body | 19 | 32% | 0.151 | |
-| Grit | 5 | 100% | 0.556 | |
-| Space | 73 | 99% | 0.924 | passes |
+| Bright | 145 | 83% | 0.764 | passes |
+| Snap | 233 | 84% | 0.783 | passes |
+| Motion | 121 | 59% | 0.496 | |
+| Body | 62 | 66% | 0.535 | |
+| Grit | 4 | 75% | 0.294 | |
+| Space | 73 | 96% | 0.884 | passes |
 
-Of the palette's twelve, Warmth, Thump, Round, Distance, Haze and Bite pass;
-Air, Heft, Punch, Throb, Sway and Lo-fi do not. `shipped_wirings.rs` pins the
+Of the palette's twelve, Warmth, Thump, Round, Distance and Bite pass; Air,
+Heft, Punch, Throb, Sway, Haze and Lo-fi do not. The pool sounds are the
+grammar's draws, so a change to what it draws moves the counts: when it came to
+draw [three knobs](../genome/parameters.md#three-shaped-knobs) by their shapes,
+Warmth crossed the line upward (0.668 to 0.727) and Haze fell just under it
+(0.732 to 0.696). `shipped_wirings.rs` pins the
 list. By ear, rendering each gated control turned fully up and fully down on a
 fresh session's 40 sounds (`wire_predict --shipped`), 81% moved the named way
 turned up and 66% both ways (ungated, 66% and 55%), and the prediction wires
@@ -738,7 +742,7 @@ starts every fresh chain at a step of scale 1 on each site and adapts it only
 after ten proposals there, so on a unit-interval knob each step of a short
 walk is a Gaussian as wide as the whole range, reflected back into it: close to
 a fresh draw. An offer of 8 steps with every site but the live knobs locked
-moved its farthest knob 0.36–0.68 of its range over the table’s 12 presets
+moved its farthest knob 0.29–1.00 of its range over the table’s 12 presets
 (its last row). A drift should wander, and how far is the Wander dial’s to say.
 
 | Wander | Steps | $\sigma$ | Farthest knob moved (12 presets) |
@@ -746,7 +750,7 @@ moved its farthest knob 0.36–0.68 of its range over the table’s 12 presets
 | drift, at its start | 8 | 0.05 | 0.06–0.14 |
 | drift, at its top | 18 | 0.08 | 0.15–0.33 |
 | roam, at its top | 40 | 0.15 | 0.25–0.61 |
-| *refinement’s kernel, the live knobs alone* | 8 | 1, at first | 0.36–0.68 |
+| *refinement’s kernel, the live knobs alone* | 8 | 1, at first | 0.29–1.00 |
 
 (`cargo run -p auracle-session --example drift_distance --release`.) Within
 each zone the pace rises linearly with the dial (`wanderPace`, in
