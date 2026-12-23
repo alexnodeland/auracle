@@ -4635,11 +4635,9 @@ g:hover > .knob-arc, .dragging > .knob-arc, .knob-arc.modulated {
 g:hover > .knob-arc.modside, .dragging > .knob-arc.modside, .knob-arc.modside.modulated {
   filter: drop-shadow(0 0 3px var(--phos-b-55));
 }
-/* A knob a cable is actually driving pulses at rest — the one place on the
-   plate where "something else is turning this" has to be legible without
-   tracing the amber run back to its source. */
-.knob-arc.modulated { animation: arcbreathe 2.4s ease-in-out infinite; } /* token-exempt: a loop's period, not a transition */
-@keyframes arcbreathe { 50% { opacity: 0.55; } }
+/* `.modulated` is a knob a cable is driving: the glow above is what says
+   "something else is turning this" on the plate itself. It holds still. How
+   fast it is turned is on the cable, which pulses at that rate. */
 
 .j-nut { fill: url(#jackNut); pointer-events: none; }
 .j-bore { fill: var(--jack-bore); pointer-events: none; }
@@ -7095,7 +7093,7 @@ html.xl-on .alarm { z-index: 62; }
    The light a cable carries at rest is its level as the engine measured it
    (`edit_cable_levels`): stroke opacity, set per cable by `paintWireLevel`,
    eased so the light arriving reads as the measurement landing. The mark on
-   its middle lights a bar per third of the meter's range, hollow while the
+   its middle lights a bar per 12 dB (patch.js `cableBars`), hollow while the
    patch has changed since it was measured. */
 /* At rest only: while notes sound the live meter drives it, and a transition
    would make the meter lag. */

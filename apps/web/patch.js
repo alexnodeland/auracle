@@ -22,12 +22,13 @@
 export const ARRIVE_MS = 1200;
 
 /** What an audio cable's light and its mark's bars span, in the meter's dB
- *  (RMS re 1 V). Set from what patches carry: over the 293 audio cables of
- *  the 62 presets and a dealt pool of 40, levels run from −34 to +15 dB, one
- *  in ten is under −15, and half are over +5. It was −54 to 0 dB, where 93%
- *  of them lit every bar and 57% were at full light. */
-export const CABLE_LOW_DB = -24;
-export const CABLE_FULL_DB = 15;
+ *  (RMS re 1 V): 12 dB a bar, so they part at −6 and +6. Set from what patches
+ *  carry: over the 293 audio cables of the 62 presets and a dealt pool of 40,
+ *  levels run from −34 to +15 dB, and a third of them fall under −6, a fifth
+ *  between, and just under half over +6. It was −54 to 0 dB, where 93% of them
+ *  lit every bar and 57% were at full light. */
+export const CABLE_LOW_DB = -18;
+export const CABLE_FULL_DB = 18;
 /** The probe's floor (`PROBE_FLOOR_DB` in probe.rs): nothing on the cable. */
 const CABLE_NOTHING_DB = -120;
 
@@ -37,12 +38,128 @@ export function cableLight(db) {
   return Math.max(0, Math.min(1, (db - CABLE_LOW_DB) / (CABLE_FULL_DB - CABLE_LOW_DB)));
 }
 
+/** Whether anything at all is on a cable. Its light can't say: a quiet cable
+ *  is at the bottom of the range and still has a sound going through it. */
+export function cableCarries(db) {
+  return db != null && Number.isFinite(db) && db > CABLE_NOTHING_DB + 0.5;
+}
+
 /** The bars a cable's mark lights: one per third of the range, and at least
  *  one for any signal at all, so a quiet cable never reads as a dead one. */
 export function cableBars(db) {
-  if (db == null || !Number.isFinite(db) || db <= CABLE_NOTHING_DB + 0.5) return 0;
+  if (!cableCarries(db)) return 0;
   const light = cableLight(db);
   return light > 2 / 3 ? 3 : light > 1 / 3 ? 2 : 1;
+}
+
+/** What of a cable's measured level reaches the amp, in dB: the level less
+ *  what is lost on the way (`reach`, a gain, from `cableReach`). Null for a
+ *  cable with no measurement; −∞ for a silent one, or one switched out. */
+export function soundingDb(db, reach = 1) {
+  if (db == null || Number.isNaN(db)) return null;
+  return reach > 0 ? db + 20 * Math.log10(reach) : -Infinity;
+}
+
+/** How much of what is on each audio cable arrives at the amp, a gain by the
+ *  key of the module it leaves. Read off the patch, one pass over its modules.
+ *
+ *  While notes sound, the rack shows each cable's measured level times this
+ *  (`repaintMeasuredFlow` in main.js), so a mixer branch turned all the way
+ *  down goes still as a whole limb. The level alone would leave the cables
+ *  behind that branch running with only the last one stopped, which reads as a
+ *  fault and not as a branch turned off. */
+export function cableReach(rack) {
+  const byKey = new Map(rack.modules.map((m) => [m.key, m]));
+  // Each module has exactly one consumer (the term is a tree), so one wire
+  // out, indexed by its source.
+  const outWire = new Map();
+  for (const w of rack.wires) if (w.kind !== "mod") outWire.set(w.from, w);
+  // How much of a child's signal its consumer passes on. Only one consumer
+  // attenuates: a mixer's balance, at equal power because that is the law the
+  // DSP crossfades under (describe.rs `bal`). A sidechain key is heard whole
+  // by the module it drives, so its cable is as loud as it measures.
+  const weight = (to, w) => {
+    if (!to || to.kind !== "mix") return 1;
+    const second = w.from === `${to.key}/1`;
+    const b = to.knobs.find((k) => k.addr.endsWith("#bal"));
+    const v = b ? b.value : 0.5;
+    return second ? Math.sin(v * Math.PI / 2) : Math.cos(v * Math.PI / 2);
+  };
+  // `column` is the distance from the sink, so ascending order visits every
+  // consumer before the modules that feed it: no recursion, and no cycle to
+  // guard against.
+  const reach = new Map();
+  for (const m of [...rack.modules].sort((a, b) => a.column - b.column)) {
+    const w = outWire.get(m.key);
+    // No consumer: this is the amp, and everything it has reaches the ear.
+    reach.set(m.key, w ? (reach.get(w.to) ?? 1) * weight(byKey.get(w.to), w) : 1);
+  }
+  const out = new Map();
+  for (const w of rack.wires) if (w.kind !== "mod") out.set(w.from, reach.get(w.from) ?? 1);
+  return out;
+}
+
+/** Steps per second for a normalized `srate`: `steps::rate_hz`. */
+export function stepRateHz(x) {
+  return 0.5 * Math.pow(2, 5 * Math.min(1, Math.max(0, x)));
+}
+
+/** What a synced sequencer plays for a free `srate` at `bpm`: the division of
+ *  the beat nearest it in octaves, as `live.rs`'s `snap_rate` picks it. */
+export function syncedStepHz(x, bpm) {
+  const hz = stepRateHz(x);
+  const beat = bpm / 60;
+  const divs = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
+  let best = hz;
+  let bestD = Infinity;
+  for (const d of divs) {
+    const h = beat * d;
+    if (h < stepRateHz(0) * 0.999 || h > stepRateHz(1) * 1.001) continue;
+    const dist = Math.abs(Math.log2(hz / h));
+    if (dist < bestD) { bestD = dist; best = h; }
+  }
+  return best;
+}
+
+/** The knobs that set how often something repeats, by site, in Hz: the maps
+ *  the readouts print (`KNOB_UNITS` in main.js) and a modulation cable pulses
+ *  at (`rateHz`), so the two can't part. A clock's knob is a tempo, one step a
+ *  beat. */
+export const RATE_HZ = {
+  rate: (x) => 0.01 * Math.pow(3000, x),                 // LFO / S&H clock
+  erate: (x) => (20 * Math.pow(15, x)) / 60,
+  hrate: (x) => (20 * Math.pow(15, x)) / 60,
+  srate: stepRateHz,
+};
+
+/** How many times a second a modulator's rate knob at `value` makes it repeat,
+ *  or null for a knob that isn't one. `syncBpm`: the tempo SYNC holds step
+ *  sequencers to, which play the division of it their rate snaps to; null with
+ *  SYNC off, or for the patch as the model renders it. */
+export function rateHz(addr, value, syncBpm = null) {
+  const site = addr.split("#").pop();
+  const f = Object.hasOwn(RATE_HZ, site) ? RATE_HZ[site] : null;
+  if (!f || !Number.isFinite(value) || value < -1e-9 || value > 1 + 1e-9) return null;
+  return site === "srate" && syncBpm != null ? syncedStepHz(value, syncBpm) : f(value);
+}
+
+/** The rate knob behind a modulation cable (`w`) and the module it is on: the
+ *  modulator's own, or its sources', found up every chain of cables into it.
+ *  Null for a modulator that doesn't repeat (an envelope, a follower), and for
+ *  one that joins sources running at different rates, however deep, which has
+ *  no one rate. `hzOf`: a rate knob's rate now. */
+export function modRateOf(w, modByKey, wires, hzOf) {
+  const behind = (x) => {
+    const src = modByKey.get(x.from);
+    if (!src) return [];
+    const own = src.knobs.find((k) => k.label === "rate");
+    if (own) return [{ knob: own, src }];
+    return wires.filter((y) => y.kind === "mod" && y.to === src.key).flatMap(behind);
+  };
+  const found = behind(w);
+  if (!found.length) return null;
+  const hz = hzOf(found[0].knob);
+  return found.every((r) => hzOf(r.knob) === hz) ? found[0] : null;
 }
 
 /** The fastest a modulation cable pulses. Flashing faster than three times a
@@ -172,14 +289,13 @@ export function createPatch(host) {
     paintLevels();
   }
 
-  /** The light an audio cable carries at rest: its measured level, or null
-   *  when this structure has not been measured yet (it then sits at the
-   *  floor, unlit, until the probe lands). Read by the rack's build and by
-   *  its meter when no note sounds (`repaintMeasuredFlow`). */
-  function restLevel(w) {
+  /** An audio cable's measured level at rest, in dB, or null when this
+   *  structure has not been measured yet (it then sits at the floor, unlit,
+   *  until the probe lands). Read by the rack's build and by its meter when no
+   *  note sounds (`repaintMeasuredFlow`). */
+  function restDb(w) {
     if (!probe.levels || w.kind === "mod") return null;
-    const db = probe.levels.get(wireKey(w));
-    return db == null ? null : cableLight(db);
+    return probe.levels.get(wireKey(w)) ?? null;
   }
 
   function paintLevels() {
@@ -189,8 +305,7 @@ export function createPatch(host) {
     if (!host.flowing()) {
       for (const it of frame.wires) {
         if (it.w.kind === "mod") continue;
-        const lv = restLevel(it.w);
-        host.paintWireLevel(it.inkEl, lv == null ? 0 : lv);
+        host.paintWireDb(it.inkEl, restDb(it.w));
       }
     }
     drawMarks(svg, frame);
@@ -1458,7 +1573,7 @@ export function createPatch(host) {
     platesMoved,
     platesMoving,
     cameraMoved,
-    restLevel,
+    restDb,
     subject,
     rejected,
     refit,

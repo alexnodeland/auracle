@@ -10,7 +10,7 @@
 // made slow at the engine with `app.busy`. That a probe goes before a
 // measurement nobody is waiting on, which then finishes, is the worker's
 // own rule, held in tests/worker/background.test.mjs.
-const { test, expect, goLevel, openCatalog, openKeys } = require("./fixtures");
+const { test, expect, goLevel, openCatalog, openKeys, PERFORM_SEED } = require("./fixtures");
 const { openPreset } = require("./patch_page.js");
 
 /** Each level's light and bars, by the app's own rule (patch.js `cableLight`,
@@ -210,22 +210,24 @@ function pulsesAsSaid({ words, ms }) {
 /** The same, of a cable whose words say SYNC is playing it. */
 const syncedAsSaid = (c) => /sync$/.test(c.words) && pulsesAsSaid(c);
 
+/** The first modulation cable into the audio path: its words, and the pulse
+ *  the browser is running on it, its period in ms (null for none). */
+const modCable = (page) => page.evaluate(() => {
+  const ink = document.querySelector("#rack-svg path.wire.mod[data-from]");
+  const pulse = ink.getAnimations().find((a) => a.animationName === "modpulse");
+  return {
+    words: document.querySelector("#rack-svg .mod-cable-label")?.textContent || "",
+    ms: pulse ? pulse.effect.getTiming().duration : null,
+  };
+});
+
 // A modulation cable pulses at the rate printed beside it, which is the rate
 // the engine runs: it used to pulse at one made up from the knob's position
 // (#642). Read as the browser runs it, the animation's own period, against the
 // words on the cable.
 test("a modulation cable pulses at the rate it says, and holds still where it has none", async ({ page, app }) => {
   await app.boot({ busy: true });
-  /** The first modulation cable into the audio path: its words, and the pulse
-   *  the browser is running on it, in ms (null for none). */
-  const cable = () => page.evaluate(() => {
-    const ink = document.querySelector("#rack-svg path.wire.mod[data-from]");
-    const pulse = ink.getAnimations().find((a) => a.animationName === "modpulse");
-    return {
-      words: document.querySelector("#rack-svg .mod-cable-label")?.textContent || "",
-      ms: pulse ? pulse.effect.getTiming().duration : null,
-    };
-  });
+  const cable = () => modCable(page);
 
   // An LFO, slower than three a second: one pulse a turn. The words round the
   // rate to two places.
@@ -234,6 +236,12 @@ test("a modulation cable pulses at the rate it says, and holds still where it ha
   expect(saidHz(lfo.words)).toBeLessThan(3);
   expect(pulsesAsSaid(lfo), `${lfo.words}, pulsing every ${lfo.ms} ms`).toBe(true);
 
+  // None for a player who asked for less motion: the words still say the rate.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(cable).toEqual({ words: lfo.words, ms: null });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(cable).toEqual(lfo);
+
   // One faster than three a second doesn't flash: its words say the rate.
   await openPreset(app, "Wobble Board");
   const fast = await cable();
@@ -241,13 +249,19 @@ test("a modulation cable pulses at the rate it says, and holds still where it ha
   expect(fast.ms).toBeNull();
 
   // A step sequencer, once a step; and at the rate SYNC plays it while SYNC is
-  // on, its words with it.
+  // on, its words with it. The tempo is one whose divisions its free rate isn't
+  // already on.
   await openPreset(app, "Loom");
   const free = await cable();
   expect(pulsesAsSaid(free), `${free.words}, pulsing every ${free.ms} ms`).toBe(true);
   await openKeys(page);
   await page.locator("#sync-btn").click();
-  await expect.poll(async () => syncedAsSaid(await cable())).toBe(true);
+  await page.locator("#bpm").fill("97");
+  await page.locator("#bpm").press("Enter");
+  await expect.poll(async () => saidHz((await cable()).words)).toBeCloseTo(97 / 40, 1);
+  const synced = await cable();
+  expect(saidHz(synced.words), "the tempo moved it off its free rate").not.toBe(saidHz(free.words));
+  expect(syncedAsSaid(synced), `${synced.words}, pulsing every ${synced.ms} ms`).toBe(true);
   await page.locator("#sync-btn").click();
   await expect.poll(cable).toEqual(free);
 
@@ -256,6 +270,107 @@ test("a modulation cable pulses at the rate it says, and holds still where it ha
   const env = await cable();
   expect(env.ms).toBeNull();
   expect(env.words).toMatch(/^depth \S+$/);
+});
+
+// The voices hear a rate at every step of the hand, so its cable says and
+// pulses at each, not at the one it is let go on; and the light goes on from
+// where it is in its turn, or a turning knob would flash it.
+test("a modulation cable follows its rate knob under the hand, without a jump, and back on undo", async ({ page, app }) => {
+  await app.boot({ busy: true });
+  await openPreset(app, "Glass Pad");
+  const was = await modCable(page);
+  const levels = async () => (await drawn(page)).wires.map((w) => w.opacity);
+  await app.engine((timeout) => expect.poll(async () => (await drawn(page)).marks.every((m) => !m.unknown), { timeout }).toBe(true), { ms: 60_000 });
+  const lit = await levels();
+  expect(Math.max(...lit), "the cables are lit by their levels").toBeGreaterThan(0.3);
+
+  // Hold every measurement and edit back at the engine, so what is on screen
+  // while the hand turns is the page's own.
+  await app.busy({ cable_levels: 4000 });
+  const knob = page.locator('#rack-svg g[data-addr$="#rate"]').first();
+  await knob.focus();
+  const steps = await page.evaluate(() => {
+    const ink = document.querySelector("#rack-svg path.wire.mod[data-from]");
+    const label = document.querySelector("#rack-svg .mod-cable-label");
+    const g = document.activeElement;
+    const pulse = () => ink.getAnimations().find((a) => a.animationName === "modpulse");
+    const out = [];
+    for (let i = 0; i < 6; i++) {
+      // Part way through a turn, where a jump would show.
+      pulse().currentTime = 0.4 * pulse().effect.getTiming().duration;
+      g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+      out.push({
+        words: label.textContent,
+        knob: g.querySelector(".knob-value").textContent,
+        ms: pulse().effect.getTiming().duration,
+        turn: pulse().effect.getComputedTiming().progress,
+      });
+    }
+    return out;
+  });
+  for (const s of steps) {
+    expect(s.words.endsWith(`· ${s.knob}`), `the cable says "${s.words}", its knob ${s.knob}`).toBe(true);
+    expect(pulsesAsSaid(s), `${s.words}, pulsing every ${s.ms} ms`).toBe(true);
+    expect(s.turn, "the light jumped").toBeCloseTo(0.4, 1);
+  }
+  expect(steps.at(-1).ms, "slower than it was").toBeGreaterThan(was.ms * 1.5);
+  // Not measured yet, and still at the levels last measured: no estimate.
+  expect(await levels()).toEqual(lit);
+
+  await app.busy({});
+  await page.keyboard.press("ControlOrMeta+z");
+  await app.engine((timeout) => expect.poll(() => modCable(page), { timeout }).toEqual(was), { ms: 30_000 });
+});
+
+// PERFORM's Motion turns Glass Pad's LFO, in the voices and not yet in the
+// patch: the knob reads the rate that sounds, and so does its cable.
+test("a modulation cable says and pulses at the rate PERFORM is playing", async ({ page, app }) => {
+  await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+  await app.openOnPerform("Glass Pad");
+  const box = await page.locator('.pf-knob[data-i="2"]').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + i * 9);
+  await page.mouse.up();
+  await app.level("patch");
+  const knob = page.locator('#rack-svg g.performed[data-addr$="/m#rate"]');
+  await app.engine((timeout) => expect(knob).toHaveCount(1, { timeout }), { ms: 30_000 });
+  // The knob's readout and the cable are painted in one pass, so read in one.
+  const read = await page.evaluate(() => ({
+    knob: document.querySelector('#rack-svg g.performed[data-addr$="/m#rate"] .knob-value').textContent,
+    kept: document.querySelector('#rack-svg g.performed[data-addr$="/m#rate"] .knob-value').dataset.kept,
+  }));
+  expect(read.knob, "PERFORM moved it").not.toBe(read.kept);
+  const c = await modCable(page);
+  expect(c.words.endsWith(`· ${read.knob}`), `the cable says "${c.words}", its knob ${read.knob}`).toBe(true);
+  expect(pulsesAsSaid(c), `${c.words}, pulsing every ${c.ms} ms`).toBe(true);
+});
+
+// Stopped means nothing is going through: a quiet cable is at the bottom of
+// the light's range and still has a sound on it. Inside Out's into the amp
+// sounds about 25 dB under 1 V.
+test("a quiet cable keeps moving while its note sounds", async ({ page, app }) => {
+  await app.boot({ busy: true });
+  await openPreset(app, "Inside Out");
+  await page.keyboard.down("a");
+  await app.engine((timeout) => expect(page.locator("#rack-svg")).toHaveClass(/\bflowing\b/, { timeout }), { ms: 30_000 });
+  // Each level the live voice measures, as it is painted, from the first.
+  const seen = await page.evaluate(() => new Promise((done) => {
+    const ink = document.querySelector('#rack-svg path.wire.audio[data-to="amp"]');
+    const rest = ink.style.strokeOpacity;
+    const out = [];
+    const watch = new MutationObserver(() => {
+      if (!out.length && ink.style.strokeOpacity === rest) return;
+      out.push({ still: ink.classList.contains("still"), opacity: Number(ink.style.strokeOpacity) });
+      if (out.length < 40) return;
+      watch.disconnect();
+      done(out);
+    });
+    watch.observe(ink, { attributes: true, attributeFilter: ["style", "class"] });
+  }));
+  await page.keyboard.up("a");
+  expect(seen.filter((s) => s.still), "readings at which it stood still").toEqual([]);
+  expect(Math.min(...seen.map((s) => s.opacity)), "it is a quiet one").toBeLessThan(0.3);
 });
 
 /** How long the bench is quiet, after PATCH comes into view or a sound lands,

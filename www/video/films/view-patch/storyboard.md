@@ -91,7 +91,7 @@ PATCH chips `.nb-chip[data-kind]`; catalogue `.nb-item[data-kind]`, its search
   on one knob. HOLD off on the title's downbeat.
 - **Camera:** wide on the rack, pushes to 1.5× on the filter as it opens, back
   out as it closes. No callouts: the cables flow green while notes sound, and
-  the amber mod-env cable pulses.
+  the amber mod-env cable holds still (an envelope runs once a note).
 
 ## 1. `title` — `vp-cold` runs on (title1–2), card
 
