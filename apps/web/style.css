@@ -9521,15 +9521,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* On a phone on its side the column is 270 to 402 px: ARRANGE and HOW IT
    WORKS are set as close as on a phone held upright (HOW IT WORKS ran 8 px
-   past the column at 844 x 390, its last letter cut). Under 800 px, where
-   the row still ran out of it (at 667 x 375 it read "HC"), the tabs keep
-   one line each, a size smaller, and HOW IT WORKS takes two of the row's
-   height, its chevron beside them: 265 px, in the 270 there are at 667.
+   past the column at 844 x 390, its last letter cut). Under 840 px, where
+   the row still ran out of it (by 2 px at 800 x 360; at 667 x 375 it read
+   "HC"), the tabs keep one line each, a size smaller, and HOW IT WORKS takes
+   two of the row's height where it must, its chevron beside them: 265 px, in
+   the 270 there are at 667.
    (Under 660 px its end is still cut, by 45 px at 568 x 320.) */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-actions .pf-disclose { letter-spacing: 0.06em; padding-left: var(--s1); padding-right: var(--s1); }
 }
-@media (max-height: 500px) and (max-width: 799px) {
+@media (max-height: 500px) and (max-width: 839px) {
   .pf-ctlhead { gap: var(--s1); }
   .pf-ctlhead .lv-panes { min-width: max-content; }
   .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }

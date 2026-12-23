@@ -30,7 +30,8 @@
 //   apart, inside the column (*SNAP* and *MOTION* overlapped at 667 × 375).
 //   And with every control saying *listening…*, as each may while a sound
 //   is measured, none stands over the next one's or past the column (six
-//   across, each is wider than its cell).
+//   across, each is wider than its cell). At 800 × 360 too, where HOW IT
+//   WORKS was 2 px past the column.
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
 //   frame to the hood filled with the measurement, the status line, the
 //   controls, the hood and the pads keep their boxes (±0.5 px), and in
@@ -89,7 +90,10 @@
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
 // broken); on its side under 660 px, HOW IT WORKS, whose end is still
-// cut, and the controls' names, which still meet at 568 × 320; or the synced
+// cut, and the controls' names, which still meet at 568 × 320; a control's *after you
+// let go*, said in place of *listening…* while a control or the XY pad is
+// held (106 px), which on a phone on its side runs into the next one on its line
+// under 932 px; or the synced
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
@@ -461,7 +465,7 @@ for (const { width, height, touch } of [{ width: 360, height: 640, touch: PHONE 
   });
 }
 
-for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
+for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, height: 360 }, { width: 844, height: 390 }]) {
   test.describe(`a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
 
