@@ -2632,10 +2632,20 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .md-val { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .md-more { display: none; align-self: flex-start; }
 .md-scale { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
-.md-scale span { grid-column: 3; grid-row: 1; }
+.md-scale span { grid-column: 3; grid-row: 1; white-space: nowrap; }
 .md-scale span:nth-child(1) { justify-self: start; }
 .md-scale span:nth-child(2) { justify-self: center; }
 .md-scale span:nth-child(3) { justify-self: end; }
+/* The scale's two ends stand under the bars, 0 between them, where the bars
+   have the room (about 170 px). In a panel narrower than this they have not
+   (119 px in a window 1280 px wide, 63 on a 390 px phone), and the words were
+   drawn over each other and over the 0: each has its own side of the bars
+   there, *likes less* under the names, *likes more* out to the weights. */
+.md-weighs { container-type: inline-size; }
+@container (width < 460px) {
+  .md-scale span:nth-child(1) { grid-column: 1 / span 2; justify-self: end; }
+  .md-scale span:nth-child(3) { grid-column: 3 / -1; }
+}
 /* The map keeps room to be read, and the forecasts their own height: with
    the math open, the room scrolls rather than one panel drawing over the
    next (a panel's `min-height: 0` let its row shrink under its content). */
@@ -8855,15 +8865,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* What it weighs, on a phone held upright. A weight's name keeps its longest
    one's width (*sidechained inputs*, 108 px) and the bars the rest: they had
-   63 px at 390 px wide and none at 320. The scale's two ends stood in that
-   column one over the other; each has its own side of the bars, on one line.
-   A style's chip ends inside the panel, its name giving way. */
+   63 px at 390 px wide and none at 320. A style's chip ends inside the panel,
+   its name giving way. */
 @media (max-width: 480px) {
   .md-row, .md-scale { grid-template-columns: 1.1em minmax(0, 110px) minmax(0, 1fr) 44px; gap: var(--s1); } /* token-exempt: the longest weight's name and the widest weight, measured */
   .md-scale { font-size: var(--t-label); }
-  .md-scale span { white-space: nowrap; }
-  .md-scale span:nth-child(1) { grid-column: 1 / span 2; justify-self: end; }
-  .md-scale span:nth-child(3) { grid-column: 3 / -1; }
   .md-chip { max-width: 100%; padding-right: 0; }
   .md-chip-name { flex: 0 1 auto; min-width: 0; font-size: var(--t-value); }
 }
