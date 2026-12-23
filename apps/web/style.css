@@ -2389,7 +2389,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
    MAP_TRACK_ROOM (on a narrow map tall enough for its label to stand over
    the track, below, MAP_TRACK_ROOM_NARROW under a finger and _MOUSE with
    a mouse): the map draws no sound, a mark's room included, below its top
-   edge, where the map has the height for both it and the switch. */
+   edge. */
 .ts-time {
   position: absolute;
   left: var(--s3);
@@ -2438,8 +2438,8 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
    `mapTrackRoom`). Beside it, the label took about 60% of the bar and left
    the track 72 px at 390 × 844 and 57 px at 375 × 667 (#529). A shorter
    narrow map (a small phone on its side) keeps the label beside the
-   track: the taller bar left its sounds no room between it and the
-   switch. The well's children all stand over it (position: absolute), so
+   track: the taller bar would take the sounds' room below the switch.
+   The well's children all stand over it (position: absolute), so
    its size is its grid row's, and size containment changes no box. */
 .ts-well { container-type: size; }
 @container (width < 520px) and (height >= 216px) {
@@ -2455,6 +2455,25 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   .ts-tplay { grid-area: play; }
   .ts-track { grid-area: track; }
   .ts-tlabel { grid-area: label; min-width: 0; line-height: 1.25; padding-right: var(--s3); }
+}
+/* On a phone the map is never shorter than its layout: 216 px held upright,
+   where its label stands over the track, and on its side the 160 px taste.js
+   lays its sounds out in at least (each with the well's border, 2 px). Where
+   the keys' drawer leaves less, on a small phone, the level scrolls to the
+   note under the map: squeezed to what was left, 79 px at 568 × 320, the
+   track's bar stood over the switch and over every sound. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .ts { flex: 1 0 auto; grid-template-rows: auto minmax(218px, 1fr) auto; }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  .ts { flex: 1 0 auto; grid-template-rows: auto minmax(162px, 1fr) auto; }
+}
+/* On the narrowest map (a 320 px phone's, 270 px) the glow's key had no room
+   beside the switch and stood over it: its glows over its words there, the
+   words on two lines. */
+@container (width < 330px) {
+  .ts-legend { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; line-height: 1.15; }
+  .tl-words { max-width: 8ch; }
 }
 
 /* ---- LEARNING: the model room ---- */
@@ -8507,8 +8526,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
   #view-evolve { overflow-y: auto; padding-bottom: var(--s2); gap: var(--s2); }
   .ev-map { height: 56px; }
-  .duel-row { flex: 1 1 0; min-height: 0; }
-  .duel-card { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  /* Never shorter than a well and its PLAY and PICK: squeezed to what a
+     320 px tall screen had left, the well stood over both. The level scrolls
+     (above) where they don't fit. */
+  .duel-row { flex: 1 0 auto; }
+  .duel-card { grid-template-rows: minmax(80px, 1fr) auto; }
   .duel-well { height: auto; min-height: 80px; }
   .duel-foot { flex-direction: row; align-items: center; }
 
@@ -8534,6 +8556,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .rail-stop, .rail-stop.aside, .rail-keys { width: 44px; height: 44px; }
   .rail-branch { width: 6px; }
   .rail-line { height: 12px; margin-right: calc(var(--s5) - 2.5px); }
+}
+/* With the keys' drawer up on a phone on its side the stage can be shorter
+   than the five stops and the lines between them (about 270 px; 242 at 640 × 360):
+   the lines give up the difference, so no stop stands over the menu bar's
+   buttons or the drawer's. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .rail { top: 0; bottom: 0; transform: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+  body.keys-open .rail > * { flex: none; }
+  body.keys-open .rail > .rail-line { flex: 0 1 12px; min-height: 0; }
+  body.keys-open .rail-keys { margin-top: 2px; }
 }
 /* On a touch tablet the levels leave the cross its whole width: it stands
    100 px in from the stage's edge (6 + 44 + 6 + 44), and they keep 104, as a

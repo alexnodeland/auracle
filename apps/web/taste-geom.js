@@ -239,11 +239,11 @@ export const MAP_EDGE_GAP = 4;
  *  bar stands 77 px up from the map's foot; from this height it leaves the
  *  sounds at least a mark's spacing (`mapFrame`'s `minD`, 33.6 px at the
  *  largest marks) up and down below the switch's corner, whatever their
- *  number, so the map's left is theirs too (taste-geom.test.mjs). A shorter
- *  narrow map (a small phone on its side, 640 × 360 with a map 176 px tall,
- *  or a phone held upright with the keys' drawer open, 320 × 568 with
- *  180 px) keeps the label beside the track: over it, the bar would leave
- *  no sound a place below the switch at 176 px. */
+ *  number, so the map's left is theirs too (taste-geom.test.mjs). A phone
+ *  held upright never draws its map shorter (style.css, `.ts`). A shorter
+ *  narrow map (a small phone on its side, 640 × 360 with a map 176 px tall)
+ *  keeps the label beside the track: over it, the bar would leave no sound
+ *  a place below the switch. */
 export const MAP_TRACK_OVER_MIN_H = 216;
 
 /** Where the track's bar stands on a map `w` × `h` px, as style.css draws
@@ -258,7 +258,7 @@ export function mapTrackRoom(w, h, coarse = true) {
 
 /** The map's frame for a canvas `w` × `h` CSS px holding `n` sounds: the
  *  margins `mapLayout` spreads the sounds inside (`box`), the lowest a
- *  mark's centre may sit (`box.foot`), the mark size the halos are drawn to
+ *  mark's center may sit (`box.foot`), the mark size the halos are drawn to
  *  (`s0`, sized to the room the sounds share: legible on a small screen,
  *  never crowding a large one), and how near two marks may sit where the
  *  frame has room (`minD`).
@@ -267,11 +267,10 @@ export function mapTrackRoom(w, h, coarse = true) {
  *  bar's top edge (`mapTrackRoom`, under a finger unless `coarse` is false)
  *  less `MAP_MARK_ROOM` and `MAP_EDGE_GAP`: every mark, its reach and the
  *  keyboard's ring included, keeps clear of the bar itself, its label
- *  included, and the room above it is the sounds'. `tog` is
- *  the SOUND / TASTE switch's box on the map (`{right, bottom}`, in px from
- *  the map's top left, where it stands, as taste.js measures `.ts-tog` at the
- *  size this pointer draws it: 44 px tall on a touch screen). The room it
- *  takes is the corner up to its right and its foot, `MAP_MARK_ROOM` and
+ *  included, and the room above it is the sounds'. `tog` is the SOUND /
+ *  TASTE switch's box on the map (`{right, bottom}`, in px from the map's
+ *  top left, where it stands, as taste.js measures `.ts-tog` at the size
+ *  this pointer draws it: 44 px tall on a touch screen). The room it takes is the corner up to its right and its foot, `MAP_MARK_ROOM` and
  *  `MAP_EDGE_GAP` beyond them (`box.corner`): no mark's centre is inside it,
  *  so no mark, its reach and the keyboard's ring included, comes under the
  *  switch. The rest of the top is the sounds'. */

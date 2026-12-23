@@ -35,7 +35,7 @@
 // - A phone on its side (844 × 390): KEYS sits under the cross and opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
-const { test, expect, goLevel, landed, runCommand } = require("./fixtures");
+const { test, expect, goLevel, landed, setKeys, runCommand } = require("./fixtures");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
@@ -347,6 +347,69 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
       const ends = await page.evaluate(ENDS_LINES);
       expect(Object.keys(ends).length, "the six dials and the longest").toBeGreaterThanOrEqual(7);
       expect(Object.entries(ends).filter(([, n]) => n !== 1), "ends on more than one line").toEqual([]);
+    });
+  });
+}
+
+// With the keys up a short screen has less height than the cross's stops
+// and the lines between them: its top stop stood over the menu bar's search
+// button (13 of its 44 px at 640 × 360) and KEYS over the drawer.
+for (const [width, height] of [[667, 375], [640, 360]]) {
+  test.describe(`a small phone on its side, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`with the keys up at ${width} × ${height} the cross stands between the menu bar and the drawer, each stop a finger's size`, async ({ page, app }) => {
+      await app.boot();
+      await page.locator("#keys-toggle").tap();
+      await expect(page.locator("#keybar")).toBeVisible();
+      await landed(page);
+      const at = await page.evaluate(() => {
+        const box = (el) => el.getBoundingClientRect();
+        const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].map((el) => ({ name: el.dataset.level || "keys", ...box(el).toJSON() }));
+        return { bar: box(document.querySelector(".menubar")).bottom, drawer: box(document.getElementById("keybar")).top, stops };
+      });
+      for (const s of at.stops) {
+        expect(s.top, `${s.name}, under the menu bar`).toBeGreaterThanOrEqual(at.bar - 0.5);
+        expect(s.bottom, `${s.name}, over the drawer`).toBeLessThanOrEqual(at.drawer + 0.5);
+        expect(Math.min(s.width, s.height), `${s.name}, a finger's size`).toBeGreaterThanOrEqual(44);
+      }
+    });
+  });
+}
+
+/** What stands over EVOLVE's PLAY and PICK, each scrolled to and read at its
+ *  top, its middle and its foot. Empty when nothing does. */
+const OVER_THE_PAIR = () => {
+  const out = [];
+  for (const id of ["play-a", "choose-a", "play-b", "choose-b"]) {
+    const el = document.getElementById(id);
+    el.scrollIntoView({ block: "nearest" });
+    const b = el.getBoundingClientRect();
+    for (const y of [b.top + 3, (b.top + b.bottom) / 2, b.bottom - 3]) {
+      const at = document.elementFromPoint((b.left + b.right) / 2, y);
+      if (!el.contains(at)) out.push(`${id} is under ${at?.id || at?.className || "nothing"}`);
+    }
+  }
+  document.getElementById("view-evolve").scrollTop = 0;
+  return out;
+};
+
+// EVOLVE's cards were squeezed to what the screen had left, and each well ran
+// down over its own PLAY and PICK: at 568 × 320 a tap on PICK A pressed
+// ↓ PATCH.
+for (const [width, height] of [[640, 360], [568, 320]]) {
+  test.describe(`EVOLVE on a small phone on its side, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`EVOLVE's PLAY and PICK are under their wells, not beneath them, at ${width} × ${height}, the keys up or down`, async ({ page, app }) => {
+      await app.boot();
+      await goLevel(page, "evolve");
+      await landed(page);
+      await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 30_000 });
+      for (const keys of ["down", "up"]) {
+        await setKeys(page, keys);
+        expect(await page.evaluate(OVER_THE_PAIR), `what stands over them, the keys ${keys}`).toEqual([]);
+      }
     });
   });
 }

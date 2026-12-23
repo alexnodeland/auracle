@@ -17,9 +17,26 @@
   map with the height for it (a phone held upright) the label now sits over
   the track. There no sound on the map is drawn under the track or its
   label, and the sounds still reach down to just above it. On a small phone
-  on its side the label stays beside the track, as before, where a taller
-  bar would leave the sounds no room. On a touch screen the track and its
+  on its side the label stays beside the track, as before: a taller bar
+  would take the sounds' room below **SOUND / TASTE**. On a touch screen the track and its
   **▶** are a finger's height (`taste_phone.spec.js`, #529).
+- **TASTE's map stays usable with the keys up on a small phone.** On a phone
+  under 380 px tall held on its side, or a 320 px wide one held upright, the
+  map was squeezed until its track stood over **SOUND / TASTE** and over the
+  sounds. The map now keeps the height it needs and the level scrolls to the
+  note under it (`taste_phone.spec.js`, #529).
+- **Every sound on TASTE's map can be opened.** On a small map a crowd of
+  sounds could leave two on the very same point, and a tap there only ever
+  opened one of them. No two share a point now
+  (`apps/web/tests/taste-geom.test.mjs`, #529).
+- **EVOLVE's PLAY and PICK can be pressed on the smallest phone on its
+  side.** At 568 × 320 each card's picture lay over its own buttons, and a
+  tap on **PICK A** pressed *↓ patch*. The cards keep their height and the
+  level scrolls (`shell_phone.spec.js`, #529).
+- **With the keys up on a phone on its side, the levels' stops no longer
+  cover the menu bar.** The top one stood over the search button; the stops
+  now draw closer together where the screen is short
+  (`shell_phone.spec.js`, #529).
 - **On a tablet each level is laid out beside the levels' stops, not under
   them.** The stops were made finger-sized there, but the levels left them a
   mouse's room: EVOLVE's stop stood over PERFORM's SPACE dial and over
