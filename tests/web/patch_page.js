@@ -23,6 +23,34 @@ async function openPreset(app, name) {
   await bankTab(page, "presets");
   await page.locator(".bank-item", { hasText: name }).first().click();
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 60_000 });
+  await drawnAtRest(app);
+}
+
+/** PATCH, with the patch file `data` (`{ name, tree }`) opened as *Open a
+ *  patch file…* opens one, its rack drawn and at rest; the id it joined the
+ *  pool as. For a claim about a patch no preset has the shape of: the file
+ *  is the same sound on every seed, where the one boot deals is another. The
+ *  open is waited for by its own id, which the reply to the file names: an
+ *  engine wait. */
+async function openPatchFile(app, data) {
+  const { page } = app;
+  await goLevel(page, "patch");
+  const t0 = await app.now();
+  const asked = async (what) => (await app.sent(what, { after: t0 }))[0];
+  await page.locator("#patch-import-input").setInputFiles({ name: `${data.name.replace(/\s/g, "-")}.json`, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+  await expect.poll(async () => !!(await asked({ type: "import_patch" })), `${data.name}'s file sent to the engine`).toBe(true);
+  const { id } = await app.replyTo(await asked({ type: "import_patch" }), { timeout: 60_000 });
+  expect(id, `${data.name} joined the pool`).toBeGreaterThan(0);
+  await expect.poll(async () => !!(await asked({ type: "edit_begin", id })), `${data.name} asked for by its id`).toBe(true);
+  await app.replyTo(await asked({ type: "edit_begin", id }), { timeout: 60_000 });
+  await expect(page.locator("#rack-subject")).toContainText(data.name);
+  await drawnAtRest(app);
+  return id;
+}
+
+/** The rack an open has just landed on, drawn and at rest. */
+async function drawnAtRest(app) {
+  const { page } = app;
   await expect(page.locator("#rack-svg g.mod-group").first()).toBeVisible();
   // At rest once the open's arrival (its plates and cables coming in, the
   // camera's fit) has played out, read a frame at a time. Here it rests about
@@ -230,5 +258,5 @@ async function pinPulls(app, sure, unsure) {
 }
 
 module.exports = {
-  openPreset, rackAtRest, knobInReach, walkRightEdge, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };
