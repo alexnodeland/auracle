@@ -112,6 +112,7 @@ import {
   captionParts,
   keepTogether,
   placeTitle,
+  longestOf,
   rackKnobNames,
 } from "../words.js";
 import { readFileSync } from "node:fs";
@@ -1035,6 +1036,18 @@ test("two modules of one title say which is which, counted left to right as the 
   const a = { key: "node/m/0", title: "lfo", column: 1 };
   const b = { key: "node/m/1", title: "lfo", column: 1 };
   assert.deepEqual([placeTitle(a, [out, a, b]), placeTitle(b, [out, a, b])], ["lfo 1", "lfo 2"]);
+});
+
+test("the longest a knob's value gets is found anywhere on its travel, its last thousandths included", () => {
+  // A cutoff: "893 Hz", then "1.06 kHz", then "20.0 kHz".
+  const hz = (x) => { const f = 20 * 1000 ** x; return f < 1000 ? `${f.toFixed(0)} Hz` : `${(f / 1000).toFixed(f < 10000 ? 2 : 1)} kHz`; };
+  assert.equal(longestOf(hz).length, "1.06 kHz".length);
+  // A sustain is nine characters only under a hundredth of its travel
+  // (−119.5 dB to −100.0 dB), just over silence.
+  const sustain = (x) => (x <= 0.001 ? "−∞ dB" : `${(40 * Math.log10(x)).toFixed(1)} dB`.replace("-", "−"));
+  assert.equal(longestOf(sustain).length, "−119.5 dB".length);
+  // One value all along is its own longest.
+  assert.equal(longestOf(() => "50%"), "50%");
 });
 
 test("a rack's knobs are named with their module numbered where it has two of a title, the same names every place reads", () => {

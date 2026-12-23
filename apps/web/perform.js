@@ -1689,8 +1689,9 @@ export function createPerform(host) {
   // sound (`host.knobInfo`); else its label alone, in the rack's words
   // (`knobLabel`), never the site it is addressed by ("cut"). Each source
   // numbers two modules of one title (LFO 1, LFO 2: words.js `placeTitle`,
-  // #526), so a knob's name is the same in its control's caption, its
-  // tooltip, a toast, HOW IT WORKS and the hood.
+  // #526), so a module has one number in a control's caption, its tooltip, a
+  // toast, HOW IT WORKS and the hood (a caption may leave the module out:
+  // `knobNames`).
   function knobOf(addr) {
     const json = state.cur && state.cur.json;
     const hit = (json && named.get(json)?.get(addr)) || shippedRack(json)?.get(addr);
@@ -3598,7 +3599,11 @@ export function createPerform(host) {
     const said = hoodNone({ rows: addrs.length, cur: state.cur, wire: state.wire, measuring: state.measuring, wireError: state.wireError });
     const none = said.words == null ? "-" : said.words;
     hood.classList.toggle("echo", said.echo);
-    const key = addrs.length ? addrs.map((a) => `${a}=${info(a).module} ${info(a).label}`).join("|") : `none:${none}`;
+    // And how long each value can get (`knobRoom`), which only a new knob, a
+    // filter of another kind or SYNC changes: its length, not its words,
+    // which follow the tempo while SYNC is on.
+    const room = (a) => (host.knobRoom ? host.knobRoom(a) : "100%");
+    const key = addrs.length ? addrs.map((a) => `${a}=${info(a).module} ${info(a).label} ${room(a).length}`).join("|") : `none:${none}`;
     if (key === hoodKey) return paintHood();
     hoodKey = key;
     hood.innerHTML = "";
@@ -3620,6 +3625,9 @@ export function createPerform(host) {
       const row = el("button", "pf-hood-row");
       row.type = "button";
       row.title = `${module} ${label}: open in PATCH (it shows the kept value until you Keep)`;
+      // Drawn unseen in the value's place (style.css): the column is as wide
+      // as the longest value it can show, whatever it shows now.
+      row.dataset.room = room(a);
       const name = el("span", "pf-hood-name");
       name.append(el("span", "pf-hood-mod", module), document.createTextNode(` ${label}`));
       const track = el("span", "pf-hood-track");
@@ -3634,7 +3642,7 @@ export function createPerform(host) {
       row.addEventListener("pointerdown", () => row.classList.add("down"));
       for (const t of ["pointerup", "pointercancel", "pointerleave"]) row.addEventListener(t, () => row.classList.remove("down"));
       grid.append(row);
-      hoodRows.set(a, { fill, home, val });
+      hoodRows.set(a, { row, fill, home, val });
     }
     grid.addEventListener("scroll", paintHoodScroll, { passive: true });
     hoodGrid = grid;
@@ -3672,7 +3680,11 @@ export function createPerform(host) {
       r.fill.style.width = `${(v * 100).toFixed(1)}%`;
       const h = state.home && state.home.knobs ? state.home.knobs.get(a) : null;
       r.home.style.left = h == null ? "-10px" : `${(h * 100).toFixed(1)}%`;
-      r.val.textContent = host.knobInfo ? host.knobInfo(a, v).text : `${Math.round(v * 100)}%`;
+      const text = host.knobInfo ? host.knobInfo(a, v).text : `${Math.round(v * 100)}%`;
+      // A value longer than its knob should show ("⚠ out of range") widens
+      // its room for good rather than being cut.
+      if (text.length > r.row.dataset.room.length) r.row.dataset.room = text;
+      r.val.textContent = text;
     }
   }
   let hoodQueued = false;

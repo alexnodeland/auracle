@@ -199,7 +199,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel, knobName, keepTogether, placeTitle,
+  dealRule, jobEta, knobLabel, knobName, keepTogether, longestOf, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -6471,22 +6471,18 @@ async function bootPerform() {
     // numbered where the rack has two of its title (words.js `placeTitle`:
     // LFO 1, LFO 2), as everywhere a knob is named (#526).
     knobInfo: (addr, v) => {
-      const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
-      for (const m of mods) {
-        const k = (m.knobs || []).find((x) => x.addr === addr);
-        if (!k) continue;
-        const fk = m.knobs.find((x) => x.addr.endsWith("#fkind"));
-        const variant = fk && fk.kind.t === "enum"
-          ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
-          : null;
-        // With sync on, a sequencer plays the division its rate snaps to, not
-        // the rate on the knob: say what is heard — the same words the rack
-        // uses (`heardUnit`), with the room the strip has.
-        let text = knobUnit(addr, v, m.kind, variant);
-        if (perf.sync && addr.endsWith("#srate")) text = `${fmtHz(syncedStepHz(v, perf.bpm))} · sync`;
-        return { module: placeTitle(m, mods), label: k.label, text };
-      }
-      return { module: "", label: knobLabel(addr), text: knobUnit(addr, v) };
+      const at = hoodKnob(addr);
+      const text = at.says(v);
+      if (!at.module) return { module: "", label: knobLabel(addr), text };
+      return { module: placeTitle(at.module, at.mods), label: at.knob.label, text };
+    },
+    // The longest value that knob can show, anywhere on its travel: the room
+    // the strip keeps for it, so no value coming or going moves a bar
+    // (words.js `longestOf`). Read once for each kind of knob.
+    knobRoom: (addr) => {
+      const at = hoodKnob(addr);
+      if (!hoodRooms.has(at.key)) hoodRooms.set(at.key, longestOf(at.says));
+      return hoodRooms.get(at.key);
     },
     // Opening PATCH re-renders the rack, which can replace the node found on
     // the first frame, so the pulse re-finds its knob until the rack settles.
@@ -18489,6 +18485,31 @@ function knobUnit(addr, value, kind, variant) {
     KNOB_UNITS[site];
   return f ? f(value) : pct(value);
 }
+
+/** A knob under PERFORM's hood, on the bench's rack while it is the sound
+ *  playing (`knobInfo`): its module and the rack's modules, none while the
+ *  voices are ahead of it; `says`, its value in its own units; and `key`,
+ *  the same for two knobs that say theirs alike (`hoodRooms`). With SYNC on,
+ *  a sequencer plays the division its rate snaps to, not the rate on the
+ *  knob: it says what is heard, in the words the rack uses (`heardUnit`),
+ *  with the room the strip has. */
+function hoodKnob(addr) {
+  const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
+  const module = mods.find((m) => (m.knobs || []).some((x) => x.addr === addr));
+  const knob = module && module.knobs.find((x) => x.addr === addr);
+  const fk = module && module.knobs.find((x) => x.addr.endsWith("#fkind"));
+  const variant = fk && fk.kind.t === "enum"
+    ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
+    : null;
+  const synced = !!module && perf.sync && addr.endsWith("#srate");
+  return {
+    module, mods, knob,
+    says: synced ? (v) => `${fmtHz(syncedStepHz(v, perf.bpm))} · sync` : (v) => knobUnit(addr, v, module?.kind, variant),
+    key: [module?.kind, variant, addr.split("#").pop(), synced && perf.bpm].join("|"),
+  };
+}
+// Each kind of knob's longest value (`knobRoom`), by `hoodKnob`'s key.
+const hoodRooms = new Map();
 
 /** A bench knob's readout: what the voices do with the value, which is the
  *  knob's own unit everywhere but one place. With SYNC on, a step sequencer
