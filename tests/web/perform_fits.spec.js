@@ -20,10 +20,8 @@
 //   390 × 844, 100 px of well or more and a face 64 px or more.
 // - On a phone on its side a one-way control's arrow and its end's word
 //   stand whole in the line's room under the control, none taller than it
-//   (Glass Pad's, once its measurement has landed and nothing is out: → bloom,
-//   → far and → restless; the word was cut, the arrow alone shown, at
-//   667 × 375). Its shipped wiring plays first, with other one-way controls,
-//   and its measurement lands seconds later.
+//   (Glass Pad's, as it ships: → bloom, → thin and → far; the word was cut,
+//   the arrow alone shown, at 667 × 375).
 //   The row over the controls shows its names whole there: the two tabs,
 //   ARRANGE and HOW IT WORKS (its last letter was cut at 844 × 390, and at
 //   667 × 375 it read "HC"). The controls' own names stand 4 px or more
@@ -272,9 +270,13 @@ const LISTENING_MEETS = () => {
   const own = words.map((w) => w.textContent);
   for (const w of words) w.textContent = "listening…";
   const boxes = words.map((w) => {
+    // As wide as the word, as tall as its line: the glyphs' own box is 16 px
+    // in Firefox, which rounds it up, on a line of 14.3.
     const range = document.createRange();
     range.selectNodeContents(w);
-    return range.getBoundingClientRect();
+    const { left, right } = range.getBoundingClientRect();
+    const { top, bottom } = w.getBoundingClientRect();
+    return { left, right, top, bottom };
   });
   const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const out = [];
@@ -336,6 +338,13 @@ const B_WORDS = () => {
   const over = Math.round(b.top + 0.82 * b.height - body.getBoundingClientRect().top);
   return over > 4 ? [...out, `${over} px over its floor`] : out;
 };
+
+/** The wiring a preset ships with (perform-wirings.json) stands, whatever
+ *  pool the seed deals: its own measurement, asked for behind it, is kept
+ *  from landing. A control's reach is measured against the pool, so which of
+ *  Glass Pad's controls turn, and which way, is otherwise the deal's (on one
+ *  random seed three of six reached it, and SPACE alone turned one way). */
+const asShipped = (app) => app.hold("perform_wired");
 
 /** `name`, from the presets, on PERFORM: by the bank's sheet on a phone. */
 async function openOnPerform(page, app, name, phone) {
@@ -415,6 +424,7 @@ for (const { width, height, touch, phone } of SIZES.filter((s) => !s.side)) {
 
     test(`the tick saying velocity plays BRIGHT stands clear of its dial's ring at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await asShipped(app);
       await openOnPerform(page, app, "Glass Pad", phone);
       await app.engine((timeout) => expect(page.locator(".pf-knob.vel .pf-k-vel"), "velocity plays BRIGHT on Glass Pad").toBeVisible({ timeout }), { ms: 60_000 });
       expect(await page.evaluate(VEL_CLEAR), "px between the velocity tick and BRIGHT's ring").toBeGreaterThanOrEqual(2);
@@ -431,25 +441,27 @@ const ROWS_IN_SIGHT = () => {
     .map((r) => r.getBoundingClientRect())
     .filter((b) => b.height && (b.top + b.bottom) / 2 >= top && (b.top + b.bottom) / 2 <= foot).length;
 };
-// How many of Glass Pad's knobs were in sight before #526 at each size, at
+// How many of Glass Pad's ten knobs were in sight before #526 at each size, at
 // rest or with B full, whichever was more: two side by side from 376 px of
 // hood, their names cut. (A touch tablet's as measured with its keys on two
-// lines, #654: at 1024 × 768 the third is below the column's fold.) No size
-// shows fewer now, and none is cut.
+// lines, #654: at 1024 × 768 the third is below the column's fold.) Counted in
+// Chromium; a fourth number is Firefox's, where it showed fewer: a row is
+// 21 px there, not 20. No size shows fewer now, and none is cut.
 const ROWS_BEFORE = [
-  { of: "a desk", touch: {}, sizes: [[701, 900, 5], [1024, 768, 3], [1180, 700, 2], [1181, 720, 2], [1280, 720, 4], [1280, 800, 6], [1366, 768, 6], [1400, 900, 9], [1440, 900, 9], [1536, 730, 6], [1536, 864, 9], [1600, 900, 9], [1920, 950, 9], [2560, 1300, 9]] },
+  { of: "a desk", touch: {}, sizes: [[701, 900, 5, 4], [1024, 768, 3], [1180, 700, 2], [1181, 720, 2], [1280, 720, 4], [1280, 800, 6], [1366, 768, 6], [1400, 900, 9], [1440, 900, 9], [1536, 730, 6], [1536, 864, 9], [1600, 900, 9], [1920, 950, 9], [2560, 1300, 9]] },
   { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768, 2], [1180, 820, 3], [1366, 1024, 6], [768, 1024, 3], [820, 1180, 3]] },
 ];
 for (const { of, touch, sizes } of ROWS_BEFORE) {
   test.describe(`under the hood on ${of}`, () => {
     test.use({ viewport: { width: 1024, height: 768 }, ...touch });
 
-    test(`no window of ${of} shows fewer of the knobs under the hood than it did, each value and name whole`, async ({ page, app }) => {
+    test(`no window of ${of} shows fewer of the knobs under the hood than it did, each value and name whole`, async ({ page, app, browserName }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await asShipped(app);
       await app.openOnPerform("Glass Pad");
-      await app.reached();
-      await app.engine((timeout) => expect(page.locator(".pf-hood-row").nth(8), "Glass Pad's knobs, nine or more").toBeAttached({ timeout }), { ms: 60_000 });
-      for (const [width, height, before] of sizes) {
+      await app.engine((timeout) => expect(page.locator(".pf-hood-row").nth(8), "Glass Pad's knobs").toBeAttached({ timeout }), { ms: 60_000 });
+      for (const [width, height, chromium, firefox = chromium] of sizes) {
+        const before = browserName === "firefox" ? firefox : chromium;
         await page.setViewportSize({ width, height });
         await expect.poll(() => page.evaluate(ROWS_IN_SIGHT), `rows in sight at ${width} × ${height}`).toBeGreaterThanOrEqual(before);
         expect(await page.evaluate(WHOLE), `what is cut under the hood at ${width} × ${height}`).toEqual([]);
@@ -484,6 +496,7 @@ const COVERED = () => {
     const img = document.querySelector(".pf-offer img.face");
     if (!img || !shown(img)) return [];
     const [w, h] = [img.naturalWidth, img.naturalHeight];
+    if (!w || !h) return ["B's face is not drawn"]; // its next picture is still loading
     const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
     const g = canvas.getContext("2d");
     g.drawImage(img, 0, 0);
@@ -596,16 +609,10 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, heig
 
     test(`a one-way control's arrow and its end's word are whole, and so are the names over and under the controls and each one's listening…, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      const opened = await app.now();
+      await asShipped(app);
       await openOnPerform(page, app, "Glass Pad", true);
-      // Glass Pad plays at once on its shipped wiring and is measured again
-      // (`revalidate`); the measurement changes which controls turn one way
-      // (BODY turns both, MOTION one): the lines are read once it has landed.
-      await expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: opened })).length, "Glass Pad's measurement asked for").toBeGreaterThan(0);
-      await app.answered({ types: ["perform_wire"], after: opened });
-      await expect(page.locator(".pf-status"), "the measurement landed: nothing is left re-checking").not.toContainText("re-checking");
-      // SNAP, SPACE and MOTION turn one way on Glass Pad.
-      await expect.poll(() => page.locator(".pf-deck .pf-k-sub[data-short]").count()).toBeGreaterThanOrEqual(2);
+      // SNAP, BODY and SPACE turn one way on Glass Pad as it ships.
+      await expect.poll(() => page.locator(".pf-deck .pf-k-sub[data-short]").count(), "the controls that turn one way").toBe(3);
       await expect.poll(() => page.evaluate(ARROWS_CUT), "the one-way controls' lines that are cut").toEqual([]);
       expect(await page.evaluate(HEAD_CUT), "the names over the controls that are cut").toEqual([]);
       expect(await page.evaluate(NAMES_MEET), "the controls' names that touch or leave the column").toEqual([]);
@@ -668,8 +675,8 @@ test.describe("a laptop, 1280 × 800", () => {
 
   test("under the hood no bar moves while a control turns, whatever its values say", async ({ page, app }) => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+    await asShipped(app);
     await app.openOnPerform("Two Minds");
-    await app.reached();
     const bars = () => page.locator(".pf-hood-track").evaluateAll((ts) => ts.map((t) => [t.getBoundingClientRect().left, t.getBoundingClientRect().width]));
     const cutoff = () => page.locator(".pf-hood-row", { hasText: /^filter cutoff/ }).locator(".pf-hood-val").textContent();
     await expect(page.locator(".pf-hood-row", { hasText: /^filter cutoff/ })).toHaveCount(1);
@@ -696,6 +703,7 @@ test.describe("a laptop, 1280 × 800", () => {
 
   test("under the hood every value and name is whole, two LFOs say which is which, and a hood that scrolls says so", async ({ page, app }) => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+    await asShipped(app);
     await app.openOnPerform("Two Minds");
     const hood = page.locator(".pf-hood");
     await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
