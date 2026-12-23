@@ -7463,12 +7463,13 @@ function applyKeybed() {
 }
 /** ⇕ TALL says what it does here. On a screen too short for a taller
  *  drawer (a phone on its side, where the keys' one row keeps PERFORM's
- *  pads above it in reach) it changes no height: it is kept for a taller
- *  screen, and its title and its toast say so rather than "Taller keybed". */
+ *  pads above it in reach) it changes no height: the choice is kept for a
+ *  taller screen, and its title and its toasts say one is needed. */
+const TALL_NO_ROOM = "Taller keys need a taller screen";
 function paintTallTitle() {
   const btn = $("bigkeys-btn");
   btn.dataset.title ??= btn.title;
-  btn.title = SHORT_SCREEN.matches ? "Taller keybed on a taller screen; here the keys stay one row" : btn.dataset.title;
+  btn.title = SHORT_SCREEN.matches ? TALL_NO_ROOM : btn.dataset.title;
 }
 SHORT_SCREEN.addEventListener?.("change", paintTallTitle);
 paintTallTitle();
@@ -7507,12 +7508,11 @@ $("bigkeys-btn").onclick = () => {
   applyKeybed();
   // SPAN is pointed to only where it offers a choice: on a phone it offers
   // one octave alone, a finger's keys (`paintSpan`). On a short screen
-  // TALL changes no height (`paintTallTitle`), and says where it will.
+  // TALL changes no height (`paintTallTitle`), on or off, and says why: one
+  // slot, so a second press says it again at once and not behind itself.
   const choice = !TOUCH.matches || keybedRoom() > KEY_SPANS[0];
   if (SHORT_SCREEN.matches) {
-    note(perf.bigKeys
-      ? "Tall keybed on a taller screen. Here the keys stay one row."
-      : "Keybed back to a control strip on a taller screen.");
+    note(`${TALL_NO_ROOM}.`, { replace: "keys-tall" });
   } else {
     note(perf.bigKeys
       ? `Tall keybed.${choice ? " Narrow the keys with the octave selector beside it." : ""}`
@@ -26736,8 +26736,8 @@ shell.cmd({ id: "keys-arp", label: "Arpeggiator: hold a chord, it plays the patt
 shell.cmd({ id: "keys-sync", label: "Tempo sync: step sequencers play the nearest division of the tempo", hint: pressedHint("sync-btn"), run: press("sync-btn") });
 shell.cmd({ id: "keys-arp-set", label: "Arp and tempo settings", when: () => perf.arp || perf.sync, run: () => keysSetting("arp-mode") });
 shell.cmd({ id: "keys-glide", label: "Glide: how long a note takes to slide to the next one in a line", hint: () => $("glide-val")?.textContent || "", run: () => keysSetting("glide") });
-// ⇕ TALL's own title, which says where it makes the keybed no taller (a phone
-// on its side, `paintTallTitle`).
+// ⇕ TALL's own title, which says so where it makes the keybed no taller (a
+// phone on its side, `paintTallTitle`).
 shell.cmd({ id: "keys-tall", label: () => $("bigkeys-btn").title, icon: "⇕", hint: pressedHint("bigkeys-btn"), run: press("bigkeys-btn") });
 // SPAN's reading, while the keybed is drawn: on a touch screen with the
 // keys' drawer put away it has no width, and how much of it the drawer

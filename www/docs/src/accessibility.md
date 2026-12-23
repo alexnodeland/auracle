@@ -242,7 +242,8 @@ there, for C8). Switching **ARP** or **SYNC** on takes none of that width:
 **KEYS ⋯** lights and says what it is set to under its own name (*arp 1/8*,
 *120*). **KEYS ⋯** rises from the keys with its rows two to a line.
 **⇕ TALL** leaves them one row there, so PERFORM's pads above them stay in
-reach, and says it waits for a taller screen.
+reach: it says *Taller keys need a taller screen*, and keeps the choice for
+one.
 Each level is one screen there too, LEARNING's map beside what it weighs and
 its forecasts. On any touch screen the levels' stops are a finger's size.
 

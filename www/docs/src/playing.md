@@ -124,11 +124,11 @@ On a touch tablet the octave and the controls sit on a line of their own,
 with the keybed the width of the screen under them. On a phone the keys are a
 drawer (**KEYS**, in the bar along the bottom), and **KEYS ⋯** rises from it,
 as wide as the screen. On a phone on its side the drawer is one row, and
-**⇕ TALL** leaves it so, which keeps PERFORM's pads above it in reach: it
-keeps your choice for a taller screen, and its toast says so. What the
-controls beside the keys say never changes the keys’ width there, or how many
-there are: switching **ARP** on, or its rate, takes no key from under your
-hand.
+**⇕ TALL** leaves it so, which keeps PERFORM's pads above it in reach. It
+says *Taller keys need a taller screen*, and keeps your choice for when you
+turn the phone. What the controls beside the keys say never changes the keys’
+width there: **KEYS ⋯** says what **ARP** or **SYNC** is set to under its own
+name (*arp 1/8*, *120*), in the room it has.
 
 ## The arpeggiator
 

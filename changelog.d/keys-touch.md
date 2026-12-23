@@ -45,7 +45,8 @@
   **⇕ TALL**. Every control in it is at least 44 px tall on a touch screen,
   **GLIDE**'s fader (26 px) and the arpeggiator's settings included. On a
   phone on its side the keys stay one row, and **⇕ TALL**, which can't make
-  them taller there, now says it waits for a taller screen rather than
-  *Tall keybed.* (`keys_touch.spec.js`, #533).
+  them taller there, now says *Taller keys need a taller screen*, where it
+  said *Tall keybed* and nothing grew. It keeps your choice for when you
+  turn the phone (`keys_touch.spec.js`, #533).
 - **In Firefox the arpeggiator's tempo is a plain field**, without the spin
   arrows the other browsers never showed.

@@ -89,11 +89,12 @@
 //   there at the width there was: 40 px a key at 320, 43 at 340, 38 at
 //   667.)
 // - On a phone on its side (844 × 390) ⇕ TALL changes no height (a taller
-//   drawer would cover PERFORM's pads), and its toast, its title and its
-//   command in ⌘K's list say it is kept for a taller screen ("Tall keybed on a taller screen. Here the
-//   keys stay one row.", and off "Keybed back to a control strip on a
-//   taller screen."); they said "Tall keybed." and "Taller keybed", the
-//   command last.
+//   drawer would cover PERFORM's pads), and its title, its command in ⌘K's
+//   list and its toast, turned on and turned off, say why in one line:
+//   "Taller keys need a taller screen" (they said "Taller keybed…" and
+//   "Tall keybed…"). Its choice is kept: turned upright, the keybed is
+//   tall (not in Playwright's WebKit, which keeps a page's layout when it is
+//   resized).
 // - On a phone on its side (667 × 375), ⌘K's hint for SPAN says nothing
 //   while the keys' drawer is away (what it will show is a guess until it
 //   has a width), and with the drawer up reads "C–B".
@@ -776,32 +777,54 @@ test.describe("a short window with a mouse, 844 × 390", () => {
   });
 });
 
+/** ⇕ TALL where a phone on its side has no room for it: its title, its
+ *  command in ⌘K's list and, as a sentence, its toasts. */
+const TALL_NO_ROOM = "Taller keys need a taller screen";
+
 test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
   test.use(phone(844, 390));
 
-  test("on a phone on its side ⇕ TALL changes no height and says it waits for a taller screen, on and off, its title too", async ({ page, app }) => {
+  test("on a phone on its side ⇕ TALL changes no height and says taller keys need a taller screen, on and off, its title and ⌘K too", async ({ page, app }) => {
     await app.boot();
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
     const before = await keybedDrawn(page);
     await openKeys(page);
     const tall = page.locator("#bigkeys-btn");
-    await expect(tall).toHaveAttribute("title", "Taller keybed on a taller screen; here the keys stay one row");
+    await expect(tall).toHaveAttribute("title", TALL_NO_ROOM);
     let since = await app.toastMark();
     await tall.tap();
     await expect(tall).toHaveAttribute("aria-pressed", "true");
     // Its toast waits its turn behind boot's, which stay 4.2 s each.
-    await app.toast(/^Tall keybed on a taller screen\. Here the keys stay one row\.$/, { since, timeout: 20_000 });
+    await app.toast(/^Taller keys need a taller screen\.$/, { since, timeout: 20_000 });
     expect((await keybedDrawn(page)).height, "the keybed's height, TALL on").toBe(before.height);
     since = await app.toastMark();
     await tall.tap();
     await expect(tall).toHaveAttribute("aria-pressed", "false");
-    await app.toast(/^Keybed back to a control strip on a taller screen\.$/, { since, timeout: 20_000 });
+    await app.toast(/^Taller keys need a taller screen\.$/, { since, timeout: 20_000 });
     // ⌘K's list names it by the same words, and not as it does elsewhere.
     await page.locator("#cmdk-btn").tap();
-    await page.locator("#cmdk-input").fill("Taller keybed");
-    await expect(commandRow(page, "Taller keybed on a taller screen; here the keys stay one row")).toHaveCount(1);
+    await page.locator("#cmdk-input").fill("Taller key");
+    await expect(commandRow(page, TALL_NO_ROOM)).toHaveCount(1);
     await expect(commandRow(page, "Taller keybed, for fingers rather than a mouse")).toHaveCount(0);
+  });
+
+  test("⇕ TALL turned on from ⌘K on a phone on its side is kept: turned upright, the keybed is tall", async ({ page, app, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot be turned, not a test turned off
+    test.skip(browserName === "webkit", "Playwright's WebKit keeps a page's layout when it is resized, a bare page's too");
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    const before = await keybedDrawn(page);
+    await page.locator("#cmdk-btn").tap();
+    await page.locator("#cmdk-input").fill("Taller key");
+    await commandRow(page, TALL_NO_ROOM).tap();
+    const tall = page.locator("#bigkeys-btn");
+    await expect(tall).toHaveAttribute("aria-pressed", "true");
+    expect((await keybedDrawn(page)).height, "the keybed's height on its side").toBe(before.height);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.evaluate(KEYBED).then((k) => k.height), "the keybed's height, turned upright").toBeGreaterThan(before.height * 2);
+    await expect(tall).toHaveAttribute("title", "Taller keybed, for fingers rather than a mouse");
   });
 });
 

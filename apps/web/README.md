@@ -408,8 +408,8 @@ to a pinned `role="alert"` strip that stays until resolved.
   deck re-zooms into what's left; on a touch tablet and a phone held upright
   the keybed's own height, its line between keys kept 1 px so the same keys
   fit; on a phone on its side nothing, as a taller one-row drawer would
-  cover PERFORM's pads, and its title and toast say it waits for a taller
-  screen); `span` is width, 1–4 octaves.
+  cover PERFORM's pads, and its title and toasts say taller keys need a
+  taller screen); `span` is width, 1–4 octaves.
   Both are in KEYS ⋯. Both persist in `perf`. The width defaults by input
   device (three octaves for a mouse; for a finger the most, shown as far as
   fits) and the narrow sizes anchor on the computer keymap's octave rather
