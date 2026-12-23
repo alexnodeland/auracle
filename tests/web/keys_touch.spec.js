@@ -218,7 +218,12 @@ test.describe("a touch tablet", () => {
   test("with two octaves chosen, a turn keeps them and SPAN offers what fits the new width, three octaves on its side and two on its foot", async ({ page, app }) => {
     await app.boot();
     await openKeys(page);
+    // From one octave, so that choosing two is a change: held upright the
+    // tablet shows two before anything is chosen.
+    await page.locator("#key-span").selectOption("12");
+    await expect(page.locator("#piano .pkey")).toHaveCount(8);
     await page.locator("#key-span").selectOption("24");
+    await expect(page.locator("#piano .pkey")).toHaveCount(15);
     await expect(page.locator("#key-span")).toHaveValue("24");
     // Two octaves fit either way up, so neither turn builds the keybed
     // again: SPAN is said anew for the width all the same.
@@ -458,6 +463,9 @@ for (const [width, height, keys, says] of [
       // The C dropped from the top still plays, from the computer's K and
       // from MIDI, and a finger plays the B.
       await expect(page.locator("#midi-ind")).toContainText("●");
+      // The voice itself, not only the audio context: `recordNotes` listens
+      // on it, and a note before it is up is played by none.
+      await app.liveUp();
       await app.audioState("running");
       await recordNotes(page);
       const played = () => notesPlayed(page);
