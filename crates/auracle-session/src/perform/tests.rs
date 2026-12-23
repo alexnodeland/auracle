@@ -799,6 +799,13 @@ fn a_stepped_walk_is_the_walk() {
 /// grows), and then the engine's standardizer taken away (a refit, or a
 /// new session), leave it where it was. The picks do move the target a new
 /// job would walk, or this would compare nothing.
+///
+/// Four jobs, each a walk of its own seed, are open while the picks come in,
+/// and every one must finish as it would have. Whether the picks turn one
+/// accept or reject of one walk depends on the pool dealt, the taste and the
+/// walk (of eight seeds of an eight-step walk, on two pools, the first four
+/// picks turned five to seven; of a four-step walk, two to four), so new
+/// walks on all four seeds are asked.
 #[test]
 fn a_job_keeps_the_target_it_began_on() {
     use crate::testkit::{contrary_picks, taught};
@@ -810,42 +817,33 @@ fn a_job_keeps_the_target_it_began_on() {
         .into_iter()
         .find(|p| p.name == "Glass Pad")
         .expect("preset exists");
-    let want = engine.offer_aimed(
-        &mut StdRng::seed_from_u64(9),
-        &p.tree,
-        &[],
-        4,
-        grit,
-        1.0,
-        1.0,
-        2,
-    );
-    let mut job = engine
-        .offer_aimed_job(&p.tree, &[], 4, grit, 1.0, 1.0, 2)
-        .unwrap();
-    let mut r = StdRng::seed_from_u64(9);
-    assert!(job.step(&mut r, 1));
-    // Contrary picks, a few at a time, until a new job's walk goes elsewhere:
-    // how many it takes before the reweighted taste changes one of a short
-    // walk's accept-or-reject decisions depends on the pool and the taste.
+    let seeds = [9u64, 10, 11, 12];
+    let grown = |engine: &Engine| {
+        seeds.map(|s| {
+            let mut r = StdRng::seed_from_u64(s);
+            engine.offer_aimed(&mut r, &p.tree, &[], 8, grit, 1.0, 1.0, 2)
+        })
+    };
+    let want = grown(&engine);
+    let open = seeds.map(|s| {
+        let mut r = StdRng::seed_from_u64(s);
+        let mut job = engine
+            .offer_aimed_job(&p.tree, &[], 8, grit, 1.0, 1.0, 2)
+            .unwrap();
+        assert!(job.step(&mut r, 1), "the walk of seed {s} ended at once");
+        (job, r)
+    });
+    // Contrary picks, a few at a time, until a new job's walk goes elsewhere.
     let moved = (0..6).any(|_| {
         contrary_picks(&mut engine, 4);
-        let now = engine.offer_aimed(
-            &mut StdRng::seed_from_u64(9),
-            &p.tree,
-            &[],
-            4,
-            grit,
-            1.0,
-            1.0,
-            2,
-        );
-        now != want
+        grown(&engine) != want
     });
     assert!(moved, "the picks moved nothing a walk can see");
     engine.standardizer = None;
-    while job.step(&mut r, 2) {}
-    assert_eq!(job.finish(), want);
+    for ((mut job, mut r), want) in open.into_iter().zip(want) {
+        while job.step(&mut r, 2) {}
+        assert_eq!(job.finish(), want);
+    }
 }
 
 // ---- the wiring's arithmetic, on a Jacobian built by hand ----

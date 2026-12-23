@@ -615,17 +615,27 @@ const MOTION_R_SEED_FLOOR: f64 = 0.15;
 /// acquisition, or the fit itself — while telling you nothing about the
 /// change. The seeds run concurrently, so the wall cost is ~one run.
 ///
+/// **Thirteen seeds, the ones the budget tables were read off.** Five held
+/// the same floors until the grammar shaped its draws (#637), and the
+/// cosine's was the tightest: over 40 seeds (`closed_loop_sweep`) its mean was
+/// 0.360 with the even draws and 0.337 with the shaped ones (paired,
+/// −0.023 ± 0.015), at a spread of 0.08 a seed, so five seeds drawn from
+/// those runs put their mean under 0.3 5% of the time before and 14% after.
+/// Thirteen keep the floor where it was and miss it 4% of the time.
+///
 /// The surviving per-seed asserts are deliberately loose floors — "this
-/// seed learned *something*" — set below the worst of 13 seeds at the
-/// shipped budget (min r 0.551, min cos 0.315). They catch a loop that
-/// stopped working; they are not the gate.
+/// seed learned *something*" — set below the worst of the 13 (min r 0.474,
+/// min cos 0.215; 0.458 and 0.242 with the even draws). They catch a loop
+/// that stopped working; they are not the gate.
 #[test]
 fn closed_loop_learns_synthetic_taste() {
     // Fixed, not drawn: a regression gate has to fail for the same
     // reason twice. 0xE05 leads — it is the historical single seed, so
     // its printed line still reproduces the numbers the budget tables
     // were read off.
-    const SEEDS: [u64; 5] = [0xE05, 0x1, 0x2, 0x3, 0x4];
+    const SEEDS: [u64; 13] = [
+        0xE05, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0xA, 0xB, 0xC,
+    ];
 
     /// One closed loop. Returns `(r, top5, pool mean + 0.5σ, best cos)`.
     fn one(seed: u64) -> (f64, f64, f64, f64) {
