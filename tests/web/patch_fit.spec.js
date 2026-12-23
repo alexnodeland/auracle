@@ -459,6 +459,38 @@ test.describe("a phone, 390 × 844", () => {
   });
 });
 
+// Glass Pad's LFO drives its filter, and its other modules would take it too.
+// Its cable let go where it already is: that is the reason to give, not that
+// nothing else takes one.
+test("a modulator's cable let go on the module it already drives says that at once, on its slot or on its panel", async ({ page, app }) => {
+  await app.boot();
+  await openPreset(app, "Glass Pad");
+  const middle = (sel) => page.locator(`#rack-svg ${sel}`).first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  const out = await middle('.jack[data-outkey="node/0/m"] .j-nut');
+  const slot = await middle('.jack[data-modkey="node/0"] .j-nut');
+  const name = await middle('.rack-plates g[data-key="node/0"] .mod-title');
+  await expect(page.locator("#rack-svg .jack[data-modkey]"), "somewhere else it could go").not.toHaveCount(1);
+  for (const [where, at] of [["its slot", slot], ["its panel", name]]) {
+    await page.evaluate(() => { for (const t of document.querySelectorAll("#toasts .toast")) t.dataset.seen = ""; });
+    await page.mouse.move(out.x, out.y);
+    await page.mouse.down();
+    await page.mouse.move((out.x + at.x) / 2 + 12, (out.y + at.y) / 2 + 12, { steps: 4 });
+    await page.mouse.move(at.x, at.y, { steps: 4 });
+    // Read in the task of the release: what the page says by its end.
+    await page.evaluate(() => {
+      window.__said = null;
+      addEventListener("pointerup", () => queueMicrotask(() => {
+        window.__said = document.querySelector("#toasts .toast.urgent:not([data-seen])")?.textContent || "nothing";
+      }), { once: true });
+    });
+    await page.mouse.up();
+    await expect.poll(() => page.evaluate(() => window.__said), { message: `let go on ${where}` }).toMatch(/ is where this modulator already is\. Drop it on another module’s mod ○\./);
+  }
+});
+
 test("PATCH's fit at 1440 prints every module's name at the type floor, and FIT comes back to it", async ({ page, app }) => {
   await patchAtFit(app);
   const type = await rackType(page, RACK_FLOOR);

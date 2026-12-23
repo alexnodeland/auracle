@@ -6,8 +6,11 @@
   on a sound just opened, a tap on the ○ (or, on a touch screen, beside it)
   showed only a small *+1* for about three seconds, as if nothing had
   happened. It now takes the toast's place the moment you tap, and so does
-  the reason when a cable is dropped, or tapped, into a socket it can't feed
-  (`patch_fit.spec.js`, #625).
+  the reason when a cable is dropped, or tapped, on a socket or a module it
+  can't feed (`patch_fit.spec.js`, #625).
+- **A modulator's cable put back where it was gets the right reason.** Let go
+  on the slot it already drives, it said that nothing else in the patch takes
+  modulation, with other slots lit beside it. It now says it is already there.
 
 ### Fixed: a tap on NOISE's or LFO's name no longer locks its setting
 

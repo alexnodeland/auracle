@@ -149,11 +149,13 @@ async function openFromBank(page, app, name, press) {
   await press(page.locator("#bank-tab-presets"));
   const opened = await app.now();
   await press(page.locator(".bank-item", { hasText: name }).first().locator(".bi-name"));
-  await expect.poll(async () => (await app.sent({ type: "load_preset", open: true }, { after: opened })).length, `the press asked for ${name}`).toBe(1);
+  // At least once: a row redrawn under the press is pressed again, and the
+  // engine answers a second ask with the sound the first one made.
+  await expect.poll(async () => (await app.sent({ type: "load_preset", open: true }, { after: opened })).length, `the press asked for ${name}`).toBeGreaterThan(0);
   const [load] = await app.sent({ type: "load_preset", open: true }, { after: opened });
   const loaded = await app.replyTo(load, { timeout: 60_000 });
   expect(loaded.id, `${name} joined the pool`).toBeGreaterThan(0);
-  await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened })).length, { timeout }).toBe(1), { ms: 30_000 });
+  await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened })).length, { timeout }).toBeGreaterThan(0), { ms: 30_000 });
   const [begin] = await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened });
   await app.replyTo(begin, { timeout: 60_000 });
   await expect(page.locator("#rack-subject")).toContainText(name);

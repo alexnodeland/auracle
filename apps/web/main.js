@@ -22162,6 +22162,9 @@ function nbSocketClick(jack) {
 // second row of the chooser, "branch here", which is a `Mix` with both sides
 // in it. The grammar's biggest limitation, offered as a musical verb.
 
+/** A modulator's cable let go on the module it already drives. */
+const modAlreadyThere = (key) => `${capital(kindName(rackKindAt(key)) || "that module")} is where this modulator already is. Drop it on another module’s mod ○.`;
+
 /** Every socket this output may legally reach, and — when there are none —
  *  the sentence that says why. A refusal in this app is always spoken. */
 function connectTargets(srcKey, kind) {
@@ -22173,7 +22176,10 @@ function connectTargets(srcKey, kind) {
     return {
       attr: "data-modkey",
       jacks,
-      reason: "Nothing else in this patch takes modulation. Add a filter, or a delay, and its mod input appears.",
+      // With somewhere else lit it was dropped on its own slot, so say that.
+      reason: jacks.length
+        ? modAlreadyThere(owner)
+        : "Nothing else in this patch takes modulation. Add a filter, or a delay, and its mod input appears.",
     };
   }
   // Cycle rejection, stated rather than silent: a module cannot feed itself,
@@ -22259,7 +22265,7 @@ function bodyTarget(cx, cy, w) {
   });
   if (cands.length === 1) return cands[0];
   if (cands.length > 1) {
-    note(`${capital(kindName(rackKindAt(mk)))} has two inputs, and they aren’t the same job. Drop on one of the lit ○.`);
+    refuseCable({ reason: `${capital(kindName(rackKindAt(mk)))} has two inputs, and they aren’t the same job. Drop on one of the lit ○.` });
     return "spoken";
   }
   // Over a plate, and none of its inputs will take this. That is a refusal,
@@ -22267,11 +22273,11 @@ function bodyTarget(cx, cy, w) {
   // question the player did not ask, and leave the bank aimed at a socket
   // they were not aiming at.
   const name = kindName(rackKindAt(mk)) || "that module";
-  note(
-    w.attr === "data-modkey"
-      ? `${capital(name)} is where this modulator already is. Drop it on another module’s mod ○.`
+  refuseCable({
+    reason: w.attr === "data-modkey"
+      ? modAlreadyThere(mk)
       : `Nothing on ${name} can take this cable: everything it feeds is downstream of the source, and the patch is a tree.`,
-  );
+  });
   return "spoken";
 }
 
