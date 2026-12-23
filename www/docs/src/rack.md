@@ -57,8 +57,9 @@ everywhere in the instrument.
   nothing is plugged into is drawn faintly until you point at the module). A modulation cable
   pulses at its modulator’s rate, so you can see a 0.2 Hz sweep before you
   hear it, and it says how far and how fast it moves the knob: *depth 25% ·
-  0.51 Hz*, the module's mod depth and the modulator's rate as their knobs are
-  set. A step sequencer's or a clocked modulator's pulses once a step. Past
+  0.51 Hz*, the module's mod depth and the modulator's rate as they sound now,
+  **PERFORM**'s moves and **SYNC** included. A step sequencer's or a clocked
+  modulator's pulses once a step. Past
   three times a second it holds still and leaves the rate to the words, since
   faster flashing can be harmful. One from an envelope or a follower, which
   doesn't repeat, never pulses, nor does one joining modulators that run at

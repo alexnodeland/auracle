@@ -60,6 +60,22 @@ export function soundingDb(db, reach = 1) {
   return reach > 0 ? db + 20 * Math.log10(reach) : -Infinity;
 }
 
+/** What one reading of the live meter says each module sends out: dB by its
+ *  key, or null for a reading that says nothing yet. `keys` are the taps in
+ *  the reading's order, named when the meter goes on and none while it is off,
+ *  so one still on its way when the notes ended is nobody's. A tap starts at
+ *  −∞ and is measured in its note's first moment, so −∞ on every tap is a note
+ *  just started; the second time running (`wasDark`), the patch is silent. −∞
+ *  on some of them is silence on those. */
+export function meterLevels(keys, db, wasDark = false) {
+  if (!keys.length || keys.length !== db.length) return null;
+  if (!wasDark && meterDark(db)) return null;
+  return new Map(keys.map((k, i) => [k, db[i]]));
+}
+
+/** Whether a reading of the live meter has nothing on any tap. */
+export const meterDark = (db) => !db.some(Number.isFinite);
+
 /** How much of what is on each audio cable arrives at the amp, a gain by the
  *  key of the module it leaves. Read off the patch, one pass over its modules.
  *

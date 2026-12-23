@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  cableLight, cableBars, cableCarries, soundingDb, cableReach, rateHz, modRateOf, stepRateHz, syncedStepHz, pulsePeriod,
+  cableLight, cableBars, cableCarries, meterLevels, meterDark, soundingDb, cableReach, rateHz, modRateOf, stepRateHz, syncedStepHz, pulsePeriod,
   CABLE_LOW_DB, CABLE_FULL_DB, PULSE_MAX_HZ,
 } from "../patch.js";
 
@@ -51,6 +51,23 @@ test("a sounding cable's level is what the meter reads less what is lost on the 
   assert.equal(soundingDb(-Infinity, 1), -Infinity, "silent, which is measured");
   assert.equal(soundingDb(undefined, 1), null, "not measured, so not silent");
   assert.equal(cableCarries(soundingDb(-10, Math.cos(Math.PI / 2))), false, "a balance turned right over");
+});
+
+test("a reading of the meter is each tap's level, silence beside a level included", () => {
+  assert.deepEqual([...meterLevels(["a", "b"], [-10, -Infinity])], [["a", -10], ["b", -Infinity]]);
+});
+
+test("a reading with its taps unnamed, or another patch's, says nothing", () => {
+  assert.equal(meterLevels([], [-10, -12]), null, "the notes ended while it was on its way");
+  assert.equal(meterLevels(["a"], [-10, -12]), null);
+});
+
+test("nothing on any tap is a note just started once, and a silent patch twice", () => {
+  const dark = [-Infinity, -Infinity];
+  assert.equal(meterDark(dark), true);
+  assert.equal(meterDark([-Infinity, -90]), false);
+  assert.equal(meterLevels(["a", "b"], dark, false), null);
+  assert.deepEqual([...meterLevels(["a", "b"], dark, true).values()], dark);
 });
 
 /** A rack as `describe.rs` gives one, as far as the cables read it. */

@@ -171,7 +171,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // here is not one: the import there asks again and says what went wrong.
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch, cableLight, cableCarries, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
@@ -2631,7 +2631,9 @@ const patchView = createPatch({
   paintRackKnob: (addr) => {
     const kg = $("rack-svg")?.querySelector(`g[data-addr="${CSS.escape(addr)}"]`);
     const k = knobByAddr(addr);
-    if (kg && k) paintTurned(kg, k);
+    if (!k) return;
+    if (kg) paintTurned(kg, k);
+    else if (cableSpeaksFor(addr)) repaintModCables(); // zoomed out: no knobs drawn
   },
   sendEdit: (addr, v, isIndex) => sendEdit(addr, v, isIndex),
   pushUndo: () => pushUndo(),
@@ -6369,15 +6371,14 @@ paintEngineer();
 // copy only followed structural edits — so a knob turned here was redrawn a
 // tenth of a second later at its *old* value, in amber, with a ghost claiming
 // PERFORM was playing it. A disagreement is not a performance.
-/** Where PERFORM is playing each knob it has moved, by address, as last
- *  painted: what the modulation cables' words and pulses go by (`knobNow`). */
+/** Where PERFORM is playing each knob the modulation cables speak for, by
+ *  address, as last painted: what their words and pulses go by (`knobNow`). */
 let performedAt = new Map();
 function paintPerformedKnobs() {
   if (currentView !== "patch" || !perform || !perform.performedKnobs) return void performedAt.clear();
   const svg = $("rack-svg");
   if (!svg) return;
   const playing = perform.performedKnobs();
-  const now = new Map();
   for (const kg of svg.querySelectorAll("g[data-addr][aria-valuenow]")) {
     const moved = playing && perform.movedOn ? perform.movedOn(kg.dataset.addr) : null;
     const v = moved ? playing.get(kg.dataset.addr) : null;
@@ -6393,7 +6394,6 @@ function paintPerformedKnobs() {
       kg.classList.remove("performed");
       continue;
     }
-    now.set(kg.dataset.addr, v);
     // The readout says what is sounding; the kept value is the green pointer.
     if (val) {
       if (val.dataset.kept == null) val.dataset.kept = val.textContent;
@@ -6418,12 +6418,21 @@ function paintPerformedKnobs() {
     ghost.firstChild.textContent = `Playing at ${Math.round(v * 100)}% in PERFORM (${moved.join(", ")})${tail}`;
     kg.classList.add("performed");
   }
-  // The cables only when a knob they speak for moved: this runs ten times a
-  // second, and most of what PERFORM plays is on no cable.
-  const was = performedAt;
+  // The cables, off the patch and not the knobs drawn: zoomed out, a module
+  // draws none. Only when a knob they speak for moved, as this runs ten times
+  // a second and most of what PERFORM plays is on no cable.
+  const now = new Map();
+  for (const m of (playing && wb.rack?.modules) || []) {
+    for (const k of m.knobs) {
+      if (!cableSpeaksFor(k.addr) || !perform.movedOn?.(k.addr)) continue;
+      const v = playing.get(k.addr);
+      if (v != null && Math.abs(v - k.value) >= 0.004) now.set(k.addr, v);
+    }
+  }
+  const said = (at) => [...at].map(([addr, v]) => `${addr}=${v.toFixed(4)}`).join(" ");
+  const moved = said(performedAt) !== said(now);
   performedAt = now;
-  const spoken = (at) => [...at].filter(([addr]) => cableSpeaksFor(addr)).map(([addr, v]) => `${addr}=${v.toFixed(4)}`).join(" ");
-  if (spoken(was) !== spoken(now)) repaintModCables();
+  if (moved) repaintModCables();
 }
 setInterval(paintPerformedKnobs, 100);
 
@@ -12724,13 +12733,16 @@ function paintWireDb(wireEl, db) {
 // Empty whenever nothing is sounding, and until a new voice's first
 // measurement, which is when the cables show the levels measured at rest.
 let meterDb = new Map();
-/// The module keys `meterDb` is indexed by, named once per subscription.
+/// The module keys a reading is indexed by, named once per subscription, and
+/// none while the meter is off (`setSignalFlow`).
 let meterKeys = [];
+/// Whether the last reading had nothing on any tap (patch.js `meterLevels`).
+let meterWasDark = false;
 
-/** Take one reading of the live taps. Every tap starts at −∞, so a reading of
- *  nothing else is a voice not measured yet; −∞ beside a level is silence. */
+/** Take one reading of the live taps. */
 function takeMeter(db) {
-  meterDb = db.some(Number.isFinite) ? new Map(meterKeys.map((k, i) => [k, db[i]])) : new Map();
+  meterDb = meterLevels(meterKeys, db, meterWasDark) ?? new Map();
+  meterWasDark = meterDark(db);
   repaintMeasuredFlow();
 }
 
@@ -23813,6 +23825,10 @@ function setSignalFlow(on) {
   if (svg) svg.classList.toggle("flowing", on);
   if (live) live.meter(on);
   if (!on) {
+    // A reading can still be on its way from the audio thread. With its taps
+    // unnamed it is dropped; it would be drawn on whatever sound is open.
+    meterKeys = [];
+    meterWasDark = false;
     meterDb = new Map();
     repaintMeasuredFlow();
   }

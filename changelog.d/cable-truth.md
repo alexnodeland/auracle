@@ -17,6 +17,10 @@
   anything on it lights at least one bar.
 - **A silent cable is still while the rest play.** While a note sounded, a
   cable with nothing on it moved as if it carried the level measured at rest.
+- **A cable's level is the open sound's.** A level could land just after its
+  note ended and stay on the cables, those of the next sound you opened too;
+  and a module added or taken out under a held note could leave its neighbors
+  showing each other's levels.
 - **A cable keeps its measured level while you turn a knob.** It jumped to an
   estimate until the change was measured. A sidechain's cable is no longer
   drawn quieter than it is while notes play.

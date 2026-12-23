@@ -11,7 +11,7 @@
 // measurement nobody is waiting on, which then finishes, is the worker's
 // own rule, held in tests/worker/background.test.mjs.
 const { test, expect, goLevel, openCatalog, openKeys, PERFORM_SEED } = require("./fixtures");
-const { openPreset } = require("./patch_page.js");
+const { openPreset, tapsHeard, landLevels } = require("./patch_page.js");
 
 /** Each level's light and bars, by the app's own rule (patch.js `cableLight`,
  *  `cableBars`, which apps/web/tests/cables.test.mjs holds to its numbers). */
@@ -284,9 +284,10 @@ test("a modulation cable follows its rate knob under the hand, without a jump, a
   const lit = await levels();
   expect(Math.max(...lit), "the cables are lit by their levels").toBeGreaterThan(0.3);
 
-  // Hold every measurement and edit back at the engine, so what is on screen
-  // while the hand turns is the page's own.
-  await app.busy({ cable_levels: 4000 });
+  // Hold every measurement back from here, so what the cables show is the page's
+  // own.
+  await app.hold(["cable_levels"]);
+  const t0 = await app.now();
   const knob = page.locator('#rack-svg g[data-addr$="#rate"]').first();
   await knob.focus();
   const steps = await page.evaluate(() => {
@@ -314,12 +315,34 @@ test("a modulation cable follows its rate knob under the hand, without a jump, a
     expect(s.turn, "the light jumped").toBeCloseTo(0.4, 1);
   }
   expect(steps.at(-1).ms, "slower than it was").toBeGreaterThan(was.ms * 1.5);
-  // Not measured yet, and still at the levels last measured: no estimate.
+  // The edit's answer has redrawn the rack, with nothing measured since: its
+  // marks are hollow, and its cables at the levels last measured, not at an
+  // estimate.
+  await app.reply("bench", { where: { edited: true }, after: t0, timeout: 30_000 });
+  await expect.poll(async () => (await drawn(page)).marks.every((m) => m.unknown)).toBe(true);
   expect(await levels()).toEqual(lit);
 
-  await app.busy({});
+  await app.release();
   await page.keyboard.press("ControlOrMeta+z");
   await app.engine((timeout) => expect.poll(() => modCable(page), { timeout }).toEqual(was), { ms: 30_000 });
+});
+
+// A still cable stands at full strength, so a pulse that starts anywhere else
+// flashes, each time a rate is turned back past the fastest that pulses.
+test("a rate turned down to one that pulses starts its cable's pulse without a flash", async ({ page, app }) => {
+  await app.boot({ busy: true });
+  await openPreset(app, "Wobble Board");
+  expect((await modCable(page)).ms, "too fast to pulse").toBeNull();
+  await page.locator('#rack-svg g[data-addr$="#rate"]').first().focus();
+  const start = await page.evaluate(() => {
+    const ink = document.querySelector("#rack-svg path.wire.mod[data-from]");
+    const still = getComputedStyle(ink).strokeOpacity;
+    const down = () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    for (let i = 0; i < 100 && !ink.classList.contains("pulse"); i++) down();
+    return { still, pulsing: ink.getAnimations().length, opacity: getComputedStyle(ink).strokeOpacity };
+  });
+  expect(start.pulsing).toBe(1);
+  expect(start.opacity).toBe(start.still);
 });
 
 // PERFORM's Motion turns Glass Pad's LFO, in the voices and not yet in the
@@ -344,6 +367,17 @@ test("a modulation cable says and pulses at the rate PERFORM is playing", async 
   const c = await modCable(page);
   expect(c.words.endsWith(`· ${read.knob}`), `the cable says "${c.words}", its knob ${read.knob}`).toBe(true);
   expect(pulsesAsSaid(c), `${c.words}, pulsing every ${c.ms} ms`).toBe(true);
+
+  // The same with the modules drawn without their knobs, as they are zoomed
+  // out: read on coming back to PATCH, which starts with nothing remembered.
+  const detail = page.locator("#rack-lod");
+  await detail.dispatchEvent("click"); // automatic, to full
+  await detail.dispatchEvent("click"); // to compact
+  await expect(page.locator("#rack-svg")).toHaveClass(/\blod-compact\b/);
+  await app.level("perform");
+  await app.level("patch");
+  await expect(page.locator('#rack-svg g[data-addr$="#rate"]')).toHaveCount(0);
+  await expect.poll(async () => (await modCable(page)).words).toBe(c.words);
 });
 
 // Stopped means nothing is going through: a quiet cable is at the bottom of
@@ -374,6 +408,24 @@ test("a quiet cable keeps moving while its note sounds", async ({ page, app }) =
   expect(seen.length, "levels the live voice measured").toBeGreaterThanOrEqual(10);
   expect(seen.filter((s) => s.still), "readings at which it stood still").toEqual([]);
   expect(Math.min(...seen.map((s) => s.opacity)), "it is a quiet one").toBeLessThan(0.3);
+});
+
+// The audio thread posts its levels, so one can still be on its way when the
+// note ends. It was drawn when it landed, and stayed: on the cables of
+// whatever sound was opened next, too.
+test("a level that lands after its note ended is not drawn", async ({ page, app }) => {
+  await app.boot({ busy: true });
+  await openPreset(app, "Reese");
+  await app.engine((timeout) => expect.poll(async () => (await drawn(page)).marks.every((m) => !m.unknown), { timeout }).toBe(true), { ms: 60_000 });
+  const rest = (await drawn(page)).wires;
+  const taps = tapsHeard(page);
+  await page.keyboard.down("a");
+  const n = await taps;
+  await page.keyboard.up("a");
+  await expect(page.locator("#rack-svg")).not.toHaveClass(/\bflowing\b/);
+  // The late one, at a level no cable of this sound rests at.
+  await landLevels(page, Array(n).fill(-40));
+  expect((await drawn(page)).wires).toEqual(rest);
 });
 
 /** How long the bench is quiet, after PATCH comes into view or a sound lands,

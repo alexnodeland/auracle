@@ -266,6 +266,25 @@ async function pinPulls(app, sure, unsure) {
   await app.inject({ type: "fitted", views: { ...f.views, styles }, status: f.status });
 }
 
+/** How many taps the next reading of the live meter has with a level on any:
+ *  resolves once the audio thread has posted one. */
+const tapsHeard = (page) => page.evaluate(() => new Promise((done) => {
+  const { port } = window.__aur.getLive().node;
+  const hear = (e) => {
+    if (e.data.type !== "meter" || !e.data.db.some(Number.isFinite)) return;
+    port.removeEventListener("message", hear);
+    done(e.data.db.length);
+  };
+  port.addEventListener("message", hear);
+}));
+
+/** Hand the page a reading of the live meter (dB, one per tap), as the audio
+ *  thread would, and return once its handler has run. */
+const landLevels = (page, db) => page.evaluate((levels) => {
+  const data = { type: "meter", db: levels };
+  window.__aur.getLive().node.port.dispatchEvent(new MessageEvent("message", { data }));
+}, db);
+
 module.exports = {
-  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };

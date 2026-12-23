@@ -174,8 +174,8 @@ for the number. A module with two inputs names them beside the cables that
 arrive (*a*, *b*, or *carrier* and *mod*). A modulation cable is dashed amber,
 pulses at its modulator's rate (up to three times a second; faster, or from an
 envelope, it holds still), and says how far and how fast it moves the
-knob, *depth 25% · 0.51 Hz*: the module's mod depth and the modulator's rate,
-as their knobs are set. A module's modulation input nothing is plugged into is
+knob, *depth 25% · 0.51 Hz*: the module's mod depth and the modulator's rate as
+they sound now, **PERFORM**'s moves and **SYNC** included. A module's modulation input nothing is plugged into is
 drawn faintly under it until you point at the module. [Cables and their
 levels](../rack.md#reading-it).
 AUDIO IN modules that read the same input show it as one stream fanning out
