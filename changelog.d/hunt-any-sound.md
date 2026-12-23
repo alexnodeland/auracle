@@ -17,3 +17,11 @@
   which breeding then left alone, and on a touch screen the module's settings
   did not open. The dot is now at the module's right edge, just past the
   setting it locks (`patch_sheet.spec.js`, #625).
+
+### Fixed: a preset tapped twice no longer leaves the bank over its sound
+
+- **On a phone or a tablet, a quick double tap on a preset opens it and puts
+  the bank away.** The second tap was taken for the start of a rename, which a
+  preset doesn't have, so the bank stayed up over the sound it had just opened
+  until you closed it. A sound in your pool is still renamed by a double tap
+  on its name (`shell_phone.spec.js`, #619).
