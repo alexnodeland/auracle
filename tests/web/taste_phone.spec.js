@@ -69,6 +69,9 @@
 //   goes on being redrawn. Frames are counted from the canvases' own draws
 //   (`COUNT_DRAWS`), and the same fit with the map on the screen is seen to
 //   move it first.
+// - What it weighs, where its rows go on past its panel (844 × 390), fades at
+//   its foot as a cut menu does, and at its end, or with room for all of it
+//   (390 × 844), it does not.
 // - The arrow of *where liking rises* is the same length and angle when its
 //   tab is shown again as when LEARNING opened on it, away and back between.
 const { test, expect, goLevel, landed, setKeys, runCommand } = require("./fixtures");
@@ -462,6 +465,32 @@ for (const [width, height] of [[320, 568], [360, 740], [844, 390]]) {
     });
   });
 }
+
+/** Whether what it weighs fades at its foot, and whether it has more below. */
+const FOOT_FADE = () => {
+  const p = document.querySelector("#view-learning .md-weighs");
+  return { fades: getComputedStyle(p).maskImage !== "none", more: p.scrollTop + p.clientHeight < p.scrollHeight - 1 };
+};
+
+test.describe("what LEARNING weighs, longer than its panel, 844 × 390", () => {
+  test.use({ ...PHONE, viewport: { width: 844, height: 390 } });
+
+  test("what it weighs fades at its foot while there is more below, and not at its end or where all of it shows", async ({ page, app }) => {
+    await app.boot();
+    await app.teach(6);
+    await goLevel(page, "learning");
+    await landed(page);
+    await page.locator('#view-learning .lv-panes [data-pane="weighs"]').tap();
+    await expect(page.locator("#md-bars .md-row").first()).toBeVisible();
+    // The rows ended cleanly at the panel's edge, as if that were all.
+    await expect.poll(() => page.evaluate(FOOT_FADE), "opened at its top").toEqual({ fades: true, more: true });
+    await page.evaluate(() => { const p = document.querySelector("#view-learning .md-weighs"); p.scrollTop = p.scrollHeight; });
+    await expect.poll(() => page.evaluate(FOOT_FADE), "at its end").toEqual({ fades: false, more: false });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await landed(page);
+    await expect.poll(() => page.evaluate(FOOT_FADE), "on a phone tall enough for all of it").toEqual({ fades: false, more: false });
+  });
+});
 
 /** LEARNING as laid out: its panel's width against its room's, its map's
  *  height, the tabs whose words are cut, whether the room holds more than

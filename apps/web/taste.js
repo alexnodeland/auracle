@@ -1593,6 +1593,14 @@ export function createTaste(host) {
   });
   learningBoxes.observe(mdCv);
   learningBoxes.observe(stripCv);
+  // What it weighs scrolls on a phone, where its rows can end cleanly at the
+  // panel's edge with more below: its foot fades while there is, as a cut
+  // menu's does (main.js `menuFade`; style.css, `.md-weighs.cut`).
+  const weighs = $("md-weighs-h").closest(".md-panel");
+  const weighsFade = () => weighs.classList.toggle("cut", weighs.scrollTop + weighs.clientHeight < weighs.scrollHeight - 1);
+  weighs.addEventListener("scroll", weighsFade, { passive: true });
+  const weighsBoxes = new ResizeObserver(weighsFade);
+  for (const el of [weighs, ...weighs.children]) weighsBoxes.observe(el);
 
   // Whether the places' settle, when it comes, is a refit's, said aloud.
   let settleSays = false;

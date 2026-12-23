@@ -8812,6 +8812,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning:not([data-pane="map"]) .md-mapp { display: none; }
   #view-learning .md-map { flex: 1 1 0; min-height: 0; height: auto; }
   #view-learning .md-weighs { overflow-y: auto; overscroll-behavior: contain; }
+  /* More below: its foot fades, as a cut menu's does (taste.js `weighsFade`). */
+  #view-learning .md-weighs.cut {
+    mask-image: linear-gradient(to bottom, var(--black) calc(100% - 26px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, var(--black) calc(100% - 26px), transparent 100%);
+  }
   /* The panel scrolls, not what is in it: let shrink, the rows ran under *all
      44 weights* and the scale on a short panel, and REPLAY over a style's
      chip. */
