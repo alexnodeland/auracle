@@ -9,8 +9,8 @@
   a little smaller, and keeps the line over the controls (*turn an amber
   one to ask for it*) and the line under the pads (*then peek, take or
   pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
-  first steps' pill up, a face 46 pixels tall, and 144 once the pill has
-  gone.
+  first steps' pill up, a face 54 pixels tall, and 144 once the pill has
+  gone, a face of 102.
 - **The pads are one height.** **OFFER** carried *then peek, take or pass*
   inside it, on two to four lines, so it stood twice the height of **PEEK**,
   **TAKE** and **PASS**; at 1440 pixels **PEEK**'s and **TAKE**'s keys sat
@@ -18,15 +18,18 @@
   line, its name and its key, the same height, and the hint (or **NEXT**'s
   *passes on B*) is a line under the pads. **WANDER** stands clear of
   **OFFER** on a phone, and its word (*still*) sits on its name's line.
-- **B's label is never under XY.** In a short well B's amber **B** rose
-  under the corner's buttons, and its words ran down under **BLEND**. Now
-  on a phone or a touch screen the two faces stand under the corner's row
-  while B holds an offer, and B's words end above **BLEND**. On a laptop or
-  a tablet, where B's column is narrow, what changed is one line and where
-  it grew from and how to hear it are a size smaller, the two faces
-  standing a little higher to leave them room. On a phone B says only what
-  changed (the rest is in B's tooltip), and in a well too short for all of
-  it, **BLEND** stands in the corner's row instead.
+- **B's label is never under XY, and an offer doesn't shrink your sound's
+  face.** In a short well B's amber **B** rose under the corner's buttons,
+  and its words ran down under **BLEND**. On a phone the two faces now
+  stand beside the corner's buttons (under them where the well is tall
+  enough), with **BLEND** in a row of its own at the well's foot: when an
+  offer lands, your sound's face makes room beside it and keeps its height.
+  On a tablet the two stand under the corner's row while B holds an offer.
+  B's words end above **BLEND**. On a laptop or a tablet, where B's column
+  is narrow, what changed is one line and where it grew from and how to
+  hear it are a size smaller, the two faces standing a little higher to
+  leave them room. On a phone B says only what changed (the rest is in B's
+  tooltip), and not even that in a well under 110 pixels tall.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
   (*attack · supersaw* over *mix +2*). It now breaks between the two names,
