@@ -1786,11 +1786,14 @@ them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
 source above: the worker numbers the `names` it sends (`rackKnobNames`,
 imported at `init` beside the engine), PERFORM reads a preset's shipped rack
 through the same function, and main's `knobInfo` numbers the bench's. So a
-knob's name is the same in its control's caption and tooltip, a toast, HOW
+module has one number in its knob's control's caption and tooltip, a toast, HOW
 IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
 rack of the sound in hand) and PATCH's knobs (their names for a screen
 reader, a step's tooltip, the refusal of an edit to a knob the patch no
 longer has), from the click on; a plate's silkscreen is its title alone.
+The names are not all as long: a caption gives a knob's label alone unless
+two of its control's knobs share it (`knobNames`), where the tooltip, HOW IT
+WORKS and the hood always give its module too (*rate*, *lfo rate*).
 Until then the hood alone numbered them, and a tooltip said *raises lfo
 rate* for either. The lineage's line for what a generation changed has no
 rack of the sounds it describes, and still names a knob by its site
@@ -1944,7 +1947,13 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 
 **The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
 (the head, and the well with the held face, B, Blend, XY and How it works)
-and `.pf-right` (CONTROLS, the deck, the hood, the pad row). The well has one
+and `.pf-right` (CONTROLS, the deck, the hood, the pad row). A hood row's
+value is out of the layout (`contain: size layout`) over the longest text its
+knob can show, drawn unseen in the same cell (`data-room`, from main's
+`knobRoom`, words.js `longestOf`): so a value changing length under a turning
+control moves no bar and lays out no row but its own. The rows stand in two
+columns from 400 px of hood and three from 720, and in one in a phone's pane
+(`pf-hood-pane`). The well has one
 mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend a native range input under the
@@ -2839,8 +2848,12 @@ EVOLVE's pips and its small TASTE map. On a phone on its side a banner as
 wide as the screen finds no band clear of the controls beside the well, so
 the toast there is as wide as its words and placed as on a desk, left of
 the levels' stops.
-`toasts_keep_clear.spec.js` holds all of this at 1440 × 900, 1280 × 720,
-820 × 1180, 390 × 844, 375 × 667 and 844 × 390.
+`toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at
+1440 × 900, 1280 × 720, 820 × 1180, 390 × 844, 375 × 667 and 844 × 390. NEXT's
+toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 667,
+390 × 664, 390 × 844 and 768 × 1024 (a tablet held upright). There the toast
+stands in the band over the controls, 55 px of it, which `.pf-right`'s gaps
+leave: with the column 16 px taller it had no band, and stood on B's words.
 
 The controls drawn on TASTE's map and PATCH's rack are not kept clear of
 (`LANE_SURFACES`): their sounds and modules reach to every corner, and there
