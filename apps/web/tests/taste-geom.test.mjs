@@ -25,7 +25,7 @@ import {
   MAP_TRACK_ROOM,
   MAP_EDGE_GAP,
   MAP_FOCUS_RING,
-  mapMarkRoom,
+  MAP_MARK_ROOM,
   directionOnScreen,
   setStyles,
   arrowLength,
@@ -554,19 +554,21 @@ test("no sound is drawn under the map's SOUND / TASTE switch or its track: every
     for (let seed = 1; seed <= 30; seed++) {
       for (const pts of [edgePool(seed), topRowPool(seed), cornerPool(seed)]) {
         const f = mapFrame(w, h, pts.length, { track: true, tog });
-        const room = mapMarkRoom(f.s0);
         const reach = f.s0 * MAP_MARK_REACH;
         for (const [id, q] of mapLayout(pts, f.box, f.minD)) {
           const d = fromSwitch(q, tog);
-          assert.ok(d >= room + MAP_EDGE_GAP - 1e-9, `${screen}, seed ${seed}: sound ${id} at (${q.x.toFixed(1)}, ${q.y.toFixed(1)}) is ${d.toFixed(1)} px from the switch, under ${(room + MAP_EDGE_GAP).toFixed(1)}`);
+          assert.ok(d >= MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `${screen}, seed ${seed}: sound ${id} at (${q.x.toFixed(1)}, ${q.y.toFixed(1)}) is ${d.toFixed(1)} px from the switch, under ${(MAP_MARK_ROOM + MAP_EDGE_GAP).toFixed(1)}`);
           assert.ok(q.y + reach <= h - MAP_TRACK_ROOM + 1e-9, `${screen}, seed ${seed}: sound ${id} at y ${q.y.toFixed(1)} reaches under the track (its top at ${h - MAP_TRACK_ROOM})`);
         }
       }
     }
   }
-  // The room a mark takes: its reach, and the keyboard's ring round the
-  // largest dot, its 1 px line's half included.
-  for (const s0 of [20, 26, 32]) assert.ok(mapMarkRoom(s0) >= Math.max(s0 * MAP_MARK_REACH, MAP_R_UNSURE + MAP_FOCUS_RING + 0.5));
+  // The room a mark takes: the keyboard's ring round the largest dot, its
+  // 1 px line's half included, and a mark's reach inside it, at the largest
+  // size a frame gives (one sound with a large map to itself).
+  assert.ok(MAP_MARK_ROOM >= MAP_R_UNSURE + MAP_FOCUS_RING + 0.5);
+  const largest = mapFrame(4000, 3000, 1).s0 * MAP_MARK_REACH;
+  assert.ok(largest <= MAP_MARK_ROOM, `a mark's reach, ${largest.toFixed(2)} px at its largest, is past the room kept for it (${MAP_MARK_ROOM})`);
 });
 
 test("beside the switch the map's top is the sounds': a sound past every other's top sits where it did before #594, and so does a row along the top, past the switch, which the opening up may push four tenths into the top's margin", () => {
@@ -615,7 +617,7 @@ test("a sound the opening up would put in the switch's corner goes out of it the
   // sits where the axes put it, and P's x follows its own linearly.
   const three = (a) => [{ id: "P", x: a, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 1, y: 0.5 }];
   const f = mapFrame(w, h, 3, { track: true, tog });
-  const edge = tog.right + mapMarkRoom(f.s0) + MAP_EDGE_GAP;
+  const edge = tog.right + MAP_MARK_ROOM + MAP_EDGE_GAP;
   const placed = (a, iterations) => mapLayout(three(a), f.box, f.minD, iterations).get("P");
   const x0 = placed(0.25, 0).x, x1 = placed(0.75, 0).x;
   // P placed 4 px inside the corner's right edge, at the top: across is the
@@ -629,12 +631,12 @@ test("a sound the opening up would put in the switch's corner goes out of it the
   // P at the far left as well as the top, beside the switch's left end:
   // below is the nearer way out, and it keeps to the left.
   const down = mapLayout([{ id: "P", x: -1, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 1, y: 0.5 }], f.box, f.minD).get("P");
-  assert.ok(down.y >= tog.bottom + mapMarkRoom(f.s0) + MAP_EDGE_GAP - 1e-9, `P went down, below the switch: y ${down.y.toFixed(1)}`);
+  assert.ok(down.y >= tog.bottom + MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `P went down, below the switch: y ${down.y.toFixed(1)}`);
   assert.ok(down.x < tog.right, `…and kept to the left: x ${down.x.toFixed(1)}`);
   // A map too short to hold a sound below the switch sends it across.
   const low = mapFrame(340, 160, 3, { track: true, tog });
   const short = mapLayout([{ id: "P", x: -1, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 1, y: 0.5 }], low.box, low.minD).get("P");
-  assert.ok(fromSwitch(short, tog) >= mapMarkRoom(low.s0) + MAP_EDGE_GAP - 1e-9, `on a 160 px map, P at (${short.x.toFixed(1)}, ${short.y.toFixed(1)}) is out of the corner`);
+  assert.ok(fromSwitch(short, tog) >= MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `on a 160 px map, P at (${short.x.toFixed(1)}, ${short.y.toFixed(1)}) is out of the corner`);
   assert.ok(short.x >= low.box.corner.right - 1e-9 && short.y <= 160 - low.box.bottom + 1e-9, `on a 160 px map, P at (${short.x.toFixed(1)}, ${short.y.toFixed(1)}) went across, and kept above the foot's margin (${(160 - low.box.bottom).toFixed(1)})`);
   // A map too narrow to hold a sound right of the switch (200 px, the least
   // taste.js lays out) sends it down, though across is nearer: P at the far

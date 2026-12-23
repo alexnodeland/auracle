@@ -386,7 +386,7 @@ function edgeViews(page) {
  *  it): its centre on the page, the id of what a finger there touches
  *  (`elementFromPoint`), its y on the map, and how far it is from the
  *  switch as style.css draws it; the map's top left on the page; the room a
- *  mark takes from its centre (its reach, or the keyboard's ring); the
+ *  mark takes from its centre (the keyboard's ring round it); the
  *  switch's box as drawn, in px on the map; and, against the frame the
  *  layout keeps, the top's margin and where the track's top is. */
 function marksOnMap(page, points) {
@@ -411,7 +411,7 @@ function marksOnMap(page, points) {
       marks,
       // The map's top left on the page, for a point on the map.
       origin: { x: crt.left, y: crt.top },
-      room: geom.mapMarkRoom(f.s0),
+      room: geom.MAP_MARK_ROOM,
       tog,
       top: f.box.top,
       // The track's top, and the lowest a mark's reach may come.

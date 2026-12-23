@@ -212,12 +212,10 @@ export const MAP_MARK_REACH = 0.62;
  *  dot: taste.js draws it at the dot's radius plus this, 1 px wide. */
 export const MAP_FOCUS_RING = 11;
 
-/** How far a mark of size `s0` reaches from its centre, in px: its reach,
- *  or the keyboard's ring round the largest dot (`MAP_R_UNSURE`), half its
- *  line included, whichever is further. */
-export function mapMarkRoom(s0) {
-  return Math.max(s0 * MAP_MARK_REACH, MAP_R_UNSURE + MAP_FOCUS_RING + 0.5);
-}
+/** How far a mark can come from its centre, in px: the keyboard's ring round
+ *  the largest dot (`MAP_R_UNSURE`), half its line included. A mark's reach
+ *  (`MAP_MARK_REACH`) is inside it at every size `mapFrame` gives. */
+export const MAP_MARK_ROOM = MAP_R_UNSURE + MAP_FOCUS_RING + 0.5;
 
 /** The taste-over-time track at the map's foot, in CSS px from the edge, as
  *  style.css draws it (`.ts-time`: `--s3` in, 46 px tall). A press there is
@@ -238,7 +236,7 @@ export const MAP_EDGE_GAP = 4;
  *  the SOUND / TASTE switch's box on the map (`{right, bottom}`, in px from
  *  the map's top left, where it stands, as taste.js measures `.ts-tog` at the
  *  size this pointer draws it: 44 px tall on a touch screen). The room it
- *  takes is the corner up to its right and its foot, `mapMarkRoom` and
+ *  takes is the corner up to its right and its foot, `MAP_MARK_ROOM` and
  *  `MAP_EDGE_GAP` beyond them (`box.corner`): no mark's centre is inside it,
  *  so no mark, its reach and the keyboard's ring included, comes under the
  *  switch. The rest of the top is the sounds'. */
@@ -249,7 +247,7 @@ export function mapFrame(w, h, n, { track = false, tog = null } = {}) {
   const reach = s0 * MAP_MARK_REACH;
   // With the taste-over-time track along the bottom, the sounds keep clear of it.
   const bottom = track ? Math.max(small ? 78 : 96, MAP_TRACK_ROOM + MAP_EDGE_GAP + reach) : small ? 40 : 48;
-  const room = mapMarkRoom(s0) + MAP_EDGE_GAP;
+  const room = MAP_MARK_ROOM + MAP_EDGE_GAP;
   const corner = tog ? { right: tog.right + room, bottom: tog.bottom + room } : null;
   return { box: { w, h, left: m, right: m, top: small ? 48 : 56, bottom, corner }, s0, minD: s0 * 1.05 };
 }
