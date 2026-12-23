@@ -8959,7 +8959,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .keys-side .panel-label { display: none; }
   .keys-cluster { gap: var(--s1); }
 }
-/* The row gives the keybed what it can: the octave's arrows
+/* Under a finger the row gives the keybed what it can: the octave's arrows
    close, the volume without its words, REC its dot, and KEYS ⋯ saying what
    the arp's chip says (`keys-say`), in the width it has. Nothing beside the
    keys changes its width with what it says (MIDI's state is held to its
@@ -8969,8 +8969,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    676 px and narrower on the smallest phones. The chip stood in this row
    and took 98 to 127 px of the keys: a phone with a notch had keys of 31
    to 40 px while ARP or SYNC ran, and at 844 px with none, 1/16 for 1/8
-   dropped a key under the player. */
-@media (max-height: 500px) and (max-width: 999px) {
+   dropped a key under the player.
+   With a mouse the row keeps its words, the volume's dB with them, but in
+   a window 700 px wide or less: there, with the chip up, three octaves
+   would share 79 px at 640, and KEYS ⋯ would run off the screen at 500. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px), (max-height: 500px) and (max-width: 700px) {
   .keys-side .oct { gap: 0; }
   #oct-label { min-width: 26px; }
   .kcap#oct-down, .kcap#oct-up { border-color: transparent; background: none; box-shadow: none; }

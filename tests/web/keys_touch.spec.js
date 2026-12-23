@@ -52,6 +52,9 @@
 //   fits, C7 to C8, and the arrow stops there. Left at C8 on a phone on its
 //   side (667 × 375), the keys come back at C8 after a reload, where the
 //   drawer is away and the keybed's width not known yet.
+// - In a short window with a mouse (844 × 390) the volume keeps its dB
+//   readout, REC its word and the arp its chip, all on the screen (the
+//   touch row's shortening hid the first two there too).
 // - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
 //   selector beside it") where SPAN has a choice, on the tablet, and not on
 //   a phone, where it offers one octave alone.
@@ -662,6 +665,26 @@ test.describe("C8 after a reload, on a phone on its side, 667 × 375", () => {
     await expect(page.locator("#keybar")).toBeVisible();
     await expect(label).toHaveText("C8");
     await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys after the reload").toEqual(from(108, 11));
+  });
+});
+
+test.describe("a short window with a mouse, 844 × 390", () => {
+  // (No touch, said outright: the WebKit project wears a phone's.)
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: false, isMobile: false });
+
+  test("in a short window with a mouse the volume keeps its dB, REC its word and the arp its chip, all on the screen", async ({ page, app }) => {
+    await app.boot();
+    await page.locator("#keys-toggle").click();
+    await openKeys(page);
+    await page.locator("#arp-btn").click();
+    await page.locator("#keys-btn").click();
+    for (const id of ["#vol-val", "#rec-btn .rec-w", "#arp-chip", "#midi-ind", "#keys-btn"]) await expect(page.locator(id), id).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#vol-val")).toHaveText(/dB$/);
+    await expect(page.locator("#keys-say"), "said once, on the chip").toBeHidden();
+    // Down to the narrowest a window goes, nothing in the row leaves it.
+    await page.setViewportSize({ width: 500, height: 400 });
+    for (const id of ["#vol", "#rec-btn", "#midi-ind", "#keys-btn"]) await expect(page.locator(id), `${id} at 500 px`).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#keys-say")).toContainText("arp 1/8");
   });
 });
 
