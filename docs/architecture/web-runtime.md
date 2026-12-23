@@ -1994,7 +1994,8 @@ own loss, nor that of a module it waits for at its top level, so
 - **Once the veil is down** nothing is reloaded under the player's hands. The
   voices or PERFORM lost then put *Part of Auracle didn't load…* in the
   strip, with RELOAD. A `boot_failed` after `ready` (a restore or the fill
-  threw) keeps its own words there.
+  threw) keeps its own words there, and stops autosave: the engine may hold
+  half of the session.
 
 The guard's rule is unit-tested as it stands in the page
 (`apps/web/tests/start-guard.test.mjs`); that each file reaches it is

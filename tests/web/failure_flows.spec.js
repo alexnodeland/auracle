@@ -37,7 +37,7 @@
 // - A lost file (#629): real, its requests reset by a route: for good, or for
 //   the first load of the page only. Which rule the page follows is a unit
 //   test (apps/web/tests/start-guard.test.mjs); these say each file reaches
-//   it.
+//   it. The boot that fails after the engine is up is injected.
 //
 // Toasts are asserted through a log of everything that *entered* the lane, not
 // through the lane's text: it shows one toast at a time, drops a remark that
@@ -481,4 +481,17 @@ test("the voices lost once the app is up: the strip says so, and nothing is relo
   await app.quiet();
   expect(seen.loads).toBe(1);
   await expect(veil(page)).toHaveClass(/\bdone\b/);
+});
+
+test("a start that fails after the engine is up saves nothing over the session (injected)", async ({ page, app }) => {
+  await boot(page, app);
+  // What the worker posts when a restore or the fill throws: the engine may
+  // hold half of what was saved.
+  await app.inject({ type: "boot_failed", error: "RuntimeError: unreachable" });
+  await expect(alarmOf(page)).toContainText("The audio engine failed to start");
+  const before = await idb(page, "get", "state");
+  await rateFirstRow(page, 3);
+  await app.inject({ type: "saved", json: JSON.stringify({ probe: "must-not-land" }) });
+  await app.quiet(3_500);
+  expect(await idb(page, "get", "state")).toEqual(before);
 });

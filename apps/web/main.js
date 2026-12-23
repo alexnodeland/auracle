@@ -2805,12 +2805,14 @@ worker.onmessage = (e) => {
     // is coming. Before `ready` that is the engine's files not arriving: the
     // start has failed (`startLost`). After it (a restore or the fill threw)
     // there may be no pool, but a veil left up forever tells the user nothing
-    // at all, so drop it and say what happened.
+    // at all, so drop it and say what happened. The engine may hold half a
+    // restored session then, and must not save it over the whole one.
     case "boot_failed": {
       if (!engineUp) {
         startLost(m.error);
         break;
       }
+      saveBlocked = "crashed";
       dropBootVeil();
       // A condition, not a remark: this stays until it is resolved. A 4.2s
       // toast for a dead engine left a blank instrument with no explanation.
