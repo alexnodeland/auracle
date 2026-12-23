@@ -340,6 +340,22 @@ const ENDS_LINES = () => {
   return out;
 };
 
+test.describe("a touch tablet in Safari, 820 × 1106", () => {
+  test.use({ ...PHONE, viewport: { width: 820, height: 1106 } });
+
+  test("EVOLVE, TASTE and LEARNING print no key on a touch tablet", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "evolve");
+    await landed(page);
+    // EVOLVE's small map said ⌥4 among its sounds, and its buttons 1, ←, 2,
+    // → and N, with no keyboard to press them on.
+    await expect(page.locator("#ev-map .ev-map-cap")).toBeVisible();
+    const kbd = page.locator(":is(#view-evolve, #view-taste, #view-learning) kbd");
+    expect(await kbd.count(), "the keys the levels print with a mouse").toBeGreaterThanOrEqual(7);
+    expect(await kbd.evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== "none").map((e) => e.textContent))).toEqual([]);
+  });
+});
+
 for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
   test.describe(`a touch tablet, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
