@@ -118,7 +118,6 @@ export function createTaste(host) {
 
   let visible = null; // "taste", "learning" or null
   let raf = 0;
-  const busy = new Set(); // what still moves: "glow", "arrow", "swing", "drop"
   function kick() {
     if (raf) return;
     raf = requestAnimationFrame(() => {
@@ -132,7 +131,19 @@ export function createTaste(host) {
       drawDirection(now);
       drawStrip(now);
     }
-    if (busy.size && visible) kick();
+    if (moving()) kick();
+  }
+  /** Whether what is on the screen still moves, so is drawn again next frame:
+   *  TASTE's glows and places (`tween`) and arrows (`strokes`), LEARNING's
+   *  arrow (`swing`, `ghost`) and newest forecast (`dropT`). It is read from
+   *  the animations as they stand, each ended by the clock in its canvas's
+   *  draw before anything there can return, and only for a canvas that is
+   *  shown: one hidden mid-move, behind a pane's tab or with its level, asks
+   *  for no frames, and has run out by when it is shown again. */
+  function moving() {
+    if (visible === "taste") return !!tween || strokes.length > 0;
+    if (visible !== "learning") return false;
+    return (MW > 0 && !!(swing || ghost)) || (SW > 0 && dropT != null);
   }
 
   // ---------- what the engine says ----------
@@ -259,7 +270,6 @@ export function createTaste(host) {
     }
     const dur = motionMs("--d-move");
     tween = { t0: performance.now(), dur, move };
-    busy.add("glow");
     if (!dur) step(performance.now());
   }
   function step(now) {
@@ -277,10 +287,7 @@ export function createTaste(host) {
       shownPos.set(id, tween.move ? { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e } : from);
     }
     for (const id of [...shownPos.keys()]) if (!target.has(id)) shownPos.delete(id);
-    if (k >= 1) {
-      tween = null;
-      busy.delete("glow");
-    }
+    if (k >= 1) tween = null;
   }
 
   // The places are laid out in the well's whole pixels; the canvas is drawn
@@ -324,6 +331,8 @@ export function createTaste(host) {
     // While the places settle, the card goes with its sound.
     const gliding = !!(tween && tween.move);
     step(now);
+    // An arrow's time runs out whether or not there is a map to draw it on.
+    strokes = strokes.filter((s) => now < s.t0 + 2 * motionMs("--d-move") + ARROW_HOLD_MS);
     if (gliding && active != null) placePlate();
     const ctx = sizeCanvas(cv, box.w || W, box.h || H);
     ctx.clearRect(0, 0, box.w || W, box.h || H);
@@ -412,9 +421,6 @@ export function createTaste(host) {
   function drawStrokes(ctx, now) {
     const on = motionMs("--d-move");
     const fade = motionMs("--d-move");
-    strokes = strokes.filter((s) => now < s.t0 + on + ARROW_HOLD_MS + fade);
-    if (strokes.length) busy.add("arrow");
-    else busy.delete("arrow");
     for (const s of strokes) {
       if (now < s.t0) continue;
       const f = shownPos.get(s.a);
@@ -844,7 +850,8 @@ export function createTaste(host) {
   let styleK = null;
   let moreOpen = false;
   let gNow = null, gFrom = null, swing = null, ghost = null;
-  let seenForecasts = 0, dropT = 0;
+  let seenForecasts = 0;
+  let dropT = null; // when the newest forecast landed, until it has dropped into place
   const FEW_WEIGHTS = 6;
 
   function activeStyles() {
@@ -1253,7 +1260,6 @@ export function createTaste(host) {
       gFrom = gNow;
       swing = { t0: performance.now(), dur };
       ghost = { g: gNow, t0: performance.now() };
-      busy.add("swing");
     } else {
       swing = null;
       ghost = null;
@@ -1308,7 +1314,6 @@ export function createTaste(host) {
       if (swingK >= 1) { swing = null; }
     }
     if (ghost && now - ghost.t0 > motionMs("--d-move") + ARROW_HOLD_MS) ghost = null;
-    if (!swing && !ghost) busy.delete("swing");
     const cx = MW / 2, cy = MH / 2;
     const span = Math.min(MW, MH) - 2 * MPAD;
     const room = Math.min(MW, MH) * 0.36;
@@ -1430,7 +1435,6 @@ export function createTaste(host) {
       // A forecast that just landed: `WasmEngine::forecasts`, posted with the
       // calibration after the pick it scores.
       dropT = performance.now();
-      busy.add("drop");
       kick();
     }
     seenForecasts = list.length;
@@ -1450,15 +1454,14 @@ export function createTaste(host) {
     text(ctx, "50%", X(0.5), 41, "center");
     text(ctx, SW < 410 ? words.TASTE_LABELS.stripEndShort : words.TASTE_LABELS.stripEnd, R, 41, "right");
     const list = scored();
+    // The newest forecast drops into place, once.
     const drop = motionMs("--d-move");
+    const landed = dropT == null || drop <= 0 ? 1 : Math.min(1, (now - dropT) / drop);
+    if (landed >= 1) dropT = null;
     list.forEach((f, k) => {
       const cx = X(f.p);
       let cy = y - ((k % 3) - 1) * 4;
-      if (k === list.length - 1 && busy.has("drop")) {
-        const a = drop > 0 ? Math.min(1, (now - dropT) / drop) : 1;
-        cy -= 16 * (1 - settleCurve(a));
-        if (a >= 1) busy.delete("drop");
-      }
+      if (k === list.length - 1) cy -= 16 * (1 - settleCurve(landed));
       ctx.beginPath();
       ctx.arc(cx, cy, 3.4, 0, Math.PI * 2);
       ctx.fillStyle = f.hit ? INK.amber : inkAlpha(INK.amber, 0.35);
@@ -1573,6 +1576,7 @@ export function createTaste(host) {
     resizeLearning();
     drawDirection();
     drawStrip();
+    if (moving()) kick();
   });
   learningBoxes.observe(mdCv);
   learningBoxes.observe(stripCv);
@@ -1735,7 +1739,6 @@ export function createTaste(host) {
           adopt({ move: false });
           likeShown = new Map(likeTarget);
           tween = null;
-          busy.delete("glow");
         } else {
           // What the map last showed, settling to what the engine says now
           // (`taste_map`, `belief`), and the picks made since, each drawn in
@@ -1758,6 +1761,7 @@ export function createTaste(host) {
         gNow = gradientNow();
         swing = null;
         ghost = null;
+        dropT = null;
         seenForecasts = scored().length;
         renderLearning();
       }

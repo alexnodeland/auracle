@@ -63,6 +63,12 @@
 // - EVOLVE's small taste map, which taste.js also draws, is drawn at the size
 //   it shows too, at 360 × 640 at 3×, where its box is 55.6 px tall: sized
 //   from its box in whole pixels it had a bitmap of 168 rows for 166.8.
+// - LEARNING and TASTE draw nothing while nothing on them moves (390 × 844):
+//   a fit or a forecast that lands on LEARNING while the picture it moves is
+//   behind another tab ends there, and neither LEARNING nor TASTE after it
+//   goes on being redrawn. Frames are counted from the canvases' own draws
+//   (`COUNT_DRAWS`), and the same fit with the map on the screen is seen to
+//   move it first.
 const { test, expect, goLevel, landed, setKeys, runCommand } = require("./fixtures");
 const { PAST_ITS_WORDS } = require("./learning_page");
 
@@ -505,3 +511,72 @@ for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320,
     });
   });
 }
+
+/** Counts how often each canvas is cleared to be drawn again, by its id
+ *  (`window.__draws`). Installed before the page's own scripts. */
+const COUNT_DRAWS = () => {
+  const draws = (window.__draws = {});
+  const { clearRect } = CanvasRenderingContext2D.prototype;
+  CanvasRenderingContext2D.prototype.clearRect = function (...box) {
+    draws[this.canvas.id] = (draws[this.canvas.id] || 0) + 1;
+    return clearRect.apply(this, box);
+  };
+};
+
+/** How often LEARNING's and TASTE's canvases have been drawn so far. */
+const draws = (page) => page.evaluate(() => ["md-map-cv", "md-strip-cv", "taste-crt", "taste-track-cv"].reduce((n, id) => n + (window.__draws[id] || 0), 0));
+
+/** How often they are drawn over the next 30 frames. */
+const drawsIn30Frames = async (page) => {
+  const before = await draws(page);
+  await page.evaluate(async () => { for (let i = 0; i < 30; i++) await new Promise(requestAnimationFrame); });
+  return (await draws(page)) - before;
+};
+
+/** A pick on EVOLVE whose answers (the ratings it leaves, the forecast it
+ *  scores, a fit) are held until LEARNING, on its tab `pane`, is showing and
+ *  still, and then land there. */
+async function landOnLearning(page, app, pane) {
+  await goLevel(page, "evolve");
+  await landed(page);
+  await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 30_000 });
+  await app.hold(["status", "calibration", "styles", "fitted"]);
+  await page.locator("#choose-a").click();
+  await expect.poll(async () => (await app.held()).map((h) => h.type), { timeout: 30_000 }).toContain("status");
+  await goLevel(page, "learning");
+  await landed(page);
+  await page.locator(`#view-learning .lv-panes [data-pane="${pane}"]`).tap();
+  await expect.poll(() => drawsIn30Frames(page), "LEARNING before it lands").toBe(0);
+  const before = await draws(page);
+  await app.release();
+  await app.answered({ types: ["calibration", "styles"] });
+  return before;
+}
+
+test.describe("LEARNING on a phone while a pick's answers land, 390 × 844", () => {
+  test.use({ ...PHONE, viewport: { width: 390, height: 844 } });
+
+  test("a fit or a forecast that lands behind another of LEARNING's tabs leaves neither LEARNING nor TASTE redrawing", async ({ page, app }) => {
+    await page.addInitScript(COUNT_DRAWS);
+    await app.boot();
+    // The seventh pick is the first the model forecasts, and a forecast
+    // drops into the strip once there was one before it.
+    await app.teach(7);
+    await expect.poll(async () => (await app.last("calibration"))?.forecasts?.length ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
+    // On the tab LEARNING opens on: the arrow turns, and is seen to, and the
+    // forecast drops into a strip no one can see.
+    const before = await landOnLearning(page, app, "map");
+    await expect.poll(() => draws(page), "the map moves as the fit lands").toBeGreaterThan(before + 5);
+    await expect.poll(() => drawsIn30Frames(page), "LEARNING once the arrow has turned").toBe(0);
+    await goLevel(page, "taste");
+    await landed(page);
+    await expect.poll(() => drawsIn30Frames(page), "TASTE after it").toBe(0);
+    // On what it weighs both pictures are hidden: the arrow has nothing to
+    // turn on.
+    await landOnLearning(page, app, "weighs");
+    await expect.poll(() => drawsIn30Frames(page), "LEARNING on what it weighs").toBe(0);
+    await goLevel(page, "taste");
+    await landed(page);
+    await expect.poll(() => drawsIn30Frames(page), "TASTE after what it weighs").toBe(0);
+  });
+});
