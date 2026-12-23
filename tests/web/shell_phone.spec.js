@@ -290,15 +290,29 @@ test.describe("a tablet held upright, 900 × 1180", () => {
 /** Where a level's content runs under the cross: each stop of it and each
  *  thing in the level shown (a control, a heading, a dial's words, a card or
  *  a panel) whose boxes meet, and how the level's right edge stands to the
- *  cross's left one. */
+ *  cross's left one. A thing's box is what is seen of it: a patch wider than
+ *  its frame runs on past the frame's edge, which clips it, and a ▶ out
+ *  there is under nothing. */
 const UNDER_THE_CROSS = () => {
   const rail = document.getElementById("rail").getBoundingClientRect();
   const view = document.querySelector("section.view.on");
   const stops = [...document.querySelectorAll("#rail .rail-stop")].map((s) => [s.dataset.level, s.getBoundingClientRect()]);
   const under = [];
+  const seen = (el) => {
+    let { left, top, right, bottom } = el.getBoundingClientRect();
+    for (let p = el.parentElement; p && view.contains(p); p = p.parentElement) {
+      if (getComputedStyle(p).overflow === "visible") continue;
+      const c = p.getBoundingClientRect();
+      left = Math.max(left, c.left);
+      top = Math.max(top, c.top);
+      right = Math.min(right, c.right);
+      bottom = Math.min(bottom, c.bottom);
+    }
+    return { left, top, right, bottom };
+  };
   for (const el of view.querySelectorAll("button, h1, h2, .pf-knob, .pf-k-ends, .duel-card, .md-panel, .ts-well")) {
-    const b = el.getBoundingClientRect();
-    if (!b.width || !b.height) continue;
+    const b = seen(el);
+    if (b.right <= b.left || b.bottom <= b.top) continue;
     for (const [level, s] of stops) {
       if (b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top) under.push(`${el.id || el.className} under ${level}'s stop`);
     }
