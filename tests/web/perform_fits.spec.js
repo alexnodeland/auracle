@@ -464,17 +464,41 @@ const FACES = () => {
   };
   return { a: at(".pf-faces > .pf-face"), b: at(".pf-offer") };
 };
-/** What a toast on screen stands over: B (its face, its label, its words),
- *  or a control of PERFORM's (each by its name); empty when it covers
- *  neither, `["no toast"]` with none up. */
+/** What a toast on screen stands over: B (its label, its words, and its face
+ *  where the picture is painted, not its slot, which can be taller), or a
+ *  control of PERFORM's (each by its name); empty when it covers neither,
+ *  `["no toast"]` with none up. */
 const COVERED = () => {
-  const toasts = [...document.querySelectorAll("#toasts .toast")].filter((t) => !t.classList.contains("out") && t.getBoundingClientRect().height);
+  const toasts = [...document.querySelectorAll("#toasts .toast")].filter((t) => !t.classList.contains("out") && t.getBoundingClientRect().height).map((t) => t.getBoundingClientRect());
   if (!toasts.length) return ["no toast"];
   const shown = (e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true });
   const meets = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  const over = (q) => [...document.querySelectorAll(q)].filter(shown).filter((e) => toasts.some((t) => meets(t.getBoundingClientRect(), e.getBoundingClientRect())));
+  const over = (q) => [...document.querySelectorAll(q)].filter(shown).filter((e) => toasts.some((t) => meets(t, e.getBoundingClientRect())));
+  // Where B's face is painted: the box of its picture's pixels more than half
+  // opaque (its glow and its reflection are fainter), placed as
+  // `object-fit: contain` places it.
+  const painted = () => {
+    const img = document.querySelector(".pf-offer img.face");
+    if (!img || !shown(img)) return [];
+    const [w, h] = [img.naturalWidth, img.naturalHeight];
+    const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const g = canvas.getContext("2d");
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, w, h).data;
+    const at = [w, h, -1, -1];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 127) {
+      at[0] = Math.min(at[0], x);
+      at[1] = Math.min(at[1], y);
+      at[2] = Math.max(at[2], x + 1);
+      at[3] = Math.max(at[3], y + 1);
+    }
+    const r = img.getBoundingClientRect();
+    const k = Math.min(r.width / w, r.height / h);
+    const [left, top] = [r.left + (r.width - w * k) / 2, r.top + (r.height - h * k) / 2];
+    return at[2] < 0 ? ["B's face is not drawn"] : toasts.some((t) => meets(t, { left: left + at[0] * k, right: left + at[2] * k, top: top + at[1] * k, bottom: top + at[3] * k })) ? ["B"] : [];
+  };
   return [
-    ...(over(".pf-offer, .pf-offer-body").length ? ["B"] : []),
+    ...new Set([...(over(".pf-offer-label, .pf-offer-body").length ? ["B"] : []), ...painted()]),
     ...over("#view-perform :is(button, input, [role=slider], [role=tab])").map((e) => e.getAttribute("aria-label") || e.textContent),
   ];
 };
