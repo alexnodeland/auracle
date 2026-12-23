@@ -38,9 +38,11 @@
 //! structural rather than a matter of picking better constants:
 //!
 //! - The first test in the ladder claimed roughly half the pool by itself.
-//!   Attack time is close to log-uniform over 1 ms–10 s, so *any* fixed attack
-//!   threshold in the middle of that range splits the pool about evenly, and
-//!   whichever branch is tested first swallows half the alphabet's traffic.
+//!   Attack time was drawn log-uniform over 1 ms–10 s (now nine times in ten
+//!   over 1 ms–1 s, `auracle_grammar::prior::AMP_ATTACK`), so *any* fixed
+//!   attack threshold in the middle of that range splits the pool about
+//!   evenly, and whichever branch is tested first swallows half the
+//!   alphabet's traffic.
 //! - The standard audition phrase deliberately changes register (C4→Eb4→C3),
 //!   which moves the spectral centroid of almost any un-lowpassed patch by
 //!   roughly the amount an early `centroid_std` test was keyed to. That test

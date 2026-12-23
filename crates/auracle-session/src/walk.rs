@@ -486,7 +486,8 @@ where
         // six places by the time anyone can see it.
         //
         // The kernel should never produce one. Every continuous site is
-        // `Uniform(0,1)`, whose `log_prob` is −∞ outside the unit interval, so
+        // `Uniform(0,1)` or shaped on the same interval (`KnobBands`), and
+        // either's `log_prob` is −∞ outside it, so
         // a proposal that escapes scores `log α = −∞` and is rejected — and
         // that is measured, not assumed: `auracle-grammar --example
         // mh_escape` runs 8 chains × 20 000 single-site transitions through

@@ -5299,6 +5299,55 @@ fn a_saved_sound_not_in_normal_form_restores_folded_and_sounds_the_same() {
     assert_eq!(farmed.repair_report(), (0, 0, 0));
 }
 
+/// **A session saved before the grammar shaped its draws opens with its own
+/// sounds** (#637). The shapes are of what is drawn, not of what a knob value
+/// means, so twelve sounds the old even draw dealt, six of them with an
+/// oscillator over 10 cents off its note and three with an attack over a
+/// second, come back as the trees they were, under the names they had, and
+/// measure on every feature what the engine that saved them measured (to
+/// 1e-6: another machine's `libm` parts by the last digits). A shape put in
+/// the compiler, where it would retune them, fails this.
+#[test]
+fn a_session_saved_before_the_draws_were_shaped_opens_unchanged() {
+    use auracle_grammar::AudioNode;
+    let saved: serde_json::Value =
+        serde_json::from_str(include_str!("saved_session.json")).unwrap();
+    let state: SessionState = serde_json::from_value(saved["state"].clone()).unwrap();
+    let bank = state.bank.clone();
+    let mut engine = Engine::new(PatchGrammarPrior::default(), SessionConfig::default());
+    engine.import_state(state);
+
+    let names = engine.display_names();
+    assert_eq!(engine.pool.len(), 12);
+    assert_eq!(engine.repair_report(), (0, 0, 0), "a sound was mended");
+    for entry in &bank {
+        let c = &engine.pool[engine.find(entry.id).expect("a sound was lost")];
+        assert_eq!(c.tree, entry.tree, "sound {} is another tree", entry.id);
+        let was = &saved["measured"][entry.id.to_string()];
+        assert_eq!(names[&entry.id], was["name"], "sound {}", entry.id);
+        let phi: Vec<f64> = serde_json::from_value(was["phi"].clone()).unwrap();
+        let now = c.features.phi();
+        assert_eq!(now.len(), phi.len());
+        for (i, (a, b)) in now.iter().zip(&phi).enumerate() {
+            assert!(
+                (a - b).abs() <= 1e-6 * b.abs().max(1.0),
+                "sound {} measures {a} on {}, not {b}",
+                entry.id,
+                Features::phi_names()[i]
+            );
+        }
+    }
+
+    // The save holds what the shapes make rare, or it tests less than it says.
+    fn off_the_note(n: &AudioNode) -> bool {
+        matches!(n, AudioNode::Vco { detune, .. } if (detune - 0.5).abs() > 0.1)
+            || n.children().into_iter().any(off_the_note)
+    }
+    let off = bank.iter().filter(|e| off_the_note(&e.tree.root)).count();
+    let slow = bank.iter().filter(|e| e.tree.amp.attack >= 0.75).count();
+    assert_eq!((off, slow), (6, 3));
+}
+
 /// **A clip the listeners cannot be measured with leaves them as they
 /// were, and says which.** A clip just above the level a clip must have to
 /// be heard is a clip, but a patch that plays it only while its notes sound

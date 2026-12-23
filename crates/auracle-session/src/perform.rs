@@ -203,7 +203,7 @@ pub const SEMANTIC_RIDGE: f64 = 0.25;
 pub const MAX_KNOBS: usize = 4;
 /// Largest share of a knob's range a full turn of a named control may move it.
 pub const MAX_TRAVEL: f64 = 0.5;
-/// Largest value [`apply`] writes. fugue's `Uniform(0, 1)` is half-open, so a
+/// Largest value [`apply`] writes. Every knob's prior is half-open, so a
 /// knob at exactly 1.0 has log-prior −∞ and makes the patch un-evolvable; a
 /// performance gesture must never be the thing that does that.
 pub const KNOB_MAX: f64 = 1.0 - 1.0e-6;

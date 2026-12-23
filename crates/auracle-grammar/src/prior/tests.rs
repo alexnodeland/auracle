@@ -471,3 +471,179 @@ fn both_samplers_draw_every_octave_by_its_weight() {
         .collect();
     assert_eq!(tested, every_arm, "the sampler arms tested");
 }
+
+/// The shaped knobs' tables, and one unlike them: four bands of unequal
+/// width and probability, none symmetric, so a band read from the wrong end
+/// or by the wrong share shows.
+const TABLES: [(&str, KnobBands); 4] = [
+    ("DETUNE", DETUNE),
+    ("PITCH_DEPTH", PITCH_DEPTH),
+    ("AMP_ATTACK", AMP_ATTACK),
+    (
+        "a table of four",
+        KnobBands(&[(0.1, 0.375), (0.3, 0.125), (0.9, 0.3), (1.0, 0.2)]),
+    ),
+];
+
+/// **A shaped knob is drawn by the density it is scored by**, in both forms
+/// of the draw: the plain RNG's and the program's return the same value for
+/// the same `f64`. Over ten thousand evenly spaced values of it, the knob
+/// rises, each step it takes times the density there is one ten-thousandth
+/// (so the density is the draw's own, and a walk that scores what it draws is
+/// right), each band takes its probability's share, and the ends of the
+/// stream land on 0 and just below 1.
+#[test]
+fn a_shaped_knob_is_drawn_by_the_density_it_scores() {
+    use fugue::Distribution;
+    let n = 10_000;
+    for (name, table) in TABLES {
+        let xs: Vec<f64> = (0..n)
+            .map(|k| {
+                let u = (k as f64 + 0.5) / n as f64;
+                let x = table.draw(&mut Fixed::at(u));
+                assert_eq!(x, table.sample(&mut Fixed::at(u)), "{name} at {u}");
+                x
+            })
+            .collect();
+        let band = |x: f64| table.0.iter().position(|&(to, _)| x < to).unwrap();
+        for w in xs.windows(2) {
+            assert!(w[0] < w[1], "{name}: {} then {}", w[0], w[1]);
+            if band(w[0]) == band(w[1]) {
+                let mass = (w[1] - w[0]) * table.log_prob(&w[0]).exp();
+                assert!(
+                    (mass * n as f64 - 1.0).abs() < 1e-6,
+                    "{name} at {}: a step of {} at density {}",
+                    w[0],
+                    w[1] - w[0],
+                    table.log_prob(&w[0]).exp()
+                );
+            }
+        }
+        for (i, (_, share)) in table.0.iter().enumerate() {
+            let got = xs.iter().filter(|&&x| band(x) == i).count() as f64 / n as f64;
+            assert!((got - share).abs() < 1.5e-4, "{name}, band {i}: {got}");
+        }
+        assert_eq!(table.draw(&mut Fixed(0)), 0.0, "{name}");
+        let top = table.draw(&mut Fixed(u64::MAX));
+        assert!((1.0 - 1e-9..1.0).contains(&top), "{name}: {top}");
+    }
+}
+
+/// **No value of a shaped knob is outside the prior's support**: each scores
+/// a finite density from 0 to the last value below 1, at every band's edges
+/// too, so a walk can start from a patch whose knob a hand put anywhere.
+/// Off the knob's travel it scores `−∞`, as an even knob does, and it
+/// declares the interval an even knob declares, from which the kernel takes
+/// its reflected step.
+#[test]
+fn a_shaped_knob_keeps_all_of_its_travel_and_nothing_else() {
+    use fugue::Distribution;
+    for (name, table) in TABLES {
+        let edges = table.0.iter().map(|&(to, _)| to);
+        for x in edges
+            .filter(|&to| to < 1.0)
+            .flat_map(|to| [to - 1e-12, to])
+            .chain([0.0, 0.5, crate::PARAM_MAX])
+        {
+            let lp = table.log_prob(&x);
+            assert!(lp.is_finite(), "{name} at {x} scores {lp}");
+        }
+        for x in [-1e-12, 1.0, 1.5, f64::NAN, f64::INFINITY] {
+            assert_eq!(
+                table.log_prob(&x),
+                f64::NEG_INFINITY,
+                "{name} at {x}, which no knob holds"
+            );
+        }
+        assert_eq!(table.support(), u01().support(), "{name}");
+        assert_eq!(
+            table.clone_box().log_prob(&0.03),
+            table.log_prob(&0.03),
+            "{name}"
+        );
+    }
+}
+
+/// The table a trace address is drawn by, given the kind of its module:
+/// `None` for a knob drawn evenly.
+fn table_of(kind: crate::mutate::NodeKind, addr: &str) -> Option<KnobBands> {
+    use crate::mutate::NodeKind;
+    match (kind, addr) {
+        (_, "amp#attack") => Some(AMP_ATTACK),
+        (NodeKind::Vco, "node#det") => Some(DETUNE),
+        (NodeKind::Vco | NodeKind::Supersaw, "node#mdepth") => Some(PITCH_DEPTH),
+        _ => None,
+    }
+}
+
+/// **The program scores the shaped knobs by their tables, and every other
+/// knob evenly.** Each module kind the grammar draws, placed as a patch's
+/// root, has every continuous site of its own and the envelope's set to each
+/// of five values and scored against its own trace. A VCO's detune, a VCO's
+/// and a supersaw's pitch depth and the attack score by their tables; a
+/// supersaw's detune (the spread of its saws, not an offset), a filter's
+/// modulation depth and all the others score 0, the log-density of an even
+/// draw, so nothing the shapes do not name has moved.
+#[test]
+fn the_program_scores_each_knob_by_its_own_draw() {
+    use crate::mutate::{apply_struct_op, NodeKind, StructOp};
+    use fugue::runtime::interpreters::ScoreGivenTrace;
+    use fugue::{ChoiceValue, Distribution};
+    let prior = PatchGrammarPrior::default();
+    let base = crate::presets::presets()[0].1.clone();
+    let mut shaped = std::collections::BTreeSet::new();
+    let mut even = 0usize;
+    for kind in NodeKind::ALL {
+        let op = StructOp::Replace {
+            key: "node".into(),
+            kind,
+        };
+        let placed = apply_struct_op(&base, &op).expect("any kind replaces the root");
+        for v in [0.0, 0.03, 0.45, 0.7, 0.97] {
+            let mut at = placed.to_trace();
+            for (addr, choice) in at.choices.iter_mut() {
+                let own = addr.as_str().starts_with("node#") || addr.as_str().starts_with("amp#");
+                if own && matches!(choice.value, ChoiceValue::F64(_)) {
+                    choice.value = ChoiceValue::F64(v);
+                }
+            }
+            let (_, scored) = run(
+                ScoreGivenTrace {
+                    base: at,
+                    trace: Trace::default(),
+                },
+                prior.model(),
+            );
+            for (addr, choice) in &scored.choices {
+                let addr = addr.as_str();
+                let own = addr.starts_with("node#") || addr.starts_with("amp#");
+                if !own || !matches!(choice.value, ChoiceValue::F64(_)) {
+                    continue;
+                }
+                let want = match table_of(kind, addr) {
+                    Some(table) => {
+                        shaped.insert((format!("{kind:?}"), addr.to_string()));
+                        table.log_prob(&v)
+                    }
+                    None => {
+                        even += 1;
+                        0.0
+                    }
+                };
+                assert_eq!(choice.logp, want, "{kind:?} {addr} at {v}");
+            }
+        }
+    }
+    shaped.retain(|(_, addr)| addr != "amp#attack");
+    let oscillators = [
+        ("Supersaw", "node#mdepth"),
+        ("Vco", "node#det"),
+        ("Vco", "node#mdepth"),
+    ];
+    assert_eq!(
+        shaped.into_iter().collect::<Vec<_>>(),
+        oscillators.map(|(k, a)| (k.to_string(), a.to_string())),
+        "the module knobs scored by a table"
+    );
+    assert!(even > 300, "only {even} even knobs were scored");
+}

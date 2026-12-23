@@ -6,7 +6,7 @@
 //!
 //! | Site | Address | Distribution |
 //! |---|---|---|
-//! | source-vs-processor | `<p>#leaf` | `Bernoulli(source_prob)` (forced at max depth) |
+//! | source-vs-processor | `<p>#leaf` | `Bernoulli(source_prob)`, at the root `Bernoulli(root_source_prob)` (forced at max depth) |
 //! | source kind | `<p>#src` | `Categorical(source_weights)`, AUDIO IN scored as a player kind ([`SourceKind`]) |
 //! | processor kind | `<p>#op` | `Categorical(op_weights)`, plus the two player kinds ([`OpKind`]) |
 //! | modulation kind | `<p>/m#mod` | `Categorical(mod_weights)` (leaves only at max mod depth; never empty below a processor) |
@@ -27,7 +27,10 @@
 //! productions take two subterms and carry a slot as well.
 //! | oscillator octave | `<p>#oct` | `Categorical(`[`OCTAVE_WEIGHTS`]`)` over −2 … +2 |
 //! | discrete params | `<p>#wave` / `#color` / `#fkind` / `#table` / `#dmode` | uniform categoricals |
-//! | continuous params | `<p>#det`, `#cut`, `#res`, … | `Uniform(0, 1)` |
+//! | a VCO's detune | `<p>#det` | [`DETUNE`] ([`KnobBands`]) |
+//! | a VCO's or supersaw's pitch modulation depth | `<p>#mdepth` | [`PITCH_DEPTH`] ([`KnobBands`]) |
+//! | the attack | `amp#attack` | [`AMP_ATTACK`] ([`KnobBands`]) |
+//! | every other continuous param | `<p>#cut`, `#res`, … | `Uniform(0, 1)` |
 //!
 //! The amplitude envelope lives at `amp#attack` … `amp#release`.
 //!
@@ -39,6 +42,7 @@
 //! Deeper patches pay more prior mass by construction: parsimony pressure is
 //! the grammar itself, not an ad-hoc penalty.
 
+use fugue::core::distribution::Support;
 use fugue::{addr, sample, Bernoulli, Categorical, Model, ModelExt, Uniform};
 use fugue_evo::inference::prior::GenomePrior;
 use rand::Rng;
@@ -219,6 +223,129 @@ pub const PRIOR_MAX_MOD_DEPTH: usize = 2;
 /// [`weighted_choice`] divide by its total anyway, as for every other table.
 pub const OCTAVE_WEIGHTS: [f64; 5] = [0.05, 0.15, 0.40, 0.25, 0.15];
 
+/// The probability that a patch is one bare source: the root's `#leaf`.
+///
+/// Every node below the root is a source with [`PatchGrammarPrior::source_prob`]
+/// (four in ten), and the root was too, so four sounds in ten a player was
+/// dealt were a lone oscillator or a noise. Half of those left two or fewer of
+/// PERFORM's six dials anything to turn, against three in ten of the rest (#637).
+/// Three in ten keeps the bare source a common draw and gives the tenth it
+/// takes away a processor. Only the root moves, so a branch ends where it
+/// always did, and the mean tree grows by a tenth of its size.
+pub const ROOT_SOURCE_PROB: f64 = 0.3;
+
+/// How a VCO's detune is drawn: eight in ten within 10 cents of the note, the
+/// rest evenly on out to the knob's ±50.
+///
+/// Drawn evenly, a lone oscillator sat 25 cents off the key pressed at the
+/// median (#637), and picks could not teach it back: no coordinate of φ reads
+/// tuning. Detune is for the beating between two oscillators, which wants a
+/// few cents, not for the note. One shape serves both, because it is centered:
+/// a lone VCO lands within 10 cents of the key eight times in ten, and two of
+/// them sit 5 to 30 cents apart as often as they did (half the time), where
+/// the 30 to 100 cents that sound as two notes are now rare. A supersaw's
+/// `#det` is the spread of its own seven saws around the note, so it is drawn
+/// evenly.
+pub const DETUNE: KnobBands = KnobBands(&[(0.4, 0.1), (0.6, 0.8), (1.0, 0.1)]);
+
+/// How the depth of an oscillator's pitch modulation is drawn: three in four
+/// within 30 cents, a vibrato or a drift, the rest evenly on up to the
+/// knob's six semitones, a siren or a note dropped in from above.
+///
+/// The knob is linear and tops out at ±6 semitones
+/// (`compile::map::mod_depth_pitch`), so an even draw put eleven modulated
+/// oscillators in twelve past 50 cents, and an envelope there parks the note
+/// where it peaks: it took 55 of 200 dealt sounds off their note, and takes 18
+/// of them off it now (#637). A VCO and a supersaw draw it; no other source's
+/// modulation reaches pitch.
+pub const PITCH_DEPTH: KnobBands = KnobBands(&[(0.05, 0.75), (1.0, 0.25)]);
+
+/// How a patch's attack is drawn: nine in ten under a second, evenly over the
+/// knob's log scale from 1 ms, and one in ten a slow pad's, from 1 s to 10 s.
+///
+/// An even draw put a quarter there, and nearly every sound that took over a
+/// second to come up was one of them (55 of 58 in 200 dealt, #637). A slow
+/// swell is a pad's gesture, so every fill keeps a few.
+pub const AMP_ATTACK: KnobBands = KnobBands(&[(0.75, 0.9), (1.0, 0.1)]);
+
+/// The draw of a knob some of whose travel is common and the rest rare: each
+/// band runs from the end of the one before it (the first from 0) to its own
+/// end, and takes its probability, evenly within it. The last ends at 1, and
+/// the probabilities sum to 1.
+///
+/// **It shapes what is drawn, never what a knob means.** The site's value is
+/// the knob's, as it is under `Uniform(0, 1)`, so a preset, a saved session and
+/// a shared patch compile to what they always did.
+///
+/// **Every value keeps a density above zero, and a finite one.** A hand-set
+/// knob anywhere on its travel stays inside the prior's support. At a density
+/// of 0, or at the infinite one a power law has at its end, refinement would
+/// refuse to start from the patch, and the presets rest many knobs at an end.
+///
+/// **Flat bands, not a curve.** Within a band every value weighs the same, so
+/// a walk that starts from a slow pad or a siren feels no pull toward the
+/// common one until it steps across the edge. And the draw is arithmetic
+/// alone, with no `libm` call for native code and wasm to round apart
+/// (`crate::rng`). Both samplers read one `f64` a site, as for an even draw,
+/// so a shape moves a knob's value and no other draw.
+#[derive(Clone, Copy, Debug)]
+pub struct KnobBands(pub &'static [(f64, f64)]);
+
+impl KnobBands {
+    /// The knob value a uniform `u` in `[0, 1)` draws: the inverse of the
+    /// distribution's cumulative.
+    fn knob(&self, u: f64) -> f64 {
+        let (mut from, mut left) = (0.0, u);
+        let (mut to, mut share) = self.0[0];
+        for &(next_to, next_share) in &self.0[1..] {
+            if left < share {
+                break;
+            }
+            left -= share;
+            from = to;
+            (to, share) = (next_to, next_share);
+        }
+        // Rounding can carry the stream's last value onto 1, which is off the
+        // knob (its travel is half open) and scores `−∞`.
+        (from + (to - from) * (left / share)).min(1.0f64.next_down())
+    }
+
+    /// The knob drawn from a plain RNG: one `f64` of its stream.
+    fn draw<R: Rng + ?Sized>(&self, rng: &mut R) -> f64 {
+        self.knob(rng.gen::<f64>())
+    }
+}
+
+impl fugue::Distribution<f64> for KnobBands {
+    fn sample(&self, rng: &mut dyn rand::RngCore) -> f64 {
+        self.draw(rng)
+    }
+
+    fn log_prob(&self, x: &f64) -> f64 {
+        let mut from = 0.0;
+        for &(to, share) in self.0 {
+            if (from..to).contains(x) {
+                return (share / (to - from)).ln();
+            }
+            from = to;
+        }
+        f64::NEG_INFINITY
+    }
+
+    fn clone_box(&self) -> Box<dyn fugue::Distribution<f64>> {
+        Box::new(*self)
+    }
+
+    /// The unit interval, as `Uniform(0, 1)` declares it, so a walk moves the
+    /// knob by the same reflected step it moves every other one by.
+    fn support(&self) -> Support {
+        Support::Bounded {
+            lower: 0.0,
+            upper: 1.0,
+        }
+    }
+}
+
 /// The typed PCFG over patch terms.
 ///
 /// Serializable because a refinement walk can run away from the engine that
@@ -226,8 +353,12 @@ pub const OCTAVE_WEIGHTS: [f64; 5] = [0.05, 0.15, 0.40, 0.25, 0.15];
 /// `auracle_session::WalkContext`, once per worker per generation.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PatchGrammarPrior {
-    /// Probability that a node (below max depth) is a source leaf.
+    /// Probability that a node below the root (and above max depth) is a
+    /// source leaf.
     pub source_prob: f64,
+    /// The same probability at the root, where a source leaf is a patch of
+    /// one module ([`ROOT_SOURCE_PROB`]).
+    pub root_source_prob: f64,
     /// Maximum tree depth; nodes at this depth are forced to be sources.
     pub max_depth: usize,
     /// Maximum nesting depth of a modulation term: a term at this depth is
@@ -257,6 +388,7 @@ impl Default for PatchGrammarPrior {
     fn default() -> Self {
         Self {
             source_prob: 0.4,
+            root_source_prob: ROOT_SOURCE_PROB,
             max_depth: PRIOR_MAX_DEPTH,
             // Two processors above a leaf is already `s&h → quantize → slew`,
             // which is the deepest idiom anyone reaches for; a third adds a
@@ -596,16 +728,21 @@ impl PatchGrammarPrior {
                     sample(addr!(k2.clone(), "oct"), octave_cat()).bind(move |o| {
                         let k3 = k2.clone();
                         let cfg3 = cfg2.clone();
-                        u01_seq(k3.clone(), &["det", "mdepth"]).bind(move |p| {
-                            cfg3.mod_model(mod_key(&k3), 0, true)
-                                .map(move |m| AudioNode::Vco {
-                                    uid: Uid::NEW,
-                                    wave: Waveform::from_index(w),
-                                    octave: o as i8 - 2,
-                                    detune: p[0],
-                                    mod_depth: p[1],
-                                    modulation: m,
-                                })
+                        sample(addr!(k3.clone(), "det"), DETUNE).bind(move |detune| {
+                            sample(addr!(k3.clone(), "mdepth"), PITCH_DEPTH).bind(
+                                move |mod_depth| {
+                                    cfg3.mod_model(mod_key(&k3), 0, true).map(move |m| {
+                                        AudioNode::Vco {
+                                            uid: Uid::NEW,
+                                            wave: Waveform::from_index(w),
+                                            octave: o as i8 - 2,
+                                            detune,
+                                            mod_depth,
+                                            modulation: m,
+                                        }
+                                    })
+                                },
+                            )
                         })
                     })
                 })
@@ -616,16 +753,19 @@ impl PatchGrammarPrior {
                 sample(addr!(k.clone(), "oct"), octave_cat()).bind(move |o| {
                     let k2 = k.clone();
                     let cfg2 = cfg.clone();
-                    u01_seq(k2.clone(), &["det", "smix", "mdepth"]).bind(move |p| {
-                        cfg2.mod_model(mod_key(&k2), 0, true)
-                            .map(move |m| AudioNode::Supersaw {
-                                uid: Uid::NEW,
-                                octave: o as i8 - 2,
-                                detune: p[0],
-                                mix: p[1],
-                                mod_depth: p[2],
-                                modulation: m,
+                    u01_seq(k2.clone(), &["det", "smix"]).bind(move |p| {
+                        sample(addr!(k2.clone(), "mdepth"), PITCH_DEPTH).bind(move |mod_depth| {
+                            cfg2.mod_model(mod_key(&k2), 0, true).map(move |m| {
+                                AudioNode::Supersaw {
+                                    uid: Uid::NEW,
+                                    octave: o as i8 - 2,
+                                    detune: p[0],
+                                    mix: p[1],
+                                    mod_depth,
+                                    modulation: m,
+                                }
                             })
+                        })
                     })
                 })
             }
@@ -867,13 +1007,20 @@ impl PatchGrammarPrior {
         })
     }
 
+    /// The probability that the node at `depth` is a source, in both samplers.
+    fn leaf_prob(&self, depth: usize) -> f64 {
+        if depth >= self.max_depth {
+            1.0
+        } else if depth == 0 {
+            self.root_source_prob
+        } else {
+            self.source_prob
+        }
+    }
+
     fn audio_model(&self, key: String, depth: usize) -> Model<AudioNode> {
         let cfg = self.clone();
-        let p_leaf = if depth >= cfg.max_depth {
-            1.0
-        } else {
-            cfg.source_prob
-        };
+        let p_leaf = cfg.leaf_prob(depth);
         sample(
             addr!(key.clone(), "leaf"),
             Bernoulli::new(p_leaf).expect("valid leaf probability"),
@@ -1383,7 +1530,7 @@ impl PatchGrammarPrior {
     /// mirroring [`Self::model`]. Used by `EvolutionaryGenome::generate`.
     pub fn sample_with_rng<R: Rng>(&self, rng: &mut R) -> PatchTree {
         let amp = AmpEnv {
-            attack: rng.gen::<f64>(),
+            attack: AMP_ATTACK.draw(rng),
             decay: rng.gen::<f64>(),
             sustain: rng.gen::<f64>(),
             release: rng.gen::<f64>(),
@@ -1393,15 +1540,15 @@ impl PatchGrammarPrior {
     }
 
     fn sample_audio<R: Rng>(&self, rng: &mut R, depth: usize) -> AudioNode {
-        let is_leaf = depth >= self.max_depth || rng.gen_bool(self.source_prob);
+        let is_leaf = depth >= self.max_depth || rng.gen_bool(self.leaf_prob(depth));
         if is_leaf {
             match weighted_choice(rng, &self.source_weights) {
                 0 => AudioNode::Vco {
                     uid: Uid::NEW,
                     wave: Waveform::from_index(gen_index(rng, Waveform::ALL.len())),
                     octave: draw_octave(rng),
-                    detune: rng.gen(),
-                    mod_depth: rng.gen(),
+                    detune: DETUNE.draw(rng),
+                    mod_depth: PITCH_DEPTH.draw(rng),
                     modulation: self.sample_mod(rng, 0, true),
                 },
                 1 => AudioNode::Supersaw {
@@ -1409,7 +1556,7 @@ impl PatchGrammarPrior {
                     octave: draw_octave(rng),
                     detune: rng.gen(),
                     mix: rng.gen(),
-                    mod_depth: rng.gen(),
+                    mod_depth: PITCH_DEPTH.draw(rng),
                     modulation: self.sample_mod(rng, 0, true),
                 },
                 2 => AudioNode::Noise {
@@ -1738,7 +1885,7 @@ impl GenomePrior for PatchGrammarPrior {
 
     fn model(&self) -> Model<PatchTree> {
         let cfg = self.clone();
-        sample(addr!("amp", "attack"), u01()).bind(move |a| {
+        sample(addr!("amp", "attack"), AMP_ATTACK).bind(move |a| {
             let cfg = cfg.clone();
             sample(addr!("amp", "decay"), u01()).bind(move |d| {
                 let cfg = cfg.clone();

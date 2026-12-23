@@ -134,9 +134,12 @@ fn shipped_preset_wirings_are_current() {
 }
 
 /// The palette controls the shipped prediction may wire, in palette order:
-/// what `make perform-wirings` measured at 0.70 (`PREDICT_GATE`).
+/// what `make perform-wirings` measured at 0.70 (`PREDICT_GATE`). It is
+/// judged on 240 pool sounds, so what the grammar draws moves it: shaping
+/// three of its knobs (#637) took Warmth's bound from 0.668 to 0.727 and
+/// Haze's from 0.732 to 0.696.
 const PASSING: [&str; 8] = [
-    "Bright", "Snap", "Space", "Thump", "Round", "Distance", "Haze", "Bite",
+    "Bright", "Snap", "Space", "Warmth", "Thump", "Round", "Distance", "Bite",
 ];
 
 /// Where `now` first differs from `was`, as a path and both values: numbers
