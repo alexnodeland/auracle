@@ -6168,6 +6168,11 @@ input[type="range"]::-moz-range-thumb {
   .pf-wander .pf-k-name, .pf-wander .pf-k-sub { line-height: 1.3; }
   .pf-wander .pf-k-sub { min-height: 0; }
 }
+/* With a mouse Wander's row is as tall as its dial (a finger keeps 44 px),
+   and the hood has the rest. */
+@media (max-width: 1360px) and (pointer: fine) {
+  .pf-pads .pf-wander { padding-top: 0; padding-bottom: 0; }
+}
 
 /* Under the hood: the strip between the controls and the pads. */
 /* Its room is kept whatever it lists (a height, not its rows'), so the
@@ -6192,10 +6197,13 @@ input[type="range"]::-moz-range-thumb {
 .pf-hood.echo { visibility: hidden; }
 /* The rows: one list (a scroller of their own), a fade at each edge that
    cuts one (#526: two or three of seven showed, with no sign of the rest),
-   and one column of values sized to the longest value in it (a subgrid),
-   so every value is whole with its unit and the names keep the rest. A
-   name too long for its room wraps. One column of rows under 480 px of
-   hood, two to 720, three past it. */
+   and one column of values sized to the longest value its rows can show (a
+   subgrid), so every value is whole with its unit, the names keep the rest
+   and no bar moves as a value under it changes. A name too long for its
+   room wraps. One column of rows under 400 px of hood, two to 720, three
+   past it; under 480 the two are close, and a bar gives way to its name,
+   down to 20 px. A phone's hood, a pane of finger-high rows, keeps one
+   (`pf-hood-pane`, below). */
 .pf-hood-grid {
   flex: 1 1 auto;
   min-height: 0;
@@ -6209,10 +6217,13 @@ input[type="range"]::-moz-range-thumb {
 .pf-hood.cut-bottom .pf-hood-grid { mask-image: linear-gradient(to bottom, var(--black) calc(100% - 1.6em), transparent); }
 .pf-hood.cut-top .pf-hood-grid { mask-image: linear-gradient(to top, var(--black) calc(100% - 1.6em), transparent); }
 .pf-hood.cut-top.cut-bottom .pf-hood-grid { mask-image: linear-gradient(to bottom, transparent, var(--black) 1.6em, var(--black) calc(100% - 1.6em), transparent); }
-@container pf-hood (min-width: 480px) {
-  .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
+@container pf-hood (min-width: 400px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, max-content) minmax(20px, 1fr) max-content 0 minmax(0, max-content) minmax(20px, 1fr) max-content; }
   .pf-hood-row:nth-child(odd) { grid-column: 1 / span 3; }
   .pf-hood-row:nth-child(even) { grid-column: 5 / span 3; }
+}
+@container pf-hood (min-width: 480px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
 }
 @container pf-hood (min-width: 720px) {
   .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
@@ -6245,7 +6256,12 @@ input[type="range"]::-moz-range-thumb {
 .pf-hood-track { position: relative; height: 6px; border-radius: 3px; background: var(--bezel); border: 1px solid var(--hairline); overflow: hidden; }
 .pf-hood-fill { position: absolute; inset: 0 auto 0 0; background: var(--phos-a-deep); }
 .pf-hood-home { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--silk-dim); }
-.pf-hood-val { color: var(--phos-a-dim); text-align: right; white-space: nowrap; }
+/* The value stands over the longest one its knob can show (perform.js
+   `data-room`), which is unseen and sizes the column: the value itself
+   counts for nothing in the layout, so one changing under a turning control
+   moves nothing and lays out nothing else. */
+.pf-hood-row::after { content: attr(data-room); grid-column: 3; grid-row: 1; visibility: hidden; font-family: var(--font-mono); white-space: nowrap; }
+.pf-hood-val { grid-column: 3; grid-row: 1; align-self: stretch; display: grid; align-content: center; contain: size layout; color: var(--phos-a-dim); text-align: right; white-space: nowrap; }
 #rack-svg .hood-pulse { animation: hood-pulse 1.4s ease-out; } /* token-exempt: one attention beat, slower than any move */
 @keyframes hood-pulse { 0%, 40% { filter: drop-shadow(0 0 6px var(--phos-a)); } 100% { filter: none; } }
 @media (prefers-reduced-motion: reduce) { #rack-svg .hood-pulse { animation: none; outline: 2px solid var(--phos-a); } }
@@ -6776,6 +6792,12 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   /* The hood asks for its room as on a taller screen and gives way to its
      floor here: how much it gives depends on the window, never its rows. */
   .pf-hood { min-height: 3.6em; }
+}
+/* A short laptop window, where Wander has a row of its own: the dials are a
+   little smaller, and the hood shows two whole lines (four knobs at 1280 x
+   720, where it showed one). */
+@media (max-width: 1360px) and (min-height: 501px) and (max-height: 740px) and (pointer: fine) {
+  .pf-knob svg { max-width: 50px; }
 }
 
 /* ---------- Explain anything (explain.js, Plan-005 task 10) ----------
@@ -8755,7 +8777,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-actions { gap: var(--s1); }
   #view-perform[data-pane="controls"] .pf-hood { display: none; }
   #view-perform[data-pane="hood"] :is(.pf-deck, .pf-pads, .pf-status) { display: none; }
-  #view-perform[data-pane="hood"] .pf-hood { flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
+  #view-perform[data-pane="hood"] .pf-hood { container-name: pf-hood-pane; flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
   #view-perform[data-pane="hood"] .pf-hood.echo { visibility: visible; }
   .view.perform .pf-right { padding-bottom: 0; }
 

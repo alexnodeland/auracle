@@ -624,6 +624,21 @@ export function keepTogether(line) {
   return String(line).replace(/^([◇⇄↓]) /, "$1 ").replace(/ · /g, " · ");
 }
 
+/** The longest a knob's value gets anywhere on its travel, 0 to 1, as `says`
+ *  words it: the most characters, since the values are set in a face whose
+ *  characters are all as wide. PERFORM's hood keeps that much room for each
+ *  value, so nothing beside it moves as it changes (893 Hz, 1.06 kHz). A
+ *  thousand steps, since a sustain is at its longest (−108.0 dB) only in the
+ *  first few thousandths of its travel. */
+export function longestOf(says, steps = 1000) {
+  let longest = "";
+  for (let i = 0; i <= steps; i++) {
+    const text = says(i / steps);
+    if ([...text].length > [...longest].length) longest = text;
+  }
+  return longest;
+}
+
 /** A module's name wherever one of its knobs is named (PERFORM's captions,
  *  tooltips and hood, its toasts, PATCH's knobs): its rack title, and where
  *  the rack has more than one module of that title, its place among them,
