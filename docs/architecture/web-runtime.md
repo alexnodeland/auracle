@@ -1777,7 +1777,7 @@ that takes two lines breaks between its parts and nowhere else: between the
 two names (*decay ·* over *chorus rate +2*), or between a module and its
 knob (*filter* over *resonance +1*). `captionParts` cuts it there and
 `paintCaption` sets each part whole on a line (`.pf-k-part`); left to break
-where the words fitted, *attack · supersaw* stood over *mix +2*, and which
+where the words fitted, *decay · chorus* stood over *rate +2*, and which
 captions broke so was the dealt sound's. Where a rack has
 two modules of one title, each is numbered, left to right as the rack lays
 them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every

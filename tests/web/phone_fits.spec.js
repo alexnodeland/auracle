@@ -41,10 +41,11 @@
 //   +1*), so a short word may have a line there; never a third line, never
 //   a knob's name split. Which knobs a control turns is the sound's, so a
 //   test of its own gives the six the longest and most uneven captions a
-//   sound can have, at 360 × 640, 390 × 664 and 430 × 932, each character
-//   as wide as the widest renderer sets it (CI's Linux: 7 px at 11, where
-//   macOS sets 6.6); and at 844 × 390 with the keys up, where none of those
-//   captions is drawn, leaves no dead band in their place.
+//   sound can have, at 360 × 640, 390 × 664, 430 × 932 and 312 × 675 (a
+//   390 px phone with its text at 125%), each character as wide as the
+//   widest renderer sets it (CI's Linux: 7 px at 11, where macOS sets 6.6);
+//   and at 844 × 390 with the keys up, where none of those captions is
+//   drawn, leaves no dead band in their place.
 // - The keys' drawer's controls (the octave, the volume, REC, KEYS ⋯) are
 //   one row over the keybed at each size; the menu bar's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
@@ -453,6 +454,10 @@ test.describe("a phone's longest captions, from 360 × 640", () => {
         await page.locator(".pf-xy-btn").tap();
         await expect(page.locator(".pf-xy")).toBeHidden();
       }
+      // A 390 px phone with its text at 125%: the level may scroll there, and
+      // a caption still splits no name.
+      await page.setViewportSize({ width: 312, height: 675 });
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false }), `what is lost at 312 × 675, ${what}`).toEqual([]);
     };
     await onPerform(page, app, "Ask The Dice");
     await app.engine((timeout) => expect.poll(() => captions(page), { timeout }).toEqual(SAID), { ms: 60_000 });
