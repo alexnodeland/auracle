@@ -26,7 +26,11 @@
 //   and its measurement lands seconds later.
 //   The row over the controls shows its names whole there: the two tabs,
 //   ARRANGE and HOW IT WORKS (its last letter was cut at 844 × 390, and at
-//   667 × 375 it read "HC").
+//   667 × 375 it read "HC"). The controls' own names stand 4 px or more
+//   apart, inside the column (*SNAP* and *MOTION* overlapped at 667 × 375).
+//   And with every control saying *listening…*, as each may while a sound
+//   is measured, none stands over the next one's or past the column (six
+//   across, each is wider than its cell).
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
 //   frame to the hood filled with the measurement, the status line, the
 //   controls, the hood and the pads keep their boxes (±0.5 px), and in
@@ -82,8 +86,8 @@
 // dial (44 px) is as wide as its cell and the tick stands over the ring's
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
-// broken); the controls' names on its side under 740 px, which run into
-// each other (as before #520); or the synced sequencer's rate (no preset
+// broken); the controls' names on its side under 667 px, which still
+// meet at 568 × 320; or the synced sequencer's rate (no preset
 // puts one under the hood), whose value the same column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 
@@ -224,6 +228,44 @@ const ARROWS_CUT = () => [...document.querySelectorAll(".pf-deck .pf-k-sub[data-
   .filter((e) => e.getClientRects().length)
   .filter((e) => e.scrollHeight > e.clientHeight + 1)
   .map((e) => `${e.dataset.short}: ${e.scrollWidth} × ${e.scrollHeight} in ${e.clientWidth} × ${e.clientHeight}`);
+
+/** The controls' names in their row: two with under 4 px between them, or
+ *  one past the column's edge. */
+const NAMES_MEET = () => {
+  const col = document.querySelector(".pf-right").getBoundingClientRect();
+  const names = [...document.querySelectorAll(".pf-deck .pf-k-name")].map((n) => {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    return { says: n.textContent, left: r.left, right: r.right };
+  });
+  const out = names.filter((n) => n.left < col.left - 0.5 || n.right > col.right + 0.5).map((n) => `${n.says} past the column's edge`);
+  names.slice(1).forEach((n, i) => n.left - names[i].right < 4 && out.push(`${names[i].says} ${(n.left - names[i].right).toFixed(1)} px from ${n.says}`));
+  return names.length < 6 ? [`${names.length} controls`] : out;
+};
+
+/** Every control saying *listening…*, as each can while a sound is
+ *  measured: what stands over the next one's, or past the column's edge.
+ *  Written and read in one go, so no repaint comes between. */
+const LISTENING_MEETS = () => {
+  const col = document.querySelector(".pf-right").getBoundingClientRect();
+  const words = [...document.querySelectorAll(".pf-deck .pf-k-wait")];
+  const own = words.map((w) => w.textContent);
+  for (const w of words) w.textContent = "listening…";
+  const boxes = words.map((w) => {
+    const range = document.createRange();
+    range.selectNodeContents(w);
+    return range.getBoundingClientRect();
+  });
+  const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const out = [];
+  boxes.forEach((a, i) => {
+    if (a.left < col.left - 0.5 || a.right > col.right + 0.5) out.push(`${i} past the column's edge`);
+    boxes.slice(i + 1).forEach((b, j) => meets(a, b) && out.push(`${i} over ${i + 1 + j}`));
+  });
+  words.forEach((w, i) => (w.textContent = own[i]));
+  return words.length < 6 ? [`${words.length} controls`] : out;
+};
 
 /** The names in the row over PERFORM's controls (its two tabs, ARRANGE and
  *  HOW IT WORKS) that are cut: by their own box, or by the column's edge. */
@@ -419,7 +461,7 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, heig
   test.describe(`a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
 
-    test(`a one-way control's arrow and its end's word are whole, and so are the names over the controls, at ${width} × ${height}`, async ({ page, app }) => {
+    test(`a one-way control's arrow and its end's word are whole, and so are the names over and under the controls and each one's listening…, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       const opened = await app.now();
       await openOnPerform(page, app, "Glass Pad", true);
@@ -433,6 +475,8 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, heig
       await expect.poll(() => page.locator(".pf-deck .pf-k-sub[data-short]").count()).toBeGreaterThanOrEqual(2);
       await expect.poll(() => page.evaluate(ARROWS_CUT), "the one-way controls' lines that are cut").toEqual([]);
       expect(await page.evaluate(HEAD_CUT), "the names over the controls that are cut").toEqual([]);
+      expect(await page.evaluate(NAMES_MEET), "the controls' names that touch or leave the column").toEqual([]);
+      expect(await page.evaluate(LISTENING_MEETS), "what the controls' listening… stand over").toEqual([]);
     });
   });
 }
