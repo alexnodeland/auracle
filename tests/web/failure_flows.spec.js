@@ -633,7 +633,7 @@ test("a restore that fails part way saves nothing over the session it was bringi
   expect(bankOf(whole)).toBeGreaterThan(3);
   const again = await openApp(next);
   await again.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool === 3') });
-  await expect(alarmOf(next)).toContainText("The audio engine failed to start: a fault on purpose");
+  await expect(alarmOf(next)).toContainText("The audio engine failed to start: a fault on purpose. Your session is as it was last saved, and nothing since then is being written.");
   // The veil is down and the engine answers: asked to save, it would hand
   // over the three.
   await expect(veil(next)).toHaveClass(/\bdone\b/);
@@ -646,7 +646,8 @@ test("a restore that fails part way saves nothing over the session it was bringi
 
 test("a fill that fails once the app is up leaves saving on: a pick made after it is kept", async ({ page, app }) => {
   await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
-  await expect(alarmOf(page)).toContainText("a fault on purpose", { timeout: 60_000 });
+  await expect(alarmOf(page)).toContainText("a fault on purpose.", { timeout: 60_000 });
+  await expect(alarmOf(page), "nothing is said of saving, which is on").not.toContainText("being written");
   expect(picksIn(await savedState(page))).toBe(0);
   await goLevel(page, "evolve");
   const pick = page.locator("#choose-a");

@@ -2816,11 +2816,15 @@ worker.onmessage = (e) => {
         startLost(m.error);
         break;
       }
-      if (!booted) saveBlocked = "crashed";
+      const unsaved = !booted;
+      if (unsaved) saveBlocked = "crashed";
       dropBootVeil();
       // A condition, not a remark: this stays until it is resolved. A 4.2s
       // toast for a dead engine left a blank instrument with no explanation.
-      alarm(`The audio engine failed to start: ${m.error}`, {
+      // With saving off it says so, as a crash's does (`engineCrashed`).
+      const why = String(m.error).replace(/[.\s]+$/, "");
+      alarm(`The audio engine failed to start: ${why}.` +
+        (unsaved ? " Your session is as it was last saved, and nothing since then is being written." : ""), {
         label: "reload",
         run: () => location.reload(),
       });
