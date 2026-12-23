@@ -466,6 +466,25 @@ for (const [width, height] of [[320, 568], [360, 740], [844, 390]]) {
   });
 }
 
+test.describe("TASTE on the narrowest phone, 320 × 568", () => {
+  test.use({ ...PHONE, viewport: { width: 320, height: 568 } });
+
+  test("TASTE's map keeps its height as the first fit lands on the narrowest phone", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "taste");
+    await landed(page);
+    // Its line before the fit takes two lines at 320 px, and after it one.
+    await expect(page.locator("#taste-sub")).toHaveText("Nothing yet: 6 more picks and it fits your taste.");
+    const before = await page.locator("#taste-well").boundingBox();
+    await app.teach(6);
+    await goLevel(page, "taste");
+    await landed(page);
+    await expect(page.locator("#taste-sub")).toHaveText("From 6 picks.");
+    const after = await page.locator("#taste-well").boundingBox();
+    expect([after.y, after.height], "the map's top and height").toEqual([before.y, before.height]);
+  });
+});
+
 /** Whether what it weighs fades at its foot, and whether it has more below. */
 const FOOT_FADE = () => {
   const p = document.querySelector("#view-learning .md-weighs");

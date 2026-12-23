@@ -2472,6 +2472,11 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 @media (max-height: 500px) and (max-width: 999px) {
   .ts { flex: 1 0 auto; grid-template-rows: auto minmax(162px, 1fr) auto; }
 }
+/* On the narrowest phones the line before the first fit (*Nothing yet: 6 more
+   picks and it fits your taste.*, 277 px) takes two lines, and what it says
+   after takes one: the line keeps two, so the map under it does not grow as
+   the fit lands. */
+@media (max-width: 330px) { #taste-sub { min-height: 2.9em; } }
 /* On the narrowest maps (a phone's up to 375 px wide held upright: 270 px at
    320, 310 at 360, 325 at 375) the glow's key has no room beside the switch,
    and stood over it: its glows over its words there, the words on two
