@@ -25,10 +25,11 @@
   stand beside the corner's buttons (under them where the well is tall
   enough), with **BLEND** in a row of its own at the well's foot: when an
   offer lands, your sound's face makes room beside it and keeps its height.
-  For that it is drawn smaller while there is no offer: at 390 × 844 with
-  the first steps' pill up, 111 pixels tall where it was 147. In a well
-  under 160 pixels tall **BLEND**'s value (*0% offer*) isn't shown.
-  On a tablet the two stand under the corner's row while B holds an offer.
+  For that it is drawn smaller while there is no offer: with the first
+  steps' pill up, 111 pixels tall at 390 × 844 where it was 147, and 151 at
+  430 × 932 where it was 235. In a well under 160 pixels tall **BLEND**'s
+  value (*0% offer*) isn't shown. On a tablet the two stand under the
+  corner's row while B holds an offer.
   B's words end above **BLEND**. On a laptop or a tablet, where B's column
   is narrow, what changed is one line and where it grew from and how to
   hear it are a size smaller, the two faces standing a little higher to
