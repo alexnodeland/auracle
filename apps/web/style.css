@@ -2468,9 +2468,9 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 @media (max-height: 500px) and (max-width: 999px) {
   .ts { flex: 1 0 auto; grid-template-rows: auto minmax(162px, 1fr) auto; }
 }
-/* On the narrowest map (a 320 px phone's, 270 px) the glow's key had no room
-   beside the switch and stood over it: its glows over its words there, the
-   words on two lines. */
+/* On the narrowest maps (a 320 px phone's, 270 px, and a 360 px one's, 310)
+   the glow's key had no room beside the switch and stood over it: its glows
+   over its words there, the words on two lines. */
 @container (width < 330px) {
   .ts-legend { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; line-height: 1.15; }
   .tl-words { max-width: 8ch; }
@@ -8742,6 +8742,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-width: 340px) and (min-height: 600px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
   .view.on, .view.perform .pf-right { overflow: hidden !important; }
 }
+/* TASTE alone may still scroll there: its map keeps its least height
+   (`.ts`), and with the keys' drawer up that can leave the note under it a
+   few px past the screen (17 at 640 × 384). Where all of it fits, nothing
+   moves. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  #view-taste.on { overflow-y: auto !important; overscroll-behavior: contain; }
+}
 
 /* A level's panes' tabs (shell.js): drawn only on a phone, where one pane
    of the level is on the screen at a time. A segmented control: the tabs
@@ -8815,6 +8822,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
   #view-learning .md { overflow-y: auto; }
   #view-learning .md-panel { flex-shrink: 0; }
+  #view-learning .md-mapp { min-height: 156px; }
 }
 
 /* LEARNING on a phone on its side: the headline beside the tabs, then the
@@ -8834,7 +8842,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* …and on the smallest, too narrow for the two side by side, the tabs under
    the headline. */
-@media (max-height: 500px) and (max-width: 640px) {
+@media (max-height: 500px) and (max-width: 560px) {
   #view-learning .md { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(156px, 1fr) auto; }
   #view-learning .md-panel { grid-row: 3; }
   #view-learning .md-foot { grid-row: 4; }

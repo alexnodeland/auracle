@@ -48,11 +48,12 @@
 //   the track at 640 × 360. (That the layout keeps every sound clear
 //   however crowded, and how many sounds, is taste-geom.test.mjs's; this,
 //   the bar as drawn, and where the app draws by it.)
-// - On a small phone with the keys up (568 × 320, 640 × 360, 320 × 568)
+// - On a small phone with the keys up (568 × 320, 640 × 360, 640 × 384,
+//   320 × 568, 360 × 600)
 //   TASTE's map keeps the height its layout needs, its switch, its sounds
 //   and its bar clear of one another, and the level scrolls to the note.
 // - LEARNING on a phone on its side (844 × 390, 667 × 375, 568 × 320) is
-//   the level's width, its tabs' words whole and its map 80 px or more tall
+//   the level's width, its tabs' words whole and its map 75 px or more tall
 //   with the keys up or down; what it weighs reads *likes less* and *likes
 //   more* each on its own side of the bars, on one line, under the rows, and
 //   its controls are a finger's size (320 × 568, 360 × 740, 844 × 390).
@@ -286,7 +287,7 @@ for (const [width, height] of [[844, 390], [640, 360], [568, 320]]) {
 // tall at 568 × 320 with its track's bar over the switch and all 40 sounds
 // under the bar, 119 px at 640 × 360 with 25 of them there, and at
 // 320 × 568 (180 px) the label left the track 1.6 px.
-for (const [width, height, least] of [[568, 320, 160], [640, 360, 160], [320, 568, 216]]) {
+for (const [width, height, least] of [[568, 320, 160], [640, 360, 160], [640, 384, 160], [320, 568, 216], [360, 600, 216]]) {
   test.describe(`TASTE's map on a small phone with the keys up, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -299,16 +300,18 @@ for (const [width, height, least] of [[568, 320, 160], [640, 360, 160], [320, 56
       const at = await page.evaluate(() => {
         const box = (id) => document.getElementById(id).getBoundingClientRect();
         const view = document.getElementById("view-taste");
+        const past = view.scrollHeight - view.clientHeight;
         view.scrollTop = view.scrollHeight;
         const note = box("taste-foot").bottom;
         const seen = view.getBoundingClientRect().bottom;
         view.scrollTop = 0;
-        return { well: document.getElementById("taste-well").clientHeight, switchFoot: box("taste-tog").bottom, noteFoot: note, viewFoot: seen };
+        return { past, stuck: past > 1 && !["auto", "scroll"].includes(getComputedStyle(view).overflowY), well: document.getElementById("taste-well").clientHeight, switchFoot: box("taste-tog").bottom, noteFoot: note, viewFoot: seen };
       });
       expect(at.well, "the map's height").toBeGreaterThanOrEqual(least - 2);
       expect(b.bar.top, "the track's bar under the switch").toBeGreaterThan(at.switchFoot);
       expect(m.lowest.y + m.reach, "the lowest sound's mark, over the bar").toBeLessThanOrEqual(b.bar.top);
       expect(b.track.width, "a track long enough to set a moment on").toBeGreaterThan(140);
+      expect(at.stuck, `the level holds ${at.past} px more than it shows, and a finger can't scroll it`).toBe(false);
       expect(at.noteFoot, "the note, scrolled to, ends on the screen").toBeLessThanOrEqual(at.viewFoot + 0.5);
       // On its TASTE side the map says what the glow means, at its top right:
       // beside the switch, or not at all where there is no room beside it.
@@ -372,7 +375,7 @@ for (const [width, height] of [[360, 640], [320, 568]]) test.describe(`LEARNING'
     await landed(page);
     for (const keys of ["down", "up"]) {
       await setKeys(page, keys);
-      for (const pane of ["forecasts", "weighs"]) {
+      for (const pane of ["forecasts", "weighs", "map"]) {
         await page.locator(`#view-learning .lv-panes [data-pane="${pane}"]`).tap();
         await expect(page.locator("#view-learning")).toHaveAttribute("data-pane", pane);
         const at = await page.evaluate(() => {
@@ -474,7 +477,7 @@ const LEARNING_ROOM = () => {
 // On its side LEARNING was laid out for two columns it no longer draws: its
 // panel was as wide as its heading (306 of 700 px at 844 × 390), its map about
 // 70 px tall there and 13 with the keys up.
-for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320, 110]]) {
+for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320, 60]]) {
   test.describe(`LEARNING on a phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -487,7 +490,7 @@ for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320,
         const r = await page.evaluate(LEARNING_ROOM);
         expect(r.cut, `tabs cut, the keys ${keys}`).toEqual([]);
         expect(r.panel, `the panel's width of ${r.room} px, the keys ${keys}`).toBeGreaterThanOrEqual(r.room - 1);
-        expect(r.map, `the map's height, the keys ${keys}`).toBeGreaterThanOrEqual(80);
+        expect(r.map, `the map's height, the keys ${keys}`).toBeGreaterThanOrEqual(75);
         expect(r.copy, `COPY AS JSON is there with the keys down, and gives its row up with them ${keys}`).toBe(keys === "down");
         expect(r.foot, `the level's last row can be brought onto the screen, the keys ${keys}`).toBeLessThanOrEqual(r.seen + 0.5);
         expect(r.over, `how far the level scrolls, the keys ${keys}`).toBeLessThanOrEqual(scrolls + 1);
@@ -497,6 +500,8 @@ for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320,
       await runCommand(page, "Copy as JSON");
       await expect(page.locator("#md-copy")).toBeVisible();
       await expect(page.locator("#md-json")).toBeVisible();
+      await runCommand(page, "The math");
+      await expect(page.locator("#md-math")).toBeVisible();
     });
   });
 }

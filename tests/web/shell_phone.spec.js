@@ -378,7 +378,8 @@ for (const [width, height] of [[667, 375], [640, 360]]) {
 }
 
 /** What stands over EVOLVE's PLAY and PICK, each scrolled to and read at its
- *  top, its middle and its foot. Empty when nothing does. */
+ *  top, its middle and its foot, and whether a finger can scroll to what
+ *  the level holds past the screen. Empty when nothing does. */
 const OVER_THE_PAIR = () => {
   const out = [];
   for (const id of ["play-a", "choose-a", "play-b", "choose-b"]) {
@@ -390,14 +391,17 @@ const OVER_THE_PAIR = () => {
       if (!el.contains(at)) out.push(`${id} is under ${at?.id || at?.className || "nothing"}`);
     }
   }
-  document.getElementById("view-evolve").scrollTop = 0;
+  const view = document.getElementById("view-evolve");
+  const past = view.scrollHeight - view.clientHeight;
+  if (past > 1 && !["auto", "scroll"].includes(getComputedStyle(view).overflowY)) out.push(`the level holds ${past} px more than it shows, and a finger can't scroll it`);
+  view.scrollTop = 0;
   return out;
 };
 
 // EVOLVE's cards were squeezed to what the screen had left, and each well ran
 // down over its own PLAY and PICK: at 568 × 320 a tap on PICK A pressed
 // ↓ PATCH.
-for (const [width, height] of [[640, 360], [568, 320]]) {
+for (const [width, height] of [[640, 384], [640, 360], [568, 320]]) {
   test.describe(`EVOLVE on a small phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
