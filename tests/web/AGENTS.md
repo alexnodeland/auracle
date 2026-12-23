@@ -402,7 +402,8 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   tagged `@slow`, above).
 - **Go to a level with `goLevel(page, level)`** (or `app.level`), which
   waits for the move to land (`landed(page)`: one section `.on`, nothing
-  flying; a move between the levels animates for `--d-zoom`), into KEYS ⋯
+  flying; a move between the levels animates for `--d-zoom`), put a phone's
+  keys' drawer up or down with `setKeys(page, "up"|"down")`, go into KEYS ⋯
   with `openKeys(page)`, to a bank with `bankTab(page,
   "pool"|"saved"|"presets")`, into the model view with `modelView(page,
   on)`, and run a command from ⌘K's list with `runCommand(page, label)`
