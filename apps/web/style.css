@@ -5646,6 +5646,12 @@ input[type="range"]::-moz-range-thumb {
   min-width: 0;
   min-height: 0;
 }
+/* On a tablet held upright the column's parts stand closer, which leaves a
+   toast the band over the controls: 8 px lower, it had nowhere to stand but
+   over B's words (768 x 1024). */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .pf-right { gap: var(--s3); }
+}
 /* The head: the family and "in hand" (with the moved bar at its end), the
    name at the display size with share, and the blurb. Each line keeps its
    height, so the well under it never moves from one sound to the next. */
