@@ -88,9 +88,10 @@
 // dial (44 px) is as wide as its cell and the tick stands over the ring's
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
-// broken); the controls' names on its side under 667 px, which still
-// meet at 568 × 320; or the synced sequencer's rate (no preset
-// puts one under the hood), whose value the same column holds.
+// broken); on its side under 660 px, HOW IT WORKS, whose end is still
+// cut, and the controls' names, which still meet at 568 × 320; or the synced
+// sequencer's rate (no preset puts one under the hood), whose value the same
+// column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 
 const PHONE = { hasTouch: true, isMobile: true };
