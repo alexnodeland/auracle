@@ -319,15 +319,28 @@ export const MAP_RANK_PULL = 0.55;
  *  past the bottom one, which
  *  keeps the marks clear of the track, nor into `box.corner`, the switch's
  *  (`mapFrame`): a mark it would put there goes out of it the nearer way,
- *  below it or past its right. Pure and deterministic: the same points give
- *  the same layout. Returns a Map from id to `{x, y}`. y grows downward with
- *  the engine's second coordinate, as the map has always been drawn. */
+ *  below it or past its right. A map too short to hold a mark below the
+ *  corner at all (an 844 × 390 phone held sideways with the keys' drawer
+ *  open) has no way down, and the corner's sounds, all sent across, would
+ *  pile up on its right edge. There every sound is laid out from that edge
+ *  instead of the left margin, in the same order across, and a crowd sits
+ *  closer than `minD`. Pure and deterministic: the same points give the same
+ *  layout. Returns a Map from id to `{x, y}`. y grows downward with the
+ *  engine's second coordinate, as the map has always been drawn. */
 export function mapLayout(points, box, minD, iterations = 90) {
   const pts = (points || []).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y));
   const out = new Map();
   if (!pts.length) return out;
   const n = pts.length;
-  const iw = Math.max(1, box.w - box.left - box.right);
+  const xmin = box.left * 0.5;
+  const xmax = box.w - box.right * 0.5;
+  const ymin = box.top * 0.6;
+  const ymax = box.h - box.bottom;
+  const c = box.corner;
+  // With no way down out of the switch's corner, the places start right of
+  // it (a map with no room there either keeps its left margin).
+  const left = c && c.bottom > ymax && c.right < box.w - box.right ? c.right : box.left;
+  const iw = Math.max(1, box.w - left - box.right);
   const ih = Math.max(1, box.h - box.top - box.bottom);
   const norm = (k) => {
     const vs = pts.map((p) => p[k]);
@@ -341,18 +354,13 @@ export function mapLayout(points, box, minD, iterations = 90) {
   const nx = norm("x");
   const ny = norm("y");
   const arr = pts.map((p, i) => {
-    const ax = box.left + nx[i] * iw;
+    const ax = left + nx[i] * iw;
     const ay = box.top + ny[i] * ih;
     return { id: p.id, ax, ay, x: ax, y: ay };
   });
-  const xmin = box.left * 0.5;
-  const xmax = box.w - box.right * 0.5;
-  const ymin = box.top * 0.6;
-  const ymax = box.h - box.bottom;
   // Out of the switch's corner, the nearer way the frame has room for: down
   // to its foot, or across to its right (a map too short to hold a mark
   // below the switch has only the second).
-  const c = box.corner;
   const outOfCorner = (a) => {
     if (!c || a.x >= c.right || a.y >= c.bottom) return;
     const down = c.bottom <= ymax ? c.bottom - a.y : Infinity;

@@ -509,6 +509,18 @@ const SCREENS = [
   ["a 1280 × 800 desktop", 854, 488, MOUSE],
   ["a 1280 × 800 desktop, in Firefox", 854, 487, MOUSE],
 ].map(([screen, w, h, tog]) => ({ screen, w, h, tog }));
+/** Three maps too short to hold a mark below the switch's corner (under
+ *  176.5 px tall, at 520 px wide or more): the way down is closed, and every
+ *  sound is laid out right of it. The first is the well
+ *  measured in Chromium with the keys' drawer open; the second is the least
+ *  height taste.js lays a map out at, on the 667 × 375 phone's width; the
+ *  third is the tallest map with no way down, its foot 0.5 px short of the
+ *  corner's. */
+const SHORT = [
+  ["an 844 × 390 phone on its side with the keys' drawer open", 698, 162, TOUCH],
+  ["a map at taste.js's least height, 521 px wide", 521, 160, TOUCH],
+  ["a map 1 px too short for a sound below the switch, 698 px wide", 698, 176, TOUCH],
+].map(([screen, w, h, tog]) => ({ screen, w, h, tog }));
 /** How far `q` is from the switch's box (0 inside it). */
 function fromSwitch(q, tog) {
   const dx = Math.max(12 - q.x, 0, q.x - tog.right);
@@ -549,8 +561,8 @@ function cornerPool(seed) {
   return pts;
 }
 
-test("no sound is drawn under the map's SOUND / TASTE switch or its track: every mark, its reach and the keyboard's ring, stays clear of both, at six screens and over many pools", () => {
-  for (const { screen, w, h, tog } of SCREENS) {
+test("no sound is drawn under the map's SOUND / TASTE switch or its track: every mark, its reach and the keyboard's ring, stays clear of both, at six screens, on three short maps and over many pools", () => {
+  for (const { screen, w, h, tog } of [...SCREENS, ...SHORT]) {
     for (let seed = 1; seed <= 30; seed++) {
       for (const pts of [edgePool(seed), topRowPool(seed), cornerPool(seed)]) {
         const f = mapFrame(w, h, pts.length, { track: true, tog });
@@ -633,7 +645,8 @@ test("a sound the opening up would put in the switch's corner goes out of it the
   const down = mapLayout([{ id: "P", x: -1, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 1, y: 0.5 }], f.box, f.minD).get("P");
   assert.ok(down.y >= tog.bottom + MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `P went down, below the switch: y ${down.y.toFixed(1)}`);
   assert.ok(down.x < tog.right, `…and kept to the left: x ${down.x.toFixed(1)}`);
-  // A map too short to hold a sound below the switch sends it across.
+  // On a map too short to hold a sound below the switch, it sits past the
+  // corner's right, with every other.
   const low = mapFrame(340, 160, 3, { track: true, tog });
   const short = mapLayout([{ id: "P", x: -1, y: 0 }, { id: "Q", x: 0, y: 1 }, { id: "R", x: 1, y: 0.5 }], low.box, low.minD).get("P");
   assert.ok(fromSwitch(short, tog) >= MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `on a 160 px map, P at (${short.x.toFixed(1)}, ${short.y.toFixed(1)}) is out of the corner`);
@@ -647,7 +660,7 @@ test("a sound the opening up would put in the switch's corner goes out of it the
 });
 
 test("a crowded map keeps every sound inside its frame: the opening up pushes none past the bottom margin, more than four tenths into the top one, or into the switch's corner", () => {
-  for (const { screen, w, h, tog } of SCREENS) {
+  for (const { screen, w, h, tog } of [...SCREENS, ...SHORT]) {
     // Most of the pool in one corner, the corner under the switch.
     const pts = cornerPool(13);
     for (const track of [true, false]) {
@@ -676,18 +689,64 @@ function closestPair(pos) {
 // (`minD` 26.25): a pool crowded at the top left puts two marks almost on
 // one another there, 0.2 px apart at worst. That screen's floors are what
 // it measures, by pool, while whether the foot gives that room back is the
-// maintainer's to decide (#596).
-const SIDEWAYS = new Set(["a 667 × 375 phone on its side", "a 667 × 375 phone on its side, in Firefox"]);
+// maintainer's to decide (#596). On the three short maps the strip is gone and
+// the pool shares a band 30 to 46 px tall right of the switch: their floors
+// are what they measure too, just under the closest pair of 30 pools. With
+// the corner's sounds each sent across to its right edge, two sat on the
+// same point in every edge pool of the first two maps.
 const SIDEWAYS_FLOOR = { edge: 10, top: 9.5, corner: 0.1 };
-test("the opening up keeps the sounds apart with the switch's corner kept clear: never under half of minD, but on a 667 × 375 phone held sideways, where a crowd at the top left can sit close", () => {
-  for (const { screen, w, h, tog } of SCREENS) {
-    for (const [name, pool] of [["edge", edgePool], ["top", topRowPool], ["corner", cornerPool]]) {
+const TIGHT = {
+  "a 667 × 375 phone on its side": SIDEWAYS_FLOOR,
+  "a 667 × 375 phone on its side, in Firefox": SIDEWAYS_FLOOR,
+  [SHORT[0].screen]: { edge: 7.5, top: 12, corner: 5.5 },
+  [SHORT[1].screen]: { edge: 2.5, top: 8, corner: 2 },
+  [SHORT[2].screen]: { edge: 12, top: 21, corner: 12 },
+};
+const POOLS = [["edge", edgePool], ["top", topRowPool], ["corner", cornerPool]];
+test("the opening up keeps the sounds apart with the switch's corner kept clear: never under half of minD, but on a phone held sideways, where a crowd can sit close, and never on one another where the map is too short for a sound below the switch", () => {
+  for (const { screen, w, h, tog } of [...SCREENS, ...SHORT]) {
+    for (const [name, pool] of POOLS) {
       for (let seed = 1; seed <= 30; seed++) {
         const pts = pool(seed);
         const f = mapFrame(w, h, pts.length, { track: true, tog });
-        const floor = SIDEWAYS.has(screen) ? SIDEWAYS_FLOOR[name] : f.minD / 2;
+        const floor = TIGHT[screen] ? TIGHT[screen][name] : f.minD / 2;
         const d = closestPair(mapLayout(pts, f.box, f.minD));
         assert.ok(d >= floor, `${screen}, the ${name} pool of seed ${seed}: two marks ${d.toFixed(1)} px apart, under ${floor.toFixed(1)}`);
+      }
+    }
+  }
+});
+
+/** Whether some whole px of the map opens sound `id`, as taste.js's `hit`
+ *  finds one for a mouse: the nearest within a mark's reach, the first of
+ *  two as near, where the press is the map's (off the switch and above the
+ *  track). A finger's reach is longer (26 px), so what a mouse finds, a
+ *  finger does. */
+function canBeHit(id, pos, reach, { w, h, tog }) {
+  const at = pos.get(id);
+  for (let y = Math.max(0, Math.ceil(at.y - reach)); y <= at.y + reach && y < h - MAP_TRACK_ROOM; y++) {
+    for (let x = Math.max(0, Math.ceil(at.x - reach)); x <= at.x + reach && x < w; x++) {
+      if (x >= 12 && x <= tog.right && y >= 12 && y <= tog.bottom) continue;
+      let best = null, bd = reach;
+      for (const [k, q] of pos) {
+        const d = Math.hypot(q.x - x, q.y - y);
+        if (d < bd) { bd = d; best = k; }
+      }
+      if (best === id) return true;
+    }
+  }
+  return false;
+}
+test("every sound can be hit on a map too short for one below the switch: each has a place where a press opens it and no other", () => {
+  for (const map of SHORT) {
+    for (const [name, pool] of POOLS) {
+      for (let seed = 1; seed <= 30; seed++) {
+        const pts = pool(seed);
+        const f = mapFrame(map.w, map.h, pts.length, { track: true, tog: map.tog });
+        assert.ok(f.box.corner.bottom > map.h - f.box.bottom, `${map.screen}: there is no way down out of the switch's corner`);
+        const pos = mapLayout(pts, f.box, f.minD);
+        const lost = pts.map((p) => p.id).filter((id) => !canBeHit(id, pos, f.s0 * MAP_MARK_REACH, map));
+        assert.deepEqual(lost, [], `${map.screen}, the ${name} pool of seed ${seed}: no press opens ${lost.length} of its sounds`);
       }
     }
   }
