@@ -177,7 +177,7 @@ const [
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
-  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, shownSpan, spanLabel },
+  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -6671,10 +6671,6 @@ function panic() {
 }
 
 // ---------- virtual keyboard ----------
-const PIANO_LO = 48; // C3
-const PIANO_MIN = 12; // C0, the lowest key the keybed shows
-const PIANO_MAX = 108; // C8, the highest
-const PIANO_HI = 84; // C6
 // The keybed's width is a performance decision, not a constant (SPAN, in
 // KEYS ⋯: fewer octaves, wider keys). Range costs little: z/x move the whole
 // keybed, so nothing becomes unreachable, it just takes a shift to get there.
@@ -6682,7 +6678,7 @@ const PIANO_HI = 84; // C6
 // wide, so the keybed shows the span chosen where it fits at that size,
 // else the most octaves that do, and where not even one does (a small
 // phone), C to B, the top C dropped, which is the next octave's C (X brings
-// it up as the lowest key); where even C to B's seven
+// it up as the lowest key, C8 too: `shiftMax`); where even C to B's seven
 // keys don't fit at 44 px (a phone on its side under 676 px, inside its
 // insets) they are drawn narrower rather than dropping a pitch class
 // (keybed.js `shownSpan`, over the width the stylesheet gives the keybed:
@@ -6744,19 +6740,18 @@ function buildPiano() {
   // The keybed follows the octave shift. It used to be pinned at C3–C6 while
   // Z/X moved only the computer keymap, so at oct +2 the keys you played
   // neither lit nor carried letters.
-  // Where the keybed starts matters once it can be narrow. A wide keybed sits
-  // an octave below the computer keymap so a pointer can reach bass the letters
-  // can't — but a one-octave keybed anchored there shows C3–C4 while `a`–`k`
-  // play C4–F5, i.e. an octave you cannot type and none of the one you can. So
-  // the narrow sizes anchor on the keymap itself.
+  // Where it starts is keybed.js's (`lowestKey`). A wide keybed sits an
+  // octave below the computer keymap so a pointer can reach bass the letters
+  // can't; a one-octave keybed there would show C3–C4 while `a`–`k` play
+  // C4–F5, i.e. an octave you cannot type and none of the one you can.
   const span = keybedSpan();
   builtSpan = span;
-  const anchor = span >= 36 ? PIANO_LO : PIANO_LO + 12;
-  // …but never below C0 or above C8: at the ends of the shift the wide keybed
-  // would otherwise show keys off either end of a piano. C to B starts on
-  // its C as a whole octave does, so the root is under the finger and the
-  // octave's label names the lowest key.
-  const lo = Math.max(PIANO_MIN, Math.min(PIANO_MAX - Math.max(span, 12), anchor + 12 * octShift));
+  // Only C to B shifts up to C8 (`shiftMax`): turned to where an octave
+  // fits, the keys show C7 to C8, and that C is still under a finger. Not
+  // while the keybed has no width and its span is a guess (the keys' drawer
+  // put away, a session restored at C8 behind it).
+  if (!TOUCH.matches || piano.clientWidth > 0) octShift = Math.min(octShift, shiftMax(span));
+  const lo = lowestKey(span, octShift);
   const hi = lo + span;
   for (let n = lo; n <= hi; n++) {
     if (BLACK.has(n % 12)) continue;
@@ -7196,11 +7191,11 @@ document.addEventListener("click", (e) => {
 
 // Z/X shift the keymap from a = C0 to a = C7, whose octave runs up to C8: the
 // compass of an 88-key piano (A0–C8) and a few notes below. It stopped at C2
-// and C6, two octaves short of the bass and one of the top.
-const OCT_MIN = -4;
-const OCT_MAX = 3;
+// and C6, two octaves short of the bass and one of the top. A keybed showing
+// C to B goes to a = C8, which it would otherwise leave without a key
+// (keybed.js `shiftMax`).
 function octave(d) {
-  const next = Math.max(OCT_MIN, Math.min(OCT_MAX, octShift + d));
+  const next = Math.max(SHIFT_MIN, Math.min(Math.max(octShift, shiftMax(builtSpan)), octShift + d));
   if (next === octShift) return;
   octShift = next;
   buildPiano(); // the keybed moves with the shift, not just the letter hints
@@ -26597,7 +26592,7 @@ function bootSubLine(returning) {
       master.gain.value = volume;
       renderVolVal();
     }
-    if (saved.ui.oct != null) { octShift = Math.max(OCT_MIN, Math.min(OCT_MAX, saved.ui.oct | 0)); buildPiano(); }
+    if (saved.ui.oct != null) { octShift = Math.max(SHIFT_MIN, saved.ui.oct | 0); buildPiano(); }
     if (saved.ui.perf) Object.assign(perf, saved.ui.perf);
     for (const id of saved.ui.born || []) lastBorn.add(id);
     bornGen = saved.ui.bornGen | 0;

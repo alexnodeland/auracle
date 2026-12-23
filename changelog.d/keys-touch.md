@@ -17,7 +17,7 @@
   under 721 px, counting only the width clear of its notch), the keybed drew
   its octave narrower, down to 38 px a key. It now leaves off the top C,
   which is the next octave's C (the octave's up arrow brings it in as the
-  lowest key), and
+  lowest key, and goes one octave further there, so C8 has a key too), and
   draws C to B: keys of 45 px on a 320 px phone. Where even those seven
   don't fit at 44 px, as on a phone on its side under 676 px, they are
   drawn as wide as there is room for, 43 px on a 667 px phone, so every

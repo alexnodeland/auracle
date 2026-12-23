@@ -3,7 +3,7 @@
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { KEY_SPANS, PART_SPAN, FINGER_PX, KEY_EDGE_PX, whiteKeys, spanFits, shownSpan, spanLabel } from "../keybed.js";
+import { KEY_SPANS, PART_SPAN, FINGER_PX, KEY_EDGE_PX, KEYS_LO, KEYS_HI, SHIFT_MIN, shiftMax, lowestKey, whiteKeys, spanFits, shownSpan, spanLabel } from "../keybed.js";
 
 test("a span draws C to C: one octave is 8 white keys, four are 29", () => {
   assert.deepEqual(KEY_SPANS.map(whiteKeys), [8, 15, 22, 29]);
@@ -67,6 +67,39 @@ test("never less than C to B, where its seven keys are narrower than a finger, s
   assert.equal(shownSpan(48, 205), 11);
   assert.equal(shownSpan(12, 88), 11);
   assert.equal(shownSpan(12, 1), 11);
+});
+
+/** Every note a span's keybed shows at one shift or another. */
+const reached = (span) => {
+  const notes = new Set();
+  for (let shift = SHIFT_MIN; shift <= shiftMax(span); shift++) {
+    for (let n = 0; n <= span; n++) notes.add(lowestKey(span, shift) + n);
+  }
+  return notes;
+};
+
+test("whatever the keybed shows, Z and X bring every note from C0 to C8 under a finger", () => {
+  assert.deepEqual([KEYS_LO, KEYS_HI], [12, 108]);
+  for (const span of [PART_SPAN, ...KEY_SPANS]) {
+    const notes = reached(span);
+    const missing = [];
+    for (let n = KEYS_LO; n <= KEYS_HI; n++) if (!notes.has(n)) missing.push(n);
+    assert.deepEqual(missing, [], `notes with no key at any shift, ${spanLabel(span)}`);
+  }
+});
+
+test("an octave or more stays within C0 to C8, and X stops at C7; C to B starts on its C at every shift, up to C8", () => {
+  for (const span of KEY_SPANS) {
+    assert.equal(shiftMax(span), 3);
+    assert.equal(Math.min(...reached(span)), KEYS_LO);
+    assert.equal(Math.max(...reached(span)), KEYS_HI);
+  }
+  assert.equal(shiftMax(PART_SPAN), 4);
+  for (let shift = SHIFT_MIN; shift <= 4; shift++) assert.equal(lowestKey(PART_SPAN, shift), 60 + 12 * shift);
+});
+
+test("a wide keybed starts an octave under the note A plays, a narrow one on it", () => {
+  assert.deepEqual([48, 36, 24, 12, PART_SPAN].map((span) => lowestKey(span, 0)), [48, 48, 60, 60, 60]);
 });
 
 test("a keybed with no size (its drawer put away) says nothing", () => {

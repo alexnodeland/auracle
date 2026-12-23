@@ -424,7 +424,7 @@ On a phone held upright the keys bar is out of the way until you ask for it:
 the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line and the
 keybed under them, and **KEYS** again puts it away. It shows one octave, each
 white key at least 44 px wide, and on a phone narrower than 359 px C to B:
-its top C is the next octave’s lowest key, which the octave’s up
+its top C, C8 too, is the next octave’s lowest key, which the octave’s up
 arrow brings in, and the computer’s keys still play it. **KEYS ⋯** rises from it
 as wide as the screen, its controls in full rows, MIDI among them (beside
 **⇕ TALL**).

@@ -46,6 +46,12 @@
 // - The widths the guide states are where the keybed changes: on its side,
 //   an octave at 721 px and C to B at 720, C to B at 44 px a key at 676 and
 //   narrower at 675.
+// - A finger reaches C8 on a phone that shows C to B (320 × 568): the
+//   octave's up arrow goes to C8, the lowest key, and a tap on it plays 108.
+//   (It stopped at C7, whose C to B ends on B7.) Turned to where an octave
+//   fits, C7 to C8, and the arrow stops there. Left at C8 on a phone on its
+//   side (667 × 375), the keys come back at C8 after a reload, where the
+//   drawer is away and the keybed's width not known yet.
 // - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
 //   selector beside it") where SPAN has a choice, on the tablet, and not on
 //   a phone, where it offers one octave alone.
@@ -585,6 +591,76 @@ test.describe("the widths the guide states, on a phone on its side", () => {
     expect(narrow.narrowestWhite, "a white key at 500 px").toBeLessThan(25.5);
     expect(narrow.narrowestBlack, "a black key at 500 px").toBeGreaterThanOrEqual(1.1 * narrow.narrowestWhite - 0.5);
     expect(narrow.blackOverlap, "a black key over the next at 500 px").toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("C8 on a phone that shows C to B, 320 × 568", () => {
+  test.use(phone(320, 568));
+
+  test("the octave's up arrow brings C8 under a finger where the keybed shows C to B, and turned to an octave C8 keeps its key", async ({ page, app }) => {
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    const label = page.locator("#oct-label");
+    for (const c of ["C5", "C6", "C7", "C8"]) {
+      await page.locator("#oct-up").tap();
+      await expect(label).toHaveText(c);
+    }
+    await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys at the top").toEqual(from(108, 11));
+    // As far as it goes.
+    await page.locator("#oct-up").tap();
+    await expect(label).toHaveText("C8");
+    await app.liveUp();
+    await app.audioState("running");
+    await recordNotes(page);
+    const c8 = page.locator('#piano [data-note="108"]');
+    const box = await c8.boundingBox();
+    await c8.tap({ position: { x: box.width / 2, y: box.height * 0.85 } });
+    await expect.poll(() => notesPlayed(page), "a finger on C8").toEqual([108]);
+    // Where an octave fits, C8 is C7's octave's top key, and the label and
+    // the arrow stop at C7, as they do there. (A screen on its side:
+    // Playwright's WebKit keeps a page's old width when one held upright is
+    // widened, any page's.)
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys at 844 px").toEqual(from(96, 12));
+    await expect(label).toHaveText("C7");
+    await page.locator("#oct-up").tap();
+    await expect(label).toHaveText("C7");
+  });
+});
+
+/** The octave shift the saved session holds, or null with none saved. */
+function savedShift(page) {
+  return page.evaluate(() => new Promise((done, fail) => {
+    const req = indexedDB.open("auracle");
+    req.onerror = () => fail(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const get = db.transaction("kv").objectStore("kv").get("state");
+      get.onsuccess = () => (db.close(), done(get.result?.ui?.oct ?? null));
+      get.onerror = () => (db.close(), fail(get.error));
+    };
+  }));
+}
+
+test.describe("C8 after a reload, on a phone on its side, 667 × 375", () => {
+  test.use(phone(667, 375));
+
+  test("keys left at C8 on a phone on its side come back at C8 after a reload", async ({ page, app }) => {
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    const label = page.locator("#oct-label");
+    for (const c of ["C5", "C6", "C7", "C8"]) {
+      await page.locator("#oct-up").tap();
+      await expect(label).toHaveText(c);
+    }
+    await app.engine((timeout) => expect.poll(() => savedShift(page), { timeout, message: "the shift saved" }).toBe(4), { ms: 30_000 });
+    await app.visit("/");
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    await expect(label).toHaveText("C8");
+    await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys after the reload").toEqual(from(108, 11));
   });
 });
 

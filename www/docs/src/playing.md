@@ -30,9 +30,11 @@ black:   w  e     t  y  u     o  p
 <kbd>z</kbd> and <kbd>x</kbd> shift the octave, so that <kbd>a</kbd> plays
 anything from C0 to C7. At the bottom, <kbd>a</kbd> plays C0; at the top,
 <kbd>'</kbd> plays F8, five notes past an 88-key piano’s C8. The keybed on
-screen stops at C8, so the last few letters sound without a key lighting. The
-left of the keys bar always shows the note <kbd>a</kbd> plays (**KEYS**
-`Z C4 X octave`), and **Z** and **X** there are buttons too.
+screen stops at C8, so the last few letters sound without a key lighting. (On
+a phone so small that its keybed shows C to B, below, the octave goes one
+further: <kbd>a</kbd> to C8, and the keybed to B8.) The left of the keys bar
+always shows the note <kbd>a</kbd> plays (**KEYS** `Z C4 X octave`), and
+**Z** and **X** there are buttons too.
 
 ```admonish note title="Letters play unless you’re typing"
 Note letters stop only while a text field or a drop-down has focus, so naming
@@ -109,7 +111,8 @@ changes the keys’ height, never how many fit. A phone too narrow for an
 octave of them (under 359 px held upright; on its side under 721 px, counting
 only the width clear of its notch) shows C to B, as on a 320 px phone: the
 top C is left off, and it is the next octave’s C, which the octave’s up arrow
-brings in as the lowest key.
+brings in as the lowest key. There the arrow goes one octave further than
+elsewhere, to C8, so every note from C0 to C8 still comes under your finger.
 C to B is the least it shows. Where even its seven keys don’t fit at 44 px,
 as on a phone on its side under 676 px clear of its notch, they are drawn
 narrower, and every note keeps a key. The octave’s label names the lowest key,

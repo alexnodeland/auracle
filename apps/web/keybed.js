@@ -7,7 +7,9 @@
 // under a finger. C to B is as little as it shows: where even its seven
 // keys don't fit at 44 px (a phone on its side under 676 px wide, inside
 // its insets) they are drawn as wide as the keybed lets them, narrower than
-// a finger, rather than dropping a note no other key would play. A tablet's bar once drew 15 keys of 18 px between
+// a finger, rather than dropping a note no other key would play. Z and X
+// move it, and where it stands (`lowestKey`) leaves no note of C0 to C8
+// without a key at some shift, whatever the span. A tablet's bar once drew 15 keys of 18 px between
 // the octave and the cluster; now the stylesheet gives the keybed the
 // width of the screen on every touch screen, and this says how much of it
 // fits. Pure: main.js measures the keybed and hands the width in
@@ -60,6 +62,32 @@ export function shownSpan(chosen, width, min = FINGER_PX) {
     if (spanFits(KEY_SPANS[i], width, min)) return KEY_SPANS[i];
   }
   return PART_SPAN;
+}
+
+/** The keybed's compass: C0 to C8, an 88-key piano's (A0 to C8) and a few
+ *  notes below. */
+export const KEYS_LO = 12;
+export const KEYS_HI = 108;
+
+/** How far Z moves the keys down, in octaves: to A playing C0. */
+export const SHIFT_MIN = -4;
+
+/** How far X moves them up for a keybed showing `span`: to A playing C7,
+ *  whose octave ends on C8. C to B leaves that C off, so it goes one
+ *  further, to C8 as its lowest key (and shows C8 to B8), or C8 would be a
+ *  note no finger could play. */
+export function shiftMax(span) {
+  return span < 12 ? 4 : 3;
+}
+
+/** The keybed's lowest key, for the span it shows and the shift. The wide
+ *  spans start an octave under the note A plays, so a pointer reaches bass
+ *  the letters don't; the narrow ones on that note, so what is shown is what
+ *  the letters play. An octave or more never runs off either end of the
+ *  compass; C to B starts on its C at every shift. */
+export function lowestKey(span, shift) {
+  const lo = (span >= 36 ? 48 : 60) + 12 * shift;
+  return span < 12 ? lo : Math.max(KEYS_LO, Math.min(KEYS_HI - span, lo));
 }
 
 /** What SPAN reads for a span: whole octaves as its options say them

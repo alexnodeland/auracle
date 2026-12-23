@@ -421,7 +421,7 @@ to a pinned `role="alert"` strip that stays until resolved.
   an octave fits (a
   phone under 359 px held upright, or on its side beside the drawer's
   controls) the keybed is C to B, the top C dropped (it is the next
-  octave's lowest key),
+  octave's lowest key, C8 too: X goes one octave further there, `shiftMax`),
   and SPAN's one option reads its notes (*C–B*, `spanLabel`); the saved span
   stays whole octaves. C to B is the floor: where its seven keys don't fit
   at 44 px (a phone on its side under 676 px) they are drawn narrower rather
