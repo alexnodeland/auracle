@@ -57,7 +57,7 @@
 //   no other, as the refusal is said (read as it is drawn), and it is amber
 //   again after; an edit refused for the size instead turns the size's count
 //   red, shown though it is far from its ceiling, and leaves the depth amber.
-const { test, expect, goLevel, bankTab } = require("./fixtures");
+const { test, expect, bankTab } = require("./fixtures");
 const { openPreset, openPatchFile, rackAtRest, settled, walkRightEdge } = require("./patch_page");
 
 const TYPE_FLOOR = 11; // --t-label
@@ -445,6 +445,7 @@ test.describe("a phone, 390 × 844", () => {
 
     const last = await beside(page, LAST_OUT);
     expect(last, "a point of panel beside the filter's out ○, the last module's").not.toBeNull();
+    await expect(page.locator("#toasts .toast:not(.out):not(.urgent)"), "a plain remark up as the last ○ is tapped").toHaveCount(1);
     const refused = page.locator("#toasts .toast.urgent:not(.out)");
     for (const [where, at] of [["beside", last], ["on", await middle(LAST_OUT)]]) {
       // A refusal still up from the tap before is not this tap's.

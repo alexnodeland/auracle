@@ -980,12 +980,13 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   (`FIT_MAX`), so a four-module patch opens near 1× at 1440 px and its rack
   type prints at its tokens' sizes. The setting that names a module's kind
   (`plateSetting`: a `mode`/`wave`/`kind`/`table`/`type` enum) is the control
-  in the head (`.plate-set`); the body draws the rest (`bodyKnobs`, which
-  `moduleBox`, `knobPos` and `bodyBottom` share), each knob's value then its
-  label, a setting as its printed value (`enumShown`) over a dotted rule. The
-  amp's head draws `paintEnvFig` from its four knobs (repainted in
-  `paintKnob`). ⋯ and the lock sit in a pocket on the plate's top edge
-  (`WELL_Y`), which is why `STACK_GAP` is 36. Automatic detail switches to
+  in the head (`.plate-set`), its lock dot in the plate's right margin, clear
+  of the module's name on the narrowest plate; the body draws the rest
+  (`bodyKnobs`, which `moduleBox`, `knobPos` and `bodyBottom` share), each
+  knob's value then its label, a setting as its printed value (`enumShown`)
+  over a dotted rule. The amp's head draws `paintEnvFig` from its four knobs
+  (repainted in `paintKnob`). ⋯ and the lock sit in a pocket on the plate's
+  top edge (`WELL_Y`), which is why `STACK_GAP` is 36. Automatic detail switches to
   compact under 0.45× (`LOD_LINE`: where a 22-unit knob stops being a target;
   no longer scaled by the frame's height), with its 8% band below the line.
   Above it, where the silkscreen floor takes the readouts (`data-illegible`

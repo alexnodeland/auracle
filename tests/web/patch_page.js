@@ -50,7 +50,7 @@ async function openPatchFile(app, data) {
   await expect.poll(async () => !!(await asked({ type: "import_patch" })), `${data.name}'s file sent to the engine`).toBe(true);
   const { id } = await app.replyTo(await asked({ type: "import_patch" }), { timeout: 60_000 });
   expect(id, `${data.name} joined the pool`).toBeGreaterThan(0);
-  await expect.poll(async () => !!(await asked({ type: "edit_begin", id })), `${data.name} asked for by its id`).toBe(true);
+  await app.engine((timeout) => expect.poll(async () => !!(await asked({ type: "edit_begin", id })), { message: `${data.name} asked for by its id`, timeout }).toBe(true), { ms: 30_000 });
   await app.replyTo(await asked({ type: "edit_begin", id }), { timeout: 60_000 });
   await expect(page.locator("#rack-subject")).toContainText(data.name);
   await drawnAtRest(app);

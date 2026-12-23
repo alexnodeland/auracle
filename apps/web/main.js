@@ -14106,7 +14106,6 @@ function buildRack(svg, rack, opts) {
       const { x, y } = inHead ? { x: p.w - 12, y: 19 } : knobPos(m, i, box);
       const pitch = knobPitch(m, i, box);
       const kg = svgEl("g", { transform: `translate(${x},${y})` }, inHead ? "plate-set" : "");
-      let headW = 0;
       const locked = locks.has(k.addr);
 
       if (k.kind.t === "continuous") {
@@ -14184,7 +14183,6 @@ function buildRack(svg, rack, opts) {
         const body = inHead
           ? svgEl("rect", { x: -bw + 4, y: -13, width: bw, height: 18, rx: 3 }, "enum-body")
           : svgEl("rect", { x: -bw / 2, y: -11, width: bw, height: 22, rx: 3 }, "enum-body");
-        if (inHead) headW = bw;
         const txt = svgEl("text", inHead ? { y: 0 } : { y: 4 }, `enum-text${inHead ? " head" : ""}`);
         txt.textContent = shownText;
         if (interactive) {
@@ -14227,7 +14225,10 @@ function buildRack(svg, rack, opts) {
         // Ten knobs meant ten amber dots glowing at all times, competing with
         // the amber-means-the-model law for no reason. They appear on hover,
         // on focus, or once anything is actually locked.
-        const dot = svgEl("g", { transform: inHead ? `translate(${-headW - 2},-4)` : `translate(${KNOB_R + 7},${-KNOB_R - 3})` },
+        // The head's setting has its dot in the plate's right margin, past
+        // the value. Left of the value it lay on the module's name on an
+        // 84-unit plate (NOISE, LFO), and took the name's press.
+        const dot = svgEl("g", { transform: inHead ? "translate(7.5,-4)" : `translate(${KNOB_R + 7},${-KNOB_R - 3})` },
           `lock-dot${locked ? " on" : ""}`);
         dot.appendChild(svgEl("circle", { r: 3.4 }, ""));
         const dt = svgEl("title", {});

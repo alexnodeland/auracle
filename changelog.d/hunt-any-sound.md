@@ -8,3 +8,12 @@
   happened. It now takes the toast's place the moment you tap, and so does
   the reason when a cable is dropped, or tapped, into a socket it can't feed
   (`patch_fit.spec.js`, #625).
+
+### Fixed: a tap on NOISE's or LFO's name no longer locks its setting
+
+- **In PATCH, a tap on a narrow module's name opens its settings again.** The
+  small dot that locks a module's color or wave lay on the middle of NOISE's
+  name and over the end of LFO's. A tap or a click on it locked the setting,
+  which breeding then left alone, and on a touch screen the module's settings
+  did not open. The dot is now at the module's right edge, just past the
+  setting it locks (`patch_sheet.spec.js`, #625).
