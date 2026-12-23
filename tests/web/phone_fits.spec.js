@@ -29,7 +29,10 @@
 //   or a line of status (three to twelve words) is on one line or on two of
 //   a length (the shorter at least 60% of the longer), never a word or two
 //   left alone; each stop's name in the bar along the bottom is whole, and
-//   the menu bar holds what it shows.
+//   the menu bar holds what it shows. One control says a reading under its
+//   name: KEYS ⋯ on a phone on its side, the arp's ("arp 1/8" over "120").
+//   At 844 × 390, ARP on and the keys up, every level fits with it so: its
+//   name on one line, and each line of the reading.
 // - The keys' drawer's controls (the octave, the volume, REC, KEYS ⋯) are
 //   one row over the keybed at each size; the menu bar's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
@@ -75,7 +78,7 @@
 // the hood pane for a sound whose controls turn no knob (it has no rows
 // then), or anything at a tablet's size
 // (shell_phone.spec.js and perform_layout.spec.js hold those).
-const { test, expect, goLevel, landed } = require("./fixtures");
+const { test, expect, goLevel, landed, openKeys } = require("./fixtures");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
@@ -166,13 +169,20 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     const r = e.getBoundingClientRect();
     if (r.width < 43.5 || r.height < 43.5) out.push(`${name(e)} is ${Math.round(r.width)} × ${Math.round(r.height)}`);
   }
+  // The one control that says a reading under its own name: KEYS ⋯ on a phone
+  // on its side, what the arp is set to ("arp 1/8" over "120", `#keys-say`,
+  // approved by the maintainer, 2026-12-23). Its name is judged by itself
+  // while the reading is shown, and each line of the reading as any label is.
+  const reading = document.getElementById("keys-say");
+  const nameOf = (e) => (e.id === "keys-btn" && reading.getClientRects().length ? [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) : null);
   for (const e of document.querySelectorAll("body *")) {
     if (e.closest("svg, #piano") || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     if (!reachable(e)) continue;
-    const words = e.textContent.trim().split(/\s+/).length;
+    const label = nameOf(e) || e;
+    const words = label.textContent.trim().split(/\s+/).length;
     if (words < 2) continue;
     const range = document.createRange();
-    range.selectNodeContents(e);
+    range.selectNodeContents(label);
     // Each line's width: a line is the rects that share a bottom.
     const widths = new Map();
     for (const r of range.getClientRects()) if (r.width > 1) widths.set(Math.round(r.bottom / 4), (widths.get(Math.round(r.bottom / 4)) || 0) + r.width);
@@ -334,6 +344,22 @@ for (const [width, height] of [[360, 640], [390, 664], [390, 844], [430, 932], [
     });
   });
 }
+
+test.describe("a phone on its side with ARP on, 844 × 390", () => {
+  test.use({ ...PHONE, viewport: { width: 844, height: 390 } });
+
+  test("with ARP on and the keys up each level is one screen at 844 × 390, KEYS ⋯ saying what the arp is set to on two lines under its name", async ({ page, app }) => {
+    await app.boot();
+    await page.locator("#keys-toggle").tap();
+    await openKeys(page);
+    await page.locator("#arp-btn").tap();
+    await page.locator("#keys-btn").tap();
+    await expect(page.locator("#keys-pop")).toBeHidden();
+    await expect(page.locator("#keys-say")).toBeVisible();
+    await expect(page.locator("#keys-say > span")).toHaveText(["arp 1/8", "120"]);
+    await eachLevelFits(page, true);
+  });
+});
 
 /** What is lost at a level that cannot fit, once there: nothing out of
  *  reach, and what a finger reaches its size (a scroll is allowed). */

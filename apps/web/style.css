@@ -5406,6 +5406,8 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: var(--lift), 0 2px 4px var(--black-60);
 }
 .perf-sel, .perf-num { appearance: none; -webkit-appearance: none; }
+/* …and Firefox's spinners go only for a text field's appearance. */
+.perf-num { -moz-appearance: textfield; }
 .perf-sel {
   padding-right: var(--s4);
   background-image: linear-gradient(45deg, transparent 50%, var(--silk-dim) 50%),
@@ -5565,7 +5567,10 @@ input[type="range"]::-moz-range-thumb {
 
 /* Fewer, wider keys deserve bigger markings, and the strike-position velocity
    law (top of the key is soft, bottom is hard) is finally a real gesture at
-   this height — so the hint sits clear of where the finger lands. */
+   this height — so the hint sits clear of where the finger lands. The line
+   between the keys is drawn heavier with a mouse; on a touch screen it
+   stays 1 px (below), as the keybed's fit pays for (keybed.js
+   `KEY_EDGE_PX`), so TALL changes the keys' height and not how many fit. */
 .app.bigkeys .pkey { border-right-width: 2px; }
 .app.bigkeys .pkey .hint { bottom: 10px; font-size: var(--t-body); }
 .app.bigkeys .bkey .hint { font-size: var(--t-label); }
@@ -6465,6 +6470,16 @@ button.midi-ind:hover, button.midi-ind:focus-visible { border-color: var(--hairl
   background-image: linear-gradient(45deg, transparent 50%, var(--silk-dim) 50%),
                     linear-gradient(135deg, var(--silk-dim) 50%, transparent 50%),
                     linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
+}
+/* On a phone on its side the keybed shares the row, so KEYS ⋯ says the
+   chip's words instead, under its own and in the width it has (shown there,
+   in the last section). */
+.keys-say {
+  display: none;
+  font-family: var(--font-mono);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
 }
 /* …inside KEYS ⋯, which floats above the dock rather than growing it. As a
    third row of the dock it widened a column by ~120 px and made the dock
@@ -8882,7 +8897,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* The keys' drawer on a phone held upright, one row on every phone
    (312 to 430 px wide; #134): the octave's arrows drawn small inside their
    44 px, the volume as short as a thumb's throw, REC its dot (its words
-   are its name), KEYS ⋯; MIDI is a row of KEYS ⋯ here (main.js). */
+   are its name), KEYS ⋯; MIDI is in KEYS ⋯ here, at the head of its last
+   row (main.js). */
 @media (max-width: 700px) and (min-height: 501px) {
   body.keys-open .keybar { flex-wrap: wrap; row-gap: var(--s1); column-gap: var(--s1); }
   .keybar .keys-side, .keybar .keys-cluster { flex-wrap: nowrap; }
@@ -8897,6 +8913,156 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .keys-pop .midi-wrap { display: flex; align-items: center; }
   .piano { order: 3; flex: 1 0 100%; }
 }
+
+/* The keys on a touch screen (#518): a white key at least a finger wide
+   (44 px) and a black one at least 28, with as many octaves as fit at that
+   size, or on a phone too narrow for one, C to B, narrower than a finger
+   only where even its seven keys don't fit (main.js `keybedSpan`,
+   keybed.js). In one row the keybed had only
+   what the octave and the cluster left it (274 px on a tablet 820 px wide:
+   15 keys of 17 px, the black ones 9), so a touch tablet has the phone's
+   drawer: the octave and the cluster on one line, the keybed the width of
+   the screen under them. */
+/* A black key widened to its floor grows about its middle, so it stays
+   where its pitch class puts it (.pc1 to .pc10) rather than reaching into
+   the white key on its right. */
+/* The floor gives way only where C to B is drawn narrower than a finger
+   and a white key is under 25.5 px (a window on its side under 547 px, or a
+   568 px phone with insets): a black key there is at most 110% of a white
+   one, so two black keys side by side never overlap and a tap plays the key
+   under it.
+   And the tall keybed keeps the 1 px line between its white keys: a
+   heavier one is width the fit does not pay for (at 2 px the last key
+   would come to 43.25 px at 360, and to 43.1 at 1024), and TALL is height,
+   not width. */
+@media (pointer: coarse) {
+  .bkey { min-width: min(28px, 110%); margin-left: min(0px, (55% - min(28px, 110%)) / 2); } /* token-exempt: half what the floor adds to the key's width, not spacing */
+  .app.bigkeys .bkey { margin-left: min(0px, (58% - min(28px, 110%)) / 2); } /* token-exempt: the same, at the tall keybed's black key */
+  .app.bigkeys .pkey { border-right-width: 1px; }
+}
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  .app { grid-template-rows: var(--menubar-h) minmax(0, 1fr) auto; }
+  .keybar { flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); padding: var(--s1) var(--s4) var(--s2); }
+  .keys-side { width: auto; flex-direction: row; align-items: center; gap: var(--s3); }
+  .keys-cluster { margin-left: auto; }
+  .piano { order: 3; flex: 1 0 100%; height: clamp(80px, 10dvh, 120px); }
+  .app.bigkeys .piano { height: clamp(160px, 32vh, 260px); }
+}
+/* A phone on its side keeps its drawer one row, so the level over it keeps
+   its room (a second line hid PERFORM's pads), and the keybed as tall as the
+   drawer was. ⇕ TALL leaves it so, as it always has here: a taller drawer
+   covers PERFORM's pads too. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .keybar { gap: var(--s2); padding: var(--s2); }
+  .piano { height: 64px; }
+  .keys-side { width: auto; flex-direction: row; align-items: center; }
+  .keys-side .panel-label { display: none; }
+  .keys-cluster { gap: var(--s1); }
+}
+/* Under a finger the row gives the keybed what it can: the octave's arrows
+   close, the volume without its words, REC its dot, and KEYS ⋯ saying what
+   the arp's chip says (`keys-say`), in the width it has. Nothing beside the
+   keys changes its width with what it says (MIDI's state is held to its
+   box), so the keybed is always the window's width, inside a phone's
+   insets (`.app` is padded by them), less 362 px: an octave of 44 px keys
+   (359 px) from 721 px, C to B under that, at 44 px a key (314 px) from
+   676 px and narrower on the smallest phones. (With the row's words and
+   the arp's chip in it, the keys had 296 px at 844 × 390, 36 px each, and
+   173 with ARP on at 1/8, 21 px each; on a phone with a notch 4 to 9 px
+   each with ARP on, and at 667 × 375 no width at all.)
+   MIDI's rule says `button`, or the button's own padding and size outrank
+   it: "midi ●2" (two devices) fits its box at a value's size, not at the
+   14 px it inherits.
+   With a mouse the row keeps its words, the volume's dB with them, but in
+   a window 700 px wide or less: there, with the chip up, three octaves
+   would share 79 px at 640, and KEYS ⋯ would run off the screen at 500. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px), (max-height: 500px) and (max-width: 700px) {
+  .keys-side .oct { gap: 0; }
+  #oct-label { min-width: 26px; }
+  .kcap#oct-down, .kcap#oct-up { border-color: transparent; background: none; box-shadow: none; }
+  .keys-cluster .vol :is(.pc-cap, .pc-val) { display: none; }
+  #vol { width: 44px; }
+  #rec-btn { position: relative; width: 44px; min-width: 44px; padding: 0; }
+  #rec-btn .rec-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #arp-chip { display: none; }
+  button.midi-ind { width: 48px; padding-left: 0; padding-right: 0; font-size: var(--t-value); text-align: center; white-space: nowrap; }
+  #keys-btn { width: 66px; padding-left: 0; padding-right: 0; }
+  .keys-say { display: grid; justify-items: center; }
+}
+/* A phone held upright: the keybed the screen's whole width, edge to edge,
+   so one octave's white keys are a finger wide down to a 360 px phone
+   (42 px there inside the drawer's margins), and a narrower one draws C to
+   B. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .piano { margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); border-left: 0; border-right: 0; border-radius: 0; }
+}
+
+/* KEYS ⋯ never runs up past the menu bar: where its rows do not fit over
+   the keys it scrolls to the rest (main.js `fitKeysPop` bounds it). */
+.keys-pop { overflow-y: auto; overscroll-behavior: contain; }
+/* KEYS ⋯ on a touch screen: every control in it a finger tall, GLIDE's and
+   the arp's faders and the tempo too (#533; GLIDE's was 26 px). */
+@media (pointer: coarse) {
+  .keys-pop input[type="range"], .keys-pop .perf-num { min-height: 44px; }
+}
+/* KEYS ⋯ on a phone (#533): a sheet rising from the keys' drawer, the
+   drawer's width, its bottom edge on the drawer's top (it floated over the
+   level from the cluster's end), its controls in full rows, each control
+   stretched to share its row's width. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .keys-more { position: static; }
+  .keys-pop {
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    max-width: none;
+    justify-items: stretch;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    border-bottom: 0;
+    border-radius: var(--r3) var(--r3) 0 0;
+    animation: keys-rise var(--d-move) var(--e-settle);
+  }
+  .keys-pop .kp-row { flex-wrap: nowrap; }
+  .keys-pop .kp-row > * { flex: 1 1 auto; }
+  .keys-pop .perf-glide input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
+  #arp-ctl.open { display: grid; gap: var(--s2); }
+  #arp-ctl .pc > :not(.pc-cap) { width: 100%; }
+}
+/* Held upright, a row each, top to bottom: HOLD, UNI, ARP and SYNC; the
+   arp's settings while it runs, three to a row; GLIDE; and MIDI (a button
+   saying its state), ⇕ TALL, SPAN and ◼ SILENCE. A row more (the voices',
+   #320) still fits under the menu bar from a 360 × 640 phone up, the arp's
+   settings showing. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .keys-pop button.midi-ind {
+    flex: 1 1 auto;
+    min-height: 44px;
+    font-family: var(--font-silk);
+    font-size: var(--t-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
+    border: 1px solid var(--black);
+    box-shadow: var(--lift), 0 2px 0 var(--shadow-ink);
+  }
+  #arp-ctl.open { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* On its side, two rows to a line (HOLD to SYNC beside GLIDE, the arp's
+   settings across, then ⇕ TALL, SPAN and ◼ SILENCE, a half line left for
+   the voices', #320), so it fits over the keys on a phone 375 px tall. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .keys-pop { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: center; column-gap: var(--s4); }
+  #arp-ctl.open { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* It rises from behind the drawer's top edge: drawn only above it (the
+   clip's two ends are both insets, or it would flip half way). */
+@keyframes keys-rise {
+  from { transform: translateY(100%); clip-path: inset(0 0 100% 0); }
+  to { transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) { .keys-pop { animation: none; } }
+
 /* Under the hood, the pane takes the column's room for its rows (#134). */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   #view-perform[data-pane="hood"] .pf-right { flex: 1 1 0; min-height: 0; }

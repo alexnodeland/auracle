@@ -162,6 +162,8 @@ const BUILD = window.__aurBuild || await (async () => {
 //    marks in the bank; hand.js: a background result waits while the pointer is
 //    over what it would move (a refit's views land through it, #300);
 //    refit.js: what a refit landing does.
+//  - keybed.js: how much of the keybed a touch screen shows, a white key a
+//    finger wide (#518): as many octaves as fit, or C to B.
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -175,7 +177,7 @@ const [
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
-  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX },
+  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -187,7 +189,7 @@ const [
   import(`./params.js?v=${BUILD}`), import(`./warm.js?v=${BUILD}`), import(`./strain.js?v=${BUILD}`),
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
-  import(`./reach.js?v=${BUILD}`),
+  import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
 ]);
 const { directionsScale, pullMark } = geom;
 const {
@@ -6669,21 +6671,61 @@ function panic() {
 }
 
 // ---------- virtual keyboard ----------
-const PIANO_LO = 48; // C3
-const PIANO_MIN = 12; // C0, the lowest key the keybed shows
-const PIANO_MAX = 108; // C8, the highest
-const PIANO_HI = 84; // C6
-// The keybed's width is a performance decision, not a constant. Three octaves
-// across a tablet is 22 white keys at ~27px — narrower than a fingertip, so
-// every chord is a gamble; two octaves is 15 keys you can actually aim at, and
-// one is a fat lead keybed. Range costs little: z/x move the whole keybed, so
-// nothing becomes unreachable, it just takes a shift to get there.
-const KEY_SPANS = [12, 24, 36, 48];
+// The keybed's width is a performance decision, not a constant (SPAN, in
+// KEYS ⋯: fewer octaves, wider keys). Range costs little: z/x move the whole
+// keybed, so nothing becomes unreachable, it just takes a shift to get there.
+// On a touch screen a finger sets a floor under it (#518): a white key 44 px
+// wide, so the keybed shows the span chosen where it fits at that size,
+// else the most octaves that do, and where not even one does (a small
+// phone), C to B, the top C dropped, which is the next octave's C (X brings
+// it up as the lowest key, C8 too: `shiftMax`); where even C to B's seven
+// keys don't fit at 44 px (a phone on its side under 676 px, inside its
+// insets) they are drawn narrower rather than dropping a pitch class
+// (keybed.js `shownSpan`, over the width the stylesheet gives the keybed:
+// the screen's, or on a phone on its side what one row leaves it). A
+// tablet's bar once drew 15 keys of 17 px, and a 320 px phone an octave of
+// 37. MIDI and the computer's keys play every pitch all the same: a note
+// with no key drawn lights nothing.
 const SPAN_DEFAULT_FINE = 36; // three octaves, as it has always been
-const SPAN_DEFAULT_COARSE = 24; // a finger needs the width more than the range
-const SPAN_DEFAULT_PHONE = 12; // and on a phone's width, one octave is a finger's keys (#134)
-// A phone: a screen whose shorter side is under a tablet's (#134).
-const PHONE = Math.min(window.innerWidth, window.innerHeight) < 620;
+// …and for a finger, as many as fit: the most SPAN offers, shown as far as
+// the screen holds it.
+const SPAN_DEFAULT_TOUCH = KEY_SPANS[KEY_SPANS.length - 1];
+// A touch screen, asked again at each build: a laptop that folds into a
+// tablet changes its pointer without a reload.
+const TOUCH = window.matchMedia("(pointer: coarse)");
+// The span the keybed was last built with: what it shows (`keybedSpan`),
+// in semitones from its lowest C (11 is C–B); null before it is built.
+let builtSpan = null;
+/** Is the keybed's span measured, not guessed? A touch screen's has no width
+ *  while the keys' drawer is put away (a phone). */
+const spanKnown = () => !TOUCH.matches || $("piano").clientWidth > 0;
+/** The most a touch screen's keybed holds with each white key a finger
+ *  wide: at its width, or while it has none (the keys' drawer put away, on
+ *  a phone) a guess at what the drawer will hold, for SPAN's offers and the
+ *  keybed's first build: on a phone held upright the window's width (the
+ *  keybed runs edge to edge); on one on its side one octave, as its
+ *  drawer's one row never holds two (two need 674 px beside about 360 of
+ *  controls, and a short screen is at most 999 wide). That one is only a
+ *  guess under 721 px, where the row holds C to B: the keybed is built
+ *  again for its width before the drawer is first drawn, and while the
+ *  drawer is away ⌘K's hint for SPAN says nothing. */
+function keybedRoom() {
+  const most = KEY_SPANS[KEY_SPANS.length - 1];
+  return shownSpan(most, $("piano").clientWidth) ?? (SHORT_SCREEN.matches ? KEY_SPANS[0] : shownSpan(most, window.innerWidth));
+}
+/** The span the keybed shows: the one chosen, on a touch screen as much of
+ *  it as fits the keybed's width with a white key a finger wide. While the
+ *  keybed has no size it keeps what it shows, or first shows what the
+ *  drawer will hold of it (`keybedRoom`). Its ResizeObserver builds it
+ *  again once it has a size. */
+function keybedSpan() {
+  if (!TOUCH.matches) return perf.keySpan;
+  const width = $("piano").clientWidth;
+  if (width > 0) return shownSpan(perf.keySpan, width);
+  if (builtSpan != null) return builtSpan;
+  const room = keybedRoom();
+  return KEY_SPANS.includes(perf.keySpan) ? Math.min(perf.keySpan, room) : room;
+}
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const KEYMAP = {
   a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11,
@@ -6701,16 +6743,19 @@ function buildPiano() {
   // The keybed follows the octave shift. It used to be pinned at C3–C6 while
   // Z/X moved only the computer keymap, so at oct +2 the keys you played
   // neither lit nor carried letters.
-  // Where the keybed starts matters once it can be narrow. A wide keybed sits
-  // an octave below the computer keymap so a pointer can reach bass the letters
-  // can't — but a one-octave keybed anchored there shows C3–C4 while `a`–`k`
-  // play C4–F5, i.e. an octave you cannot type and none of the one you can. So
-  // the narrow sizes anchor on the keymap itself.
-  const anchor = perf.keySpan >= 36 ? PIANO_LO : PIANO_LO + 12;
-  // …but never below C0 or above C8: at the ends of the shift the wide keybed
-  // would otherwise show keys off either end of a piano.
-  const lo = Math.max(PIANO_MIN, Math.min(PIANO_MAX - perf.keySpan, anchor + 12 * octShift));
-  const hi = lo + perf.keySpan;
+  // Where it starts is keybed.js's (`lowestKey`). A wide keybed sits an
+  // octave below the computer keymap so a pointer can reach bass the letters
+  // can't; a one-octave keybed there would show C3–C4 while `a`–`k` play
+  // C4–F5, i.e. an octave you cannot type and none of the one you can.
+  const span = keybedSpan();
+  builtSpan = span;
+  // Only C to B shifts up to C8 (`shiftMax`): turned to where an octave
+  // fits, the keys show C7 to C8, and that C is still under a finger. Not
+  // while the span is a guess (the keys' drawer put away, a session restored
+  // at C8 behind it): `refitKeybed` settles it once the drawer is up.
+  if (spanKnown()) octShift = Math.min(octShift, shiftMax(span));
+  const lo = lowestKey(span, octShift);
+  const hi = lo + span;
   for (let n = lo; n <= hi; n++) {
     if (BLACK.has(n % 12)) continue;
     const wk = document.createElement("div");
@@ -6740,7 +6785,31 @@ function buildPiano() {
   paintHints();
   // A latched chord survives the rebuild visually as well as audibly.
   for (const n of heldNotes) paintKey(n, true);
+  paintSpan();
 }
+
+// The pointers on the keybed now, each with the note it plays.
+const pianoPointers = new Map(); // pointerId -> midi
+// A touch screen's keybed shows what fits its width (`keybedSpan`), so a
+// new width (the screen turned, the keys' drawer brought up) may show
+// another span: built again then, but never under a finger (a key is not
+// rebuilt under a held pointer; it waits for the last to lift). The same
+// where the span is the one guessed but the shift is past its top: a
+// session left at C8 on a phone on its side (C to B) and opened with the
+// phone upright, where an octave goes to C7. The keybed's own size never
+// depends on its keys, so building it moves nothing it observes. A new
+// width that shows the same span still changes what fits, so SPAN is said
+// again for it.
+let keybedOwed = false;
+function refitKeybed() {
+  const span = keybedSpan();
+  const owed = span !== builtSpan || (spanKnown() && octShift > shiftMax(span));
+  keybedOwed = owed && pianoPointers.size > 0;
+  if (owed && !keybedOwed) buildPiano();
+  else paintSpan();
+}
+if (typeof ResizeObserver === "function") new ResizeObserver(refitKeybed).observe($("piano"));
+TOUCH.addEventListener?.("change", () => buildPiano());
 
 function paintHints() {
   const base = 60 + 12 * octShift;
@@ -6770,7 +6839,7 @@ function paintKey(midi, down) {
 }
 
 function attachPianoPointers(piano) {
-  const pointerNote = new Map(); // pointerId -> midi
+  const pointerNote = pianoPointers;
   const noteOf = (target) => {
     const el = target.closest?.(".bkey") || target.closest?.(".pkey");
     return el ? Number(el.dataset.note) : null;
@@ -6822,6 +6891,8 @@ function attachPianoPointers(piano) {
     if (n == null) return;
     pointerNote.delete(ev.pointerId);
     liveNoteOff(n);
+    // The last finger up: what the keybed's new width owed it is built now.
+    if (keybedOwed && !pointerNote.size) refitKeybed();
   };
   piano.addEventListener("pointerup", release);
   piano.addEventListener("pointercancel", release);
@@ -7126,11 +7197,11 @@ document.addEventListener("click", (e) => {
 
 // Z/X shift the keymap from a = C0 to a = C7, whose octave runs up to C8: the
 // compass of an 88-key piano (A0–C8) and a few notes below. It stopped at C2
-// and C6, two octaves short of the bass and one of the top.
-const OCT_MIN = -4;
-const OCT_MAX = 3;
+// and C6, two octaves short of the bass and one of the top. A keybed showing
+// C to B goes to a = C8, which it would otherwise leave without a key
+// (keybed.js `shiftMax`).
 function octave(d) {
-  const next = Math.max(OCT_MIN, Math.min(OCT_MAX, octShift + d));
+  const next = Math.max(SHIFT_MIN, Math.min(Math.max(octShift, shiftMax(builtSpan)), octShift + d));
   if (next === octShift) return;
   octShift = next;
   buildPiano(); // the keybed moves with the shift, not just the letter hints
@@ -7164,15 +7235,16 @@ $("vol").oninput = (e) => {
 
 // ---------- performance controls (arp / unison / glide) ----------
 // `keySpan` defaults by input device rather than by taste: three octaves is
-// right for a mouse, which can hit a 27px key, and wrong for a finger, which
-// cannot. Saved sessions override it, so this only decides the first visit.
+// right for a mouse, which can hit a 27px key; for a finger it is as many as
+// fit with a white key a finger wide (`keybedSpan`). Saved sessions override
+// it, so this only decides the first visit.
 const perf = {
   arp: false, arpMode: 0, arpDiv: 2, bpm: 120, uni: false, glide: 0, sync: false,
   arpGate: 0.5, arpOct: 1, arpSwing: 0,
   // The tall dock stays an explicit choice — it costs the rack real height,
   // and taking that without being asked is not a default's business. The
   // width, which costs nothing but range, is chosen for you.
-  bigKeys: false, keySpan: COARSE ? (PHONE ? SPAN_DEFAULT_PHONE : SPAN_DEFAULT_COARSE) : SPAN_DEFAULT_FINE,
+  bigKeys: false, keySpan: TOUCH.matches ? SPAN_DEFAULT_TOUCH : SPAN_DEFAULT_FINE,
 };
 
 function sendArp() {
@@ -7224,7 +7296,8 @@ function repaintSyncedRates() {
 // cluster. HOLD, UNI, ARP, SYNC, glide, the keybed's height and span, and
 // silence; and while ARP or SYNC runs, their settings (the arp's drawer, as
 // it was). The chip in the cluster says what the arp is set to, "arp 1/8 ·
-// 120", and opens the same settings; KEYS ⋯ is lit while any of HOLD, UNI,
+// 120", and opens the same settings (on a phone on its side KEYS ⋯ says it
+// itself, `renderArpChip`); KEYS ⋯ is lit while any of HOLD, UNI,
 // ARP or SYNC is on, and its title names them, so a keybed that plays
 // differently says so on the bar.
 //
@@ -7242,7 +7315,16 @@ function renderArpChip() {
   const on = perf.arp || perf.sync;
   chip.classList.toggle("hidden", !on);
   const rate = $("arp-div").selectedOptions[0]?.textContent || "";
-  chip.textContent = perf.arp ? `arp ${rate} · ${perf.bpm}` : `sync · ${perf.bpm}`;
+  const what = perf.arp ? `arp ${rate}` : "sync";
+  chip.textContent = `${what} · ${perf.bpm}`;
+  // The same reading under KEYS ⋯'s own word, a line each, for a phone on
+  // its side: there the keybed shares the row, and the chip in it took 123
+  // px of the keys at 1/8 and 131 at 1/16 (the stylesheet shows one or the
+  // other).
+  const say = $("keys-say");
+  say.classList.toggle("hidden", !on);
+  say.firstElementChild.textContent = what;
+  say.lastElementChild.textContent = String(perf.bpm);
 }
 function keysPopOpen() {
   return !$("keys-pop").classList.contains("hidden");
@@ -7255,9 +7337,29 @@ function setKeysPop(open) {
   $("keys-pop").classList.toggle("hidden", !open);
   $("keys-btn").setAttribute("aria-expanded", String(!!open));
   $("arp-chip").setAttribute("aria-expanded", String(!!open));
+  // SPAN offers what fits the keybed's width now: ⌘K opens it in the same
+  // task as it brings a phone's drawer up, before its ResizeObserver says.
+  if (open) paintSpan();
   paintArpDrawer();
+  fitKeysPop();
   positionToastLane();
 }
+/** KEYS ⋯ stands on the keys (its bottom edge is where the stylesheet puts
+ *  it) and never runs up past the menu bar: on a screen too short for its
+ *  rows (a small phone on its side, with the arp's settings showing) it
+ *  holds what fits and scrolls to the rest. Measured from the layout, not
+ *  the box drawn, which is moving while it rises. */
+function fitKeysPop() {
+  const pop = $("keys-pop");
+  if (!keysPopOpen()) return;
+  pop.style.maxHeight = "";
+  const parent = pop.offsetParent;
+  if (!parent) return;
+  const bottom = parent.getBoundingClientRect().top + parent.clientTop + pop.offsetTop + pop.offsetHeight;
+  const ceiling = document.querySelector(".menubar")?.getBoundingClientRect().bottom || 0;
+  pop.style.maxHeight = `${Math.max(0, Math.floor(bottom - ceiling))}px`;
+}
+window.addEventListener("resize", fitKeysPop);
 /** KEYS ⋯ lit while the keybed plays differently, and saying how. */
 function paintKeysBtn() {
   const btn = $("keys-btn");
@@ -7271,21 +7373,23 @@ $("arp-chip").onclick = () => setKeysPop(!keysPopOpen());
 document.addEventListener("pointerdown", (e) => {
   // The MIDI panel opens up out of the dock but is a dialog of its own, over
   // the rack: a press in it is not a press on the instrument.
-  // (On a phone MIDI is a row of KEYS ⋯ itself, below, and a press in its
+  // (On a phone MIDI is in KEYS ⋯ itself, below, and a press in its
   // panel is one inside.)
   if (keysPopOpen() && (!e.target.closest(".keybar") || (e.target.closest("#midi-panel") && !$("keys-pop").contains(e.target)))) setKeysPop(false);
 }, true);
 // On a phone held upright the keys' drawer is one row over the keybed
-// (#134): MIDI, which a phone's browser seldom has, is a row of KEYS ⋯
-// there, as it is put back in the row on a wider screen.
+// (#134): MIDI, which a phone's browser seldom has, is in KEYS ⋯ there, at
+// the head of its last row (⇕ TALL, SPAN, ◼ SILENCE: #533, a row of its own
+// read as a lone word), as it is put back in the row on a wider screen.
 {
   const PHONE_UP = window.matchMedia("(max-width: 700px) and (min-height: 501px)");
   const wrap = document.querySelector(".midi-wrap");
   const home = wrap?.parentElement;
   const after = wrap?.nextElementSibling;
+  const rows = $("keys-pop").querySelectorAll(".kp-row");
   const place = () => {
     if (!wrap) return;
-    if (PHONE_UP.matches) $("keys-pop").prepend(wrap);
+    if (PHONE_UP.matches) rows[rows.length - 1].prepend(wrap);
     else home.insertBefore(wrap, after);
   };
   place();
@@ -7350,12 +7454,42 @@ function applyKeybed() {
   document.querySelector(".app").classList.toggle("bigkeys", perf.bigKeys);
   $("bigkeys-btn").classList.toggle("lit", perf.bigKeys);
   $("bigkeys-btn").setAttribute("aria-pressed", String(perf.bigKeys));
-  $("key-span").value = String(perf.keySpan);
+  paintTallTitle();
   buildPiano();
   // The dock changing height is a layout change like any other — the rack
   // above it has to re-zoom into what's left, and the canvases have to be
   // re-measured. The app already knows how to answer that question.
   window.dispatchEvent(new Event("resize"));
+}
+/** ⇕ TALL says what it does here. On a screen too short for a taller
+ *  drawer (a phone on its side, where the keys' one row keeps PERFORM's
+ *  pads above it in reach) it changes no height: the choice is kept for a
+ *  taller screen, and its title and its toasts say one is needed. */
+const TALL_NO_ROOM = "Taller keys need a taller screen";
+function paintTallTitle() {
+  const btn = $("bigkeys-btn");
+  btn.dataset.title ??= btn.title;
+  btn.title = SHORT_SCREEN.matches ? TALL_NO_ROOM : btn.dataset.title;
+}
+SHORT_SCREEN.addEventListener?.("change", paintTallTitle);
+paintTallTitle();
+/** SPAN says what the keybed shows. On a touch screen a span whose white
+ *  keys would be narrower than a finger is not offered (disabled) at the
+ *  keybed's width now (`keybedRoom`), and the one shown is the one it reads
+ *  (offered while a finger holds the keybed a new width no longer fits: it
+ *  is built again when the finger lifts). C to B is read on the one
+ *  octave's option, by its notes ("C–B"), the one SPAN offers there. */
+function paintSpan() {
+  const sel = $("key-span");
+  if (!sel) return;
+  const one = KEY_SPANS[0];
+  const room = Math.max(one, TOUCH.matches ? keybedRoom() : Infinity);
+  const shown = builtSpan ?? perf.keySpan;
+  const option = Math.max(one, shown);
+  for (const opt of sel.options) opt.disabled = Number(opt.value) > room && Number(opt.value) !== option;
+  const octave = sel.querySelector(`option[value="${one}"]`);
+  if (octave) octave.textContent = spanLabel(Math.min(one, shown));
+  sel.value = String(option);
 }
 // Switching either on shows its settings: that is when they are wanted.
 $("arp-btn").onclick = () => { perf.arp = !perf.arp; sendArp(); if (perf.arp) setKeysPop(true); scheduleSave(); };
@@ -7372,9 +7506,18 @@ $("uni-btn").onclick = () => { perf.uni = !perf.uni; sendUni(); scheduleSave(); 
 $("bigkeys-btn").onclick = () => {
   perf.bigKeys = !perf.bigKeys;
   applyKeybed();
-  note(perf.bigKeys
-    ? "Tall keybed. Narrow the keys with the octave selector beside it."
-    : "Keybed back to a control strip.");
+  // SPAN is pointed to only where it offers a choice: on a phone it offers
+  // one octave alone, a finger's keys (`paintSpan`). On a short screen
+  // TALL changes no height (`paintTallTitle`), on or off, and says why: one
+  // slot, so a second press says it again at once and not behind itself.
+  const choice = !TOUCH.matches || keybedRoom() > KEY_SPANS[0];
+  if (SHORT_SCREEN.matches) {
+    note(`${TALL_NO_ROOM}.`, { replace: "keys-tall" });
+  } else {
+    note(perf.bigKeys
+      ? `Tall keybed.${choice ? " Narrow the keys with the octave selector beside it." : ""}`
+      : "Keybed back to a control strip.");
+  }
   scheduleSave();
 };
 $("key-span").onchange = (e) => {
@@ -26455,7 +26598,7 @@ function bootSubLine(returning) {
       master.gain.value = volume;
       renderVolVal();
     }
-    if (saved.ui.oct != null) { octShift = Math.max(OCT_MIN, Math.min(OCT_MAX, saved.ui.oct | 0)); buildPiano(); }
+    if (saved.ui.oct != null) { octShift = Math.max(SHIFT_MIN, saved.ui.oct | 0); buildPiano(); }
     if (saved.ui.perf) Object.assign(perf, saved.ui.perf);
     for (const id of saved.ui.born || []) lastBorn.add(id);
     bornGen = saved.ui.bornGen | 0;
@@ -26593,8 +26736,14 @@ shell.cmd({ id: "keys-arp", label: "Arpeggiator: hold a chord, it plays the patt
 shell.cmd({ id: "keys-sync", label: "Tempo sync: step sequencers play the nearest division of the tempo", hint: pressedHint("sync-btn"), run: press("sync-btn") });
 shell.cmd({ id: "keys-arp-set", label: "Arp and tempo settings", when: () => perf.arp || perf.sync, run: () => keysSetting("arp-mode") });
 shell.cmd({ id: "keys-glide", label: "Glide: how long a note takes to slide to the next one in a line", hint: () => $("glide-val")?.textContent || "", run: () => keysSetting("glide") });
-shell.cmd({ id: "keys-tall", label: "Taller keybed, for fingers rather than a mouse", icon: "⇕", hint: pressedHint("bigkeys-btn"), run: press("bigkeys-btn") });
-shell.cmd({ id: "keys-span", label: "How much of the keybed to show: fewer octaves, wider keys", hint: () => $("key-span")?.selectedOptions?.[0]?.textContent || "", run: () => keysSetting("key-span") });
+// ⇕ TALL's own title, which says so where it makes the keybed no taller (a
+// phone on its side, `paintTallTitle`).
+shell.cmd({ id: "keys-tall", label: () => $("bigkeys-btn").title, icon: "⇕", hint: pressedHint("bigkeys-btn"), run: press("bigkeys-btn") });
+// SPAN's reading, while the keybed is drawn: on a touch screen with the
+// keys' drawer put away it has no width, and how much of it the drawer
+// will hold is known only once it is up (`keybedRoom` guesses), so the
+// hint says nothing rather than a guess.
+shell.cmd({ id: "keys-span", label: "How much of the keybed to show: fewer octaves, wider keys", hint: () => (spanKnown() && $("key-span")?.selectedOptions?.[0]?.textContent) || "", run: () => keysSetting("key-span") });
 shell.cmd({ id: "keys-silence", label: "Silence all voices", icon: "◼", run: press("panic-btn") });
 // What the ⋯ menu held: files, your taste, the scope, the warm start,
 // measurements, booth mode, and the guide and the films.

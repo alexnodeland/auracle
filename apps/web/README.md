@@ -405,11 +405,36 @@ to a pinned `role="alert"` strip that stays until resolved.
   glyphs get an invisible `fingerPad`, created only for coarse pointers, so
   desktop hit areas are byte-for-byte what they were.
 - **Keybed size**: `⇕ tall` is height (the dock grows via `--keybar-h`, the
-  deck re-zooms into what's left); `span` is width, 1–4 octaves. Both are in
-  KEYS ⋯. Both persist
-  in `perf`. The width defaults by input device (three octaves for a mouse,
-  two for a finger, one on a phone) and the narrow sizes anchor on the
-  computer keymap's octave rather than an octave below it.
+  deck re-zooms into what's left; on a touch tablet and a phone held upright
+  the keybed's own height, its line between keys kept 1 px so the same keys
+  fit; on a phone on its side nothing, as a taller one-row drawer would
+  cover PERFORM's pads, and its title and toasts say taller keys need a
+  taller screen); `span` is width, 1–4 octaves.
+  Both are in KEYS ⋯. Both persist in `perf`. The width defaults by input
+  device (three octaves for a mouse; for a finger the most, shown as far as
+  fits) and the narrow sizes anchor on the computer keymap's octave rather
+  than an octave below it. On a touch screen a white key is drawn at least
+  44 px wide (`keybed.js` `shownSpan`, over the width main.js measures,
+  `keybedSpan`, built again when the width changes but never under a
+  finger), a black key 28, but for C to B below, and SPAN offers only what
+  fits, said again at every new width (`keybedRoom`; #518). Where not even
+  an octave fits (a
+  phone under 359 px held upright, or on its side beside the drawer's
+  controls) the keybed is C to B, the top C dropped (it is the next
+  octave's lowest key, C8 too: X goes one octave further there, `shiftMax`),
+  and SPAN's one option reads its notes (*C–B*, `spanLabel`); the saved span
+  stays whole octaves. C to B is the floor: where its seven keys don't fit
+  at 44 px (a phone on its side under 676 px) they are drawn narrower rather
+  than leaving a pitch class without a key, and a black key there is at most
+  110% of a white one so two never overlap. On its side the drawer is one
+  row, and everything beside the keybed keeps its width whatever it says, so
+  the keybed is the screen's width inside its insets less 362 px: an octave
+  from 721 px. The arp's chip is not in that row (it took 123 px of the
+  keys at 1/8 and 131 at 1/16): KEYS ⋯ says what the chip says under
+  its own name (`#keys-say`, `renderArpChip`). While a phone's keys are put
+  away ⌘K's hint for SPAN says nothing (the keybed has no width to fit). A
+  touch tablet's bar is two lines, the octave and the cluster over a keybed
+  the screen's width.
 - **A phone and a narrow window** (#134): every size boots, and the
   stylesheet alone picks the shape (its last section). At 999 px and under
   the bank is a sheet from the left behind BANK in the menu bar; on a phone
