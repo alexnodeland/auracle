@@ -2468,9 +2468,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 @media (max-height: 500px) and (max-width: 999px) {
   .ts { flex: 1 0 auto; grid-template-rows: auto minmax(162px, 1fr) auto; }
 }
-/* On the narrowest maps (a 320 px phone's, 270 px, and a 360 px one's, 310)
-   the glow's key had no room beside the switch and stood over it: its glows
-   over its words there, the words on two lines. */
+/* On the narrowest maps (a phone's up to 375 px wide held upright: 270 px at
+   320, 310 at 360, 325 at 375) the glow's key has no room beside the switch,
+   and stood over it: its glows over its words there, the words on two
+   lines. */
 @container (width < 330px) {
   .ts-legend { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; line-height: 1.15; }
   .tl-words { max-width: 8ch; }

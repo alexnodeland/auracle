@@ -270,7 +270,8 @@ export function mapTrackRoom(w, h, coarse = true) {
  *  included, and the room above it is the sounds'. `tog` is the SOUND /
  *  TASTE switch's box on the map (`{right, bottom}`, in px from the map's
  *  top left, where it stands, as taste.js measures `.ts-tog` at the size
- *  this pointer draws it: 44 px tall on a touch screen). The room it takes is the corner up to its right and its foot, `MAP_MARK_ROOM` and
+ *  this pointer draws it: 44 px tall on a touch screen). The room it takes
+ *  is the corner up to its right and its foot, `MAP_MARK_ROOM` and
  *  `MAP_EDGE_GAP` beyond them (`box.corner`): no mark's centre is inside it,
  *  so no mark, its reach and the keyboard's ring included, comes under the
  *  switch. The rest of the top is the sounds'. */
@@ -355,21 +356,21 @@ export const MAP_APART = 2;
  *  axis min–max scaled, pulled toward its ranks, then relaxed toward no two
  *  marks closer than `minD` px, each held toward its own place.
  *  Where the frame has no room for that, marks sit closer: below the switch's
- *  corner on a map too short to stack two marks `minD` apart there (a
- *  667 × 375 phone held sideways), a pool crowded at the top left can put two
- *  almost on one another, never closer than `MAP_APART`. The relaxing may push a mark into the side
- *  margins, halfway, and into the top one, four tenths of the way, but never
- *  lower than `foot` (the bottom margin when the box has none), which keeps
- *  the marks clear of the track, nor into `box.corner`, the switch's
- *  (`mapFrame`): a mark it would put there goes out of it the nearer way,
- *  below it or past its right. A map too short to hold a mark below the
- *  corner at all (an 844 × 390 phone held sideways with the keys' drawer
- *  open) has no way down, and the corner's sounds, all sent across, would
- *  pile up on its right edge. There every sound is laid out from that edge
- *  instead of the left margin, in the same order across, and a crowd sits
- *  closer than `minD`. Pure and deterministic: the same points give the same
- *  layout. Returns a Map from id to `{x, y}`. y grows downward with the
- *  engine's second coordinate, as the map has always been drawn. */
+ *  corner on a map too short to stack two marks `minD` apart there (a 667 ×
+ *  375 phone held sideways), a pool crowded at the top left can put two
+ *  almost on one another, never closer than `MAP_APART`. The relaxing may
+ *  push a mark into the side margins, halfway, and into the top one, four
+ *  tenths of the way, but never lower than `foot` (the bottom margin when the
+ *  box has none), which keeps the marks clear of the track, nor into
+ *  `box.corner`, the switch's (`mapFrame`): a mark it would put there goes
+ *  out of it the nearer way, below it or past its right. A map too short to
+ *  hold a mark below the corner at all (an 844 × 390 phone held sideways with
+ *  the keys' drawer open) has no way down, and the corner's sounds, all sent
+ *  across, would pile up on its right edge. There every sound is laid out
+ *  from that edge instead of the left margin, in the same order across, and a
+ *  crowd sits closer than `minD`. Pure and deterministic: the same points
+ *  give the same layout. Returns a Map from id to `{x, y}`. y grows downward
+ *  with the engine's second coordinate, as the map has always been drawn. */
 export function mapLayout(points, box, minD, iterations = 90) {
   const pts = (points || []).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y));
   const out = new Map();
