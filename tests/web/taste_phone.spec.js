@@ -359,3 +359,144 @@ test.describe("LEARNING's empty panels on a phone, 390 × 844", () => {
     await expect.poll(() => drawnAt(page, "md-map-cv"), "the map under its forecasts").toBe("crisp");
   });
 });
+
+// On a small phone the map under an empty panel had no room: 2 px at
+// 320 × 568, and with the keys up it pushed COPY AS JSON off a level that
+// does not scroll. There the panel stands alone.
+for (const [width, height] of [[360, 640], [320, 568]]) test.describe(`LEARNING's empty panels on a small phone, ${width} × ${height}`, () => {
+  test.use({ ...PHONE, viewport: { width, height } });
+
+  test(`before the first fit a ${width} × ${height} phone shows the map under an empty panel only where it can be read, and COPY AS JSON can be reached with the keys up`, async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "learning");
+    await landed(page);
+    for (const keys of ["down", "up"]) {
+      await setKeys(page, keys);
+      for (const pane of ["forecasts", "weighs"]) {
+        await page.locator(`#view-learning .lv-panes [data-pane="${pane}"]`).tap();
+        await expect(page.locator("#view-learning")).toHaveAttribute("data-pane", pane);
+        const at = await page.evaluate(() => {
+          // A level that can't fit scrolls to its foot; one that hides what
+          // it can't show has no such place to go.
+          const md = document.querySelector("#view-learning .md");
+          if (getComputedStyle(md).overflowY === "auto") md.scrollTop = md.scrollHeight;
+          return {
+            map: document.querySelector(".md-mapp").getClientRects().length ? document.querySelector(".md-map").clientHeight : null,
+            foot: document.getElementById("md-copy").getBoundingClientRect().bottom,
+            seen: document.getElementById("view-learning").getBoundingClientRect().bottom,
+          };
+        });
+        expect(at.map ?? Infinity, `the map under ${pane}, the keys ${keys}, where it shows`).toBeGreaterThanOrEqual(54);
+        expect(at.foot, `COPY AS JSON under ${pane}, the keys ${keys}`).toBeLessThanOrEqual(at.seen);
+      }
+    }
+  });
+});
+
+/** LEARNING's *what it weighs* as drawn: its scale's two ends (each its
+ *  words' box and how many lines they take), the bars' zero line and the
+ *  panel; how far the last row shown runs under what stands below the rows; and each control in it under a finger's 44 px, as `name w × h`. */
+const WEIGHS = () => {
+  const words = (el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const b = r.getBoundingClientRect();
+    return { left: b.left, right: b.right, lines: new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size };
+  };
+  const [less, , more] = document.querySelectorAll("#md-scale span");
+  const panel = document.querySelector(".md-weighs").getBoundingClientRect();
+  const small = [];
+  for (const [sel, w] of [[".md-chip-pick", 44], [".md-chip-name", 44], [".md-chip-play", 44], ["#md-more", 44], ["#md-replay", 44]]) {
+    for (const el of document.querySelectorAll(sel)) {
+      const b = el.getBoundingClientRect();
+      if (b.width < w || b.height < 44) small.push(`${sel} ${b.width.toFixed(0)} × ${b.height.toFixed(0)}`);
+    }
+  }
+  const last = [...document.querySelectorAll("#md-bars .md-row")].filter((r) => r.getClientRects().length).pop().getBoundingClientRect().bottom;
+  const under = Math.min(document.getElementById("md-more").getBoundingClientRect().top || Infinity, less.getBoundingClientRect().top);
+  const chip = Math.max(...[...document.querySelectorAll(".md-chip")].map((c) => c.getBoundingClientRect().right));
+  const cut = [...document.querySelectorAll("#view-learning .lv-panes [role=tab]")].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.textContent);
+  const bars = document.querySelector("#md-bars .md-track").getBoundingClientRect().width;
+  return { bars, cut, chip, rowsOver: last - under, less: words(less), more: words(more), zero: document.querySelector("#md-bars .md-zero").getBoundingClientRect().left, panel: { left: panel.left, right: panel.right }, small };
+};
+
+for (const [width, height] of [[320, 568], [360, 740], [844, 390]]) {
+  test.describe(`what LEARNING weighs, on a phone, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`what it weighs says likes less and likes more each on its own side of the bars, and a finger can press each of its controls, at ${width} × ${height}`, async ({ page, app }) => {
+      await app.boot();
+      await app.teach(6);
+      await goLevel(page, "learning");
+      await landed(page);
+      await page.locator('#view-learning .lv-panes [data-pane="weighs"]').tap();
+      await expect(page.locator("#md-bars .md-row").first()).toBeVisible();
+      const w = await page.evaluate(WEIGHS);
+      // On a phone the bars' column was 63 px at 390 px wide, 33 at 360 and
+      // none at 320, and the scale's two ends stood in it, two lines each,
+      // one over the other.
+      expect(w.less.lines, "likes less, on one line").toBe(1);
+      expect(w.more.lines, "likes more, on one line").toBe(1);
+      expect(w.less.right, "likes less ends before the bars' zero").toBeLessThanOrEqual(w.zero);
+      expect(w.more.left, "likes more starts after it").toBeGreaterThanOrEqual(w.zero);
+      expect(w.less.left, "…both in the panel").toBeGreaterThanOrEqual(w.panel.left);
+      expect(w.more.right).toBeLessThanOrEqual(w.panel.right);
+      // The panel is short on its side, and the rows ran on under what stands
+      // below them.
+      expect(w.rowsOver, "the rows end above the line under them").toBeLessThanOrEqual(1);
+      expect(w.small, "what a finger can't press").toEqual([]);
+      expect(w.bars, "the bars' own width").toBeGreaterThanOrEqual(45);
+      expect(w.cut, "tabs whose words are cut").toEqual([]);
+      expect(w.chip, "a style's chip ends inside the panel").toBeLessThanOrEqual(w.panel.right);
+    });
+  });
+}
+
+/** LEARNING as laid out: its panel's width against its room's, its map's
+ *  height, the tabs whose words are cut, whether the room holds more than
+ *  it shows, and whether its foot (or, with the keys up, its panel) can be
+ *  brought onto the screen. */
+const LEARNING_ROOM = () => {
+  const md = document.querySelector("#view-learning .md");
+  const cut = [...document.querySelectorAll("#view-learning .lv-panes [role=tab]")].filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.textContent);
+  const cs = getComputedStyle(md);
+  const room = md.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const out = { cut, panel: document.querySelector(".md-mapp").getBoundingClientRect().width, room, map: document.querySelector(".md-map").clientHeight, over: md.scrollHeight - md.clientHeight };
+  md.scrollTop = md.scrollHeight;
+  const copy = document.getElementById("md-copy");
+  out.foot = (copy.getClientRects().length ? copy : document.querySelector(".md-mapp")).getBoundingClientRect().bottom;
+  out.copy = copy.getClientRects().length > 0;
+  out.seen = document.getElementById("view-learning").getBoundingClientRect().bottom;
+  md.scrollTop = 0;
+  return out;
+};
+
+// On its side LEARNING was laid out for two columns it no longer draws: its
+// panel was as wide as its heading (306 of 700 px at 844 × 390), its map about
+// 70 px tall there and 13 with the keys up.
+for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320, 110]]) {
+  test.describe(`LEARNING on a phone on its side, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`on a phone on its side LEARNING's panel is as wide as the level and its map tall enough to read, the keys up or down, at ${width} × ${height}`, async ({ page, app }) => {
+      await app.boot();
+      await goLevel(page, "learning");
+      await landed(page);
+      for (const keys of ["down", "up"]) {
+        await setKeys(page, keys);
+        const r = await page.evaluate(LEARNING_ROOM);
+        expect(r.cut, `tabs cut, the keys ${keys}`).toEqual([]);
+        expect(r.panel, `the panel's width of ${r.room} px, the keys ${keys}`).toBeGreaterThanOrEqual(r.room - 1);
+        expect(r.map, `the map's height, the keys ${keys}`).toBeGreaterThanOrEqual(80);
+        expect(r.copy, `COPY AS JSON is there with the keys down, and gives its row up with them ${keys}`).toBe(keys === "down");
+        expect(r.foot, `the level's last row can be brought onto the screen, the keys ${keys}`).toBeLessThanOrEqual(r.seen + 0.5);
+        expect(r.over, `how far the level scrolls, the keys ${keys}`).toBeLessThanOrEqual(scrolls + 1);
+      }
+      // A copy asked for from ⌘K with the keys up is answered on the screen:
+      // the row comes back with the JSON open in it.
+      await runCommand(page, "Copy as JSON");
+      await expect(page.locator("#md-copy")).toBeVisible();
+      await expect(page.locator("#md-json")).toBeVisible();
+    });
+  });
+}

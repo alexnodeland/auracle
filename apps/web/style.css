@@ -8431,11 +8431,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn, .pf-disclose, .md-disclose,
   .ev-lineage-btn, .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
   .pt-act, .pt-cam, .pt-evolve-more, .pt-evolve #rack-evolve, .guide .x,
-  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand {
+  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
+  .md-chip-pick, .md-chip-name, .md-chip-play, .md-more {
     min-height: 44px;
   }
   .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-act, .pt-cam, .pt-evolve-more, .guide .x,
-  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand { min-width: 44px; }
+  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
   .inspect-btn, .hw-btn, .pt-cam, .pf-disclose { white-space: nowrap; }
@@ -8540,12 +8541,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-hood-row { min-height: 44px; }
   /* The catalog the screen's height, not the short well's. */
   .nodebank { position: fixed; top: calc(var(--menubar-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
-
-  /* LEARNING: the map beside what it weighs and its forecasts. */
-  .md-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; align-items: start; }
-  .md-mapp { grid-column: 1; grid-row: 1 / span 3; }
-  .md-weighs, .md-fcp, .md-foot { grid-column: 2; min-height: auto; }
-  .md-map { height: clamp(120px, 40dvh, 240px); }
 }
 
 /* A touch tablet, and a phone on its side: the cross's stops a finger's
@@ -8795,6 +8790,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning .md { display: flex; flex-direction: column; height: 100%; overflow: hidden; gap: var(--s2); }
   #view-learning .md-head { order: -2; }
   #view-learning .lv-panes { order: -1; }
+  /* Each tab its words' width and a share of what is left: in a third of the
+     row the longest, *where liking rises*, was cut at 320 px. */
+  #view-learning .lv-panes [role="tab"] { flex: 1 1 auto; }
   #view-learning .md-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #view-learning .md-right { display: contents; }
   #view-learning .md-panel { flex: 1 1 0; min-height: 0; }
@@ -8806,17 +8804,73 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning:not([data-pane="map"]) .md-mapp { display: none; }
   #view-learning .md-map { flex: 1 1 0; min-height: 0; height: auto; }
   #view-learning .md-weighs { overflow-y: auto; overscroll-behavior: contain; }
+  /* The panel scrolls, not what is in it: let shrink, the rows ran under *all
+     44 weights* and the scale on a short panel, and REPLAY over a style's
+     chip. */
+  #view-learning .md-weighs > * { flex-shrink: 0; }
+  #view-learning .md-bars { flex: 1 0 auto; }
+}
+/* A phone too short for LEARNING and the keys' drawer both: the level
+   scrolls to its foot. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
+  #view-learning .md { overflow-y: auto; }
+  #view-learning .md-panel { flex-shrink: 0; }
+}
+
+/* LEARNING on a phone on its side: the headline beside the tabs, then the
+   panel shown, the level's whole width, then the foot, which goes with the
+   keys' drawer up, as EVOLVE's does. The panel keeps the height its map
+   needs to be read; where the screen has less (a small phone) the level
+   scrolls. */
+@media (max-height: 500px) and (max-width: 999px) {
+  #view-learning .md { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: auto minmax(140px, 1fr) auto; align-content: stretch; align-items: center; overflow-y: auto; }
+  #view-learning .md-body { display: contents; }
+  #view-learning .md-panel { grid-column: 1 / -1; grid-row: 2; align-self: stretch; }
+  #view-learning .md-foot { grid-column: 1 / -1; grid-row: 3; }
+  /* (With the math or the JSON open it stays, and ⌘K's copy opens the JSON,
+     so a copy is always answered on the screen.) */
+  body.keys-open #view-learning .md-foot:not(:has(:is(.md-math, .md-json):not([hidden]))) { display: none; }
+  #view-learning .lv-panes [role="tab"] { padding: 0 var(--s2); }
+}
+/* …and on the smallest, too narrow for the two side by side, the tabs under
+   the headline. */
+@media (max-height: 500px) and (max-width: 640px) {
+  #view-learning .md { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(156px, 1fr) auto; }
+  #view-learning .md-panel { grid-row: 3; }
+  #view-learning .md-foot { grid-row: 4; }
+}
+/* What it weighs, on a phone held upright. A weight's name keeps its longest
+   one's width (*sidechained inputs*, 108 px) and the bars the rest: they had
+   63 px at 390 px wide and none at 320. The scale's two ends stood in that
+   column one over the other; each has its own side of the bars, on one line.
+   A style's chip ends inside the panel, its name giving way. */
+@media (max-width: 480px) {
+  .md-row, .md-scale { grid-template-columns: 1.1em minmax(0, 110px) minmax(0, 1fr) 44px; gap: var(--s1); } /* token-exempt: the longest weight's name and the widest weight, measured */
+  .md-scale { font-size: var(--t-label); }
+  .md-scale span { white-space: nowrap; }
+  .md-scale span:nth-child(1) { grid-column: 1 / span 2; justify-self: end; }
+  .md-scale span:nth-child(3) { grid-column: 3 / -1; }
+  .md-chip { max-width: 100%; padding-right: 0; }
+  .md-chip-name { flex: 0 1 auto; min-width: 0; font-size: var(--t-value); }
 }
 
 /* LEARNING on a phone held upright, before the first fit: what it weighs
    and its forecasts each say one line, and a panel is only as tall as what
    it says (#531). The room under it is the map's, which LEARNING has from
    the start, so the screen keeps no empty band (#134). On a phone on its
-   side the pane is little taller than the panel, which keeps it. */
+   side the panel keeps the level's height, little more than its words. */
 @media (max-width: 700px) and (min-height: 501px) {
   #view-learning .md-panel.empty { flex: none; }
   #view-learning .md-foot { order: 5; }
-  #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
+}
+/* …where the screen has the height for both: on a small phone, or a medium
+   one with the keys' drawer up, the map had 2 px or none, and pushed the foot
+   off a level that does not scroll. */
+@media (max-width: 700px) and (min-height: 600px) {
+  body:not(.keys-open) #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
+}
+@media (max-width: 700px) and (min-height: 740px) {
+  body.keys-open #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
 }
 
 /* Each level on one screen, a phone held upright, the keys' drawer open or

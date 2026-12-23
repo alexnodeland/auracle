@@ -44,6 +44,19 @@
   ends to read on one line, where *still · restless* broke in two
   (`shell_phone.spec.js`, #529).
 
+### Fixed: LEARNING fits a phone on its side, and takes a finger
+
+- **LEARNING's panel is as wide as the screen on a phone on its side.** It
+  took less than half of it, with the map in it about 70 px tall, and 13 with
+  the keys up. Its tabs now sit beside its title, and the map has the rest
+  (`taste_phone.spec.js`, #531).
+- **What it weighs reads clearly on a phone.** Its bars were 63 px long on a
+  390 px phone and had no length at all on a 320 px one, and *likes less* and
+  *likes more* were drawn one over the other under them. The bars now have
+  the room the names don't need, and each word is on one line on its own side
+  of them. A style's chip, its name, its **▶** and *all
+  44 weights* are a finger's height (`taste_phone.spec.js`, #531).
+
 ### Changed: EVOLVE, TASTE and LEARNING say each thing once
 
 - **EVOLVE asks its question once.** Before your first pick the line under

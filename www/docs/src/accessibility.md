@@ -248,9 +248,13 @@ at least 44 px. Switching **ARP** or **SYNC** on takes none of that width:
 **⇕ TALL** leaves them one row there, so PERFORM's pads above them stay in
 reach: it says *Taller keys need a taller screen*, and keeps the choice for
 one.
-Each level is one screen there too, LEARNING's map beside what it weighs and
-its forecasts. On any touch screen the levels' stops are a finger's size. On
-a tablet each level is laid out beside them, never under them, and PERFORM
+Each level is one screen there too, PERFORM and LEARNING with the same tabs
+(LEARNING's beside its title, on all but the smallest). TASTE's map and
+LEARNING's panel are never squeezed too short to read: on a small phone the
+level scrolls. With the keys up, EVOLVE's map and the row under its pair, and
+LEARNING's **COPY AS JSON** and **THE MATH** (with neither open), give up
+their room until the keys go down. On any touch screen the levels' stops are
+a finger's size. On a tablet each level is laid out beside them, never under them, and PERFORM
 keeps its controls wide enough that each dial's two ends (*dark · bright*)
 read on one line.
 

@@ -18,11 +18,12 @@ picks.*), or how far its first fit is (*3 more picks and it fits your
 taste.*).
 
 On a phone LEARNING is one screen that stands still: three tabs under the
-title show one of its panels at a time, **where liking rises** (the map,
+title (beside it, on a phone on its side) show one of its panels at a time, **where liking rises** (the map,
 first), **what it weighs** (a list that scrolls) and **its forecasts**, with
 **COPY AS JSON** and **THE MATH** under them. Before the first fit, on a
 phone held upright, what it weighs and its forecasts each have one line to
-say, and the map fills the room under it.
+say, and the map fills the room under it where the screen has the height for
+both.
 
 ## What it weighs
 
