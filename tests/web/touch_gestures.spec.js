@@ -266,7 +266,7 @@ async function dotAt(page, n) {
     const pts = window.__tap.facts.views.map.points.filter((p) => p.id != null);
     // The switch's box on the map, as taste.js measures it.
     const tog = document.getElementById("taste-tog");
-    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
+    const f = geom.mapFrame(W, H, pts.length, { track: true, coarse: matchMedia("(pointer: coarse)").matches, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     // Not the sound in hand: the nth of the others.
     const live = document.querySelector("#bank-list .bank-item.live")?.dataset.id;
     const [id, at] = [...geom.mapLayout(pts, f.box, f.minD)].filter(([k]) => String(k) !== live)[n];
