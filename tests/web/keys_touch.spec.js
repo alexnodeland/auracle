@@ -80,10 +80,11 @@
 //   there at the width there was: 40 px a key at 320, 43 at 340, 38 at
 //   667.)
 // - On a phone on its side (844 × 390) ⇕ TALL changes no height (a taller
-//   drawer would cover PERFORM's pads), and its toast and title say it is
-//   kept for a taller screen ("Tall keybed on a taller screen. Here the
+//   drawer would cover PERFORM's pads), and its toast, its title and its
+//   command in ⌘K's list say it is kept for a taller screen ("Tall keybed on a taller screen. Here the
 //   keys stay one row.", and off "Keybed back to a control strip on a
-//   taller screen."); they said "Tall keybed." and "Taller keybed".
+//   taller screen."); they said "Tall keybed." and "Taller keybed", the
+//   command last.
 // - On a phone on its side (667 × 375), ⌘K's hint for SPAN says nothing
 //   while the keys' drawer is away (it said "1 oct", a guess, where the
 //   drawer shows C to B), and with the drawer up reads "C–B".
@@ -685,6 +686,11 @@ test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
     await tall.tap();
     await expect(tall).toHaveAttribute("aria-pressed", "false");
     await app.toast(/^Keybed back to a control strip on a taller screen\.$/, { since, timeout: 20_000 });
+    // ⌘K's list names it by the same words, and not as it does elsewhere.
+    await page.locator("#cmdk-btn").tap();
+    await page.locator("#cmdk-input").fill("Taller keybed");
+    await expect(commandRow(page, "Taller keybed on a taller screen; here the keys stay one row")).toHaveCount(1);
+    await expect(commandRow(page, "Taller keybed, for fingers rather than a mouse")).toHaveCount(0);
   });
 });
 

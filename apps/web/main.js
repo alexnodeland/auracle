@@ -26730,7 +26730,9 @@ shell.cmd({ id: "keys-arp", label: "Arpeggiator: hold a chord, it plays the patt
 shell.cmd({ id: "keys-sync", label: "Tempo sync: step sequencers play the nearest division of the tempo", hint: pressedHint("sync-btn"), run: press("sync-btn") });
 shell.cmd({ id: "keys-arp-set", label: "Arp and tempo settings", when: () => perf.arp || perf.sync, run: () => keysSetting("arp-mode") });
 shell.cmd({ id: "keys-glide", label: "Glide: how long a note takes to slide to the next one in a line", hint: () => $("glide-val")?.textContent || "", run: () => keysSetting("glide") });
-shell.cmd({ id: "keys-tall", label: "Taller keybed, for fingers rather than a mouse", icon: "⇕", hint: pressedHint("bigkeys-btn"), run: press("bigkeys-btn") });
+// ⇕ TALL's own title, which says where it makes the keybed no taller (a phone
+// on its side, `paintTallTitle`).
+shell.cmd({ id: "keys-tall", label: () => $("bigkeys-btn").title, icon: "⇕", hint: pressedHint("bigkeys-btn"), run: press("bigkeys-btn") });
 // SPAN's reading, while the keybed is drawn: on a touch screen with the
 // keys' drawer put away it has no width, and how much of it the drawer
 // will hold is known only once it is up (`keybedRoom` guesses), so the
