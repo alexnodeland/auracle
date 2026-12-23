@@ -17,28 +17,37 @@
 //   tall as what it says (what it weighs, its one line; its forecasts, its
 //   line and the strip), not the pane's whole height, the map filling the
 //   room under it, and REPLAY is not there with nothing to replay (#531).
-// - On a narrow map (under 520 px: a phone held upright, and a small phone
-//   on its side, 640 × 360, its map 494 px wide), TASTE's track takes most
-//   of its bar (over 75% of it), its label (*now · before any picks*) whole
-//   over it rather than beside it, where it took about 60% of the bar and
-//   left the track 72 px at 390 × 844 and 57 px at 375 × 667; the track and
-//   its ▶ are a finger's height (44 px). What decides it is the map's width,
-//   not which way the phone is held: on a phone on its side with a wider
-//   map (844 × 390, 698 px) the label sits beside the track, at its right,
-//   as on a touch tablet (820 × 1180), where the track still has most of
-//   the bar (over 60%) and the two are a finger's height.
-// - On a narrow map TASTE's bar along the foot (the track and its label over
-//   it) stands where the map's layout has it, 65 px tall under a finger and
-//   57 with a mouse, 12 px in (taste-geom `mapTrackRoom`), and by that
-//   layout, with the whole pool on the map, no sound is drawn under it:
-//   every mark, its room included (its reach, or the keyboard's ring), ends
-//   at least the gap above its top edge, and the lowest just that, so the
-//   room above the bar is the sounds'; the sounds are spread to the 78 px
-//   margin a narrow map kept before the label moved over the track. At
-//   390 × 844, 375 × 667 and 640 × 360 under a finger, and 480 × 800 with a
-//   mouse. (That the layout keeps every sound clear however crowded is
-//   taste-geom.test.mjs's; this, the bar the layout keeps clear of, and the
-//   pointer handed to it.)
+// - On a narrow map that is tall enough (under 520 px wide and 216 px or
+//   more tall: a phone held upright, 390 × 844, 375 × 667 and 320 × 568),
+//   TASTE's track takes most of its bar (over 70% of it), its label (*now ·
+//   before any picks*) whole over it rather than beside it, where it took
+//   about 60% of the bar and left the track 72 px at 390 × 844, 57 px at
+//   375 × 667 and 1.6 px at 320 × 568; the track and its ▶ are a finger's
+//   height (44 px). What decides it is the map's size, not which way the
+//   phone is held: on a phone on its side the label sits beside the track,
+//   at its right, its bar one row, where the map is wide (844 × 390, 698
+//   px) and where it is narrow but short (640 × 360, a map 176 px tall,
+//   and 568 × 320, 136 px), as on a touch tablet (820 × 1180), where the
+//   track still has most of the bar (over 60%) and the two are a finger's
+//   height.
+// - TASTE's bar along the foot of a narrow map stands where the map's
+//   layout has it (taste-geom `mapTrackRoom`): two rows, the label over the
+//   track, 65 px tall under a finger and 57 with a mouse, at 390 × 844 and
+//   375 × 667 under a finger and 480 × 800 with a mouse; one row, 46 px, at
+//   640 × 360 under a finger. With the whole pool on the map, the app draws
+//   its lowest sound where that layout has it, read from the map itself (a
+//   mouse just inside the sound's reach below it finds it, and one a pixel
+//   above the bar finds none), so its mark, its room included (its reach,
+//   or the keyboard's ring), ends the gap above the bar's top: no sound
+//   under the bar, and the room above it the sounds'. The sounds are spread
+//   to the 78 px margin a narrow map kept before the label moved over the
+//   track, and over a band, not along a line: the app draws the highest
+//   where the layout has it too, more than half a mark's spacing above the
+//   lowest. Seen failing with taste.js handing the frame no pointer (a
+//   mouse's window laid out for a finger's bar), and with the label over
+//   the track at 640 × 360. (That the layout keeps every sound clear
+//   however crowded, and how many sounds, is taste-geom.test.mjs's; this,
+//   the bar as drawn, and where the app draws by it.)
 // - EVOLVE's small taste map, which taste.js also draws, is drawn at the size
 //   it shows too, at 360 × 640 at 3×, where its box is 55.6 px tall: sized
 //   from its box in whole pixels it had a bitmap of 168 rows for 166.8.
@@ -116,7 +125,7 @@ async function trackUp(page, app) {
   await expect(page.locator("#taste-tlabel")).toHaveText(/^now · /);
 }
 
-for (const [width, height] of [[390, 844], [375, 667], [640, 360]]) {
+for (const [width, height] of [[390, 844], [375, 667], [320, 568]]) {
   test.describe(`TASTE's track on a phone, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -124,9 +133,9 @@ for (const [width, height] of [[390, 844], [375, 667], [640, 360]]) {
       await trackUp(page, app);
       const b = await timeBoxes(page);
       // Beside the track, "now · before any picks" took about 60% of the bar
-      // and left the track 72 px (390 × 844) or 57 px (375 × 667) between ▶
-      // and it (#529).
-      expect(b.track.width, `the track's share of a ${b.bar.width.toFixed(0)} px bar`).toBeGreaterThan(0.75 * b.bar.width);
+      // and left the track 72 px (390 × 844), 57 px (375 × 667) or 1.6 px
+      // (320 × 568) between ▶ and it (#529).
+      expect(b.track.width, `the track's share of a ${b.bar.width.toFixed(0)} px bar`).toBeGreaterThan(0.7 * b.bar.width);
       expect(b.label.bottom, "the label over the track, not beside it").toBeLessThanOrEqual(b.track.top + 1);
       expect(b.label.right, "…inside the bar").toBeLessThanOrEqual(b.bar.right);
       expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
@@ -137,13 +146,15 @@ for (const [width, height] of [[390, 844], [375, 667], [640, 360]]) {
   });
 }
 
-/** TASTE's map against its track's bar, by the app's own layout
- *  (taste-geom.js, handed the screen's pointer as taste.js hands it), each
- *  in px up from the map's foot: the bar's top edge as laid out and where
- *  the layout has it, and the lowest mark's room (its reach, or the
- *  keyboard's ring); the gap a mark keeps, and the bottom margin the sounds
- *  are spread to. The layout reads the map's size in whole px, which may
- *  differ from the page's by a fraction: the gap is there for that too. */
+/** TASTE's map against its track's bar: where the app's own layout
+ *  (taste-geom.js, handed the map's size and the screen's pointer as
+ *  taste.js hands them) puts the lowest and the highest sound, in page px,
+ *  with a mark's reach (how near a mouse finds it, taste.js `hit`) and its
+ *  room (its reach, or the keyboard's ring); the bar as drawn (its height,
+ *  its top edge, and how far up from the map's foot it stands) and how far
+ *  up the layout has it; the gap a mark keeps, the spacing two marks keep,
+ *  and the bottom margin the sounds are spread to. Where the app drew them
+ *  is read with `soundAt`. */
 const mapOverBar = (page) => page.evaluate(async () => {
   const geom = await import("/taste-geom.js");
   const well = document.getElementById("taste-well");
@@ -155,60 +166,108 @@ const mapOverBar = (page) => page.evaluate(async () => {
   const pts = window.__tap.facts.views.map.points.filter((p) => p.id != null);
   const tog = document.getElementById("taste-tog");
   const f = geom.mapFrame(W, H, pts.length, { track: true, coarse, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
-  const ys = [...geom.mapLayout(pts, f.box, f.minD).values()].map((q) => q.y);
+  const marks = [...geom.mapLayout(pts, f.box, f.minD)].map(([id, q]) => ({ id, x: crt.left + q.x, y: crt.top + q.y }));
   return {
     coarse,
     barHeight: bar.height,
-    bar: crt.bottom - bar.top,
-    laidOut: geom.mapTrackRoom(W, coarse),
-    lowest: H - (Math.max(...ys) + geom.MAP_MARK_ROOM),
+    barTop: bar.top,
+    barUp: crt.bottom - bar.top,
+    laidOut: geom.mapTrackRoom(W, H, coarse),
+    lowest: marks.reduce((a, b) => (b.y > a.y ? b : a)),
+    highest: marks.reduce((a, b) => (b.y < a.y ? b : a)),
+    reach: f.s0 * geom.MAP_MARK_REACH,
+    room: geom.MAP_MARK_ROOM,
     gap: geom.MAP_EDGE_GAP,
+    minD: f.minD,
     bottom: f.box.bottom,
   };
 });
 
-for (const [width, height, touch] of [[390, 844, true], [375, 667, true], [640, 360, true], [480, 800, false]]) {
+/** The sound whose card a mouse pointing at `at` (on the page) brings up,
+ *  or null: where TASTE drew a sound, read from the map itself, as
+ *  touch_gestures.spec.js and taste_hold.spec.js read it. The card goes
+ *  down before and after, and the mouse leaves the map (the canvas and its
+ *  well), so the map's hand is not left held. */
+function soundAt(page, at) {
+  return page.evaluate((at) => {
+    const cv = document.getElementById("taste-crt");
+    const plate = document.getElementById("taste-plate");
+    const down = () => plate.classList.contains("on") && cv.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    down();
+    cv.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: at.x, clientY: at.y }));
+    const id = plate.classList.contains("on") ? Number(plate.dataset.id) : null;
+    down();
+    for (const el of [cv, document.getElementById("taste-well")]) el.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    return id;
+  }, at);
+}
+
+// The bar as drawn: two rows, its label over the track, on a narrow map
+// tall enough for it (65 px under a finger, 57 with a mouse), and one row,
+// 46 px, on a narrow map too short for it (a 640 × 360 phone on its side,
+// its map 176 px tall).
+for (const [width, height, touch, barHeight] of [[390, 844, true, 65], [375, 667, true, 65], [480, 800, false, 57], [640, 360, true, 46]]) {
   const by = touch ? "under a finger" : "with a mouse";
 
   test.describe(`TASTE's map over its track on a narrow map, ${width} × ${height} ${by}`, () => {
     test.use(touch ? { ...PHONE, viewport: { width, height } } : { viewport: { width, height } });
 
-    test(`on a narrow map TASTE draws no sound under its track's bar, and the lowest just above it, at ${width} × ${height} ${by}`, async ({ page, app }) => {
+    test(`on a narrow map TASTE draws its lowest sound just above its track's bar and none under it, and spreads its sounds over a band, at ${width} × ${height} ${by}`, async ({ page, app }) => {
       await trackUp(page, app);
-      // The whole pool, 40 sounds: on a phone on its side, a map 176 px
-      // tall, fewer leave its sounds no band between the bar and the
-      // switch's full-width margin along the top (#596 keeps only the
-      // switch's corner).
+      // The whole pool, 40 sounds.
       await app.filled();
       const m = await mapOverBar(page);
       expect(m.coarse, "the pointer").toBe(touch);
-      expect(m.barHeight, "the bar, the label over the track").toBeCloseTo(touch ? 65 : 57, 0);
-      expect(m.bar, "the bar's top above the map's foot, where the layout has it").toBeCloseTo(m.laidOut, 0);
-      // The lowest sound's mark, its room included: the gap above the bar,
-      // never less (under it, where a press is the track's or reads as its
-      // label's), and no more (the room above the bar kept as a band).
-      expect(m.lowest - m.bar, "the lowest mark's room above the bar's top").toBeGreaterThanOrEqual(m.gap - 0.01);
-      expect(m.lowest - m.bar, "…and no band kept over it").toBeLessThanOrEqual(m.gap + 0.5);
+      expect(m.barHeight, "the bar as drawn").toBeCloseTo(barHeight, 0);
+      expect(m.barUp, "the bar's top above the map's foot, where the layout has it").toBeCloseTo(m.laidOut, 0);
+      // Where the app drew the lowest sound: a mouse just inside its reach,
+      // straight below its centre, finds it (the places glide to the map
+      // posted), so it is no higher than the layout has it; and a mouse a
+      // pixel above the bar's top, straight below it, finds no sound, so it
+      // is no lower.
+      await expect.poll(() => soundAt(page, { x: m.lowest.x, y: m.lowest.y + m.reach - 1 }), "the lowest sound, just inside its reach below its centre").toBe(m.lowest.id);
+      expect(await soundAt(page, { x: m.lowest.x, y: m.barTop - 1 }), "a sound reaching a pixel above the bar").toBe(null);
+      // There, its mark, its room included (its reach, or the keyboard's
+      // ring), ends the gap above the bar: never under it (where a press is
+      // the track's or reads as its label's) and no further (the room above
+      // the bar kept as a band). The layout reads the map's size in whole
+      // px, the page to the fraction: the gap is there for that, and the
+      // mark may end up to a px nearer than it.
+      const left = m.barTop - (m.lowest.y + m.room);
+      expect(left, "the lowest mark's room above the bar's top").toBeGreaterThanOrEqual(m.gap - 1);
+      expect(left, "…and no band kept over it").toBeLessThanOrEqual(m.gap + 0.5);
       expect(m.bottom, "the margin the sounds are spread to").toBe(78);
+      // And the highest where the layout has it, so the sounds are spread
+      // up and down, not along one line: on a 640 × 360 phone on its side
+      // the label over the track left them 0.24 px between the switch's
+      // margin and the bar.
+      await expect.poll(() => soundAt(page, { x: m.highest.x, y: m.highest.y - m.reach + 1 }), "the highest sound, just inside its reach above its centre").toBe(m.highest.id);
+      expect(m.lowest.y - m.highest.y, "the band the sounds are spread over, against half a mark's spacing").toBeGreaterThan(m.minD / 2);
     });
   });
 }
 
-test.describe("TASTE's track on a phone on its side, 844 × 390", () => {
-  test.use({ ...PHONE, viewport: { width: 844, height: 390 } });
+// Beside the track: a phone on its side with a wide map (844 × 390, 698 px),
+// and a narrow map too short for the label over the track (640 × 360, a map
+// 494 × 176, and 568 × 320, 422 × 136).
+for (const [width, height] of [[844, 390], [640, 360], [568, 320]]) {
+  test.describe(`TASTE's track on a phone on its side, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
 
-  test("on a map 520 px wide or more, a phone on its side, TASTE's track label sits beside the track", async ({ page, app }) => {
-    await trackUp(page, app);
-    const b = await timeBoxes(page);
-    // The layout follows the map's width (a container query on the well),
-    // so a phone on its side with a wide map keeps the label at the track's
-    // right, level with it; a small one on its side has it over the track.
-    expect(b.label.left, "the label beside the track, at its right").toBeGreaterThanOrEqual(b.track.right - 1);
-    expect(b.label.top < b.track.bottom && b.label.bottom > b.track.top, "…level with the track").toBe(true);
-    expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
-    expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
+    test(`on a map 520 px wide or more, or under 216 px tall, TASTE's track label sits beside the track, at ${width} × ${height}`, async ({ page, app }) => {
+      await trackUp(page, app);
+      const b = await timeBoxes(page);
+      // The layout follows the map's size (a container query on the well):
+      // a phone on its side keeps the label at the track's right, level with
+      // it, and its bar one row, 46 px.
+      expect(b.label.left, "the label beside the track, at its right").toBeGreaterThanOrEqual(b.track.right - 1);
+      expect(b.label.top < b.track.bottom && b.label.bottom > b.track.top, "…level with the track").toBe(true);
+      expect(b.bar.height, "one row").toBeCloseTo(46, 0);
+      expect(b.track.height, "a finger's height of track").toBeGreaterThanOrEqual(44);
+      expect(Math.min(b.play.width, b.play.height), "a finger's ▶").toBeGreaterThanOrEqual(44);
+    });
   });
-});
+}
 
 test.describe("TASTE's track on a touch tablet, 820 × 1180", () => {
   test.use({ hasTouch: true, viewport: { width: 820, height: 1180 } });

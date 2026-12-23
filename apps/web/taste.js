@@ -46,7 +46,8 @@ const newHand = () => createHand({ now: () => performance.now(), setTimer: setTi
 
 // A finger's screen: the track's thumb is drawn larger there, as the
 // stylesheet makes the track a finger's height, and the map keeps its sounds
-// clear of the taller bar that makes on a narrow map. One list, asked at each
+// clear of the taller bar that makes on a narrow map (one with the height for
+// the label over the track). One list, asked at each
 // draw (the track redraws at every step of its replay) and each layout.
 const COARSE = window.matchMedia("(pointer: coarse)");
 
@@ -228,8 +229,9 @@ export function createTaste(host) {
 
   // The track shows once there are two moments to move between. Its room
   // along the map's foot is kept from the start, so its first appearance
-  // moves no sound: its bar as style.css draws it for this pointer (a
-  // finger's is taller on a narrow map, taste-geom `mapTrackRoom`).
+  // moves no sound: its bar as style.css draws it for this map's size and
+  // this pointer (a finger's is taller on a narrow map that is tall enough
+  // for the label over the track, taste-geom `mapTrackRoom`).
   const trackOn = () => history.entries.length >= 2;
   function relayout() {
     const pts = poolPoints();

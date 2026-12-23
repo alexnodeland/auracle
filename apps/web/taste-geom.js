@@ -219,9 +219,10 @@ export const MAP_MARK_ROOM = MAP_R_UNSURE + MAP_FOCUS_RING + 0.5;
 
 /** The taste-over-time track at the map's foot, in CSS px from the edge, as
  *  style.css draws it (`.ts-time`: `--s3` in, 46 px tall). On a narrow map
- *  (`mapFrame`'s `small`, under 520 px, the width style.css's container
- *  query on `.ts-well` lays the bar out in two rows at) the track's label
- *  stands over the track, and the bar is 65 px tall on a touch screen
+ *  that is tall enough (under 520 px wide, `mapFrame`'s `small`, and
+ *  `MAP_TRACK_OVER_MIN_H` or more tall: style.css's container query on
+ *  `.ts-well` lays the bar out in two rows there) the track's label stands
+ *  over the track, and the bar is 65 px tall on a touch screen
  *  (`MAP_TRACK_ROOM_NARROW`), 57 with a mouse
  *  (`MAP_TRACK_ROOM_NARROW_MOUSE`, #529). A press there is the track's, not
  *  the map's, so no sound is drawn there. */
@@ -233,13 +234,25 @@ export const MAP_TRACK_ROOM_NARROW_MOUSE = 12 + 57;
  *  from the page's by a fraction without bringing one under. */
 export const MAP_EDGE_GAP = 4;
 
-/** Where the track's bar stands on a map `w` px wide, as style.css draws
+/** The least height, in CSS px, of a narrow map whose track's label stands
+ *  over the track (style.css's container query on `.ts-well`). The two-row
+ *  bar stands 77 px up from the map's foot; from this height it leaves the
+ *  sounds at least a mark's spacing (`mapFrame`'s `minD`, 33.6 px at the
+ *  largest marks) up and down below the switch's corner, whatever their
+ *  number, so the map's left is theirs too (taste-geom.test.mjs). A shorter
+ *  narrow map (a small phone on its side, 640 × 360 with a map 176 px tall,
+ *  or a phone held upright with the keys' drawer open, 320 × 568 with
+ *  180 px) keeps the label beside the track: over it, the bar would leave
+ *  no sound a place below the switch at 176 px. */
+export const MAP_TRACK_OVER_MIN_H = 216;
+
+/** Where the track's bar stands on a map `w` × `h` px, as style.css draws
  *  it: its top edge, in px up from the map's foot, under a finger
  *  (`coarse`) or a mouse. The bar is not laid out until there are two
  *  moments to move between, so its edge is known from the stylesheet
  *  before it shows, and its first appearance moves no sound. */
-export function mapTrackRoom(w, coarse = true) {
-  if (w >= 520) return MAP_TRACK_ROOM;
+export function mapTrackRoom(w, h, coarse = true) {
+  if (w >= 520 || h < MAP_TRACK_OVER_MIN_H) return MAP_TRACK_ROOM;
   return coarse ? MAP_TRACK_ROOM_NARROW : MAP_TRACK_ROOM_NARROW_MOUSE;
 }
 
@@ -271,7 +284,7 @@ export function mapFrame(w, h, n, { track = false, tog = null, coarse = true } =
   // With the taste-over-time track along the bottom, no sound comes nearer
   // its bar than a mark's room and the gap: of its label too, on a narrow
   // map, where the label stands over the track.
-  const foot = track ? Math.min(h - bottom, h - mapTrackRoom(w, coarse) - room) : h - bottom;
+  const foot = track ? Math.min(h - bottom, h - mapTrackRoom(w, h, coarse) - room) : h - bottom;
   const corner = tog ? { right: tog.right + room, bottom: tog.bottom + room } : null;
   return { box: { w, h, left: m, right: m, top: small ? 48 : 56, bottom, foot, corner }, s0, minD: s0 * 1.05 };
 }
