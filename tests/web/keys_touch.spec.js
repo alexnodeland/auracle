@@ -10,7 +10,7 @@
 //   and KEYS ⋯ are on the screen, each a finger tall. SPAN offers only the
 //   spans that fit and reads the one shown. Turned, the keybed is built
 //   again for the new width, and turned back, again. (The bar drew 15 keys
-//   of 18 px at 820 px, and of 38 at 1180, between the octave and the
+//   of 17 px at 820 px, and of 37 at 1180, between the octave and the
 //   cluster.) With a span chosen under the most that fits, a turn keeps it
 //   and SPAN offers again what fits the new width: three octaves on its
 //   side, not on its foot.
@@ -19,10 +19,10 @@
 //   the new width when the finger lifts. (A held finger is Chromium's, over
 //   CDP.)
 // - On a phone held upright (390 × 844, 375 × 667, 360 × 640) the keybed is
-//   one octave, eight white keys, each a finger wide (43 px at 360 inside
+//   one octave, eight white keys, each a finger wide (42 px at 360 inside
 //   the drawer's margins; the keybed runs edge to edge now), SPAN offers
-//   that octave alone once the drawer is up (it offered all four, the
-//   drawer's width unknown at boot), and KEYS ⋯ rises from the keys' drawer
+//   that octave alone once the drawer is up (it offered all four, whatever
+//   fitted), and KEYS ⋯ rises from the keys' drawer
 //   (an animation, `keys-rise`, as it opens) and stands on it:
 //   the drawer's width, its bottom edge on the drawer's top edge (it
 //   floated mid-screen over the dials, 225 px wide). HOLD, UNI, ARP and
@@ -41,12 +41,15 @@
 //   drawer's height are what they were with both off. So at 844 × 390 with
 //   a 47 px notch and at 852 × 393 with 59 an octave of 44 px keys, at
 //   812 × 375 with 50 C to B at 44, and at 844 × 390 and 740 × 360 with no
-//   notch an octave. (The arp's chip stood in the row and took 98 to 127 px:
-//   37, 35 and 32 px a key on the three with a notch, and at 844 with none
-//   1/16 for 1/8 took the octave's top C away.) KEYS ⋯, lit, says what the
-//   chip says there, a finger's size, and a tap on it opens the settings.
-//   The notch is Chromium's (CDP), and the app's padding is read to prove
-//   it took.
+//   notch an octave. (The arp's chip stood in the row and took 123 px of the
+//   keys at 1/8 and 131 at 1/16. An octave was drawn in what was left: 9, 7
+//   and 4 px a key at 1/8 on the three with a notch, 21 at 844 × 390 with
+//   none, where it was 36 with ARP off, and no width at all at 667 × 375.)
+//   KEYS ⋯, lit, says what the chip says there, a finger's size, and a tap
+//   on it opens the settings. The notch is Chromium's (CDP), and the app's
+//   padding is read to prove it took.
+// - What MIDI says there stays in its button, clear of REC beside it, with
+//   one device and with two ("midi ●2").
 // - The widths the guide states are where the keybed changes: on its side,
 //   an octave at 721 px and C to B at 720, C to B at 44 px a key at 676 and
 //   narrower at 675, with two MIDI devices connected.
@@ -59,24 +62,24 @@
 //   upright (375 × 667), where an octave fits, they are C7 to C8, the label
 //   says C7, and one press of the down arrow moves them an octave.
 // - In a short window with a mouse (844 × 390) the volume keeps its dB
-//   readout, REC its word and the arp its chip, all on the screen (the
-//   touch row's shortening hid the first two there too).
+//   readout, REC its word and the arp its chip, all on the screen: the row
+//   is shortened for a finger, and for a mouse only at 700 px and under.
 // - ⇕ TALL's toast points to SPAN ("Narrow the keys with the octave
 //   selector beside it") where SPAN has a choice, on the tablet, and not on
 //   a phone, where it offers one octave alone.
 // - ⇕ TALL makes the keybed taller and keeps as many keys, each still a
 //   finger wide, where an octave has least room to spare: a phone 360 px
 //   wide held upright (8 keys) and a tablet 1024 px wide on its side (three
-//   octaves, 22 keys, with 1 px over). (The line between the keys went to
-//   2 px with TALL, which the fit did not pay for: the last key came to
-//   43.25 px at 360 and 43.1 at 1024.)
+//   octaves, 22 keys, with 1 px over). (A mouse's tall keybed draws the
+//   line between its keys 2 px wide, which the fit does not pay for: the
+//   last key would come to 43.25 px at 360 and 43.1 at 1024.)
 // - On a phone too narrow for an octave of 44 px keys (under 359 px held
 //   upright; on its side under 721 px) the keybed draws C to B: the top C dropped, which is
 //   the next octave's C, so every pitch class keeps a key. At 320 × 568 and
 //   340 × 720 each of its keys is a finger wide, and an octave would not
 //   be. It never draws fewer: where C to B's seven keys don't fit at 44 px
 //   (667 × 375 and 568 × 320) they are drawn as wide as the keybed lets
-//   them (42.7 and 28.5 px, in Chromium), and every pitch class is still
+//   them (42.7 and 28.6 px, in Chromium), and every pitch class is still
 //   drawn. A black key is 28 px wide or more, but where a white key is
 //   under 25.5 px (a window 500 × 320) 110% of a white one, and two black
 //   keys side by side never overlap (a 28 px black key over a narrow white
@@ -86,8 +89,8 @@
 //   lowest key), SPAN's one option reads the notes shown ("C–B"), and the
 //   dropped C still plays from the computer's K and from MIDI, and a finger
 //   on the B plays B (each note counted by its pitch). (An octave was drawn
-//   there at the width there was: 40 px a key at 320, 43 at 340, 38 at
-//   667.)
+//   there at the width there was: 37 px a key at 320, 39 at 340, 14 at 667
+//   and 2 at 568.)
 // - On a phone on its side (844 × 390) ⇕ TALL changes no height (a taller
 //   drawer would cover PERFORM's pads), and its title, its command in ⌘K's
 //   list and its toast, turned on and turned off, say why in one line:
@@ -646,7 +649,7 @@ test.describe("the widths the guide states, on a phone on its side", () => {
     await app.boot();
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
-    // MIDI's longest words there, two devices: they take no key either.
+    // Two MIDI devices, whose words are longer than one's: they take no key.
     await expect(page.locator("#midi-ind")).toHaveText("midi ●2");
     const at = async (width) => {
       await page.setViewportSize({ width, height: 390 });

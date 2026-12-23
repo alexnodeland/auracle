@@ -408,8 +408,8 @@ In **KEYS ⋯**:
 | **ARP** | Pattern, rate, tempo, range, gate, and swing, shown while it runs. The chip at the head of the bar’s cluster says what it is set to (*arp 1/8 · 120*) and opens them; on a phone on its side **KEYS ⋯** says it, under its own name |
 | **SYNC** | Step sequencers play the nearest division of the tempo |
 | **GLIDE** | Glide between single notes; chords stay clean |
-| **⇕ TALL** | A taller keybed (on a phone on its side, kept for a taller screen: the keys stay one row there) |
-| **SPAN** | Keybed width, one to four octaves (on a touch screen, those whose white keys are 44 px or wider; where not even one fits, the notes shown, *C–B*) |
+| **⇕ TALL** | A taller keybed (on a phone on its side it says *Taller keys need a taller screen*, and keeps the choice for one) |
+| **SPAN** | Keybed width, one to four octaves (on a touch screen, those whose white keys are 44 px or wider; where not even one fits, the notes shown, *C–B*, narrower than 44 px only on the smallest phones on their side) |
 | **◼ SILENCE** | Silence every voice |
 
 It stays open while you play through it (the keybed, the octave, HOLD), and

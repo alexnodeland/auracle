@@ -9,10 +9,11 @@
 // its insets) they are drawn as wide as the keybed lets them, narrower than
 // a finger, rather than dropping a note no other key would play. Z and X
 // move it, and where it stands (`lowestKey`) leaves no note of C0 to C8
-// without a key at some shift, whatever the span. A tablet's bar once drew 15 keys of 18 px between
-// the octave and the cluster; now the stylesheet gives the keybed the
-// width of the screen on every touch screen, and this says how much of it
-// fits. Pure: main.js measures the keybed and hands the width in
+// without a key at some shift, whatever the span. A tablet's bar once drew
+// 15 keys of 17 px between the octave and the cluster; now the stylesheet
+// gives the keybed the width of the screen on a touch screen (on a phone on
+// its side, what its one row leaves), and this says how much of it fits.
+// Pure: main.js measures the keybed and hands the width in
 // (`keybedSpan`); unit-tested in tests/keybed.test.mjs.
 
 /** The spans SPAN offers, in semitones: one to four octaves. */

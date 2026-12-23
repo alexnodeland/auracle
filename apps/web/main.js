@@ -6683,8 +6683,8 @@ function panic() {
 // insets) they are drawn narrower rather than dropping a pitch class
 // (keybed.js `shownSpan`, over the width the stylesheet gives the keybed:
 // the screen's, or on a phone on its side what one row leaves it). A
-// tablet's bar once drew 15 keys of 18 px, and a 320 px phone an octave of
-// 40. MIDI and the computer's keys play every pitch all the same: a note
+// tablet's bar once drew 15 keys of 17 px, and a 320 px phone an octave of
+// 37. MIDI and the computer's keys play every pitch all the same: a note
 // with no key drawn lights nothing.
 const SPAN_DEFAULT_FINE = 36; // three octaves, as it has always been
 // …and for a finger, as many as fit: the most SPAN offers, shown as far as
@@ -7318,9 +7318,9 @@ function renderArpChip() {
   const what = perf.arp ? `arp ${rate}` : "sync";
   chip.textContent = `${what} · ${perf.bpm}`;
   // The same reading under KEYS ⋯'s own word, a line each, for a phone on
-  // its side: there the keybed shares the row, and a chip in it took 98 to
-  // 127 px of the keys, more at 1/16 than at 1/8 (the stylesheet shows one
-  // or the other).
+  // its side: there the keybed shares the row, and the chip in it took 123
+  // px of the keys at 1/8 and 131 at 1/16 (the stylesheet shows one or the
+  // other).
   const say = $("keys-say");
   say.classList.toggle("hidden", !on);
   say.firstElementChild.textContent = what;

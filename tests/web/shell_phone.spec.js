@@ -161,7 +161,7 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
     expect(k.y + k.height).toBeLessThanOrEqual(r.y + 1);
     const whites = page.locator("#piano .pkey");
     await expect(whites).toHaveCount(8);
-    // A finger's 44 px, the keybed edge to edge (#518: 43 px at 360 inside
+    // A finger's 44 px, the keybed edge to edge (#518: 42 px at 360 inside
     // the drawer's margins), once a frame has built it for the width it
     // was shown at.
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

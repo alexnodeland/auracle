@@ -236,9 +236,11 @@ On a phone on its side, the levels stay at the right edge with the keys'
 button (a small keybed) under them, and the keys come up from the bottom in
 one row, between the octave's arrows and the volume: an octave of them from
 721 px across, clear of the phone's notch, each white key at least 44 px
-wide, and on a narrower phone C to B, at 44 px a key from 676 px and narrower
-under that, so every note keeps a key (the octave's up arrow goes one further
-there, for C8). Switching **ARP** or **SYNC** on takes none of that width:
+wide, and on a narrower phone C to B, so every note keeps a key (the octave's
+up arrow goes one further there, for C8). Those are at least 44 px each from
+676 px across. On a smaller phone they are not: 43 px on one 667 px across
+and 29 px on one 568 px across, where the same phone held upright gives each
+at least 44 px. Switching **ARP** or **SYNC** on takes none of that width:
 **KEYS ⋯** lights and says what it is set to under its own name (*arp 1/8*,
 *120*). **KEYS ⋯** rises from the keys with its rows two to a line.
 **⇕ TALL** leaves them one row there, so PERFORM's pads above them stay in

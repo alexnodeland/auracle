@@ -8920,7 +8920,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    only where even its seven keys don't fit (main.js `keybedSpan`,
    keybed.js). In one row the keybed had only
    what the octave and the cluster left it (274 px on a tablet 820 px wide:
-   15 keys of 18 px, the black ones 9), so a touch tablet has the phone's
+   15 keys of 17 px, the black ones 9), so a touch tablet has the phone's
    drawer: the octave and the cluster on one line, the keybed the width of
    the screen under them. */
 /* A black key widened to its floor grows about its middle, so it stays
@@ -8932,9 +8932,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    one, so two black keys side by side never overlap and a tap plays the key
    under it.
    And the tall keybed keeps the 1 px line between its white keys: a
-   heavier one is width the fit does not pay for (at 360 px the last key
-   came to 43.25 px, and at 1024 the third octave's to 43.1), and TALL is
-   height, not width. */
+   heavier one is width the fit does not pay for (at 2 px the last key
+   would come to 43.25 px at 360, and to 43.1 at 1024), and TALL is height,
+   not width. */
 @media (pointer: coarse) {
   .bkey { min-width: min(28px, 110%); margin-left: min(0px, (55% - min(28px, 110%)) / 2); } /* token-exempt: half what the floor adds to the key's width, not spacing */
   .app.bigkeys .bkey { margin-left: min(0px, (58% - min(28px, 110%)) / 2); } /* token-exempt: the same, at the tall keybed's black key */
@@ -8991,7 +8991,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* A phone held upright: the keybed the screen's whole width, edge to edge,
    so one octave's white keys are a finger wide down to a 360 px phone
-   (43 px there inside the drawer's margins), and a narrower one draws C to
+   (42 px there inside the drawer's margins), and a narrower one draws C to
    B. */
 @media (max-width: 700px) and (min-height: 501px) {
   .piano { margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); border-left: 0; border-right: 0; border-radius: 0; }

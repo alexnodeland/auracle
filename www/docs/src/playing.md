@@ -103,7 +103,8 @@ is on, and its tooltip names which:
 HOLD), and folds on a click outside the keys bar or <kbd>Esc</kbd>.
 
 The keybed’s width starts at three octaves for a mouse. On a touch screen a
-white key is at least a finger wide, 44 px, and a black key at least 28 px:
+white key is at least a finger wide, 44 px, and a black key at least 28 px
+(but on the smallest phones on their side, below):
 the keybed starts with as many octaves as fit at that size, and shows that
 many again when you turn the screen (on a tablet two held upright and three
 on its side, on a larger one three and four, on a phone one). **⇕ TALL**
@@ -113,9 +114,11 @@ only the width clear of its notch) shows C to B, as on a 320 px phone: the
 top C is left off, and it is the next octave’s C, which the octave’s up arrow
 brings in as the lowest key. There the arrow goes one octave further than
 elsewhere, to C8, so every note from C0 to C8 still comes under your finger.
-C to B is the least it shows. Where even its seven keys don’t fit at 44 px,
-as on a phone on its side under 676 px clear of its notch, they are drawn
-narrower, and every note keeps a key. The octave’s label names the lowest key,
+C to B is the least it shows. On the smallest phones on their side (under
+676 px across, clear of the notch) even its seven keys don’t fit at 44 px, so
+they are narrower than a finger: 43 px on a phone 667 px across and 29 px on
+one 568 px across. Every note keeps a key, and held upright the same phones
+give each at least 44 px. The octave’s label names the lowest key,
 and the computer’s keys and MIDI still play every note. The narrow sizes
 center on the computer keyboard’s octave, so what you see matches what your
 keys play. The height and width persist.

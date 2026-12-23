@@ -429,8 +429,8 @@ to a pinned `role="alert"` strip that stays until resolved.
   110% of a white one so two never overlap. On its side the drawer is one
   row, and everything beside the keybed keeps its width whatever it says, so
   the keybed is the screen's width inside its insets less 362 px: an octave
-  from 721 px. The arp's chip is not in that row (it took 98 to 127 px of
-  the keys, more at 1/16 than at 1/8): KEYS ⋯ says what the chip says under
+  from 721 px. The arp's chip is not in that row (it took 123 px of the
+  keys at 1/8 and 131 at 1/16): KEYS ⋯ says what the chip says under
   its own name (`#keys-say`, `renderArpChip`). While a phone's keys are put
   away ⌘K's hint for SPAN says nothing (the keybed has no width to fit). A
   touch tablet's bar is two lines, the octave and the cluster over a keybed
