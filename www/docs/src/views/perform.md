@@ -43,9 +43,9 @@ says what the loop was (*That is the loop. Every offer you hear, then take or
 pass, teaches it what you like.*) and goes. It says that only once, so a turn
 it comes back for later just ticks off. Its **×** stops it showing. When
 PERFORM has no other room for a toast (on a phone: with the XY pad or HOW
-IT WORKS filling the well, with the keys up, on a small one or with larger
-text), the pill steps aside while the toast stands in its place, and comes
-back, **×** and all, when the toast goes.
+IT WORKS filling the well, with an offer in B, with the keys up, on a small
+one or with larger text), the pill steps aside while the toast stands in its
+place, and comes back, **×** and all, when the toast goes.
 
 ## What you see
 
