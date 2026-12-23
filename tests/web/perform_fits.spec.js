@@ -40,17 +40,22 @@
 //   #517; nor the head's share button, which moves aside for the sound's
 //   name as it first lands; Firefox records no layout shift, and the test
 //   says so in its annotations).
-//   Upright, and on a tablet or a desk, the tick saying velocity plays
-//   BRIGHT stands clear of its dial's ring.
+// - Upright, and on a tablet or a desk, the tick saying velocity plays
+//   BRIGHT stands clear of its dial's ring (2 px or more), on Glass Pad,
+//   where it plays it: on a sound where BRIGHT turns one way there is none.
 // - With B holding an offer (a test of its own, @slow: it waits on the
 //   engine growing one): B's label stands under none of the well's
 //   controls (XY, stage mode, BLEND), B's words stand clear of BLEND, and
 //   the status line, the controls, the hood and the pads keep their boxes
 //   from before the press, with the layout shift under 0.01 in Chromium.
-//   On a tablet and a desk B says all its words, what changed and then
-//   where it grew from and how to hear it, starting under its floor (4 px
-//   over it at most): at 1280 × 800 and 1024 × 768 the second line was left
-//   out, B's column being under 200 px.
+//   B's label is one line, clear of those controls and inside the well, in
+//   every word an offer can be aimed by (B · MORE RESTLESS took two, over
+//   B's face). On a tablet and a desk B says all its words, what changed and
+//   then where it grew from and how to hear it, starting under its floor
+//   (4 px over it at most): at 1280 × 800 and 1024 × 768 the second line was
+//   left out, B's column being under 200 px. A phone shows what changed
+//   alone, or with the guide pill up in a short well neither, and at every
+//   size a screen reader reads both.
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
 //   its top and its height from before OFFER is pressed, as the offer
 //   lands, as NEXT passes on it and the next grows and lands, and as TAKE
@@ -62,7 +67,13 @@
 //   stands beside those buttons), with the guide pill up, NEXT's
 //   toast (*Skipped B. …*), with the next offer already in B, covers
 //   neither B nor a control; with the pill gone it covers no control, B
-//   being the first thing it may stand over.
+//   being the first thing it may stand over. On a tablet held upright
+//   (768 × 1024) it covers neither, pill or no pill.
+// - Under the hood, from 701 × 900 to 2560 × 1300 with a mouse and on five
+//   touch tablets, at least as many of Glass Pad's knobs are in sight as
+//   before #526, and every name and value is whole. On Two Minds no bar
+//   moves while BRIGHT turns, though the cutoff's reading changes length
+//   (893 Hz, 1.06 kHz: nine bars moved 6.6 px).
 // - In a narrow window with a mouse (600 × 800, a phone's layout) the well's
 //   two buttons are whole, the stage's glyph and its key both in it, and the
 //   sound's face stands clear of them.
@@ -78,14 +89,13 @@
 //   hood its heading and says so, where the pane was blank.
 //
 // What it does not claim: anything else of the toast lane, which may stand
-// over the well (#517), over B on a desk or a tablet, and over the controls
-// on a phone on its side, where nothing is free of one (web-runtime.md
-// § Toasts); that the sound's
-// face holds still sideways when B fills (it makes room), or, on a tablet
+// over the well (#517), over B on a desk or a tablet on its side, and over
+// the controls on a phone on its side, where nothing is free of one
+// (web-runtime.md § Toasts); that the sound's face holds still sideways when B fills (it makes room), or, on a tablet
 // or a desk, up and down (on a touch screen the two faces step down under
 // the corner's row, a layout shift of the well under 0.01, and in a well
 // under 486 px wide they stand two lines higher); B's second line on a
-// phone (left out); the velocity tick on a phone on its side, where the
+// phone's screen (a screen reader reads it); the velocity tick on a phone on its side, where the
 // dial (44 px) is as wide as its cell and the tick stands over the ring's
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
@@ -100,14 +110,14 @@ const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
-  { width: 375, height: 667, touch: PHONE, phone: true },
-  { width: 390, height: 664, touch: PHONE, phone: true },
-  { width: 390, height: 844, touch: PHONE, phone: true },
-  { width: 667, height: 375, touch: PHONE, phone: true, side: true },
-  { width: 844, height: 390, touch: PHONE, phone: true, side: true },
-  { width: 1024, height: 768, touch: { hasTouch: true }, phone: false },
-  { width: 1280, height: 800, touch: {}, phone: false },
-  { width: 1440, height: 900, touch: {}, phone: false },
+  { width: 375, height: 667, touch: PHONE, phone: true, says: [] },
+  { width: 390, height: 664, touch: PHONE, phone: true, says: [] },
+  { width: 390, height: 844, touch: PHONE, phone: true, says: ["what"] },
+  { width: 667, height: 375, touch: PHONE, phone: true, side: true, says: ["what"] },
+  { width: 844, height: 390, touch: PHONE, phone: true, side: true, says: ["what"] },
+  { width: 1024, height: 768, touch: { hasTouch: true }, phone: false, says: ["what", "how"] },
+  { width: 1280, height: 800, touch: {}, phone: false, says: ["what", "how"] },
+  { width: 1440, height: 900, touch: {}, phone: false, says: ["what", "how"] },
 ];
 
 // The layout shift of PERFORM's column and well: an entry one of whose
@@ -211,10 +221,12 @@ const WELL = ({ minWell, minFace, short }) => {
   return out;
 };
 
-/** The velocity tick against its dial's ring: px clear (negative: over). */
+/** The velocity tick against its dial's ring: px clear (negative: over), or
+ *  what is missing: the tick is there only where velocity turns something
+ *  (BRIGHT both ways on Glass Pad). */
 const VEL_CLEAR = () => {
   const vel = document.querySelector(".pf-knob.vel .pf-k-vel");
-  if (!vel || !vel.getClientRects().length) return null;
+  if (!vel || !vel.getClientRects().length) return "no velocity tick";
   const s = vel.closest(".pf-knob").querySelector("svg").getBoundingClientRect();
   const v = vel.getBoundingClientRect();
   // The ring's outer edge: the travel's radius and half its stroke, of the
@@ -284,15 +296,45 @@ const HEAD_CUT = () => {
     .map((b) => `${b.textContent}: ${b.scrollWidth} × ${b.scrollHeight} in ${b.clientWidth} × ${b.clientHeight}, to ${Math.round(b.getBoundingClientRect().right)} of ${Math.round(edge)}`);
 };
 
-/** B's words: whether the second line (where it grew from, how to hear it)
- *  is shown, and how far they start over B's floor (82% of its box; + is
- *  over it). */
+/** B's label in each word an offer can be aimed by (B · MORE RESTLESS; the
+ *  page's own list): those that take two lines, or stand under one of the
+ *  well's controls or past its edge. */
+const AIMED_LABELS = async () => {
+  const { PALETTE } = await import("/words.js");
+  const label = document.querySelector(".pf-offer-label");
+  const said = label.textContent;
+  const well = document.querySelector(".pf-well").getBoundingClientRect();
+  const ctls = [...document.querySelectorAll(".pf-corner button, .pf-blend-slot")].map((e) => e.getBoundingClientRect());
+  const out = PALETTE.flatMap((c) => c.aim).flatMap((word) => {
+    label.textContent = `B · ${word}`;
+    const words = document.createRange();
+    words.selectNodeContents(label);
+    const r = words.getBoundingClientRect();
+    return [
+      ...(new Set([...words.getClientRects()].map((l) => Math.round(l.top))).size > 1 ? [`${word}: two lines`] : []),
+      ...(ctls.some((c) => r.left < c.right && c.left < r.right && r.top < c.bottom && c.top < r.bottom) ? [`${word}: under a control`] : []),
+      ...(r.left < well.left || r.right > well.right ? [`${word}: past the well's edge`] : []),
+    ];
+  });
+  label.textContent = said;
+  return out;
+};
+/** B's words on the screen, in order: `what` changed, and `how` (where it
+ *  grew from, how to hear it); and, where they start more than 4 px over B's
+ *  floor (82% of its box), by how many. A line kept for a screen reader
+ *  alone is clipped to nothing, and is not on the screen. */
 const B_WORDS = () => {
   const b = document.querySelector(".pf-offer").getBoundingClientRect();
   const body = document.querySelector(".pf-offer-body");
-  const how = document.querySelector(".pf-offer-how");
-  const w = body.getClientRects().length ? body.getBoundingClientRect() : null;
-  return { how: !!(how && how.getClientRects().length && how.getBoundingClientRect().height), over: w ? Math.round(b.top + 0.82 * b.height - w.top) : 0 };
+  const shown = (e) => {
+    if (!e || !e.getClientRects().length) return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 1 && r.height > 1 && getComputedStyle(e).clipPath === "none";
+  };
+  if (!shown(body)) return [];
+  const out = ["what", "how"].filter((k) => shown(body.querySelector(k === "what" ? ".pf-offer-line" : ".pf-offer-how")));
+  const over = Math.round(b.top + 0.82 * b.height - body.getBoundingClientRect().top);
+  return over > 4 ? [...out, `${over} px over its floor`] : out;
 };
 
 /** `name`, from the presets, on PERFORM: by the bank's sheet on a phone. */
@@ -310,7 +352,7 @@ async function openOnPerform(page, app, name, phone) {
   return app.reached();
 }
 
-for (const { width, height, touch, phone, side } of SIZES) {
+for (const { width, height, touch, phone, says } of SIZES) {
   test.describe(`${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...touch });
 
@@ -325,9 +367,6 @@ for (const { width, height, touch, phone, side } of SIZES) {
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column, filled, against its first frame").toEqual(first);
       expect(await shiftIn(page, browserName), "PERFORM's layout shift on boot").toBeLessThan(0.01);
       await expect.poll(() => page.evaluate(PADS), "what is wrong with the pad row").toEqual([]);
-      // On its side the dial is as wide as its cell: the tick stands over
-      // the ring's corner there (not claimed).
-      expect(side ? 2 : await page.evaluate(VEL_CLEAR), "px between the velocity tick and BRIGHT's ring").toBeGreaterThanOrEqual(2);
     });
 
     test(`B's label stands under none of the well's controls, B says all its words on a desk, and nothing moves when B fills, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app, browserName }) => {
@@ -353,11 +392,65 @@ for (const { width, height, touch, phone, side } of SIZES) {
         ];
       });
       expect(over, "what B's label or words stand under").toEqual([]);
-      // On a tablet and a desk B says where it grew from and how to hear it,
-      // under its floor; on a phone what changed alone (not claimed).
-      const words = await page.evaluate(B_WORDS);
-      expect(words.how, "B's second line is shown").toBe(!phone);
-      expect(phone ? 0 : words.over, "px B's words start over its floor").toBeLessThanOrEqual(4);
+      expect(await page.evaluate(AIMED_LABELS), "an aimed offer's label").toEqual([]);
+      // On a tablet and a desk B says all of it, under its floor; on a phone
+      // what changed alone, and in a well too short for a line (the guide
+      // pill up) its face and its label stand alone. Whatever the screen
+      // leaves out, a screen reader still reads.
+      expect(await page.evaluate(B_WORDS), "B's words on the screen").toEqual(says);
+      const read = await page.locator(".pf-offer").ariaSnapshot();
+      const { what, how } = await page.evaluate(() => ({ what: document.querySelector(".pf-offer-line").textContent, how: document.querySelector(".pf-offer-how").textContent }));
+      expect(what.length * how.length, "B has words to say").toBeGreaterThan(0);
+      expect(read, "what changed, for a screen reader").toContain(what);
+      expect(read, "where B grew from and how to hear it, for a screen reader").toContain(how);
+    });
+  });
+}
+
+// On its side a phone's dial is as wide as its cell, and the tick stands over
+// the ring's corner there (not claimed).
+for (const { width, height, touch, phone } of SIZES.filter((s) => !s.side)) {
+  test.describe(`${width} × ${height}, the velocity tick`, () => {
+    test.use({ viewport: { width, height }, ...touch });
+
+    test(`the tick saying velocity plays BRIGHT stands clear of its dial's ring at ${width} × ${height}`, async ({ page, app }) => {
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await openOnPerform(page, app, "Glass Pad", phone);
+      await app.engine((timeout) => expect(page.locator(".pf-knob.vel .pf-k-vel"), "velocity plays BRIGHT on Glass Pad").toBeVisible({ timeout }), { ms: 60_000 });
+      expect(await page.evaluate(VEL_CLEAR), "px between the velocity tick and BRIGHT's ring").toBeGreaterThanOrEqual(2);
+    });
+  });
+}
+
+/** The hood's rows in sight, as its heading counts them ("3 of 9"): those
+ *  whose middle is. */
+const ROWS_IN_SIGHT = () => {
+  const box = document.querySelector(".pf-hood-grid").getBoundingClientRect();
+  return [...document.querySelectorAll(".pf-hood-row")]
+    .map((r) => r.getBoundingClientRect())
+    .filter((b) => b.height && (b.top + b.bottom) / 2 >= box.top && (b.top + b.bottom) / 2 <= box.bottom).length;
+};
+// How many of Glass Pad's knobs were in sight before #526 at each size, at
+// rest or with B full, whichever was more: two side by side from 376 px of
+// hood, their names cut. No size shows fewer now, and none is cut.
+const ROWS_BEFORE = [
+  { of: "a desk", touch: {}, sizes: [[701, 900, 5], [1024, 768, 3], [1180, 700, 2], [1181, 720, 2], [1280, 720, 4], [1280, 800, 6], [1366, 768, 6], [1400, 900, 9], [1440, 900, 9], [1536, 730, 6], [1536, 864, 9], [1600, 900, 9], [1920, 950, 9], [2560, 1300, 9]] },
+  { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768, 3], [1180, 820, 3], [1366, 1024, 6], [768, 1024, 3], [820, 1180, 3]] },
+];
+for (const { of, touch, sizes } of ROWS_BEFORE) {
+  test.describe(`under the hood on ${of}`, () => {
+    test.use({ viewport: { width: 1024, height: 768 }, ...touch });
+
+    test(`no window of ${of} shows fewer of the knobs under the hood than it did, each value and name whole`, async ({ page, app }) => {
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await app.openOnPerform("Glass Pad");
+      await app.reached();
+      await app.engine((timeout) => expect(page.locator(".pf-hood-row").nth(8), "Glass Pad's knobs, nine or more").toBeAttached({ timeout }), { ms: 60_000 });
+      for (const [width, height, before] of sizes) {
+        await page.setViewportSize({ width, height });
+        await expect.poll(() => page.evaluate(ROWS_IN_SIGHT), `rows in sight at ${width} × ${height}`).toBeGreaterThanOrEqual(before);
+        expect(await page.evaluate(WHOLE), `what is cut under the hood at ${width} × ${height}`).toEqual([]);
+      }
     });
   });
 }
@@ -435,13 +528,18 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
 // the guide pill up, in the pill's place. With the pill gone the well is the
 // one band free of controls, and the toast stands over B there, never over a
 // control (at 360 × 640, beside the corner's buttons: across the screen it
-// met them or BLEND). Each NEXT here has the next offer grown and waiting, so
-// B is full while its toast is up, whatever the machine.
-for (const { width, height, touch } of [{ width: 360, height: 640, touch: PHONE }, ...SIZES.filter((s) => s.phone && !s.side)]) {
+// met them or BLEND). A tablet held upright has a band over the controls for
+// it, pill or no pill, and it never stands over B (`may`). Each NEXT here has
+// the next offer grown and waiting, so B is full while its toast is up,
+// whatever the machine.
+for (const { width, height, touch, may } of [
+  ...[{ width: 360, height: 640, touch: PHONE }, ...SIZES.filter((s) => s.phone && !s.side)].map((s) => ({ ...s, may: ["B"] })),
+  { width: 768, height: 1024, touch: { hasTouch: true }, may: [] },
+]) {
   test.describe(`${width} × ${height}, NEXT's toast`, () => {
     test.use({ viewport: { width, height }, ...touch });
 
-    test(`NEXT's toast stands over neither B nor a control, and over B before a control once the guide pill has gone, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
+    test(`NEXT's toast stands over neither B nor a control, ${may.length ? "and over B before a control once the guide pill has gone" : "the guide pill up or gone"}, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", true);
       const OFFER_MS = await app.offerBudget({ waits: 3 });
@@ -460,7 +558,7 @@ for (const { width, height, touch } of [{ width: 360, height: 640, touch: PHONE 
       await expect(page.locator("#guide")).toBeHidden();
       await passOn(page, app);
       await expect(offer).toHaveClass(/\bready\b/);
-      await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => c !== "B"), { message: "the controls NEXT's toast covers, the pill gone and B full", timeout: SETTLE_MS }).toEqual([]);
+      await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => !may.includes(c)), { message: "what NEXT's toast covers that it may not, the pill gone and B full", timeout: SETTLE_MS }).toEqual([]);
     });
   });
 }
@@ -541,6 +639,34 @@ test.describe("a laptop, 1280 × 800", () => {
     await expect(scope).not.toHaveClass(/\bon\b/);
   });
 
+  test("under the hood no bar moves while a control turns, whatever its values say", async ({ page, app }) => {
+    await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+    await app.openOnPerform("Two Minds");
+    await app.reached();
+    const bars = () => page.locator(".pf-hood-track").evaluateAll((ts) => ts.map((t) => [t.getBoundingClientRect().left, t.getBoundingClientRect().width]));
+    const cutoff = () => page.locator(".pf-hood-row", { hasText: /^filter cutoff/ }).locator(".pf-hood-val").textContent();
+    await expect(page.locator(".pf-hood-row", { hasText: /^filter cutoff/ })).toHaveCount(1);
+    const before = await bars();
+    const said = new Set([(await cutoff()).length]);
+    // BRIGHT by a finger's or a mouse's drag, down past where the cutoff is
+    // said in Hz and up past where it is in kHz ("893 Hz", "1.06 kHz").
+    const ring = await page.locator('.pf-knob[data-index="0"] svg').boundingBox();
+    const [x, y] = [ring.x + ring.width / 2, ring.y + ring.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    const moved = [];
+    for (const dy of [20, 40, 60, 80, 40, 0, -20, -40, -60, -80]) {
+      await page.mouse.move(x, y + dy, { steps: 3 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      said.add((await cutoff()).length);
+      const now = await bars();
+      moved.push(...now.map(([l, w], i) => Math.max(Math.abs(l - before[i][0]), Math.abs(w - before[i][1]))));
+    }
+    await page.mouse.up();
+    expect(said.size, "the cutoff's readings, of more than one length").toBeGreaterThan(1);
+    expect(Math.max(...moved), "px the farthest bar moved").toBeLessThanOrEqual(0.1);
+  });
+
   test("under the hood every value and name is whole, two LFOs say which is which, and a hood that scrolls says so", async ({ page, app }) => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
     await app.openOnPerform("Two Minds");
@@ -548,7 +674,10 @@ test.describe("a laptop, 1280 × 800", () => {
     await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
     await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
     await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood").toEqual([]);
-    // It scrolls here: the count is of the rows in sight, and the cut edge fades.
+    // Every knob is in sight here. In a shorter window it scrolls: the count
+    // is of the rows in sight, and the cut edge fades.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood at 1280 × 720").toEqual([]);
     await expect(hood).toHaveClass(/\bscrolls\b/);
     await expect(hood).toHaveClass(/\bcut-bottom\b/);
     await expect(hood).not.toHaveClass(/\bcut-top\b/);
@@ -563,6 +692,7 @@ test.describe("a laptop, 1280 × 800", () => {
     await expect(row).toHaveClass(/\bdown\b/);
     await row.dispatchEvent("pointercancel");
     await expect(row).not.toHaveClass(/\bdown\b/);
+    await page.setViewportSize({ width: 1280, height: 800 });
 
     // The balance toward its far ends is ten characters ("a +12.8 dB"),
     // one more than the old column held: BODY turned down takes Long Way

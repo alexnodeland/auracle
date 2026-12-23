@@ -289,8 +289,8 @@ test("a change under a toast waits while the pointer rests on it, and the toast 
   await expect.poll(async () => boxesMeet(await receipt.boundingBox(), await strip.boundingBox()), "the receipt over the strip once the pointer has left it").toBe(false);
 });
 
-/** The guide pill standing aside for the toast (PERFORM at 375 × 667
- *  with the XY pad up, where nothing else is free): its × out of reach,
+/** The guide pill standing aside for the toast (PERFORM at 375 × 667,
+ *  where nothing else is free, with the face or the XY pad up): its × out of reach,
  *  and its step still a status in the accessibility tree, heard as each
  *  step comes up (accessibility.md). Hidden whole, it left the tree. */
 async function pillAside(page) {
@@ -300,11 +300,12 @@ async function pillAside(page) {
   await expect(pill.getByRole("button", { name: "Stop showing these" }), "the pill's ×").toHaveCount(0);
 }
 
-/** PERFORM crowded: the XY pad up under the receipt (from the keyboard),
- *  where the well, a picture the receipt may stand over, was; the receipt
- *  covers nothing, the pill standing aside for it, and Esc puts the face
- *  back. */
-async function xyCrowded(page) {
+/** PERFORM crowded: the pill standing aside for the receipt with the face
+ *  up; then the XY pad up under it (from the keyboard), where the well, a
+ *  picture the receipt may stand over, was: the receipt covers nothing, the
+ *  pill standing aside for it still, and Esc puts the face back. */
+async function crowdedPerform(page) {
+  await pillAside(page);
   await page.locator(".pf-xy-btn").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".pf-xy")).toBeVisible();
@@ -319,7 +320,7 @@ for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
     // What else holds at a level, at this size: the pill standing aside on
     // a crowded PERFORM.
-    const alsoAt = Object.fromEntries(LEVELS.map((l) => [l, crowded && l === "perform" ? xyCrowded : async () => {}]));
+    const alsoAt = Object.fromEntries(LEVELS.map((l) => [l, crowded && l === "perform" ? crowdedPerform : async () => {}]));
 
     test(`on a phone at ${width} × ${height} a pick's receipt covers no control and no heading at any level, and a swipe up puts it away`, async ({ page, app }) => {
       await app.boot();
