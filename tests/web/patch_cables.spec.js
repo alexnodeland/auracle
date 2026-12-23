@@ -11,7 +11,7 @@
 // measurement nobody is waiting on, which then finishes, is the worker's
 // own rule, held in tests/worker/background.test.mjs.
 const { test, expect, goLevel, openCatalog, openKeys, PERFORM_SEED } = require("./fixtures");
-const { openPreset, tapsHeard, landLevels } = require("./patch_page.js");
+const { openPreset, tapsHeard, landLateLevels } = require("./patch_page.js");
 
 /** Each level's light and bars, by the app's own rule (patch.js `cableLight`,
  *  `cableBars`, which apps/web/tests/cables.test.mjs holds to its numbers). */
@@ -420,11 +420,10 @@ test("a level that lands after its note ended is not drawn", async ({ page, app 
   const rest = (await drawn(page)).wires;
   const taps = tapsHeard(page);
   await page.keyboard.down("a");
-  const n = await taps;
-  await page.keyboard.up("a");
-  await expect(page.locator("#rack-svg")).not.toHaveClass(/\bflowing\b/);
   // The late one, at a level no cable of this sound rests at.
-  await landLevels(page, Array(n).fill(-40));
+  const landed = landLateLevels(page, Array(await taps).fill(-40));
+  await page.keyboard.up("a");
+  await landed;
   expect((await drawn(page)).wires).toEqual(rest);
 });
 

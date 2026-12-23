@@ -279,12 +279,21 @@ const tapsHeard = (page) => page.evaluate(() => new Promise((done) => {
 }));
 
 /** Hand the page a reading of the live meter (dB, one per tap), as the audio
- *  thread would, and return once its handler has run. */
-const landLevels = (page, db) => page.evaluate((levels) => {
-  const data = { type: "meter", db: levels };
-  window.__aur.getLive().node.port.dispatchEvent(new MessageEvent("message", { data }));
-}, db);
+ *  thread would, the moment the cables stop flowing: after the page has put
+ *  the meter off, and before the audio thread can answer that it is. Resolves
+ *  once its handler has run. */
+const landLateLevels = (page, db) => page.evaluate((levels) => new Promise((done) => {
+  const svg = document.getElementById("rack-svg");
+  const watch = new MutationObserver(() => {
+    if (svg.classList.contains("flowing")) return;
+    watch.disconnect();
+    const data = { type: "meter", db: levels };
+    window.__aur.getLive().node.port.dispatchEvent(new MessageEvent("message", { data }));
+    done();
+  });
+  watch.observe(svg, { attributes: true, attributeFilter: ["class"] });
+}), db);
 
 module.exports = {
-  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLateLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };
