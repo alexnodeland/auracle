@@ -1770,7 +1770,15 @@ knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
 The caption is two names, or one and how many more where two would run
-past 24 characters or say a word twice (`knobCaption`). Where a rack has
+past 24 characters or say a word twice (`knobCaption`), or where either
+would run past a line of a phone's cell, 14 characters (`CAPTION_LINE`:
+98 px of a 112 px cell at 360 px wide). On a phone held upright a caption
+that takes two lines breaks between its parts and nowhere else: between the
+two names (*decay ·* over *chorus rate +2*), or between a module and its
+knob (*filter* over *resonance +1*). `captionParts` cuts it there and
+`paintCaption` sets each part whole on a line (`.pf-k-part`); left to break
+where the words fitted, *attack · supersaw* stood over *mix +2*, and which
+captions broke so was the dealt sound's. Where a rack has
 two modules of one title, each is numbered, left to right as the rack lays
 them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
 source above: the worker numbers the `names` it sends (`rackKnobNames`,

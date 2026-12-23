@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf, captionParts, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -935,13 +935,9 @@ export function createPerform(host) {
         const oneWay = halfLo ? w.high : halfHi ? w.low : null;
         if (!search && oneWay) k.sub.dataset.short = `→ ${oneWay}`;
         else delete k.sub.dataset.short;
-        k.sub.textContent = search
-          ? k.asking
-            ? askWords(w, v)
-            : ""
-          : oneWay
-            ? `turns toward ${oneWay} only`
-            : knobCaption(w.knobs.map(([a]) => a));
+        if (search) k.sub.textContent = k.asking ? askWords(w, v) : "";
+        else if (oneWay) k.sub.textContent = `turns toward ${oneWay} only`;
+        else paintCaption(k.sub, w.knobs.map(([a]) => a));
         // A sentence a player can read, not the measurement: addresses,
         // purity and σ are the engineer's, and live in the docs and the
         // under-the-hood strip, not on the knob.
@@ -1721,6 +1717,16 @@ export function createPerform(host) {
   // twice.
   function knobCaption(addrs) {
     return captionOf(knobNames(addrs.map(knobOf)));
+  }
+
+  // …drawn in its parts (words.js `captionParts`), which a phone keeps each
+  // whole on a line (the stylesheet's `.pf-k-part`): the words are the same
+  // text. Written only when they change.
+  function paintCaption(sub, addrs) {
+    const text = knobCaption(addrs);
+    if (sub.textContent === text && (sub.firstElementChild || !text)) return;
+    const parts = captionParts(text, addrs.length ? knobWord(addrs[0]) : "");
+    sub.replaceChildren(...parts.flatMap((p, i) => (i ? [" ", el("span", "pf-k-part", p)] : [el("span", "pf-k-part", p)])));
   }
 
   function onKnob(k, fromMidi) {

@@ -9348,6 +9348,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      one-way arrow takes one. In the label's own size: an arrow's line sets
      its words at 0 (`data-short`), and an em of it is nothing. */
   .pf-k-sub { min-height: calc(2 * 1.3 * var(--t-label)); line-height: 1.3; }
+  /* A list of knobs that takes both lines breaks between its two names, a
+     knob's name between its module and its own (words.js `captionParts`),
+     and nowhere else: broken where the words fitted, "decay · chorus" stood
+     over "rate +2". Each part fits a line at 360 px (`CAPTION_LINE`), so the
+     words take two lines at most, whatever the sound. */
+  .pf-k-part { display: inline-block; max-width: 100%; }
+}
+@media (max-width: 359px) and (min-height: 501px) {
+  /* With larger text (312 px wide) a cell is 96 px, a line of 14 characters
+     98: it takes 2 px of the gap at each side. */
+  .pf-deck .pf-k-sub { max-width: calc(100% + 4px); }
 }
 /* A shorter phone (375 x 667, 390 x 664 with Safari's bars) keeps what to
    do: the line over the controls (how many reach the patch, turn an amber

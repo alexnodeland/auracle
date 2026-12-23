@@ -57,8 +57,10 @@ the hood's rows, a list that scrolls. A control that turns only one way says
 so as an arrow and its end's word (*→ bright*); the sentence is its name for
 a screen reader and in its tooltip. The line under each control keeps two
 lines' room whether it says anything or not, so nothing moves when a
-measurement lands; on a phone on its side the arrow stands over its word
-where the two don't fit side by side.
+measurement lands; where it names two knobs and one line won't hold them,
+each has a line of its own (*decay ·* over *chorus rate +2*). On a phone on
+its side the arrow stands over its word where the two don't fit side by
+side.
 
 On a phone held upright with the keys down, the line over the controls
 says how many reach the patch, what it is listening to, and to turn an
