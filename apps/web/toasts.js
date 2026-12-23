@@ -441,3 +441,27 @@ export function bannerColumn(picture, reserved = [], { gap = LANE_GAP, inset = L
   }
   return narrowed && right > left ? { left, right } : null;
 }
+
+/** Where a banner may be narrowed to beside the controls in a picture's
+ *  corners, of any height and one beside another (PERFORM's well: XY and the
+ *  stage button, 44 px tall, in the well's top right): the picture's inside,
+ *  `gap` clear of each, as `{left, right}`, or null when no corner holds
+ *  one. A corner's controls start within twice `inset` of the picture's
+ *  side, and each next one within that of the last. */
+export function besideCorner(picture, reserved = [], { gap = LANE_GAP, inset = LANE_INSET } = {}) {
+  const E = 0.5;
+  const p = picture;
+  const mid = (p.left + p.right) / 2;
+  const inside = reserved.filter((r) => r.top >= p.top - E && r.bottom <= p.bottom + E);
+  let left = p.left;
+  let right = p.right;
+  for (const r of inside.filter((r) => r.left >= mid && r.right <= p.right + E).sort((a, b) => b.right - a.right)) {
+    if (r.right >= right - 2 * inset - E) right = Math.min(right, r.left);
+  }
+  for (const r of inside.filter((r) => r.right <= mid && r.left >= p.left - E).sort((a, b) => a.left - b.left)) {
+    if (r.left <= left + 2 * inset + E) left = Math.max(left, r.right);
+  }
+  if (left === p.left && right === p.right) return null;
+  const column = { left: left === p.left ? p.left + inset : left + gap, right: right === p.right ? p.right - inset : right - gap };
+  return column.right > column.left ? column : null;
+}

@@ -2652,7 +2652,14 @@ steps down until one is:
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
-5. then it keeps clear of the strips and panels, as it did before #517,
+5. on a phone held upright, while B holds an offer, the banner over B
+   beside the buttons in the well's corner (`besideCorner` in toasts.js:
+   controls of any height, the first within twice `LANE_INSET` of the
+   picture's side), in 200 px or more (`LANE_BESIDE`): at 360 × 640 with the
+   guide pill gone, where 37 px are left between those buttons and BLEND and
+   a banner needs 46. It is 219 px wide there and 81 tall, its action under
+   its words;
+6. then it keeps clear of the strips and panels, as it did before #517,
    and failing that stands in its corner.
 
 The last rung is reached with the keys' drawer up on a phone with larger
@@ -2664,11 +2671,7 @@ them down by a pick's receipt: at 844 × 390 with HOW IT WORKS up, and at
 667 × 375 in each of the well's modes, it stands over the knobs' labels
 and their one-way lines (at 667 × 375 over the top 11 px of the well's XY
 and stage buttons too, their middles free), as on main before #520 (the
-same places, a few pixels apart). And at 360 × 640 once the guide pill has
-gone and B is full, NEXT's toast reaches it: 37 px are left between the
-corner's buttons and BLEND, and it stands over the second row of knobs'
-names. (At 375 × 667 that band is 64 px, and the toast stands there, over
-the two faces and no control.) At 1280 × 720 with the XY pad up the
+same places, a few pixels apart). At 1280 × 720 with the XY pad up the
 receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
 PATCH stop, also as before; a short toast stands free. Nothing is free
 there to move it to.
