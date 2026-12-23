@@ -9512,6 +9512,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-deck .pf-k-sub { height: calc(2 * 1.3 * var(--t-label)); }
   .pf-deck .pf-k-sub[data-short] { overflow: visible; overflow-wrap: normal; }
 }
+/* "listening…" (66 px) is wider than a cell six across (42 px at 667 x 375,
+   56 at 844 x 390), and each ran into the next. A control's line has two
+   lines' room there: every other control says it on the second, each over
+   its own cell's middle, the row's first and last inside the column. */
+@media (max-height: 500px) and (max-width: 999px) {
+  body:not(.keys-open) .pf-deck .pf-k-wait { left: 50%; right: auto; transform: translateX(-50%); }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(6n + 1) .pf-k-wait { left: 0; transform: none; }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(6n) .pf-k-wait { left: auto; right: 0; transform: none; }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(even) .pf-k-wait { top: calc(1.3 * var(--t-label)); }
+}
 /* Narrow phones, word by word (#520): PERFORM's two tabs each take their
    words' width and share the rest (in two equal halves "under the hood"
    was cut, 80 px in 78 at 375 px). */
@@ -9532,6 +9542,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-actions { flex: 0 1 auto; }
   .pf-actions .pf-disclose, .pf-ctlhead .lv-panes [role="tab"] { min-width: min-content; white-space: normal; line-height: 1.2; }
   .pf-actions .pf-disclose { display: inline-flex; align-items: center; text-align: left; }
+  /* Six names over 42 px cells: spaced as elsewhere they ran together
+     ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
+  .pf-deck .pf-k-name { letter-spacing: 0.02em; }
 }
 /* With the keys up on its side the pads stand s1 under the controls: a
    control with nothing to say keeps two lines' room under its name, and
