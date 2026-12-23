@@ -23,10 +23,11 @@ import {
   mapLayout,
   MAP_MARK_REACH,
   MAP_TRACK_ROOM,
-  MAP_TRACK_ROOM_NARROW,
+  MAP_TRACK_ROOM_NARROW_MOUSE,
   MAP_EDGE_GAP,
   MAP_FOCUS_RING,
   MAP_MARK_ROOM,
+  mapTrackRoom,
   directionOnScreen,
   setStyles,
   arrowLength,
@@ -567,13 +568,12 @@ test("no sound is drawn under the map's SOUND / TASTE switch or its track: every
   for (const { screen, w, h, tog } of [...SCREENS, ...SHORT]) {
     for (let seed = 1; seed <= 30; seed++) {
       for (const pts of [edgePool(seed), topRowPool(seed), cornerPool(seed)]) {
-        const f = mapFrame(w, h, pts.length, { track: true, tog });
-        const reach = f.s0 * MAP_MARK_REACH;
-        const trackRoom = w < 520 ? MAP_TRACK_ROOM_NARROW : MAP_TRACK_ROOM;
+        const f = mapFrame(w, h, pts.length, { track: true, tog, coarse: tog === TOUCH });
+        const barTop = h - mapTrackRoom(w, tog === TOUCH);
         for (const [id, q] of mapLayout(pts, f.box, f.minD)) {
           const d = fromSwitch(q, tog);
           assert.ok(d >= MAP_MARK_ROOM + MAP_EDGE_GAP - 1e-9, `${screen}, seed ${seed}: sound ${id} at (${q.x.toFixed(1)}, ${q.y.toFixed(1)}) is ${d.toFixed(1)} px from the switch, under ${(MAP_MARK_ROOM + MAP_EDGE_GAP).toFixed(1)}`);
-          assert.ok(q.y + reach <= h - trackRoom + 1e-9, `${screen}, seed ${seed}: sound ${id} at y ${q.y.toFixed(1)} reaches under the track (its top at ${h - trackRoom})`);
+          assert.ok(q.y + MAP_MARK_ROOM + MAP_EDGE_GAP <= barTop + 1e-9, `${screen}, seed ${seed}: sound ${id} at y ${q.y.toFixed(1)} is under ${(MAP_MARK_ROOM + MAP_EDGE_GAP).toFixed(1)} px from the track's bar (its top at ${barTop})`);
         }
       }
     }
@@ -751,6 +751,87 @@ test("every sound can be hit on a map too short for one below the switch: each h
         const lost = pts.map((p) => p.id).filter((id) => !canBeHit(id, pos, f.s0 * MAP_MARK_REACH, map));
         assert.deepEqual(lost, [], `${map.screen}, the ${name} pool of seed ${seed}: no press opens ${lost.length} of its sounds`);
       }
+    }
+  }
+});
+
+// On a narrow map (under 520 px) the track's label stands over the track,
+// and the bar is 65 px tall under a finger, 57 with a mouse (#529). The
+// layout spreads the sounds to the bottom margin a narrow map has always
+// kept with the track (78 px), and stops each at the bar's own top edge,
+// a mark's room (the keyboard's ring) and MAP_EDGE_GAP above it: no sound under the bar or its label, and the room above the bar the
+// sounds'. TASTE's map's canvas as measured in Chromium: a 390 × 844 phone's
+// (340 × 596), a 375 × 667 phone's (325 × 404), a 360 × 640 phone's
+// (310 × 377) and a 640 × 360 phone's on its side (494 × 176, the phone on
+// its side whose map is under 520 px: a 667 × 375 one's is 521 px wide, an
+// 844 × 390 one's 698), with touch; and a 480 × 800 window's with a mouse
+// (430 × 552). Each with the switch's box as that pointer draws it.
+const NARROW_MAPS = [
+  ["a 390 × 844 phone", 340, 596, true],
+  ["a 375 × 667 phone", 325, 404, true],
+  ["a 360 × 640 phone", 310, 377, true],
+  ["a 640 × 360 phone on its side", 494, 176, true],
+  ["a 480 × 800 window with a mouse", 430, 552, false],
+].map(([screen, w, h, coarse]) => ({ screen, w, h, coarse, tog: coarse ? TOUCH : MOUSE }));
+/** The bar's top edge on the map, in px from its top, as style.css draws
+ *  it and as measured on those screens: 12 px in from the foot, 65 px tall
+ *  under a finger and 57 with a mouse. */
+const narrowBarTop = ({ h, coarse }) => h - 12 - (coarse ? 65 : 57);
+/** 40 sounds spread as `seed` deals them, with twelve more crowding in
+ *  past their foot when `crowd`, so the opening up pushes marks toward the
+ *  bar. */
+function narrowPool(seed, crowd) {
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const pts = [];
+  for (let i = 0; i < 40; i++) pts.push({ id: i, x: rnd() * 4, y: rnd() * 4 });
+  if (crowd) for (let k = 0; k < 12; k++) pts.push({ id: 40 + k, x: 1 + k * 0.15, y: 4.6 + rnd() * 0.2 });
+  return pts;
+}
+
+test("on a narrow map no sound is drawn under the track's bar or its label: every mark, its reach and the keyboard's ring, stays clear of the bar's top edge, under a finger and with a mouse", async (t) => {
+  for (const sc of NARROW_MAPS) {
+    await t.test(sc.screen, () => {
+      const barTop = narrowBarTop(sc);
+      assert.equal(sc.h - mapTrackRoom(sc.w, sc.coarse), barTop, "the bar's top as the frame has it");
+      for (let seed = 1; seed <= 30; seed++) {
+        for (const pts of [narrowPool(seed, false), narrowPool(seed, true), edgePool(seed)]) {
+          const f = mapFrame(sc.w, sc.h, pts.length, { track: true, tog: sc.tog, coarse: sc.coarse });
+          for (const [id, q] of mapLayout(pts, f.box, f.minD)) {
+            assert.ok(q.y + MAP_MARK_ROOM + MAP_EDGE_GAP <= barTop + 1e-9, `seed ${seed}: sound ${id} at y ${q.y.toFixed(1)} reaches ${(q.y + MAP_MARK_ROOM).toFixed(1)}, past ${(barTop - MAP_EDGE_GAP).toFixed(1)} (the bar's top at ${barTop})`);
+          }
+        }
+      }
+    });
+  }
+  assert.equal(MAP_TRACK_ROOM_NARROW_MOUSE, 12 + 57);
+});
+
+test("on a narrow map the room above the track's bar is the sounds': the lowest sits a mark's room and the gap above the bar, and they are spread to a 78 px margin", async (t) => {
+  for (const sc of NARROW_MAPS) {
+    await t.test(sc.screen, () => {
+      const barTop = narrowBarTop(sc);
+      for (let seed = 1; seed <= 10; seed++) {
+        const pts = narrowPool(seed, false);
+        const f = mapFrame(sc.w, sc.h, pts.length, { track: true, tog: sc.tog, coarse: sc.coarse });
+        const lowest = Math.max(...[...mapLayout(pts, f.box, f.minD).values()].map((q) => q.y));
+        // Nothing between the lowest mark's room and the bar but the gap:
+        // the room above the bar is used, not kept as a band.
+        const left = barTop - (lowest + MAP_MARK_ROOM);
+        assert.ok(left <= MAP_EDGE_GAP + 0.5, `seed ${seed}: the lowest sound's mark ends ${left.toFixed(1)} px above the bar's top, not ${MAP_EDGE_GAP}`);
+        assert.equal(f.box.bottom, 78, "the bottom margin the sounds are spread to");
+      }
+    });
+  }
+});
+
+test("a map 520 px wide or more keeps the track's room as before: its 46 px bar a mark's room and the gap under the bottom margin", () => {
+  for (const [w, h] of [[698, 218], [521, 191], [1100, 560], [1014, 588]]) {
+    for (const coarse of [true, false]) {
+      const f = mapFrame(w, h, 40, { track: true, coarse });
+      assert.equal(f.box.bottom, 96);
+      assert.equal(f.box.foot, h - 96, `${w}×${h}: no lower than the bottom margin`);
+      assert.ok(f.box.foot + MAP_MARK_ROOM + MAP_EDGE_GAP <= h - 12 - 46, `${w}×${h}: the bar's top under it`);
     }
   }
 });

@@ -15,7 +15,9 @@
   than half the bar, leaving a track 57 px long on a 375 px phone and 72 px
   on a 390 px one. On a narrow map (a phone held upright, or a small phone
   on its side) the label now sits over the track, and on a touch screen the
-  track and its **▶** are a finger's height (`taste_phone.spec.js`, #529).
+  track and its **▶** are a finger's height. No sound on the map is drawn
+  under the track or its label, and the sounds still reach down to just
+  above it (`taste_phone.spec.js`, #529).
 - **On a tablet each level is laid out beside the levels' stops, not under
   them.** The stops were made finger-sized there, but the levels left them a
   mouse's room: EVOLVE's stop stood over PERFORM's SPACE dial and over

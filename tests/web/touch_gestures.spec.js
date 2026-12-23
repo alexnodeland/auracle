@@ -398,8 +398,7 @@ function marksOnMap(page, points) {
     const H = Math.max(160, well.clientHeight);
     const pts = points.filter((p) => p.id != null);
     const el = document.getElementById("taste-tog");
-    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight } });
-    const reach = f.s0 * geom.MAP_MARK_REACH;
+    const f = geom.mapFrame(W, H, pts.length, { track: true, coarse: matchMedia("(pointer: coarse)").matches, tog: { right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight } });
     const r = el.getBoundingClientRect();
     const tog = { left: r.left - crt.left, top: r.top - crt.top, right: r.right - crt.left, bottom: r.bottom - crt.top };
     const marks = [...geom.mapLayout(pts, f.box, f.minD)].map(([id, q]) => {
@@ -414,9 +413,10 @@ function marksOnMap(page, points) {
       room: geom.MAP_MARK_ROOM,
       tog,
       top: f.box.top,
-      // The track's top, and the lowest a mark's reach may come.
+      // The track's top, and the lowest a mark may come, its room (the
+      // keyboard's ring round it) included: the frame's foot.
       trackTop: document.getElementById("taste-time").getBoundingClientRect().top - crt.top,
-      reachFoot: H - f.box.bottom + reach,
+      reachFoot: f.box.foot + geom.MAP_MARK_ROOM,
     };
   }, points);
 }

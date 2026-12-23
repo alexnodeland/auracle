@@ -221,25 +221,40 @@ export const MAP_MARK_ROOM = MAP_R_UNSURE + MAP_FOCUS_RING + 0.5;
  *  style.css draws it (`.ts-time`: `--s3` in, 46 px tall). On a narrow map
  *  (`mapFrame`'s `small`, under 520 px, the width style.css's container
  *  query on `.ts-well` lays the bar out in two rows at) the track's label
- *  stands over it, and the bar is 65 px tall on a touch screen, 57 with a
- *  mouse: the frame keeps clear of the taller (`MAP_TRACK_ROOM_NARROW`,
- *  #529). A press there is the track's, not the map's, so no sound is drawn
- *  there. */
+ *  stands over the track, and the bar is 65 px tall on a touch screen
+ *  (`MAP_TRACK_ROOM_NARROW`), 57 with a mouse
+ *  (`MAP_TRACK_ROOM_NARROW_MOUSE`, #529). A press there is the track's, not
+ *  the map's, so no sound is drawn there. */
 export const MAP_TRACK_ROOM = 12 + 46;
 export const MAP_TRACK_ROOM_NARROW = 12 + 65;
+export const MAP_TRACK_ROOM_NARROW_MOUSE = 12 + 57;
 /** The space left between a control over the map and the nearest mark
  *  (`--s1`): a mark never touches it, and a size read in whole px can differ
  *  from the page's by a fraction without bringing one under. */
 export const MAP_EDGE_GAP = 4;
 
+/** Where the track's bar stands on a map `w` px wide, as style.css draws
+ *  it: its top edge, in px up from the map's foot, under a finger
+ *  (`coarse`) or a mouse. The bar is not laid out until there are two
+ *  moments to move between, so its edge is known from the stylesheet
+ *  before it shows, and its first appearance moves no sound. */
+export function mapTrackRoom(w, coarse = true) {
+  if (w >= 520) return MAP_TRACK_ROOM;
+  return coarse ? MAP_TRACK_ROOM_NARROW : MAP_TRACK_ROOM_NARROW_MOUSE;
+}
+
 /** The map's frame for a canvas `w` × `h` CSS px holding `n` sounds: the
- *  margins `mapLayout` keeps (`box`), the mark size the halos are drawn to
+ *  margins `mapLayout` spreads the sounds inside (`box`), the lowest a
+ *  mark's centre may sit (`box.foot`), the mark size the halos are drawn to
  *  (`s0`, sized to the room the sounds share: legible on a small screen,
  *  never crowding a large one), and how near two marks may sit where the
  *  frame has room (`minD`).
- *  With `track`, every mark, its reach included, keeps clear of the track
- *  along the foot (`MAP_TRACK_ROOM`, or `MAP_TRACK_ROOM_NARROW` on a narrow
- *  map, and `MAP_EDGE_GAP` beyond). `tog` is
+ *  With `track`, the bottom margin is 78 px on a narrow map and 96 on a
+ *  wider one, and the foot is the higher of that margin and the track's
+ *  bar's top edge (`mapTrackRoom`, under a finger unless `coarse` is false)
+ *  less `MAP_MARK_ROOM` and `MAP_EDGE_GAP`: every mark, its reach and the
+ *  keyboard's ring included, keeps clear of the bar itself, its label
+ *  included, and the room above it is the sounds'. `tog` is
  *  the SOUND / TASTE switch's box on the map (`{right, bottom}`, in px from
  *  the map's top left, where it stands, as taste.js measures `.ts-tog` at the
  *  size this pointer draws it: 44 px tall on a touch screen). The room it
@@ -247,18 +262,18 @@ export const MAP_EDGE_GAP = 4;
  *  `MAP_EDGE_GAP` beyond them (`box.corner`): no mark's centre is inside it,
  *  so no mark, its reach and the keyboard's ring included, comes under the
  *  switch. The rest of the top is the sounds'. */
-export function mapFrame(w, h, n, { track = false, tog = null } = {}) {
+export function mapFrame(w, h, n, { track = false, tog = null, coarse = true } = {}) {
   const small = w < 520;
   const m = small ? Math.max(22, w * 0.06) : Math.max(48, w * 0.07);
   const s0 = Math.round(Math.max(20, Math.min(32, Math.sqrt((w * h) / Math.max(1, n)) * 0.5)));
-  const reach = s0 * MAP_MARK_REACH;
-  // With the taste-over-time track along the bottom, the sounds keep clear
-  // of it: of its label too, on a narrow map, where it stands over it.
-  const trackRoom = small ? MAP_TRACK_ROOM_NARROW : MAP_TRACK_ROOM;
-  const bottom = track ? Math.max(small ? 78 : 96, trackRoom + MAP_EDGE_GAP + reach) : small ? 40 : 48;
   const room = MAP_MARK_ROOM + MAP_EDGE_GAP;
+  const bottom = track ? (small ? 78 : 96) : small ? 40 : 48;
+  // With the taste-over-time track along the bottom, no sound comes nearer
+  // its bar than a mark's room and the gap: of its label too, on a narrow
+  // map, where the label stands over the track.
+  const foot = track ? Math.min(h - bottom, h - mapTrackRoom(w, coarse) - room) : h - bottom;
   const corner = tog ? { right: tog.right + room, bottom: tog.bottom + room } : null;
-  return { box: { w, h, left: m, right: m, top: small ? 48 : 56, bottom, corner }, s0, minD: s0 * 1.05 };
+  return { box: { w, h, left: m, right: m, top: small ? 48 : 56, bottom, foot, corner }, s0, minD: s0 * 1.05 };
 }
 
 /** LEARNING's small map: each pool point `[{id, x, y}]` min–max scaled into
@@ -317,16 +332,17 @@ export function poolShades(ids, zOf) {
 export const MAP_RANK_PULL = 0.55;
 
 /** Screen positions for the map's pool points `[{id, x, y}]` (the engine's
- *  coordinates) in a box `{w, h, left, right, top, bottom}` (size and px
- *  margins): each axis min–max scaled, pulled toward its ranks, then relaxed
- *  toward no two marks closer than `minD` px, each held toward its own place.
+ *  coordinates) in a box `{w, h, left, right, top, bottom, foot, corner}`
+ *  (size, px margins, the lowest a mark sits, the switch's corner): each
+ *  axis min–max scaled, pulled toward its ranks, then relaxed toward no two
+ *  marks closer than `minD` px, each held toward its own place.
  *  Where the frame has no room for that, marks sit closer: below the switch's
  *  corner on a map too short to stack two marks `minD` apart there (a
  *  667 × 375 phone held sideways), a pool crowded at the top left can put two
  *  almost on one another. The relaxing may push a mark into the side
  *  margins, halfway, and into the top one, four tenths of the way, but never
- *  past the bottom one, which
- *  keeps the marks clear of the track, nor into `box.corner`, the switch's
+ *  lower than `foot` (the bottom margin when the box has none), which keeps
+ *  the marks clear of the track, nor into `box.corner`, the switch's
  *  (`mapFrame`): a mark it would put there goes out of it the nearer way,
  *  below it or past its right. A map too short to hold a mark below the
  *  corner at all (an 844 × 390 phone held sideways with the keys' drawer
@@ -344,7 +360,7 @@ export function mapLayout(points, box, minD, iterations = 90) {
   const xmin = box.left * 0.5;
   const xmax = box.w - box.right * 0.5;
   const ymin = box.top * 0.6;
-  const ymax = box.h - box.bottom;
+  const ymax = box.foot ?? box.h - box.bottom;
   const c = box.corner;
   // With no way down out of the switch's corner, the places start right of
   // it (a map with no room there either keeps its left margin).

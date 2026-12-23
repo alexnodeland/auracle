@@ -45,8 +45,9 @@ const { createHand, holdRegion } = await import(`./hand.js${new URL(import.meta.
 const newHand = () => createHand({ now: () => performance.now(), setTimer: setTimeout, clearTimer: clearTimeout });
 
 // A finger's screen: the track's thumb is drawn larger there, as the
-// stylesheet makes the track a finger's height. One list, asked at each draw
-// (the track redraws at every step of its replay).
+// stylesheet makes the track a finger's height, and the map keeps its sounds
+// clear of the taller bar that makes on a narrow map. One list, asked at each
+// draw (the track redraws at every step of its replay) and each layout.
 const COARSE = window.matchMedia("(pointer: coarse)");
 
 export function createTaste(host) {
@@ -227,11 +228,12 @@ export function createTaste(host) {
 
   // The track shows once there are two moments to move between. Its room
   // along the map's foot is kept from the start, so its first appearance
-  // moves no sound.
+  // moves no sound: its bar as style.css draws it for this pointer (a
+  // finger's is taller on a narrow map, taste-geom `mapTrackRoom`).
   const trackOn = () => history.entries.length >= 2;
   function relayout() {
     const pts = poolPoints();
-    const frame = geom.mapFrame(W, H, pts.length, { track: true, tog: togBox });
+    const frame = geom.mapFrame(W, H, pts.length, { track: true, tog: togBox, coarse: COARSE.matches });
     S0 = frame.s0;
     target = geom.mapLayout(pts, frame.box, frame.minD);
   }
@@ -1551,7 +1553,9 @@ export function createTaste(host) {
   // =====================================================================
   // The map's size, and the switch's: its width is its words' in the silk
   // face, which may load after the first layout, and its height the
-  // pointer's (a touch screen's or a mouse's).
+  // pointer's (a touch screen's or a mouse's), so a screen whose pointer
+  // changes (a tablet's keyboard docked) lays the map out again, clear of
+  // the track's bar at its other height too.
   const mapSized = new ResizeObserver(() => {
     if (visible !== "taste") return;
     resizeMap();
