@@ -7523,7 +7523,7 @@ $("bigkeys-btn").onclick = () => {
 $("key-span").onchange = (e) => {
   perf.keySpan = Number(e.target.value);
   applyKeybed();
-  note(`Keybed showing ${builtSpan < 12 ? spanLabel(builtSpan) : `${builtSpan / 12} octave${builtSpan === 12 ? "" : "s"}`}. Z and X move it.`);
+  note(`Keybed showing ${perf.keySpan / 12} octave${perf.keySpan === 12 ? "" : "s"}. Z and X move it.`);
   scheduleSave();
 };
 $("arp-gate").oninput = (e) => { perf.arpGate = Number(e.target.value); renderArpVals(); sendArp(); scheduleSave(); };
