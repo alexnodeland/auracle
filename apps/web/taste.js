@@ -1241,6 +1241,7 @@ export function createTaste(host) {
    *  r²), on the small map as drawn: each axis is stretched to the panel, so
    *  the gradient is divided by the stretch. */
   function gradientNow() {
+    if (!MW) return null; // the map is hidden: it has no size to stretch to
     const d = host.views()?.ratings?.direction;
     const pts = poolPoints();
     if (!d || pts.length < 2) return null;
@@ -1265,6 +1266,12 @@ export function createTaste(host) {
       ghost = null;
     }
     gNow = g;
+  }
+  /** The arrow as it is now, with nothing on its way. */
+  function aimArrow() {
+    gNow = gradientNow();
+    swing = null;
+    ghost = null;
   }
   function drawDirection(now = performance.now()) {
     if (visible !== "learning" || !MW) return;
@@ -1549,7 +1556,13 @@ export function createTaste(host) {
   // shows it: it used to be sized then, at a floor of 120 px, and stretched
   // to its pane's width when shown (#524).
   function resizeLearning() {
+    const w = MW, h = MH;
     ({ w: MW, h: MH } = boxOf(mdCv));
+    // The heading is in the map's own px, so another size is another angle
+    // and length. A turn under way goes on, to the heading at the new size; a
+    // map just shown, or hidden, has none.
+    if (!w || !MW) aimArrow();
+    else if (MW !== w || MH !== h) gNow = gradientNow();
     ({ w: SW, h: SH } = boxOf(stripCv));
   }
 
@@ -1758,9 +1771,7 @@ export function createTaste(host) {
       }
       if (visible === "learning" && was !== "learning") {
         resizeLearning();
-        gNow = gradientNow();
-        swing = null;
-        ghost = null;
+        aimArrow();
         dropT = null;
         seenForecasts = scored().length;
         renderLearning();

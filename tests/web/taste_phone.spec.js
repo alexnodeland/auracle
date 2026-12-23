@@ -69,6 +69,8 @@
 //   goes on being redrawn. Frames are counted from the canvases' own draws
 //   (`COUNT_DRAWS`), and the same fit with the map on the screen is seen to
 //   move it first.
+// - The arrow of *where liking rises* is the same length and angle when its
+//   tab is shown again as when LEARNING opened on it, away and back between.
 const { test, expect, goLevel, landed, setKeys, runCommand } = require("./fixtures");
 const { PAST_ITS_WORDS } = require("./learning_page");
 
@@ -512,6 +514,20 @@ for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320,
   });
 }
 
+/** The box round the arrow on LEARNING's small map, in CSS px: where the
+ *  canvas is the amber's own color, opaque (a halo is never more than half
+ *  so). */
+const ARROW_BOX = () => {
+  const cv = document.getElementById("md-map-cv");
+  const { width, height } = cv;
+  const d = cv.getContext("2d").getImageData(0, 0, width, height).data;
+  const at = [];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 240 && d[i] > 200 && d[i + 2] < 120) at.push([(i / 4) % width, Math.floor(i / 4 / width)]);
+  if (!at.length) return { w: 0, h: 0 };
+  const span = (k) => Math.round((Math.max(...at.map((q) => q[k])) - Math.min(...at.map((q) => q[k])) + 1) / window.devicePixelRatio);
+  return { w: span(0), h: span(1) };
+};
+
 /** Counts how often each canvas is cleared to be drawn again, by its id
  *  (`window.__draws`). Installed before the page's own scripts. */
 const COUNT_DRAWS = () => {
@@ -578,5 +594,23 @@ test.describe("LEARNING on a phone while a pick's answers land, 390 × 844", () 
     await goLevel(page, "taste");
     await landed(page);
     await expect.poll(() => drawsIn30Frames(page), "TASTE after what it weighs").toBe(0);
+  });
+
+  test("the arrow where liking rises is the same when its tab is shown again as when LEARNING opened on it", async ({ page, app }) => {
+    await app.boot();
+    await app.filled();
+    await app.teach(6);
+    await app.answered({ types: ["calibration", "styles"] });
+    await goLevel(page, "learning");
+    await landed(page);
+    await expect.poll(async () => (await page.evaluate(ARROW_BOX)).w, "an arrow is drawn").toBeGreaterThan(0);
+    const opened = await page.evaluate(ARROW_BOX);
+    await page.locator('#view-learning .lv-panes [data-pane="weighs"]').tap();
+    await goLevel(page, "taste");
+    await landed(page);
+    await goLevel(page, "learning");
+    await landed(page);
+    await page.locator('#view-learning .lv-panes [data-pane="map"]').tap();
+    await expect.poll(() => page.evaluate(ARROW_BOX), "the arrow's box, in CSS px").toEqual(opened);
   });
 });
