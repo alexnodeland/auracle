@@ -20,6 +20,7 @@ import {
   liking,
   haloOf,
   mapFrame,
+  MAP_APART,
   mapLayout,
   MAP_MARK_REACH,
   MAP_TRACK_ROOM,
@@ -700,7 +701,8 @@ function closestPair(pos) {
 // the pool shares a band 30 to 49 px tall right of the switch: their floors
 // are what they measure too, just under the closest pair of 30 pools. With
 // the corner's sounds each sent across to its right edge, two sat on the
-// same point in every edge pool of the first two maps.
+// same point in every edge pool of the first two maps. (Two on one point
+// are parted by MAP_APART, below.)
 const SIDEWAYS_FLOOR = { edge: 10, top: 9.5, corner: 0.1 };
 const TIGHT = {
   "a 667 × 375 phone on its side": SIDEWAYS_FLOOR,
@@ -755,6 +757,34 @@ test("every sound can be hit on a map too short for one below the switch: each h
         const pos = mapLayout(pts, f.box, f.minD);
         const lost = pts.map((p) => p.id).filter((id) => !canBeHit(id, pos, f.s0 * MAP_MARK_REACH, map));
         assert.deepEqual(lost, [], `${map.screen}, the ${name} pool of seed ${seed}: no press opens ${lost.length} of its sounds`);
+      }
+    }
+  }
+});
+
+// Where a crowd has no room to be spread, two sounds came out on the very
+// same point, and the upper was all a press could open: of 600 pools of 40,
+// 14 had one on a map 422 × 160 and 5 on one 521 × 160 as main laid them
+// out, and 8 on one 270 × 180 in the narrow bar's frame. Each now stands
+// MAP_APART off every other, across or up and down, so a whole px is
+// nearest to it.
+test("no two sounds are left on one point, however small the map and crowded the pool: each can be hit", () => {
+  for (const [w, h] of [[270, 180], [270, 216], [422, 160], [494, 176], [521, 160], [521, 191]]) {
+    const map = { w, h, tog: TOUCH };
+    for (const [name, pool] of POOLS) {
+      for (let seed = 1; seed <= 60; seed++) {
+        const pts = pool(seed);
+        const f = mapFrame(w, h, pts.length, { track: true, tog: TOUCH });
+        const pos = mapLayout(pts, f.box, f.minD);
+        const at = [...pos.values()];
+        at.forEach((a, i) => at.slice(0, i).forEach((b) => {
+          const apart = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+          assert.ok(apart >= MAP_APART, `${w} × ${h}, the ${name} pool of seed ${seed}: two marks ${apart.toFixed(2)} px apart`);
+        }));
+        for (const q of at) assert.ok(q.x <= w - f.box.right * 0.5 && q.x >= f.box.left * 0.5, `${w} × ${h}, the ${name} pool of seed ${seed}: a mark parted off the map, at ${q.x.toFixed(1)}`);
+        if (closestPair(pos) >= 4) continue; // room for a press between every two
+        const lost = pts.map((p) => p.id).filter((id) => !canBeHit(id, pos, f.s0 * MAP_MARK_REACH, map));
+        assert.deepEqual(lost, [], `${w} × ${h}, the ${name} pool of seed ${seed}: no press opens ${lost.length} of its sounds`);
       }
     }
   }

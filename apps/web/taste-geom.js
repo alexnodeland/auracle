@@ -344,6 +344,12 @@ export function poolShades(ids, zOf) {
  *  order along both axes (a monotone stretch, not a new map). */
 export const MAP_RANK_PULL = 0.55;
 
+/** The least two marks on the map stand apart, in px across or up and down,
+ *  where a crowd has no room to be spread: a pointer is a whole px, so each
+ *  has a point nearer to it than to any other, and every sound can be
+ *  pointed at. */
+export const MAP_APART = 2;
+
 /** Screen positions for the map's pool points `[{id, x, y}]` (the engine's
  *  coordinates) in a box `{w, h, left, right, top, bottom, foot, corner}`
  *  (size, px margins, the lowest a mark sits, the switch's corner): each
@@ -352,7 +358,7 @@ export const MAP_RANK_PULL = 0.55;
  *  Where the frame has no room for that, marks sit closer: below the switch's
  *  corner on a map too short to stack two marks `minD` apart there (a
  *  667 × 375 phone held sideways), a pool crowded at the top left can put two
- *  almost on one another. The relaxing may push a mark into the side
+ *  almost on one another, never closer than `MAP_APART`. The relaxing may push a mark into the side
  *  margins, halfway, and into the top one, four tenths of the way, but never
  *  lower than `foot` (the bottom margin when the box has none), which keeps
  *  the marks clear of the track, nor into `box.corner`, the switch's
@@ -430,6 +436,22 @@ export function mapLayout(points, box, minD, iterations = 90) {
       a.y = Math.max(ymin, Math.min(ymax, a.y));
       outOfCorner(a);
     }
+  }
+  // Two marks left on one point are one mark to a pointer, and the upper of
+  // them is all it can reach: each is moved off an earlier one it lies on,
+  // to the right, or to the left where the map ends.
+  const step = MAP_APART * 1.001; // clear of the comparison's own rounding
+  for (let i = 1; i < arr.length; i++) {
+    const a = arr[i];
+    const past = (dir) => {
+      let x = a.x;
+      let on;
+      const isOn = (b, j) => j < i && Math.abs(b.x - x) < MAP_APART && Math.abs(b.y - a.y) < MAP_APART;
+      while ((on = arr.find(isOn))) x = on.x + dir * step;
+      return x;
+    };
+    const right = past(1);
+    a.x = right <= xmax ? right : past(-1);
   }
   for (const a of arr) out.set(a.id, { x: a.x, y: a.y });
   return out;
