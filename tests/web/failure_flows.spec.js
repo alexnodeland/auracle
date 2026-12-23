@@ -37,7 +37,10 @@
 // - A lost file (#629): real, its requests reset by a route: for good, or for
 //   the first load of the page only. Which rule the page follows is a unit
 //   test (apps/web/tests/start-guard.test.mjs); these say each file reaches
-//   it. The boot that fails after the engine is up is injected.
+//   it. The faults that lose no file are real too, in the worker's own run
+//   (the fixture's `workerPrefix`) or main.js's: an engine the browser will
+//   not run, a script that throws, and a restore or a fill that throws at a
+//   place the test chooses, over the shipped engine.
 //
 // Toasts are asserted through a log of everything that *entered* the lane, not
 // through the lane's text: it shows one toast at a time, drops a remark that
@@ -52,7 +55,7 @@
 // sits over the controls the tests click. AU-S2 says `console.error` on
 // purpose (both threads log the deliberate error), so console errors are not
 // counted here: an uncaught exception still fails any test.
-const { test, expect, goLevel, runCommand } = require("./fixtures");
+const { test, expect, goLevel, runCommand, openApp } = require("./fixtures");
 const fs = require("fs");
 const path = require("path");
 
@@ -124,6 +127,15 @@ async function boot(page, app, { seed } = {}) {
 }
 
 const alarmOf = (page) => page.locator("#alarm[role=alert]");
+
+// Safari writes this line in its console for every request a page cuts off by
+// reloading or being left, and Playwright hands it over as a page error. It is
+// the browser's word, not an exception: the app has caught each. Anything else
+// still fails the test.
+test.afterEach(({ browserName, pageErrors }) => {
+  if (browserName !== "webkit") return;
+  pageErrors.splice(0, pageErrors.length, ...pageErrors.filter((e) => !/ due to access control checks\.$/.test(e)));
+});
 
 test("AU-S1: a save this build cannot parse is quarantined, not overwritten, until 'start fresh'", async ({ page, app }) => {
   // `SessionState` requires `profile`, `bank`, `lineage`, `generation`; a
@@ -379,7 +391,7 @@ const NEEDED = [
   ["a module", /\/taste-geom\.js$/],
   ["the engine's worker", /\/worker\.js$/],
   ["the engine", /\/auracle_wasm_bg\.wasm$/],
-  ["PERFORM", /\/perform\.js$/, "init"],
+  ["PERFORM", /\/perform\.js$/, ["init"]],
 ];
 
 /** Reset every request for `file` while `when(loads)` holds, `loads` being how
@@ -399,19 +411,21 @@ async function lose(page, file, when = () => true) {
 const veil = (page) => page.locator("#boot");
 const reloadOf = (page) => veil(page).getByRole("button", { name: "reload" });
 
-for (const [what, file, kept = "nothing"] of NEEDED) {
+for (const [what, file, kept = []] of NEEDED) {
   test(`a start with ${what} lost says so once on the loading screen, with RELOAD, and leaves the saved session as it was`, async ({ page, app }) => {
     const saved = { v: 2, session: JSON.stringify({ probe: "a session" }), ui: { stars: [], cut: [], probe: "seeded-by-test" } };
+    // Before any page is open: made on one, it would hold on that page alone.
+    await app.stall(...kept);
     await page.route("**/__seed", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>seed</title>" }));
     await page.goto("/__seed");
     await idb(page, "put", "state", saved);
     const seen = await lose(page, file);
-    await app.stall(kept);
     await app.boot({ wait: false });
 
     // In a live region, so it is read out; and RELOAD has the focus.
     await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
     await expect(reloadOf(page)).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.__tap.stalled.map((m) => m.type)), { message: "kept from the engine" }).toEqual(kept);
     // One message: nothing else says what the wait was, or that it crashed.
     await expect(page.locator("#boot-status")).toBeHidden();
     await expect(page.locator("#boot-sub")).toBeHidden();
@@ -424,10 +438,18 @@ for (const [what, file, kept = "nothing"] of NEEDED) {
     expect(seen.loads).toBe(2);
     expect(seen.lost).toBeGreaterThan(1);
     await expect(veil(page)).not.toHaveClass(/\bdone\b/);
+    // Nothing goes on behind it: no renderer is left with no engine to ask it.
+    expect(page.workers().filter((w) => w.url().includes("/farm.js"))).toHaveLength(0);
     expect(await idb(page, "keys")).toEqual(["state"]);
     expect(await idb(page, "get", "state")).toEqual(saved);
-    // Behind the veil there is nothing to reach: Tab has RELOAD and the
-    // browser's own controls.
+    // Behind the veil there is nothing to reach. No key opens anything (⌘K's
+    // list came up over the message, where main.js was alive to open it), and
+    // Tab has RELOAD and the browser's own controls.
+    for (const key of ["Meta+k", "Control+k", "?"]) {
+      await page.keyboard.press(key);
+      await expect(page.locator('[aria-modal="true"]').filter({ visible: true }), `${key} opened something`).toHaveCount(0);
+    }
+    await expect(reloadOf(page)).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(page.locator("body > :not(#boot) :focus")).toHaveCount(0);
@@ -463,6 +485,18 @@ test("with the server gone, a failed start stays on the loading screen, and RELO
   expect(seen.loads).toBe(2);
 });
 
+test("a start without explain.js, MIDI or booth mode is a start: PERFORM has its controls measured, and nothing is said", async ({ page, app }) => {
+  // None is needed to play. PERFORM used to wait for explain.js before it was
+  // told it is on screen, so with that lost its controls were never measured.
+  const seen = await lose(page, /\/(explain|midi|booth)\.js$/);
+  await app.boot();
+  await app.engine((timeout) => expect.poll(() => app.sentCount("perform_wire"), { timeout, message: "PERFORM has the sound in hand measured" }).toBeGreaterThan(0), { ms: 30_000 });
+  await app.quiet();
+  expect(seen.lost).toBeGreaterThan(2);
+  expect(seen.loads).toBe(1);
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+});
+
 test("the voices lost once the app is up: the strip says so, and nothing is reloaded under your hands", async ({ page, app }) => {
   // live-audio.js is on its way until the veil is down, and then lost.
   let up;
@@ -472,9 +506,11 @@ test("the voices lost once the app is up: the strip says so, and nothing is relo
     await veilDown;
     await route.abort("connectionreset");
   });
-  await app.boot({ wait: false });
+  // Not waited for: Firefox holds the page's `load` for a file on its way.
+  const loading = app.boot({ wait: false });
   await app.booted();
   up();
+  await loading;
   const alarm = alarmOf(page);
   await expect(alarm).toContainText("Part of Auracle didn’t load. Check your connection, then reload.");
   await expect(alarm.getByRole("button", { name: "reload" })).toBeVisible();
@@ -483,15 +519,139 @@ test("the voices lost once the app is up: the strip says so, and nothing is relo
   await expect(veil(page)).toHaveClass(/\bdone\b/);
 });
 
-test("a start that fails after the engine is up saves nothing over the session (injected)", async ({ page, app }) => {
-  await boot(page, app);
-  // What the worker posts when a restore or the fill throws: the engine may
-  // hold half of what was saved.
-  await app.inject({ type: "boot_failed", error: "RuntimeError: unreachable" });
-  await expect(alarmOf(page)).toContainText("The audio engine failed to start");
-  const before = await idb(page, "get", "state");
-  await rateFirstRow(page, 3);
-  await app.inject({ type: "saved", json: JSON.stringify({ probe: "must-not-land" }) });
-  await app.quiet(3_500);
-  expect(await idb(page, "get", "state")).toEqual(before);
+test("a page left while the server is being asked for it goes where the player asked", async ({ page, app }) => {
+  // The first failure asks the server for the page before it reloads. Leaving
+  // in that moment was undone by the reload.
+  await lose(page, /\/taste-geom\.js$/);
+  let asked;
+  const beingAsked = new Promise((resolve) => { asked = resolve; });
+  let left;
+  const leaving = new Promise((resolve) => { left = resolve; });
+  let back = 0;
+  await page.route((url) => url.pathname === "/", async (route) => {
+    if (route.request().method() !== "HEAD") {
+      back++;
+      return route.continue();
+    }
+    asked();
+    await leaving;
+    return route.continue().catch(() => {}); // a browser may have dropped it as the page went
+  });
+  // The page asked for is slow to come, so this one is still here to be wrong.
+  await page.route("**/elsewhere", async (route) => {
+    left();
+    await app.quiet(1_500);
+    await route.fulfill({ contentType: "text/html", body: "<!doctype html><title>elsewhere</title>" });
+  });
+  await app.boot({ wait: false });
+  await beingAsked;
+  await page.evaluate(() => { location.href = "/elsewhere"; });
+  await expect(page).toHaveTitle("elsewhere");
+  expect(new URL(page.url()).pathname).toBe("/elsewhere");
+  expect(back, "the app's page was loaded once").toBe(1);
+});
+
+test("main.js stopping part way says so on the loading screen, and the engine coming up behind it does not lift it", async ({ page, app }) => {
+  // Its worker is up by then, and says `playable` a second or so later: the
+  // veil lifted on an app with nothing working in it.
+  await page.route((url) => url.pathname === "/main.js", async (route) => {
+    const got = await route.fetch();
+    await route.fulfill({ response: got, body: `${await got.text()}\nthrow new Error("stopped part way");\n` });
+  });
+  const seen = await lose(page, /\/nothing$/);
+  await app.boot({ wait: false });
+  await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
+  expect(seen.loads).toBe(2);
+  await app.reply("playable");
+  await app.quiet();
+  await expect(veil(page)).not.toHaveClass(/\bdone\b/);
+  await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
+  await expect(reloadOf(page)).toBeFocused();
+  expect(seen.loads).toBe(2);
+});
+
+// No file is lost here, and the connection has nothing to do with it: the
+// strip names what went wrong, and the page does not load again.
+for (const [what, fault, said] of [
+  [
+    "an engine the browser will not run",
+    `for (const how of ["compile", "compileStreaming", "instantiate", "instantiateStreaming"]) {
+       WebAssembly[how] = async () => { throw new WebAssembly.CompileError("code generation disallowed"); };
+     }\n`,
+    "The audio engine failed to start: code generation disallowed",
+  ],
+  ["a worker that stops at a fault of its own", 'throw new Error("a fault in the worker");\n', "The engine crashed: reload to continue."],
+]) {
+  test(`${what} is named in the strip, with no word of the connection`, async ({ page, app, pageErrors }) => {
+    const seen = await lose(page, /\/nothing$/);
+    // With no renderers the page compiles nothing to share: the worker does.
+    await app.boot({ wait: false, query: "?farm=0", workerPrefix: fault });
+    await expect(alarmOf(page)).toContainText(said);
+    await expect(alarmOf(page)).not.toContainText("connection");
+    await expect(alarmOf(page).getByRole("button", { name: "reload" })).toBeVisible();
+    await expect(veil(page)).toHaveClass(/\bdone\b/);
+    await expect(page.locator("#boot-lost")).toHaveText("");
+    await app.quiet();
+    expect(seen.loads).toBe(1);
+    // A worker's own error is the page's too in some browsers: this one, on
+    // purpose, and no other.
+    expect(pageErrors.filter((e) => !e.includes("a fault in the worker"))).toEqual([]);
+    pageErrors.length = 0;
+  });
+}
+
+/** Code for the engine worker that makes its boot throw, once, at the message
+ *  `when` (an expression of `m`) describes, in place of posting it: an
+ *  ordinary error, the engine itself unharmed. */
+const throwAt = (when) => `{
+  const post = self.postMessage.bind(self);
+  self.postMessage = (m, ...rest) => {
+    if (!(${when})) return post(m, ...rest);
+    self.postMessage = post;
+    throw new Error("a fault on purpose");
+  };
+}\n`;
+const savedState = (page) => idb(page, "get", "state");
+const bankOf = (record) => JSON.parse(record.session).bank.length;
+const picksIn = (record) => (record ? JSON.parse(record.session).profile.log.observations.length : 0);
+/** What the browser tells a page that is being hidden or closed: save now. */
+const pageHides = (page) => page.evaluate(() => { window.dispatchEvent(new Event("pagehide")); });
+
+test("a restore that fails part way saves nothing over the session it was bringing back", async ({ page, context, app }) => {
+  await app.boot({ query: "?farm=0" });
+  await app.filled();
+  await pageHides(page);
+  await expect.poll(async () => !!(await savedState(page))).toBe(true);
+  await page.close(); // it writes nothing more
+
+  // The next visit, whose restore throws with three sounds back. The record
+  // it starts from is read first, at an address that runs nothing.
+  const next = await context.newPage();
+  await next.route("**/__seed", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>seed</title>" }));
+  await next.goto("/__seed");
+  const whole = await savedState(next);
+  expect(bankOf(whole)).toBeGreaterThan(3);
+  const again = await openApp(next);
+  await again.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool === 3') });
+  await expect(alarmOf(next)).toContainText("The audio engine failed to start: a fault on purpose");
+  // The veil is down and the engine answers: asked to save, it would hand
+  // over the three.
+  await expect(veil(next)).toHaveClass(/\bdone\b/);
+  await pageHides(next);
+  await again.quiet(3_500); // longer than a save's 2.5 s debounce
+  const after = await savedState(next);
+  expect(bankOf(after)).toBe(bankOf(whole));
+  expect(after).toEqual(whole);
+});
+
+test("a fill that fails once the app is up leaves saving on: a pick made after it is kept", async ({ page, app }) => {
+  await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
+  await expect(alarmOf(page)).toContainText("a fault on purpose", { timeout: 60_000 });
+  expect(picksIn(await savedState(page))).toBe(0);
+  await goLevel(page, "evolve");
+  const pick = page.locator("#choose-a");
+  await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }), { ms: 60_000 });
+  await pick.click();
+  // The pick's undo window, then the save's debounce.
+  await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBeGreaterThan(0);
 });

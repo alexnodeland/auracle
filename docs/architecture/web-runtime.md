@@ -687,7 +687,8 @@ A request whose handler throws is answered with `engine_error`, carrying its
 boot's fill (`fill_progress`, `repaired`, `playable`, `filled`, a restore's
 `audition_clip` with each input's clip, `restore_failed` and `fitted`, and
 `boot_failed` once `ready` has gone: `init` itself is answered by `ready`,
-or by `boot_failed` before it), a face that was `pending` when its `faces`
+or by `boot_failed` before it, marked `lost` when a file of the engine's did
+not arrive), a face that was `pending` when its `faces`
 request was answered, the sound of your own re-ranked when the presets'
 file lands (`own_sound` with `presets`), and the `engine_error` for a
 rejection nothing awaited (`request: null`).
@@ -1964,13 +1965,26 @@ own loss, nor that of a module it waits for at its top level, so
 - **What reaches it.** The head starts the app with `import("./main.js")`,
   whose one promise is rejected when `main.js` is lost, when one of the
   modules it waits for is, and when it stops part way. What `main.js` hears
-  itself it hands over in `startLost`: the engine worker lost, or its engine
-  (`worker.onerror`, or `boot_failed`, before `ready`), and the modules it
-  waits for later and cannot do without (`needed`: `live-audio.js` with the
-  engine's two files it reads for the voices, and `perform.js`). The state
-  decides, not the event: browsers word the same loss differently. MIDI,
-  explain, booth mode and the face painter are not needed to play, and their
-  loss fails no start.
+  itself it hands over in `startLost`:
+  - the engine's worker lost: `worker.onerror` with no message, before
+    `ready`. Chromium, Firefox and WebKit all send a plain event for a
+    script that did not arrive (or cannot be read), and an `ErrorEvent` with
+    a message for one that threw;
+  - the engine lost: a `boot_failed` marked `lost`, which `worker.js` puts on
+    its two files (`engineFile`) when one did not arrive;
+  - the modules it waits for later and cannot do without (`needed`:
+    `live-audio.js` with the engine's two files it reads for the voices, and
+    `perform.js`).
+
+  MIDI, explain and booth mode are not needed to play, and their loss fails
+  no start: it is a warning in the console (`spare`), and PERFORM waits on
+  none of them.
+- **What does not.** A browser that will not run the engine, a worker that
+  throws, a restore or a fill that throws: no file is lost, the connection
+  has nothing to do with it, and the strip says what went wrong in words of
+  its own. An import is the one case that can't be told apart: it is rejected
+  whether its file was lost or it threw as it ran, so `main.js` stopping part
+  way is said as a loss too.
 - **One reload, then the message.** The first failure loads the page once
   more, which asks for every file again whichever it was. Asking again in
   place was the other way: Chromium and WebKit do ask again for a module whose
@@ -1980,26 +1994,40 @@ own loss, nor that of a module it waits for at its top level, so
   mark from the reload until the veil is down or the failure has been said,
   and where it can't be kept the page doesn't reload. It asks the server for
   itself first (a `HEAD`, a second at most), because a reload with no server
-  to answer puts the browser's own error page where the veil is.
+  to answer puts the browser's own error page where the veil is. With no
+  answer the failure is said at once.
 - **The veil says it.** *Auracle didn't load. Check your connection, then
-  reload.* in a live region, with RELOAD focused, everything behind the veil
-  inert and no key reaching the app. `startLost` ends the engine worker
-  first, so a late `playable` can't lift the veil off it. The veil never
-  lifts, so nothing is saved (`saveNow`).
+  reload.* in a live region, with RELOAD focused and everything behind the
+  veil inert. No key reaches the app: the head's listeners are the first on
+  the page, and once the failure is said they stop every key there (⌘K's list
+  opens above the veil). RELOAD's own keys are the browser's.
+- **It stays.** `startLost` ends the engine worker, but a `main.js` that
+  stopped part way leaves one running, and its `playable` still arrives. So
+  `dropBootVeil` asks the guard (`up`), which says no once a failure has
+  reached it. The veil never lifts, so nothing is saved (`saveNow`).
 - **No clock.** Nothing decides that a start has failed by how long it has
   taken; a slow file is waited for.
-- **A page being left fails nothing.** Safari fails every import still on its
-  way when the page is left or reloaded. From `beforeunload` on, a failure is
-  set aside, and heard only if the page is still there 5 s later.
+- **A page being left fails nothing, except on an iPhone or iPad.** Safari
+  fails every import still on its way when the page is left or reloaded. From
+  `beforeunload` on, a failure is set aside, and heard only if the page is
+  still there 5 s later; a page left while the server is being asked for it is
+  not reloaded either. What else is cut off on a page that is going, or whose
+  start has failed (`ending`), is not thrown: Safari ends the voices'
+  `addModule` that way. Safari on iOS sends no `beforeunload`, and its
+  `pagehide` comes only as the next page arrives, so nothing tells the guard
+  in time: leaving in the middle of a start shows the message until then.
 - **Once the veil is down** nothing is reloaded under the player's hands. The
   voices or PERFORM lost then put *Part of Auracle didn't load…* in the
-  strip, with RELOAD. A `boot_failed` after `ready` (a restore or the fill
-  threw) keeps its own words there, and stops autosave: the engine may hold
-  half of the session.
+  strip, with RELOAD.
+- **A `boot_failed` that is no lost file** drops the veil and names the error
+  in the strip. Before `playable` the engine may hold half of the session, so
+  autosave stops for the visit (`saveBlocked`). After it (the fill threw) the
+  session is whole, the app is up, and what the player does is saved as ever.
 
 The guard's rule is unit-tested as it stands in the page
-(`apps/web/tests/start-guard.test.mjs`); that each file reaches it is
-`tests/web/failure_flows.spec.js`.
+(`apps/web/tests/start-guard.test.mjs`); which failures the worker marks
+`lost` is `tests/worker/boot_failed.test.mjs`'s; that each reaches the player
+is `tests/web/failure_flows.spec.js`.
 
 ## Timing marks
 
