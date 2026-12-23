@@ -48,10 +48,12 @@
 //   narrower at 675.
 // - A finger reaches C8 on a phone that shows C to B (320 × 568): the
 //   octave's up arrow goes to C8, the lowest key, and a tap on it plays 108.
-//   (It stopped at C7, whose C to B ends on B7.) Turned to where an octave
-//   fits, C7 to C8, and the arrow stops there. Left at C8 on a phone on its
-//   side (667 × 375), the keys come back at C8 after a reload, where the
-//   drawer is away and the keybed's width not known yet.
+//   (C7's C to B ends on B7.) Turned to where an octave fits, C7 to C8, and
+//   the arrow stops there. Left at C8 on a phone on its side (667 × 375),
+//   the keys come back at C8 after a reload, where the drawer is away and
+//   the keybed's width not known yet; and opened again with the phone
+//   upright (375 × 667), where an octave fits, they are C7 to C8, the label
+//   says C7, and one press of the down arrow moves them an octave.
 // - In a short window with a mouse (844 × 390) the volume keeps its dB
 //   readout, REC its word and the arp its chip, all on the screen (the
 //   touch row's shortening hid the first two there too).
@@ -89,8 +91,8 @@
 //   taller screen."); they said "Tall keybed." and "Taller keybed", the
 //   command last.
 // - On a phone on its side (667 × 375), ⌘K's hint for SPAN says nothing
-//   while the keys' drawer is away (it said "1 oct", a guess, where the
-//   drawer shows C to B), and with the drawer up reads "C–B".
+//   while the keys' drawer is away (what it will show is a guess until it
+//   has a width), and with the drawer up reads "C–B".
 //
 // It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
@@ -655,24 +657,44 @@ function savedShift(page) {
   }));
 }
 
-test.describe("C8 after a reload, on a phone on its side, 667 × 375", () => {
+test.describe("C8 after a reload, left on a phone on its side, 667 × 375", () => {
   test.use(phone(667, 375));
 
-  test("keys left at C8 on a phone on its side come back at C8 after a reload", async ({ page, app }) => {
+  /** The keys taken up to C8, and saved there. */
+  async function leftAtC8(page, app) {
     await app.boot();
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
-    const label = page.locator("#oct-label");
     for (const c of ["C5", "C6", "C7", "C8"]) {
       await page.locator("#oct-up").tap();
-      await expect(label).toHaveText(c);
+      await expect(page.locator("#oct-label")).toHaveText(c);
     }
     await app.engine((timeout) => expect.poll(() => savedShift(page), { timeout, message: "the shift saved" }).toBe(4), { ms: 30_000 });
+  }
+
+  /** The page loaded again, and the keys brought up. */
+  async function reopened(page, app) {
     await app.visit("/");
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
-    await expect(label).toHaveText("C8");
+  }
+
+  test("keys left at C8 on a phone on its side come back at C8 after a reload", async ({ page, app }) => {
+    await leftAtC8(page, app);
+    await reopened(page, app);
+    await expect(page.locator("#oct-label")).toHaveText("C8");
     await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys after the reload").toEqual(from(108, 11));
+  });
+
+  test("keys left at C8 on its side and opened again upright are C7 to C8, the label says C7, and one press of the down arrow moves them", async ({ page, app }) => {
+    await leftAtC8(page, app);
+    await page.setViewportSize({ width: 375, height: 667 });
+    await reopened(page, app);
+    await expect(page.locator("#oct-label")).toHaveText("C7");
+    await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys after the reload").toEqual(from(96, 12));
+    await page.locator("#oct-down").tap();
+    await expect(page.locator("#oct-label")).toHaveText("C6");
+    await expect.poll(() => page.evaluate(DRAWN).then((d) => d.notes), "the keys an octave down").toEqual(from(84, 12));
   });
 });
 

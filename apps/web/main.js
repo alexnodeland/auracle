@@ -6696,6 +6696,9 @@ const TOUCH = window.matchMedia("(pointer: coarse)");
 // The span the keybed was last built with: what it shows (`keybedSpan`),
 // in semitones from its lowest C (11 is C–B); null before it is built.
 let builtSpan = null;
+/** Is the keybed's span measured, not guessed? A touch screen's has no width
+ *  while the keys' drawer is put away (a phone). */
+const spanKnown = () => !TOUCH.matches || $("piano").clientWidth > 0;
 /** The most a touch screen's keybed holds with each white key a finger
  *  wide: at its width, or while it has none (the keys' drawer put away, on
  *  a phone) a guess at what the drawer will hold, for SPAN's offers and the
@@ -6748,9 +6751,9 @@ function buildPiano() {
   builtSpan = span;
   // Only C to B shifts up to C8 (`shiftMax`): turned to where an octave
   // fits, the keys show C7 to C8, and that C is still under a finger. Not
-  // while the keybed has no width and its span is a guess (the keys' drawer
-  // put away, a session restored at C8 behind it).
-  if (!TOUCH.matches || piano.clientWidth > 0) octShift = Math.min(octShift, shiftMax(span));
+  // while the span is a guess (the keys' drawer put away, a session restored
+  // at C8 behind it): `refitKeybed` settles it once the drawer is up.
+  if (spanKnown()) octShift = Math.min(octShift, shiftMax(span));
   const lo = lowestKey(span, octShift);
   const hi = lo + span;
   for (let n = lo; n <= hi; n++) {
@@ -6790,14 +6793,17 @@ const pianoPointers = new Map(); // pointerId -> midi
 // A touch screen's keybed shows what fits its width (`keybedSpan`), so a
 // new width (the screen turned, the keys' drawer brought up) may show
 // another span: built again then, but never under a finger (a key is not
-// rebuilt under a held pointer; it waits for the last to lift). The
-// keybed's own size never depends on its keys, so building it moves
-// nothing it observes. A new width that shows the same span still changes
-// what fits, so SPAN is said again for it (it kept what it offered at the
-// old width: all four on a phone, whose drawer had no width at boot).
+// rebuilt under a held pointer; it waits for the last to lift). The same
+// where the span is the one guessed but the shift is past its top: a
+// session left at C8 on a phone on its side (C to B) and opened with the
+// phone upright, where an octave goes to C7. The keybed's own size never
+// depends on its keys, so building it moves nothing it observes. A new
+// width that shows the same span still changes what fits, so SPAN is said
+// again for it.
 let keybedOwed = false;
 function refitKeybed() {
-  const owed = keybedSpan() !== builtSpan;
+  const span = keybedSpan();
+  const owed = span !== builtSpan || (spanKnown() && octShift > shiftMax(span));
   keybedOwed = owed && pianoPointers.size > 0;
   if (owed && !keybedOwed) buildPiano();
   else paintSpan();
@@ -6885,7 +6891,7 @@ function attachPianoPointers(piano) {
     if (n == null) return;
     pointerNote.delete(ev.pointerId);
     liveNoteOff(n);
-    // The last finger up: a span the keybed's new width owed it is built now.
+    // The last finger up: what the keybed's new width owed it is built now.
     if (keybedOwed && !pointerNote.size) refitKeybed();
   };
   piano.addEventListener("pointerup", release);
@@ -26737,7 +26743,7 @@ shell.cmd({ id: "keys-tall", label: () => $("bigkeys-btn").title, icon: "⇕", h
 // keys' drawer put away it has no width, and how much of it the drawer
 // will hold is known only once it is up (`keybedRoom` guesses), so the
 // hint says nothing rather than a guess.
-shell.cmd({ id: "keys-span", label: "How much of the keybed to show: fewer octaves, wider keys", hint: () => (TOUCH.matches && !$("piano").clientWidth ? "" : $("key-span")?.selectedOptions?.[0]?.textContent || ""), run: () => keysSetting("key-span") });
+shell.cmd({ id: "keys-span", label: "How much of the keybed to show: fewer octaves, wider keys", hint: () => (spanKnown() && $("key-span")?.selectedOptions?.[0]?.textContent) || "", run: () => keysSetting("key-span") });
 shell.cmd({ id: "keys-silence", label: "Silence all voices", icon: "◼", run: press("panic-btn") });
 // What the ⋯ menu held: files, your taste, the scope, the warm start,
 // measurements, booth mode, and the guide and the films.
