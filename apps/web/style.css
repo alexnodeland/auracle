@@ -8582,6 +8582,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open .rail > .rail-line { flex: 0 1 12px; min-height: 0; }
   body.keys-open .rail-keys { margin-top: 2px; }
 }
+/* …and on the shortest (a 667 px phone in Safari, 331 px tall with its bars;
+   568 × 320) the stage is shorter than the five stops alone: KEYS stands
+   beside PATCH, under EVOLVE's stop, in the room the levels keep for it. */
+@media (pointer: coarse) and (max-height: 348px) and (max-width: 999px) {
+  body.keys-open .rail { justify-content: flex-end; }
+  body.keys-open .rail-keys { position: absolute; right: 50px; bottom: 0; margin: 0; }
+}
 /* On a touch tablet the levels leave the cross its whole width: it stands
    100 px in from the stage's edge (6 + 44 + 6 + 44), and they keep 104, as a
    desktop's keep 96 for its 94. Leaving it a mouse's 76 laid EVOLVE's stop

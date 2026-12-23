@@ -383,8 +383,10 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
 
 // With the keys up a short screen has less height than the cross's stops
 // and the lines between them: its top stop stood over the menu bar's search
-// button (13 of its 44 px at 640 × 360) and KEYS over the drawer.
-for (const [width, height] of [[667, 375], [640, 360]]) {
+// button (13 of its 44 px at 640 × 360) and KEYS over the drawer. At 874 × 330
+// and 667 × 331 (an iPhone's in Safari, its bars showing) and 568 × 320 it has
+// less than the five stops alone, and KEYS stands beside PATCH.
+for (const [width, height] of [[667, 375], [640, 360], [874, 330], [667, 331], [568, 320]]) {
   test.describe(`a small phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -396,13 +398,22 @@ for (const [width, height] of [[667, 375], [640, 360]]) {
       const at = await page.evaluate(() => {
         const box = (el) => el.getBoundingClientRect();
         const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].map((el) => ({ name: el.dataset.level || "keys", ...box(el).toJSON() }));
-        return { bar: box(document.querySelector(".menubar")).bottom, drawer: box(document.getElementById("keybar")).top, stops };
+        return { bar: box(document.querySelector(".menubar")).bottom, drawer: box(document.getElementById("keybar")).top, level: box(document.querySelector("section.view.on")).right, stops };
       });
       for (const s of at.stops) {
         expect(s.top, `${s.name}, under the menu bar`).toBeGreaterThanOrEqual(at.bar - 0.5);
         expect(s.bottom, `${s.name}, over the drawer`).toBeLessThanOrEqual(at.drawer + 0.5);
         expect(Math.min(s.width, s.height), `${s.name}, a finger's size`).toBeGreaterThanOrEqual(44);
       }
+      const over = at.stops.flatMap((a, i) => at.stops.slice(i + 1)
+        .filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)
+        .map((b) => `${a.name} over ${b.name}`));
+      expect(over, "one stop over another").toEqual([]);
+      // The room the level leaves the cross is KEYS' too, wherever it stands.
+      expect(Math.min(...at.stops.map((s) => s.left)), "the level ends before the cross").toBeGreaterThanOrEqual(at.level);
+      // And the one that moved still puts the keys away.
+      await page.locator("#keys-toggle").tap();
+      await expect(page.locator("#keybar")).toBeHidden();
     });
   });
 }
@@ -431,7 +442,7 @@ const OVER_THE_PAIR = () => {
 // EVOLVE's cards were squeezed to what the screen had left, and each well ran
 // down over its own PLAY and PICK: at 568 × 320 a tap on PICK A pressed
 // ↓ PATCH.
-for (const [width, height] of [[640, 384], [640, 360], [568, 320]]) {
+for (const [width, height] of [[640, 384], [640, 360], [874, 330], [667, 331], [568, 320]]) {
   test.describe(`EVOLVE on a small phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
