@@ -1,6 +1,7 @@
-// The four failure flows the September 2026 audit fixed but never watched.
+// The four failure flows the September 2026 audit fixed but never watched,
+// and (at the end) the starts that fail: a file the app needs, lost (#629).
 //
-// Each was implemented against the protocol in apps/web/README.md and gated
+// Each of the four was implemented against the protocol in apps/web/README.md and gated
 // natively where it had a Rust half (`import_session_checked`, `record_*`
 // returning `bool`), and each was then shipped without anyone provoking it in
 // a browser. These tests do that. Where a failure can be provoked for real it
@@ -33,6 +34,10 @@
 //   star rollback is injected (`record_stars` has no undo window to race).
 // - AU-S9 (profile import): real end to end, through the file input and the
 //   download the "replace it" branch takes first.
+// - A lost file (#629): real, its requests reset by a route: for good, or for
+//   the first load of the page only. Which rule the page follows is a unit
+//   test (apps/web/tests/start-guard.test.mjs); these say each file reaches
+//   it.
 //
 // Toasts are asserted through a log of everything that *entered* the lane, not
 // through the lane's text: it shows one toast at a time, drops a remark that
@@ -359,4 +364,121 @@ test("AU-S9: importing a profile over an existing log asks first, and exports th
   // eslint-disable-next-line playwright/no-useless-await -- app.last is the tap's (a promise), not Locator.last()
   await expect.poll(async () => (await app.last("imported"))?.ok).toBe(true);
   await expect(duelCount).toHaveText("1");
+});
+
+// ---------- a start that fails (#629) ----------
+// A file the app needs is lost as it starts. The page is loaded once more by
+// itself, which asks for every file again; if that fails too, the boot veil
+// says so and offers RELOAD.
+const LOST_LINE = "Auracle didn’t load. Check your connection, then reload.";
+// The third is a request kept from the engine. With PERFORM lost the engine
+// is well, and whether it came up before the loss was heard would be a race:
+// it is kept from starting, so the veil is up.
+const NEEDED = [
+  ["the page's own script", /\/main\.js$/],
+  ["a module", /\/taste-geom\.js$/],
+  ["the engine's worker", /\/worker\.js$/],
+  ["the engine", /\/auracle_wasm_bg\.wasm$/],
+  ["PERFORM", /\/perform\.js$/, "init"],
+];
+
+/** Reset every request for `file` while `when(loads)` holds, `loads` being how
+ *  many times the app's page has been asked for. */
+async function lose(page, file, when = () => true) {
+  const app = { loads: 0, lost: 0 };
+  page.on("request", (req) => {
+    if (req.isNavigationRequest() && new URL(req.url()).pathname === "/") app.loads++;
+  });
+  await page.route((url) => file.test(url.pathname), (route) => {
+    if (!when(app.loads)) return route.continue();
+    app.lost++;
+    return route.abort("connectionreset");
+  });
+  return app;
+}
+const veil = (page) => page.locator("#boot");
+const reloadOf = (page) => veil(page).getByRole("button", { name: "reload" });
+
+for (const [what, file, kept = "nothing"] of NEEDED) {
+  test(`a start with ${what} lost says so once on the loading screen, with RELOAD, and leaves the saved session as it was`, async ({ page, app }) => {
+    const saved = { v: 2, session: JSON.stringify({ probe: "a session" }), ui: { stars: [], cut: [], probe: "seeded-by-test" } };
+    await page.route("**/__seed", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>seed</title>" }));
+    await page.goto("/__seed");
+    await idb(page, "put", "state", saved);
+    const seen = await lose(page, file);
+    await app.stall(kept);
+    await app.boot({ wait: false });
+
+    // In a live region, so it is read out; and RELOAD has the focus.
+    await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
+    await expect(reloadOf(page)).toBeFocused();
+    // One message: nothing else says what the wait was, or that it crashed.
+    await expect(page.locator("#boot-status")).toBeHidden();
+    await expect(page.locator("#boot-sub")).toBeHidden();
+    await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+
+    // It stays there: the page asked for itself twice, and never again, and
+    // the veil never lifts. Longer than a save's 2.5 s debounce, and nothing
+    // was written.
+    await app.quiet(3_500);
+    expect(seen.loads).toBe(2);
+    expect(seen.lost).toBeGreaterThan(1);
+    await expect(veil(page)).not.toHaveClass(/\bdone\b/);
+    expect(await idb(page, "keys")).toEqual(["state"]);
+    expect(await idb(page, "get", "state")).toEqual(saved);
+    // Behind the veil there is nothing to reach: Tab has RELOAD and the
+    // browser's own controls.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("body > :not(#boot) :focus")).toHaveCount(0);
+  });
+}
+
+for (const [what, file] of NEEDED.slice(1, 4)) {
+  test(`${what} lost once is asked for again by itself, and the app starts`, async ({ page, app }) => {
+    const seen = await lose(page, file, (loads) => loads < 2);
+    await app.boot({ wait: false });
+    await app.booted();
+    expect(seen.lost).toBeGreaterThan(0);
+    expect(seen.loads).toBe(2);
+    await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+    // The tab owes nothing: the next start that fails has a retry too.
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  });
+}
+
+test("with the server gone, a failed start stays on the loading screen, and RELOAD starts the app from the keyboard once it is back", async ({ page, app }) => {
+  let gone = true;
+  const seen = await lose(page, /\/taste-geom\.js$/, () => gone);
+  // The page's own address, asked for again: gone too.
+  await page.route((url) => url.pathname === "/", (route) =>
+    gone && route.request().method() === "HEAD" ? route.abort("connectionrefused") : route.continue());
+  await app.boot({ wait: false });
+  await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
+  expect(seen.loads).toBe(1);
+  gone = false;
+  await expect(reloadOf(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await app.booted();
+  expect(seen.loads).toBe(2);
+});
+
+test("the voices lost once the app is up: the strip says so, and nothing is reloaded under your hands", async ({ page, app }) => {
+  // live-audio.js is on its way until the veil is down, and then lost.
+  let up;
+  const veilDown = new Promise((resolve) => { up = resolve; });
+  const seen = await lose(page, /\/nothing$/);
+  await page.route((url) => url.pathname === "/live-audio.js", async (route) => {
+    await veilDown;
+    await route.abort("connectionreset");
+  });
+  await app.boot({ wait: false });
+  await app.booted();
+  up();
+  const alarm = alarmOf(page);
+  await expect(alarm).toContainText("Part of Auracle didn’t load. Check your connection, then reload.");
+  await expect(alarm.getByRole("button", { name: "reload" })).toBeVisible();
+  await app.quiet();
+  expect(seen.loads).toBe(1);
+  await expect(veil(page)).toHaveClass(/\bdone\b/);
 });

@@ -1955,6 +1955,51 @@ at note-on (`noteStruck`, `velocityOffset`), dropped when the note is let go
 or a write to that knob reaches every voice. Velocity is not a move from
 home: the moved bar asks `movedOn` without it.
 
+## A start that fails
+
+A file the app cannot do without may not arrive. `main.js` cannot report its
+own loss, nor that of a module it waits for at its top level, so
+`index.html`'s head does, inline (`__aurStart`, the script `start-guard`):
+
+- **What reaches it.** The head starts the app with `import("./main.js")`,
+  whose one promise is rejected when `main.js` is lost, when one of the
+  modules it waits for is, and when it stops part way. What `main.js` hears
+  itself it hands over in `startLost`: the engine worker lost, or its engine
+  (`worker.onerror`, or `boot_failed`, before `ready`), and the modules it
+  waits for later and cannot do without (`needed`: `live-audio.js` with the
+  engine's two files it reads for the voices, and `perform.js`). The state
+  decides, not the event: browsers word the same loss differently. MIDI,
+  explain, booth mode and the face painter are not needed to play, and their
+  loss fails no start.
+- **One reload, then the message.** The first failure loads the page once
+  more, which asks for every file again whichever it was. Asking again in
+  place was the other way: Chromium and WebKit do ask again for a module whose
+  import failed, but a module that has already run and failed cannot be run
+  again (`main.js` itself), and the worker's failure would need a path of its
+  own. The page never reloads itself twice running: `sessionStorage` holds a
+  mark from the reload until the veil is down or the failure has been said,
+  and where it can't be kept the page doesn't reload. It asks the server for
+  itself first (a `HEAD`, a second at most), because a reload with no server
+  to answer puts the browser's own error page where the veil is.
+- **The veil says it.** *Auracle didn't load. Check your connection, then
+  reload.* in a live region, with RELOAD focused, everything behind the veil
+  inert and no key reaching the app. `startLost` ends the engine worker
+  first, so a late `playable` can't lift the veil off it. The veil never
+  lifts, so nothing is saved (`saveNow`).
+- **No clock.** Nothing decides that a start has failed by how long it has
+  taken; a slow file is waited for.
+- **A page being left fails nothing.** Safari fails every import still on its
+  way when the page is left or reloaded. From `beforeunload` on, a failure is
+  set aside, and heard only if the page is still there 5 s later.
+- **Once the veil is down** nothing is reloaded under the player's hands. The
+  voices or PERFORM lost then put *Part of Auracle didn't load…* in the
+  strip, with RELOAD. A `boot_failed` after `ready` (a restore or the fill
+  threw) keeps its own words there.
+
+The guard's rule is unit-tested as it stands in the page
+(`apps/web/tests/start-guard.test.mjs`); that each file reaches it is
+`tests/web/failure_flows.spec.js`.
+
 ## Timing marks
 
 The app marks its own moments with `performance.mark("auracle:<name>")`:

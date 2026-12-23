@@ -2900,6 +2900,13 @@ input, textarea, .bi-rename {
   transition: width var(--d-move) ease;
 }
 .boot-status { font-size: var(--t-value); color: var(--phos-a); }
+/* A start that failed (index.html's `__aurStart`): the wait goes, and the line
+   and RELOAD stand in its place. */
+.boot-lost { margin: 0; } /* empty until then, and in the page: a live region is read when it changes */
+.boot-reload, .boot.lost :is(.boot-sub, .boot-field, .boot-meter, .boot-status) { display: none; }
+.boot.lost .boot-lost { margin: var(--s5) 0 var(--s4); font-size: var(--t-body); color: var(--silk); text-wrap: balance; }
+.boot.lost .boot-reload { display: inline-block; min-width: 9em; }
+@media (pointer: coarse) { .boot.lost .boot-reload { min-height: 44px; } }
 
 /* ---- the three banks ---- */
 /* One "?" for both heads. The look was scoped to the bank's head, so the node

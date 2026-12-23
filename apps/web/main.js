@@ -168,7 +168,8 @@ const BUILD = window.__aurBuild || await (async () => {
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
 // and the worker, so each is in the module map when its turn comes. A miss
-// here is not one: the import there asks again and says what went wrong.
+// here is not one: the import there asks again. PERFORM and the voices are
+// needed (`needed`, #629): lost there too, the start has failed.
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
@@ -2801,9 +2802,15 @@ worker.onmessage = (e) => {
       break;
     }
     // Boot threw inside the engine worker, so neither `playable` nor `filled`
-    // is coming. There may be no pool and no engine — but a veil left up
-    // forever tells the user nothing at all, so drop it and say what happened.
+    // is coming. Before `ready` that is the engine's files not arriving: the
+    // start has failed (`startLost`). After it (a restore or the fill threw)
+    // there may be no pool, but a veil left up forever tells the user nothing
+    // at all, so drop it and say what happened.
     case "boot_failed": {
+      if (!engineUp) {
+        startLost(m.error);
+        break;
+      }
       dropBootVeil();
       // A condition, not a remark: this stays until it is resolved. A 4.2s
       // toast for a dead engine left a blank instrument with no explanation.
@@ -3703,6 +3710,7 @@ worker.onmessage = (e) => {
     // The engine is up. It says what the structural ceilings are so the
     // budget readout cannot restate a number the grammar has since moved.
     case "ready": {
+      engineUp = true;
       renderNs = typeof m.ns === "string" && m.ns ? m.ns : null;
       if (m.clip || m.clips) audioIn.clip({ clip: m.clip, clips: m.clips });
       takes.setLimit(m.takeSeconds);
@@ -4428,7 +4436,11 @@ function releaseEverything(message) {
 // `fatal`). Nothing it would export now is a session anyone should reload
 // into, so autosave stops here; the record on disk is the last good one.
 let engineDown = false;
+// The engine has answered `init` (`ready`): its worker and its binary arrived.
+let engineUp = false;
 function engineCrashed(message) {
+  // Nothing has run yet, so nothing crashed: the worker did not arrive.
+  if (!engineUp) return startLost(message);
   releaseEverything(message);
   saveBlocked = "crashed";
   clearTimeout(saveTimer);
@@ -4443,11 +4455,48 @@ function engineCrashed(message) {
   $("alarm").dataset.tag = "crash";
 }
 worker.onerror = (e) => {
-  engineCrashed(String((e && e.message) || e || "unknown error"));
+  // An error with no message is the browser's for a script it could not load.
+  engineCrashed(String((e && e.message) || (engineUp ? "unknown error" : "worker.js did not load")));
 };
 worker.onmessageerror = () => {
   engineCrashed("a message from the engine could not be read");
 };
+
+// ---------- a start that fails ----------
+// A file the app cannot do without was lost (#629). index.html's head has the
+// failure from here (`__aurStart`): it reloads the page once, and says so on
+// the veil if that fails too, as it does for a lost main.js or module, which
+// this file never lives to report. The engine is let go first: with the voices
+// or PERFORM lost it may be running, and its `playable` would lift the veil
+// off what it says. The veil never lifts, so nothing is saved (`saveNow`).
+// With the veil already down (a slow file lost while you play) nothing is
+// reloaded under your hands: the strip says what is missing.
+function startLost(reason) {
+  const start = window.__aurStart; // absent under a page cached from before it
+  if (start && !booted) {
+    worker.terminate();
+    for (const f of [...farmWorkers]) farmReap(f);
+    start.lost(reason);
+    return;
+  }
+  console.error("[auracle] a file did not load:", reason);
+  dropBootVeil();
+  alarm($("boot-lost")?.dataset.part || `The audio engine failed to start: ${reason}`, {
+    label: "reload",
+    run: () => location.reload(),
+  });
+}
+/** Something the app cannot do without, on its way (`loading`). Lost, the start
+ *  has failed, and what waits on it waits for good: there is nothing for it to
+ *  go on with. `lost` says whether an error is that (an import's always is);
+ *  any other is thrown as it was. */
+function needed(loading, lost = () => true) {
+  return loading.catch((err) => {
+    if (!lost(err)) throw err;
+    startLost(err);
+    return new Promise(() => {});
+  });
+}
 
 let status = { observations: 0, generation: 0 };
 let hasPlayed = !!localStorage.getItem("auracle-played");
@@ -6091,7 +6140,7 @@ function outAnalyser() {
   return outTap;
 }
 async function bootPerform() {
-  const { createPerform } = await import(`./perform.js?v=${BUILD}`);
+  const { createPerform } = await needed(import(`./perform.js?v=${BUILD}`));
   perform = createPerform({
     root: $("view-perform"),
     ink: INK,
@@ -6574,8 +6623,8 @@ async function bootBooth() {
 
 // ---------- live instrument ----------
 async function bootLiveAudio() {
-  const { initLiveAudio } = await import(`./live-audio.js?v=${BUILD}`);
-  live = await initLiveAudio(audioCtx, BUILD, master);
+  const { initLiveAudio } = await needed(import(`./live-audio.js?v=${BUILD}`));
+  live = await needed(initLiveAudio(audioCtx, BUILD, master), (err) => err.lost);
   // The faces hear the voices from now on.
   bootLiveFaces();
   // An input opened before the voices existed is connected to them now.
@@ -25761,6 +25810,7 @@ let poolSettled = false;
 function dropBootVeil() {
   if (booted) return;
   booted = true;
+  window.__aurStart?.up(); // the start got through: index.html's head watches no more
   mark("veil-down");
   $("boot").classList.add("done");
   setTimeout(() => $("boot").classList.add("hidden"), 460);
