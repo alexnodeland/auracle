@@ -24,6 +24,9 @@
 //   → far and → restless; the word was cut, the arrow alone shown, at
 //   667 × 375). Its shipped wiring plays first, with other one-way controls,
 //   and its measurement lands seconds later.
+//   The row over the controls shows its names whole there: the two tabs,
+//   ARRANGE and HOW IT WORKS (its last letter was cut at 844 × 390, and at
+//   667 × 375 it read "HC").
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
 //   frame to the hood filled with the measurement, the status line, the
 //   controls, the hood and the pads keep their boxes (±0.5 px), and in
@@ -222,6 +225,16 @@ const ARROWS_CUT = () => [...document.querySelectorAll(".pf-deck .pf-k-sub[data-
   .filter((e) => e.scrollHeight > e.clientHeight + 1)
   .map((e) => `${e.dataset.short}: ${e.scrollWidth} × ${e.scrollHeight} in ${e.clientWidth} × ${e.clientHeight}`);
 
+/** The names in the row over PERFORM's controls (its two tabs, ARRANGE and
+ *  HOW IT WORKS) that are cut: by their own box, or by the column's edge. */
+const HEAD_CUT = () => {
+  const edge = document.querySelector(".pf-right").getBoundingClientRect().right;
+  return [...document.querySelectorAll(".pf-ctlhead button")]
+    .filter((b) => b.getClientRects().length)
+    .filter((b) => b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight || b.getBoundingClientRect().right > edge + 0.5)
+    .map((b) => `${b.textContent}: ${b.scrollWidth} × ${b.scrollHeight} in ${b.clientWidth} × ${b.clientHeight}, to ${Math.round(b.getBoundingClientRect().right)} of ${Math.round(edge)}`);
+};
+
 /** B's words: whether the second line (where it grew from, how to hear it)
  *  is shown, and how far they start over B's floor (82% of its box; + is
  *  over it). */
@@ -333,6 +346,9 @@ async function passOn(page, app) {
   await pressPad(page, /^Next/);
   await app.toast("Skipped B.", { since });
 }
+// How long NEXT's toast is given to settle: well inside its seven seconds, so
+// a failure names what it covers, not that it went.
+const SETTLE_MS = 5_000;
 /** The offers the engine has handed the page, but perform_budget.js's probes
  *  (as perform_next.spec.js counts them): with one more than B has held, the
  *  next is grown, and NEXT puts it in B in the press's own task. */
@@ -386,7 +402,7 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone && !s.side)) 
       await expect(page.locator("#guide")).toBeVisible();
       await passOn(page, app);
       await expect(offer).toHaveClass(/\bready\b/);
-      await expect.poll(() => page.evaluate(COVERED), "what NEXT's toast covers, B full").toEqual([]);
+      await expect.poll(() => page.evaluate(COVERED), { message: "what NEXT's toast covers, B full", timeout: SETTLE_MS }).toEqual([]);
       // The pill put away once the toast has gone: the well takes its room.
       await expect.poll(() => grown(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(3);
       await expect(page.locator("#toasts .toast")).toHaveCount(0, { timeout: 15_000 });
@@ -394,7 +410,7 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone && !s.side)) 
       await expect(page.locator("#guide")).toBeHidden();
       await passOn(page, app);
       await expect(offer).toHaveClass(/\bready\b/);
-      await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => c !== "B"), "the controls NEXT's toast covers, the pill gone and B full").toEqual([]);
+      await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => c !== "B"), { message: "the controls NEXT's toast covers, the pill gone and B full", timeout: SETTLE_MS }).toEqual([]);
     });
   });
 }
@@ -403,7 +419,7 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, heig
   test.describe(`a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
 
-    test(`a one-way control's arrow and its end's word are whole at ${width} × ${height}`, async ({ page, app }) => {
+    test(`a one-way control's arrow and its end's word are whole, and so are the names over the controls, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       const opened = await app.now();
       await openOnPerform(page, app, "Glass Pad", true);
@@ -416,6 +432,7 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, heig
       // SNAP, SPACE and MOTION turn one way on Glass Pad.
       await expect.poll(() => page.locator(".pf-deck .pf-k-sub[data-short]").count()).toBeGreaterThanOrEqual(2);
       await expect.poll(() => page.evaluate(ARROWS_CUT), "the one-way controls' lines that are cut").toEqual([]);
+      expect(await page.evaluate(HEAD_CUT), "the names over the controls that are cut").toEqual([]);
     });
   });
 }

@@ -9508,6 +9508,27 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-ctlhead .lv-panes [role="tab"] { flex: 1 1 auto; }
 }
+/* On a phone on its side the column is 270 to 402 px: ARRANGE and HOW IT
+   WORKS are set as close as on a phone held upright (HOW IT WORKS ran 8 px
+   past the column at 844 x 390, its last letter cut), and under 800 px,
+   where the two still ran out of it (at 667 x 375 it read "HC"), a name of
+   more than one word takes two lines of the row's height, its chevron
+   beside them. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .pf-actions .pf-disclose { letter-spacing: 0.06em; padding-left: var(--s1); padding-right: var(--s1); }
+}
+@media (max-height: 500px) and (max-width: 799px) {
+  .pf-ctlhead > * { min-width: 0; }
+  .pf-actions { flex: 0 1 auto; }
+  .pf-actions .pf-disclose, .pf-ctlhead .lv-panes [role="tab"] { min-width: min-content; white-space: normal; line-height: 1.2; }
+  .pf-actions .pf-disclose { display: inline-flex; align-items: center; text-align: left; }
+}
+/* With the keys up on its side the pads stand s1 under the controls: a
+   control with nothing to say keeps two lines' room under its name, and
+   with s2 under that the row between them was an empty band of 49 px. */
+@media (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .view.perform .pf-right { gap: var(--s1); }
+}
 /* With the keys up a phone's dials grow to share the column (above); WANDER,
    in the pad row, keeps its size there, so the row stays the pads' height
    rather than a 53 to 64 px dial's. */

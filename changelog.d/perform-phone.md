@@ -62,8 +62,9 @@
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.
 - **Words on a narrow phone fit.** PERFORM's **under the hood** tab, cut by
-  two pixels at 375 wide, and EVOLVE's **⇄ CIRCUIT**, a pixel past its box
-  at 360, are whole; *re-checking* no longer breaks at its hyphen; on a
+  two pixels at 375 wide, **HOW IT WORKS**, cut by the column's edge on a
+  phone on its side, and EVOLVE's **⇄ CIRCUIT**, a pixel past its box at
+  360, are whole; *re-checking* no longer breaks at its hyphen; on a
   phone held upright, a tablet or a desk the *vel* tick stands clear of
   BRIGHT's dial; and EVOLVE's *◇ random pair · a fair test* breaks after
   its dot, never before it.
