@@ -49,7 +49,7 @@
 //   it took.
 // - The widths the guide states are where the keybed changes: on its side,
 //   an octave at 721 px and C to B at 720, C to B at 44 px a key at 676 and
-//   narrower at 675.
+//   narrower at 675, with two MIDI devices connected.
 // - A finger reaches C8 on a phone that shows C to B (320 × 568): the
 //   octave's up arrow goes to C8, the lowest key, and a tap on it plays 108.
 //   (C7's C to B ends on B7.) Turned to where an octave fits, C7 to C8, and
@@ -389,11 +389,12 @@ test.describe("a phone on its side, 844 × 390", () => {
   });
 });
 
-// A MIDI device, stood in for by replacing navigator.requestMIDIAccess
-// before the app runs, with one input the spec plays notes on.
-const FAKE_MIDI = `(() => {
-  const input = { id: "kt", name: "Test keys", manufacturer: "", state: "connected", onmidimessage: null };
-  const access = { inputs: new Map([["kt", input]]), outputs: new Map(), onstatechange: null, sysexEnabled: false };
+// MIDI devices, stood in for by replacing navigator.requestMIDIAccess
+// before the app runs, the spec playing notes on the first.
+const fakeMidi = (devices = 1) => `(() => {
+  const all = Array.from({ length: ${devices} }, (_, i) => ({ id: "kt" + i, name: "Test keys " + i, manufacturer: "", state: "connected", onmidimessage: null }));
+  const input = all[0];
+  const access = { inputs: new Map(all.map((d) => [d.id, d])), outputs: new Map(), onstatechange: null, sysexEnabled: false };
   Object.defineProperty(navigator, "requestMIDIAccess", { configurable: true, value: () => Promise.resolve(access) });
   window.__midiNote = (n) => {
     const send = (data) => input.onmidimessage && input.onmidimessage({ data: new Uint8Array(data), timeStamp: performance.now() });
@@ -477,7 +478,7 @@ for (const [width, height, keys, says] of [
     test.use(phone(width, height));
 
     test(`at ${width} × ${height} the keybed draws C to B where an octave of finger-wide keys doesn't fit, never fewer, SPAN and the octave saying so, and the C it drops still plays`, async ({ page, app }) => {
-      await page.addInitScript(FAKE_MIDI);
+      await page.addInitScript(fakeMidi());
       await app.boot();
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
@@ -612,16 +613,40 @@ for (const [width, height] of [[844, 390], [740, 360]]) {
   });
 }
 
+for (const [devices, says] of [[1, "midi ●"], [2, "midi ●2"]]) {
+  test.describe(`MIDI on a phone on its side, devices: ${devices}`, () => {
+    test.use(phone(844, 390));
+
+    test(`on its side "${says}" stays in its button, clear of REC (devices: ${devices})`, async ({ page, app }) => {
+      await page.addInitScript(fakeMidi(devices));
+      await app.boot();
+      await page.locator("#keys-toggle").tap();
+      await expect(page.locator("#keybar")).toBeVisible();
+      await expect(page.locator("#midi-ind")).toHaveText(says);
+      const drawn = await page.evaluate(() => {
+        const ind = document.getElementById("midi-ind");
+        const words = document.createRange();
+        words.selectNodeContents(ind);
+        const ends = (r) => ({ left: r.left, right: r.right });
+        return { words: ends(words.getBoundingClientRect()), button: ends(ind.getBoundingClientRect()), rec: ends(document.getElementById("rec-btn").getBoundingClientRect()) };
+      });
+      expect(drawn.words.left, `its words from its button's start: ${JSON.stringify(drawn)}`).toBeGreaterThanOrEqual(drawn.button.left);
+      expect(drawn.words.right, `its words to its button's end: ${JSON.stringify(drawn)}`).toBeLessThanOrEqual(drawn.button.right);
+      expect(drawn.button.right, `its button clear of REC: ${JSON.stringify(drawn)}`).toBeLessThan(drawn.rec.left);
+    });
+  });
+}
+
 test.describe("the widths the guide states, on a phone on its side", () => {
   test.use(phone(721, 390));
 
   test("on its side the keybed shows an octave from 721 px and C to B under it, a finger wide a key from 676 px", async ({ page, app }) => {
-    await page.addInitScript(FAKE_MIDI);
+    await page.addInitScript(fakeMidi(2));
     await app.boot();
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
-    // MIDI's longest word there, a device connected: it takes no key either.
-    await expect(page.locator("#midi-ind")).toContainText("●");
+    // MIDI's longest words there, two devices: they take no key either.
+    await expect(page.locator("#midi-ind")).toHaveText("midi ●2");
     const at = async (width) => {
       await page.setViewportSize({ width, height: 390 });
       const { whites, narrowest } = await sideRow(page);

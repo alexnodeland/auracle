@@ -8966,10 +8966,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    box), so the keybed is always the window's width, inside a phone's
    insets (`.app` is padded by them), less 362 px: an octave of 44 px keys
    (359 px) from 721 px, C to B under that, at 44 px a key (314 px) from
-   676 px and narrower on the smallest phones. The chip stood in this row
-   and took 98 to 127 px of the keys: a phone with a notch had keys of 31
-   to 40 px while ARP or SYNC ran, and at 844 px with none, 1/16 for 1/8
-   dropped a key under the player.
+   676 px and narrower on the smallest phones. (With the row's words and
+   the arp's chip in it, the keys had 296 px at 844 × 390, 36 px each, and
+   173 with ARP on at 1/8, 21 px each; on a phone with a notch 4 to 9 px
+   each with ARP on, and at 667 × 375 no width at all.)
+   MIDI's rule says `button`, or the button's own padding and size outrank
+   it: "midi ●2" (two devices) fits its box at a value's size, not at the
+   14 px it inherits.
    With a mouse the row keeps its words, the volume's dB with them, but in
    a window 700 px wide or less: there, with the chip up, three octaves
    would share 79 px at 640, and KEYS ⋯ would run off the screen at 500. */
@@ -8982,7 +8985,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #rec-btn { position: relative; width: 44px; min-width: 44px; padding: 0; }
   #rec-btn .rec-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #arp-chip { display: none; }
-  .midi-ind { width: 48px; padding-left: 0; padding-right: 0; text-align: center; white-space: nowrap; }
+  button.midi-ind { width: 48px; padding-left: 0; padding-right: 0; font-size: var(--t-value); text-align: center; white-space: nowrap; }
   #keys-btn { width: 66px; padding-left: 0; padding-right: 0; }
   .keys-say { display: grid; justify-items: center; }
 }
