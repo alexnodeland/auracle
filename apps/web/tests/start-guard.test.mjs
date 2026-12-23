@@ -35,10 +35,10 @@ function page(t, { server = "answers", parsed = true } = {}) {
   boot.classList.of = boot.classes;
   line.dataset.lost = "it did not load";
   const ready = [];
-  const p = { reloads: 0, asked: [], timers: [], keys: {}, boot, app, line, button, parsed };
+  const p = { reloads: 0, asked: [], timers: [], hears: [], boot, app, line, button, parsed };
   const window = {
-    addEventListener: (type, fn, capture) => { p.keys[type] = { fn, capture }; },
-    removeEventListener: (type, fn) => { if (p.keys[type]?.fn === fn) delete p.keys[type]; },
+    addEventListener: (type, fn, capture = false) => { p.hears.push({ type, fn, capture }); },
+    removeEventListener: (type, fn, capture = false) => { p.hears = p.hears.filter((h) => !(h.type === type && h.fn === fn && h.capture === capture)); },
   };
   const document = {
     getElementById: (id) => (p.parsed ? [boot, app, line, button].find((e) => e.id === id) ?? null : null),
@@ -60,6 +60,14 @@ function page(t, { server = "answers", parsed = true } = {}) {
   p.start = window.__aurStart;
   p.parse = () => { p.parsed = true; ready.splice(0).forEach((fn) => fn()); };
   p.said = () => line.textContent !== "";
+  p.leave = () => p.hears.filter((h) => h.type === "beforeunload").forEach((h) => h.fn());
+  /** A key pressed or let go: whether it reaches a listener added after the guard's. */
+  p.key = (type) => {
+    let through = true;
+    const e = { stopImmediatePropagation: () => { through = false; } };
+    for (const h of p.hears) if (h.type === type && h.capture) h.fn(e);
+    return through;
+  };
   return p;
 }
 const settle = () => new Promise((r) => setImmediate(r));
@@ -118,7 +126,7 @@ test("a page being left or reloaded fails nothing, unless it is still here five 
   // Safari fails every import still on its way as the page is left.
   const t = tab();
   const p = page(t);
-  p.keys.beforeunload.fn();
+  p.leave();
   p.start.lost("canceled");
   p.start.lost("canceled too");
   await settle();
@@ -130,10 +138,74 @@ test("a page being left or reloaded fails nothing, unless it is still here five 
   assert.equal(p.reloads, 1);
 });
 
+test("a page left while the server is being asked for it is not pulled back, and keeps its retry", async () => {
+  const t = tab();
+  const p = page(t);
+  p.start.lost("gone");
+  p.leave(); // before the answer
+  await settle();
+  assert.deepEqual([p.reloads, p.said()], [0, false], "the player went where they asked");
+  assert.equal(t.kept.size, 0, "a start in this tab later has its retry");
+  // Still here after all, the link was a download: the server is asked again,
+  // and the page has its reload.
+  assert.deepEqual(p.timers.map((x) => x.ms), [1000, 5000]);
+  p.timers[1].fn();
+  await settle();
+  assert.equal(p.asked.length, 2);
+  assert.equal(p.reloads, 1);
+});
+
+test("a page left while the server does not answer says nothing on its way out", async () => {
+  const p = page(tab(), { server: "refuses" }); // the browser drops the question as the page goes
+  p.start.lost("gone");
+  p.leave();
+  await settle();
+  assert.deepEqual([p.reloads, p.said()], [0, false]);
+});
+
+test("a start that has failed does not get through: the veil stays, and the page still reloads itself only once", async () => {
+  // main.js stopped part way: its worker goes on to say the app is playable,
+  // here while the server is being asked, and again once the failure is said.
+  const t = tab();
+  const loads = [];
+  for (let i = 0; i < 2; i++) {
+    const p = page(t);
+    p.start.lost("main.js stopped");
+    assert.equal(p.start.up(), false, "the veil may not lift");
+    await settle();
+    assert.equal(p.start.up(), false);
+    loads.push([p.reloads, p.said()]);
+  }
+  assert.deepEqual(loads, [[1, false], [0, true]]);
+});
+
+test("a file lost as the page is left keeps the veil too: the page may still be here", () => {
+  const p = page(tab());
+  p.leave();
+  p.start.lost("canceled");
+  assert.equal(p.start.up(), false);
+});
+
+test("a page is done with once its start has failed, or once it is being left, and not before", async () => {
+  // What the browser cuts off then (the voices' worklet, in Safari) is no
+  // failure of its own: main.js asks before it throws one.
+  const failing = page(tab());
+  assert.equal(failing.start.ending(), false);
+  failing.start.lost("gone");
+  assert.equal(failing.start.ending(), true);
+  const going = page(tab());
+  going.leave();
+  assert.equal(going.start.ending(), true);
+  const well = page(tab());
+  well.start.up();
+  well.leave();
+  assert.equal(well.start.ending(), false);
+});
+
 test("once the veil is down the guard listens for nothing", () => {
   const p = page(tab());
-  p.start.up();
-  assert.deepEqual(Object.keys(p.keys), []);
+  assert.equal(p.start.up(), true);
+  assert.deepEqual(p.hears, []);
 });
 
 for (const server of ["refuses", 503]) {
@@ -187,10 +259,16 @@ test("what it says: the line in the live region, RELOAD focused, and nothing beh
   assert.equal(p.button.focused, 1);
   assert.equal(p.app.inert, true);
   assert.equal(p.boot.inert, false);
-  for (const type of ["keydown", "keyup"]) {
-    let stopped = 0;
-    assert.equal(p.keys[type].capture, true);
-    p.keys[type].fn({ stopPropagation: () => stopped++ });
-    assert.equal(stopped, 1, `${type} reaches no key of the app's`);
-  }
+});
+
+test("no key reaches the app once the failure is said, whoever else listens where the guard does; before that every key does", async () => {
+  // main.js and shell.js listen on the window too, in the capture phase:
+  // stopping the event there stops only the listeners further in. The guard
+  // is asked first because it listens first, as the head runs.
+  const p = page(tab(), { server: "refuses" });
+  for (const type of ["keydown", "keyup"]) assert.equal(p.key(type), true);
+  p.start.lost("worker.js");
+  for (const type of ["keydown", "keyup"]) assert.equal(p.key(type), true, "nothing is said yet");
+  await settle();
+  for (const type of ["keydown", "keyup"]) assert.equal(p.key(type), false, `${type} reaches no key of the app's`);
 });

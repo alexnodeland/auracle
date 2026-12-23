@@ -25811,8 +25811,10 @@ let poolSettled = false;
 // second fade would re-run the transition on an already-hidden element.
 function dropBootVeil() {
   if (booted) return;
+  // The start got through, and index.html's head watches no more; or it has
+  // failed, and the veil stays over an app that is not all there.
+  if (window.__aurStart?.up() === false) return;
   booted = true;
-  window.__aurStart?.up(); // the start got through: index.html's head watches no more
   mark("veil-down");
   $("boot").classList.add("done");
   setTimeout(() => $("boot").classList.add("hidden"), 460);

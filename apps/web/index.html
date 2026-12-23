@@ -27,37 +27,53 @@
      or the engine, which main.js hears, `startLost`). Inline, because it must
      work when every other script is lost. The first failure reloads the page,
      once, if the server still answers: a new page asks for every file again,
-     whichever it was. One that fails again says so on the boot veil, with
-     RELOAD. No clock decides that a start has failed: a slow file is waited
-     for, however long it takes.
+     whichever it was. One that fails again, or with no server to ask, says so
+     on the boot veil, with RELOAD. No clock decides that a start has failed:
+     a slow file is waited for, however long it takes.
      Unit-tested as it stands here: tests/start-guard.test.mjs. -->
 <script id="start-guard">
 window.__aurStart = (function () {
-  // Kept for the tab: this page is the retry of one that failed. Taken down
-  // once a start gets through, and once a failure is said, so RELOAD has a
-  // retry of its own. The page never reloads itself with the mark up, nor
-  // where the mark cannot be kept, so it cannot go round.
+  // Kept for the tab: this page is the retry of one that failed. Put up as
+  // the page reloads itself, and taken down once a start gets through, and
+  // once a failure is said, so RELOAD has a retry of its own. The page never
+  // reloads itself with the mark up, nor where the mark cannot be kept, so it
+  // cannot go round.
   var MARK = "auracle-start-retried";
   // How long the server has to answer before the failure is said instead.
   var ANSWER_MS = 1000;
   // How long a page being left has to go before a failure on it is believed.
   var LEAVE_MS = 5000;
   var over = false; // the veil is down, or this page's failure is seen to
+  var failed = false; // a failure has been heard: the veil stays (`up`)
+  var said = false; // and the player has been told
   // The page is being left or reloaded. Safari then fails every import still
   // on its way, which is no file lost: unheeded, it said so on the veil until
-  // the next page came.
+  // the next page came. It still does on an iPhone or iPad, where Safari
+  // sends no `beforeunload` and `pagehide` only as the next page comes: too
+  // late, and nothing else says the page is going.
   var leaving = false;
   function onLeave() { leaving = true; }
   window.addEventListener("beforeunload", onLeave);
-  function unmark() {
-    try { sessionStorage.removeItem(MARK); } catch (e) {}
+  // Once the failure is said no key reaches the app (⌘K's list opens over the
+  // veil). Listened for here, before any script of the app's runs, and
+  // stopped for every listener after: the app's own are on the window too.
+  // What the browser does with a key is left alone, so Enter and Space still
+  // press RELOAD.
+  function onKey(e) { if (said) e.stopImmediatePropagation(); }
+  window.addEventListener("keydown", onKey, true);
+  window.addEventListener("keyup", onKey, true);
+  // Is this page the retry already? With no storage to say, it may be.
+  function retried() {
+    try { return !!sessionStorage.getItem(MARK); } catch (e) { return true; }
   }
-  function mayRetry() {
+  function mark() {
     try {
-      if (sessionStorage.getItem(MARK)) return false;
       sessionStorage.setItem(MARK, "1");
       return sessionStorage.getItem(MARK) === "1";
     } catch (e) { return false; }
+  }
+  function unmark() {
+    try { sessionStorage.removeItem(MARK); } catch (e) {}
   }
   // Asked before the reload: with no server to answer, the reload would put
   // the browser's own error page where the veil is.
@@ -72,32 +88,57 @@ window.__aurStart = (function () {
     var button = document.getElementById("boot-reload");
     if (!button) { document.addEventListener("DOMContentLoaded", say); return; }
     unmark();
+    said = true;
     var veil = document.getElementById("boot");
     veil.classList.add("lost");
     // Written now, not shown now: a live region is read out when it changes.
     line.textContent = line.dataset.lost;
     button.onclick = function () { location.reload(); };
-    // Nothing behind the veil works, so the button is all there is to reach,
-    // and its keys are the browser's: Enter and Space press it.
+    // Nothing behind the veil works, so the button is all there is to reach.
     Array.prototype.forEach.call(document.body.children, function (el) { if (el !== veil) el.inert = true; });
-    ["keydown", "keyup"].forEach(function (type) {
-      window.addEventListener(type, function (e) { e.stopPropagation(); }, true);
-    });
     button.focus();
+  }
+  // `then`, once it is sure the page is not on its way out: it is still here
+  // LEAVE_MS after it began to go (the link was a download).
+  function ifStaying(then) {
+    if (!leaving) return then();
+    setTimeout(function () { leaving = false; then(); }, LEAVE_MS);
+  }
+  function retry() {
+    answers().then(function (ok) {
+      // Left while the server was being asked: a reload now would pull the
+      // player back. If the page stays it is asked again.
+      if (leaving) return ifStaying(retry);
+      if (ok && mark()) location.reload(); else say();
+    });
   }
   function lost(reason) {
     if (over) return;
-    // Heard again if the page is still here: a link that was a download.
-    if (leaving) { setTimeout(function () { leaving = false; lost(reason); }, LEAVE_MS); return; }
-    over = true;
-    console.error("[auracle] the start failed:", reason);
-    if (!mayRetry()) return say();
-    answers().then(function (ok) { if (ok) location.reload(); else say(); });
+    failed = true;
+    ifStaying(function () {
+      if (over) return; // heard twice as the page was left
+      over = true;
+      console.error("[auracle] the start failed:", reason);
+      if (retried()) say(); else retry();
+    });
   }
   return {
     lost: lost,
-    // The veil is down: what is lost after this is main.js's to say.
-    up: function () { over = true; unmark(); window.removeEventListener("beforeunload", onLeave); },
+    // May the veil lift? Not once a start has failed: main.js may have
+    // stopped part way, with its worker still running to say `playable`. From
+    // here on what is lost is main.js's to say.
+    up: function () {
+      if (failed) return false;
+      over = true;
+      unmark();
+      window.removeEventListener("beforeunload", onLeave);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keyup", onKey, true);
+      return true;
+    },
+    // Is this page done with, its start failed or the page on its way out?
+    // What the browser cuts off then is no failure of its own.
+    ending: function () { return failed || leaving; },
   };
 })();
 </script>
