@@ -422,20 +422,23 @@ for (const { width, height, touch, phone } of SIZES.filter((s) => !s.side)) {
   });
 }
 
-/** The hood's rows in sight, as its heading counts them ("3 of 9"): those
- *  whose middle is. */
+/** The hood's rows in sight: those whose middle is, in the hood and in the
+ *  controls' column, which scrolls itself on a touch tablet on its side. */
 const ROWS_IN_SIGHT = () => {
-  const box = document.querySelector(".pf-hood-grid").getBoundingClientRect();
+  const [hood, column] = [".pf-hood-grid", ".pf-right"].map((q) => document.querySelector(q).getBoundingClientRect());
+  const [top, foot] = [Math.max(hood.top, column.top), Math.min(hood.bottom, column.bottom)];
   return [...document.querySelectorAll(".pf-hood-row")]
     .map((r) => r.getBoundingClientRect())
-    .filter((b) => b.height && (b.top + b.bottom) / 2 >= box.top && (b.top + b.bottom) / 2 <= box.bottom).length;
+    .filter((b) => b.height && (b.top + b.bottom) / 2 >= top && (b.top + b.bottom) / 2 <= foot).length;
 };
 // How many of Glass Pad's knobs were in sight before #526 at each size, at
 // rest or with B full, whichever was more: two side by side from 376 px of
-// hood, their names cut. No size shows fewer now, and none is cut.
+// hood, their names cut. (A touch tablet's as measured with its keys on two
+// lines, #654: at 1024 × 768 the third is below the column's fold.) No size
+// shows fewer now, and none is cut.
 const ROWS_BEFORE = [
   { of: "a desk", touch: {}, sizes: [[701, 900, 5], [1024, 768, 3], [1180, 700, 2], [1181, 720, 2], [1280, 720, 4], [1280, 800, 6], [1366, 768, 6], [1400, 900, 9], [1440, 900, 9], [1536, 730, 6], [1536, 864, 9], [1600, 900, 9], [1920, 950, 9], [2560, 1300, 9]] },
-  { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768, 3], [1180, 820, 3], [1366, 1024, 6], [768, 1024, 3], [820, 1180, 3]] },
+  { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768, 2], [1180, 820, 3], [1366, 1024, 6], [768, 1024, 3], [820, 1180, 3]] },
 ];
 for (const { of, touch, sizes } of ROWS_BEFORE) {
   test.describe(`under the hood on ${of}`, () => {
