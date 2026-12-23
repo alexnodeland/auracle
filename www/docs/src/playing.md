@@ -30,9 +30,11 @@ black:   w  e     t  y  u     o  p
 <kbd>z</kbd> and <kbd>x</kbd> shift the octave, so that <kbd>a</kbd> plays
 anything from C0 to C7. At the bottom, <kbd>a</kbd> plays C0; at the top,
 <kbd>'</kbd> plays F8, five notes past an 88-key piano’s C8. The keybed on
-screen stops at C8, so the last few letters sound without a key lighting. The
-left of the keys bar always shows the note <kbd>a</kbd> plays (**KEYS**
-`Z C4 X octave`), and **Z** and **X** there are buttons too.
+screen stops at C8, so the last few letters sound without a key lighting. (On
+a phone so small that its keybed shows C to B, below, the octave goes one
+further: <kbd>a</kbd> to C8, and the keybed to B8.) The left of the keys bar
+always shows the note <kbd>a</kbd> plays (**KEYS** `Z C4 X octave`), and
+**Z** and **X** there are buttons too.
 
 ```admonish note title="Letters play unless you’re typing"
 Note letters stop only while a text field or a drop-down has focus, so naming
@@ -94,15 +96,42 @@ is on, and its tooltip names which:
 | **SYNC** | Puts the patch’s step sequencers on the tempo, below |
 | **GLIDE** | How long a note takes to slide into the next when you play a line. Chords stay clean |
 | **⇕ TALL** | A taller keybed, for fingers. The rack zooms to fit what is left |
-| **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys |
+| **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys. On a touch screen it offers only those that fit with each white key a finger wide, and on a phone too narrow for one octave it names the notes shown (*C–B*) |
 | **◼ SILENCE** | Silences every voice at once |
 
 **KEYS ⋯** stays open while you play through it (the keybed, the octave,
 HOLD), and folds on a click outside the keys bar or <kbd>Esc</kbd>.
 
-The keybed’s width starts at three octaves for a mouse and two for a finger.
-The narrow sizes center on the computer keyboard’s octave, so what you see
-matches what your keys play. The height and width persist.
+The keybed’s width starts at three octaves for a mouse. On a touch screen a
+white key is at least a finger wide, 44 px, and a black key at least 28 px
+(but on the smallest phones on their side, below):
+the keybed starts with as many octaves as fit at that size, and shows that
+many again when you turn the screen (on a tablet two held upright and three
+on its side, on a larger one three and four, on a phone one). **⇕ TALL**
+changes the keys’ height, never how many fit. A phone too narrow for an
+octave of them (under 359 px held upright; on its side under 721 px, counting
+only the width clear of its notch) shows C to B, as on a 320 px phone: the
+top C is left off, and it is the next octave’s C, which the octave’s up arrow
+brings in as the lowest key. There the arrow goes one octave further than
+elsewhere, to C8, so every note from C0 to C8 still comes under your finger.
+C to B is the least it shows. On the smallest phones on their side (under
+676 px across, clear of the notch) even its seven keys don’t fit at 44 px, so
+they are narrower than a finger: 43 px on a phone 667 px across and 29 px on
+one 568 px across. Every note keeps a key, and held upright the same phones
+give each at least 44 px. The octave’s label names the lowest key,
+and the computer’s keys and MIDI still play every note. The narrow sizes
+center on the computer keyboard’s octave, so what you see matches what your
+keys play. The height and width persist.
+
+On a touch tablet the octave and the controls sit on a line of their own,
+with the keybed the width of the screen under them. On a phone the keys are a
+drawer (**KEYS**, in the bar along the bottom), and **KEYS ⋯** rises from it,
+as wide as the screen. On a phone on its side the drawer is one row, and
+**⇕ TALL** leaves it so, which keeps PERFORM's pads above it in reach. It
+says *Taller keys need a taller screen*, and keeps your choice for when you
+turn the phone. What the controls beside the keys say never changes the keys’
+width there: **KEYS ⋯** says what **ARP** or **SYNC** is set to under its own
+name (*arp 1/8*, *120*), in the room it has.
 
 ## The arpeggiator
 
@@ -121,7 +150,8 @@ matches what your keys play. The height and width persist.
 
 While ARP or SYNC runs, a chip at the head of the keys bar’s cluster says what
 it is set to (`arp 1/8 · 120`), and opens the settings again after **KEYS ⋯**
-folds.
+folds. On a phone on its side there is no chip: **KEYS ⋯**, lit, says it under
+its own name and opens the same settings, so the keys keep their width.
 
 The arpeggiator runs inside the audio engine rather than on a page timer, so
 it doesn’t drift, and it doesn’t stutter when the screen is busy.

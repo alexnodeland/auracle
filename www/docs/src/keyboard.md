@@ -405,21 +405,29 @@ In **KEYS ⋯**:
 |---|---|
 | **HOLD** | Latch notes |
 | **UNI** | All four voices on one note, detuned |
-| **ARP** | Pattern, rate, tempo, range, gate, and swing, shown while it runs. The chip at the head of the bar’s cluster says what it is set to (*arp 1/8 · 120*) and opens them |
+| **ARP** | Pattern, rate, tempo, range, gate, and swing, shown while it runs. The chip at the head of the bar’s cluster says what it is set to (*arp 1/8 · 120*) and opens them; on a phone on its side **KEYS ⋯** says it, under its own name |
 | **SYNC** | Step sequencers play the nearest division of the tempo |
 | **GLIDE** | Glide between single notes; chords stay clean |
-| **⇕ TALL** | A taller keybed |
-| **SPAN** | Keybed width, one to four octaves |
+| **⇕ TALL** | A taller keybed (on a phone on its side it says *Taller keys need a taller screen*, and keeps the choice for one) |
+| **SPAN** | Keybed width, one to four octaves (on a touch screen, those whose white keys are 44 px or wider; where not even one fits, the notes shown, *C–B*, narrower than 44 px only on the smallest phones on their side) |
 | **◼ SILENCE** | Silence every voice |
 
 It stays open while you play through it (the keybed, the octave, HOLD), and
 folds on a click outside the keys bar or <kbd>Esc</kbd>.
 
+On a touch tablet the keys bar is two lines: **KEYS**, the octave and the
+controls on the first, and the keybed the width of the screen under them,
+with as many octaves as fit with each white key at least 44 px wide.
+
 On a phone held upright the keys bar is out of the way until you ask for it:
 **KEYS**, at the end of the bar along the bottom, brings it up over that bar,
-the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line (MIDI
-is a row inside **KEYS ⋯** there) and the keybed under them, and
-**KEYS** again puts it away. It starts at one octave, a finger wide a key.
+the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line and the
+keybed under them, and **KEYS** again puts it away. It shows one octave, each
+white key at least 44 px wide, and on a phone narrower than 359 px C to B:
+its top C, C8 too, is the next octave’s lowest key, which the octave’s up
+arrow brings in, and the computer’s keys still play it. **KEYS ⋯** rises from it
+as wide as the screen, its controls in full rows, MIDI among them (beside
+**⇕ TALL**).
 
 ## On a touch screen
 

@@ -189,7 +189,11 @@ Every size starts the instrument. On a window under 1000 px wide (a tablet
 held upright, a narrow desktop window) the bank leaves its column: the button
 of three lines at the start of the menu bar opens it as a sheet over the
 stage, and a sound chosen in it, a tap beside it, <kbd>Esc</kbd> or that
-button again puts it away.
+button again puts it away. On a touch tablet the keys bar is two lines, the
+octave and its controls over a keybed the width of the screen, with as many
+octaves as fit with each white key at least 44 px wide and each black key
+28 (on a tablet two held upright and three on its side, on a larger one
+three and four).
 
 On a phone held upright:
 
@@ -197,9 +201,13 @@ On a phone held upright:
   PERFORM (the sound under your hands) first, then PATCH, TASTE, LEARNING,
   then EVOLVE beside them. A tap goes there.
 - **KEYS** at the bar's end brings the keys up over it: the octave, the
-  volume, **REC** (its dot) and **KEYS ⋯** on one row, MIDI a row inside
-  **KEYS ⋯**, and one octave across the screen under them, each key a finger wide (**span** in **KEYS ⋯** shows
-  more). **KEYS** again puts them away.
+  volume, **REC** (its dot) and **KEYS ⋯** on one row, and one octave across
+  the screen under them, each white key at least 44 px wide and each black
+  key 28 (on a phone narrower than 359 px, C to B, which **SPAN** in
+  **KEYS ⋯** names: the top C, C8 too, is the next octave’s lowest key, a tap
+  on the octave’s up arrow away). **KEYS ⋯** rises
+  from them as wide as the screen, its controls in full rows, MIDI a button
+  among them. **KEYS** again puts them away.
 - The bank rises from the bottom. Pull its handle down, or tap it, to put it
   away.
 - Each level is one screen and stands still, as an app's view does, with
@@ -225,7 +233,19 @@ On a phone held upright:
   print).
 
 On a phone on its side, the levels stay at the right edge with the keys'
-button (a small keybed) under them, and the keys come up from the bottom.
+button (a small keybed) under them, and the keys come up from the bottom in
+one row, between the octave's arrows and the volume: an octave of them from
+721 px across, clear of the phone's notch, each white key at least 44 px
+wide, and on a narrower phone C to B, so every note keeps a key (the octave's
+up arrow goes one further there, for C8). Those are at least 44 px each from
+676 px across. On a smaller phone they are not: 43 px on one 667 px across
+and 29 px on one 568 px across, where the same phone held upright gives each
+at least 44 px. Switching **ARP** or **SYNC** on takes none of that width:
+**KEYS ⋯** lights and says what it is set to under its own name (*arp 1/8*,
+*120*). **KEYS ⋯** rises from the keys with its rows two to a line.
+**⇕ TALL** leaves them one row there, so PERFORM's pads above them stay in
+reach: it says *Taller keys need a taller screen*, and keeps the choice for
+one.
 Each level is one screen there too, LEARNING's map beside what it weighs and
 its forecasts. On any touch screen the levels' stops are a finger's size.
 

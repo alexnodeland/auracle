@@ -18,8 +18,8 @@
 //   what is behind it (PERFORM's XY pad stays up). ⌘K's "What are the three
 //   banks?" opens the sheet under its walkthrough.
 // - The keys are a drawer over the bar: KEYS opens it, one octave across
-//   the screen with each white key a finger wide, and KEYS closes it. ⌘K's
-//   keybed settings open it under KEYS ⋯.
+//   the screen with each white key a finger wide (44 px), and KEYS closes
+//   it. ⌘K's keybed settings open it under KEYS ⋯.
 // - BANK and KEYS show what they open by the next frame (budgets, 100 ms).
 // - A tapped module in PATCH opens its sheet, and the tap presses nothing in
 //   the sheet it opened (its own click landed on the sheet once, and pressed
@@ -161,8 +161,12 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
     expect(k.y + k.height).toBeLessThanOrEqual(r.y + 1);
     const whites = page.locator("#piano .pkey");
     await expect(whites).toHaveCount(8);
+    // A finger's 44 px, the keybed edge to edge (#518: 42 px at 360 inside
+    // the drawer's margins), once a frame has built it for the width it
+    // was shown at.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const widths = await whites.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
-    expect(Math.min(...widths), "each white key is a finger wide").toBeGreaterThanOrEqual(40);
+    expect(Math.min(...widths), "each white key is a finger wide").toBeGreaterThanOrEqual(44);
     // A phone prints no computer keys on the keybed.
     expect(await letterInk(page), "a key's letter on a phone").toBe(CLEAR);
     await toggle.click();

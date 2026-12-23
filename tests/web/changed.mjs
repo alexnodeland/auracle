@@ -86,6 +86,8 @@ export const MODULES = {
   "apps/web/refit.js": ["evolve_refit", "evolve_truth", "evolve_feedback"],
   // A finger's reach for a lit socket on the rack.
   "apps/web/reach.js": ["phone_fits", "patch_touch", "patch_catalog"],
+  // How much of the keybed a touch screen shows, a white key a finger wide.
+  "apps/web/keybed.js": ["keys_touch", "shell_phone"],
 };
 export const EVERYWHERE = /^(apps\/web\/(main\.js|worker\.js|index\.html|style\.css)|crates\/|Cargo\.(toml|lock)$)/;
 
@@ -102,7 +104,7 @@ export const VIEWS = {
     specs: [
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "film_chip", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
-      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear",
+      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },
