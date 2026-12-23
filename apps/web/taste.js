@@ -180,7 +180,11 @@ export function createTaste(host) {
   const well = $("taste-well");
   const plate = $("taste-plate");
   const live = $("taste-live");
+  // SOUND / TASTE, at the map's top left.
+  const tog = $("taste-tog");
   let W = 0, H = 0, S0 = 24;
+  // The switch's box on the map, as this pointer draws it (measureMap).
+  let togBox = null;
   let target = new Map();   // id → {x, y}: where the current map puts each sound
   let shownPos = new Map(); // id → {x, y}: where it is drawn now
   let fromPos = new Map();  // …and where a settle started
@@ -213,7 +217,7 @@ export function createTaste(host) {
   const trackOn = () => history.entries.length >= 2;
   function relayout() {
     const pts = poolPoints();
-    const frame = geom.mapFrame(W, H, pts.length, { track: true });
+    const frame = geom.mapFrame(W, H, pts.length, { track: true, tog: togBox });
     S0 = frame.s0;
     target = geom.mapLayout(pts, frame.box, frame.minD);
   }
@@ -264,6 +268,11 @@ export function createTaste(host) {
   function measureMap() {
     W = Math.max(200, well.clientWidth);
     H = Math.max(160, well.clientHeight);
+    // The switch stands in the well, whose corner is the map's: its offsets
+    // are px on the map, at the size this pointer draws it (44 px tall on a
+    // touch screen, style.css), and no move between the levels scales them.
+    // The map keeps its sounds out of that corner (taste-geom `mapFrame`).
+    togBox = { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight };
   }
   // A new size is a new layout of the same map, not something the engine
   // did: the places jump to it.
@@ -364,7 +373,7 @@ export function createTaste(host) {
         ctx.save();
         ctx.setLineDash([2, 3]);
         ctx.beginPath();
-        ctx.arc(q.x, q.y, r + 11, 0, Math.PI * 2);
+        ctx.arc(q.x, q.y, r + geom.MAP_FOCUS_RING, 0, Math.PI * 2);
         ctx.strokeStyle = inkAlpha(INK.silk, 0.55);
         ctx.lineWidth = 1;
         ctx.stroke();
@@ -601,7 +610,6 @@ export function createTaste(host) {
   }
 
   // ---------- SOUND / TASTE ----------
-  const tog = $("taste-tog");
   tog.title = words.TASTE_LABELS.togTitle;
   tog.addEventListener("click", () => {
     tasteMode = !tasteMode;
@@ -1507,12 +1515,17 @@ export function createTaste(host) {
   // =====================================================================
   // main.js calls these
   // =====================================================================
-  new ResizeObserver(() => {
+  // The map's size, and the switch's: its width is its words' in the silk
+  // face, which may load after the first layout, and its height the
+  // pointer's (a touch screen's or a mouse's).
+  const mapSized = new ResizeObserver(() => {
     if (visible !== "taste") return;
     resizeMap();
     drawMap();
     placePlate();
-  }).observe(well);
+  });
+  mapSized.observe(well);
+  mapSized.observe(tog);
   new ResizeObserver(() => {
     if (visible !== "learning") return;
     resizeLearning();

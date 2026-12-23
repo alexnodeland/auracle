@@ -43,7 +43,8 @@ beside two glows, or *still a guess* beside a dashed ring.
 
 The switch at the map’s top left chooses how the sounds are shown. No
 sound is drawn under it, or under the track along the map’s foot, so every
-sound can be pointed at, clicked or touched.
+sound can be pointed at, clicked or touched: a sound the map would place
+under the switch sits just below it or beside it.
 
 - **SOUND**, the default, shows the sounds as they are. Once the model has
   fitted, their glows show too; before that, there are none.
@@ -159,7 +160,10 @@ most: the principal components of what the model measures, computed from the
 pool and the sounds you have heard. Their orientation is pinned from one
 redraw to the next. Each axis is then pulled about halfway toward its ranks,
 which opens the crowded middle while keeping every sound’s order along both
-axes, and marks that would sit on each other are nudged apart.
+axes, and marks that would sit on each other are nudged apart as far as the
+map has room. On a phone held sideways, whose map is short, sounds crowded at
+the top left can still sit close together. With the keys bar up there can be
+no room below the switch at all, and then every sound sits to its right.
 
 The glow is the logistic of the model’s average rating of the sound, the same
 number as the percentage on its card. After a pick, that is the rating under

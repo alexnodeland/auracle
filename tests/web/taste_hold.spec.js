@@ -54,9 +54,12 @@ function mapPositions(page, points = null) {
     const W = Math.max(200, well.clientWidth);
     const H = Math.max(160, well.clientHeight);
     const pts = (given || window.__tap.facts.views.map.points).filter((p) => p.id != null);
+    // The switch's box on the map, as taste.js measures it.
+    const tog = document.getElementById("taste-tog");
+    const togBox = { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight };
     const out = {};
     for (const track of [true, false]) {
-      const f = geom.mapFrame(W, H, pts.length, { track });
+      const f = geom.mapFrame(W, H, pts.length, { track, tog: togBox });
       out[track ? "pos" : "noTrack"] = Object.fromEntries([...geom.mapLayout(pts, f.box, f.minD)]);
       out.s0 = out.s0 || f.s0;
     }
