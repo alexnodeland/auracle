@@ -13,7 +13,11 @@
 //   of 18 px at 820 px, and of 38 at 1180, between the octave and the
 //   cluster.) With a span chosen under the most that fits, a turn keeps it
 //   and SPAN offers again what fits the new width: three octaves on its
-//   side, not on its foot (it kept what it offered at the old width).
+//   side, not on its foot.
+// - A finger holding a key while the tablet is turned keeps its keybed: the
+//   key it is on stays, down, with every other, and the keybed is built for
+//   the new width when the finger lifts. (A held finger is Chromium's, over
+//   CDP.)
 // - On a phone held upright (390 × 844, 375 × 667, 360 × 640) the keybed is
 //   one octave, eight white keys, each a finger wide (43 px at 360 inside
 //   the drawer's margins; the keybed runs edge to edge now), SPAN offers
@@ -237,6 +241,35 @@ test.describe("a touch tablet", () => {
     await expect.poll(() => page.evaluate(SPAN_OFFERS), "SPAN's offers on its foot").toEqual(["12", "24", "36 not offered", "48 not offered"]);
     await expect(page.locator("#key-span")).toHaveValue("24");
     expect((await keybedDrawn(page)).whites, "two octaves on its foot").toBe(15);
+  });
+});
+
+test.describe("a key held while a touch tablet is turned", () => {
+  test.use({ hasTouch: true, viewport: { width: 1180, height: 820 } });
+
+  test("a key held under a finger while the tablet is turned stays under it, and the keybed is built for the new width when it lifts", async ({ page, app, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
+    test.skip(browserName !== "chromium", "a held finger is the browser's own touch (CDP, Chromium)");
+    await app.boot();
+    const whites = page.locator("#piano .pkey");
+    await expect(whites).toHaveCount(22);
+    const c4 = await page.locator('#piano [data-note="60"]').elementHandle();
+    const box = await c4.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height * 0.85 }] });
+    const held = () => c4.evaluate((el) => ({ there: el.isConnected, down: el.classList.contains("down") }));
+    await expect.poll(held, "C4 under the finger").toEqual({ there: true, down: true });
+    await page.setViewportSize({ width: 820, height: 1180 });
+    // The turn is in (its three octaves squeezed into the new width), and
+    // two frames later the keybed is still the one under the finger.
+    await expect.poll(() => page.evaluate(KEYBED).then((k) => k.narrowestWhite), "a white key, the tablet turned").toBeLessThan(44);
+    await keybedDrawn(page);
+    expect(await held(), "C4 still under the finger, the tablet turned").toEqual({ there: true, down: true });
+    await expect(whites, "white keys while the finger is down").toHaveCount(22);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(whites, "white keys once it lifts: two octaves").toHaveCount(15);
+    expect((await keybedDrawn(page)).narrowestWhite, "the narrowest white key").toBeGreaterThanOrEqual(44);
+    await expect(page.locator("#piano .down"), "keys down once it lifts").toHaveCount(0);
   });
 });
 
