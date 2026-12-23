@@ -38,7 +38,8 @@
   restless*) is one line, where on a phone it took two, over B's face.
 - **A toast keeps off B wherever another place is free of controls.** NEXT's
   *Skipped B* could land on the offer that had just come in. On a phone it
-  now stands over B only where the rest of the screen is controls.
+  now stands over B only where the rest of the screen is controls, and on a
+  tablet held upright it keeps off B's face, its label and its words.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
   (*decay · chorus* over *rate +2*). It now breaks between the two names, or
@@ -59,8 +60,9 @@
   can show, so it keeps its unit and no bar moves as you turn a control,
   and a name too long for its room wraps. As many knobs are in sight as
   before at every window size measured, or more: at 1280 × 800 all of Glass
-  Pad's, where six were. On a laptop window under 740 pixels tall the dials
-  are a little smaller (50 pixels across, from 56) to leave them the room.
+  Pad's, where six were. In a laptop window under 740 pixels tall and 1360
+  wide the dials are a little smaller (50 pixels across, from 56) to leave
+  them the room.
   When the hood has more rows than it shows, its heading says how many are
   in sight (*3 of 9*) and the edge that cuts them fades. A row you press
   shows it, and on a phone a sound whose controls turn none of its knobs
