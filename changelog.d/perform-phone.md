@@ -35,8 +35,9 @@
   the screen is controls.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
-  (*attack · supersaw* over *mix +2*). It now breaks between the two names,
-  or between a module and its knob, and never takes a third line.
+  (*decay · chorus* over *rate +2*). It now breaks between the two names, or
+  between a module and its knob, never takes a third line, and names one
+  knob and how many more where two would not fit.
 - **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and
