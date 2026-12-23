@@ -1,11 +1,19 @@
 // PATCH's fit is readable and a finger's size on every screen (#519), and the
 // head and the structure menu stay out of the way (#530).
 //
-// The seeded boot's sound is Bright Stab: seven modules, six modulators and
-// the amp, too wide to hold whole at a size you can read in a phone's well or
-// a 1440 px screen's. Before #519 the fit held it whatever that cost: 0.16× on
-// a phone held upright (its names 2.6 px, its sockets 3 px across, the face at
-// OUT 16 × 26 px) and 0.47× at 1440 (names 7.9 px).
+// The sound is LONG_CHAIN, opened from a patch file (`patchAtFit`): seven
+// modules, six modulators and the amp, too wide to hold whole at a size you
+// can read in a phone's well or a 1440 px screen's. Before #519 the fit held
+// it whatever that cost: 0.16× on a phone held upright (its names 2.6 px, its
+// sockets 3 px across, the face at OUT 16 × 26 px) and 0.47× at 1440 (names
+// 7.9 px).
+//
+// It is the sound the seeded boot deals (Bright Stab), its knobs rounded, and
+// is opened by name because nothing promises a dealt sound its shape: most
+// are two to eight modules that fit whole, with no HOLD and no full depth,
+// and the nightly hunt, which boots unseeded, was red on them (#621 to #625).
+// No preset has it either: at 1440 and at 1280 the widest of them fits
+// whole, and none is within a module of the depth ceiling.
 //
 // What this claims:
 //
@@ -16,7 +24,10 @@
 //   well's right edge for the modules past it); every socket, knob and name
 //   in the well answers at its middle, never a ⋯'s or a lock's pad; a
 //   finger's tap beside an out ○ (not on it) picks its cable up, opening no
-//   module's sheet, and every socket it lights answers at its middle; one
+//   module's sheet, and every socket it lights answers at its middle (the
+//   last module's cable already goes to the amp and has nowhere else to go:
+//   a tap beside its out ○, or on it, says so at once, over whatever toast
+//   is up, and opens no sheet: First Bass, a preset with that ○ in view); one
 //   beside a ⋯ on the rack opens its menu, and one beside a lock locks it,
 //   each answered in the tap's own task (and timed, a budget), while a
 //   finger on a module's panel beside its ⋯, or on any name in the well,
@@ -29,7 +40,8 @@
 //   silkscreen is timed in its handler (a budget), and every name is
 //   condensed to its room once the rack is at rest.
 // - At 1440 the structure menu of a module low in the well and near its
-//   right edge (HOLD) opens where it fits, never over the well's foot (the
+//   right edge (HOLD, where a menu opened down and right from its ⋯ would
+//   pass both) opens where it fits, never over the well's foot (the
 //   camera, the readout, TEACH) and never past the well's sides (over the
 //   levels' rail), by its ⋯ and by F2. A module's whole menu (ten verbs),
 //   taller than the well at 1440, at 1280 × 800 and on the phone, stays
@@ -38,25 +50,74 @@
 // - At 1280 × 800, where the patch is too big to fit, the keys carry the
 //   camera along it (End, ←), and an edit made there (that module deleted
 //   from its menu) leaves the camera where they put it; another sound too
-//   big to fit, opened from there, opens where it starts.
+//   big to fit (TWO_BRANCHES), opened from there, opens where it starts.
 // - The head's full depth budget (6/6) is amber at rest, as the tight one is,
 //   never red; an edit refused at that ceiling (a second filter in series)
 //   is said with the depth it would have made (7), turns that count red, and
 //   no other, as the refusal is said (read as it is drawn), and it is amber
 //   again after; an edit refused for the size instead turns the size's count
 //   red, shown though it is far from its ceiling, and leaves the depth amber.
-const { test, expect, goLevel, bankTab } = require("./fixtures");
-const { rackAtRest, settled, walkRightEdge } = require("./patch_page");
+const { test, expect, bankTab } = require("./fixtures");
+const { openPreset, openPatchFile, rackAtRest, settled, walkRightEdge } = require("./patch_page");
 
 const TYPE_FLOOR = 11; // --t-label
 const RACK_FLOOR = 9; // --t-rack-micro
 
-/** PATCH with the boot's sound on its fit, at rest. */
+/** Too big to fit at every size here, six deep (the ceiling), with a HOLD
+ *  low and to the right: what the seeded boot's sound was when these tests
+ *  were written (above). */
+const LONG_CHAIN = {
+  name: "Long Chain",
+  tree: {
+    amp: { attack: 0.15, decay: 0.12, sustain: 0.56, release: 0.13 },
+    root: { Filter: { kind: "SvfHp", cutoff: 0.36, resonance: 0.36, mod_depth: 0.68, modulation: { Op: { kind: "hold", p0: 0.59, p1: 0, input: { Follow: { sens: 0.71, release: 0.83 } } } },
+      input: { Filter: { kind: "Ladder", cutoff: 0.63, resonance: 0.18, mod_depth: 0.82, modulation: { Lfo: { wave: "Saw", rate: 0.92 } },
+        input: { Delay: { time: 0.92, feedback: 0.39, mix: 0.38, mod_depth: 0.66, modulation: { Steps: { rate: 0.84, length: 0.39, slew: 0.43, values: [0.35, 0.37, 0.32, 0, 0.52, 0.73, 0.7, 0.32] } },
+          input: { RingMod: { mix: 0.7,
+            a: { Filter: { kind: "SvfBp", cutoff: 0.13, resonance: 0.47, mod_depth: 0.08, modulation: "None",
+              input: { Vco: { wave: "Saw", octave: 0, detune: 0.69, mod_depth: 0.89, modulation: { Rand: { rate: 0.57, glide: 0.85 } } } },
+            } },
+            b: { Supersaw: { octave: -1, detune: 0.92, mix: 0.89, mod_depth: 0.04, modulation: { Env: { attack: 0.02, decay: 0.78 } } } },
+          } },
+        } },
+      } },
+    } },
+  },
+};
+/** Another too big to fit at 1280, two branches into a mix where that one is
+ *  mostly a chain. */
+const TWO_BRANCHES = {
+  name: "Two Branches",
+  tree: {
+    amp: { attack: 0.72, decay: 0.29, sustain: 0.86, release: 0.28 },
+    root: { Distortion: { drive: 0.69, tone: 0.57, mode: "Soft", mod_depth: 0.7, modulation: { Op: { kind: "hold", p0: 0.79, p1: 0, input: { Follow: { sens: 0.68, release: 0.05 } } } },
+      input: { Mix: { balance: 0.12,
+        a: { Vibrato: { rate: 0.11, depth: 0.39, mix: 0.43, mod_depth: 0.41, modulation: { Euclid: { rate: 0.65, steps: 1, pulses: 0.42 } },
+          input: { Eq: { low: 0.59, mid: 0, high: 0.06, mod_depth: 0.83, modulation: { Lfo: { wave: "Square", rate: 0.63 } },
+            input: { Formant: { vowel: 0.3, shift: 0.06, octave: -2, mod_depth: 0.97, modulation: { Lfo: { wave: "Square", rate: 0.92 } } } },
+          } },
+        } },
+        b: { Mix: { balance: 0.76,
+          a: { Filter: { kind: "SvfBp", cutoff: 0.02, resonance: 0.95, mod_depth: 0.87, modulation: "None",
+            input: { Pluck: { octave: 0, damping: 0.25, brightness: 0.26, mod_depth: 0.04, modulation: "None" } },
+          } },
+          b: { Vco: { wave: "Sine", octave: 1, detune: 0.93, mod_depth: 0.63, modulation: { Lfo: { wave: "Saw", rate: 0.79 } } } },
+        } },
+      } },
+    } },
+  },
+};
+
+/** An out ○ a finger can pick a cable up from: any module's of the signal
+ *  path but the last one's (`node`, the tree's root), which already goes to
+ *  the amp and has nowhere else to go (main.js `connectTargets`). */
+const OUT = '.jack[data-outkey]:not(.modjack):not([data-outkey="node"]) .j-nut';
+const LAST_OUT = '.jack[data-outkey="node"] .j-nut';
+
+/** PATCH with LONG_CHAIN on its fit, at rest; its id in the pool. */
 async function patchAtFit(app) {
   await app.boot();
-  await goLevel(app.page, "patch");
-  await expect(app.page.locator("#rack-svg g.mod-group").first()).toBeVisible();
-  await app.engine((timeout) => rackAtRest(app.page, { timeout }), { ms: 30_000 });
+  return openPatchFile(app, LONG_CHAIN);
 }
 
 /** The rack's text as drawn now: each visible name's size in CSS px, and
@@ -87,7 +148,8 @@ const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1);
 
 /** Where the structure menu is now: open, clear of the well's foot (the
  *  camera, the readout, TEACH) and below its top, inside its sides; and, cut
- *  to the well, whether its list scrolls and End brings its last row in. */
+ *  to the well, whether its list scrolls and End brings its last row in. With
+ *  its whole size, and where the foot and the well's right side are. */
 const menuPlace = (page) => page.evaluate(() => {
   const menu = document.getElementById("ctx-menu");
   const m = menu.getBoundingClientRect();
@@ -99,6 +161,9 @@ const menuPlace = (page) => page.evaluate(() => {
     inside: m.left >= frame.left - 0.5 && m.right <= frame.right + 0.5,
     rows: menu.querySelectorAll(".cm-item").length,
     cut: menu.scrollHeight > menu.clientHeight + 1,
+    size: { w: m.width, h: menu.scrollHeight },
+    foot: foot.top,
+    right: frame.right,
   };
 });
 /** The last row of the open menu, all of it within the menu's box. */
@@ -226,23 +291,6 @@ async function openRow(app, id) {
   await app.engine((timeout) => rackAtRest(page, { timeout }), { ms: 30_000 });
   return name;
 }
-/** The pool's row of the sound on the bench (`home`), and of another sound
- *  too big to fit (`big`, a module past the well's right edge), opened one
- *  by one until one is; the sound left open is that one. */
-async function bigOtherSound(app) {
-  const { page } = app;
-  const first = (await page.locator("#rack-subject").textContent()).trim();
-  await bankTab(page, "pool");
-  const ids = await page.locator("#bank-list .bank-item[data-id]").evaluateAll((rs) => rs.map((r) => r.getAttribute("data-id")));
-  let home = null;
-  for (const id of ids) {
-    const name = (await page.locator(`#bank-list .bank-item[data-id="${id}"] .bi-name`).first().textContent()).trim();
-    if (name === first) { home = id; continue; }
-    await openRow(app, id);
-    if (await page.locator("#pt-edge-r").isVisible()) return { big: id, home };
-  }
-  return { big: null, home };
-}
 
 test.describe("a phone, 390 × 844", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -274,7 +322,7 @@ test.describe("a phone, 390 × 844", () => {
 
     // A finger's tap beside an out ○, on the panel and not on the socket,
     // picks its cable up; no module's sheet opens.
-    const out = await beside(page, ".jack[data-outkey]:not(.modjack) .j-nut");
+    const out = await beside(page, OUT);
     expect(out, "a point of panel beside an out ○").not.toBeNull();
     const pick = await tapTimed(page, out.x, out.y, "#rack-svg.wiring");
     expect(pick.inTask, "the cable picked up in the tap's own task").toBe(true);
@@ -375,6 +423,72 @@ test.describe("a phone, 390 × 844", () => {
     expect(await lastRowShown(page)).toEqual({ label: "delete", shown: true });
     await expect(page.locator("#ctx-menu")).not.toHaveClass(/\bcm-clamped\b/);
   });
+
+  test("a finger's tap beside the last module's out ○, or on it, says at once why its cable can't be picked up, over the toast that is up", async ({ page, app }) => {
+    await app.boot();
+    await openPreset(app, "First Bass", { finger: true });
+    const middle = (sel) => page.locator(`#rack-svg ${sel}`).first().evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    // The VCO's cable picked up and put down, twice: two plain remarks in the
+    // lane, some eight seconds of it, so one is up when the last ○ is tapped.
+    const vco = await middle(OUT);
+    const live = await beside(page, OUT);
+    expect(live, "a point of panel beside the VCO's out ○").not.toBeNull();
+    for (const down of [1, 2]) {
+      await page.touchscreen.tap(live.x, live.y);
+      await expect(page.locator("#rack-svg"), `the cable picked up, ${down}`).toHaveClass(/\bwiring\b/);
+      await page.touchscreen.tap(vco.x, vco.y);
+      await expect(page.locator("#rack-svg"), `the cable put down, ${down}`).not.toHaveClass(/\bwiring\b/);
+    }
+
+    const last = await beside(page, LAST_OUT);
+    expect(last, "a point of panel beside the filter's out ○, the last module's").not.toBeNull();
+    await expect(page.locator("#toasts .toast:not(.out):not(.urgent)"), "a plain remark up as the last ○ is tapped").toHaveCount(1);
+    const refused = page.locator("#toasts .toast.urgent:not(.out)");
+    for (const [where, at] of [["beside", last], ["on", await middle(LAST_OUT)]]) {
+      // A refusal still up from the tap before is not this tap's.
+      await page.evaluate(() => { for (const t of document.querySelectorAll("#toasts .toast")) t.dataset.seen = ""; });
+      const said = await tapTimed(page, at.x, at.y, "#toasts .toast.urgent:not([data-seen])");
+      expect(said.inTask, `the refusal said in the task of the tap ${where} it`).toBe(true);
+      await expect(refused).toHaveText(/^This is the last module in the chain: its output already goes to the amp/);
+      await expect(page.locator("#rack-svg")).not.toHaveClass(/\bwiring\b/);
+      await expect(page.locator("#module-sheet.on")).toHaveCount(0);
+    }
+  });
+});
+
+// Glass Pad's LFO drives its filter, and its other modules would take it too.
+// Its cable let go where it already is: that is the reason to give, not that
+// nothing else takes one.
+test("a modulator's cable let go on the module it already drives says that at once, on its slot or on its panel", async ({ page, app }) => {
+  await app.boot();
+  await openPreset(app, "Glass Pad");
+  const middle = (sel) => page.locator(`#rack-svg ${sel}`).first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  const out = await middle('.jack[data-outkey="node/0/m"] .j-nut');
+  const slot = await middle('.jack[data-modkey="node/0"] .j-nut');
+  const name = await middle('.rack-plates g[data-key="node/0"] .mod-title');
+  await expect(page.locator("#rack-svg .jack[data-modkey]"), "somewhere else it could go").not.toHaveCount(1);
+  for (const [where, at] of [["its slot", slot], ["its panel", name]]) {
+    await page.evaluate(() => { for (const t of document.querySelectorAll("#toasts .toast")) t.dataset.seen = ""; });
+    await page.mouse.move(out.x, out.y);
+    await page.mouse.down();
+    await page.mouse.move((out.x + at.x) / 2 + 12, (out.y + at.y) / 2 + 12, { steps: 4 });
+    await page.mouse.move(at.x, at.y, { steps: 4 });
+    // Read in the task of the release: what the page says by its end.
+    await page.evaluate(() => {
+      window.__said = null;
+      addEventListener("pointerup", () => queueMicrotask(() => {
+        window.__said = document.querySelector("#toasts .toast.urgent:not([data-seen])")?.textContent || "nothing";
+      }), { once: true });
+    });
+    await page.mouse.up();
+    await expect.poll(() => page.evaluate(() => window.__said), { message: `let go on ${where}` }).toMatch(/ is where this modulator already is\. Drop it on another module’s mod ○\./);
+  }
 });
 
 test("PATCH's fit at 1440 prints every module's name at the type floor, and FIT comes back to it", async ({ page, app }) => {
@@ -429,7 +543,11 @@ test("the structure menu opens inside the well, clear of its foot, and a module'
   const dots = await page.locator('#rack-svg g.mod-group[data-kind="hold"] .mod-menu-btn text').boundingBox();
   await page.mouse.click(dots.x + dots.width / 2, dots.y + dots.height / 2);
   await expect(page.locator("#ctx-menu")).toBeVisible();
-  expect(await menuPlace(page)).toMatchObject({ open: true, clear: true, inside: true });
+  const at = await menuPlace(page);
+  expect(at).toMatchObject({ open: true, clear: true, inside: true });
+  // Opened down and right from its ⋯, it would have passed both.
+  expect(dots.y + at.size.h, "HOLD is low in the well for its menu").toBeGreaterThan(at.foot);
+  expect(dots.x + at.size.w, "HOLD is near the well's right side for its menu").toBeGreaterThan(at.right);
   await page.keyboard.press("Escape");
   await expect(page.locator("#ctx-menu")).toBeHidden();
   // By F2 on the plate.
@@ -452,12 +570,14 @@ test.describe("a laptop, 1280 × 800", () => {
   });
 
   test("an edit made from the keys far along a patch too big to fit leaves the camera there, and another sound opens where it starts", async ({ page, app }) => {
-    await patchAtFit(app);
+    const home = await patchAtFit(app);
     const atRest = () => app.engine((timeout) => rackAtRest(page, { timeout }), { ms: 30_000 });
-    const { big, home } = await bigOtherSound(app);
-    expect(big, "another sound of the pool too big to fit at 1280").not.toBeNull();
+    const big = await openPatchFile(app, TWO_BRANCHES);
+    await expect(page.locator("#pt-edge-r"), "another sound too big to fit at 1280").toBeVisible();
+    await bankTab(page, "pool");
     await openRow(app, home);
     await expect(page.locator("#pt-edge-l")).toBeHidden();
+    await expect(page.locator("#pt-edge-r"), "a patch too big to fit at 1280").toBeVisible();
 
     // The keys carry the camera to the end of the patch, and back one module.
     await page.locator("#rack-svg .rack-controls g.mod-group").first().focus();

@@ -14106,7 +14106,6 @@ function buildRack(svg, rack, opts) {
       const { x, y } = inHead ? { x: p.w - 12, y: 19 } : knobPos(m, i, box);
       const pitch = knobPitch(m, i, box);
       const kg = svgEl("g", { transform: `translate(${x},${y})` }, inHead ? "plate-set" : "");
-      let headW = 0;
       const locked = locks.has(k.addr);
 
       if (k.kind.t === "continuous") {
@@ -14184,7 +14183,6 @@ function buildRack(svg, rack, opts) {
         const body = inHead
           ? svgEl("rect", { x: -bw + 4, y: -13, width: bw, height: 18, rx: 3 }, "enum-body")
           : svgEl("rect", { x: -bw / 2, y: -11, width: bw, height: 22, rx: 3 }, "enum-body");
-        if (inHead) headW = bw;
         const txt = svgEl("text", inHead ? { y: 0 } : { y: 4 }, `enum-text${inHead ? " head" : ""}`);
         txt.textContent = shownText;
         if (interactive) {
@@ -14227,7 +14225,10 @@ function buildRack(svg, rack, opts) {
         // Ten knobs meant ten amber dots glowing at all times, competing with
         // the amber-means-the-model law for no reason. They appear on hover,
         // on focus, or once anything is actually locked.
-        const dot = svgEl("g", { transform: inHead ? `translate(${-headW - 2},-4)` : `translate(${KNOB_R + 7},${-KNOB_R - 3})` },
+        // The head's setting has its dot in the plate's right margin, past
+        // the value. Left of the value it lay on the module's name on an
+        // 84-unit plate (NOISE, LFO), and took the name's press.
+        const dot = svgEl("g", { transform: inHead ? "translate(7.5,-4)" : `translate(${KNOB_R + 7},${-KNOB_R - 3})` },
           `lock-dot${locked ? " on" : ""}`);
         dot.appendChild(svgEl("circle", { r: 3.4 }, ""));
         const dt = svgEl("title", {});
@@ -22161,6 +22162,9 @@ function nbSocketClick(jack) {
 // second row of the chooser, "branch here", which is a `Mix` with both sides
 // in it. The grammar's biggest limitation, offered as a musical verb.
 
+/** A modulator's cable let go on the module it already drives. */
+const modAlreadyThere = (key) => `${capital(kindName(rackKindAt(key)) || "that module")} is where this modulator already is. Drop it on another module’s mod ○.`;
+
 /** Every socket this output may legally reach, and — when there are none —
  *  the sentence that says why. A refusal in this app is always spoken. */
 function connectTargets(srcKey, kind) {
@@ -22172,7 +22176,10 @@ function connectTargets(srcKey, kind) {
     return {
       attr: "data-modkey",
       jacks,
-      reason: "Nothing else in this patch takes modulation. Add a filter, or a delay, and its mod input appears.",
+      // With somewhere else lit it was dropped on its own slot, so say that.
+      reason: jacks.length
+        ? modAlreadyThere(owner)
+        : "Nothing else in this patch takes modulation. Add a filter, or a delay, and its mod input appears.",
     };
   }
   // Cycle rejection, stated rather than silent: a module cannot feed itself,
@@ -22187,6 +22194,15 @@ function connectTargets(srcKey, kind) {
       ? "This is the last module in the chain: its output already goes to the amp, and there is nowhere further downstream."
       : "Every socket downstream of this module is fed by it, so plugging it into its own chain would be a loop, and the patch is a tree.",
   };
+}
+
+/** A cable that can't go where it was asked to, or anywhere: said at once
+ *  (`t`, from `connectTargets`). A refusal, so it takes the lane over whatever
+ *  is up (toasts.js rule 4), and pressed again it is said once. Said as a
+ *  plain remark it waited its turn: a tap on the last module's out ○ under
+ *  boot's *Start picking…* showed *+1* and nothing else for three seconds. */
+function refuseCable(t) {
+  return note(t.reason, { urgent: true, replace: "cable-refused" });
 }
 
 /** Wire up an `out` nut: press to pull a cable, click to pick a target. */
@@ -22207,7 +22223,7 @@ function attachOutJack(j, key, kind) {
     }
     const t = connectTargets(key, kind);
     ev.preventDefault();
-    if (t.jacks.length === 0) return note(t.reason);
+    if (t.jacks.length === 0) return refuseCable(t);
     startWireDrag(
       {
         mode: kind === "mod" ? "connect-mod" : "connect-audio",
@@ -22249,7 +22265,7 @@ function bodyTarget(cx, cy, w) {
   });
   if (cands.length === 1) return cands[0];
   if (cands.length > 1) {
-    note(`${capital(kindName(rackKindAt(mk)))} has two inputs, and they aren’t the same job. Drop on one of the lit ○.`);
+    refuseCable({ reason: `${capital(kindName(rackKindAt(mk)))} has two inputs, and they aren’t the same job. Drop on one of the lit ○.` });
     return "spoken";
   }
   // Over a plate, and none of its inputs will take this. That is a refusal,
@@ -22257,11 +22273,11 @@ function bodyTarget(cx, cy, w) {
   // question the player did not ask, and leave the bank aimed at a socket
   // they were not aiming at.
   const name = kindName(rackKindAt(mk)) || "that module";
-  note(
-    w.attr === "data-modkey"
-      ? `${capital(name)} is where this modulator already is. Drop it on another module’s mod ○.`
+  refuseCable({
+    reason: w.attr === "data-modkey"
+      ? modAlreadyThere(mk)
       : `Nothing on ${name} can take this cable: everything it feeds is downstream of the source, and the patch is a tree.`,
-  );
+  });
   return "spoken";
 }
 
@@ -22491,7 +22507,7 @@ let connectPick = null; // {srcKey, kind, attr, legalKeys}
 function beginConnectPick(srcKey, kind) {
   endConnectPick();
   const t = connectTargets(srcKey, kind);
-  if (t.jacks.length === 0) return note(t.reason);
+  if (t.jacks.length === 0) return refuseCable(t);
   connectPick = {
     srcKey,
     kind,
@@ -22557,7 +22573,7 @@ function connectClick(jack) {
   const w = connectPick;
   if (!key) return false;
   if (!w.legalKeys.has(key)) {
-    note(connectTargets(w.srcKey, w.kind).reason);
+    refuseCable(connectTargets(w.srcKey, w.kind));
     return true;
   }
   const r = jack.getBoundingClientRect();
@@ -23075,7 +23091,8 @@ function litSocketNear(x, y, reach) {
 /** A finger's tap beside what it can barely hit at the rack's fitted zoom,
  *  at rest, is that control's (#519): beside an out ○ it picks the cable up,
  *  as a tap on the socket itself does (`beginConnectPick`; then a tap beside
- *  a lit ○ places it, `reachForSocket`); beside a module's ⋯ it opens its
+ *  a lit ○ places it, `reachForSocket`), or says at once why it can't be, as
+ *  the last module's can't (`refuseCable`); beside a module's ⋯ it opens its
  *  menu, and beside its lock it locks it, as a tap on them does. A socket is
  *  drawn a few px across at the fit, ⋯ and the lock a pocket's height, and a
  *  finger needs 44. reach.js's rule decides among them all, inputs included
@@ -23249,7 +23266,7 @@ function onWireUp(ev) {
     }
     let target = jack && jack.hasAttribute(w.attr) ? jack : null;
     if (target && !w.legalKeys.has(target.getAttribute(w.attr))) {
-      return note(connectTargets(w.srcKey, w.kind).reason);
+      return refuseCable(connectTargets(w.srcKey, w.kind));
     }
     if (!target) target = nearestLegalJack(ev.clientX, ev.clientY, w, 24);
     if (!target) {

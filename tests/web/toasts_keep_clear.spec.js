@@ -141,6 +141,27 @@ const UNDER_THE_TOAST = ({ foot, heads }) => {
 // so a failure names what it covers, not that it went.
 const SETTLE_MS = 5_000;
 
+/** The preset `name` in hand, pressed in the bank (its sheet, where a phone
+ *  has one) at the level shown, once the press's own open has landed. */
+async function openFromBank(page, app, name, press) {
+  const sheet = page.locator("#bank-btn");
+  if (await sheet.isVisible()) await press(sheet);
+  await press(page.locator("#bank-tab-presets"));
+  const opened = await app.now();
+  await press(page.locator(".bank-item", { hasText: name }).first().locator(".bi-name"));
+  // At least once: a row redrawn under the press is pressed again, and the
+  // engine answers a second ask with the sound the first one made.
+  await expect.poll(async () => (await app.sent({ type: "load_preset", open: true }, { after: opened })).length, `the press asked for ${name}`).toBeGreaterThan(0);
+  const [load] = await app.sent({ type: "load_preset", open: true }, { after: opened });
+  const loaded = await app.replyTo(load, { timeout: 60_000 });
+  expect(loaded.id, `${name} joined the pool`).toBeGreaterThan(0);
+  await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened })).length, { timeout }).toBeGreaterThan(0), { ms: 30_000 });
+  const [begin] = await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened });
+  await app.replyTo(begin, { timeout: 60_000 });
+  await expect(page.locator("#rack-subject")).toContainText(name);
+  await expect(page.locator("body")).not.toHaveClass(/\bbank-open\b/);
+}
+
 /** PERFORM's sound moved from home, so KEEP and BACK are up: Glass Pad in
  *  hand on its shipped wiring, and a control of it turned from the keyboard
  *  the way it opens there. Pointer moves are taps with `touch` (no mouse
@@ -170,12 +191,8 @@ async function moveFromHome(page, app, { touch = false } = {}) {
   const press = (target) => (touch ? target.tap() : target.click());
   const level = (name) => (touch ? tapLevel(page, name) : goLevel(page, name));
   await level("patch");
-  const sheet = page.locator("#bank-btn");
-  if (await sheet.isVisible()) await press(sheet);
-  await press(page.locator("#bank-tab-presets"));
   await app.hold("perform_wired");
-  const opened = await app.now();
-  await press(page.locator(".bank-item", { hasText: "Glass Pad" }).first().locator(".bi-name"));
+  await openFromBank(page, app, "Glass Pad", press);
   // Glass Pad's own arrival, not its name over the rack: a dealt sound can
   // be called Glass Pad too (the generator's adjectives hold Glass, its
   // nouns Pad), and once the preset joins it is Glass Pad 2 (a preset's name
@@ -183,15 +200,7 @@ async function moveFromHome(page, app, { touch = false } = {}) {
   // the open and after. The press asked for the preset; its answer put it in
   // the pool (an id of 0 is "the pool is still filling", and no bench open
   // follows); the bench open main then asked for, by that id, has landed.
-  await expect.poll(async () => (await app.sent({ type: "load_preset", open: true }, { after: opened })).length, "the press asked for Glass Pad").toBe(1);
-  const [load] = await app.sent({ type: "load_preset", open: true }, { after: opened });
-  const loaded = await app.replyTo(load, { timeout: 60_000 });
-  expect(loaded.id, "Glass Pad joined the pool").toBeGreaterThan(0);
-  await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened })).length, { timeout }).toBe(1), { ms: 30_000 });
-  const [begin] = await app.sent({ type: "edit_begin", id: loaded.id }, { after: opened });
-  await app.replyTo(begin, { timeout: 60_000 });
-  await expect(page.locator("#rack-subject")).toContainText("Glass Pad");
-  await expect(page.locator("body")).not.toHaveClass(/\bbank-open\b/);
+  // (`openFromBank` waits for all of it.)
   await level("perform");
   await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
   // Wired from the file at once, none waiting: a file that came too late to
@@ -336,17 +345,32 @@ for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]
 // down, across the edge's 318 to 362). It now stands narrowed between the
 // edges (toasts.js `bannerColumn`), and moves when an edge comes up under
 // it: *‹ n*, brought up by a tap on *n ›*.
+//
+// The patch is Loom, a preset with three modules past the well's right edge
+// here, and still some past it once a tap has brought *‹ n* up. A dealt sound
+// of two or three modules fits whole and has no edges (#619).
 test.describe("a phone, 375 × 667, PATCH's edges", () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
 
+  /** Loom in hand, opened at EVOLVE, so PATCH is not visited before the test
+   *  goes there; and the lane empty after, so the pick's receipt is not kept
+   *  waiting behind the open's toast, which its window would run out in. */
+  async function loomInHand(page, app) {
+    await tapLevel(page, "evolve");
+    await openFromBank(page, app, "Loom", (target) => target.tap());
+    await expect(page.locator("#toasts .toast"), "the open's toast gone").toHaveCount(0, { timeout: 30_000 });
+  }
+
   test("on a phone a toast over the rack stands between PATCH's edges, and moves clear of one that comes up under it", async ({ page, app }) => {
     await app.boot();
+    await loomInHand(page, app);
     await receiptAt(page, app, "patch");
     await expect(page.locator("#pt-edge-r"), "n ›: the patch is wider than the well at its fit").toBeVisible();
     await expect(page.locator("#pt-edge-l")).toBeHidden();
     await expect.poll(() => covered(page, "patch", false), { message: "what a pick's receipt covers at patch, n › up", timeout: SETTLE_MS }).toEqual([]);
     await page.locator("#pt-edge-r").tap();
     await expect(page.locator("#pt-edge-l"), "‹ n: a module past the well's left edge too").toBeVisible();
+    await expect(page.locator("#pt-edge-r"), "n ›: still one past its right edge").toBeVisible();
     await expect.poll(() => covered(page, "patch", false), { message: "what a pick's receipt covers at patch, both edges up", timeout: SETTLE_MS }).toEqual([]);
   });
 
@@ -357,6 +381,7 @@ test.describe("a phone, 375 × 667, PATCH's edges", () => {
   // gives way.
   test("on a phone, on PATCH's first visit, a toast over the rack stands beside n › and leaves the guide pill in sight", async ({ page, app }) => {
     await app.boot({ seen: false });
+    await loomInHand(page, app);
     await receiptAt(page, app, "patch");
     await expect(page.locator("#pt-edge-r"), "n ›: the patch is wider than the well at its fit").toBeVisible();
     await expect(page.locator("#guide"), "PATCH's first steps").toBeVisible();

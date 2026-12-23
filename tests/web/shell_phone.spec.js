@@ -147,6 +147,36 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
     await app.engine((timeout) => expect(page.locator(`#bank-list .bank-item[data-id="${id}"]`)).toHaveClass(/\blive\b/, { timeout }), { ms: 30_000 });
   });
 
+  // A name of the pool's is renamed by a second tap, and the sheet waits for
+  // it. A preset has no name to change: a second tap on one held the sheet up
+  // over the sound it had opened, until it was put away by hand.
+  test("a preset tapped twice in the bank's sheet opens, and the sheet goes; a pool sound tapped twice is renamed in it", async ({ page, app }) => {
+    await app.boot();
+    const twice = async (name) => {
+      await name.scrollIntoViewIfNeeded();
+      const at = await name.evaluate((el) => new Promise((done) => {
+        const place = () => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+        const still = (was) => requestAnimationFrame(() => { const now = place(); if (now.y === was.y) done(now); else still(now); });
+        still(place());
+      }));
+      await page.touchscreen.tap(at.x, at.y);
+      await page.touchscreen.tap(at.x, at.y);
+    };
+    const body = page.locator("body");
+    await page.locator("#bank-btn").tap();
+    await page.locator("#bank-tab-presets").tap();
+    await twice(page.locator(".preset-item", { hasText: "Loom" }).locator(".bi-name"));
+    await expect(body, "the sheet gone from over the preset it opened").not.toHaveClass(/\bbank-open\b/);
+    await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("Loom", { timeout }), { ms: 60_000 });
+
+    await page.locator("#bank-btn").tap();
+    await page.locator("#bank-tab-pool").tap();
+    await expect(page.locator("#bank-list .bank-item[data-id] .bi-name").filter({ hasText: /^\s*Loom\s*$/ }), "one Loom in the pool, opened by both taps").toHaveCount(1);
+    await twice(page.locator("#bank-list .bank-item[data-id]:not(.live) .bi-name").first());
+    await expect(page.locator("#bank-list input.bi-rename"), "a pool sound's name, being changed").toBeVisible();
+    await expect(body, "the sheet up for the rename").toHaveClass(/\bbank-open\b/);
+  });
+
   test("the keys are a drawer over the bar: KEYS opens one octave across the screen, a finger wide a key, and closes it", async ({ page, app }) => {
     await app.boot();
     const keys = page.locator("#keybar");
