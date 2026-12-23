@@ -2591,7 +2591,10 @@ stand over is a level's picture (`LANE_PICTURES`: PERFORM's well, an EVOLVE
 card's well, the rack, TASTE's map, LEARNING's panels), wholly inside one
 and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
 picks the free spot nearest the stage's bottom right, lining the toast up
-against the edges of what it measured. So at 1440 × 900 a pick's receipt
+against the edges of what it measured. B in PERFORM's well, while it holds an
+offer or grows one, is kept clear of too, its face, its label and its words
+(`LANE_FACES`), but after every control: with B up, the steps below are tried
+clear of B first, then over it. So at 1440 × 900 a pick's receipt
 on PERFORM stands over the floor of the well, under the sound's face, and
 on EVOLVE over the foot of card B's well, above its PLAY and PICK, where it
 used to cover EVOLVE POOL and *what each generation did*; at 1280 × 720 on
@@ -2628,20 +2631,20 @@ steps down until one is:
    kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
    accessibility tree. Measured on PERFORM with a pick's receipt (46 px on
-   a phone, its action under its words): at 360 × 640 in each of the well's
-   modes; at 375 × 667 and 390 × 664 with the XY pad up, where the band
-   under the pads is the pill's (with the pad down the well keeps its room
-   there since #520, and the receipt stands over its floor); at 360 × 640,
-   375 × 667, 390 × 664 and 390 × 844 with the keys' drawer up, in the band
-   between the pads and the keys (55 to 64 px since #520 kept WANDER's dial
-   the pads' height); at 390 × 844 with the XY pad or HOW IT WORKS up; and
-   at 312 × 675 (a 390 × 844 phone with its text at 125%) with the face or
-   the XY pad up, as one row (below). On a phone on its side a short toast
-   (one line, no action) with the XY pad up takes this rung at 667 × 375,
-   and stands free at 844 × 390;
+   a phone, its action under its words): at 360 × 640, 375 × 667 and
+   390 × 664 in each of the well's modes (a well 61 to 88 px tall has no
+   band for it under the corner's buttons), and at 312 × 675 (a 390 × 844
+   phone with its text at 125%), there and at 360 × 640 as one row (below);
+   at 390 × 844 and 430 × 932 with the XY pad up, and at 390 × 844 with HOW
+   IT WORKS; at 360 × 640, 375 × 667, 390 × 664 and 390 × 844 with the
+   keys' drawer up, in the band between the pads and the keys (55 to 64 px
+   since #520 kept WANDER's dial the pads' height); and at 844 × 390 with
+   the face or the XY pad up. A short toast (one line, no action) with the
+   XY pad up takes this rung at 667 × 375, and stands free at 844 × 390;
 2. on a phone held upright, the banner is one row (`.toasts.tight`): its
    words (two lines at most, the phone's clamp on them) beside its action
-   rather than over it (on PERFORM at 312 × 675, in the pill's band);
+   rather than over it (on PERFORM at 312 × 675 and 360 × 640, in the
+   pill's band);
 3. elsewhere, the toast is narrowed to the inside of a picture, the
    nearest its corner first, down to `LANE_NARROWEST` (240 px): PERFORM's
    well on a phone on its side, a little narrower than a toast, with the
@@ -2657,11 +2660,15 @@ text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
 stands above the pads, over the foot of the second row of knobs (their
 labels and the lower edge of their dials, their middles still pressed). On
 a phone on its side it is reached with the keys up by any toast, and with
-them down by a pick's receipt: at 844 × 390 with the XY pad up, and at
+them down by a pick's receipt: at 844 × 390 with HOW IT WORKS up, and at
 667 × 375 in each of the well's modes, it stands over the knobs' labels
 and their one-way lines (at 667 × 375 over the top 11 px of the well's XY
 and stage buttons too, their middles free), as on main before #520 (the
-same places, a few pixels apart). At 1280 × 720 with the XY pad up the
+same places, a few pixels apart). And at 360 × 640 once the guide pill has
+gone and B is full, NEXT's toast reaches it: 37 px are left between the
+corner's buttons and BLEND, and it stands over the second row of knobs'
+names. (At 375 × 667 that band is 64 px, and the toast stands there, over
+the two faces and no control.) At 1280 × 720 with the XY pad up the
 receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
 PATCH stop, also as before; a short toast stands free. Nothing is free
 there to move it to.

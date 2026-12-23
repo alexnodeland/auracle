@@ -669,6 +669,9 @@ with the first steps' pill up) B says nothing of what changed: its face and
 its label stand alone. On a tablet the two faces stand under the corner
 while B holds an offer.
 
+A toast keeps off B wherever another place is free of controls, and stands
+over B for its moment before it stands over a control.
+
 - **BLEND**, the slider under the two faces while B holds an offer, sets the
   mix, from *home* at the left to *B* at the right.
 - **PEEK** plays B alone for as long as you hold it, or hold <kbd>B</kbd>.

@@ -49,6 +49,10 @@
 //   empties B, and B's box has the same top and height: the face makes room
 //   beside it and never shrinks (it stood 20 px tall beside B at 375 × 667,
 //   against 46 alone).
+// - On a phone held upright (@slow too), with the guide pill up, NEXT's
+//   toast (*Skipped B. …*), with the next offer already in B, covers
+//   neither B nor a control; with the pill gone it covers no control, B
+//   being the first thing it may stand over.
 // - In a narrow window with a mouse (600 × 800, a phone's layout) the well's
 //   two buttons are whole, the stage's glyph and its key both in it, and the
 //   sound's face stands clear of them.
@@ -63,12 +67,15 @@
 // - On a phone, a sound none of whose controls turns a knob shows under the
 //   hood its heading and says so, where the pane was blank.
 //
-// What it does not claim: anything of the toast lane, which may stand over
-// the well (#517); that the sound's face holds still sideways when B fills
-// (it makes room), or, on a tablet or a desk, up and down (on a touch
-// screen the two faces step down under the corner's row, a layout shift of
-// the well under 0.01, and in a well under 486 px wide they stand two lines
-// higher); B's second line on a phone (left out); the velocity tick on a phone on its side, where the
+// What it does not claim: anything else of the toast lane, which may stand
+// over the well (#517), over B on a desk or a tablet, and over the controls
+// on a phone on its side and at 360 × 640 with the pill gone and B full,
+// where nothing is free of one (web-runtime.md § Toasts); that the sound's
+// face holds still sideways when B fills (it makes room), or, on a tablet
+// or a desk, up and down (on a touch screen the two faces step down under
+// the corner's row, a layout shift of the well under 0.01, and in a well
+// under 486 px wide they stand two lines higher); B's second line on a
+// phone (left out); the velocity tick on a phone on its side, where the
 // dial (44 px) is as wide as its cell and the tick stands over the ring's
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
@@ -302,6 +309,21 @@ const FACES = () => {
   };
   return { a: at(".pf-faces > .pf-face"), b: at(".pf-offer") };
 };
+/** What a toast on screen stands over: B (its face, its label, its words),
+ *  or a control of PERFORM's (each by its name); empty when it covers
+ *  neither, `["no toast"]` with none up. */
+const COVERED = () => {
+  const toasts = [...document.querySelectorAll("#toasts .toast")].filter((t) => !t.classList.contains("out") && t.getBoundingClientRect().height);
+  if (!toasts.length) return ["no toast"];
+  const shown = (e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true });
+  const meets = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  const over = (q) => [...document.querySelectorAll(q)].filter(shown).filter((e) => toasts.some((t) => meets(t.getBoundingClientRect(), e.getBoundingClientRect())));
+  return [
+    ...(over(".pf-offer, .pf-offer-body").length ? ["B"] : []),
+    ...over("#view-perform :is(button, input, [role=slider], [role=tab])").map((e) => e.getAttribute("aria-label") || e.textContent),
+  ];
+};
+
 /** B's pads by their names, pressed as a finger does. */
 const pressPad = (page, name) => page.locator(".pf-pad", { hasText: name }).first().dispatchEvent("pointerdown");
 /** NEXT, on an offer not heard: B passed on, and its toast (*Skipped B. …*)
@@ -311,6 +333,10 @@ async function passOn(page, app) {
   await pressPad(page, /^Next/);
   await app.toast("Skipped B.", { since });
 }
+/** The offers the engine has handed the page, but perform_budget.js's probes
+ *  (as perform_next.spec.js counts them): with one more than B has held, the
+ *  next is grown, and NEXT puts it in B in the press's own task. */
+const grown = async (app) => (await app.replies("perform_offered")).filter((r) => r.req < 8_000_000 && r.offer && r.offer.tree).length;
 
 // On a phone the sound in hand's face keeps its height and its floor from
 // before OFFER is pressed, through the offer landing, NEXT passing on it
@@ -336,6 +362,39 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
       await pressPad(page, /^Take/);
       await expect(offer).toHaveClass(/\bempty\b/);
       await expect.poll(() => page.evaluate(FACES), "the face with B taken").toEqual({ a, b: null });
+    });
+  });
+}
+
+// NEXT's toast keeps off B while there is room free of every control: with
+// the guide pill up, in the pill's place. With the pill gone the well is the
+// one band free of controls, and the toast stands over B there, never over a
+// control. Each NEXT here has the next offer grown and waiting, so B is full
+// while its toast is up, whatever the machine.
+for (const { width, height, touch } of SIZES.filter((s) => s.phone && !s.side)) {
+  test.describe(`${width} × ${height}, NEXT's toast`, () => {
+    test.use({ viewport: { width, height }, ...touch });
+
+    test(`NEXT's toast stands over neither B nor a control, and over B before a control once the guide pill has gone, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await openOnPerform(page, app, "Glass Pad", true);
+      const OFFER_MS = await app.offerBudget({ waits: 3 });
+      const offer = page.locator(".pf-offer");
+      await pressPad(page, /^Offer/);
+      await expect(offer).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
+      await expect.poll(() => grown(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(2);
+      await expect(page.locator("#guide")).toBeVisible();
+      await passOn(page, app);
+      await expect(offer).toHaveClass(/\bready\b/);
+      await expect.poll(() => page.evaluate(COVERED), "what NEXT's toast covers, B full").toEqual([]);
+      // The pill put away once the toast has gone: the well takes its room.
+      await expect.poll(() => grown(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(3);
+      await expect(page.locator("#toasts .toast")).toHaveCount(0, { timeout: 15_000 });
+      await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
+      await expect(page.locator("#guide")).toBeHidden();
+      await passOn(page, app);
+      await expect(offer).toHaveClass(/\bready\b/);
+      await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => c !== "B"), "the controls NEXT's toast covers, the pill gone and B full").toEqual([]);
     });
   });
 }
