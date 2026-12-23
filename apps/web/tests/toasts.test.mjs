@@ -8,7 +8,7 @@
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createToastLane, placeLane, bannerColumn, MAX_TOASTS, UNDO_WINDOW_MS, TOAST_MS, TOAST_STALE_MS, LANE_GAP, LANE_INSET } from "../toasts.js";
+import { createToastLane, placeLane, bannerColumn, besideCorner, MAX_TOASTS, UNDO_WINDOW_MS, TOAST_MS, TOAST_STALE_MS, LANE_GAP, LANE_INSET } from "../toasts.js";
 
 /** The fade's length in these tests (the app's is `--d-move`). */
 const FADE = 500;
@@ -731,6 +731,45 @@ test("placeLane: a banner in the column stands over the rack's floor above its f
   const at = placeLane({ ...PATCH_PHONE, bounds: { ...PATCH_PHONE.bounds, left: c.left, right: c.right }, size, prefer: "bottom" });
   assert.deepEqual(at, { left: c.left, top: 494 - LANE_GAP - 70 });
   for (const r of PATCH_PHONE.reserved) assert.ok(!overlaps(at, size, r), `clear of ${JSON.stringify(r)}`);
+});
+
+// PERFORM's well at 360 × 640 with the guide pill gone and B full, measured
+// from the app: XY and the stage button in its corner, BLEND at its foot.
+const SHORT_WELL = {
+  well: R([8, 112, 352, 229]),
+  xy: R([243, 125, 287, 169]),
+  stage: R([295, 125, 339, 169]),
+  blend: R([25, 206, 231, 224]),
+};
+
+test("besideCorner: the well's inside left of its corner's two buttons, BLEND at its foot no part of the corner", () => {
+  const { well, xy, stage, blend } = SHORT_WELL;
+  const column = { left: 8 + LANE_INSET, right: 243 - LANE_GAP };
+  assert.deepEqual(besideCorner(well, [xy, stage, blend]), column);
+  assert.deepEqual(besideCorner(well, [blend, stage, xy]), column, "in any order");
+  // The other corner, mirrored.
+  const flip = (r) => ({ ...r, left: 360 - r.right, right: 360 - r.left });
+  assert.deepEqual(besideCorner(flip(well), [xy, stage].map(flip)), { left: 117 + LANE_GAP, right: 352 - LANE_INSET });
+});
+
+test("besideCorner: none where no corner holds a control, or only one outside the picture or away from its sides", () => {
+  const { well, blend } = SHORT_WELL;
+  assert.equal(besideCorner(well, []), null);
+  assert.equal(besideCorner(well, [R([200, 125, 244, 169])]), null, "a control away from the sides");
+  assert.equal(besideCorner(well, [R([295, 235, 339, 279])]), null, "a control under the well");
+  assert.equal(besideCorner(well, [blend]), null, "BLEND, across the middle");
+});
+
+test("placeLane: where no band across the screen is free, a banner beside the corner covers neither its buttons nor BLEND", () => {
+  const { well, xy, stage, blend } = SHORT_WELL;
+  const reserved = [xy, stage, blend];
+  const bounds = { left: 8, right: 352, top: 112, bottom: 229 };
+  assert.equal(placeLane({ size: { w: 344, h: 46 }, bounds, reserved, pictures: [well], prefer: "bottom" }), null);
+  const c = besideCorner(well, reserved);
+  const size = { w: c.right - c.left, h: 66 };
+  const at = placeLane({ size, bounds: { ...bounds, left: c.left, right: c.right }, reserved, pictures: [well], prefer: "bottom" });
+  assert.deepEqual(at, { left: c.left, top: 206 - LANE_GAP - 66 });
+  for (const r of reserved) assert.ok(!overlaps(at, size, r), `clear of ${JSON.stringify(r)}`);
 });
 
 test("bannerColumn: none for a picture with no control along its sides", () => {

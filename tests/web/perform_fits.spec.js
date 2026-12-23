@@ -56,7 +56,9 @@
 //   empties B, and B's box has the same top and height: the face makes room
 //   beside it and never shrinks (it stood 20 px tall beside B at 375 × 667,
 //   against 46 alone).
-// - On a phone held upright (@slow too), with the guide pill up, NEXT's
+// - On a phone held upright (@slow too; 360 × 640 as well, where the band
+//   between the corner's buttons and BLEND is shorter than a toast and it
+//   stands beside those buttons), with the guide pill up, NEXT's
 //   toast (*Skipped B. …*), with the next offer already in B, covers
 //   neither B nor a control; with the pill gone it covers no control, B
 //   being the first thing it may stand over.
@@ -76,8 +78,8 @@
 //
 // What it does not claim: anything else of the toast lane, which may stand
 // over the well (#517), over B on a desk or a tablet, and over the controls
-// on a phone on its side and at 360 × 640 with the pill gone and B full,
-// where nothing is free of one (web-runtime.md § Toasts); that the sound's
+// on a phone on its side, where nothing is free of one (web-runtime.md
+// § Toasts); that the sound's
 // face holds still sideways when B fills (it makes room), or, on a tablet
 // or a desk, up and down (on a touch screen the two faces step down under
 // the corner's row, a layout shift of the well under 0.01, and in a well
@@ -427,9 +429,10 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
 // NEXT's toast keeps off B while there is room free of every control: with
 // the guide pill up, in the pill's place. With the pill gone the well is the
 // one band free of controls, and the toast stands over B there, never over a
-// control. Each NEXT here has the next offer grown and waiting, so B is full
-// while its toast is up, whatever the machine.
-for (const { width, height, touch } of SIZES.filter((s) => s.phone && !s.side)) {
+// control (at 360 × 640, beside the corner's buttons: across the screen it
+// met them or BLEND). Each NEXT here has the next offer grown and waiting, so
+// B is full while its toast is up, whatever the machine.
+for (const { width, height, touch } of [{ width: 360, height: 640, touch: PHONE }, ...SIZES.filter((s) => s.phone && !s.side)]) {
   test.describe(`${width} × ${height}, NEXT's toast`, () => {
     test.use({ viewport: { width, height }, ...touch });
 

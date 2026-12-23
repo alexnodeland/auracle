@@ -176,7 +176,7 @@ const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
-  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
+  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
@@ -5219,6 +5219,9 @@ const PHONE_FROM_TOP = new Set(["evolve"]);
 // The narrowest a toast is made to stand inside a picture, in px: a few
 // words to a line and its action beside them.
 const LANE_NARROWEST = 240;
+// …and beside a picture's corner, where its words may take a line more: only
+// where every other place would cover a control.
+const LANE_BESIDE = 200;
 // A finger on the banner (a swipe under way): the lane is not moved under it.
 let laneTouched = false;
 // A mouse or a pen resting on the lane, from its own pointerenter and
@@ -5322,6 +5325,9 @@ function positionToastLane({ fresh = false } = {}) {
   //  - while B holds an offer, all of these again over B: a control is never
   //    covered to keep B clear (on a phone at 375 × 667 with the guide pill
   //    gone, the well is the one band free of every control);
+  //  - then over B in the part of the well beside its corner's buttons
+  //    (toasts.js `besideCorner`): at 360 × 640 with the pill gone, 37 px are
+  //    left between those buttons and BLEND, and a banner needs 46;
   //  - then clear of the teaching strips and the panels at least, as the
   //    lane always was, and failing that, its corner.
   const yielding = guide ? reserved.filter((r) => r !== guide) : reserved;
@@ -5362,7 +5368,14 @@ function positionToastLane({ fresh = false } = {}) {
       ]),
     ];
   };
-  const rungs = [...(faces.length ? ladder(faces) : []), ...ladder([])];
+  const beside = phone && faces.length ? pictures
+    .map((p) => besideCorner(p, yielding))
+    .filter((c) => c && c.right - c.left >= LANE_BESIDE) : [];
+  const rungs = [
+    ...(faces.length ? ladder(faces) : []),
+    ...ladder([]),
+    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, false) })),
+  ];
   let kept = reserved;
   let at = null;
   // In a column (`bannerColumn`), and if placed there already narrowed:
