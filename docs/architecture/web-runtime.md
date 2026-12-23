@@ -2752,7 +2752,15 @@ picks the free spot nearest the stage's bottom right, lining the toast up
 against the edges of what it measured. B in PERFORM's well, while it holds an
 offer or grows one, is kept clear of too, its face, its label and its words
 (`LANE_FACES`), but after every control: with B up, the steps below are tried
-clear of B first, then over it. So at 1440 × 900 a pick's receipt
+clear of B's whole box first, then over it. Between the two, on a wider screen
+than a phone's, they are tried clear of the two faces as they are drawn and of
+B's words (`drawn`): a face is whole in its slot at its own proportions, its
+vessel's box the same for every sound (`FACE_OPTS`), so in a slot taller than
+it needs the well over it is empty. That is a tablet held upright: at
+768 × 1024 with the keys on two lines, 90 px between the corner's buttons and
+the sound's face, and no other band is left; there and at 810 × 1080 the toast
+stood on B's words. In a wider well the faces fill their slots, and the toast
+stands over the well's floor as before. So at 1440 × 900 a pick's receipt
 on PERFORM stands over the floor of the well, under the sound's face, and
 on EVOLVE over the foot of card B's well, above its PLAY and PICK, where it
 used to cover EVOLVE POOL and *what each generation did*; at 1280 × 720 on
@@ -2851,9 +2859,10 @@ the levels' stops.
 `toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at
 1440 × 900, 1280 × 720, 820 × 1180, 390 × 844, 375 × 667 and 844 × 390. NEXT's
 toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 667,
-390 × 664, 390 × 844 and 768 × 1024 (a tablet held upright). There the toast
-stands in the band over the controls, 55 px of it, which `.pf-right`'s gaps
-leave: with the column 16 px taller it had no band, and stood on B's words.
+390 × 664, 390 × 844 and 768 × 1024 (a tablet held upright). On one taller for
+its width (744 × 1133, 820 × 1180, 834 × 1112) the toast stands in the band
+over the controls, clear of the well; `.pf-right`'s gaps are 12 px there, not
+16, to keep that band with the line under the pads.
 
 The controls drawn on TASTE's map and PATCH's rack are not kept clear of
 (`LANE_SURFACES`): their sounds and modules reach to every corner, and there
