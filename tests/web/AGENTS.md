@@ -420,7 +420,8 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
 - **PATCH's specs share `patch_page.js`**: a preset opened with its rack
   drawn and at rest (`openPreset`, and `rackAtRest` on a page: the camera's
   fit and the plates' moves are tweens, and a size read or a press aimed
-  mid-way is at another zoom), a patch file opened the same way (`openPatchFile`, for a claim
+  mid-way is at another zoom; with `finger`, by taps, through a phone's bank
+  sheet), a patch file opened the same way (`openPatchFile`, for a claim
   about a patch no preset has the shape of: never the sound boot deals, which
   is another on every seed, and the nightly hunt boots unseeded), a knob a
   press reaches (`knobInReach`: the first whose centre is its own hit, so

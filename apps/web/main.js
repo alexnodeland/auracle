@@ -22189,6 +22189,15 @@ function connectTargets(srcKey, kind) {
   };
 }
 
+/** A cable that can't go where it was asked to, or anywhere: said at once
+ *  (`t`, from `connectTargets`). A refusal, so it takes the lane over whatever
+ *  is up (toasts.js rule 4), and pressed again it is said once. Said as a
+ *  plain remark it waited its turn: a tap on the last module's out ○ under
+ *  boot's *Start picking…* showed *+1* and nothing else for three seconds. */
+function refuseCable(t) {
+  return note(t.reason, { urgent: true, replace: "cable-refused" });
+}
+
 /** Wire up an `out` nut: press to pull a cable, click to pick a target. */
 function attachOutJack(j, key, kind) {
   claimGesture(j);
@@ -22207,7 +22216,7 @@ function attachOutJack(j, key, kind) {
     }
     const t = connectTargets(key, kind);
     ev.preventDefault();
-    if (t.jacks.length === 0) return note(t.reason);
+    if (t.jacks.length === 0) return refuseCable(t);
     startWireDrag(
       {
         mode: kind === "mod" ? "connect-mod" : "connect-audio",
@@ -22491,7 +22500,7 @@ let connectPick = null; // {srcKey, kind, attr, legalKeys}
 function beginConnectPick(srcKey, kind) {
   endConnectPick();
   const t = connectTargets(srcKey, kind);
-  if (t.jacks.length === 0) return note(t.reason);
+  if (t.jacks.length === 0) return refuseCable(t);
   connectPick = {
     srcKey,
     kind,
@@ -22557,7 +22566,7 @@ function connectClick(jack) {
   const w = connectPick;
   if (!key) return false;
   if (!w.legalKeys.has(key)) {
-    note(connectTargets(w.srcKey, w.kind).reason);
+    refuseCable(connectTargets(w.srcKey, w.kind));
     return true;
   }
   const r = jack.getBoundingClientRect();
@@ -23075,7 +23084,8 @@ function litSocketNear(x, y, reach) {
 /** A finger's tap beside what it can barely hit at the rack's fitted zoom,
  *  at rest, is that control's (#519): beside an out ○ it picks the cable up,
  *  as a tap on the socket itself does (`beginConnectPick`; then a tap beside
- *  a lit ○ places it, `reachForSocket`); beside a module's ⋯ it opens its
+ *  a lit ○ places it, `reachForSocket`), or says at once why it can't be, as
+ *  the last module's can't (`refuseCable`); beside a module's ⋯ it opens its
  *  menu, and beside its lock it locks it, as a tap on them does. A socket is
  *  drawn a few px across at the fit, ⋯ and the lock a pocket's height, and a
  *  finger needs 44. reach.js's rule decides among them all, inputs included
@@ -23249,7 +23259,7 @@ function onWireUp(ev) {
     }
     let target = jack && jack.hasAttribute(w.attr) ? jack : null;
     if (target && !w.legalKeys.has(target.getAttribute(w.attr))) {
-      return note(connectTargets(w.srcKey, w.kind).reason);
+      return refuseCable(connectTargets(w.srcKey, w.kind));
     }
     if (!target) target = nearestLegalJack(ev.clientX, ev.clientY, w, 24);
     if (!target) {

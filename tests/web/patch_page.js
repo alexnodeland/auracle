@@ -16,13 +16,22 @@ const { goLevel, bankTab } = require("./shell");
  *  this one's, and the seeded boot's sound has fourteen modules, so a press
  *  aimed at a plate, or a size read, mid-way is aimed or read at a zoom
  *  between the two. The open is a render behind whatever the engine is
- *  doing: an engine wait. */
-async function openPreset(app, name) {
+ *  doing: an engine wait. With `finger`, by taps on a phone, where the bank
+ *  is a sheet: BANK opens it, and it goes as the sound is picked. */
+async function openPreset(app, name, { finger = false } = {}) {
   const { page } = app;
   await goLevel(page, "patch");
-  await bankTab(page, "presets");
-  await page.locator(".bank-item", { hasText: name }).first().click();
+  const row = page.locator(".bank-item", { hasText: name }).first();
+  if (finger) {
+    await page.locator("#bank-btn").tap();
+    await page.locator("#bank-tab-presets").tap();
+    await row.locator(".bi-name").tap();
+  } else {
+    await bankTab(page, "presets");
+    await row.click();
+  }
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 60_000 });
+  if (finger) await expect(page.locator("body")).not.toHaveClass(/\bbank-open\b/);
   await drawnAtRest(app);
 }
 

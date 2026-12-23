@@ -24,7 +24,10 @@
 //   well's right edge for the modules past it); every socket, knob and name
 //   in the well answers at its middle, never a ⋯'s or a lock's pad; a
 //   finger's tap beside an out ○ (not on it) picks its cable up, opening no
-//   module's sheet, and every socket it lights answers at its middle; one
+//   module's sheet, and every socket it lights answers at its middle (the
+//   last module's cable already goes to the amp and has nowhere else to go:
+//   a tap beside its out ○, or on it, says so at once, over whatever toast
+//   is up, and opens no sheet: First Bass, a preset with that ○ in view); one
 //   beside a ⋯ on the rack opens its menu, and one beside a lock locks it,
 //   each answered in the tap's own task (and timed, a budget), while a
 //   finger on a module's panel beside its ⋯, or on any name in the well,
@@ -55,7 +58,7 @@
 //   again after; an edit refused for the size instead turns the size's count
 //   red, shown though it is far from its ceiling, and leaves the depth amber.
 const { test, expect, goLevel, bankTab } = require("./fixtures");
-const { openPatchFile, rackAtRest, settled, walkRightEdge } = require("./patch_page");
+const { openPreset, openPatchFile, rackAtRest, settled, walkRightEdge } = require("./patch_page");
 
 const TYPE_FLOOR = 11; // --t-label
 const RACK_FLOOR = 9; // --t-rack-micro
@@ -109,6 +112,7 @@ const TWO_BRANCHES = {
  *  path but the last one's (`node`, the tree's root), which already goes to
  *  the amp and has nowhere else to go (main.js `connectTargets`). */
 const OUT = '.jack[data-outkey]:not(.modjack):not([data-outkey="node"]) .j-nut';
+const LAST_OUT = '.jack[data-outkey="node"] .j-nut';
 
 /** PATCH with LONG_CHAIN on its fit, at rest; its id in the pool. */
 async function patchAtFit(app) {
@@ -418,6 +422,39 @@ test.describe("a phone, 390 × 844", () => {
     await page.locator("#ctx-menu .cm-item").last().scrollIntoViewIfNeeded();
     expect(await lastRowShown(page)).toEqual({ label: "delete", shown: true });
     await expect(page.locator("#ctx-menu")).not.toHaveClass(/\bcm-clamped\b/);
+  });
+
+  test("a finger's tap beside the last module's out ○, or on it, says at once why its cable can't be picked up, over the toast that is up", async ({ page, app }) => {
+    await app.boot();
+    await openPreset(app, "First Bass", { finger: true });
+    const middle = (sel) => page.locator(`#rack-svg ${sel}`).first().evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    // The VCO's cable picked up and put down, twice: two plain remarks in the
+    // lane, some eight seconds of it, so one is up when the last ○ is tapped.
+    const vco = await middle(OUT);
+    const live = await beside(page, OUT);
+    expect(live, "a point of panel beside the VCO's out ○").not.toBeNull();
+    for (const down of [1, 2]) {
+      await page.touchscreen.tap(live.x, live.y);
+      await expect(page.locator("#rack-svg"), `the cable picked up, ${down}`).toHaveClass(/\bwiring\b/);
+      await page.touchscreen.tap(vco.x, vco.y);
+      await expect(page.locator("#rack-svg"), `the cable put down, ${down}`).not.toHaveClass(/\bwiring\b/);
+    }
+
+    const last = await beside(page, LAST_OUT);
+    expect(last, "a point of panel beside the filter's out ○, the last module's").not.toBeNull();
+    const refused = page.locator("#toasts .toast.urgent:not(.out)");
+    for (const [where, at] of [["beside", last], ["on", await middle(LAST_OUT)]]) {
+      // A refusal still up from the tap before is not this tap's.
+      await page.evaluate(() => { for (const t of document.querySelectorAll("#toasts .toast")) t.dataset.seen = ""; });
+      const said = await tapTimed(page, at.x, at.y, "#toasts .toast.urgent:not([data-seen])");
+      expect(said.inTask, `the refusal said in the task of the tap ${where} it`).toBe(true);
+      await expect(refused).toHaveText(/^This is the last module in the chain: its output already goes to the amp/);
+      await expect(page.locator("#rack-svg")).not.toHaveClass(/\bwiring\b/);
+      await expect(page.locator("#module-sheet.on")).toHaveCount(0);
+    }
   });
 });
 
