@@ -70,7 +70,7 @@ press does beyond its name. On one shorter than 760 pixels (an iPhone SE's
 blurb and each control's two ends give the well their room (**HOW IT
 WORKS** names each control's two ends); the dials are a little smaller,
 and the well keeps what is left: at 375 × 667, 88 pixels with the first
-steps' pill up and 144 once it has gone. With the keys up, and on a phone
+steps' pill up (a face 54 pixels tall) and 144 once it has gone (102). With the keys up, and on a phone
 on its side, the line over the controls goes: each control's own line says
 what it is listening to, and an amber control is still the one to turn to
 ask.
@@ -105,7 +105,8 @@ On the left, the sound:
   sound; a click on B’s face plays nothing, since B is heard with **PEEK**
   or by holding <kbd>B</kbd>. In its corner: **XY** (see
   [the XY pad](#the-xy-pad)) and **⇧F** for [stage mode](#stage-mode); in
-  the top left, while something sounds, a small trace of it.
+  the top left (on a phone, under those two buttons where the well is short),
+  while something sounds, a small trace of it.
 
 On the right, what you turn:
 
@@ -657,12 +658,16 @@ laptop or a tablet), what changed is one line, where it grew from and how
 to hear it are set a size smaller, and the two faces stand a little higher
 while B holds an offer, to leave them room under B's floor. On a phone B
 says only what changed, on one line: where it grew from and how to hear it
-are in its tooltip, with a mouse. B's words end above **BLEND**, and on a
-phone or a touch screen the two faces stand under the well's corner while B
-holds an offer, so B's label is never under **XY**. In a well too short for
-the corner, two faces and **BLEND** (a phone held upright shorter than 760
-pixels with the first steps' pill up, or a phone on its side), **BLEND**
-stands in the corner's row, left of **XY**, and B's words are left out.
+are in its tooltip, with a mouse. B's words end above **BLEND**.
+
+On a phone your sound's face keeps its height and its floor when an offer
+lands: it makes room for B beside it. The two stand left of the well's
+corner, or under it where the well is 240 pixels tall or more, so B's label
+is never under **XY**, and **BLEND** has the well's foot to itself. In a
+well under 110 pixels tall (a phone held upright shorter than 760 pixels,
+with the first steps' pill up) B says nothing of what changed: its face and
+its label stand alone. On a tablet the two faces stand under the corner
+while B holds an offer.
 
 - **BLEND**, the slider under the two faces while B holds an offer, sets the
   mix, from *home* at the left to *B* at the right.

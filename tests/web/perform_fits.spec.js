@@ -14,10 +14,10 @@
 //   the guide pill up, what to do stays on screen: the line over the
 //   controls (*… controls reach this patch · turn an amber one to ask for
 //   it*, on two lines at most) and OFFER's hint (*then peek, take or
-//   pass*), each whole; the well keeps what is left, 80 px or more (its
-//   floor) with a face 40 px or more tall (88 and 46 at 375 × 667 here: it
-//   was a 2 px strip before #520) and its XY and stage buttons inside it,
-//   whole. At 390 × 844, 100 px of well or more and a face 64 px or more.
+//   pass*), each whole; the well keeps what is left, 80 px or more with a
+//   face 48 px or more tall (88 and 54 at 375 × 667 here: it was a 2 px
+//   strip before #520) and its XY and stage buttons inside it, whole. At
+//   390 × 844, 100 px of well or more and a face 64 px or more.
 // - On a phone on its side a one-way control's arrow and its end's word
 //   stand whole in the line's room under the control, none taller than it
 //   (Glass Pad's, once its measurement has landed and nothing is out: → bloom,
@@ -43,6 +43,15 @@
 //   where it grew from and how to hear it, starting under its floor (4 px
 //   over it at most): at 1280 × 800 and 1024 × 768 the second line was left
 //   out, B's column being under 200 px.
+// - On a phone (a test of its own, @slow) the sound in hand's face keeps
+//   its top and its height from before OFFER is pressed, as the offer
+//   lands, as NEXT passes on it and the next grows and lands, and as TAKE
+//   empties B, and B's box has the same top and height: the face makes room
+//   beside it and never shrinks (it stood 20 px tall beside B at 375 × 667,
+//   against 46 alone).
+// - In a narrow window with a mouse (600 × 800, a phone's layout) the well's
+//   two buttons are whole, the stage's glyph and its key both in it, and the
+//   sound's face stands clear of them.
 // - The scope's trace is hidden at rest, shows while a note sounds, and
 //   goes again when the sound has stopped.
 // - Under the hood, on Two Minds (two LFOs) and on Long Way Down with BODY
@@ -55,12 +64,11 @@
 //   hood its heading and says so, where the pane was blank.
 //
 // What it does not claim: anything of the toast lane, which may stand over
-// the well (#517); the faces' size while B holds an offer on a short phone
-// (they are small: the guide pill's and BLEND's rooms come first), or that
-// they hold still when B fills (on a phone or a touch screen they step down
-// under the corner's row, a layout shift of the well under 0.01, and in a
-// well under 486 px wide they stand two lines higher); B's second line on a
-// phone (left out); the velocity tick on a phone on its side, where the
+// the well (#517); that the sound's face holds still sideways when B fills
+// (it makes room), or, on a tablet or a desk, up and down (on a touch
+// screen the two faces step down under the corner's row, a layout shift of
+// the well under 0.01, and in a well under 486 px wide they stand two lines
+// higher); B's second line on a phone (left out); the velocity tick on a phone on its side, where the
 // dial (44 px) is as wide as its cell and the tick stands over the ring's
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
@@ -285,6 +293,53 @@ for (const { width, height, touch, phone, side } of SIZES) {
   });
 }
 
+/** Where the sound in hand's face stands in the well: its box's top and its
+ *  height; and B's, once it holds an offer or grows one. */
+const FACES = () => {
+  const at = (q) => {
+    const r = document.querySelector(q).getBoundingClientRect();
+    return r.height ? [r.top, r.height].map((x) => Math.round(x * 2) / 2) : null;
+  };
+  return { a: at(".pf-faces > .pf-face"), b: at(".pf-offer") };
+};
+/** B's pads by their names, pressed as a finger does. */
+const pressPad = (page, name) => page.locator(".pf-pad", { hasText: name }).first().dispatchEvent("pointerdown");
+/** NEXT, on an offer not heard: B passed on, and its toast (*Skipped B. …*)
+ *  on screen. */
+async function passOn(page, app) {
+  const since = (await app.toasts()).length;
+  await pressPad(page, /^Next/);
+  await app.toast("Skipped B.", { since });
+}
+
+// On a phone the sound in hand's face keeps its height and its floor from
+// before OFFER is pressed, through the offer landing, NEXT passing on it
+// while the next one grows and lands, to TAKE: it makes room for B beside
+// it, and B stands level with it.
+for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
+  test.describe(`${width} × ${height}, B`, () => {
+    test.use({ viewport: { width, height }, ...touch });
+
+    test(`the sound's face keeps its height and its floor as B fills, empties and is taken, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await openOnPerform(page, app, "Glass Pad", true);
+      const OFFER_MS = await app.offerBudget({ waits: 2 });
+      const offer = page.locator(".pf-offer");
+      const { a } = await page.evaluate(FACES);
+      expect(a, "the sound in hand's face").not.toBeNull();
+      await pressPad(page, /^Offer/);
+      await expect(offer).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
+      await expect.poll(() => page.evaluate(FACES), "the two faces' tops and heights with B full, against the one's before the press").toEqual({ a, b: a });
+      await passOn(page, app);
+      await expect(offer).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
+      await expect.poll(() => page.evaluate(FACES), "the two faces with the next offer in B").toEqual({ a, b: a });
+      await pressPad(page, /^Take/);
+      await expect(offer).toHaveClass(/\bempty\b/);
+      await expect.poll(() => page.evaluate(FACES), "the face with B taken").toEqual({ a, b: null });
+    });
+  });
+}
+
 for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
   test.describe(`a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
@@ -306,9 +361,9 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, heig
   });
 }
 
-// A short phone's well keeps what the words leave it, down to its floor; a
-// tall one's keeps a face to read.
-const SHORT_WELL = { minWell: 80, minFace: 40, short: true };
+// A short phone's well keeps what the words leave it; a tall one's keeps a
+// face to read.
+const SHORT_WELL = { minWell: 80, minFace: 48, short: true };
 const TALL_WELL = { minWell: 100, minFace: 64, short: false };
 for (const { width, height, at } of [{ width: 375, height: 667, at: SHORT_WELL }, { width: 390, height: 664, at: SHORT_WELL }, { width: 390, height: 844, at: TALL_WELL }]) {
   test.describe(`a phone, ${width} × ${height}`, () => {
@@ -321,6 +376,27 @@ for (const { width, height, at } of [{ width: 375, height: 667, at: SHORT_WELL }
     });
   });
 }
+
+test.describe("a narrow window with a mouse, 600 × 800", () => {
+  test.use({ viewport: { width: 600, height: 800 } });
+
+  test("the well's two buttons are whole, and the sound's face stands clear of them", async ({ page, app }) => {
+    await app.boot();
+    await expect(page.locator(".pf-corner")).toBeVisible();
+    await expect(page.locator(".pf-faces > .pf-face")).toBeVisible();
+    const wrong = await page.evaluate(() => {
+      const r = (e) => e.getBoundingClientRect();
+      const btns = [...document.querySelectorAll(".pf-corner button")];
+      const parts = (b) => [...b.children].filter((e) => e.getClientRects().length).map(r);
+      const face = r(document.querySelector(".pf-faces > .pf-face"));
+      return [
+        ...btns.filter((b) => b.scrollWidth > b.clientWidth || parts(b).some((p) => !p.width || p.left < r(b).left || p.right > r(b).right)).map((b) => `${b.className} is cut`),
+        ...btns.filter((b) => face.right > r(b).left && face.bottom > r(b).top && face.top < r(b).bottom).map((b) => `the face under ${b.className}`),
+      ];
+    });
+    expect(wrong, "what is wrong with the well's corner").toEqual([]);
+  });
+});
 
 test.describe("a laptop, 1280 × 800", () => {
   test.use({ viewport: { width: 1280, height: 800 } });

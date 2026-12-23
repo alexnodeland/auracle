@@ -5696,6 +5696,9 @@ input[type="range"]::-moz-range-thumb {
 }
 .pf-share svg,
 .pf-stage-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Its line is kept, said or not (perform.js `renderHeadWords`), so the well
+   under it never moves from one sound to the next: on a phone a taken offer,
+   which has no blurb, moved it up 20 px (#526). */
 .pf-blurb {
   min-height: 1.45em;
   font-family: var(--font-silk);
@@ -8469,7 +8472,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      room for it at its foot; the well needs none. */
   body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: 0; }
   .pf-head { gap: 0; }
-  .pf-blurb:empty { display: none; }
   .pf-knob svg { max-width: 60px; }
   .pf-cap-row { min-height: 0; }
   /* The row keeps its height (the moved bar's, shown or not), so the
@@ -9379,9 +9381,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    control's two ends (How it works names them), and the column draws
    closer: a gap of s1 between its rows and the controls', and smaller dials
    (40 px; WANDER's 30). The well keeps what is left: with the guide pill up
-   88 px at 375 x 667 (a face 46 px tall), 85 at 390 x 664, its floor (80)
-   at 360 x 640; 56 px more once the pill has gone. With the two lines out
-   it was 114 at 375 x 667. */
+   88 px at 375 x 667 (a face 54 px tall), 85 at 390 x 664, 61 at 360 x 640;
+   56 px more once the pill has gone. With the two lines out it was 114 at
+   375 x 667. */
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 759px) {
   .view.perform .pf-blurb, .view.perform .pf-k-ends { display: none; }
   .view.perform .pf-right { gap: var(--s1); }
@@ -9390,23 +9392,19 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-pads .pf-wander svg { width: 30px; height: 30px; }
 }
 @media (max-width: 700px) and (min-height: 600px) {
-  /* …and never less than a face over the corner's buttons, whole. */
-  .pf-well { min-height: 80px; }
+  /* …and never less than the corner's buttons, whole. (At 80 px, on a
+     360 x 640 phone with the guide pill up, where 62 are left, it stood
+     over the top of the tabs.) */
+  .pf-well { min-height: 60px; }
 }
 /* B in a short well (#520): its label stood under XY (at 33% of a box 38 px
    tall it rose above the box, into the corner), and its words ran down
-   under BLEND. Where the well is short (a phone, or any touch screen, whose
-   corner buttons are a finger's size) the two faces stand under the
-   corner's row while B holds an offer, so the label, never above its box,
-   is never under the corner (B's words keep above BLEND, below). On a
-   phone B's words are what changed, on one line (the whole, with where it
-   grew from, in B's title): the rest ran four lines in a column a third of
-   the screen wide. */
+   under BLEND. On a phone B's words are what changed, on one line (the
+   whole, with where it grew from, in B's title): the rest ran four lines in
+   a column a third of the screen wide. Where the faces stand on a phone or
+   a touch screen, whose corner buttons are a finger's size, is below. */
 .pf-offer-label, .pf-ghost-label { top: max(calc(33% - var(--s5)), 0px); }
 @media (pointer: coarse) { .pf-well { --pf-corner-h: 44px; } }
-@media (pointer: coarse), (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); }
-}
 /* B's words start under its floor (82%) and end at its box's foot, above
    BLEND: words longer than that room rise over the floor rather than run
    down under BLEND (they did at 1280 px, five lines in a column 165 px
@@ -9433,18 +9431,73 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-offer-how, .pf-ghost-how { display: none; }
   .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
 }
-/* A well too short for the corner's row, two faces and BLEND under them
-   (375 x 667 with the guide pill up: 114 px) holds BLEND in the corner's
-   row instead, left of XY, and B's words go (its title keeps them): the
-   faces then keep the rest, and nothing in the well stands over anything
-   else. Everything in the well is laid over it (absolute), so it is sized
-   by the layout alone and can be its children's container. */
+/* Everything in the well is laid over it (absolute), so it is sized by the
+   layout alone and can be its children's container. */
 .pf-well { container: pf-well / size; }
-@container pf-well (max-height: 159px) {
-  .pf-well.offered .pf-faces { bottom: var(--s4); }
-  .pf-well .pf-blend-slot { top: var(--s3); bottom: auto; left: var(--s3); right: 50%; width: auto; transform: none; }
-  .pf-offer.ready .pf-offer-body { display: none; }
-  .pf-well.offered .pf-scope { display: none; }
+/* A tablet's corner buttons are a finger's size: the two faces stand under
+   the corner's row while B holds an offer, so B's label is never under it. */
+@media (pointer: coarse) {
+  .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); }
+}
+/* On a phone (#520, #526) the well is short, and what stands in it keeps to
+   places of its own, B there or not: the faces' height and floor, BLEND's
+   band under them, and the corner, a column at the right. So when B fills
+   or empties the sound in hand's face makes room beside it and neither
+   shrinks nor drops: the two stood under the corner's row, 36 px lower, and
+   at 375 x 667 a face was 20 px tall while B held an offer, against 46
+   without. In a well 240 px tall or more the faces stand under the corner's
+   row instead, across the well. The corner's room is its two buttons':
+   square ones a finger's size on a touch screen, XY and the stage's glyph
+   with its key (101 px) for a mouse. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pf-well { --pf-corner-w: 104px; --pf-beside: calc(var(--s3) + var(--pf-corner-w) + var(--s3)); }
+  @media (pointer: coarse) {
+    .pf-well { --pf-corner-w: calc(2 * var(--pf-corner-h) + var(--s2)); }
+    .pf-corner .util-btn { width: var(--pf-corner-h); min-width: 0; min-height: var(--pf-corner-h); padding-left: 0; padding-right: 0; }
+  }
+  .pf-well .pf-faces, .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); bottom: calc(var(--s7) + var(--s2)); }
+  @container pf-well (max-height: 239px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s3); right: var(--pf-beside); }
+    .pf-well .pf-blend-slot { left: var(--s4); right: var(--pf-beside); width: auto; transform: none; }
+    /* The live trace under the corner: the faces stand where it was. */
+    .pf-scope { left: auto; right: var(--s3); top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); width: var(--pf-corner-w); height: 24px; }
+    /* What changed is one line (above), and may run past B's column on
+       either side, under the corner: in the column alone it was cut at two
+       words ("chorus →…"). */
+    .pf-offer.ready .pf-offer-body { left: calc(var(--pf-beside) / -2 + var(--s1)); right: calc(var(--pf-beside) / -2 + var(--s1)); }
+  }
+  /* Under 160 px (a phone upright under 760 px, a phone on its side) BLEND
+     is one row, its value left out (the slider says it); and that an offer
+     is growing is said under B's label: centred on the box, on two or three
+     lines, it ran into it. */
+  @container pf-well (max-height: 159px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { bottom: calc(var(--s1) + var(--s5)); }
+    .pf-well .pf-blend-slot { bottom: var(--s1); }
+    .pf-well .pf-blend-v { display: none; }
+    /* …the trace at the well's foot, beside BLEND, clear of B's words. */
+    .pf-scope { top: auto; bottom: var(--s1); }
+    .pf-offer:not(.ready) .pf-offer-body { top: calc(max(33% - var(--s5), 0px) + var(--s4)); transform: none; }
+  }
+  /* Under 110 (with the guide pill up) the faces and the corner stand
+     closer to the well's top, and what changed is left out: B's floor has no
+     room under it for a line. */
+  @container pf-well (max-height: 109px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s1); }
+    .pf-well .pf-corner { top: var(--s2); }
+    .pf-offer.ready .pf-offer-body { display: none; }
+  }
+  /* Under 80 (360 x 640, the pill up) B's label stands beside its face: over
+     it there is no room, and it stood on it. The trace has none at all. */
+  @container pf-well (max-height: 79px) {
+    .pf-offer-label { text-align: left; }
+    .pf-scope { display: none; }
+  }
+}
+/* On a phone on its side the guide pill is 44 px tall and stands 12 px off
+   the stage's foot: the well ends above it, BLEND with it (the pill stood
+   over the well's last 8 px, and over the edge of BLEND's row). */
+@media (max-height: 500px) and (max-width: 999px) {
+  body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: calc(var(--s7) + var(--s4)); }
 }
 /* On a phone on its side a line's room is kept, shown or not (only a
    control's arrow is drawn, and a hidden line kept its words' height): a
