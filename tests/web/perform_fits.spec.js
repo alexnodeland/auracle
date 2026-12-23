@@ -20,7 +20,7 @@
 //   390 × 844, 100 px of well or more and a face 64 px or more.
 // - On a phone on its side a one-way control's arrow and its end's word
 //   stand whole in the line's room under the control, none taller than it
-//   (Glass Pad's, as it ships: → bloom, → thin and → far; the word was cut,
+//   (every word of the palette's ends, on each control; the word was cut,
 //   the arrow alone shown, at 667 × 375).
 //   The row over the controls shows its names whole there: the two tabs,
 //   ARRANGE and HOW IT WORKS (its last letter was cut at 844 × 390, and at
@@ -235,16 +235,23 @@ const VEL_CLEAR = () => {
   return Math.round((Math.hypot(nx - cx, ny - cy) - r) * 10) / 10;
 };
 
-/** Each one-way control's line taller than its room (its arrow and its
- *  end's word, `data-short`, drawn after it): the word cut under the arrow,
- *  or run down into the pads. An empty list when none is. Its width is not
- *  read: a word wider than its cell (*restless*, 53 px in 38 at 667 × 375)
- *  runs into the gap beside it, never broken and never clipped, which the
- *  header does not claim. */
-const ARROWS_CUT = () => [...document.querySelectorAll(".pf-deck .pf-k-sub[data-short]")]
-  .filter((e) => e.getClientRects().length)
-  .filter((e) => e.scrollHeight > e.clientHeight + 1)
-  .map((e) => `${e.dataset.short}: ${e.scrollWidth} × ${e.scrollHeight} in ${e.clientWidth} × ${e.clientHeight}`);
+/** Which of the words a one-way control can say behind its arrow, every end
+ *  of the palette's, any control's line cuts: the arrow and the word
+ *  (`data-short`) taller than the line's room, so cut under the arrow or run
+ *  down into the pads. Its width is not read: a word wider than its cell
+ *  (*restless*, 53 px in 38 at 667 × 375) runs into the gap beside it, never
+ *  broken and never clipped, which the header does not claim. */
+const ARROWS_CUT = async () => {
+  const { PALETTE } = await import("/words.js");
+  const subs = [...document.querySelectorAll(".pf-deck .pf-k-sub")].filter((e) => e.getClientRects().length);
+  const own = subs.map((e) => e.dataset.short);
+  const out = PALETTE.flatMap((c) => [c.low, c.high]).flatMap((word) => {
+    for (const e of subs) e.dataset.short = `→ ${word}`;
+    return subs.flatMap((e, i) => (e.scrollHeight > e.clientHeight + 1 ? [`${word} on control ${i}: ${e.scrollHeight} px in ${e.clientHeight}`] : []));
+  });
+  subs.forEach((e, i) => (own[i] === undefined ? delete e.dataset.short : (e.dataset.short = own[i])));
+  return subs.length < 6 ? [`${subs.length} controls`] : out;
+};
 
 /** The controls' names in their row: two with under 4 px between them, or
  *  one past the column's edge. */
@@ -568,13 +575,14 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
 // the guide pill up, in the pill's place. With the pill gone the well is the
 // one band free of controls, and the toast stands over B there, never over a
 // control (at 360 × 640, beside the corner's buttons: across the screen it
-// met them or BLEND). A tablet held upright has a band over the controls for
-// it, pill or no pill, and it never stands over B (`may`). Each NEXT here has
+// met them or BLEND). A tablet held upright has room in the well clear of
+// both faces, pill or no pill, and it never stands over B (`may`). Each NEXT here has
 // the next offer grown and waiting, so B is full while its toast is up,
 // whatever the machine.
 for (const { width, height, touch, may } of [
   ...[{ width: 360, height: 640, touch: PHONE }, ...SIZES.filter((s) => s.phone && !s.side)].map((s) => ({ ...s, may: ["B"] })),
   { width: 768, height: 1024, touch: { hasTouch: true }, may: [] },
+  { width: 810, height: 1080, touch: { hasTouch: true }, may: [] },
 ]) {
   test.describe(`${width} × ${height}, NEXT's toast`, () => {
     test.use({ viewport: { width, height }, ...touch });
@@ -611,9 +619,8 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, heig
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await asShipped(app);
       await openOnPerform(page, app, "Glass Pad", true);
-      // SNAP, BODY and SPACE turn one way on Glass Pad as it ships.
-      await expect.poll(() => page.locator(".pf-deck .pf-k-sub[data-short]").count(), "the controls that turn one way").toBe(3);
-      await expect.poll(() => page.evaluate(ARROWS_CUT), "the one-way controls' lines that are cut").toEqual([]);
+      await expect(page.locator(".pf-deck .pf-k-sub[data-short]").first(), "a control of Glass Pad's that turns one way").toBeVisible();
+      expect(await page.evaluate(ARROWS_CUT), "the words a one-way control's line cuts").toEqual([]);
       expect(await page.evaluate(HEAD_CUT), "the names over the controls that are cut").toEqual([]);
       expect(await page.evaluate(NAMES_MEET), "the controls' names that touch or leave the column").toEqual([]);
       expect(await page.evaluate(LISTENING_MEETS), "what the controls' listening… stand over").toEqual([]);
