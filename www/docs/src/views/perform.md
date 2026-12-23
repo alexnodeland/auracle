@@ -68,7 +68,8 @@ amber one to ask for it, and the line under the pads says what OFFER's
 press does beyond its name. On one shorter than 760 pixels (an iPhone SE's
 667, or a larger phone with Safari's bars) both stay, and the sound's
 blurb and each control's two ends give the well their room (**HOW IT
-WORKS** names each control's two ends); the dials are a little smaller,
+WORKS** names the two ends of one control at a time, a scroll down in a well
+this short); the dials are a little smaller,
 and the well keeps what is left: at 375 × 667, 88 pixels with the first
 steps' pill up (a face 54 pixels tall) and 144 once it has gone (102). With the keys up, and on a phone
 on its side, the line over the controls goes: each control's own line says
@@ -135,10 +136,10 @@ On the right, what you turn:
   small *vel* on one says your velocity plays it (see [what velocity
   plays](#what-velocity-plays)).
 - **UNDER THE HOOD.** The patch’s own knobs the controls and Wander are
-  turning right now, each a bar with its value, whole, in its own units: the
-  values share one column, as wide as the longest. Each knob is named as
-  the controls name it, its module numbered where the patch has two of a
-  kind (*LFO 1 rate*, *LFO 2 rate*). When there are more rows than its room shows, its heading
+  turning right now, each a bar with its value, whole, in its own units. Each
+  value has the room of the longest its knob can show, so no bar moves as
+  you turn a control. Each knob is named with its module, numbered where the
+  patch has two of a kind (*LFO 1 rate*, *LFO 2 rate*). When there are more rows than its room shows, its heading
   says how many are in sight (*3 of 9*) and the edge that cuts them fades;
   scroll it for the rest. Its room stays the same whatever it lists, so the
   pads never move when it fills. On a sound whose controls turn none of its
@@ -185,9 +186,11 @@ a control to see which knobs it moves, how purely, and how far it measured.
 The knobs are named as PATCH’s rack names them, from the moment a sound
 opens, with the module beside a name two of them share. Where the patch has
 two modules of a kind, they are numbered in the order the rack lays them
-out, left to right (*LFO 1 rate*, *LFO 2 rate*), and a knob is named the
-same way everywhere: under a control, in its tooltip, in a toast, in B's
-line, under the hood and on PATCH's knobs.
+out, left to right (*LFO 1 rate*, *LFO 2 rate*), and a module has the same
+number wherever it is named: under a control, in its tooltip, in a toast, in
+B's line, under the hood and on PATCH's knobs. The line under a control
+leaves the module out where the knob's own name is enough: *rate* there is
+*LFO rate* in the tooltip and under the hood.
 
 A small amber dot on a control’s outer ring shows where the sound measures on
 that axis, compared with the sounds in your session. A sound that is already
@@ -657,16 +660,19 @@ your sound stands alone. Where B's column is narrower than 200 pixels (on a
 laptop or a tablet), what changed is one line, where it grew from and how
 to hear it are set a size smaller, and the two faces stand a little higher
 while B holds an offer, to leave them room under B's floor. On a phone B
-says only what changed, on one line: where it grew from and how to hear it
-are in its tooltip, with a mouse. B's words end above **BLEND**.
+shows only what changed, on one line: where it grew from and how to hear it
+are in its tooltip, with a mouse, and are read by a screen reader. B's words
+end above **BLEND**.
 
 On a phone your sound's face keeps its height and its floor when an offer
-lands: it makes room for B beside it. The two stand left of the well's
+lands: it is drawn no larger alone than it can be beside B, and makes room
+for it. The two stand left of the well's
 corner, or under it where the well is 240 pixels tall or more, so B's label
 is never under **XY**, and **BLEND** has the well's foot to itself. In a
 well under 110 pixels tall (a phone held upright shorter than 760 pixels,
-with the first steps' pill up) B says nothing of what changed: its face and
-its label stand alone. On a tablet the two faces stand under the corner
+with the first steps' pill up) B's face and its label stand alone, and what
+changed is read by a screen reader only. In a well under 160 pixels tall
+BLEND's value (*0% offer*) isn't shown under it. On a tablet the two faces stand under the corner
 while B holds an offer.
 
 A toast keeps off B wherever another place is free of controls, and stands

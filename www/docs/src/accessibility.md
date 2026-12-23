@@ -67,7 +67,9 @@ modal dialog. Each named control and WANDER is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
 sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
 since a slider cannot also be a toggle. BLEND is a native slider under the
-faces while B holds an offer. **XY** in the well’s corner is a toggle button
+faces while B holds an offer. What an offer changed, where it grew from and
+how to hear it are read with B at every size, though a phone shows only the
+first of them, and in a short well none. **XY** in the well’s corner is a toggle button
 (`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
 fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
 The moved bar’s KEEP and BACK leave the tab order while the sound is home.

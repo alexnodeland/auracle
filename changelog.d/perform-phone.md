@@ -5,7 +5,8 @@
   strip two pixels tall once a preset opened, its **XY** and stage buttons
   cut off by its edge. A phone held upright shorter than 760 pixels now
   gives the well the room of the sound's blurb (not shown on that phone)
-  and each control's two ends (**HOW IT WORKS** names them), sets the dials
+  and each control's two ends (**HOW IT WORKS** names one control's at a
+  time, a scroll down in so short a well), sets the dials
   a little smaller, and keeps the line over the controls (*turn an amber
   one to ask for it*) and the line under the pads (*then peek, take or
   pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
@@ -24,20 +25,26 @@
   stand beside the corner's buttons (under them where the well is tall
   enough), with **BLEND** in a row of its own at the well's foot: when an
   offer lands, your sound's face makes room beside it and keeps its height.
+  For that it is drawn smaller while there is no offer: at 390 × 844 with
+  the first steps' pill up, 111 pixels tall where it was 147. In a well
+  under 160 pixels tall **BLEND**'s value (*0% offer*) isn't shown.
   On a tablet the two stand under the corner's row while B holds an offer.
   B's words end above **BLEND**. On a laptop or a tablet, where B's column
   is narrow, what changed is one line and where it grew from and how to
   hear it are a size smaller, the two faces standing a little higher to
-  leave them room. On a phone B says only what changed (the rest is in B's
-  tooltip), and not even that in a well under 110 pixels tall.
-- **A toast keeps off B.** NEXT's *Skipped B* could land on the offer that
-  had just come in. On a phone it now stands over B only where the rest of
-  the screen is controls.
+  leave them room. On a phone B shows only what changed, and not even that
+  in a well under 110 pixels tall; a screen reader still reads all of it,
+  and with a mouse it is in B's tooltip. An aimed offer's label (*B · more
+  restless*) is one line, where on a phone it took two, over B's face.
+- **A toast keeps off B wherever another place is free of controls.** NEXT's
+  *Skipped B* could land on the offer that had just come in. On a phone it
+  now stands over B only where the rest of the screen is controls.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
   (*decay · chorus* over *rate +2*). It now breaks between the two names, or
-  between a module and its knob, never takes a third line, and names one
-  knob and how many more where two would not fit.
+  between a module and its knob, and never takes a third line. At every
+  size it names one knob and how many more where two would not each fit a
+  phone's line (*depth +3*, where it said *depth · flanger rate +2*).
 - **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and
@@ -48,8 +55,12 @@
 - **Under the hood, every value and name is whole.** Values were cut to
   *1.54 k…* or *a +12…* (a mix's balance such as *a +2.7 dB* lost its
   unit, and in Chromium on Linux so did *1.78 kHz* and *−12.0 dB*), and
-  names to *ENV / OU…*. The values now share one column as wide as the
-  longest, so each keeps its unit, and a name too long for its room wraps.
+  names to *ENV / OU…*. Each value now has the room of the longest its knob
+  can show, so it keeps its unit and no bar moves as you turn a control,
+  and a name too long for its room wraps. As many knobs are in sight as
+  before at every window size measured, or more: at 1280 × 800 all of Glass
+  Pad's, where six were. On a laptop window under 740 pixels tall the dials
+  are a little smaller (50 pixels across, from 56) to leave them the room.
   When the hood has more rows than it shows, its heading says how many are
   in sight (*3 of 9*) and the edge that cuts them fades. A row you press
   shows it, and on a phone a sound whose controls turn none of its knobs
@@ -59,7 +70,8 @@
   sound with two LFOs, a control's line and tooltip, B's line, a toast,
   **UNDER THE HOOD** and PATCH's knobs said *LFO rate* for either. Now each
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
-  2 rate*), and a knob has the same name in every place.
+  2 rate*), and has the same number in every place. The line under a control
+  leaves the module out where the knob's own name is enough (*rate*).
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.
 - **Words on a narrow phone fit.** PERFORM's **under the hood** tab, cut by
