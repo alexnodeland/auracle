@@ -321,14 +321,19 @@ class EvoVoiceProcessor extends AudioWorkletProcessor {
         if (!this.poly) break;
         this.meterOn = !!m.on;
         this.poly.set_meter(this.meterOn);
-        this.meterView = null;
-        this.port.postMessage({
-          type: "meter_keys",
-          keys: this.meterOn ? JSON.parse(this.poly.meter_keys()) : [],
-        });
+        this.nameTaps();
         break;
       }
     }
+  }
+  // The order the meter's readings come in, said before the first of them:
+  // when the meter is switched, and when a new patch takes the voices' place.
+  nameTaps() {
+    this.meterView = null;
+    this.port.postMessage({
+      type: "meter_keys",
+      keys: this.meterOn ? JSON.parse(this.poly.meter_keys()) : [],
+    });
   }
   // One quantum of the node's input into a voice's input stream, interleaved
   // stereo (the node's input is two channels, a mono device up-mixed to both).
@@ -507,8 +512,12 @@ class EvoVoiceProcessor extends AudioWorkletProcessor {
         this.bRetire = null;
         this.mixCur = 0;
       }
-      if (ev === 1) this.port.postMessage({ type: "patched" });
-      else if (ev === 2)
+      if (ev === 1) {
+        // The new patch's taps are its own: under the old names, a module
+        // wrapped or cut under a held note would read as its neighbor.
+        if (this.meterOn) this.nameTaps();
+        this.port.postMessage({ type: "patched" });
+      } else if (ev === 2)
         this.port.postMessage({ type: "patch_error", error: this.poly.last_error() });
       // Levels out, at ~23 Hz rather than every quantum. The animation is
       // redrawn on a frame timer anyway, so posting 344 times a second would
@@ -739,8 +748,8 @@ export async function initLiveAudio(audioCtx, build, dest) {
       node.port.postMessage({ type: "b_clear", afterSwap: !!(opts && opts.afterSwap) });
     },
     // Interior level metering for the rack's flow animation. Replies with
-    // `meter_keys` (the module keys the values are indexed by) and then
-    // `meter` messages carrying RMS dB per tap.
+    // `meter_keys` (the module keys the values are indexed by), again for each
+    // new patch, and then `meter` messages carrying RMS dB per tap.
     meter(on) {
       node.port.postMessage({ type: "meter", on });
     },

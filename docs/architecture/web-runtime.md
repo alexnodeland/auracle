@@ -949,7 +949,7 @@ it drops a stale pre-placement audition.
   engine (one asked meanwhile waits for its answer, then measures the tree
   on screen), keys each level by the cable's `from>to`, and drops a reply whose `tree` is not the bench's
   (`benchTreeJson`), asking again. At rest a cable's light is its measured
-  level (patch.js `restLevel`, read by `buildRack` and `repaintMeasuredFlow`);
+  level (patch.js `restDb`, read by `buildRack` and `repaintMeasuredFlow`);
   a structure not measured yet is unlit, with hollow marks.
 
 PATCH's own module (`patch.js`, created as `patchView` in main.js) also holds
