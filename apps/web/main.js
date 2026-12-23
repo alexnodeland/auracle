@@ -2802,17 +2802,20 @@ worker.onmessage = (e) => {
       break;
     }
     // Boot threw inside the engine worker, so neither `playable` nor `filled`
-    // is coming. Before `ready` that is the engine's files not arriving: the
-    // start has failed (`startLost`). After it (a restore or the fill threw)
-    // there may be no pool, but a veil left up forever tells the user nothing
-    // at all, so drop it and say what happened. The engine may hold half a
-    // restored session then, and must not save it over the whole one.
+    // is coming. With one of the engine's files lost (`lost`), the start has
+    // failed (`startLost`). Otherwise (a browser that will not run it, a
+    // restore or the fill that threw) there may be no pool, but a veil left
+    // up forever tells the user nothing at all, so drop it and say what
+    // happened. Before the veil is down the engine may hold half a restored
+    // session, and must not save it over the whole one. Once it is, the
+    // restore was over (`playable` comes after it): what the player does from
+    // there is saved, as ever.
     case "boot_failed": {
-      if (!engineUp) {
+      if (m.lost) {
         startLost(m.error);
         break;
       }
-      saveBlocked = "crashed";
+      if (!booted) saveBlocked = "crashed";
       dropBootVeil();
       // A condition, not a remark: this stays until it is resolved. A 4.2s
       // toast for a dead engine left a blank instrument with no explanation.
@@ -4441,8 +4444,6 @@ let engineDown = false;
 // The engine has answered `init` (`ready`): its worker and its binary arrived.
 let engineUp = false;
 function engineCrashed(message) {
-  // Nothing has run yet, so nothing crashed: the worker did not arrive.
-  if (!engineUp) return startLost(message);
   releaseEverything(message);
   saveBlocked = "crashed";
   clearTimeout(saveTimer);
@@ -4457,8 +4458,11 @@ function engineCrashed(message) {
   $("alarm").dataset.tag = "crash";
 }
 worker.onerror = (e) => {
-  // An error with no message is the browser's for a script it could not load.
-  engineCrashed(String((e && e.message) || (engineUp ? "unknown error" : "worker.js did not load")));
+  // A script the browser could not load is a plain event with no message, in
+  // Chromium, Firefox and WebKit: nothing has run, so nothing crashed, and
+  // the start has lost a file. One that threw carries its error's message.
+  if (!engineUp && !(e && e.message)) return startLost("worker.js did not load");
+  engineCrashed(String((e && e.message) || "unknown error"));
 };
 worker.onmessageerror = () => {
   engineCrashed("a message from the engine could not be read");
@@ -4482,6 +4486,7 @@ function startLost(reason) {
     return;
   }
   console.error("[auracle] a file did not load:", reason);
+  if (!booted) saveBlocked = "crashed"; // a restore may still be on its way (`boot_failed`)
   dropBootVeil();
   alarm($("boot-lost")?.dataset.part || `The audio engine failed to start: ${reason}`, {
     label: "reload",
