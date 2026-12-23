@@ -298,7 +298,7 @@ for (const [width, height] of [[844, 390], [640, 360], [568, 320]]) {
 // tall at 568 × 320 with its track's bar over the switch and all 40 sounds
 // under the bar, 119 px at 640 × 360 with 25 of them there, and at
 // 320 × 568 (180 px) the label left the track 1.6 px.
-for (const [width, height, least] of [[568, 320, 160], [640, 360, 160], [640, 384, 160], [320, 568, 216], [360, 600, 216]]) {
+for (const [width, height, least] of [[568, 320, 160], [640, 360, 160], [640, 384, 160], [874, 330, 160], [667, 331, 160], [320, 568, 216], [360, 600, 216], [375, 547, 216]]) {
   test.describe(`TASTE's map on a small phone with the keys up, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -434,7 +434,7 @@ const WEIGHS = () => {
   return { bars, cut, chip, rowsOver: last - under, less: words(less), more: words(more), zero: document.querySelector("#md-bars .md-zero").getBoundingClientRect().left, panel: { left: panel.left, right: panel.right }, small };
 };
 
-for (const [width, height] of [[320, 568], [360, 740], [844, 390]]) {
+for (const [width, height] of [[320, 568], [375, 547], [360, 740], [844, 390], [874, 330]]) {
   test.describe(`what LEARNING weighs, on a phone, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -533,7 +533,7 @@ const LEARNING_ROOM = () => {
 // On its side LEARNING was laid out for two columns it no longer draws: its
 // panel was as wide as its heading (306 of 700 px at 844 × 390), its map about
 // 70 px tall there and 13 with the keys up.
-for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [568, 320, 60]]) {
+for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330, 45], [667, 331, 45], [568, 320, 60]]) {
   test.describe(`LEARNING on a phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 

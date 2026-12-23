@@ -369,7 +369,7 @@ async function lostAt(page, level) {
   return () => page.evaluate(MISFITS, { primary: [], fits: false });
 }
 
-for (const [width, height] of [[568, 320], [667, 375]]) {
+for (const [width, height] of [[568, 320], [667, 375], [874, 330], [667, 331]]) {
   test.describe(`a smaller phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 

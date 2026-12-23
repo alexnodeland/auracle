@@ -8853,13 +8853,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      chip. */
   #view-learning .md-weighs > * { flex-shrink: 0; }
   #view-learning .md-bars { flex: 1 0 auto; }
+  /* The first weights and *all 44 weights*, as in a window as narrow: a
+     large phone on its side (874 px in Safari) listed all of them. */
+  #view-learning .md-bars.collapsed .md-row.extra { display: none; }
+  #view-learning .md-more { display: inline-flex; }
 }
 /* A phone too short for LEARNING and the keys' drawer both: the level
    scrolls to its foot. */
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
   #view-learning .md { overflow-y: auto; }
   #view-learning .md-panel { flex-shrink: 0; }
-  #view-learning .md-mapp { min-height: 156px; }
+  #view-learning :is(.md-mapp, .md-weighs:not(.empty)) { min-height: 156px; }
 }
 
 /* LEARNING on a phone on its side: the headline beside the tabs, then the
