@@ -169,7 +169,8 @@ const BUILD = window.__aurBuild || await (async () => {
 // live-face.js asks for once it has come, asked for now, beside the rest
 // and the worker, so each is in the module map when its turn comes. A miss
 // here is not one: the import there asks again. PERFORM and the voices are
-// needed (`needed`, #629): lost there too, the start has failed.
+// needed (`needed`, #629): lost there too, the start has failed. The rest are
+// not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
@@ -4495,12 +4496,23 @@ function startLost(reason) {
 }
 /** Something the app cannot do without, on its way (`loading`). Lost, the start
  *  has failed, and what waits on it waits for good: there is nothing for it to
- *  go on with. `lost` says whether an error is that (an import's always is);
- *  any other is thrown as it was. */
+ *  go on with. `lost` says whether an error is that (an import's is taken to
+ *  be: a module that throws as it runs is rejected the same way); any other
+ *  is thrown as it was, unless the page is done with (`ending`): Safari cuts
+ *  the voices' worklet off as a failed start reloads the page. */
 function needed(loading, lost = () => true) {
   return loading.catch((err) => {
-    if (!lost(err)) throw err;
-    startLost(err);
+    if (lost(err)) startLost(err);
+    else if (!window.__aurStart?.ending()) throw err;
+    return new Promise(() => {});
+  });
+}
+/** A module the app plays without (MIDI, explain, booth mode), on its way.
+ *  Lost, it is missing and nothing else is: the console says so, and what
+ *  waits on it waits for good. */
+function spare(loading) {
+  return loading.catch((err) => {
+    console.warn("[auracle] going on without a module:", err);
     return new Promise(() => {});
   });
 }
@@ -6344,10 +6356,20 @@ async function bootPerform() {
     id: "model",
     text: () => (COARSE ? "Hold MODEL to see what the model believes" : platformKeys("Hold ⌥ to see what the model believes")),
   });
-  // Explain anything (Plan-005 task 10): each control's figure, measured on
-  // the sound in hand, and the lesson on filters. It draws and asks; the
-  // worker renders, and PERFORM says what to render (`explainOf`).
-  const { createExplain } = await import(`./explain.js?v=${BUILD}`);
+  bootExplain(); // on its own: PERFORM shows whether or not it comes
+  // Booth attract's band lives in PERFORM's marquee row, over the first steps.
+  if (perform.marquee) perform.marquee.append($("booth-attract"));
+  if (liveTreeJson) perform.patchChanged(liveTreeJson, liveMakeup);
+  // The shell opened at PERFORM before PERFORM was built (the level at rest,
+  // RFC-006): it shows now.
+  if (currentView === "perform") perform.show();
+}
+
+// Explain anything (Plan-005 task 10): each control's figure, measured on the
+// sound in hand, and the lesson on filters. It draws and asks; the worker
+// renders, and PERFORM says what to render (`explainOf`).
+async function bootExplain() {
+  const { createExplain } = await spare(import(`./explain.js?v=${BUILD}`));
   explain = createExplain({
     words,
     tok,
@@ -6369,12 +6391,6 @@ async function bootPerform() {
     chrome: () => !new URLSearchParams(location.search).has("film") && !booth?.on,
   });
   for (const c of explain.cmds()) shell.cmd(c);
-  // Booth attract's band lives in PERFORM's marquee row, over the first steps.
-  if (perform.marquee) perform.marquee.append($("booth-attract"));
-  if (liveTreeJson) perform.patchChanged(liveTreeJson, liveMakeup);
-  // The shell opened at PERFORM before PERFORM was built (the level at rest,
-  // RFC-006): it shows now.
-  if (currentView === "perform") perform.show();
 }
 
 // ---------- measurements, for those who want them ----------
@@ -6549,7 +6565,7 @@ async function boothResetVisitor() {
 }
 
 async function bootBooth() {
-  const { createBooth } = await import(`./booth.js?v=${BUILD}`);
+  const { createBooth } = await spare(import(`./booth.js?v=${BUILD}`));
   booth = createBooth({
     overlay: $("booth-attract"),
     caption: $("ba-cap"),
@@ -7734,7 +7750,7 @@ function midiSustain(on) {
 }
 
 async function bootMidi() {
-  const { createMidi } = await import(`./midi.js?v=${BUILD}`);
+  const { createMidi } = await spare(import(`./midi.js?v=${BUILD}`));
   midi = createMidi({
     noteOn: (n, v) => {
       booth?.poke();
@@ -26476,6 +26492,9 @@ async function spawnFarm() {
   const n = farmWidth();
   if (n === 0) return { ports: [], module: null };
   const mod = await sharedModule();
+  // A start that failed meanwhile, or a page on its way out, has no use for
+  // a crew.
+  if (window.__aurStart?.ending()) return { ports: [], module: null };
   const ports = spawnCrew(n, mod, 0);
   return { ports, module: ports.length ? mod : null };
 }
