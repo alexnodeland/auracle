@@ -52,7 +52,7 @@ change nothing on screen.
 | PR | What it does | Needs |
 | --- | --- | --- |
 | A | The decision and this plan | – |
-| B | **The measurement.** A face gains its absolute level, each slice's, and loudness over time finely enough to show a 20 ms attack. These go after today's bytes, which keep their place and meaning, so the vessel, `explain.rs` and the sonic floor's high-band share read what they read now. A face stored without them is measured again and never misread. | #637 merged: both rewrite the shipped presets' files |
+| B | **The measurement.** A face gains its absolute level, each slice's, and loudness over time finely enough to show a 20 ms attack. These go after today's bytes, which keep their place and meaning, so the vessel, `explain.rs` and the sonic floor's high-band share read what they read now. A face stored without them is measured again and never misread. | A |
 | C | **The drawing.** Pure geometry with unit tests, one painter for every size, and the live line on the painter worker the live faces have now. Nothing on screen uses it yet. | B |
 | D | **The switch,** for every row of the table above that is in `apps/web`. The import map, the unit tests and specs that read the vessel, and the guide, the reference, the area guides and `voice.md`'s **face** row change with it. | C, and the open branches in `main.js` and `perform.js` merged |
 | E | **Looking closer:** note by note, then the measurements, on the sound in hand and on two sounds compared | D, and its words approved |
@@ -65,6 +65,9 @@ part of #142.
 
 PR B and Plan-009's PR B both change what a face's row carries. Whichever
 lands second takes one more render epoch and regenerates the presets' files.
+
+PR B starts once the change for #637 (what new players are dealt) has merged, so
+the engine's pinned files move for one reason at a time.
 
 ## Rules for every task
 
