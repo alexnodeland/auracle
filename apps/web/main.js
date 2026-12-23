@@ -5187,10 +5187,15 @@ function dropToast(el) {
 //    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
 //    over by hand (#517: EVOLVE's footer was not among them, and the receipt
 //    of every pick covered EVOLVE POOL).
+//  - B in PERFORM's well while it holds an offer or grows one (LANE_FACES):
+//    its face, its label and its words are what the player is deciding on,
+//    so a toast stands over them only where nowhere else is free of every
+//    control (it takes no press, and a control comes first).
 // What it may stand over is a level's picture (LANE_PICTURES): PERFORM's
 // well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels;
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
+const LANE_FACES = [".pf-offer", ".pf-offer-body"];
 const LANE_SURFACES = "#taste-crt, #rack-svg";
 const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", ".duel-deal", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
@@ -5288,7 +5293,7 @@ function positionToastLane({ fresh = false } = {}) {
     : { left: (stage ? stage.left : 0) + 8, right, top: ceiling, bottom: floor };
   const level = document.body.dataset.level;
   const prefer = phone ? (PHONE_FROM_TOP.has(level) ? "top" : "bottom") : "corner";
-  const { reserved, pictures, strips, guide } = laneObstacles();
+  const { reserved, faces, pictures, strips, guide } = laneObstacles();
   // On a phone, a banner across the screen that meets a control standing
   // along a picture's side is first narrowed to the picture's inside
   // between such controls (toasts.js `bannerColumn`), the picture nearest
@@ -5314,6 +5319,9 @@ function positionToastLane({ fresh = false } = {}) {
   //    at its own shape and then, where the column is LANE_NARROWEST or
   //    wider, one row (at its own shape the action goes under the words
   //    when they need the room);
+  //  - while B holds an offer, all of these again over B: a control is never
+  //    covered to keep B clear (on a phone at 375 × 667 with the guide pill
+  //    gone, the well is the one band free of every control);
   //  - then clear of the teaching strips and the panels at least, as the
   //    lane always was, and failing that, its corner.
   const yielding = guide ? reserved.filter((r) => r !== guide) : reserved;
@@ -5335,17 +5343,26 @@ function positionToastLane({ fresh = false } = {}) {
     holder.style.left = `${Math.round(c.left)}px`;
     holder.style.right = `${Math.round(window.innerWidth - c.right)}px`;
   };
-  const rungs = [
-    { keep: reserved },
-    ...columns.map((c) => ({ keep: reserved, column: true, shape: inColumn(c, false) })),
-    ...(guide ? [{ keep: yielding }] : []),
-    ...(phone ? [{ keep: yielding, shape: () => holder.classList.add("tight") }] : []),
-    ...narrower.map(({ w }) => ({ keep: yielding, shape: () => { holder.style.maxWidth = `${w}px`; } })),
-    ...columns.flatMap((c) => [
-      ...(guide ? [{ keep: yielding, column: true, shape: inColumn(c, false) }] : []),
-      ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: yielding, column: true, shape: inColumn(c, true) }] : []),
-    ]),
-  ];
+  const ownShape = () => {
+    holder.classList.remove("tight");
+    holder.style.maxWidth = "";
+  };
+  const ladder = (alsoClear) => {
+    const all = [...reserved, ...alsoClear];
+    const less = [...yielding, ...alsoClear];
+    return [
+      { keep: all, shape: ownShape },
+      ...columns.map((c) => ({ keep: all, column: true, shape: inColumn(c, false) })),
+      ...(guide ? [{ keep: less }] : []),
+      ...(phone ? [{ keep: less, shape: () => holder.classList.add("tight") }] : []),
+      ...narrower.map(({ w }) => ({ keep: less, shape: () => { holder.style.maxWidth = `${w}px`; } })),
+      ...columns.flatMap((c) => [
+        ...(guide ? [{ keep: less, column: true, shape: inColumn(c, false) }] : []),
+        ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: less, column: true, shape: inColumn(c, true) }] : []),
+      ]),
+    ];
+  };
+  const rungs = [...(faces.length ? ladder(faces) : []), ...ladder([])];
   let kept = reserved;
   let at = null;
   // In a column (`bannerColumn`), and if placed there already narrowed:
@@ -5452,10 +5469,10 @@ function laneObstacles() {
   const all = (sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown);
   const strips = [...all(LANE_STRIPS), ...all(LANE_COLUMNS)].map(rect);
   const html = document.documentElement;
-  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], pictures: [], strips: [], guide: null };
+  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], faces: [], pictures: [], strips: [], guide: null };
   const bank = $("bank");
   if (document.body.classList.contains("bank-open") && bank && getComputedStyle(bank).position === "fixed") {
-    return { reserved: [rect(bank)], pictures: [], strips: [rect(bank)], guide: null };
+    return { reserved: [rect(bank)], faces: [], pictures: [], strips: [rect(bank)], guide: null };
   }
   const stage = document.querySelector(".stage");
   // The guide pill's controls are its own: it is kept clear of whole, and
@@ -5467,6 +5484,7 @@ function laneObstacles() {
   const guide = pill && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") && rect(pill).width > 0 : shown(pill)) ? rect(pill) : null;
   return {
     reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips],
+    faces: all(LANE_FACES).map(rect),
     pictures: all(LANE_PICTURES).map(rect),
     strips,
     guide,
@@ -5484,7 +5502,7 @@ function laneObstacles() {
 // moves past the patch's ends (a banner over the rack on a phone is narrowed
 // beside them). PERFORM builds its parts after boot, so what is watched is
 // gathered each time the lane is placed.
-const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", ".duel-deal", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
+const LANE_WATCH = [...LANE_FACES, ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", ".duel-deal", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
 let laneFrame = 0;
 function laneLater() {
   if (laneFrame || !$("toasts")?.firstChild) return;

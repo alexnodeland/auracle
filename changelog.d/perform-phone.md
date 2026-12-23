@@ -30,6 +30,9 @@
   hear it are a size smaller, the two faces standing a little higher to
   leave them room. On a phone B says only what changed (the rest is in B's
   tooltip), and not even that in a well under 110 pixels tall.
+- **A toast keeps off B.** NEXT's *Skipped B* could land on the offer that
+  had just come in. On a phone it now stands over B only where the rest of
+  the screen is controls.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
   (*attack · supersaw* over *mix +2*). It now breaks between the two names,

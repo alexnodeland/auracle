@@ -23,12 +23,11 @@
 // - No other control the level shows (every button, slider, tab or field in
 //   it, on the rail and in the guide pill) is reached through the toast,
 //   and no control's box meets the toast's: the toast stands clear of them,
-//   or, where nothing is free (PERFORM at 375 × 667 with the XY pad up,
-//   opened from the keyboard under the receipt: with the pad down the
-//   receipt stands over the floor of the well, which keeps its room there
-//   since #520), the guide pill gives way while it stands over it, unseen
-//   rather than covered: its × out of reach, its step still a status a
-//   screen reader hears.
+//   or, where nothing is free (PERFORM at 375 × 667, whose well is too
+//   short to hold it, asked here with the XY pad up, opened from the
+//   keyboard under the receipt), the guide pill gives way while it stands
+//   over it, unseen rather than covered: its × out of reach, its step still
+//   a status a screen reader hears.
 // - The toast covers none of the level's heading (HEADS: its title, PERFORM's
 //   share button and KEEP/BACK, EVOLVE's pips and line and its small map),
 //   each of which must be in the level (a phone hides EVOLVE's title).
