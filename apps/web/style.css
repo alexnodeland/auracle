@@ -2352,10 +2352,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-pl-like.guess { color: var(--phos-b-dim); }
 .ts-pl-acts { display: flex; gap: var(--s1); margin-top: var(--s3); }
 .ts-foot { margin: 0; min-height: 1.45em; font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
-/* SOUND / TASTE, at the map's top left (prototype v2's .tog). Its inset and
-   its height on a touch screen (44 px, below) are taste-geom.js's
-   MAP_TOG_FOOT: the map draws no sound above that, where a press is the
-   switch's. */
+/* SOUND / TASTE, at the map's top left (prototype v2's .tog). taste.js
+   measures its box, at its height for the pointer (44 px on a touch screen,
+   below), and the map draws no sound in its corner, where a press is the
+   switch's (taste-geom.js `mapFrame`). */
 .ts-tog {
   position: absolute;
   top: var(--s3);
