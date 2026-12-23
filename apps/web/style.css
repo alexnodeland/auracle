@@ -5790,11 +5790,16 @@ input[type="range"]::-moz-range-thumb {
 .pf-offer { position: relative; min-width: 0; transform-origin: 0 0; }
 .pf-offer.empty { display: none; }
 .pf-offer.moving { pointer-events: none; }
+/* Its label keeps one line. An aimed offer's (B · MORE RESTLESS) can be
+   wider than B's column, where it took two, the second over B's face: over
+   B's middle where it fits, a longer one runs to the left, over the sound's
+   side, never to the right, under the corner's buttons. */
 .pf-offer-label,
 .pf-ghost-label {
   position: absolute;
-  left: 0;
-  right: 0;
+  right: calc(-1 * var(--s1));
+  min-width: calc(100% + 2 * var(--s1));
+  white-space: nowrap;
   top: calc(33% - var(--s5));
   font-family: var(--font-silk);
   font-size: var(--t-label);
@@ -9448,7 +9453,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   }
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  .pf-offer-how, .pf-ghost-how { display: none; }
+  .pf-ghost-how { display: none; }
+  /* Off the screen, still in the page: a screen reader reads it with B. */
+  .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
 }
 /* Everything in the well is laid over it (absolute), so it is sized by the
@@ -9476,6 +9483,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-corner .util-btn { width: var(--pf-corner-h); min-width: 0; min-height: var(--pf-corner-h); padding-left: 0; padding-right: 0; }
   }
   .pf-well .pf-faces, .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); bottom: calc(var(--s7) + var(--s2)); }
+  /* Set closer, so an aimed offer's (B · BRIGHTER) keeps to B's column. */
+  .pf-offer-label, .pf-ghost-label { letter-spacing: 0.02em; }
   @container pf-well (max-height: 239px) {
     .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s3); right: var(--pf-beside); }
     .pf-well .pf-blend-slot { left: var(--s4); right: var(--pf-beside); width: auto; transform: none; }
@@ -9499,12 +9508,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-offer:not(.ready) .pf-offer-body { top: calc(max(33% - var(--s5), 0px) + var(--s4)); transform: none; }
   }
   /* Under 110 (with the guide pill up) the faces and the corner stand
-     closer to the well's top, and what changed is left out: B's floor has no
-     room under it for a line. */
+     closer to the well's top, and what changed is off the screen too, kept
+     for a screen reader: B's floor has no room under it for a line. */
   @container pf-well (max-height: 109px) {
     .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s1); }
     .pf-well .pf-corner { top: var(--s2); }
-    .pf-offer.ready .pf-offer-body { display: none; }
+    .pf-offer.ready .pf-offer-body { inset: 0 auto auto 0; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   /* Under 80 (360 x 640, the pill up) B's label stands beside its face: over
      it there is no room, and it stood on it. The trace has none at all. */
