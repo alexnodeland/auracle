@@ -286,7 +286,8 @@ goes in the same way from within 12 px; let go on a control, between two
 sockets, or away from them, it does what it did before. With nothing lit, a
 tap within 22 px of an out ○ (the same way, plainly meaning it) picks its
 cable up, as a tap on it does, rather than opening that module's settings; a
-drag from there still pans. A module's ⋯ and its lock reach out the same
+drag from there still pans. The last module's cable has nowhere else to go,
+and the tap says so at once. A module's ⋯ and its lock reach out the same
 way over the rack around them: a tap there within 22 px of either, plainly
 meaning it, opens the menu or locks the module, as a tap on it does. A tap
 anywhere else on a module's panel, or on its name, opens its settings, and

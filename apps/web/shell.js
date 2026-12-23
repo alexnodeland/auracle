@@ -822,11 +822,14 @@ export function createShell(host = {}) {
     // it. A row's own buttons (▶, ★, save, cut) leave it up. A click on a
     // name waits out a double-click's second click first, which renames the
     // sound (main.js, `wireRename`), and the sheet stays up for the rename.
+    // A preset has no name to change, so its second click is one more choice
+    // of it: taken for a rename, it held the sheet up over the sound.
     let leaving = 0;
     if (list) {
       list.addEventListener("click", (e) => {
         clearTimeout(leaving);
-        if (!body.classList.contains("bank-open") || e.detail > 1) return;
+        if (!body.classList.contains("bank-open")) return;
+        if (e.detail > 1 && !e.target.closest?.(".preset-item")) return;
         if (!e.target.closest?.(".bank-item, .preset-item") || e.target.closest("button, input, a")) return;
         if (!e.target.closest(".bi-name")) return setBank(false);
         leaving = setTimeout(() => { if (!bankEl.querySelector("input.bi-rename")) setBank(false); }, RENAME_WAIT_MS);

@@ -1,7 +1,8 @@
 // On touch, a tapped module opens a sheet with every setting (Plan-005 task
 // 7), and an AUDIO IN module is drawn as the engine describes it. A touch
 // screen here is a tablet in landscape (1024 × 768, a coarse pointer): wide
-// enough for both of index.html's gates, which a phone still meets.
+// enough for both of index.html's gates, which a phone still meets. A press on
+// a module's name is held on a phone and under a mouse, at the end.
 const { test, expect } = require("./fixtures");
 const { openPreset } = require("./patch_page.js");
 
@@ -166,4 +167,83 @@ test("on touch, a tap on a plate button presses it and opens no sheet", async ({
   await expect.poll(() => page.evaluate(() => !!window.__pwRecTapped), { timeout: 5_000 }).toBe(true);
   await app.quiet();
   await expect(page.locator("#module-sheet.on")).toHaveCount(0);
+});
+
+// A module's name is the module's: a press on it never lands on the lock of
+// the setting printed beside it in the plate's head. On the narrowest plates
+// (NOISE and LFO, 84 units) that lock's dot once lay over the name, unseen
+// under a mouse: a tap on the name locked the setting and opened no sheet.
+const HEADS = { Flint: ["noise"], Ember: ["noise", "lfo"] };
+
+/** Where the module of `kind` has its name's middle and its head setting's
+ *  lock dot on screen, and the setting's address. */
+const headOf = (page, kind) =>
+  page.evaluate((k) => {
+    const mid = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+    const set = document.querySelector(`#rack-svg g.mod-group[data-kind="${k}"] .plate-set`);
+    return {
+      name: mid(document.querySelector(`#rack-svg .rack-plates g[data-kind="${k}"] .mod-title`)),
+      set: mid(set.querySelector(".enum-body")),
+      dot: mid(set.querySelector(".lock-dot")),
+      addr: set.getAttribute("data-addr"),
+    };
+  }, kind);
+
+/** The settings and knobs locked, by address. */
+const lockedNow = (page) =>
+  page.locator("#rack-svg .lock-dot.on").evaluateAll((ds) => ds.map((d) => d.closest("[data-addr]").getAttribute("data-addr")));
+
+test.describe("a phone, 390 × 844", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("a finger on a narrow module's name opens its sheet and locks nothing, and its setting's lock dot still locks it", async ({ page, app }) => {
+    await app.boot();
+    for (const [name, kinds] of Object.entries(HEADS)) {
+      await openPreset(app, name, { finger: true });
+      for (const kind of kinds) {
+        const at = await headOf(page, kind);
+        await page.touchscreen.tap(at.name.x, at.name.y);
+        await expect(page.locator("#module-sheet"), `${name}'s ${kind}`).toHaveClass(/\bon\b/);
+        await expect(page.locator("#module-sheet .ms-name")).toHaveText(kind);
+        expect(await lockedNow(page), `locked by a tap on ${name}'s ${kind}`).toEqual([]);
+        await page.locator("#module-sheet .ms-x").tap();
+        await expect(page.locator("#module-sheet")).not.toHaveClass(/\bon\b/);
+        // The sheet gone from over the dot (it slides away).
+        await expect.poll(() => page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".lock-dot"), at.dot), `${name}'s ${kind} dot in reach`).toBe(true);
+        await page.touchscreen.tap(at.dot.x, at.dot.y);
+        await expect.poll(() => lockedNow(page), `${name}'s ${kind} locked by its dot`).toEqual([at.addr]);
+        await expect(page.locator("#module-sheet.on")).toHaveCount(0);
+        await page.touchscreen.tap(at.dot.x, at.dot.y);
+        await expect.poll(() => lockedNow(page)).toEqual([]);
+      }
+    }
+  });
+});
+
+test.describe("a mouse, 1440 × 900", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false });
+
+  test("a click on a narrow module's name locks nothing, and its setting's lock dot locks it by mouse and by L", async ({ page, app }) => {
+    await app.boot();
+    for (const [name, kinds] of Object.entries(HEADS)) {
+      await openPreset(app, name);
+      for (const kind of kinds) {
+        const at = await headOf(page, kind);
+        await page.mouse.click(at.name.x, at.name.y);
+        await expect(page.locator("#rack-svg .lock-dot.on"), `locked by a click on ${name}'s ${kind}`).toHaveCount(0);
+        // The dot shows with the pointer on the setting it locks.
+        const dot = page.locator(`#rack-svg [data-addr="${at.addr}"] .lock-dot`);
+        await page.mouse.move(at.set.x, at.set.y);
+        await expect(dot).toHaveCSS("opacity", "1");
+        await page.mouse.click(at.dot.x, at.dot.y);
+        await expect.poll(() => lockedNow(page), `${name}'s ${kind} locked by its dot`).toEqual([at.addr]);
+        await page.locator(`#rack-svg [data-addr="${at.addr}"]`).focus();
+        await page.keyboard.press("l");
+        await expect.poll(() => lockedNow(page), `${name}'s ${kind} unlocked by L`).toEqual([]);
+      }
+    }
+  });
 });

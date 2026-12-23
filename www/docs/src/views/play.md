@@ -414,7 +414,9 @@ as **delete** in its ⋯ menu does. Every module shows its **⋯** on a touch
 screen; hold a finger on a module for the same menu, where **what goes here?**
 is too. A tap on the rack beside a module's ⋯ or its lock is theirs, as a
 tap on them is (a tap on the module itself opens its settings), and a tap
-beside an out ○ picks its cable up; then tap beside a lit ○ to put it in. Press and hold **MODEL** for [the model view](#the-model-view-in-patch)
+beside an out ○ picks its cable up; then tap beside a lit ○ to put it in. The
+last module's cable already goes to the amp, so a tap there says that instead.
+Press and hold **MODEL** for [the model view](#the-model-view-in-patch)
 while your finger stays down, or tap it to keep it up.
 
 ```admonish info collapsible=true title="How it works: edits in order"

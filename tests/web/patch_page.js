@@ -16,13 +16,50 @@ const { goLevel, bankTab } = require("./shell");
  *  this one's, and the seeded boot's sound has fourteen modules, so a press
  *  aimed at a plate, or a size read, mid-way is aimed or read at a zoom
  *  between the two. The open is a render behind whatever the engine is
- *  doing: an engine wait. */
-async function openPreset(app, name) {
+ *  doing: an engine wait. With `finger`, by taps on a phone, where the bank
+ *  is a sheet: BANK opens it, and it goes as the sound is picked. */
+async function openPreset(app, name, { finger = false } = {}) {
   const { page } = app;
   await goLevel(page, "patch");
-  await bankTab(page, "presets");
-  await page.locator(".bank-item", { hasText: name }).first().click();
+  const row = page.locator(".bank-item", { hasText: name }).first();
+  if (finger) {
+    await page.locator("#bank-btn").tap();
+    await page.locator("#bank-tab-presets").tap();
+    await row.locator(".bi-name").tap();
+  } else {
+    await bankTab(page, "presets");
+    await row.click();
+  }
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 60_000 });
+  if (finger) await expect(page.locator("body")).not.toHaveClass(/\bbank-open\b/);
+  await drawnAtRest(app);
+}
+
+/** PATCH, with the patch file `data` (`{ name, tree }`) opened as *Open a
+ *  patch file…* opens one, its rack drawn and at rest; the id it joined the
+ *  pool as. For a claim about a patch no preset has the shape of: the file
+ *  is the same sound on every seed, where the one boot deals is another. The
+ *  open is waited for by its own id, which the reply to the file names: an
+ *  engine wait. */
+async function openPatchFile(app, data) {
+  const { page } = app;
+  await goLevel(page, "patch");
+  const t0 = await app.now();
+  const asked = async (what) => (await app.sent(what, { after: t0 }))[0];
+  await page.locator("#patch-import-input").setInputFiles({ name: `${data.name.replace(/\s/g, "-")}.json`, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+  await expect.poll(async () => !!(await asked({ type: "import_patch" })), `${data.name}'s file sent to the engine`).toBe(true);
+  const { id } = await app.replyTo(await asked({ type: "import_patch" }), { timeout: 60_000 });
+  expect(id, `${data.name} joined the pool`).toBeGreaterThan(0);
+  await app.engine((timeout) => expect.poll(async () => !!(await asked({ type: "edit_begin", id })), { message: `${data.name} asked for by its id`, timeout }).toBe(true), { ms: 30_000 });
+  await app.replyTo(await asked({ type: "edit_begin", id }), { timeout: 60_000 });
+  await expect(page.locator("#rack-subject")).toContainText(data.name);
+  await drawnAtRest(app);
+  return id;
+}
+
+/** The rack an open has just landed on, drawn and at rest. */
+async function drawnAtRest(app) {
+  const { page } = app;
   await expect(page.locator("#rack-svg g.mod-group").first()).toBeVisible();
   // At rest once the open's arrival (its plates and cables coming in, the
   // camera's fit) has played out, read a frame at a time. Here it rests about
@@ -230,5 +267,5 @@ async function pinPulls(app, sure, unsure) {
 }
 
 module.exports = {
-  openPreset, rackAtRest, knobInReach, walkRightEdge, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };
