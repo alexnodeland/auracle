@@ -43,7 +43,8 @@
 //   test of its own gives the six the longest and most uneven captions a
 //   sound can have, at 360 × 640, 390 × 664 and 430 × 932, each character
 //   as wide as the widest renderer sets it (CI's Linux: 7 px at 11, where
-//   macOS sets 6.6).
+//   macOS sets 6.6); and at 844 × 390 with the keys up, where none of those
+//   captions is drawn, leaves no dead band in their place.
 // - The keys' drawer's controls (the octave, the volume, REC, KEYS ⋯) are
 //   one row over the keybed at each size; the menu bar's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
@@ -456,6 +457,16 @@ test.describe("a phone's longest captions, from 360 × 640", () => {
     await onPerform(page, app, "Ask The Dice");
     await app.engine((timeout) => expect.poll(() => captions(page), { timeout }).toEqual(SAID), { ms: 60_000 });
     await fits("Ask The Dice");
+    // On its side with the keys up, where a control's line shows only a
+    // one-way arrow and none of these is one way: six lines' room kept and
+    // empty, which with the gaps around it was a band of 49 px (seed 31's
+    // sound, at boot).
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeVisible();
+    await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY_KEYS.perform, lists: LISTS }), "what does not fit at 844 × 390 with the keys up, no control one way").toEqual([]);
+    await page.locator("#keys-toggle").tap();
+    await expect(page.locator("#keybar")).toBeHidden();
     // A line filled to its last character, as shipped: MOTION's on Solo
     // Flight (its shipped wiring stays the one in hand).
     await app.unamend();
