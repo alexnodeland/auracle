@@ -27,6 +27,10 @@
   standing a little higher to leave them room. On a phone B says only what
   changed (the rest is in B's tooltip), and in a well too short for all of
   it, **BLEND** stands in the corner's row instead.
+- **What a control turns breaks between its knobs.** On a phone, the line
+  naming the knobs a control turns could split a name across its two lines
+  (*attack · supersaw* over *mix +2*). It now breaks between the two names,
+  or between a module and its knob, and never takes a third line.
 - **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and

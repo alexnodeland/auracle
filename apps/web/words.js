@@ -779,18 +779,39 @@ const sharesWord = (a, b) => {
 /** The caption under a PERFORM control, from its knobs' names
  *  (`knobNames`): two of them, then how many more ("mod depth · lfo rate
  *  +2"), or the first and how many more where two would run past
- *  `CAPTION_CHARS` ("wavefolder mod depth +1") or say a word twice: two
+ *  `CAPTION_CHARS` ("wavefolder mod depth +1"), say a word twice (two
  *  filters' cutoffs are "filter 1 cutoff +1", a chorus's rate and an lfo's
- *  "chorus rate +1". The caption wraps in three lines, and three lines of
- *  the narrowest column (1000 px) hold 24 characters on any renderer; the
+ *  "chorus rate +1"), or not each stand on a line of `CAPTION_LINE`
+ *  characters ("depth · flanger rate +2" is "depth +3"). The caption wraps
+ *  in three lines, and three lines of the narrowest column (1000 px) hold 24
+ *  characters on any renderer; on a phone it has two (`captionParts`). The
  *  tooltip and the under-the-hood strip list every knob. */
 export const CAPTION_CHARS = 24;
+/** The characters one line of a caption holds in the narrowest phone's cell:
+ *  98 px, at 7 px a character in Chromium on Linux (6.6 elsewhere). A caption
+ *  has 112 px on a 360 px phone, and 100 on a 390 px one with its text at
+ *  125% (312 CSS px). */
+export const CAPTION_LINE = 14;
 export function knobCaption(names) {
   if (names.length < 2) return names.join("");
   const more = (n) => (n > 0 ? ` +${n}` : "");
   const two = `${names[0]} · ${names[1]}${more(names.length - 2)}`;
-  if (two.length <= CAPTION_CHARS && !sharesWord(names[0], names[1])) return two;
+  const lines = captionParts(two).every((part) => part.length <= CAPTION_LINE);
+  if (two.length <= CAPTION_CHARS && lines && !sharesWord(names[0], names[1])) return two;
   return `${names[0]}${more(names.length - 1)}`;
+}
+
+/** Where a caption (`knobCaption`) breaks when it takes two lines, as a
+ *  phone draws it: its parts, each whole on a line. Two knobs, a line each,
+ *  the dot with the first ("decay ·", "chorus rate +2"); one knob, its
+ *  module and its own name (`label`, the knob's name without its module)
+ *  with how many more ("filter", "resonance +1"). Broken wherever the words
+ *  fitted, a name was split ("decay · chorus" over "rate +2"). */
+export function captionParts(caption, label = "") {
+  const dot = caption.indexOf(" · ");
+  if (dot > 0) return [caption.slice(0, dot + 2), caption.slice(dot + 3)];
+  const at = label ? caption.lastIndexOf(` ${label}`) : -1;
+  return at > 0 ? [caption.slice(0, at), caption.slice(at + 1)] : [caption];
 }
 
 /** A weight row's words for a screen reader: the quality, which way it
