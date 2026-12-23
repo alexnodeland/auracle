@@ -21,6 +21,41 @@
  *  the page to this value, not to a copy of it. */
 export const ARRIVE_MS = 1200;
 
+/** What an audio cable's light and its mark's bars span, in the meter's dB
+ *  (RMS re 1 V). Set from what patches carry: over the 293 audio cables of
+ *  the 62 presets and a dealt pool of 40, levels run from −34 to +15 dB, one
+ *  in ten is under −15, and half are over +5. It was −54 to 0 dB, where 93%
+ *  of them lit every bar and 57% were at full light. */
+export const CABLE_LOW_DB = -24;
+export const CABLE_FULL_DB = 15;
+/** The probe's floor (`PROBE_FLOOR_DB` in probe.rs): nothing on the cable. */
+const CABLE_NOTHING_DB = -120;
+
+/** A cable's light, 0 to 1, for a level in dB; 0 for one not measured. */
+export function cableLight(db) {
+  if (db == null || !Number.isFinite(db)) return 0;
+  return Math.max(0, Math.min(1, (db - CABLE_LOW_DB) / (CABLE_FULL_DB - CABLE_LOW_DB)));
+}
+
+/** The bars a cable's mark lights: one per third of the range, and at least
+ *  one for any signal at all, so a quiet cable never reads as a dead one. */
+export function cableBars(db) {
+  if (db == null || !Number.isFinite(db) || db <= CABLE_NOTHING_DB + 0.5) return 0;
+  const light = cableLight(db);
+  return light > 2 / 3 ? 3 : light > 1 / 3 ? 2 : 1;
+}
+
+/** The fastest a modulation cable pulses. Flashing faster than three times a
+ *  second can bring on a seizure (WCAG 2.3.1), so a faster cable stays still
+ *  and its label says the rate. */
+export const PULSE_MAX_HZ = 3;
+
+/** One pulse of a cable whose modulator repeats `hz` times a second, in
+ *  seconds; null where it must not pulse: too fast, or it doesn't repeat. */
+export function pulsePeriod(hz) {
+  return Number.isFinite(hz) && hz > 0 && hz <= PULSE_MAX_HZ ? 1 / hz : null;
+}
+
 export function createPatch(host) {
   const $ = (id) => document.getElementById(id);
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -97,12 +132,8 @@ export function createPatch(host) {
   // one render of the phrase, keyed as the rack draws it (`from`, `to`), in
   // the live meter's dB scale. A modulation cable is not measured (the
   // compiler taps audio nodes only), so it carries no light and no mark: it
-  // keeps its dashes, moving at its modulator's rate as set (`modBreath`).
+  // keeps its dashes, pulsing at its modulator's rate as set (`pulsePeriod`).
   const probe = { want: false, out: null, again: false, levels: null, tree: null, stale: false };
-  // The meter's mapping (`METER_FLOOR_DB` in main.js): −54 dB is the quietest
-  // level worth lighting, 0 dB re 1 V is full.
-  const FLOOR_DB = -54;
-  const gainOf = (db) => (db == null || !Number.isFinite(db) ? 0 : Math.max(0, Math.min(1, (db - FLOOR_DB) / -FLOOR_DB)));
   const wireKey = (w) => `${w.from}>${w.to}`;
 
   // At most one probe at the engine and one owed: a probe asked while one is
@@ -148,7 +179,7 @@ export function createPatch(host) {
   function restLevel(w) {
     if (!probe.levels || w.kind === "mod") return null;
     const db = probe.levels.get(wireKey(w));
-    return db == null ? null : gainOf(db);
+    return db == null ? null : cableLight(db);
   }
 
   function paintLevels() {
@@ -197,14 +228,13 @@ export function createPatch(host) {
       if (!at) continue;
       const db = probe.levels ? probe.levels.get(wireKey(it.w)) : null;
       const known = db != null && !probe.stale;
-      const lv = known ? gainOf(db) : 0;
       const g = svgEl("g", {
         transform: at,
         "data-from": it.w.from, "data-to": it.w.to,
         "data-db": db == null ? null : db.toFixed(1),
       }, `cable-mark${known ? "" : " unknown"}`);
       g.appendChild(svgEl("rect", { x: -8, y: -7, width: 16, height: 14, rx: 3 }, "lm-box"));
-      const lit = known ? (lv > 0.66 ? 3 : lv > 0.33 ? 2 : lv > 0.02 ? 1 : 0) : 0;
+      const lit = known ? cableBars(db) : 0;
       for (let k = 0; k < 3; k++) {
         const bh = 3 + k * 2.2;
         g.appendChild(svgEl("rect", { x: -5 + k * 3.8, y: 4 - bh, width: 2, height: bh }, `lm-bar${k < lit ? " on" : ""}`));

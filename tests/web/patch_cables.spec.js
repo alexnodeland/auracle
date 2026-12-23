@@ -10,11 +10,12 @@
 // made slow at the engine with `app.busy`. That a probe goes before a
 // measurement nobody is waiting on, which then finishes, is the worker's
 // own rule, held in tests/worker/background.test.mjs.
-const { test, expect, goLevel, openCatalog } = require("./fixtures");
+const { test, expect, goLevel, openCatalog, openKeys } = require("./fixtures");
 const { openPreset } = require("./patch_page.js");
 
-const FLOOR = -54;
-const gain = (db) => Math.max(0, Math.min(1, (db - FLOOR) / -FLOOR));
+/** Each level's light and bars, by the app's own rule (patch.js `cableLight`,
+ *  `cableBars`, which apps/web/tests/cables.test.mjs holds to its numbers). */
+const lightAndBars = (page, dbs) => page.evaluate((v) => import("/patch.js").then((m) => v.map((db) => [m.cableLight(db), m.cableBars(db)])), dbs);
 
 /** The rack's audio cables and marks, as drawn. */
 const drawn = (page) =>
@@ -51,13 +52,14 @@ test("cables carry light by the levels the engine measured, keyed as the rack dr
   const d = await drawn(page);
   // One cable and one mark per measured cable, by the rack's keys.
   expect(d.wires.map((w) => w.key).sort()).toEqual(levels.map((c) => `${c.from}>${c.to}`).sort());
-  for (const c of levels) {
+  const want = await lightAndBars(page, levels.map((c) => c.rms_db));
+  for (const [i, c] of levels.entries()) {
     const key = `${c.from}>${c.to}`;
     const w = d.wires.find((x) => x.key === key);
-    const lv = gain(c.rms_db);
+    const [lv, bars] = want[i];
     expect(w.opacity, `${key} at ${c.rms_db} dB`).toBeCloseTo(0.2 + 0.62 * lv, 2);
     const m = d.marks.find((x) => x.key === key);
-    expect(m.lit, `${key}'s mark`).toBe(lv > 0.66 ? 3 : lv > 0.33 ? 2 : lv > 0.02 ? 1 : 0);
+    expect(m.lit, `${key}'s mark`).toBe(bars);
   }
   // Reese's LFO: a modulation cable, not measured, with no mark and no light.
   expect(d.mods.length).toBeGreaterThan(0);
@@ -192,6 +194,68 @@ test("cables carry light by the levels the engine measured, keyed as the rack dr
     return max;
   });
   expect(most, "probes piled up at the engine").toBe(1);
+});
+
+/** The rate a cable's words say, in Hz. */
+const saidHz = (words) => Number((/([\d.]+) Hz/.exec(words) || [])[1]);
+
+/** Whether a cable's pulse is the rate its words say, within what they round
+ *  away, or none for one too fast to flash (patch.js `PULSE_MAX_HZ`). */
+function pulsesAsSaid({ words, ms }) {
+  const said = saidHz(words);
+  if (said > 3) return ms === null;
+  return ms !== null && Math.abs(1000 / ms - said) <= (said < 1 ? 0.006 : 0.06);
+}
+
+/** The same, of a cable whose words say SYNC is playing it. */
+const syncedAsSaid = (c) => /sync$/.test(c.words) && pulsesAsSaid(c);
+
+// A modulation cable pulses at the rate printed beside it, which is the rate
+// the engine runs: it used to pulse at one made up from the knob's position
+// (#642). Read as the browser runs it, the animation's own period, against the
+// words on the cable.
+test("a modulation cable pulses at the rate it says, and holds still where it has none", async ({ page, app }) => {
+  await app.boot({ busy: true });
+  /** The first modulation cable into the audio path: its words, and the pulse
+   *  the browser is running on it, in ms (null for none). */
+  const cable = () => page.evaluate(() => {
+    const ink = document.querySelector("#rack-svg path.wire.mod[data-from]");
+    const pulse = ink.getAnimations().find((a) => a.animationName === "modpulse");
+    return {
+      words: document.querySelector("#rack-svg .mod-cable-label")?.textContent || "",
+      ms: pulse ? pulse.effect.getTiming().duration : null,
+    };
+  });
+
+  // An LFO, slower than three a second: one pulse a turn. The words round the
+  // rate to two places.
+  await openPreset(app, "Glass Pad");
+  const lfo = await cable();
+  expect(saidHz(lfo.words)).toBeLessThan(3);
+  expect(pulsesAsSaid(lfo), `${lfo.words}, pulsing every ${lfo.ms} ms`).toBe(true);
+
+  // One faster than three a second doesn't flash: its words say the rate.
+  await openPreset(app, "Wobble Board");
+  const fast = await cable();
+  expect(saidHz(fast.words)).toBeGreaterThan(3);
+  expect(fast.ms).toBeNull();
+
+  // A step sequencer, once a step; and at the rate SYNC plays it while SYNC is
+  // on, its words with it.
+  await openPreset(app, "Loom");
+  const free = await cable();
+  expect(pulsesAsSaid(free), `${free.words}, pulsing every ${free.ms} ms`).toBe(true);
+  await openKeys(page);
+  await page.locator("#sync-btn").click();
+  await expect.poll(async () => syncedAsSaid(await cable())).toBe(true);
+  await page.locator("#sync-btn").click();
+  await expect.poll(cable).toEqual(free);
+
+  // An envelope runs once a note, so its cable never pulses and has no rate.
+  await openPreset(app, "First Bass");
+  const env = await cable();
+  expect(env.ms).toBeNull();
+  expect(env.words).toMatch(/^depth \S+$/);
 });
 
 /** How long the bench is quiet, after PATCH comes into view or a sound lands,

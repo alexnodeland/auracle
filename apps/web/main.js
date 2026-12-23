@@ -171,7 +171,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // here is not one: the import there asks again and says what went wrong.
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch }, { createTaste },
+  geom, words, { createPatch, cableLight, pulsePeriod }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
@@ -7290,6 +7290,8 @@ function repaintSyncedRates() {
     const tt = kg.querySelector(".knob-hit > title");
     if (tt) tt.textContent = `${knob.label}: ${long} · drag up or down`;
   }
+  // The cables those sequencers drive say the same rate, and pulse at it.
+  repaintModCables();
 }
 
 // KEYS ⋯ (Plan-008): how the keybed plays, one press from the dock's
@@ -12711,11 +12713,10 @@ function wireLevels(rack) {
   // out, indexed by its source.
   const outWire = new Map();
   for (const w of rack.wires) if (w.kind !== "mod") outWire.set(w.from, w);
-  // How much of a child's signal its consumer passes on. Only two consumers
-  // actually attenuate: a mixer's balance, at equal power because that is the
-  // law the DSP crossfades under (describe.rs `bal`), and the second input of
-  // the three dynamics modules — a sidechain key is not summed into the
-  // output at all, so its cable is drawn as a permanently quiet one.
+  // How much of a child's signal its consumer passes on. Only one consumer
+  // attenuates: a mixer's balance, at equal power because that is the law the
+  // DSP crossfades under (describe.rs `bal`). A sidechain key is heard whole
+  // by the module it drives, so its cable is as loud as it measures.
   const weight = (to, w) => {
     if (!to) return 1;
     const second = w.from === `${to.key}/1`;
@@ -12724,7 +12725,6 @@ function wireLevels(rack) {
       const v = b ? b.value : 0.5;
       return second ? Math.sin(v * Math.PI / 2) : Math.cos(v * Math.PI / 2);
     }
-    if (second && MOD_BY_KIND[to.kind]?.inNames?.[1] === "key") return 0.5;
     return 1;
   };
   // The quantity drawn is *reach*: how much of what is on this cable arrives
@@ -12775,15 +12775,14 @@ let meterDb = new Map();
 /// The module keys `meterDb` is indexed by, named once per subscription.
 let meterKeys = [];
 
-// How loud a tap has to be before its cable runs at full speed. A meter, not
-// a normalization: −54 dB is the quietest thing worth animating and 0 dBFS is
-// as fast as it goes, so a quiet patch animates slowly *because it is quiet*,
-// which is the fact the estimate could never report.
-const METER_FLOOR_DB = -54;
-function meterGain(key) {
+/** The light of module `key`'s cable while notes sound: what the live voice
+ *  measures on it, less what is lost on the way to the amp (`reach`, a gain),
+ *  both in dB, on the scale the cables have at rest (`cableLight`). Null with
+ *  no tap on it. */
+function meterLight(key, reach) {
   const db = meterDb.get(key);
   if (db == null || !isFinite(db)) return null;
-  return Math.max(0, Math.min(1, (db - METER_FLOOR_DB) / -METER_FLOOR_DB));
+  return reach > 0 ? cableLight(db + 20 * Math.log10(reach)) : 0;
 }
 
 // Re-paint every audio cable from the meter, keeping the *reach* factor the
@@ -12801,11 +12800,10 @@ function repaintMeasuredFlow() {
   if (!rackFrame || !rackFrame.flow) return;
   for (const it of rackFrame.wires) {
     if (it.w.kind === "mod") continue;
-    const g = meterGain(it.w.from);
-    const reach = rackFrame.flow.get(it.w.from) ?? 1;
     // With no note sounding (or no tap on this cable), the level measured at
     // rest (`edit_cable_levels`), or unlit until it is measured.
-    paintWireLevel(it.inkEl, g == null ? (patchView.restLevel(it.w) ?? 0) : g * reach);
+    const live = meterLight(it.w.from, rackFrame.flow.get(it.w.from) ?? 1);
+    paintWireLevel(it.inkEl, live ?? patchView.restLevel(it.w) ?? 0);
   }
 }
 
@@ -12998,25 +12996,56 @@ function placeCableWords(t, ink) {
   return true;
 }
 
+/** The rate knob behind a modulation cable and the module it is on: the
+ *  modulator's own, or its source's, found up a chain's cables. Null for a
+ *  modulator that doesn't repeat (an envelope, a follower), and for one that
+ *  joins two sources running at different rates, which has no one rate. */
+function modRateOf(w, modByKey, wires) {
+  const src = modByKey.get(w.from);
+  if (!src) return null;
+  const own = src.knobs.find((k) => k.label === "rate");
+  if (own) return { knob: own, src };
+  const found = wires
+    .filter((x) => x.kind === "mod" && x.to === src.key)
+    .map((x) => modRateOf(x, modByKey, wires))
+    .filter(Boolean);
+  if (!found.length) return null;
+  const hz = found.map((r) => rateHz(r.knob.addr, r.knob.value));
+  return hz.every((h) => h === hz[0]) ? found[0] : null;
+}
+
 /** A modulation cable's words: the host's mod depth and the modulator's rate,
- *  each as its knob prints it (`heardUnit`). A modulator with no rate of its
- *  own (an envelope, a follower) says its depth only; a chain's rate is its
- *  source's, found up the chain's own cables. */
+ *  each as its knob prints it (`heardUnit`). One with no one rate says its
+ *  depth only. */
 function modCableText(w, modByKey, wires) {
   const host = modByKey.get(w.to);
   const depth = host && host.knobs.find((k) => k.label === "mod depth");
-  let src = modByKey.get(w.from);
-  let rate = null;
-  for (let hops = 0; src && hops < 6; hops++) {
-    rate = src.knobs.find((k) => k.label === "rate") || null;
-    if (rate) break;
-    const up = wires.find((x) => x.kind === "mod" && x.to === src.key);
-    src = up ? modByKey.get(up.from) : null;
-  }
+  const rate = modRateOf(w, modByKey, wires);
   const parts = [];
   if (depth) parts.push(`depth ${heardUnit(depth.addr, depth.value, host.kind, null)}`);
-  if (rate && src) parts.push(heardUnit(rate.addr, rate.value, src.kind, null));
+  if (rate) parts.push(heardUnit(rate.knob.addr, rate.knob.value, rate.src.kind, null));
   return parts.join(" · ");
+}
+
+/** Pulse a modulation cable at its modulator's rate, or hold it still where
+ *  it doesn't repeat or repeats too fast to flash (`pulsePeriod`). `free`:
+ *  the patch as the model renders it, not as SYNC plays it. */
+function paintModPulse(ink, w, modByKey, wires, free = false) {
+  const rate = modRateOf(w, modByKey, wires);
+  const period = rate ? pulsePeriod(rateHz(rate.knob.addr, rate.knob.value, free)) : null;
+  ink.classList.toggle("pulse", period != null);
+  ink.style.animationDuration = period == null ? "" : `${period.toFixed(3)}s`;
+}
+
+/** Every modulation cable on the bench, its words and its pulse, as its knobs
+ *  and SYNC now have it. */
+function repaintModCables() {
+  if (!rackFrame) return;
+  for (const it of rackFrame.wires) {
+    if (it.w.kind !== "mod") continue;
+    paintModPulse(it.inkEl, it.w, rackFrame.mods, wb.rack.wires);
+    if (it.labelEl) it.labelEl.textContent = modCableText(it.w, rackFrame.mods, wb.rack.wires);
+  }
 }
 
 // The amp's envelope figure, in the plate's head.
@@ -13085,7 +13114,7 @@ function rackShapeOf(rack, build) {
 /** A redraw that changes values only. The reply's rack is carried into the
  *  objects the rack on screen was built from — its knobs' handlers hold
  *  those, and a drag reads its start from them — and then painted where it
- *  stands: knobs, step bars, the cables' reach and their breathing. Same
+ *  stands: knobs, step bars, the cables' levels and their pulses. Same
  *  shape means same modules, same knobs, in the same order. */
 function repaintRackInPlace(fresh) {
   const built = rackBuilt.rack;
@@ -13114,14 +13143,10 @@ function repaintRackInPlace(fresh) {
   }
   if (rackFrame) {
     rackFrame.flow = wireLevels(built);
-    for (const it of rackFrame.wires) {
-      if (it.w.kind === "mod") {
-        it.inkEl.style.animationDuration = `${modBreath(rackFrame.mods.get(it.w.from)).toFixed(2)}s`;
-        if (it.labelEl) it.labelEl.textContent = modCableText(it.w, rackFrame.mods, built.wires);
-      } else {
-        paintWireLevel(it.inkEl, rackFrame.flow.get(it.w.from) ?? 1);
-      }
-    }
+    // The audio cables keep the last level measured, their marks hollow, until
+    // the probe has measured the edit: the reach is an estimate (ADR-012).
+    repaintModCables();
+    repaintMeasuredFlow();
   }
   markQueuedPlates();
 }
@@ -13140,24 +13165,6 @@ function paintKnobKept(kg, k) {
   }
   const tt = kg.querySelector(".knob-hit > title");
   if (tt) tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, kg.dataset.kind, kg.dataset.variant || null, true)} · drag up or down`;
-}
-
-/** How fast a modulation cable breathes: roughly its modulator's own rate. */
-function modBreath(src) {
-  let dur = 1.6;
-  if (!src) return dur;
-  const rate = src.knobs.find((k) => k.addr.endsWith("#rate"));
-  // A step sequence has a real rate in steps per second, so its cable can
-  // breathe once a step rather than on the LFO's approximation.
-  const srate = src.knobs.find((k) => k.addr.endsWith("#srate"));
-  if (rate) dur = 0.25 + (1 - rate.value) * 2.4;
-  else if (srate) dur = Math.min(2.2, Math.max(0.25, 1 / stepRateHz(srate.value)));
-  else {
-    const att = src.knobs.find((k) => k.addr.endsWith("#att"));
-    const dec = src.knobs.find((k) => k.addr.endsWith("#dec"));
-    if (att && dec) dur = 0.4 + (att.value + dec.value) * 1.4;
-  }
-  return dur;
 }
 
 /** `rebuild` is for the callers that need the camera re-aimed even when no
@@ -13635,13 +13642,9 @@ function buildRack(svg, rack, opts) {
     const wit = { w, wid, caseEl, inkEl: wireEl, labelEl: null };
     mWires.push(wit);
     if (w.kind === "mod") {
-      // The wire breathes at (roughly) the modulator's own rate, so the
-      // patch looks alive where it sounds alive (`modBreath`).
-      const dur = modBreath(modByKey.get(w.from));
-      // Only the ink breathes. A casing that pulsed would read as the cable
+      // Only the ink pulses. A casing that pulsed would read as the cable
       // itself thinning and thickening, which is not what modulation does.
-      wireEl.classList.add("pulse");
-      wireEl.style.animationDuration = `${dur.toFixed(2)}s`;
+      paintModPulse(wireEl, w, modByKey, rack.wires, !interactive);
     }
     wireLayer.appendChild(caseEl);
     wireLayer.appendChild(wireEl);
@@ -14064,7 +14067,6 @@ function buildRack(svg, rack, opts) {
         // accessible name.
         const j = addJack(tab.jx, p.h + tab.jy, "modjack", `${modDest} mod`, "none", { "data-modkey": m.key },
           filled ? 90 : null);
-        if (filled) j.classList.add("pulse");
         if (interactive) {
           claimGesture(j);
           j.addEventListener("pointerdown", (ev) => {
@@ -18041,6 +18043,15 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 // supersaw is a 0–1 spread amount. Formatting both as a percentage read
 // "50%" for a vco sitting at concert pitch — a label that is worse than no
 // label, because it looks like information.
+// The knobs that set how often something repeats, by site, in Hz: the maps the
+// readouts below print and a modulation cable pulses at (`rateHz`), so the two
+// can't part. A clock's knob is a tempo, one step a beat.
+const RATE_HZ = {
+  rate: (x) => HZ(x, 0.01, 3000),                        // LFO / S&H clock
+  erate: (x) => (20 * Math.pow(15, x)) / 60,
+  hrate: (x) => (20 * Math.pow(15, x)) / 60,
+  srate: (x) => stepRateHz(x),
+};
 const KNOB_UNITS = {
   "vco#det": (x) => {
     const c = (x * 2 - 1) * 50; // map::detune_voct, expressed in cents
@@ -18056,7 +18067,7 @@ const KNOB_UNITS = {
   // two-mappings defect as `det`.
   res: (x) => `Q ${(1 / Math.max(0.3, 2 - 2 * 0.85 * x)).toFixed(1)}`,
   "filter:ladder#res": (x) => `${Math.round(0.85 * x * 100)}% res`,
-  rate: (x) => fmtHz(HZ(x, 0.01, 3000)),                 // LFO / S&H clock
+  rate: (x) => fmtHz(RATE_HZ.rate(x)),
   crate: (x) => fmtHz(HZ(x, 0.1, 50)),                   // quiver Chorus: 0.1–5 Hz
   time: (x) => fmtSec(HZ(x, 0.001, 2000)),               // delay, 1 ms … 2 s
   att: (x) => fmtSec(HZ(x, 0.001, 10000)),
@@ -18154,8 +18165,8 @@ const KNOB_UNITS = {
   // quiver's Clock reads bpm as a 0–10 V port, `20·15^(cv/10)`, and the
   // compiler scales the knob onto it (map::ClockRate) — so this is real tempo,
   // not a fraction of a voltage.
-  erate: (x) => `${Math.round(20 * Math.pow(15, x))} bpm`,
-  hrate: (x) => `${Math.round(20 * Math.pow(15, x))} bpm`,
+  erate: (x) => `${Math.round(60 * RATE_HZ.erate(x))} bpm`,
+  hrate: (x) => `${Math.round(60 * RATE_HZ.hrate(x))} bpm`,
   // The compiler gives up the two shortest patterns so one CV floor serves
   // every step count — see map::euclid_steps.
   esteps: (x) => `${Math.round(4 + x * 12)} steps`,
@@ -18174,7 +18185,7 @@ const KNOB_UNITS = {
 
   // ---- the step sequencer (crates/auracle-grammar/src/steps.rs) ----
   // Steps per second on `0.5·2^(5x)`: half a step a second to sixteen.
-  srate: (x) => fmtHz(stepRateHz(x)),
+  srate: (x) => fmtHz(RATE_HZ.srate(x)),
   // Seven equal bins onto 2..8 — the same arithmetic as `steps::step_count`,
   // so the plate and the bars it greys out agree mid-drag.
   slen: (x) => `${stepCount(x)} steps`,
@@ -18264,6 +18275,16 @@ function knobUnit(addr, value, kind, variant) {
     (kind && KNOB_UNITS[`${kind}#${site}`]) ||
     KNOB_UNITS[site];
   return f ? f(value) : pct(value);
+}
+
+/** How many times a second a modulator's rate knob makes it repeat, or null
+ *  for a knob that isn't one. A synced step sequencer's is the rate the voices
+ *  play, as its readout says (`heardUnit`); `free`: as the model renders it. */
+function rateHz(addr, value, free = false) {
+  const site = addr.split("#").pop();
+  const f = Object.hasOwn(RATE_HZ, site) ? RATE_HZ[site] : null;
+  if (!f || !Number.isFinite(value) || value < -1e-9 || value > 1 + 1e-9) return null;
+  return site === "srate" && perf.sync && !free ? syncedStepHz(value, perf.bpm) : f(value);
 }
 
 /** A bench knob's readout: what the voices do with the value, which is the

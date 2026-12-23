@@ -4103,9 +4103,7 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
 
 /* ---------- living modulation (tier 4) ---------- */
 .wire.mod.pulse { animation: modpulse linear infinite; }
-.jack.modjack.pulse circle { animation: jackpulse 1.2s ease-in-out infinite; } /* token-exempt: a loop's period, not a transition */
 @keyframes modpulse { 0%,100% { stroke-opacity: 0.45; } 50% { stroke-opacity: 1; } }
-@keyframes jackpulse { 0%,100% { fill-opacity: 0.55; } 50% { fill-opacity: 1; } }
 
 /* ---------- duel staging ---------- */
 .duel-card.deal { animation: deal var(--d-move) cubic-bezier(0.2, 0.9, 0.3, 1.1); }
@@ -4306,7 +4304,7 @@ kbd { font-family: var(--font-mono); }
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .wire.pulse, .wire.mod.pulse,
-  .jack.modjack.pulse circle, .duel-card.deal { animation: none !important; }
+  .duel-card.deal { animation: none !important; }
 }
 
 /* =====================================================================

@@ -169,10 +169,11 @@ one's input. Into a module you've placed [by hand](../rack.md#layout) anywhere
 but clear to the right of the module feeding it, the cable runs backwards,
 below both in straight lines, on purpose: it says at a glance that it goes
 back. Each carries light by the level the engine measured on it, and a mark
-on its middle lights a bar for each third of the meter's range; point at it
+on its middle lights one to three bars for how loud it is; point at it
 for the number. A module with two inputs names them beside the cables that
 arrive (*a*, *b*, or *carrier* and *mod*). A modulation cable is dashed amber,
-pulses at its modulator's rate, and says how far and how fast it moves the
+pulses at its modulator's rate (up to three times a second; faster, or from an
+envelope, it holds still), and says how far and how fast it moves the
 knob, *depth 25% · 0.51 Hz*: the module's mod depth and the modulator's rate,
 as their knobs are set. A module's modulation input nothing is plugged into is
 drawn faintly under it until you point at the module. [Cables and their

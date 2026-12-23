@@ -177,11 +177,15 @@ sight; a knob turned during a drag asks once, after the drag. A reply measured
 on a tree the bench has since left is dropped and asked again. With the
 levels in hand, each audio cable at rest:
 
-- carries light by its level, mapped as the live meter maps one: −54 dB re 1 V
-  and below is unlit, 0 dB full, linear between (`paintWireLevel`'s stroke
-  opacity, eased over `--d-state`);
+- carries light by its level, as it does while notes sound: −24 dB re 1 V and
+  below is at its dimmest, +15 dB full, linear in dB between (`cableLight` in
+  `patch.js`, drawn as `paintWireLevel`'s stroke opacity, eased over
+  `--d-state`). The range is the one patches use: over the 293 audio cables of
+  the 62 presets and a dealt pool of 40, levels run from −34 to +15 dB, with a
+  median of +5 and a tenth of them under −15;
 - wears a level mark on its middle that lights one bar per third of that range,
-  with the level as its tooltip.
+  and at least one for any signal at all (`cableBars`), with the level as its
+  tooltip.
 
 Until a structure has been measured, its cables are unlit and its marks
 hollow: the rack used to draw an estimate here (each cable's share of the
