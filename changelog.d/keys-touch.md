@@ -12,6 +12,12 @@
   again when you turn the screen. **SPAN** in **KEYS ⋯** offers only the
   widths that fit, and a phone's keybed now runs edge to edge
   (`keys_touch.spec.js`, #518).
+- **If you have played Auracle on a tablet before, SPAN still says two
+  octaves.** That was a touch screen's width, and it was saved with your
+  session whether or not you chose it, so it is kept. For the three that fit
+  a tablet on its side, turn it, open **KEYS ⋯** and set **SPAN** to *3 oct*
+  (*4 oct*, where it is offered, on a larger one). The tablet held upright
+  still shows as many as fit, and the three come back when you turn it.
 - **A phone too narrow for an octave plays C to B.** Where eight white
   keys of 44 px don't fit (a phone under 359 px held upright; on its side,
   under 721 px, counting only the width clear of its notch), the keybed drew
