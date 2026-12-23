@@ -207,22 +207,25 @@ for (const [width, height] of [[1000, 800], [1440, 900]]) {
       await row.hover();
       await row.locator(".bi-hear").click();
       await app.engine((timeout) => expect(at.locator(".pb-in")).toBeAttached({ timeout }), { ms: 60_000 });
-      await expect(hear).not.toHaveClass(/\bplaying\b/, { timeout: 30_000 });
-      // At rest: the pointer away, the focus elsewhere. IN POOL alone.
+      // At rest: the pointer away, the focus elsewhere. IN POOL alone, once
+      // the ▶ just pressed has its sound and has played it.
       await page.mouse.move(5, 5);
       await page.evaluate(() => document.activeElement?.blur?.());
-      await expect(acts).toHaveCSS("opacity", "0");
-      expect(inPoolFacts(await presetRowDrawn(at)), "at rest").toMatchObject(AT_REST);
+      await app.engine((timeout) => expect(acts).toHaveCSS("opacity", "0", { timeout }), { ms: 30_000 });
+      // From here to the last state the engine's replies wait (`app.hold`),
+      // and are handed to main at the end. A reply that redraws the bank
+      // rebuilds this row (the pool's `taste_views` once the fill ends, which
+      // this cold boot's can do in any of these steps, among others): one
+      // rebuilt as it is measured is measured out of the page, with no place
+      // and no style, and a rebuilt ▶ has lost the focus and the playing mark
+      // set on it here. (The last redraw can be under way: asked until it
+      // holds.)
+      await app.hold({});
+      await expect.poll(async () => inPoolFacts(await presetRowDrawn(at)), { message: "at rest" }).toMatchObject(AT_REST);
       // The pointer on the row.
       await at.hover();
       await expect(acts).toHaveCSS("opacity", "1");
       expect(inPoolFacts(await presetRowDrawn(at)), "under the pointer").toMatchObject(WITH_PLAY);
-      // From here to the last state the engine's replies wait (`app.hold`),
-      // and are handed to main at the end. A reply that redraws the bank
-      // rebuilds this row (the pool's `taste_views` once the fill ends, which
-      // this cold boot's can do in any of these steps, among others), and a
-      // rebuilt ▶ has lost the focus and the playing mark set on it here.
-      await app.hold({});
       // The focus on its ▶, the pointer away: focused while the pointer is
       // on the row, as a press would, then the pointer moved off. A hidden ▶
       // cannot take the focus, and the strip hides `--d-press` after the
