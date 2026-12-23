@@ -21,9 +21,18 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """The app imports its modules side by side, a few dozen requests at once.
+    Python's own listen queue holds 5 connections, and on a busy machine the
+    rest were reset: one module lost, and the app never started ("Failed to
+    fetch dynamically imported module", the boot veil up for good)."""
+
+    request_queue_size = 128
+
+
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8642
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    with http.server.ThreadingHTTPServer(("", port), NoCacheHandler) as httpd:
+    with Server(("", port), NoCacheHandler) as httpd:
         print(f"serving Auracle on http://localhost:{port} (no-store)")
         httpd.serve_forever()

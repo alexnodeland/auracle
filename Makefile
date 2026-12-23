@@ -249,7 +249,8 @@ worktree-rm:
 ## Claude Code hooks against inputs they must block and pass,
 ## the syntax of every film tool, the film tools' own tests (on .venv-voice
 ## when it exists), the tests of the coverage gate's, the mutation
-## report's, CI stats', the engine stamp's and the release's scripts
+## report's, CI stats', the engine stamp's and the release's scripts, the
+## app's own server's (scripts/test_serve.py: a burst of connections answered whole)
 ## (scripts/test_release.py: the version the titles call for, the bump, what
 ## a tag owes, the list of what merged by type), and the operator's
 ## (dev-ops): the saved Claude Code workflows (.claude/workflows/), each run
@@ -263,7 +264,7 @@ worktree-rm:
 ## `make -j4 -O dev-check` on Linux (GNU Make 4, where `-O` keeps each part's
 ## output together); macOS ships GNU Make 3.81, which has no `-O`, so locally
 ## run plain `make -j8 dev-check` (the pre-commit hook does).
-DEV_CHECKS := dev-docs dev-names dev-tokens dev-voice dev-sound dev-changelog dev-pr-checks dev-changes dev-ci-skip dev-hooks dev-syntax dev-film-tests dev-coverage dev-mutants dev-ci-stats dev-ops dev-wasm-pkg dev-release
+DEV_CHECKS := dev-docs dev-names dev-tokens dev-voice dev-sound dev-changelog dev-pr-checks dev-changes dev-ci-skip dev-hooks dev-syntax dev-film-tests dev-coverage dev-mutants dev-ci-stats dev-ops dev-wasm-pkg dev-serve dev-release
 dev-check: $(DEV_CHECKS)
 .PHONY: $(DEV_CHECKS)
 
@@ -317,6 +318,8 @@ dev-ops:
 	@for f in scripts/ops/*.sh; do bash -n $$f || exit 1; done
 dev-wasm-pkg:
 	@python3 scripts/test_wasm_pkg.py
+dev-serve:
+	@python3 scripts/test_serve.py
 
 dev-release:
 	@python3 scripts/test_release.py
