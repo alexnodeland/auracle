@@ -5649,7 +5649,7 @@ input[type="range"]::-moz-range-thumb {
 /* On a tablet held upright, and in a window as narrow, the column's parts
    stand closer, which makes up for the line under the pads: a toast keeps
    the band over the controls (744 x 1133, 834 x 1112), and the hood its
-   fifth row (701 x 900). */
+   fifth row in Chromium (701 x 900). */
 @media (min-width: 701px) and (max-width: 1180px) {
   .pf-right { gap: var(--s3); }
 }
