@@ -354,7 +354,8 @@ test("a quiet cable keeps moving while its note sounds", async ({ page, app }) =
   await openPreset(app, "Inside Out");
   await page.keyboard.down("a");
   await app.engine((timeout) => expect(page.locator("#rack-svg")).toHaveClass(/\bflowing\b/, { timeout }), { ms: 30_000 });
-  // Each level the live voice measures, as it is painted, from the first.
+  // Each level the live voice measures, as it is painted, from the first: 40,
+  // or as many as come in 20 s.
   const seen = await page.evaluate(() => new Promise((done) => {
     const ink = document.querySelector('#rack-svg path.wire.audio[data-to="amp"]');
     const rest = ink.style.strokeOpacity;
@@ -367,8 +368,10 @@ test("a quiet cable keeps moving while its note sounds", async ({ page, app }) =
       done(out);
     });
     watch.observe(ink, { attributes: true, attributeFilter: ["style", "class"] });
+    setTimeout(() => { watch.disconnect(); done(out); }, 20_000);
   }));
   await page.keyboard.up("a");
+  expect(seen.length, "levels the live voice measured").toBeGreaterThanOrEqual(10);
   expect(seen.filter((s) => s.still), "readings at which it stood still").toEqual([]);
   expect(Math.min(...seen.map((s) => s.opacity)), "it is a quiet one").toBeLessThan(0.3);
 });

@@ -6418,9 +6418,12 @@ function paintPerformedKnobs() {
     ghost.firstChild.textContent = `Playing at ${Math.round(v * 100)}% in PERFORM (${moved.join(", ")})${tail}`;
     kg.classList.add("performed");
   }
-  const moved = now.size > 0 || performedAt.size > 0;
+  // The cables only when a knob they speak for moved: this runs ten times a
+  // second, and most of what PERFORM plays is on no cable.
+  const was = performedAt;
   performedAt = now;
-  if (moved) repaintModCables();
+  const spoken = (at) => [...at].filter(([addr]) => cableSpeaksFor(addr)).map(([addr, v]) => `${addr}=${v.toFixed(4)}`).join(" ");
+  if (spoken(was) !== spoken(now)) repaintModCables();
 }
 setInterval(paintPerformedKnobs, 100);
 
@@ -12951,14 +12954,15 @@ function cableRate(w, modByKey, wires, free = false) {
 
 /** A modulation cable's words: the host's mod depth and the modulator's rate,
  *  each as its knob prints it (`heardUnit`). One with no one rate says its
- *  depth only. */
+ *  depth only. The bench's alone: a mini has no words on its cables. */
 function modCableText(w, modByKey, wires) {
   const host = modByKey.get(w.to);
   const depth = host && host.knobs.find((k) => k.label === "mod depth");
   const rate = cableRate(w, modByKey, wires);
+  const says = (k, kind) => heardUnit(k.addr, knobNow(k), kind, null);
   const parts = [];
-  if (depth) parts.push(`depth ${heardUnit(depth.addr, knobNow(depth), host.kind, null)}`);
-  if (rate) parts.push(heardUnit(rate.knob.addr, knobNow(rate.knob), rate.src.kind, null));
+  if (depth) parts.push(`depth ${says(depth, host.kind)}`);
+  if (rate) parts.push(says(rate.knob, rate.src.kind));
   return parts.join(" · ");
 }
 
@@ -12994,11 +12998,15 @@ function repaintModCables() {
   }
 }
 
+/** Whether a modulation cable speaks for the knob at `addr`: a modulator's
+ *  rate, or a module's mod depth. */
+const cableSpeaksFor = (addr) => /#(mdepth|rate|erate|hrate|srate)$/.test(addr);
+
 /** Repaint a knob the player is turning, and the modulation cables if it is
- *  one they speak for: a modulator's rate, or a module's mod depth. */
+ *  one they speak for. */
 function paintTurned(kg, knob) {
   paintKnob(kg, knob);
-  if (knob.label === "rate" || knob.label === "mod depth") repaintModCables();
+  if (cableSpeaksFor(knob.addr)) repaintModCables();
 }
 
 // The amp's envelope figure, in the plate's head.
