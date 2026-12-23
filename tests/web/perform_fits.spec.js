@@ -458,6 +458,8 @@ const ROWS_BEFORE = [
   { of: "a desk", touch: {}, sizes: [[701, 900, 5, 4], [1024, 768, 3], [1180, 700, 2], [1181, 720, 2], [1280, 720, 4], [1280, 800, 6], [1366, 768, 6], [1400, 900, 9], [1440, 900, 9], [1536, 730, 6], [1536, 864, 9], [1600, 900, 9], [1920, 950, 9], [2560, 1300, 9]] },
   { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768, 2], [1180, 820, 3], [1366, 1024, 6], [768, 1024, 3], [820, 1180, 3]] },
 ];
+/** What a size showed before, in this browser. */
+const rowsBefore = (browserName, [, , chromium, firefox = chromium]) => (browserName === "firefox" ? firefox : chromium);
 for (const { of, touch, sizes } of ROWS_BEFORE) {
   test.describe(`under the hood on ${of}`, () => {
     test.use({ viewport: { width: 1024, height: 768 }, ...touch });
@@ -467,10 +469,10 @@ for (const { of, touch, sizes } of ROWS_BEFORE) {
       await asShipped(app);
       await app.openOnPerform("Glass Pad");
       await app.engine((timeout) => expect(page.locator(".pf-hood-row").nth(8), "Glass Pad's knobs").toBeAttached({ timeout }), { ms: 60_000 });
-      for (const [width, height, chromium, firefox = chromium] of sizes) {
-        const before = browserName === "firefox" ? firefox : chromium;
+      for (const size of sizes) {
+        const [width, height] = size;
         await page.setViewportSize({ width, height });
-        await expect.poll(() => page.evaluate(ROWS_IN_SIGHT), `rows in sight at ${width} × ${height}`).toBeGreaterThanOrEqual(before);
+        await expect.poll(() => page.evaluate(ROWS_IN_SIGHT), `rows in sight at ${width} × ${height}`).toBeGreaterThanOrEqual(rowsBefore(browserName, size));
         expect(await page.evaluate(WHOLE), `what is cut under the hood at ${width} × ${height}`).toEqual([]);
       }
     });
