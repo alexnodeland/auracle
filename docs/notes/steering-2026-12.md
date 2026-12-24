@@ -12,6 +12,7 @@ proposed copy.
 | --- | --- |
 | **1. Locks** | A lock is an observation in the grammar program. It holds the knobs, settles on the same law, leaves an unlocked walk alone, and takes a mostly locked walk from 160 renders to 40 or fewer, 3 to 6 times less CPU. A second kind of lock, "keeps its value while it is there", fixes LOCK KNOBS (#668): on `main`, four in five children of a preset are its own audio; with it, none. |
 | **2. How far** | Yes, with what the engine has: `TowardFitness` aimed at the walk's own seed. Three stops, γ = 1, 0.2 and 0 (today), land 1.1, 2.6 and 5.3 from the parent, each about double the last, in that order for 90% of parents. The same three hold for PERFORM's OFFER. They are distances in **sound**, typical and not guaranteed. Nothing past today is worth offering. |
+| **2. Toward another sound** | Yes, by moving the target along the way from A to B, not by pulling harder. Started from the pool's sound nearest the target, children land 0.23, 0.52, 0.72 and 0.92 of the way for stops at a quarter, a half, three quarters and all. It goes where it says; it does not make better sounds. |
 | **3. What may change** | Knobs, modules (which and how many, together) and modulation, in any mix, with no leaks in 120 walks each. "Add and remove" apart from "swap" is not something a walk can do now. |
 | **4. Curiosity** | No. Breeding on one draw of the taste, or on its mean plus its spread, makes children no more different and finds a missing like no sooner. |
 | **5. Two tastes** | Not shown. Sounds both like better exist, but the two fitted tastes do not point at them. |
@@ -35,8 +36,8 @@ were using. Run it with no arguments for its commands.
   streams. A pool is the unit: every ± is one standard error over pools (six
   for the walks, twelve for the offers and the climbs, unless a table says
   less). A difference under two of them is inside the noise.
-- **The listener** is synthetic: it likes a bright, tonal sound that starts at once
-  with some bass and a tail, and a filter. Its preferences are linear in φ,
+- **The listener** is synthetic: it likes a bright, tonal sound that starts at
+  once with some bass and a tail, and a filter. Its preferences are linear in φ,
   on a fixed scale from 480 dealt sounds. A real player's are not known to be.
 - **The taste** each walk climbs is a fit to that listener's picks, as the app
   makes it, never the listener.
@@ -312,8 +313,8 @@ stop for a whole session ends with a pool of cousins.
 
 ### The far ones
 
-Two to five walks in a hundred end more than 12 from the parent today, one at
-152. They are one long-tailed coordinate, not
+Three walks in a hundred end more than 12 from the parent today (6 of 180), one
+at 152. They are one long-tailed coordinate, not
 broken sounds. `chord_flatness_delta` is how much noisier the chord is than the
 held note. For most sounds it is almost 0, so the pool's spread is tiny (0.0026
 in one pool) and a patch whose chord does turn noisy lands at 0.39: 146 of
@@ -325,7 +326,8 @@ or a limit measured in this unit refuses such sounds first. A cap on one
 coordinate's share of a distance would mend it; it is a change to the unit, so
 it was not made here.
 
-With any pull at all none passed 9.
+With any pull at all none passed 9. The farthest of 180 was 5.2 at γ = 0.2 and
+2.5 at γ = 1.
 
 ### Offers
 
@@ -350,20 +352,105 @@ odds.
 | | The pull (`TowardFitness`) | A hard limit |
 | --- | --- | --- |
 | True | "stays close to this sound", "about as far as the nearest sound in your pool" | "never farther than" |
-| Not true | "never farther than": one child in ten passes 1.6 times the middle | |
+| Not true | "never farther than": one child in ten passes 1.6 times the middle (the farthest of 180: 2.3 times) | |
 | About | how it **sounds**. The rack may still change: at γ = 1, 1.4 modules and 1.5 modulators | the same |
 
 The limit is worth having only where a label needs the word "never". Nothing
 here did, and the pull is the engine's own.
 
-**The smallest change.** `Toward` sits in `WalkContext`, one for the
-generation; a near walk needs one a seed. The seed's φ is what a walk scores
-first, so the context can carry the strength alone (`near: Option<f64>`,
-nothing for today) and `run_walk` can build the target from the job's own
-seed: no new data on the wire, no extra render, and a generation with it unset
-is today's. `offer_job` takes the same wrapper around its fitness, before a fit
-as well as after. The session's scale refits between generations, so a stop's
-distance is in that session's σ, as the map's is.
+**The smallest change.** For one sound (⚡, or a walk toward another sound)
+there is none in the walk: `refine_from_job` returns a context of its own, and
+`WalkContext.toward` can hold the seed's z, or any point's. For a generation,
+where every seed needs its own target, the context can carry the strength alone
+(`near: Option<f64>`, nothing for today) and `run_walk` build the target from
+the job's own seed: the seed's φ is what a walk scores first, so there is no
+new data on the wire and no extra render. `offer_job` takes the same wrapper
+around its fitness, before a fit as well as after. The session's scale is
+measured again as the pool changes, so a stop's distance is in that session's
+σ, as the map's is.
+
+### Toward another sound
+
+The same pull, from A with another sound B as its target: "point one sound at
+another, and hear what lives between". 64 pairs in eight pools: half are one
+preset and another, half are one of the pool's ten best and any other pool
+sound. B is a middle 6.0 from A (one in ten under 4.0 or over 9.2), and the
+pool's nearest sound to B is 3.0 from it. "Along" is how far the child stands
+on the line from A (0) to B (1).
+
+**A dial on the strength** (the target is B itself) does not work:
+
+| γ | From A | From B | Along | Nearer B than any pool sound | Nearer B than the stop before, same pair |
+| --- | --- | --- | --- | --- | --- |
+| 0 (today) | 5.7 ± 0.3 | 7.1 ± 0.7 | 0.30 ± 0.08 | 2 ± 2% | |
+| 0.05 | 5.4 ± 0.3 | 5.4 ± 0.2 | 0.51 ± 0.04 | 6 ± 2% | 66 ± 7% |
+| 0.1 | 5.0 ± 0.4 | 5.0 ± 0.3 | 0.49 ± 0.06 | 14 ± 4% | 62 ± 9% |
+| 0.2 | 5.1 ± 0.3 | 4.2 ± 0.2 | 0.61 ± 0.04 | 20 ± 5% | 64 ± 10% |
+| 0.5 | 5.0 ± 0.2 | 3.8 ± 0.3 | 0.63 ± 0.05 | 31 ± 2% | 64 ± 10% |
+| 1 | 4.9 ± 0.5 | 3.5 ± 0.5 | 0.63 ± 0.08 | 39 ± 4% | 67 ± 7% |
+| 2 | 4.8 ± 0.3 | 3.7 ± 0.6 | 0.56 ± 0.07 | 44 ± 6% | 31 ± 6% |
+| 4 (`OWN_GAMMA`) | 5.2 ± 0.3 | 6.4 ± 0.9 | 0.40 ± 0.10 | 19 ± 5% | 17 ± 5% |
+
+Every strength leaves A equally far behind, the stops cannot be told apart, and
+past γ = 1 the pull lets go. That is `OWN_FLOOR`: at γ = 4 it is reached 3.5
+from the target, B is farther than that, so the walk starts on flat ground (25
+of its 40 steps stood there). It is right for a breed that starts beside its
+target and wrong for one that starts across the pool.
+
+**A dial on the target's place** (γ = 1, the target a share of the way from
+z(A) to z(B)) does:
+
+| Target | From A | From B | Along | Between the two | Nearer the target than any pool sound | Nearer B than the stop before | Beats A, the listener |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 (A itself) | 1.1 ± 0.1 | 6.2 ± 0.4 | 0.01 ± 0.01 | 48 ± 8% | 97 ± 2% | | 45 ± 4% |
+| a quarter | 1.5 ± 0.1 | 5.8 ± 0.5 | 0.09 ± 0.01 | 80 ± 6% | 91 ± 4% | 77 ± 8% | 44 ± 6% |
+| half | 2.9 ± 0.3 | 4.9 ± 0.3 | 0.29 ± 0.03 | **98 ± 2%** | 66 ± 7% | 84 ± 5% | 45 ± 7% |
+| three quarters | 4.4 ± 0.2 | 3.6 ± 0.3 | 0.55 ± 0.03 | 94 ± 4% | 45 ± 2% | 75 ± 5% | 36 ± 9% |
+| 1 (B itself) | 4.9 ± 0.5 | 3.5 ± 0.5 | 0.63 ± 0.08 | 78 ± 7% | 39 ± 4% | 55 ± 3% | 30 ± 7% |
+
+("Between" is nearer to each than they are to each other.) The stops are in
+order and the child is between the two sounds, which today's walk manages 30 ±
+6% of the time. It **lags**: aimed halfway it lands three tenths of the way,
+and the last quarter hardly moves it. γ = 4 is truer near A and gives way past
+halfway, for the same floor.
+
+**Start from the pool's sound nearest the target, and the lag goes.** This is
+where the engine's breed toward a recording already starts
+(`refine_toward_jobs`). Six of the pools, 48 pairs, same targets and strength:
+
+| Target | Start at A: along | Start at the child of the stop before | Start at the nearest pool sound | That pool sound by itself, no walk |
+| --- | --- | --- | --- | --- |
+| a quarter | 0.09 ± 0.02 | the same | **0.23 ± 0.04** | 0.26 ± 0.03 |
+| half | 0.25 ± 0.03 | 0.31 ± 0.03 | **0.52 ± 0.03** | 0.51 ± 0.03 |
+| three quarters | 0.52 ± 0.02 | 0.55 ± 0.03 | **0.72 ± 0.03** | 0.66 ± 0.05 |
+| 1 | 0.57 ± 0.08 | 0.76 ± 0.04 | **0.92 ± 0.04** | 0.80 ± 0.06 |
+| distance to the target | 1.7 to 3.6 | 2.5 to 2.7 | **2.2 to 2.4** | 2.6 to 3.1 |
+
+The dial then says what it does: the
+child stands where the target was put, the stops are even, each is nearer B
+than the one before for 75 to 88% of the same pairs, and at B 81 ± 3% of
+children are nearer B than any pool sound. The price is the circuit: the child
+comes from another sound, so its rack is not A's (5 of its modules differ,
+against 1 to 3 when the walk starts at A).
+
+So the better handle is the one that **moves the target**. Changing the
+strength is right only for "near this sound", where the target is the sound
+itself. And the pool answers first: its nearest sound to the place is there at
+once with no render, and the walk brings it nearer in the background.
+
+**The floor stays.** Taking it away mends the strong pull (γ = 4 aimed at B
+lands 0.71 ± 0.02 along instead of 0.47 ± 0.10), but one of some ninety walks
+without it ended on a patch that does not vet, which is what `OWN_FLOOR` is
+there to prevent. Starting near the target does more, with the floor in place.
+
+**By the player's taste** the child is worth what its place is worth. Against
+the listener's scores of A and B mixed in the same share, children started at A
+are within 0.3 ± 0.2 at every place. So a child beats A when B is the better
+sound, and not otherwise: 45 ± 4% near A and 30 ± 7% at B, against today's 38 ±
+6%. Children started from the pool do a little worse than the mix (−0.8 ± 0.2
+at B) and beat A 21 to 35% of the time: here A was the better sound in two
+pairs of three. Pointing at a sound is a way to go somewhere, not a way to
+improve.
 
 ## 3. What may change
 
@@ -496,10 +583,11 @@ exist, even for opposed listeners, and breeding makes some. Two things are in
 the way. Dealing 1,600 sounds, the same number of renders, makes them as well.
 And nobody would be shown them: the five sounds the two fitted tastes put on
 top are 1.2 to 1.9 spreads worse than the best sound already in the pools, and
-no better than before breeding. The fault is not in combining them: four generations
-were bred on one fit with no picks between, and one taste bred alone the same
-way did no better by its own listener (its top pick went from +1.0 ± 0.7 to
-−0.7 ± 0.5). A fairer trial lets both players pick between generations.
+no better than before breeding. The fault is not in combining them: four
+generations were bred on one fit with no picks between, and one taste bred
+alone the same way did no better by its own listener (its top pick went from
++1.0 ± 0.7 to −0.7 ± 0.5). A fairer trial lets both players pick between
+generations.
 
 ## 6. A stored taste, and picks held back
 
@@ -582,6 +670,9 @@ so a mark must survive that).
   changes, without being heard; to keep the rack, hold the modules.
 - **"Better"**, for a near stop. At γ = 0.5 and nearer a child beats its parent
   about as often as not. It is a variation, and should be called one.
+- **"Halfway between"**, as a place rather than a try. The stops are even and in
+  order; one child in four is still farther from B than the stop before it, and
+  a child stands about 2.3 from the spot it was sent to.
 - **"Farther than today"**, or "wild". The only way found there makes sounds
   the listener likes less.
 - **"Adds modules"**, by itself. It regrows branches, and swaps while it does.

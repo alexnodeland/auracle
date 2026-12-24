@@ -38,7 +38,8 @@
 //! depth is left out of the locks), `toward=G` (`run_walk` itself, with the seed as its `toward`),
 //! `at=0.5` (`between`: the pull's target stands half the way from the first
 //! sound to the second), `fromb` and `frompool` (start from the second, or
-//! from the pool's sound nearest the target), `bare` (no floor),
+//! from the pool's sound nearest the target), `fromstop` (from the child of
+//! the stop a quarter before, itself bred so), `bare` (no floor),
 //! `splice=0.3` (that share of
 //! steps insert or remove one module), `heard=40:1600` (walk until 40
 //! proposals were rendered, 1600 made at most), `cap=0` (no compensation for
@@ -125,6 +126,8 @@ enum Start {
     B,
     /// The pool's sound nearest the target.
     Pool,
+    /// The child of the stop before, a quarter of the way back.
+    Stop,
 }
 
 #[derive(Clone, Debug)]
@@ -223,6 +226,7 @@ impl Arm {
                 "at" => a.at = Some(nums[0]),
                 "fromb" => a.start = Start::B,
                 "frompool" => a.start = Start::Pool,
+                "fromstop" => a.start = Start::Stop,
                 "bare" => a.bare = true,
                 "early" => a.early = true,
                 "splice" => a.splice = nums[0],
@@ -2366,17 +2370,34 @@ fn between(st: &Study) {
                         .unwrap()
                 };
                 let (pool_t, nearest, nearest_z) = near(&zt);
+                let walk_to = |start: &PatchTree, f: f64, k: u64| {
+                    let zt = za.iter().zip(&zb).map(|(x, y)| x + f * (y - x)).collect();
+                    let g = Ground {
+                        target: Some(Arc::new(zt)),
+                        ..g.clone()
+                    };
+                    let rs = auracle_session::walk_seed(seed ^ 0xA2B ^ (k << 40), i as u64);
+                    go(&e, &g, arm, start, rs)
+                };
+                let before = if arm.start == Start::Stop {
+                    let stops = (f / 0.25).round() as u64;
+                    (1..stops).fold(a.clone(), |at, k| {
+                        walk_to(&at, 0.25 * k as f64, k - 1).child.unwrap_or(at)
+                    })
+                } else {
+                    a.clone()
+                };
                 let start = match arm.start {
-                    Start::A => a,
+                    Start::A | Start::Stop => &before,
                     Start::B => b,
                     Start::Pool => nearest,
                 };
-                let g = Ground {
-                    target: Some(Arc::new(zt.clone())),
-                    ..g.clone()
+                let k = if arm.start == Start::Stop {
+                    (f / 0.25).round() as u64 - 1
+                } else {
+                    0
                 };
-                let rs = auracle_session::walk_seed(seed ^ 0xA2B, i as u64);
-                let w = go(&e, &g, arm, start, rs);
+                let w = walk_to(start, f, k);
                 let c = w.child.as_ref().unwrap_or(start);
                 let zc = g.z(c).unwrap();
                 let (t, off) = along(&zc);
