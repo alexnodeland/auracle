@@ -14,14 +14,18 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="parts.css">
 <style>
+  /* What Tab brings into view stops clear of the page's header. */
   html, body { height: auto; overflow: visible; }
-  body { padding: var(--s4) max(var(--s4), env(safe-area-inset-left)) var(--s7); }
+  html { scroll-padding: calc(var(--ctl) + var(--s6)) 0 var(--s4); }
+  body { padding: 0 max(var(--s4), env(safe-area-inset-left)) var(--s7); }
   main { max-width: 1080px; margin: 0 auto; }
   h1 { font: 500 var(--t-title) / 1.2 var(--font-silk); }
   h2 { font: 500 var(--t-title) / 1.2 var(--font-silk); margin: var(--s7) 0 var(--s2); }
   p { max-width: 62ch; line-height: 1.5; color: var(--silk-dim); }
-  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); position: sticky; top: var(--s3); z-index: 5; pointer-events: none; }
-  .top > * { pointer-events: auto; }
+  /* Solid, and as wide as the page's text and its margins, so what scrolls
+     under it is never read through it; and over style.css's lift for every
+     control that holds a state (35). */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); position: sticky; top: 0; z-index: 40; margin: 0 calc(-1 * var(--s4)); padding: var(--s3) var(--s4); background: var(--rack); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--s4); margin-top: var(--s4); }
   /* What is behind the parts. The dark one is every screen; the others are the
      worst there can be, solid. */
@@ -29,6 +33,8 @@
   .on.green { background: var(--phos-a); } .on.amber { background: var(--phos-b); } .on.white { background: var(--white); }
   .on > small { font: var(--t-value) var(--font-mono); color: var(--silk-dim); }
   .on:not(.dark) > small { color: var(--rack); }
+  .on .group { flex-wrap: wrap; }
+  .on .sheet { position: static; width: 100%; max-height: none; border-radius: var(--r-sheet); }
   .states { display: grid; grid-template-columns: max-content 1fr; gap: var(--s4) var(--s5); align-items: center; margin-top: var(--s4); }
   .states dt { font: var(--t-value) var(--font-mono); color: var(--silk-dim); }
   .states dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); min-width: 0; }
@@ -36,13 +42,13 @@
   /* The screen the timing draws: what a player has up while a note sounds. */
   #screen { position: relative; height: min(520px, 74dvh); margin-top: var(--s4); border: 1px solid var(--hairline); border-radius: var(--r3); overflow: hidden; }
   #screen .behind { position: absolute; inset: 0; overflow: hidden; }
-  #screen svg.fig { position: absolute; left: 5%; width: 90%; top: 8%; height: 84%; overflow: visible; }
+  #fig { position: absolute; left: 5%; width: 90%; top: 8%; height: 84%; overflow: visible; }
   .fig path { fill: none; stroke: var(--phos-a); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .fig .glow { stroke-width: 7; stroke-linejoin: round; }
   #screen .list { position: absolute; inset: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s4) var(--s3); padding: var(--s6) var(--s4) 100px; /* token-exempt: clears the two rows of floating controls */ scrollbar-width: none; }
   #screen .list svg { display: block; width: 100%; height: 44px; overflow: visible; }
   #screen .list span { font-size: var(--t-body); }
-  #screen .up { position: absolute; left: var(--s4); right: var(--s4); top: var(--s3); display: flex; justify-content: space-between; gap: var(--s2); }
+  #screen .up { position: absolute; left: var(--s4); right: var(--s4); top: var(--s3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); }
   #screen .down { position: absolute; left: 0; right: 0; bottom: var(--s3); display: grid; justify-items: center; gap: var(--s3); }
   pre { font: var(--t-value) / 1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--s4) 0; padding: var(--s3); border: 1px solid var(--hairline); border-radius: var(--r2); -webkit-user-select: text; user-select: text; }
   [hidden] { display: none !important; }
@@ -57,7 +63,7 @@
       <button type="button" aria-pressed="false" data-look="glass">Glass</button>
     </div>
   </div>
-  <p>Every control is at most 36 px tall. Under a finger, each has 44 px to itself. Plain is complete, and glass changes only what shows through.</p>
+  <p>Every control is painted 28 to 36 px tall, and the switch in a row 24. Under a finger each has 44 px to itself, and a menu’s row and a field are that tall. Plain is complete, and glass changes only what shows through.</p>
 
   <h2>Over what can be behind them</h2>
   <p>The background, then solid green, amber and white: brighter than any drawing gets.</p>
@@ -67,7 +73,7 @@
   <dl class="states" id="states"></dl>
 
   <h2>Glass against plain, timed</h2>
-  <p>This draws a held note, a turning dial and a scrolling pool under the floating controls, with glass and without, in turn. It takes about 40 seconds. Keep this page in front until it ends. Nothing is sent anywhere: copy the result yourself.</p>
+  <p>This draws a held note, a turning dial and a scrolling pool under the floating controls, with glass and without, in turn. No screen puts glass over a drawing: this is the hardest case there is. It takes about 40 seconds. Keep this page in front until it ends. Nothing is sent anywhere: copy the result yourself.</p>
   <div class="group" style="margin-top: var(--s4)">
     <button class="btn" id="time" type="button">Time it</button>
     <button class="btn" id="copy" type="button" hidden>Copy the result</button>
@@ -114,13 +120,28 @@ const places = (on = 0) => `<nav class="places" aria-label="Places">${["Perform"
 const capsule = (name = "Soft Pad") => `<button type="button" class="capsule" aria-haspopup="dialog"><svg class="pic fig" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="name">${name}</span>${I.down}</button>`;
 const running = (what, time) => `<button type="button" class="running" aria-label="Stop ${what.toLowerCase()}"><i class="mark" aria-hidden="true"></i><span>${what}</span><span class="time">${time}</span><span class="stop">Stop</span></button>`;
 
-// The words are the approved ones (www/brand/voice.md); no screen uses these yet.
+const toggle = (label, on, cls = "") => `<input class="toggle-in ${cls}" type="checkbox" role="switch" aria-label="${label}"${on ? " checked" : ""}>`;
+const field = '<input class="field" type="text" placeholder="Find" aria-label="Find">';
+const no = (words) => btn(words, "", 'aria-disabled="true"');
+// A sheet as it stands open, its rows in each state.
+const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button class="grab" type="button" aria-label="Close"></button><div class="head"><h2 style="margin:0">Perform</h2>${btn("Close", "small")}</div>${field}
+  <button type="button" class="row">Find <span class="end"><kbd>⌘K</kbd></span></button>
+  <button type="button" class="row" aria-current="true">Arrange</button>
+  <button type="button" class="row" aria-disabled="true">Share</button>
+  <label class="row">Learning <span class="end">${toggle("Learning", true, "model")}</span></label>
+  <label class="row">Hold <span class="end">${toggle("Hold", true)}</span></label>
+  <label class="row">Hold <span class="end">${toggle("Hold", false)}</span></label></dialog>`;
+
+// The words are the approved ones (RFC-012); no screen uses these yet.
 for (const [k, name] of [["dark", "the background"], ["green", "solid green"], ["amber", "solid amber"], ["white", "white"]])
   $("grounds").append(el(`<section class="on ${k}"><small>${name}</small>
     <div class="group">${capsule()}${btn(I.more, "round", 'aria-label="More"')}</div>
     ${seg("How deep", "Controls", "Patch")}
-    <div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}</div>
-    <div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys" aria-pressed="false"')}</div>
+    <div class="group">${seg("Hear", "Yours", "Offer", 0, ["is-yours", "is-offer"])}${seg("Hear", "Yours", "Offer", 1, ["is-yours", "is-offer"])}</div>
+    <div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}${no("Evolve pool")}</div>
+    ${running("Recording", "0:12")}
+    <div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"')}</div>
+    ${sheet()}
   </section>`));
 
 const states = [
@@ -133,8 +154,8 @@ const states = [
   ["places", places(0) + places(1)],
   ["the sound in hand", capsule() + capsule("Soft Bell 2, brighter and longer")],
   ["running", running("Recording", "0:12") + running("Evolving", "3 of 8")],
-  ["on, off", '<input class="toggle-in" type="checkbox" role="switch" aria-label="Hold" checked><input class="toggle-in" type="checkbox" role="switch" aria-label="Hold"><input class="toggle-in model" type="checkbox" role="switch" aria-label="Learning" checked>'],
-  ["a field", '<input class="field" type="text" placeholder="Find" aria-label="Find" style="max-width: 260px">'],
+  ["on, off", toggle("Hold", true) + toggle("Hold", false) + toggle("Learning", true, "model")],
+  ["a field", `<div style="width: 260px">${field}</div>`],
 ];
 for (const [name, html] of states) $("states").append(el(`<dt>${name}</dt>`), el(`<dd>${html}</dd>`));
 refuse($("refused"), "Nothing to breed toward yet. Make a few picks first, then evolve.");
