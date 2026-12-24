@@ -60,6 +60,17 @@ async function opened(app) {
 /** The id of the sound on the bench, as the engine last opened one there. */
 const onBench = async (app) => (await app.replies("bench")).filter((r) => r.subject != null).pop()?.subject ?? null;
 
+/** The page gone and the app opened again in the same browser, with `set` made
+ *  before it starts: a setting made on a live page is not there after a
+ *  reload. */
+async function nextVisit(app, context, set = async () => {}) {
+  await app.page.close();
+  const again = await openApp(await context.newPage());
+  await set(again);
+  await again.boot();
+  return again;
+}
+
 /** What the browser has saved, its edit rewritten by `change`. */
 const rewriteSaved = (page, change) => page.evaluate((change) => new Promise((ok, no) => {
   const req = indexedDB.open("auracle");
@@ -164,24 +175,26 @@ test("an edit kept, or left for another sound, doesn't come back", async ({ page
   expect(await savedEdit(app)).toBeNull();
 });
 
-test("a sound opened while the start is still opening the edit's stands, and never gets that edit", async ({ page, app }) => {
+test("a sound opened while the start is still opening the edit's stands, and never gets that edit", async ({ page, app, context }) => {
   await app.boot();
   await openSaved(app, "Glass Pad");
   await edit(app);
-  await app.holdRequests("edit_begin");
-  await app.reload();
-  await expect.poll(async () => (await app.sent("edit_begin")).length).toBe(1);
-  await bankTab(page, "pool");
-  const other = page.locator("#bank-list .bank-item[data-id]:not(.live):not(.opening)").first();
+  await expect.poll(() => savedEdit(app)).not.toBeNull();
+  const edited = await onBench(app);
+  const again = await nextVisit(app, context, (next) => next.holdRequests("edit_begin"));
+  const asked = async () => (await again.sent("edit_begin")).map((m) => m.id);
+  await expect.poll(asked).toEqual([edited]);
+  await bankTab(again.page, "pool");
+  const other = again.page.locator(`#bank-list .bank-item[data-id]:not([data-id="${edited}"])`).first();
   const id = Number(await other.getAttribute("data-id"));
   await other.locator(".bi-name").click();
-  await expect.poll(async () => (await app.sent("edit_begin")).map((m) => m.id)).toContain(id);
-  await app.releaseRequests();
-  await app.engine((timeout) => expect.poll(() => onBench(app), { timeout }).toBe(id), { ms: 60_000 });
-  await settled(app);
-  await expect(bar(page)).toBeHidden();
-  expect(await app.sentCount("edit_set_tree")).toBe(0);
-  await expect.poll(() => savedEdit(app)).toBeNull();
+  await expect.poll(asked).toEqual([edited, id]);
+  await again.releaseRequests();
+  await again.engine((timeout) => expect.poll(() => onBench(again), { timeout }).toBe(id), { ms: 60_000 });
+  await settled(again);
+  expect(await again.sentCount("edit_set_tree")).toBe(0);
+  await expect(bar(again.page)).toBeHidden();
+  await expect.poll(() => savedEdit(again)).toBeNull();
 });
 
 for (const [what, change, heard] of [
@@ -209,14 +222,16 @@ for (const [what, change, heard] of [
   await expect(page.locator("#pt-ed-n")).toHaveText("1 change");
 });
 
-test("an edit the engine traps on stops one start, not every one", async ({ page, app }) => {
+test("an edit the engine traps on stops one start, not every one", async ({ page, app, context }) => {
   await app.boot();
   await openSaved(app, "Glass Pad");
   await edit(app);
-  await app.fail("edit_set_tree", { fatal: true, once: true });
-  await app.reload();
-  await app.engine((timeout) => expect(page.locator("#alarm")).toContainText("The engine crashed", { timeout }));
-  await expect.poll(() => savedEdit(app)).toBeNull();
+  await expect.poll(() => savedEdit(app)).not.toBeNull();
+  const again = await nextVisit(app, context, (next) => next.fail("edit_set_tree", { fatal: true }));
+  await again.engine((timeout) => expect(again.page.locator("#alarm")).toContainText("The engine crashed", { timeout }));
+  expect(await again.sentCount("edit_set_tree")).toBe(1);
+  await expect.poll(() => savedEdit(again)).toBeNull();
+  expect(await again.savedUi(), "the session is still there").not.toBeNull();
 });
 
 test("booth mode's New visitor leaves no edit behind", async ({ page, app }) => {
@@ -246,9 +261,7 @@ test.describe("on a phone", () => {
     await expect.poll(async () => (await savedEdit(app))?.tree).toBe(second);
 
     // The page is gone, and the app is opened again.
-    await page.close();
-    const again = await openApp(await context.newPage());
-    await again.boot();
+    const again = await nextVisit(app, context);
     await opened(again);
     expect(await benchTree(again)).toBe(second);
     await expect(subject(again.page)).toHaveText("Glass Pad (edited)");
