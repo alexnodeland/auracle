@@ -152,6 +152,11 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
   refinement walk's length, closed unfinished on 2026-10-31: fugue-ppl 0.2.3
   and the weighted octaves, each against the 40-step walk, with the builds and
   seeds, the rows never finished and the baselines they leave (#355, #357)
+- [`steering-2026-12.md`](notes/steering-2026-12.md): whether the player can
+  direct the search: locks as observations in the grammar program (#668), how
+  far a suggestion goes and toward which sound, what it may change, curiosity,
+  two tastes at once, and what a stored taste costs, each measured on
+  synthetic listeners
 - [`ci-baseline-2026-10-05.json`](notes/ci-baseline-2026-10-05.json): CI's
   health in the week before #177's wave 0 (Sep 28 to Oct 5, UTC), taken from
   the Actions API on 2026-10-06 with `scripts/ci_stats.py --format json`; the

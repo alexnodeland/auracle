@@ -103,7 +103,8 @@ export function resetQuestion({ picks = 0, stars = 0, cuts = 0, generations = 0,
 // What each walk of a generation that joined nothing came back as, from the
 // engine's reason for it (`RefineOutcome` in engine.rs, posted per walk by
 // worker.js `genLanded`).
-//   no_move          the walk ended where it started
+//   no_move          the walk ended where it started, or on a patch with the
+//                    same sound
 //   duplicate        it landed on a sound the pool already holds
 //   not_admitted     a new sound that did not pass the vet, or did not rate
 //                    above the sound it would replace (the lowest-rated one
@@ -168,8 +169,9 @@ export function emptyGeneration(gen, reasons, { stopped = false, replaced = "" }
 }
 
 /** Why ⚡ evolve from this added nothing, from the engine's reason. `name`
- *  is the sound it walked from. */
-export function evolveRefusal(reason, name) {
+ *  is the sound it walked from. `full`: when ⚡ was pressed everything on it
+ *  was locked, with no empty slot to fill (patch.js `nowhereToAdd`). */
+export function evolveRefusal(reason, name, { full = false } = {}) {
   const from = name ? ` from ${name}` : "";
   switch (reason) {
     case "outside_support":
@@ -183,6 +185,7 @@ export function evolveRefusal(reason, name) {
     case "not_admitted":
       return `⚡ bred a new sound${from}, but it didn’t pass the vet or rate above the sound it would replace. Try again.`;
     default:
+      if (full) return "No empty modulation slot to add to. Unlock a knob or a module, then try again.";
       return `⚡${from} came back unchanged. Try again, or loosen some locks.`;
   }
 }

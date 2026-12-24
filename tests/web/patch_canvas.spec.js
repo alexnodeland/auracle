@@ -216,7 +216,7 @@ test("L locks the selected module, its edge goes solid amber, and ⚡'s ▾ clea
   await evmenu.locator("#lock-clear").click();
   await expect(evmenu).toBeHidden();
   await expect(edge).not.toHaveClass(/\blocked\b/);
-  // Lock knobs locks every knob; the subtitle counts them.
+  // Lock knobs locks the knobs and the modules; the subtitle counts them.
   await page.locator("#pt-evolve-more").click();
   await evmenu.locator("#lock-knobs").click();
   await expect(page.locator("#rack-meta")).toContainText(/\d+ locked/);

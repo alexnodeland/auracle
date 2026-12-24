@@ -254,7 +254,14 @@ test("⚡'s refusals name the sound and the true bar", () => {
   assert.match(evolveRefusal("duplicate", "Glass Pad"), /already holds/);
   assert.match(evolveRefusal("no_move", "Glass Pad"), /came back unchanged/);
   assert.match(evolveRefusal("unknown_seed", "Glass Pad"), /^Glass Pad isn’t in the pool any more/);
+  // With everything locked and no empty slot, going again can't help: only a
+  // walk that found nothing says so, and every other reason keeps its words.
+  assert.equal(evolveRefusal("no_move", "Glass Pad", { full: true }), "No empty modulation slot to add to. Unlock a knob or a module, then try again.");
+  for (const r of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted"]) {
+    assert.equal(evolveRefusal(r, "Glass Pad", { full: true }), evolveRefusal(r, "Glass Pad"));
+  }
   for (const r of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted", "no_move", undefined]) {
+    voiced(evolveRefusal(r, "Glass Pad", { full: true }));
     voiced(evolveRefusal(r, "Glass Pad"));
     voiced(evolveRefusal(r, null));
   }
