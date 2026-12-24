@@ -248,6 +248,20 @@ to beat, which would lean it lower; that was not isolated. It is not that a
 walk’s steps are spread thinner: the trees walked hold no more sites than before
 (41.0 against 42.5).
 
+**The shaped draws cost the search something.** On one scale for both sides,
+with twelve picks between generations and 16 paired seeds, a shaped pool starts
+0.43 ± 0.04 ahead, is level by the third generation, and after six trails by
+0.21 ± 0.14 (3.23 against 3.45). With no picks at all it trails by 0.50 ± 0.52.
+A listener who likes slow sounds, which are now dealt less often, starts level
+and trails by 0.33 ± 0.13 after four. The fit also ranks bred sounds less well:
+its rank agreement with the listener is down 0.11 ± 0.04 at the second
+generation. And a walk swaps one module for another less often. Nearly every
+module’s modulation depth shares the address `#mdepth`, a swap carries the value
+over, and an oscillator’s is drawn mostly at the bottom of its knob, so leaving
+an oscillator is often refused: from one, with no taste to follow, the root
+changes kind 53 times in 1,000 steps against 90. The full tables are in
+[ADR-028](https://github.com/alexnodeland/auracle/blob/main/docs/decisions/028-the-grammar-draws-near-the-note.md).
+
 On 0.2.2, “twenty steps is not enough” read as 60.9% against 71.1% at 20 and 40
 steps with octaves uniform, and did not show with them weighted (71.1% against
 68.0%, inside the noise). The 80-step row leans worse under each of these two

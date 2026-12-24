@@ -18,8 +18,9 @@ browser as you play, and it’s there when you come back.
 The card carries Auracle's line, *A synthesizer that grows toward you*, and
 reads *listening to 40 sounds: you start as soon as the first 8 land*.
 Each of the 40 is drawn from the grammar, rendered on one five-second phrase,
-checked, and measured. Most of them play in tune and start quickly. A few
-don’t: a siren or a slow swell still turns up now and then.
+checked, and measured. Most of them play in tune, and most start quickly,
+though only about half do both, and a siren or a slow swell still turns up now
+and then.
 Once eight have landed the instrument opens, and the
 rest arrive while you play. When you come back, it reads *restoring your
 bank & taste…* instead, and opens once your whole session is back.

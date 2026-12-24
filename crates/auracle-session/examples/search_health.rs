@@ -88,9 +88,11 @@
 //! 2026-10-07 until then. The two sides deal different pools, so the hit rates
 //! are unpaired, and each listener of measurement 1 is scored on its own
 //! pool's spreads, centered at 0. A shaped pool starts better, which that
-//! centering hides, so its gain reads lower than the level it reaches: on one
-//! scale for both sides the shaped pool starts at +0.40 against -0.03 and ends
-//! at +1.29 against +1.79, a difference of -0.50 +/- 0.52 (ADR-028).
+//! centering hides, so its gain reads lower than the level it reaches. On one
+//! scale for both sides the shaped pool starts at +0.40 against -0.03, and
+//! after six generations it ends at +3.23 against +3.45 with twelve picks
+//! between generations, as a session has them (-0.21 +/- 0.14), and at +1.29
+//! against +1.79 without (-0.50 +/- 0.52), as measurement 1 runs (ADR-028).
 //!
 //! ```text
 //!    shaped draws (#637), 16 seeds                even       shaped

@@ -242,8 +242,9 @@ pub const ROOT_SOURCE_PROB: f64 = 0.3;
 /// tuning. Detune is for the beating between two oscillators, which wants a
 /// few cents, not for the note. One shape serves both, because it is centered:
 /// a lone VCO lands within 10 cents of the key eight times in ten, and two of
-/// them sit 5 to 30 cents apart as often as they did (half the time), where
-/// the 30 to 100 cents that sound as two notes are now rare. A supersaw's
+/// them still beat, typically about four times slower: 6 cents apart and not
+/// 23, over 400 dealt sounds, with 5 to 30 cents in 24 of 50 (23 of 39 before)
+/// and the 30 to 100 that sound as two notes now rare. A supersaw's
 /// `#det` is the spread of its own seven saws around the note, so it is drawn
 /// evenly.
 pub const DETUNE: KnobBands = KnobBands(&[(0.4, 0.1), (0.6, 0.8), (1.0, 0.1)]);

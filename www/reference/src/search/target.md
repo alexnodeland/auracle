@@ -33,6 +33,12 @@ that takes one of them far out is accepted less often unless the taste model
 likes where it goes. Taste alone could not hold the note: no coordinate of
 $\varphi$ reads tuning.
 
+That pull has a price. A pool starts nearer to what a listener likes and climbs
+more slowly from there: after six generations with picks between them it trails
+the evenly drawn one by 0.21 ± 0.14 in the listener’s utility, one who likes
+slow sounds trails by 0.33 ± 0.13 after four, and a walk swaps an oscillator for
+another module less often ([Refinement](./refinement.md) has the numbers).
+
 **$\exp(\beta \E[u_\theta])$ is the direction.** The expectation is over the
 posterior, so the search climbs the model’s *mean* belief and is not seduced by
 a single confident-looking draw.

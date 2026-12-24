@@ -74,11 +74,16 @@ this with the same seeds’ sounds when the three were drawn evenly:
 | Pitch modulation takes it off its note | 128 | 42 |
 | Over 10 cents off the key, of those with a pitch to read | 131 of 307 | 51 of 309 |
 | Over 1 s to come up at C4 | 110 | 56 |
+| In tune | 159 | 242 |
+| In tune, and up within 0.3 s | 92 | 174 |
+| Two oscillators, how far apart they typically are | 23 cents | 6 cents |
 | Two oscillators, 5 to 30 cents apart | 23 of 39 | 24 of 50 |
+| Two oscillators, under 5 cents apart | 2 of 39 | 19 of 50 |
 
-The last row is the one that was not to change: detune between two oscillators
-is character, and only the offset from the key is a fault. Two sounds of one
-pool are as far apart as they were (a median of 1.28 spreads, 1.27 before).
+Detune between two oscillators is character, and only the offset from the key is
+a fault, but one shape moves both: two oscillators in a sound still beat, and
+typically about four times slower. Two sounds of one pool are as far apart as
+they were (a median of 1.28 spreads, 1.27 before).
 
 **The shape is on the draw, not on the knob.** The compiler maps a knob’s value
 to cents or seconds as it always did, so a preset, a saved session and a shared
@@ -101,8 +106,9 @@ weighs its steps by it too ([The target](../search/target.md)).
 the key when an oscillator is alone, and beating when there are two. The grammar
 draws each oscillator without knowing what stands beside it, and a centered shape
 does both jobs: the note stays put, and two oscillators each a few cents off sit
-apart by a few cents more. A supersaw’s `#det` is not an offset but the spread
-of its own seven saws around the note, so it is drawn evenly.
+apart by a few cents more, a slow beat rather than a quick one. A supersaw’s
+`#det` is not an offset but the spread of its own seven saws around the note, so
+it is drawn evenly.
 
 ## Latent sites
 
@@ -139,7 +145,7 @@ register comes almost entirely from its lowest oscillator. Drawn uniformly,
 put under a fifth of it in 200 Hz–5 kHz, the band a laptop’s speakers
 reproduce: sounds a laptop barely plays. With the weights, the same five
 fresh loads of the app’s pool (200 patches, measured by `auracle-wasm`’s
-`pool_loudness` example) hold 21.5% and 8.5%. Most of what is still below
+`pool_loudness` example) hold 21.5% and 7.5%. Most of what is still below
 200 Hz has its lowest oscillator at −1: a patch with two oscillators has one
 at −1 or lower more than a third of the time.
 

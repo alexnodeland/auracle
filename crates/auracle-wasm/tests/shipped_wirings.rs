@@ -137,7 +137,9 @@ fn shipped_preset_wirings_are_current() {
 /// what `make perform-wirings` measured at 0.70 (`PREDICT_GATE`). It is
 /// judged on 240 pool sounds, so what the grammar draws moves it: shaping
 /// three of its knobs (#637) took Warmth's bound from 0.668 to 0.727 and
-/// Haze's from 0.732 to 0.696.
+/// Haze's from 0.732 to 0.696. So on a sound not measured yet Warmth plays on
+/// the prediction and Haze waits, as the gate decides; the maintainer approved
+/// both on 2026-12-23 (ADR-028).
 const PASSING: [&str; 8] = [
     "Bright", "Snap", "Space", "Warmth", "Thump", "Round", "Distance", "Bite",
 ];

@@ -77,10 +77,12 @@ retune every saved patch, and the panel's travel with it.
 
 A detune is an offset from the key for a lone oscillator, and beating for a
 stack. The grammar can tell them apart only by threading each branch's
-surroundings through both samplers, and the structural moves would then change
-the density of knobs they did not touch. A centered shape serves both: on the
-same 200 study sounds, redrawn, a lone VCO is over 10 cents off a fifth of the
-time and two sit 5 to 30 cents apart half the time, as before.
+surroundings through both samplers, and one centered shape was judged good
+enough to go without that: a lone VCO is over 10 cents off a fifth of the time,
+and two still beat, though typically four times slower (see the consequences).
+That a structural move would then weigh knobs it did not touch is no argument
+for it, because the chosen design has the same cost: an oscillator's pitch depth
+shares its address with nearly every other module's.
 
 ### A smooth curve (rejected)
 
@@ -119,6 +121,19 @@ pads and bare sources for it, which were to thin and not to go.
   tune, quick, above the floor and with three dials that turn go from 54 to 92
   of 400; those over 10 cents off the key from 131 of 307 to 51 of 309; those
   over a second to come up from 110 to 56; bare sources from 170 to 124.
+- **Two oscillators in one sound still beat, but slower.** More sounds hold two
+  or more, and those sit closer:
+
+  | Of 400 dealt sounds | Even | Shaped |
+  | --- | --- | --- |
+  | With two or more oscillators | 39 | 50 |
+  | Their typical spread | 23 cents | 6 cents |
+  | Under 5 cents apart | 2 | 19 |
+  | 5 to 30 cents apart | 23 | 24 |
+  | Over 30 cents apart | 14 | 7 |
+
+  At middle C, 23 cents is about three and a half beats a second, and 6 cents
+  under one.
 - Strange sounds still turn up: 42 of the 400 are off their note by pitch
   modulation, and every one of the ten pools holds a slow one and a bare one.
 - Two sounds of a pool are typically as far apart as before (paired over the
@@ -129,7 +144,10 @@ pads and bare sources for it, which were to thin and not to go.
 - Every seed deals another pool, so every value a seed pins moved once, and
   `boot_probe.json` and `perform-wirings.json` were regenerated.
 - A filled pool's mean tree is a seventh larger (3.02 to 3.44 modules), and a
-  draw costs about a sixth more to render and measure.
+  draw costs about a sixth more to render and measure. A first visit is
+  playable, with its first 8 sounds in, as soon as before on a fast computer
+  (0.49 s on both sides), and about half a second later on the reference
+  machine's profile: 3.6 s against 3.1, over five paired seeds (+0.46 ± 0.19).
 - A walk that starts from a far-out sound tends back: of 124 offers from 62
   sounds the even grammar drew, the oscillators over 10 cents off fell from
   72% to 29%, and of 124 from the presets, from 61% to 25%. Wander's drift moves
@@ -152,10 +170,13 @@ pads and bare sources for it, which were to thin and not to go.
   What it loses after the third generation leans on the root and not on the
   knobs: with the knobs shaped and the root left at 0.4 the same seeds end at
   3.53, level with the even side (+0.08 ± 0.23), and the root's own share is
-  −0.30 ± 0.25, too small to be sure of on 16 seeds. It is kept because a bare
-  source is what leaves a player little to shape. (That setting was read on the
-  climb alone, not on the sounds it deals.) If the climb is ever found
-  wanting, `ROOT_SOURCE_PROB` is the number to try first.
+  −0.30 ± 0.25, too small to be sure of on 16 seeds. The shaped knobs also make
+  a walk swap modules less often (next), and that setting has the rarer swaps
+  too and is level, so if they cost the climb anything, 16 seeds do not show it.
+  The root's share is kept because a bare source is what leaves a player little
+  to shape. (That setting was read on the climb alone, not on the sounds it
+  deals.) If the climb is ever found wanting, `ROOT_SOURCE_PROB` is the number
+  to try first.
 
   That listener dislikes a slow attack, which is part of its head start. **One
   who likes slow sounds pays for this change**: with the same taste but the
@@ -168,19 +189,53 @@ pads and bare sources for it, which were to thin and not to go.
   sides come to exploit what the fit has wrong: they fill with noise
   this listener dislikes, and stop climbing after three generations. A shaped
   pool ends at 1.29 against 1.79 (−0.50 ± 0.52).
-- `make climb` reads worse than that, and why is worth knowing. It scores each
-  side on its own pool's spreads, centered at zero, so a pool that starts better
-  shows no head start: the gain's median went from +2.22 to +1.48, its mean from
-  +1.87 to −1.61 (two seeds at −11 and −30), and 11 of 16 seeds climbed against
-  15. The best sound rises as much on both sides (+1.9).
+- **A walk swaps one module for another less often.** `#mdepth` is one address
+  that nearly every module shares, and a swap carries its value over. For an
+  oscillator it is drawn by `PITCH_DEPTH` and for any other module evenly, so
+  when an oscillator in the common band becomes a filter the density of that
+  one knob falls from 15 to 1, and most such swaps are refused. On a flat
+  fitness, in 12,000 walks of 40 steps from a lone oscillator, the root changed
+  its kind 53 times in 1,000 steps against 90, and 28% of the walks ended on
+  the kind they began with against 15%. The shared depth is nearly all of it:
+  with that one knob drawn evenly again the walks change kind 85 times. (A VCO
+  and a supersaw share `#det` the same way, four to one.) In the app's walks the
+  estimated acceptance of structural moves went from 45% to 42%.
+
+  Weighing the kind-change proposal could not undo it: the depth itself is what
+  is improbable after the swap. Not carrying it over does. With an
+  oscillator's depth at an address of its own, a swap draws a new one and the
+  two densities cancel; a trial of that changed kind 85 times in 1,000. It is
+  not done here, because more than the prior reads the address. A saved pin
+  names it (`#mdepth` after its module's id). The shipped predictions are a
+  table by site, so which controls pass the gate could move again. And a walk
+  picks its site in address order, so every seeded walk would move.
+- `make climb` reads worse than the climb above, and why is worth knowing. It
+  scores each side on its own pool's spreads, centered at zero, so a pool that
+  starts better shows no head start: the gain's median went from +2.22 to +1.48,
+  its mean from +1.87 to −1.61 (two seeds at −11 and −30), and 11 of 16 seeds
+  climbed against 15. The best sound rises as much on both sides (+1.9).
 - What the fit learns from the first 60 picks is the same: its ranking agrees
   with the listener's as well (0.639 against 0.633 over 120 seeds,
-  +0.006 ± 0.010). A locked ⚡ walk beats its parent 63% of the time against
-  68% (81 and 87 of 128), inside the noise; a walk's steps are accepted 65% of
-  the time against 69%; and the true best sound survived every generation on
-  both sides. In the closed loop, over 120 paired
-  seeds, the fit's r went from 0.691 to 0.683 (−0.008 ± 0.008) and the best
-  cosine from 0.358 to 0.339 (−0.019 ± 0.010).
+  +0.006 ± 0.010). **On the sounds bred after that it agrees less.** With picks
+  between generations the rank agreement is down 0.11 ± 0.04 at the second (12
+  of 16 seeds), and without them 0.25 ± 0.09 at the third (14 of 16).
+- A locked ⚡ walk beats its parent 63% of the time against 68% (81 and 87 of
+  128), inside the noise; a walk's steps are accepted 65% of the time against
+  69%; and the true best sound survived every generation on both sides. In the
+  closed loop, over 120 paired seeds, the fit's r went from 0.691 to 0.683
+  (−0.008 ± 0.008) and the best cosine from 0.358 to 0.339 (−0.019 ± 0.010).
+- **Two of PERFORM's controls changed places at the prediction's gate.** The
+  gate (0.70, `PREDICT_GATE`) is judged on pool sounds, so shaping the draws
+  moved it: Warmth's bound went from 0.668 to 0.727 and Haze's from 0.732 to
+  0.696. On a sound not yet measured, Warmth now turns at once on the
+  prediction, and Haze waits for the measurement. The maintainer approved both
+  on 2026-12-23, as the gate decides; `PASSING` in
+  `auracle-wasm/tests/shipped_wirings.rs` pins the list.
+- **A sound that is up at once is never named a Swell, a Pad or a Wash.** Those
+  words go to the slowest third of a bank, and with most sounds quick that third
+  held 26 of 400 with an attack under 100 ms, against 13. They now take the
+  middle third's words (`UP_AT_ONCE`, `auracle-session/src/naming.rs`). Names
+  already given are kept, and so are the presets'.
 
 ## References
 
