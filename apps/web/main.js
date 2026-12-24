@@ -1793,7 +1793,7 @@ function saveFailed(err, key) {
   saveAlarmUp = true;
   const why =
     name === "QuotaExceededError"
-      ? "This browser’s storage is full, so the session can’t be saved. It keeps running, but nothing since the last save will survive a reload: clear some site data, then"
+      ? "This browser’s storage is full, so the session can’t be saved. It keeps running, but nothing since the last save will survive a reload: clear some other sites’ data, then"
       : `The session couldn’t be saved (${name}). It keeps running, but nothing since the last save will survive a reload:`;
   alarm(`${why} try again.`, {
     label: "try again",

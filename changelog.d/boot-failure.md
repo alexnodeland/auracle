@@ -27,6 +27,9 @@
   *Reset your taste…* and you kept your taste, the message was gone for good,
   and later failures passed without a word. Now the next one is said
   (`failure_flows.spec.js`).
+- **Full storage no longer sends you to delete your own session.** The message
+  said to clear some site data, and Auracle’s own data is your sounds and your
+  taste. It now says to clear some other sites’ data.
 - **A pool that stops filling says so, and what still works.** If the pool
   stopped short while you played, the message said *The audio engine failed to
   start* or *The engine crashed*, though it still ran, the sounds that had
