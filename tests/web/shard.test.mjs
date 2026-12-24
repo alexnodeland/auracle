@@ -267,12 +267,12 @@ function cutReport(tests, { expected = {}, errors = [] } = {}) {
 }
 
 /** `node shard.mjs cut` on that report, of a runner dealt `dealt` (three of
- *  each test in the report, unless it says): its exit code, what it printed
- *  and what it added to the run's summary. */
+ *  each test in the report, unless it says: by title, or as a listing): its
+ *  exit code, what it printed and what it added to the run's summary. */
 function cutOf(rep, dealt) {
   const dir = mkdtempSync(join(tmpdir(), "shard-"));
-  const titles = dealt || [...new Set([rep.suites[0], ...rep.suites[0].suites].flatMap((s) => s.specs.map((t) => t.title)))];
-  writeFileSync(join(dir, "list.json"), JSON.stringify(cutReport(Object.fromEntries(titles.map((t) => [t, [null, null, null]])))));
+  const titles = Array.isArray(dealt) ? dealt : dealt ? [] : [...new Set([rep.suites[0], ...rep.suites[0].suites].flatMap((s) => s.specs.map((t) => t.title)))];
+  writeFileSync(join(dir, "list.json"), JSON.stringify(titles.length ? cutReport(Object.fromEntries(titles.map((t) => [t, [null, null, null]]))) : dealt));
   if (rep) writeFileSync(join(dir, "report.json"), JSON.stringify(rep));
   const summary = join(dir, "summary.md");
   const r = spawnSync(process.execPath, [join(HERE, "shard.mjs"), "cut", "--listing", join(dir, "list.json"), join(dir, "report.json")], {
@@ -319,6 +319,14 @@ test("a burn-in stopped inside its first pass is red, and says time ran out befo
   const left = cutOf(cutReport({ "ran": ["passed", null, null] }), ["ran", "not in the report"]);
   assert.equal(left.code, 1);
   assert.match(left.summary, /^- `c\.spec\.js:11` not in the report$/m);
+  // A browser's pass says nothing for another's.
+  const inTwo = (statuses) => {
+    const two = cutReport({ "ran in one": statuses });
+    two.suites[0].specs[0].tests[1].projectName = "webkit";
+    return two;
+  };
+  assert.equal(cutOf(inTwo(["passed", null]), inTwo([null, null])).code, 1);
+  assert.equal(cutOf(inTwo(["passed", "passed"]), inTwo([null, null])).code, 0);
 });
 
 test("a burn-in with a test that failed or timed out is red however it was stopped, whatever else had passed", () => {

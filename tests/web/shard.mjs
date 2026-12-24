@@ -101,9 +101,9 @@
 // Playwright runs the first pass of every test before any second one, so a
 // cut costs repeats first. That is its grouping by worker, not a promise of
 // `--repeat-each`: a spec with worker options of its own (`test.use` of
-// `launchOptions`, say) has its first pass after the others' repeats, and a
-// cut can leave it never run: red, never a false green. No spec has any
-// today, and shard.test.mjs holds the order.
+// `launchOptions`, say) runs all its passes before or after the others', so
+// a cut among the first ones' repeats leaves the rest never run: red, never
+// a false green. No spec has any today, and shard.test.mjs holds the order.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
@@ -400,8 +400,13 @@ function readReport(path) {
  *  cut stopped one of its runs. */
 function cutVerdict(dealt, report) {
   if (!report) return { ok: false, why: "no report", tests: [] };
+  // A browser's pass says nothing for another's.
   const byKey = new Map();
-  const at = (t) => byKey.get(t.key) || byKey.set(t.key, { key: t.key, file: t.file, line: t.line, asked: 0, passed: 0, status: null, stopped: false }).get(t.key);
+  const at = (t) => {
+    const id = projectKey(t.project, t.key);
+    if (!byKey.has(id)) byKey.set(id, { key: t.key, file: t.file, line: t.line, asked: 0, passed: 0, status: null, stopped: false });
+    return byKey.get(id);
+  };
   for (const t of dealt) at(t).asked++;
   // As Playwright judges a run: right if it ended as expected. Not run
   // (`skipped`, where it was not to be) and stopped by the cut

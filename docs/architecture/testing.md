@@ -324,8 +324,8 @@ scripts/ops/rows_resolve.py keeps both. -->
   every test had passed once, which says that time ran out. Playwright runs
   every test once before any a second time, so a stop costs repeats first;
   `shard.test.mjs` holds that. (A spec with worker options of its own,
-  `launchOptions` say, would have its first pass after the others' repeats.
-  None has any.)
+  `launchOptions` say, would run all its passes before or after the others',
+  and a stop could then leave tests that never ran: red. None has any.)
   It is in the required `CI`, so a new spec that fails one
   run in three keeps its own PR out of the queue, where it would turn a
   batch red and hold up the PRs beside it. The queue's run and `main`'s have
