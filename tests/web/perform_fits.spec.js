@@ -1,7 +1,8 @@
 // PERFORM keeps its well and holds still at every size (#520, #526).
 //
-// What this claims, at 375 × 667, 390 × 664 (an iPhone in Safari, its bars
-// up) and 390 × 844 (phones held upright, touch), 667 × 375 and 844 × 390
+// What this claims, at 375 × 547 and 402 × 725 (an iPhone SE and a current
+// iPhone in Safari, its bars up), 375 × 667, 390 × 664 and 390 × 844 (phones
+// held upright, touch), 667 × 375 and 844 × 390
 // (phones on their side), 1024 × 768 (a touch tablet), 1280 × 800 and
 // 1440 × 900:
 //
@@ -9,7 +10,9 @@
 //   on one baseline (±1 px) and each pad's words are whole in it; WANDER's
 //   name stands clear of OFFER (4 px or more where they share a row), and
 //   where WANDER takes a row of its own its word stands on its name's line
-//   (±1.5 px). OFFER's hint is under the row, as OFFER's description.
+//   (±1.5 px). OFFER's hint is under the row, as OFFER's description (its
+//   description alone at 375 × 547: perform_short.spec.js holds that size's
+//   well, pads and reach).
 // - On a phone held upright shorter than 760 px (375 × 667, 390 × 664), with
 //   the guide pill up, what to do stays on screen: the line over the
 //   controls (*… controls reach this patch · turn an amber one to ask for
@@ -62,11 +65,11 @@
 //   against 46 alone).
 // - On a phone held upright (@slow too; 360 × 640 as well, where the band
 //   between the corner's buttons and BLEND is shorter than a toast and it
-//   stands beside those buttons), with the guide pill up, NEXT's
+//   stands beside those buttons, as it does at 375 × 547), with the guide pill up, NEXT's
 //   toast (*Skipped B. …*), with the next offer already in B, covers
 //   neither B nor a control; with the pill gone it covers no control, B
 //   being the first thing it may stand over. On a tablet held upright
-//   (768 × 1024) it covers neither, pill or no pill.
+//   (768 × 1024, 810 × 1080) it covers neither, pill or no pill.
 // - Under the hood, from 701 × 900 to 2560 × 1300 with a mouse and on five
 //   touch tablets, at least as many of Glass Pad's knobs are in sight as
 //   before #526, and every name and value is whole. On Two Minds no bar
@@ -89,8 +92,8 @@
 // What it does not claim: anything else of the toast lane, which may stand
 // over the well (#517), over B on a desk or a tablet on its side, and over
 // the controls on a phone on its side, where nothing is free of one
-// (web-runtime.md § Toasts); that the sound's face holds still sideways when B fills (it makes room), or, on a tablet
-// or a desk, up and down (on a touch screen the two faces step down under
+// (web-runtime.md § Toasts); that the sound's face holds still sideways when
+// B fills (it makes room), or, on a tablet or a desk, up and down (on a touch screen the two faces step down under
 // the corner's row, a layout shift of the well under 0.01, and in a well
 // under 486 px wide they stand two lines higher); B's second line on a
 // phone's screen (a screen reader reads it); the velocity tick on a phone on its side, where the
@@ -108,8 +111,10 @@ const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
+  { width: 375, height: 547, touch: PHONE, phone: true, says: [] },
   { width: 375, height: 667, touch: PHONE, phone: true, says: [] },
   { width: 390, height: 664, touch: PHONE, phone: true, says: [] },
+  { width: 402, height: 725, touch: PHONE, phone: true, says: ["what"] },
   { width: 390, height: 844, touch: PHONE, phone: true, says: ["what"] },
   { width: 667, height: 375, touch: PHONE, phone: true, side: true, says: ["what"] },
   { width: 844, height: 390, touch: PHONE, phone: true, side: true, says: ["what"] },
@@ -176,7 +181,8 @@ const PADS = () => {
   const offer = document.querySelector(".pf-pad.primary");
   const hint = document.getElementById(offer.getAttribute("aria-describedby"));
   if (!hint || !/then peek, take or pass|passes on B/.test(hint.textContent)) out.push("OFFER's hint is not its description");
-  if (hint && hint.getClientRects().length && rect(hint).top < rect(offer).bottom) out.push("OFFER's hint is not under the pads");
+  // (A short phone's is read by a screen reader only.)
+  if (hint && getComputedStyle(hint).clipPath === "none" && rect(hint).top < rect(offer).bottom) out.push("OFFER's hint is not under the pads");
   const wander = document.querySelector(".pf-pads .pf-wander");
   const name = wander.querySelector(".pf-k-name");
   const o = rect(offer);
@@ -408,7 +414,9 @@ for (const { width, height, touch, phone, says } of SIZES) {
         ];
       });
       expect(over, "what B's label or words stand under").toEqual([]);
-      expect(await page.evaluate(AIMED_LABELS), "an aimed offer's label").toEqual([]);
+      // (Asked again until B has come to rest: it slides from the sound's
+      // face into its place, its label with it.)
+      await expect.poll(() => page.evaluate(AIMED_LABELS), "an aimed offer's label").toEqual([]);
       // On a tablet and a desk B says all of it, under its floor; on a phone
       // what changed alone, and in a well too short for a line (the guide
       // pill up) its face and its label stand alone. Whatever the screen
@@ -577,7 +585,8 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
 // the guide pill up, in the pill's place. With the pill gone the well is the
 // one band free of controls, and the toast stands over B there, never over a
 // control (at 360 × 640, beside the corner's buttons: across the screen it
-// met them or BLEND). A tablet held upright has room in the well clear of
+// met them or BLEND; at 375 × 547, whose well is 82 px tall then, there as one
+// row). A tablet held upright has room in the well clear of
 // both faces, pill or no pill, and it never stands over B (`may`). Each NEXT here has
 // the next offer grown and waiting, so B is full while its toast is up,
 // whatever the machine.

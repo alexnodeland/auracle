@@ -5335,7 +5335,9 @@ function positionToastLane({ fresh = false } = {}) {
   //    gone, the well is the one band free of every control);
   //  - then over B in the part of the well beside its corner's buttons
   //    (toasts.js `besideCorner`): at 360 × 640 with the pill gone, 37 px are
-  //    left between those buttons and BLEND, and a banner needs 46;
+  //    left between those buttons and BLEND, and a banner needs 46; and
+  //    there as one row: at 375 × 547 (an iPhone SE in Safari) with the pill
+  //    gone the well is 82 px tall, and every other band is a control's;
   //  - then clear of the teaching strips and the panels at least, as the
   //    lane always was, and failing that, its corner.
   const yielding = guide ? reserved.filter((r) => r !== guide) : reserved;
@@ -5376,7 +5378,7 @@ function positionToastLane({ fresh = false } = {}) {
       ]),
     ];
   };
-  const beside = phone && faces.length ? pictures
+  const beside = phone ? pictures
     .map((p) => besideCorner(p, yielding))
     .filter((c) => c && c.right - c.left >= LANE_BESIDE) : [];
   const rungs = [
@@ -5384,6 +5386,7 @@ function positionToastLane({ fresh = false } = {}) {
     ...(faces.length && !phone ? ladder(drawn) : []),
     ...ladder([]),
     ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, false) })),
+    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, true) })),
   ];
   let kept = reserved;
   let at = null;

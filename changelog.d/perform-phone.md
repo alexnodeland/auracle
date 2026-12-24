@@ -12,6 +12,20 @@
   pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
   first steps' pill up, a face 54 pixels tall, and 144 once the pill has
   gone, a face of 102.
+- **PERFORM holds together inside a browser's bars.** Safari leaves an
+  iPhone SE 547 of its 667 pixels, and a phone on its side about 330. There
+  the well was a strip 12 pixels tall, the first steps' pill stood over
+  **WANDER**, **OFFER** and **PASS**, and with the keys up on its side the
+  pads were under the keys. Held upright under 600 pixels tall the well now
+  keeps 80 pixels (a face 46 tall); what doesn't fit scrolls, and the pads
+  stay at the foot of the screen. On its side the sound's face is more than
+  twice as tall (106 pixels at 874 × 330, from 42), because **KEEP** and
+  **BACK** moved from an empty row over the name to the end of its line.
+  With the keys up there, **WANDER** stands beside the pads, and under 380
+  pixels tall the pill waits until the keys are down. In the model view
+  *it leans more restless?* no longer runs into the control beside it. And
+  the receipt of a pick, which stood over the controls at most of these
+  sizes, stands clear of them all while the sound's face is in the well.
 - **The pads are one height.** **OFFER** carried *then peek, take or pass*
   inside it, on two to four lines, so it stood twice the height of **PEEK**,
   **TAKE** and **PASS**; at 1440 pixels **PEEK**'s and **TAKE**'s keys sat
