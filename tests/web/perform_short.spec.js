@@ -188,7 +188,9 @@ async function pick(page, app) {
   await landed(page);
   await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 60_000 });
   const since = (await app.toasts()).length;
-  await page.locator("#choose-a").tap();
+  // (From the keyboard: at 331 px tall EVOLVE's PICK stands under its card's
+  // well, which is EVOLVE's to hold.)
+  await page.locator("#choose-a").press("Enter");
   await app.toast("Picked", { since });
   await goLevel(page, "perform");
   await landed(page);
