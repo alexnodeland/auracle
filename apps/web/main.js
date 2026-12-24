@@ -164,6 +164,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //    refit.js: what a refit landing does.
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
 //    finger wide (#518): as many octaves as fit, or C to B.
+//  - unkept.js: the bench's edit not kept yet, in the saved record (#693).
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -180,6 +181,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
+  { editOf, readEdit, sameEdit, withEdit },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -192,6 +194,7 @@ const [
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
   import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
+  import(`./unkept.js?v=${BUILD}`),
 ]);
 const { directionsScale, pullMark } = geom;
 const {
@@ -1668,7 +1671,7 @@ function setLiveMuted(on) {
 
 // ---------- persistence (IndexedDB autosave) ----------
 // One record under `state`: `{v: 2, session: <engine SessionState JSON>, ui:
-// {stars, cut, vol, oct, perf, …}}`. A v1 record is the same two fields with
+// {edit, stars, cut, vol, oct, perf, …}}`. A v1 record is the same two fields with
 // no `v`, and is read exactly as before. The version is the UI's, not the
 // engine's — `SessionState` carries its own `schema` — and exists so a later
 // change to the `ui` blob has something to branch on rather than sniffing.
@@ -1755,6 +1758,9 @@ async function idbPut(key, value, { spare = false } = {}) {
     try {
       tx = db.transaction("kv", "readwrite");
       tx.objectStore("kv").put(value, key);
+      // Nothing follows it. Said here, a write made as the page goes lands
+      // (measured in Chromium, which dropped it otherwise, and in Firefox).
+      tx.commit?.();
     } catch (err) {
       refused(err);
       return resolve(false);
@@ -1866,6 +1872,7 @@ async function persistState(record) {
     bootRecordPassed = await idbPut("state-prev", bootRecord, { spare });
     if (!bootRecordPassed && !spare) return;
   }
+  lastRecord = record;
   if (await idbPut("state", record)) {
     bootRecordPassed = true;
     saveLanded();
@@ -2075,12 +2082,92 @@ function scheduleSave() {
  *  session exported mid-restore is a bank with half its patches missing. */
 function saveNow() {
   clearTimeout(saveTimer);
+  saveTimer = null;
   if (saveBlocked || !booted) return;
   flushPlayCounts(); // implicit play signal rides along with every save
   send({ type: "save" });
 }
+
+// The edit on the bench that has not been kept yet (#693) is the page's part
+// of the record (`ui.edit`, unkept.js): the engine saves the sound it is an
+// edit of, never the bench.
+//
+// The record this page last wrote, or the one it booted from once that session
+// is back: what the edit alone is written into as the page goes.
+let lastRecord = null;
+// The bench's sound itself, as it was opened or kept: an edit back at this
+// tree is none. (`openedTreeJson` stays the sound's from before a keep.)
+let ownTreeJson = null;
+// The edit the record came with, until it is on the bench again or is not
+// going to be: `{edit, tick, sent}`, with the open it waits for
+// (`benchPendingTick`) and whether it has gone to the engine.
+let editBack = null;
+function unkeptEdit() {
+  // Still on its way back, it is what a save made meanwhile holds.
+  if (editBack) return editBack.edit;
+  return editOf({
+    of: wb.subjectId, dirty: wb.dirty, tree: benchTreeJson, own: ownTreeJson, makeup: benchMakeup,
+    vetOk: wb.vetOk, why: benchDirtyWhy, locks: wb.locks, holes: placeholderUids,
+  });
+}
+/** The edit as it stands, written into the last record at once and with no
+ *  word to the engine: its reply would find the page gone. */
+function writeEdit() {
+  if (saveBlocked || !booted) return;
+  const next = withEdit(lastRecord, unkeptEdit());
+  if (!next) return;
+  lastRecord = next;
+  idbPut("state", next, { spare: true });
+}
+/** After every reply about the bench: an edit made, kept, taken back or left
+ *  behind is saved by the debounce like the rest, or at once on a page out of
+ *  sight, which may never get those 2.5 s. A save already due is left due:
+ *  put off by each edit, it would never come while the knobs keep turning. */
+function editMoved() {
+  if (sameEdit(lastRecord?.ui?.edit, unkeptEdit())) return;
+  if (document.visibilityState !== "hidden") {
+    if (saveTimer === null) scheduleSave();
+    return;
+  }
+  writeEdit();
+  saveNow();
+}
+/** The sound a start opens first: the one an edit was left on, where that
+ *  session is back and still has it, or the top of the pool. */
+function firstSound() {
+  const here = editBack && editBack.tick == null && savedSession === "back" && views.ranked.some((r) => r.id === editBack.edit.of);
+  if (!here) editBack = null;
+  return here ? editBack.edit.of : views.ranked[0].id;
+}
+/** A reply about the bench while a saved edit is on its way back. Its sound
+ *  open: the edit is laid on it as a redo, so ⌘Z and ↺ take it off again and
+ *  its locks and empty sockets come with it. Another sound opened meanwhile
+ *  (the tick has moved): that one stands, and the edit is left behind. */
+function layEditBack(m) {
+  const { edit, tick, sent } = editBack;
+  if (sent) {
+    if (m.edited === "restore") editBack = null; // on the bench
+  } else if (m.subject !== edit.of || tick !== benchPendingTick || !wb.tree) {
+    editBack = null;
+  } else {
+    editBack.sent = true;
+    const { tree, locks, holes, why, makeup } = edit;
+    redoStack.push({ json: tree, locks, holes, trays: [], plays: { ...(why && { why }), ...(makeup && { makeup }) } });
+    performRestore("redo");
+  }
+}
+/** The engine would not take it: the edit alone is lost, and leaves the record
+ *  now, so no later start meets it again (one that trapped the engine would
+ *  stop every one). */
+function editBackRefused() {
+  if (!editBack?.sent) return;
+  editBack = null;
+  redoStack.length = 0;
+  writeEdit();
+}
 function uiState() {
   return {
+    edit: unkeptEdit(),
     stars: [...starsById],
     cut: [...cutIds],
     vol: volume,
@@ -2558,7 +2645,10 @@ function performRestore(kind, burst) {
   beliefStale();
   // `restore`: the worker hands the voices this tree before its render only
   // at the makeup it was measured at, never the tree being left's.
-  send({ type: "edit_set_tree", json: stack[stack.length - 1].json, restore: true });
+  // `plays`: a saved edit's makeup and name (`layEditBack`), so the voices
+  // have it before its render and its label says what it was.
+  const step = stack[stack.length - 1];
+  send({ type: "edit_set_tree", json: step.json, restore: true, ...step.plays });
 }
 /** The edit bar's "undo to as opened": the bench back to the bottom of the
  *  undo stack (the sound as it was opened, the stack starting empty at every
@@ -2855,6 +2945,7 @@ worker.onmessage = (e) => {
       // remaining patches land behind it; the fill loop yields to the worker's
       // message queue, so everything below is serviced while it runs.
       if (bootRecord?.session && !savedSession) savedSession = "back"; // the restore is over
+      if (savedSession === "back") lastRecord ??= bootRecord;
       dropBootVeil();
       // The start has failed (`dropBootVeil`), and the veil says so: nothing is
       // dealt, said or opened behind it. The warm start came up over it.
@@ -3649,6 +3740,7 @@ worker.onmessage = (e) => {
         wb.tree = JSON.parse(m.treeJson);
         benchTreeJson = m.treeJson;
         benchMakeup = m.makeup;
+        if (m.subject !== undefined) ownTreeJson = m.treeJson;
         if (openedTreeWant) {
           openedTreeWant = false;
           openedTreeJson = m.treeJson;
@@ -3819,6 +3911,8 @@ worker.onmessage = (e) => {
       // bench change while the map is up must repaint it — clicking a dot
       // used to leave the ring on the old patch.
       if (currentView === "taste") drawTaste();
+      if (editBack) layEditBack(m);
+      editMoved();
       // Whatever is next in the lane goes now — and if nothing is, a COMMIT
       // that was waiting on this edit goes instead (see `pumpLane`).
       pumpLane();
@@ -3940,6 +4034,7 @@ worker.onmessage = (e) => {
       // down; replaying the rest of the burst would say the same thing ten
       // times over. The stacks are untouched, so nothing is lost by stopping.
       if (refusedRestore && benchLane[0] && benchLane[0].t === "restore") benchLane.shift();
+      editBackRefused();
       pumpLane();
       // A guess taken after the patch moved on was refused, and said why above.
       patchView.rejected();
@@ -4000,6 +4095,7 @@ worker.onmessage = (e) => {
         takes.benchKept(wb.subjectId, m.id);
         wb.subjectId = m.id;
         wb.dirty = false;
+        ownTreeJson = benchTreeJson;
         benchDirtyWhy = null;
         // The bench is now a different patch — the child this commit inserted
         // — and everything keyed by subject has to be told, or it stays filed
@@ -4169,7 +4265,11 @@ worker.onmessage = (e) => {
       // way: benching a pool patch first would start PERFORM measuring the
       // wrong patch, and the worker would measure it before the right one.
       if (wb.subjectId == null && benchPending == null && presetClicks.size === 0 && views.ranked && views.ranked.length > 0) {
-        openOnBench(views.ranked[0].id, { auto: true });
+        openOnBench(firstSound(), { auto: true });
+        if (editBack) editBack.tick = benchPendingTick;
+      } else if (editBack && editBack.tick == null && views.ranked?.length) {
+        editBack = null; // the player has opened something: that stands
+        editMoved();
       }
       break;
     }
@@ -4423,6 +4523,7 @@ function releaseRequest(request, id, req, message, fatal = false) {
       discardStagedUndo();
       restorePending = null;
       if (benchLane[0] && benchLane[0].t === "restore") benchLane.shift();
+      editBackRefused();
       forgetLanded();
       pumpLane();
       break;
@@ -6709,6 +6810,7 @@ async function boothResetVisitor() {
   clearTimeout(saveTimer);
   // A save this build can't read was nobody's at the booth today, and with
   // saving off since, nothing of theirs is in it: with no copy it stays.
+  lastRecord = null; // …and the reload's own save as the page goes writes none back
   if (savedSession !== "unread" || await keepCopy()) await idbDel("state");
   // The guide pill's steps (`auracle-guide`), and the key they had before it.
   // A model view the last visitor left up by a tap (`auracle-model-view`) goes too.
@@ -7410,14 +7512,20 @@ window.addEventListener("blur", () => {
   $("rack-scroll")?.classList.remove("grabbing");
   panic();
 });
-// A buffered vote must not die with the tab — and neither must the edits,
-// stars and names of the last 2.5 s, which the debounced autosave had not yet
-// written. `visibilitychange` → hidden is the reliable one (it fires before a
-// tab is frozen or discarded, while the worker can still answer); `pagehide`
-// is the belt to that brace. The vote is committed first so the save that
-// follows it through the worker's serial queue contains it.
+// A buffered vote must not die with the tab, and neither must the stars and
+// names of the last 2.5 s, which the debounced autosave had not yet written.
+// That save asks the engine, so it lands where the page lives on for its
+// reply: hidden (`visibilitychange`, before a tab is frozen or discarded), not
+// closed or reloaded. The vote is committed first so the save that follows it
+// through the worker's serial queue contains it.
+//
+// The edit not kept yet needs no engine and is written first, by itself
+// (`writeEdit`), so it lands however the page goes. An edit still at the
+// engine is not in it: hidden, the page writes it when its reply comes
+// (`editMoved`); closed, that edit is lost.
 function saveOnLeave() {
   commitAndSettle();
+  writeEdit();
   saveNow();
 }
 window.addEventListener("pagehide", saveOnLeave);
@@ -26886,6 +26994,10 @@ function bootSubLine(returning) {
       () => restoreBookmarks(ui.marks),
       () => restoreLocks(ui.locks),
       () => restoreHoles(ui.holes),
+      () => {
+        const edit = readEdit(ui.edit);
+        if (edit) editBack = { edit, tick: null, sent: false };
+      },
       () => { if (taste) taste.restore(ui.taste); },
       // `selectBank` re-applies `aria-selected`, which the markup hard-codes
       // onto the first tab — restoring the variable alone would leave the
