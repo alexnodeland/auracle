@@ -1044,13 +1044,40 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   counts it, so every fit shows it). Its slot is the bench's face
   (`setFaceSlot(..., "out", {tree: benchTreeJson})`), so it is never an
   estimate, and its press is the rack's ▶ (`playBench`, `playWaitCancel`).
-- **Fits** keep the well's own chrome clear (`fitRoom`, which `fitBox` frames
-  in): the top line (`PT_TOP_LINE`), the foot (`PT_FOOT`) and, while open,
-  the catalog (`catalogReserve`), as they keep the scope's corner
-  (`scopeReserve`). A fit of the whole patch stops at the readable zoom
+- **The well is three strips** (`#rack-frame`): a line along its top
+  (`#pt-top`), the rack's window (`#rack-well`, holding `#rack-scroll` and
+  what stands over the rack: the edges, the scope, the map) and its foot
+  (`#pt-foot`). The shelf, TEACH and the catalog open over the rack, above
+  the foot. The line and the foot have an opaque ground, and the rack is cut between them, so their words can never be drawn
+  over a module's name (#656). Their heights (`--pt-line`, `--pt-foot`) are
+  the screen's, never what they say, so the rack holds still when a guess
+  lands, the model view comes up or a module is picked up. On a phone on its
+  side it holds still as the edit bar comes too: beside the subtitle where the
+  head has that row, and where it has none (a small phone, or the keys up)
+  `holdWell` keeps the well's height and scrolls the level by what the head
+  grew, and again when the page or the keys' drawer changes size and as PATCH
+  is shown, so the rack is where it would be without the bar. The top line holds
+  the guess's line (`#guess-read`) and the model view's chips (`#pt-worth`,
+  in support.js's order, `worthShown`: settled leans first), a row that scrolls sideways where it is wider than its
+  room (a phone's and any touch screen's scrolls whole, chips first). On a
+  touch screen and under 1000 px wide the selected module's readout reads
+  there too (`.pt-read.sel`), and one thing has the line at a time: what is
+  in hand (`#pick-chip`), else the answer for a place asked about
+  (`askWhatGoes`, until another module is selected, or its ✕), else the
+  readout (`.read-on` on the frame), else the guess's line and the chips.
+  The guess's line stands aside undrawn (`opacity`), never `visibility:
+  hidden`, so its live region still says a new guess; the chips and its ✕,
+  which take the focus, are hidden. With a phone's keys up the foot has no
+  height and none of its controls, and stays in the page for the readout,
+  which is its child.
+- **Fits** frame the patch in the rack's window (`fitRoom`, which `fitBox`
+  frames in), less a margin (`FIT_PAD_X`, `FIT_PAD_Y`), the catalog while it
+  is open (`catalogReserve`) and the scope's corner (`scopeReserve`). A fit
+  of the whole patch stops at the readable zoom
   (`fitRead`, where a name printed larger is at `--t-label`, about 0.65×;
   #519): a patch that does not fit there shows where it starts (its sources)
-  and its top, and the rest pans. After an edit to such a patch (`aimCamera`,
+  and, where it is taller too, the highest of the modules it shows, and the
+  rest pans. After an edit to such a patch (`aimCamera`,
   `fitHolds` in the same room), a camera aimed anywhere but that fit is left
   where it is, aimed by a hand (`viewUserSet`) or by the keys
   (`ensureRackVisible`'s pans and ".", `viewAimed`); another sound
@@ -1074,13 +1101,31 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   pan handler, by the focus arriving on a plate, and by `focusPlate`) marks
   both of a module's groups `.selected`; the readout (`renderSpecDock` into
   `#pt-read`) follows the plate under the pointer (`plateHover`) or the
-  selected one, and a module pointed at in the catalog (`specSubject`). The
+  selected one, and a module pointed at in the catalog (`specSubject`). Under
+  the model view what the model makes of the module (`moduleModelHTML`) is in
+  its line and stands over nothing. The line says what is true of this module
+  here (its lock, what turns it, `without`) before what is true of its kind,
+  because two rows cut the end of a long one and a pointer on a knob can't
+  hover the line for the rest. Under the model view and on a touch screen the
+  two rows scroll: by the wheel, a swipe, and
+  PageDown and PageUp on the module (`scrollModuleLine`), fading where there
+  is more (`markModuleLine`); `setDock` keeps its
+  place when the same module's words change. The
   thing in hand renders into the well's top line (`#pick-chip`'s
   `#pick-armed`), with `pickFeedback` naming the socket under the pointer.
   The selection follows the module across rebuilds (`plateSelUid`), not its
-  key. The belief line (`#belief-row`) is on the same top line, empty without
-  a guess, and yields to the module guess and the thing in hand (CSS `:has`).
+  key. The belief line (`#belief`) is in the head, in the subtitle's place;
+  what adds up to it (`beliefParts`) is the readout's with nothing selected,
+  and on a phone `#belief-parts`, a line under the belief's.
   The scope is off until asked for (`scopeState.mode` defaults to `off`).
+- **The guess's plate** (patch.js `placeOf`, and `drawRunnersUp` for the
+  model view's two more) stands over nothing the rack draws (`drawnBoxes`:
+  the modules, the face at OUT, an input's fan, the cables' words), its two
+  faces included: over the cable it would be patched into, or under it, when
+  that is clear and in view; else where it already stands; else the nearest
+  clear place in view, and past that the nearest one out of view
+  (`clearPlace`). It is asked on every frame the camera moves, so it searches
+  in one pass and writes the line only when its words change.
 - **The catalog** is `#nodebank` inside the frame: `nbSetCollapsed` is its
   open and closed, never saved (`buildNodeBank` closes it at every start);
   `openCatalog`/`closeCatalog`; closing it puts down a module in hand and a
@@ -1115,7 +1160,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   `#nb-aside` from one `trayItemEl`), and TEACH (`setTeach` folds or unfolds
   `#play-duel` over the well; `renderPlayDuel` shows its chip while a pair is
   dealt). The well's edges (`syncEdges`, `nudgeRack`) count the plates whose
-  middles lie past the view.
+  middles lie past the view, and the rack is cut short of a count that shows
+  (`EDGE_CUT`, `.cut-l`, `.cut-r`), so no name runs under it.
 - **First steps** are per level (guide.js `levels`, `setLevel` from
   `levelChanged`), and so is ×: `auracle-guide` keeps `closed` as the levels
   closed (an old `closed: true` reads as PERFORM's). A level's closing line
@@ -2782,9 +2828,9 @@ between such controls (`bannerColumn` in toasts.js: a control within the
 picture's height, at least half as tall, reaching to within `LANE_INSET`
 of a side), still clear of every control and the guide pill. That is
 PATCH's rack while the patch is wider than the well (#519): its edges
-(*n ›*, *‹ n*) run down the well's sides from 48 px below its top to 48 px
-above its foot, and a banner across the screen meets them at every height
-but the well's top, 32 px of free band where one row needs 46. The banner
+(*n ›*, *‹ n*) run down the whole of the rack's sides, between the line along
+the well's top and its foot, and a banner across the screen meets them at
+every height. The banner
 stands left of *n ›*, over the rack's floor above its foot: at 21 to 325
 px across at 390 × 844 (the edge from 333) and 21 to 310 at 375 × 667
 (from 318), and between the two edges once the camera is inside the patch

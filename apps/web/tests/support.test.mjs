@@ -1,11 +1,12 @@
 // Unit tests for support.js: how many sounds in the pool carry each module
 // and each φ coordinate, read off the ranked rows' s-expressions by the token
-// the grammar opens each module's term with.
+// the grammar opens each module's term with; and which families' worth the
+// model view's chips say, in what order.
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { sexprHead, sexprHeads, poolSupport } from "../support.js";
+import { sexprHead, sexprHeads, poolSupport, worthShown } from "../support.js";
 
 // The grammar's own table (auracle-grammar's
 // term::tests::the_sexpr_heads_fixture_is_current): the token
@@ -81,4 +82,25 @@ test("an s-expression's heads are the tokens after each opening parenthesis, an 
   );
   assert.deepEqual([...sexprHeads("")], []);
   assert.deepEqual([...sexprHeads(undefined)], []);
+});
+
+/** A family as `worthShown` is given it: its price's state and figure. */
+const priced = (phi, state, du) => ({ phi, p: { state, du } });
+const shown = (list) => worthShown(list).map((c) => c.phi);
+
+test("the model view's chips say the ones the model is sure of first, then its guesses, each from the one it leans on most either way", () => {
+  assert.deepEqual(
+    shown([
+      priced("n_delay", "flat", 0.9), priced("n_filter", "resolved", 0.1), priced("n_fold", "flat", -1.2),
+      priced("n_vco", "resolved", -0.4), priced("n_supersaw", "resolved", 0.3),
+    ]),
+    ["n_vco", "n_supersaw", "n_filter", "n_fold", "n_delay"],
+  );
+});
+
+test("a family with no figure to say has no chip", () => {
+  assert.deepEqual(
+    shown([{ phi: "n_none", p: null }, ...["unmeasured", "unfitted", "thin", "evicts"].map((state) => priced(state, state, 5)), priced("n_filter", "flat", 0)]),
+    ["n_filter"],
+  );
 });

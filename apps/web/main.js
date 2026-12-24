@@ -176,7 +176,7 @@ for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-pain
 const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
-  { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
+  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
@@ -2807,6 +2807,8 @@ const patchView = createPatch({
   guessFace,
   // The model view is up (hold ⌥, or MODEL): the guess's runners-up show.
   modelOn: () => modelOn,
+  // The guess went to a place asked about, or back to the output's.
+  placeAsked: () => renderSpecDock(),
   words: PATCH_WORDS,
   send: (msg) => send(msg),
   visible: () => currentView === "patch",
@@ -2822,6 +2824,9 @@ const patchView = createPatch({
   rackSvg: () => $("rack-svg"),
   rackFrame: () => rackFrame,
   rackBoxes: () => rackBoxes,
+  // Everything the rack draws a box around: the modules, the face at OUT,
+  // an input's fan.
+  rackDrawn: () => [...rackBoxes.values(), ...(rackOut ? [rackOut] : []), ...rackExtras],
   flowing: () => !!$("rack-svg")?.classList.contains("flowing"),
   paintWireDb: (elx, db) => paintWireDb(elx, db),
   renderRack: () => renderRack(),
@@ -5292,7 +5297,8 @@ function dropToast(el) {
 //    there after a turn, and its status line; EVOLVE's question with its
 //    pips, each card's foot (its name, PLAY and PICK: a row, however short
 //    the name) and the line saying how the pair was dealt; PATCH's, TASTE's
-//    and LEARNING's heads; the guide pill;
+//    and LEARNING's heads, with the line along the top of PATCH's well; the
+//    guide pill;
 //  - the teaching strips and the panels that open over the stage or beside
 //    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
 //    over by hand (#517: EVOLVE's footer was not among them, and the receipt
@@ -5305,7 +5311,7 @@ function dropToast(el) {
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
 const LANE_SURFACES = "#taste-crt, #rack-svg";
-const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
+const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", "#pt-top", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
 // Every `.duel-controls`, not the first: B's buttons are the ones at the
 // lane's edge. EVOLVE POOL among them: with nowhere free at all (EVOLVE on a
@@ -5408,8 +5414,8 @@ function positionToastLane({ fresh = false } = {}) {
   // between such controls (toasts.js `bannerColumn`), the picture nearest
   // the level's foot first, still clear of every control and the guide
   // pill: PATCH's edges (*n ›*, *‹ n*), shown while the patch is wider than
-  // the well, run down the well's sides from 48 px below its top to 48 px
-  // above its foot, and a banner across the screen met the right one at
+  // the well, run down the whole of the rack's sides, between the well's top
+  // line and its foot, and a banner across the screen met the right one at
   // every height (#519). Only a picture with such a control has a column,
   // so PERFORM's, EVOLVE's and the rest's steps below are as they were.
   // Nowhere free of every control (a level crowded at this size: PERFORM on
@@ -6055,6 +6061,7 @@ function levelChanged(prev, name, { chosen = false } = {}) {
     if (name === "perform") perform.show();
     else perform.hide();
   }
+  if (name === "patch") holdWellAgain();
   if (name === "patch") refitRack();
   if (name === "patch") patchView.shown();
   else patchView.hidden();
@@ -13783,7 +13790,14 @@ function renderSubject() {
     laneWaitingText(),
   ].filter(Boolean);
   // "(edited)", the same words the keybar and PERFORM use for the same fact.
-  nameEl.textContent = `${benchName(wb.subjectId)}${wb.dirty ? dirtySuffix() : ""}`;
+  // In a span: on a phone on its side the edit bar alone says it's edited.
+  nameEl.textContent = benchName(wb.subjectId);
+  if (wb.dirty) {
+    const why = document.createElement("span");
+    why.className = benchDirtyWhy && benchDirtyWhy !== "edited" ? "" : "edited"; // a taken offer is still named
+    why.textContent = dirtySuffix();
+    nameEl.append(why);
+  }
   nameEl.title = nameEl.textContent;
   // The family only where the engine has one: a preset's category, and only
   // as it was made (a bred or edited sound has none, plan §6).
@@ -13810,6 +13824,36 @@ function metaSpans(metaEl, parts) {
     .join("");
 }
 
+/** On a phone on its side the edit bar can want a row the head has no room
+ *  for (a small one, or the keys up), and it comes with the first turn of a
+ *  knob: the well keeps its height and its place under the finger, and the
+ *  head goes up past the menu bar instead (`change` shows the bar or puts it
+ *  away; the level scrolls to the rest of the head). */
+const LOW_SCREEN = matchMedia("(max-height: 500px) and (max-width: 999px)");
+function holdWell(change, grows) {
+  const level = $("view-patch");
+  const well = level.querySelector(".play-body");
+  const { top, height } = well.getBoundingClientRect();
+  if (!LOW_SCREEN.matches || !height) return change();
+  if (grows) well.style.minHeight = `${height}px`;
+  change();
+  if (!grows) well.style.minHeight = "";
+  level.scrollTop += well.getBoundingClientRect().top - top;
+}
+/** With the bar up the well has the height and the place it has without it:
+ *  laid out without the bar, then with it. Taken again as the page changes
+ *  size or the keys' drawer goes up or down (shell.js `resized` says so),
+ *  and as PATCH is shown (the bar may have come at another level, with an
+ *  offer taken in PERFORM). */
+function holdWellAgain() {
+  const bar = $("pt-editbar");
+  $("view-patch").querySelector(".play-body").style.minHeight = "";
+  if (bar.hidden || !LOW_SCREEN.matches) return;
+  bar.hidden = true;
+  holdWell(() => { bar.hidden = false; }, true);
+}
+window.addEventListener("resize", holdWellAgain);
+
 /** The edit bar (`#pt-editbar`): shown once the bench has been edited, as
  *  KEEP AS NEW is lit. "N changes" is the undo steps since the sound was
  *  opened (the stack starts empty at every open), so it is the number ⌘Z
@@ -13819,7 +13863,7 @@ function syncEditBar() {
   if (!bar) return;
   const hasRack = !!(wb.rack && wb.rack.modules && wb.rack.modules.length > 0);
   const edited = hasRack && (wb.dirty || editPending);
-  bar.hidden = !edited;
+  if (bar.hidden === edited) holdWell(() => { bar.hidden = !edited; }, edited);
   // ↺'s state is kept whether or not the bar is up, so it is never stale
   // the moment the bar shows. Not `disabled`: a press it cannot serve says
   // why (`revertToOpened`), and a disabled button takes no press at all.
@@ -15396,7 +15440,7 @@ function frameSize() {
  *  outside its box and would otherwise be shaved by an exact fit. */
 function contentBox() {
   if (!rackBoxes.size) return { x: 0, y: 0, w: rackContent.w, h: rackContent.h };
-  const PAD = 18;
+  const PAD = CONTENT_PAD;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const b of [...rackBoxes.values(), ...(rackOut ? [rackOut] : []), ...rackExtras]) {
     if (b.x < x0) x0 = b.x;
@@ -15434,9 +15478,12 @@ function applyView() {
   const vh = h / view.zoom;
   // A soft leash, not a cage: you can push the patch to the frame edge but
   // not past it, so "where did my patch go" needs a bug rather than a flick.
-  const slack = 90 / view.zoom;
-  view.x = clamp(view.x, -vw + slack, rackContent.w - slack);
-  view.y = clamp(view.y, -vh + slack, rackContent.h - slack);
+  // In a well shorter than two leashes (a phone on its side) it is half the
+  // well, or it would hold the patch higher than a fit puts it.
+  const slackX = Math.min(90, w / 2) / view.zoom;
+  const slackY = Math.min(90, h / 2) / view.zoom;
+  view.x = clamp(view.x, -vw + slackX, rackContent.w - slackX);
+  view.y = clamp(view.y, -vh + slackY, rackContent.h - slackY);
   $("rack-svg").setAttribute(
     "viewBox",
     `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`,
@@ -15477,7 +15524,7 @@ function placeOutFace() {
   const has = !!(rackOut && wb.rack && wb.rack.modules && wb.rack.modules.length);
   slot.classList.toggle("hidden", !has);
   if (!has) return;
-  const fr = $("rack-frame").getBoundingClientRect();
+  const fr = $("rack-well").getBoundingClientRect();
   const sv = $("rack-svg").getBoundingClientRect();
   const x = sv.left - fr.left + (rackOut.x - view.x) * view.zoom;
   const y = sv.top - fr.top + (rackOut.y - view.y) * view.zoom;
@@ -15601,13 +15648,18 @@ function paintWithout() {
   if (!was) renderSpecDock();
 }
 
+// How much of the rack's window an edge's count takes, in px: the rack stops
+// short of it (style.css `.rack-scroll.cut-r`), so no name is drawn through
+// the count.
+const EDGE_CUT = 32;
 /** The well's edges, when the patch is wider than the view (the specimen's
- *  ‹ 2 and 3 ›): how many modules' middles lie past each side, and a press
- *  that brings the nearest of them to the middle of the view. */
+ *  ‹ 2 and 3 ›): how many modules' middles lie past each side (or under its
+ *  count), and a press that brings the nearest of them to the middle of the
+ *  view. */
 function rackBeyond() {
   const { w } = frameSize();
-  const l = view.x;
-  const r = view.x + w / view.zoom;
+  const l = view.x + EDGE_CUT / view.zoom;
+  const r = view.x + (w - EDGE_CUT) / view.zoom;
   // The amp and OUT past it are one place: the amp counts as in view once
   // the middle of both is, so a press on the edge brings the face at OUT in
   // with it (a fit that shows where the patch starts can leave it past the
@@ -15626,6 +15678,8 @@ function syncEdges() {
   const R = $("pt-edge-r");
   if (!L || !R) return;
   const b = wb.rack ? rackBeyond() : { left: [], right: [] };
+  $("rack-scroll").classList.toggle("cut-l", b.left.length > 0);
+  $("rack-scroll").classList.toggle("cut-r", b.right.length > 0);
   for (const [el, list, side] of [[L, b.left, "left"], [R, b.right, "right"]]) {
     el.hidden = !list.length;
     if (!list.length) continue;
@@ -15643,15 +15697,16 @@ function nudgeRack(dir) {
   tweenView({ zoom: view.zoom, y: view.y, x: n.cx - w / view.zoom / 2 }, motionMs("--d-move"));
 }
 
-/** 48px of fade on whichever horizontal edge actually has patch beyond it.
+/** 28px of fade on whichever horizontal edge actually has patch beyond it
+ *  (from where an edge's count stops the rack, `syncEdges`).
  *  A hard cut mid-plate says "the window ends here"; a fade says "there is
  *  more this way", and the fitted case keeps its full contrast either side. */
 function updateEdgeFade(vw) {
   const el = $("rack-scroll");
   const l = view.x > 4;
   const r = view.x + vw < rackContent.w - 4;
-  el.style.setProperty("--fade-l", l ? "48px" : "0px");
-  el.style.setProperty("--fade-r", r ? "48px" : "0px");
+  el.style.setProperty("--fade-l", l ? "28px" : "0px");
+  el.style.setProperty("--fade-r", r ? "28px" : "0px");
   el.classList.toggle("faded", l || r);
 }
 
@@ -15975,7 +16030,9 @@ function paintLineage(svg) {
  *  shared by 2"), and it is the same wherever one sits ("prices what, not
  *  where"). A settled lean is drawn solid; one still crossing zero dashed
  *  and called a guess; a family too thin to price, or before the first fit,
- *  gets no chip (the belief line says why). In the well's top right. */
+ *  gets no chip (the belief line says why). Along the well's top line, a
+ *  row that scrolls sideways past what the well's width shows: which, and in
+ *  what order, is support.js's (`worthShown`). */
 function paintWorth(leans = null) {
   const box = $("pt-worth");
   if (!box) return;
@@ -15990,18 +16047,13 @@ function paintWorth(leans = null) {
       fams.set(phi, f);
     }
   }
-  const chips = [];
-  for (const [phi, f] of fams) {
-    const p = socketPrice(f.kind, "insert", null);
-    if (!p || (p.state !== "resolved" && p.state !== "flat")) continue;
-    chips.push({ phi, n: f.n, p });
-  }
-  chips.sort((a, b) => Math.abs(b.p.du) - Math.abs(a.p.du));
-  // No edge drawn because nothing here is settled: said, not left to look
-  // like nothing happened (what the LEANS switch said when it found none).
+  const chips = worthShown([...fams].map(([phi, f]) => ({ phi, n: f.n, p: socketPrice(f.kind, "insert", null) })));
+  // No edge drawn because nothing here is settled: said, and said first, not
+  // left to look like nothing happened (what the LEANS switch said when it
+  // found none).
   const unsettled = leans === 0 && modelOn && !!wb.rack;
   box.hidden = chips.length === 0 && !unsettled;
-  box.innerHTML = chips
+  box.innerHTML = (unsettled ? `<span class="pt-worth-none">no settled lean on anything in this patch yet</span>` : "") + chips
     .map(({ phi, n, p }) => {
       const guess = p.state === "flat";
       const fig = guess ? `${PRICE_SIGN(p.du)} ± ${p.sd.toFixed(2)}` : PRICE_SIGN(p.du);
@@ -16012,9 +16064,31 @@ function paintWorth(leans = null) {
         (n > 1 ? ` <span class="pw-note">· shared by ${n}</span>` : "") +
         `</span>`;
     })
-    .join("") +
-    (unsettled ? `<span class="pt-worth-none">no settled lean on anything in this patch yet</span>` : "");
+    .join("");
 }
+
+// The well's top line where it is wider than its room (style.css `.pt-worth`,
+// and on a touch screen `.pt-lines`, the whole line): a finger swipes it as
+// the browser does; a mouse's wheel, which only turns up and down, moves it
+// sideways too, and so do ← and → on the chips (WebKit scrolls nothing for
+// them there). ⌥ and the wheel are the levels' (shell.js), and ctrl's the
+// page's own.
+const topLineRow = () => [$("pt-worth"), $("pt-top").querySelector(".pt-lines")]
+  .find((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === "auto");
+$("pt-top").addEventListener("wheel", (ev) => {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+  const row = topLineRow();
+  if (!row) return;
+  ev.preventDefault();
+  row.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+}, { passive: false });
+$("pt-worth").addEventListener("keydown", (ev) => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
+  const row = way && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && topLineRow();
+  if (!row) return;
+  ev.preventDefault();
+  row.scrollLeft += way * 80;
+});
 
 /** The family lean on each plate, under the model view only. How many it
  *  drew, or null where it draws none at all (no view, no rack, compact). */
@@ -16131,7 +16205,7 @@ function scopeCapBezel(shell, fr) {
 function scopeReserve(box) {
   const z = { l: 0, r: 0, t: 0, b: 0 };
   const shell = $("scope-shell");
-  const frame = $("rack-frame");
+  const frame = $("rack-well");
   if (!shell || !frame || shell.classList.contains("hidden")) return z;
   const fr = frame.getBoundingClientRect();
   if (!fr.width) return z;
@@ -16155,7 +16229,7 @@ function scopeReserve(box) {
   // legible rack is worth more than an unobstructed corner.
   let sideW = overW <= overH;
   if (box && box.w > 0 && box.h > 0) {
-    const zAt = (dw, dh) => Math.min((fr.width - 40 - dw) / box.w, (fr.height - 40 - dh) / box.h);
+    const zAt = (dw, dh) => Math.min((fr.width - 2 * FIT_PAD_X - dw) / box.w, (fr.height - 2 * FIT_PAD_Y - dh) / box.h);
     const free = zAt(0, 0);
     const byW = zAt(overW, 0);
     const byH = zAt(0, overH);
@@ -16230,9 +16304,13 @@ function scheduleScopeDuck() {
   }, 110);
 }
 
-// What the well's top line and foot take, in px (style.css `.pt-foot`).
-const PT_TOP_LINE = 30;
-const PT_FOOT = 40;
+// A fit's margins inside the rack's window, in px. The well's top line and
+// its foot are strips outside that window (style.css `.pt-top`, `.pt-foot`),
+// so a fit keeps no room for them; `contentBox` has a margin of its own.
+const FIT_PAD_X = 20;
+const FIT_PAD_Y = 8;
+// `contentBox`'s own, in rack units.
+const CONTENT_PAD = 18;
 
 // ---- the readable fit (#519) ----
 // A fit used to hold the whole patch whatever that cost, and on a phone held
@@ -16254,24 +16332,26 @@ function fitRead() {
   }
   return fitReadZoom;
 }
-/** The room a fit of `box` has: the frame, less a margin and the well's
- *  own chrome (the line along its top, the guess and the thing in hand; the
- *  foot, the camera and the readout; the catalog while open), and the
- *  scope's corner where the box would sit under it. `fitBox` frames in it,
- *  and `fitHolds` asks of it. */
+/** The room a fit of `box` has: the rack's window, less a margin, the
+ *  catalog while it is open, and the scope's corner where the box would sit
+ *  under it. `fitBox` frames in it, and `fitHolds` asks of it. */
 function fitRoom(box) {
   const { w, h } = frameSize();
-  const pad = 20;
   const ins = scopeReserve(box);
-  ins.t = Math.max(ins.t, PT_TOP_LINE);
-  ins.b = Math.max(ins.b, PT_FOOT);
   ins.l = Math.max(ins.l, catalogReserve());
-  const availW = Math.max(80, w - pad * 2 - ins.l - ins.r);
-  const availH = Math.max(80, h - pad * 2 - ins.t - ins.b);
-  return { w, h, pad, ins, availW, availH };
+  const availW = Math.max(80, w - FIT_PAD_X * 2 - ins.l - ins.r);
+  const availH = Math.max(60, h - FIT_PAD_Y * 2 - ins.t - ins.b);
+  return { w, h, ins, availW, availH };
+}
+/** The top of the modules a view from `x0` to `x1` (rack units) shows whole
+ *  across, with `contentBox`'s margin over it; `box`'s own when it shows
+ *  none. */
+function topShown(box, x0, x1) {
+  const tops = [...rackBoxes.values()].filter((b) => b.x >= x0 && b.x + b.w <= x1).map((b) => b.y);
+  return tops.length ? Math.max(box.y, Math.min(...tops) - CONTENT_PAD) : box.y;
 }
 function fitBox(box, animate, coMotion, whole = true) {
-  const { w, h, pad, ins, availW, availH } = fitRoom(box);
+  const { w, h, ins, availW, availH } = fitRoom(box);
   // What it takes to hold the box, and no less than the readable fit: past
   // that the patch pans rather than shrinking out of reading.
   const contain = clamp(
@@ -16287,17 +16367,18 @@ function fitBox(box, animate, coMotion, whole = true) {
   allowZoomBelow(Math.min(z, view.zoom));
   // Centre in what is left, not in the whole frame: the reserve is only a
   // reserve if the content is actually placed beside it.
-  const cx = pad + ins.l + availW / 2;
-  const cy = pad + ins.t + availH / 2;
+  const cx = FIT_PAD_X + ins.l + availW / 2;
+  const cy = FIT_PAD_Y + ins.t + availH / 2;
   const t = { zoom: z, x: box.x + box.w / 2 - cx / z, y: box.y + box.h / 2 - cy / z };
   // A patch wider than the well at the readable fit shows where it starts,
   // its sources and what they feed first, as anything read from left to
   // right opens at its beginning: its end is the amp and OUT, the same on
   // every patch, and the face there is the sound in hand's in the menu bar.
   // A taller one shows its top, where the signal path runs (modulators hang
-  // below it).
-  if (box.w * z > availW + 1) t.x = box.x - (pad + ins.l) / z;
-  if (box.h * z > availH + 1) t.y = box.y - (pad + ins.t) / z;
+  // below it): the top of what is shown, or a branch that starts further
+  // along would open a small well on bare panel, its first modules under it.
+  if (box.w * z > availW + 1) t.x = box.x - (FIT_PAD_X + ins.l) / z;
+  if (box.h * z > availH + 1) t.y = (whole ? topShown(box, t.x + ins.l / z, t.x + (w - EDGE_CUT) / z) : box.y) - (FIT_PAD_Y + ins.t) / z;
   // …but the reserve is the weaker of the two promises. At the floor the patch
   // can be bigger than what the reserve leaves, and centring it in a box it
   // overflows spills it equally both ways — half of that spill going straight
@@ -16306,8 +16387,8 @@ function fitBox(box, animate, coMotion, whole = true) {
   // held inside the frame, and the reserve gets whatever is left. A plate under
   // the glass is a nuisance; a plate off the edge is gone.
   const fit = (lo, hi, v) => (lo <= hi ? clamp(v, lo, hi) : v);
-  t.x = fit(box.x + box.w - (w - pad) / z, box.x - pad / z, t.x);
-  t.y = fit(box.y + box.h - (h - pad) / z, box.y - pad / z, t.y);
+  t.x = fit(box.x + box.w - (w - FIT_PAD_X) / z, box.x - FIT_PAD_X / z, t.x);
+  t.y = fit(box.y + box.h - (h - FIT_PAD_Y) / z, box.y - FIT_PAD_Y / z, t.y);
   viewUserSet = false;
   // "Fit what you're on" is the player aiming the camera at a module; the
   // whole patch's fit is the camera back at the patch.
@@ -16457,12 +16538,15 @@ function ensureRackVisible(el) {
   if (!el || !wb.rack) return;
   const r = el.getBoundingClientRect();
   const f = $("rack-svg").getBoundingClientRect();
-  const m = 36;
+  // Clear of the edges by 36 px, or by what a small phone's well has over it.
+  const mx = Math.max(0, Math.min(36, (f.width - r.width) / 2));
+  const my = Math.max(0, Math.min(36, (f.height - r.height) / 2));
   let dx = 0, dy = 0;
-  if (r.left < f.left + m) dx = r.left - (f.left + m);
-  else if (r.right > f.right - m) dx = r.right - (f.right - m);
-  if (r.top < f.top + m) dy = r.top - (f.top + m);
-  else if (r.bottom > f.bottom - m) dy = r.bottom - (f.bottom - m);
+  if (r.left < f.left + mx) dx = r.left - (f.left + mx);
+  else if (r.right > f.right - mx) dx = r.right - (f.right - mx);
+  // One taller than a small phone's well shows its top, where its name is.
+  if (r.top < f.top + my || r.height > f.height) dy = r.top - (f.top + my);
+  else if (r.bottom > f.bottom - my) dy = r.bottom - (f.bottom - my);
   if (dx === 0 && dy === 0) return;
   // The keys moving the camera are the player aiming it (`aimCamera`).
   viewAimed = true;
@@ -17692,7 +17776,7 @@ function openStructMenu(mod, x, y, above) {
       {
         label: "what goes here?",
         sub: `the model’s guess for the ${kindName(owner)}’s ${port} slot · Q`,
-        run: () => patchView.askHere(parentKey),
+        run: () => askWhatGoes(parentKey),
       },
       {
         label: "unplug this modulator",
@@ -17776,7 +17860,7 @@ function openStructMenu(mod, x, y, above) {
   rows.push({
     label: "what goes here?",
     sub: isPlaceholderKey(key) ? "the model’s guess for this empty socket · Q" : "the model’s guess for after it, or its modulation · Q",
-    run: () => patchView.askHere(key),
+    run: () => askWhatGoes(key),
   });
   if (ins === 2) {
     rows.push({
@@ -18973,7 +19057,12 @@ function focusPlate(el, say) {
 // rack's pan handler, which sees every press first).
 $("rack-svg").addEventListener("focusin", (e) => {
   const g = e.target.closest?.("g.mod-group");
-  if (g) selectPlate(g.getAttribute("data-key"));
+  if (!g) return;
+  selectPlate(g.getAttribute("data-key"));
+  // Tabbed to while it is out of the well: the camera brings it in, as it
+  // does for the arrows (nothing here scrolls, so the browser can't). Not for
+  // a press's focus, nor for one a rebuild gives back.
+  if (e.target === g && !restoringFocus && g.matches(":focus-visible")) ensureRackVisible(g);
 });
 
 // The keyboard's knob gesture: presses on one knob less than this far apart
@@ -19001,7 +19090,8 @@ $("rack-svg").addEventListener("keydown", (e) => {
   const plate = e.target.closest?.("g.mod-group");
   // On a plate (the specimen's keys, Plan-008 C2a): ←/→ the next module in
   // signal order, ↑/↓ into its modulators and back out, Home/End the first
-  // module and the last (the amp, at OUT), Enter into its controls, F2 (or
+  // module and the last (the amp, at OUT), PageDown/PageUp the rest of its
+  // line in the readout, Enter into its controls, F2 (or
   // the context-menu key) its structure menu, Delete removes it through the
   // survivor choice, L locks it, / puts a module after it, Q asks what goes
   // here (C2b), Esc leaves it.
@@ -19025,6 +19115,8 @@ $("rack-svg").addEventListener("keydown", (e) => {
     } else if ((e.key === "Home" || e.key === "End") && !e.shiftKey) {
       e.preventDefault();
       focusPlate(e.key === "Home" ? plates[0] : plates[plates.length - 1]);
+    } else if (e.key === "PageDown" || e.key === "PageUp") {
+      if (scrollModuleLine(e.key === "PageDown" ? 1 : -1)) e.preventDefault();
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (knobs.length === 0) return nbAnnounce("This module has no knobs.");
@@ -19061,7 +19153,7 @@ $("rack-svg").addEventListener("keydown", (e) => {
       if (mod.kind === "amp") nbAnnounce("The model’s guess already looks at the amp’s input.");
       else {
         const at = mod.is_mod ? key.replace(/\/m$/, "") : key;
-        patchView.askHere(at, { focus: true });
+        askWhatGoes(at, { focus: true });
         nbAnnounce(`Asking what goes at the ${mod.title || kindName(mod.kind)}.`);
       }
     } else if (e.key.toLowerCase() === "l" && mod && mod.kind !== "amp") {
@@ -21390,7 +21482,9 @@ function nbSpecPaint(kind, chip) {
   card.style.left = `${Math.max(8, Math.min(window.innerWidth - cw - 8, (cat.width ? cat.right : r.right) + 8))}px`;
 }
 
-/** The well's readout (`#pt-read`, at its foot). Four states:
+/** The well's readout (`#pt-read`, at its foot; on a touch screen, whose
+ *  foot the camera and TEACH fill, a selected module's reads on the well's
+ *  top line: style.css `.pt-read.sel`). Four states:
  *  - something in your hand: what it is, its price and ▶ preview (the armed
  *    line, until it moves to the well's top line);
  *  - a socket chosen from the rack, waiting for a module;
@@ -21430,7 +21524,6 @@ function renderSpecDock() {
     }
     $("pick-chip").classList.remove("hidden");
     $("pick-chip").classList.add("armed");
-    $("guess-read").classList.add("held");
     paintPreviewScope(target);
   } else if (pendingTarget) {
     const line = $("pick-armed");
@@ -21439,21 +21532,25 @@ function renderSpecDock() {
       `<b>${esc(pendingTarget.prompt || "pick a module")}</b>` +
       `<span class="sd-hint mono">the socket is chosen; anything dimmed can’t go in it</span>`;
     $("pick-chip").classList.remove("hidden", "armed");
-    $("guess-read").classList.add("held");
   } else {
     const line = $("pick-armed");
     delete line.dataset.armedHtml;
     line.innerHTML = "";
     if (!connectPick) $("pick-chip").classList.add("hidden");
     $("pick-chip").classList.remove("armed");
-    $("guess-read").classList.remove("held");
   }
+  // Under the model view, what adds up to the belief line in the subtitle
+  // (`beliefParts`): the readout's with nothing selected, and on a phone a
+  // line of the head's (`#belief-parts`, shown there only). At rest, nothing.
+  const parts = modelOn && wb.rack ? beliefParts() : null;
+  const head = $("belief-parts");
+  if (head.dataset.html !== (parts || "")) head.innerHTML = head.dataset.html = parts || "";
   const m = specSubject ? MOD_BY_KIND[specSubject] : null;
   if (m) {
     const p = specParts(m);
     setDock(dock, "pt-read open",
-      `<div class="pr-line"><span class="pr-name">${esc(m.name)}</span>` +
-      `<span class="pr-says">${esc(m.blurb)}</span></div>` +
+      `<div class="pr-line"><span class="pr-words"><span class="pr-name">${esc(m.name)}</span> ` +
+      `<span class="pr-says">${esc(m.blurb)}</span></span></div>` +
       `<div class="pr-more">` +
       `<div class="sd-id">${specGlyph(m)}<div class="sd-idtext"><div class="panel-label sd-name">${esc(m.name)}</div>` +
       `<div class="sd-ports mono">${esc(p.ports)}</div></div></div>` +
@@ -21466,11 +21563,8 @@ function renderSpecDock() {
   const key = plateHover ?? plateSel;
   const mod = key != null ? wb.rack?.modules.find((x) => x.key === key) : null;
   if (!mod) {
-    // Under the model view, with nothing selected: what adds up to the
-    // belief line in the subtitle (`beliefParts`). At rest, nothing.
-    const parts = modelOn && wb.rack ? beliefParts() : null;
-    setDock(dock, parts ? "pt-read sel model" : "pt-read rest", parts
-      ? `<div class="pr-line"><span class="pr-name">the patch</span><span class="pr-says pr-belief">${parts}</span></div>`
+    setDock(dock, parts ? "pt-read sel model patch" : "pt-read rest", parts
+      ? `<div class="pr-line"><span class="pr-words"><span class="pr-name">the patch</span> <span class="pr-says pr-belief">${parts}</span></span></div>`
       : "");
     return;
   }
@@ -21482,27 +21576,80 @@ function renderSpecDock() {
     : MOD_BY_KIND[mod.kind]?.blurb || "";
   const model = modelOn && !empty ? moduleModelHTML(mod) : "";
   const wired = empty ? "" : wiredSentence(mod);
+  // What is true of this one, here (its lock, what turns it, the sound
+  // without it), before what is true of every module of its kind: two rows
+  // cut the end of a long line, and pointing at a knob to read which control
+  // turns it leaves no pointer to hover the line with.
   setDock(dock, `pt-read sel${model ? " model" : ""}`,
-    `<div class="pr-line"><span class="pr-name">${esc(name)}</span>` +
-    (which && !empty ? `<span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
-    (says ? `<span class="pr-says">${esc(says)}</span>` : "") +
-    (isModuleLocked(mod) ? `<span class="pr-lock mono">locked</span>` : "") +
-    (wired ? `<span class="pr-wired">${esc(wired)}</span>` : "") +
-    (without.why && without.key === mod.key ? `<span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    `<div class="pr-line" data-of="${esc(String(mod.uid))}"><span class="pr-words"><span class="pr-name">${esc(name)}</span>` +
+    (which && !empty ? ` <span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
+    (isModuleLocked(mod) ? ` <span class="pr-lock mono">locked</span>` : "") +
+    (wired ? ` <span class="pr-wired">${esc(wired)}</span>` : "") +
+    (without.why && without.key === mod.key ? ` <span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    model +
+    (says ? ` <span class="pr-says">${esc(says)}</span>` : "") +
+    `</span>` +
     (!$("out-without").hidden && without.key === mod.key ? `<span class="sr-only">Dashed at OUT: the sound without it, measured.</span>` : "") +
-    `</div>` +
-    model);
+    `</div>`);
+}
+
+/** "What goes here?" at the module `key`. Its line has the well's top line
+ *  until another module is selected, or its ✕. */
+let askedFrom = null; // the module selected as the place was asked about
+function askWhatGoes(key, opts) {
+  askedFrom = plateSel;
+  $("rack-frame").querySelector(".pt-lines").scrollLeft = 0;
+  patchView.askHere(key, opts);
+  renderSpecDock();
 }
 
 /** Write the readout only when what it says changed: it is a live region,
  *  and a knob turn redraws it several times with the same words, each of
  *  them otherwise announced again. */
 function setDock(dock, cls, html) {
-  if (dock.className !== cls) dock.className = cls;
+  const as = dock.className !== cls;
+  if (as) dock.className = cls;
+  // A module's line to read: where it reads along the well's top, the
+  // guess's line steps aside for it (style.css `.read-on`), unless that line
+  // answers a place asked about since the module was selected.
+  const asked = patchView.asking() && plateSel === askedFrom;
+  $("rack-frame").classList.toggle("read-on", cls.includes("sel") && !cls.includes("patch") && !asked);
   if (dock.dataset.html !== html) {
+    // The same module's line, said again (a fit moved its figures): what is
+    // being read in it stays where it is.
+    const [was, down] = [dock.querySelector(".pr-line")?.dataset.of, dock.querySelector(".pr-line")?.scrollTop];
     dock.innerHTML = html;
     dock.dataset.html = html;
-  }
+    const line = dock.querySelector(".pr-line");
+    if (down && was && line?.dataset.of === was) line.scrollTop = down;
+    // The whole of it on hover, where two lines cannot hold it.
+    const said = dock.querySelector(".pr-words");
+    if (said) said.title = said.textContent;
+    markModuleLine();
+  } else if (as) markModuleLine();
+}
+
+/** Which way a module's line goes on past the two rows it shows, where it
+ *  scrolls: the row it goes on from fades (style.css `.more-on`,
+ *  `.more-back`), as the ends of the chips' row do. */
+function markModuleLine() {
+  const line = $("pt-read").querySelector(".pr-line[data-of]");
+  if (!line) return;
+  const rest = getComputedStyle(line).overflowY === "auto" ? line.scrollHeight - line.clientHeight : 0;
+  line.classList.toggle("more-on", rest - line.scrollTop > 2);
+  line.classList.toggle("more-back", rest > 2 && line.scrollTop > 2);
+}
+$("pt-read").addEventListener("scroll", markModuleLine, { capture: true, passive: true });
+new ResizeObserver(markModuleLine).observe($("pt-read"));
+
+/** The rest of a module's line, where it is longer than the two rows it
+ *  shows (style.css `.pr-line`): two rows on (`by` 1) or back. Whether it
+ *  has a rest to show. */
+function scrollModuleLine(by) {
+  const line = $("pt-read").querySelector(".pr-line[data-of]");
+  if (!line || line.scrollHeight - line.clientHeight < 2 || getComputedStyle(line).overflowY !== "auto") return false;
+  line.scrollTop += by * 2 * parseFloat(getComputedStyle(line).lineHeight);
+  return true;
 }
 
 // ---------- which PERFORM controls turn a knob (Plan-008 C2b, the fourth engine fact) ----------
@@ -21566,17 +21713,18 @@ $("rack-svg").addEventListener("focusout", (e) => {
  *  its family's part of this patch's utility, from the exact decomposition
  *  the belief line is (`edit_explain`; a structural coordinate such as
  *  `n_filter`, counted per family), then which way your taste leans on the
- *  family and how much evidence that rests on (`specParts`). Opened over the
- *  well's bottom edge, above the line, as the catalog's description is. */
+ *  family and how much evidence that rests on (`specParts`). In the line,
+ *  before what the module does, so that it stands over no module. */
 function moduleModelHTML(mod) {
   const spec = MOD_BY_KIND[mod.kind];
   if (!spec) return "";
   const c = spec.phi && belief.has ? belief.all.find((x) => x.name === spec.phi) : null;
   const part = c
     ? `<span class="pr-part"><b class="${c.contribution >= 0 ? "up" : "down"}">${esc(niceName(c.name))}</b> ` +
-      `${PRICE_SIGN(c.contribution)} of this patch’s utility.</span><br>`
+      `${PRICE_SIGN(c.contribution)} of this patch’s utility.</span> `
     : "";
-  return `<div class="pr-model sd-model mono">${part}${specParts(spec, benchTheta).belief}</div>`;
+  const said = specParts(spec, benchTheta).belief.replace("<br>", " ");
+  return ` <span class="pr-model">${part}${said}</span>`;
 }
 
 // ---- the selection: plates on the canvas ----
@@ -26518,7 +26666,9 @@ $("warm-skip").onclick = () => {
   // once after a few duels and stays reachable from ⌘K.
   setPref("auracle-warm-deferred", "1");
   closeWarmStart(false);
-  note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
+  // A touch screen has no keys to name, and the guide's pill already says
+  // how to play it there.
+  if (!COARSE) note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
 };
 
 $("warm-go").onclick = () => {
