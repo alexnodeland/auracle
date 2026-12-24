@@ -24,6 +24,10 @@
 // The same at 360 × 612 and 375 × 629, between those and 360 × 640, from which
 // PERFORM held upright stands still: nothing in it scrolls, the keys up or
 // down, the pill up or gone.
+// Under the hood, the other of PERFORM's two tabs, every phone held upright
+// shows as many of the rows whole as it did before PERFORM was made to fit
+// (three from 600 px tall, 360 × 600 too), the pill up or gone, and nothing
+// in it scrolls but the rows.
 // On its side with a notch (844 × 390 with 47 px of it a side, 852 × 393 with
 // 59, 874 × 330 with 62: Chromium's, by CDP) the same again, though the notch
 // leaves PERFORM's columns as narrow as a window 750 px wide does: the names
@@ -232,6 +236,43 @@ test.describe("360 × 640", () => {
     await keys.tap();
     await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
     await still("the keys down, the pill gone");
+  });
+});
+
+/** Under the hood: how many of the rows are whole on the screen, how tall the
+ *  well is, and how far PERFORM itself scrolls. */
+const HOOD = () => {
+  const { __shown: shown, __hit: hit } = window;
+  const whole = [...document.querySelectorAll(".pf-hood-row")].filter((e) => {
+    const r = e.getBoundingClientRect();
+    const b = shown(e);
+    return b && b.top <= r.top + 1 && b.bottom >= r.bottom - 1 && hit(e, r);
+  });
+  const past = ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).map((e) => e.scrollHeight - e.clientHeight);
+  return { rows: whole.length, well: document.querySelector(".pf-well").getBoundingClientRect().height, scrolls: Math.max(...past) };
+};
+
+test.describe("under the hood in what a browser's bars leave", () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+
+  test("under the hood a short phone held upright shows its rows whole, as many as a taller one, and only they scroll", async ({ page, app }) => {
+    await open(page, app);
+    const holds = async (pill, sizes) => {
+      for (const [width, height, rows] of sizes) {
+        await page.setViewportSize({ width, height });
+        const at = `at ${width} × ${height}, the pill ${pill}`;
+        await expect.poll(async () => (await page.evaluate(HOOD)).rows, `the rows whole ${at}`).toBeGreaterThanOrEqual(rows);
+        const { well, scrolls } = await page.evaluate(HOOD);
+        expect(well, `the well's height ${at}`).toBeGreaterThanOrEqual(60);
+        expect(scrolls, `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(1);
+      }
+    };
+    await page.getByRole("tab", { name: "under the hood" }).tap();
+    const tall = [[360, 600, 3], [360, 612, 3], [375, 629, 3], [360, 640, 3], [402, 725, 4]];
+    await holds("up", [[375, 547, 2], ...tall]);
+    await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
+    await expect(page.locator("#guide")).toBeHidden();
+    await holds("gone", [[375, 547, 3], ...tall]);
   });
 });
 

@@ -9678,6 +9678,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .view.perform .pf-well { flex: 1 0 auto; min-height: 80px; }
   .view.perform .pf-right { overflow: visible; }
   body.keys-open .view.perform .pf-right { flex: 1 0 auto; }
+  /* Under the hood the well and the rows share the screen evenly, as on a
+     taller phone, each at least its least: with the well given its own
+     height first, one row of three was left at 360 x 612 (#520). */
+  #view-perform[data-pane="hood"] .pf-left { flex: 1 1 0; min-height: auto; }
+  #view-perform[data-pane="hood"] .pf-right { min-height: auto; }
   .pf-pads { position: sticky; bottom: 0; z-index: 2; padding-bottom: var(--s1); background: var(--rack); box-shadow: 0 calc(-1 * var(--s1)) var(--s2) var(--rack); }
 }
 @media (max-height: 500px) and (max-width: 999px) {
