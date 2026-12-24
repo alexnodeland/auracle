@@ -4900,8 +4900,19 @@ html:not(.engineer) .dn-sig { display: none; }
   #evolve-btn.breeding :is(.eb-line, .eb-room) { display: grid; justify-items: center; }
   #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after { margin-left: 0; }
 }
-/* Upright the bar has its half of the foot, whatever it says. */
-@media (max-width: 700px) and (min-height: 501px) { #evolve-btn.breeding .eb-room { display: none; } }
+/* Upright the bar has its half of the foot beside STOP, whatever it says: 91
+   to 132 px. On one line it was cut off a word after the count, and STOP
+   stood half past the screen's edge. What came back stands under the count
+   there too, over two small lines, in the same 44 px, and
+   STOP is no wider than a finger needs: on a 320 px screen the longest line
+   (rated below) is 73 to 77 px, and beside a wider STOP the bar was 75. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .evolve-wrap .evolve-stop { min-width: 44px; padding-left: var(--s1); padding-right: var(--s1); }
+  #evolve-btn.breeding { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; line-height: 1.1; letter-spacing: 0.02em; }
+  #evolve-btn.breeding .eb-line { display: grid; justify-items: center; white-space: normal; text-align: center; text-wrap: balance; }
+  #evolve-btn.breeding .eb-said { margin-left: 0; font-size: var(--t-label); letter-spacing: 0; text-wrap: balance; }
+  #evolve-btn.breeding .eb-room { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { #evolve-btn.breeding .eb-fill { transition: none; } }
 
 /* ---- a child buds from its seed (main.js `budFrom`, `fadeBeside`) ---- */

@@ -59,6 +59,10 @@
   MEANT** could land on a card. It now moves once at most, off **STOP** as a
   generation begins. The bar keeps one size while it breeds
   (`toasts_keep_clear.spec.js`, #529).
+- **EVOLVE POOL's bar says each walk whole on a phone.** Held upright, a phone
+  cut it off after a word (*WALK 2 OF 10 rated*), with **STOP** half off the
+  screen. What a walk came back as now stands under its count, and **STOP** is
+  whole beside it (`shell_phone.spec.js`, #529).
 - **With the keys up on a phone on its side, the levels' stops no longer
   cover the menu bar or the keys.** The top one stood over the search button.
   The stops now draw closer together where the screen is short, and on one

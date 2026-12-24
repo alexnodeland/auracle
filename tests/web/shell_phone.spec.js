@@ -44,11 +44,16 @@
 //   neither ANOTHER PAIR nor PICK (667 × 331, 874 × 330, 844 × 390, 568 × 320:
 //   it was the foot's third line, under a 330 px tall screen's edge, and a
 //   finger on a card picks rather than scrolls).
+// - While a generation breeds EVOLVE POOL's bar says every outcome of a walk
+//   whole, and it and STOP keep one size (402 × 725, 375 × 547, 320 × 568 and
+//   667 × 331). With type a quarter larger EVOLVE's foot stays inside the
+//   level at 568 × 320.
 // - A phone on its side (844 × 390): KEYS sits under the cross and opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
 const { test, expect, goLevel, landed, setKeys, runCommand } = require("./fixtures");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
+const { generation, BAR_WORDS } = require("./evolve_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const LEVELS = ["learning", "taste", "perform", "patch", "evolve"];
@@ -546,6 +551,53 @@ for (const [width, height] of [[667, 331], [874, 330], [844, 390], [568, 320]]) 
     });
   });
 }
+
+// Upright the bar shares its half of the foot with STOP. At 402 × 725 (an
+// iPhone's Safari, its bars showing) its one line was cut off after a word
+// (*walk 2 of 10 / rated*), and STOP stood half past the screen's edge.
+for (const [width, height] of [[402, 725], [375, 547], [320, 568], [667, 331]]) {
+  test.describe(`a phone breeding, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`at ${width} × ${height} EVOLVE POOL's bar says each walk whole, and keeps one size beside STOP`, async ({ page, app }) => {
+      await app.boot();
+      await app.filled();
+      await goLevel(page, "evolve");
+      await landed(page);
+      const facts = await app.facts();
+      await app.stall("refine");
+      await page.locator("#evolve-btn").tap();
+      const bar = await generation(page, app, facts);
+      expect(bar.map((b) => b.says)).toEqual(BAR_WORDS);
+      expect(bar.filter((b) => b.cut > 0), "what the bar cuts, and by how many px").toEqual([]);
+      expect(new Set(bar.map((b) => b.box)).size, `one size: ${bar.map((b) => b.box).join(", ")}`).toBe(1);
+      await expect(page.locator("#evolve-stop"), "STOP on the screen").toBeInViewport({ ratio: 1 });
+    });
+  });
+}
+
+// With its type a quarter larger the forecast took its whole line, and *what
+// each generation did* ran 48 px past the level's right edge.
+test.describe("larger type on the smallest phone on its side, 568 × 320", () => {
+  test.use({ ...PHONE, viewport: { width: 568, height: 320 } });
+
+  test("with type a quarter larger, EVOLVE's foot stays inside the level at 568 × 320, the forecast at its longest", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "evolve");
+    await landed(page);
+    const past = await page.evaluate(() => {
+      const root = document.documentElement;
+      for (const size of ["--t-label", "--t-value", "--t-body"]) root.style.setProperty(size, `${1.25 * parseFloat(getComputedStyle(root).getPropertyValue(size))}px`);
+      document.getElementById("duel-pred").textContent = "it guessed the other · 100% · fairly sure";
+      const view = document.getElementById("view-evolve");
+      const right = view.getBoundingClientRect().right - parseFloat(getComputedStyle(view).paddingRight);
+      return ["skip-duel", "evolve-btn", "duel-pred", "duel-rule", "lineage-btn"]
+        .map((id) => ({ id, by: Math.round(document.getElementById(id).getBoundingClientRect().right - right) }))
+        .filter(({ by }) => by > 0);
+    });
+    expect(past, "what runs past the level's right edge, and by how much").toEqual([]);
+  });
+});
 
 test.describe("a phone on its side, 844 × 390", () => {
   test.use({ ...PHONE, viewport: { width: 844, height: 390 } });
