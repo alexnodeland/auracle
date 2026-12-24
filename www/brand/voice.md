@@ -541,6 +541,9 @@ banned-words check in `make dev-check` reads the list after it.
 | *it leans brighter* / *it leans brighter?* | Under the model view, the line under a PERFORM control in place of its caption, and its aria-description: it names the way your taste leans with the palette's comparative (*softer*, *more restless*), and a **?** while it is a guess | it leans bright (the control's end word) |
 | **knob** | One setting of one module | parameter (outside the reference), dial |
 | **control** | A named control on PERFORM (BRIGHT, MOTION), or the WANDER control | dial, macro |
+| **LFO 1 rate**, **LFO 2 rate** | A knob of one of two modules of one kind, the two numbered left to right as the rack lays them out, everywhere a knob is named: PERFORM's captions, tooltips, toasts, HOW IT WORKS and UNDER THE HOOD, and PATCH's knobs (a plate's silkscreen is its title alone) (approved by the maintainer, 2026-11-01) | LFO rate (for either of two), LFO A, the second LFO |
+| **3 of 9** | UNDER THE HOOD's heading when its rows don't all fit: how many are in sight, of how many, the edge that cuts the rest faded (approved by the maintainer, 2026-11-01) | 3/9, more…, scroll for more |
+| *None of the controls turns a knob on this sound.* | UNDER THE HOOD with no rows, once every control is measured and none turns any of the sound's knobs, where the pane was blank (approved by the maintainer, 2026-11-01) | Nothing to show, no knobs mapped, empty |
 | **figure**, **answer** | What ? on a control opens: its **answer** (BRIGHT · WHAT IT DOES), a **figure** of what the engine measured and a sentence; the guide's words, the app shows the title | tooltip, popover, explanation, help |
 | **lesson** | A short walk through one idea on the sound in hand, opened from an answer: **LEARN: WHAT A FILTER DOES** | tutorial, course, guide (that is the site) |
 | **cutoff** | Where a filter starts cutting, in the knob's own unit: *cutoff 3.7 kHz* | corner frequency, fc, passband edge |

@@ -9,13 +9,18 @@
 // is left out while it is in hand (its `skip`: PERFORM's turn on a sound none
 // of the controls reach, #480), pip and all, and comes back with a sound that
 // has one. A level's closing line is said once: when the steps it shows are
-// done, and not again when a step left out comes back and is done.
+// done, whichever level the last was done on, and not again when a step left
+// out comes back and is done. It counts as said from when it is on the
+// screen: while the pill is off it (another level up, the keys up on a short
+// phone on its side, a toast over the pill, the page reloaded), the line
+// waits for the pill to be back. × ends the wait with the steps.
 //
 // What has been done is the player's, kept in localStorage as
-// `auracle-guide` ({done: [ids], closed: [levels], ended: [levels]}),
-// JS-owned. × stops one level's steps: PERFORM's × leaves PATCH's to show.
-// `ended` is the levels whose closing line has been said, kept with the rest
-// so a reload doesn't say it again. A `closed: true` from before the levels
+// `auracle-guide` ({done: [ids], closed: [levels], ended: [levels], owed:
+// [levels]}), JS-owned. × stops one level's steps: PERFORM's × leaves
+// PATCH's to show. `ended` is the levels whose closing line has been said
+// and `owed` those whose line waits, kept with the rest so a reload neither
+// says one again nor loses it. A `closed: true` from before the levels
 // had their own (C1, when PERFORM's were the only steps) reads as PERFORM's.
 // A record from before `ended` reads as no line said: whoever heard one then
 // had done every step it closed, and hears it again only after steps added
@@ -31,7 +36,7 @@ export const OLD_STEPS_KEY = "auracle-perform-steps";
  *  (`migrated` true: the caller writes the new key and removes the old).
  *  Anything unreadable is a fresh start. Pure, for the unit tests. */
 export function readGuide(get) {
-  const fresh = { done: [], closed: [], ended: [], migrated: false };
+  const fresh = { done: [], closed: [], ended: [], owed: [], migrated: false };
   const levels = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string"))] : []);
   let raw = null;
   try {
@@ -44,7 +49,7 @@ export function readGuide(get) {
       const v = JSON.parse(raw);
       const done = Array.isArray(v?.done) ? v.done.filter((x) => typeof x === "string") : [];
       const closed = v?.closed === true ? ["perform"] : levels(v?.closed);
-      return { done: [...new Set(done)], closed, ended: levels(v?.ended), migrated: false };
+      return { done: [...new Set(done)], closed, ended: levels(v?.ended), owed: levels(v?.owed), migrated: false };
     } catch {
       return fresh;
     }
@@ -59,7 +64,7 @@ export function readGuide(get) {
   try {
     const v = JSON.parse(old);
     const done = Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
-    return { done: [...new Set(done)], closed: [], ended: [], migrated: true };
+    return { ...fresh, done: [...new Set(done)], migrated: true };
   } catch {
     return { ...fresh, migrated: true };
   }
@@ -83,8 +88,10 @@ export function stepsShown(steps, level, done) {
  *  pill again when what a step says or skips may have changed; `ends` is
  *  each level's closing line, said once, when the last step it shows is
  *  done: a level whose line was said (`ended`) doesn't say it again when a
- *  step left out comes back and is done. */
-export function createGuide({ el, ends = {} }) {
+ *  step left out comes back and is done. `up()` is whether the page is up
+ *  yet (its boot veil gone): a line kept from the last visit waits for it,
+ *  and for the `refresh()` that says so. */
+export function createGuide({ el, ends = {}, up = () => true }) {
   const steps = [];
   let level = "perform";
   let ending = 0; // the closing line's timer
@@ -92,9 +99,10 @@ export function createGuide({ el, ends = {} }) {
   const done = new Set(st.done);
   const closed = new Set(st.closed); // the levels whose × was pressed
   const ended = new Set(st.ended); // the levels whose closing line was said
+  const owed = new Set(st.owed); // the levels whose closing line has not been on screen yet
   const save = () => {
     try {
-      localStorage.setItem(GUIDE_KEY, JSON.stringify({ done: [...done], closed: [...closed], ended: [...ended] }));
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ done: [...done], closed: [...closed], ended: [...ended], owed: [...owed] }));
     } catch {
       /* a per-viewer convenience; in memory is enough for this visit */
     }
@@ -117,10 +125,58 @@ export function createGuide({ el, ends = {} }) {
     const { here, now } = stepsShown(steps, l, done);
     return here.length > 0 && !now;
   };
+  // On the screen: drawn, not clipped to a pixel (style.css, the pill waiting
+  // for the keys to go down), and no toast standing over it (main.js
+  // `laneOverGuide`).
+  const inSight = () => el.getBoundingClientRect().width > 1 && !el.classList.contains("under-toast");
+  // This level's closing line is to be said now.
+  const due = () => owed.has(level) && up() && allDoneOn(level);
+  // The closing line: every pip filled and one line saying what the loop was.
+  // From when it is in sight it is said, and in a few seconds the pill goes.
+  function close() {
+    if (el.dataset.level !== level || !el.querySelector(".all")) {
+      el.innerHTML = "";
+      el.dataset.level = level;
+      el.classList.remove("hidden");
+      const pill = make("div", "next pf-steps");
+      pill.setAttribute("role", "status");
+      const pips = make("span", "pips");
+      pips.setAttribute("aria-hidden", "true");
+      for (const s of stepsShown(steps, level, done).here) pips.append(make("i", "done"));
+      pill.append(pips, make("span", "pf-step done all", ends[level]));
+      el.append(pill);
+    }
+    if (!inSight()) return;
+    owed.delete(level);
+    ended.add(level);
+    save();
+    ending = setTimeout(() => {
+      ending = 0;
+      render();
+    }, 7000);
+  }
+  // The pill gone from the screen in the line's few seconds, or back on it
+  // with a line due: the keys up or down, or a toast come over it (one that
+  // follows the player from another level lands after the line is up) or gone
+  // from it. Its seconds start again when it is back. (Only a line that is
+  // due: anything else drawn here would change the class it watches, for
+  // ever.)
+  const watch = () => {
+    if (ending && !inSight()) {
+      clearTimeout(ending);
+      ending = 0;
+      ended.delete(level);
+      owed.add(level);
+      save();
+    } else if (!ending && due()) close();
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(watch).observe(el);
+  if (typeof MutationObserver === "function") new MutationObserver(watch).observe(el, { attributes: true, attributeFilter: ["class"] });
   // The pill: pips, the step, ×. A status, so a screen reader hears each new
   // step once.
   function render() {
     if (ending) return;
+    if (due()) return close();
     el.innerHTML = "";
     const { here, now } = stepsShown(steps, level, done);
     el.dataset.level = level;
@@ -147,6 +203,7 @@ export function createGuide({ el, ends = {} }) {
     const at = level;
     x.onclick = () => {
       closed.add(at);
+      owed.delete(at); // a line that waited for a step to come back, too
       save();
       render();
     };
@@ -158,6 +215,9 @@ export function createGuide({ el, ends = {} }) {
     setLevel(l) {
       if (level === l) return;
       level = l;
+      // A closing line still up is the level's it closed.
+      clearTimeout(ending);
+      ending = 0;
       render();
     },
     /** Ticks off what was done before these steps existed (a walkthrough the
@@ -173,29 +233,14 @@ export function createGuide({ el, ends = {} }) {
     },
     done(id) {
       if (done.has(id) || !steps.some((s) => s.id === id)) return;
-      const wasOpen = !closed.has(level) && !allDoneOn(level);
-      done.add(id);
-      // The level's last step, and its line not said yet (a step left out
+      // A level whose last step this is owes its line, whichever level is up
+      // (TASTE reached from EVOLVE is PERFORM's), and once (a step left out
       // that came back after it, the turn, ends with no second line).
-      const closing = allDoneOn(level) && wasOpen && ends[level] && !ended.has(level);
-      if (closing) ended.add(level);
+      const open = Object.keys(ends).filter((l) => !closed.has(l) && !ended.has(l) && !allDoneOn(l));
+      done.add(id);
+      for (const l of open) if (allDoneOn(l)) owed.add(l);
       save();
-      if (!closing) return render();
-      // Its pip fills and one line says what the loop was, for a few
-      // seconds, then the pill goes.
-      el.innerHTML = "";
-      el.classList.remove("hidden");
-      const pill = make("div", "next pf-steps");
-      pill.setAttribute("role", "status");
-      const pips = make("span", "pips");
-      pips.setAttribute("aria-hidden", "true");
-      for (const s of stepsShown(steps, level, done).here) pips.append(make("i", "done"));
-      pill.append(pips, make("span", "pf-step done all", ends[level]));
-      el.append(pill);
-      ending = setTimeout(() => {
-        ending = 0;
-        render();
-      }, 7000);
+      render();
     },
     // A step's words follow the sound (PERFORM's "Turn BRIGHT…").
     refresh() {

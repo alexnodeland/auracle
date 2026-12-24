@@ -12,6 +12,11 @@ const V = new URL(self.location.href).searchParams.get("v") || Date.now();
 let engine = null;
 let WasmEngine = null;
 let glue = null; // the wasm-bindgen module: its free functions (`farm_walk`)
+// words.js's rule for naming a rack's knobs (`rackKnobNames`: two modules of
+// one title numbered, LFO 1 and LFO 2), so the names a tree carries to
+// PERFORM (`names`) are the ones every place says (#526). Imported at
+// `init`, beside the engine, before anything can be named.
+let rackKnobNames = null;
 
 // ---------- replies ----------
 //
@@ -2496,14 +2501,16 @@ function performFirst(json) {
 // `[[addr, module, label], …]`, riding with the tree to the voices beside
 // `first`, so PERFORM's controls name their knobs as PATCH's rack will from
 // the moment the sound opens, where they read the last sound's rack until
-// the bench's of this one came back (#532). Undefined from a binary
-// without it, or when the rack can't be read: PERFORM then names a knob by
-// its label until the bench's rack lands.
+// the bench's of this one came back (#532). `module` is the module as every
+// place names it: its title, numbered where the rack has two of it, left
+// to right as the rack lays them out ("lfo 1", "lfo 2": words.js
+// `rackKnobNames`, #526). Undefined from a binary without it, or when the
+// rack can't be read: PERFORM then names a knob by its label until the
+// bench's rack lands.
 function knobNamesOf(describe) {
   try {
     const rack = JSON.parse(describe());
-    const out = [];
-    for (const mod of rack.modules) for (const k of mod.knobs || []) out.push([k.addr, mod.title || "", k.label || ""]);
+    const out = rackKnobNames(rack.modules);
     return out.length ? out : undefined;
   } catch (_) {
     return undefined;
@@ -3606,9 +3613,10 @@ async function drainNow() {
   }
 }
 
-// One of the engine's two files, on its way (`loading`). Lost, the error says
-// which and is marked `lost`, so main can tell a file that did not arrive from
-// an engine that did and would not run (`boot_failed`, #629).
+// A file the engine starts from (its glue, its binary, words.js for the names
+// of knobs), on its way (`loading`). Lost, the error says which and is marked
+// `lost`, so main can tell a file that did not arrive from an engine that did
+// and would not run (`boot_failed`, #629).
 async function engineFile(name, loading) {
   try {
     return await loading;
@@ -3649,9 +3657,14 @@ async function dispatch(m) {
       // a degraded state rather than hanging on it.
       let readied = false;
       try {
+        // Asked for while the engine compiles: words.js imports nothing. Lost,
+        // it is a lost file as the engine's own two are.
+        const words = engineFile("words.js", import(`./words.js?v=${V}`));
+        words.catch(() => {}); // awaited below
         const mod = await engineFile("auracle_wasm.js", import(`./pkg/auracle_wasm.js?v=${V}`));
         await startEngine(mod, m.module);
         glue = mod;
+        ({ rackKnobNames } = await words);
         WasmEngine = mod.WasmEngine;
         engine = new WasmEngine(BigInt(m.seed >>> 0), m.poolSize);
         knobTableFetch();

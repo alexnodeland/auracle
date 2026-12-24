@@ -16,6 +16,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+// The rule the worker names a rack's knobs by, which it imports at `init`
+// (`rackKnobNames`): handed to the lifted `knobNamesOf` as worker.js has it.
+import { rackKnobNames } from "../words.js";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const workerSrc = read("../worker.js");
@@ -288,6 +291,7 @@ test("a bench edit's early tree and an open's early tree are not its last reply:
   const w = worker({}, {
     lifts: ["dispatch", "postLiveTree", "postBench", "performFirst", "knobNamesOf", "namesOf"],
     engine: benchEngine(),
+    stubs: { rackKnobNames },
     prelude: ["let performControls;"],
   });
   await w.runMessage({ type: "edit_structure", op: { insert: "vcf" }, rid: 1 });
@@ -316,7 +320,7 @@ test("a first wiring is asked for the panel the last measurement named, and an e
   const w = worker({}, {
     lifts: ["dispatch", "postLiveTree", "postBench", "performFirst", "knobNamesOf", "namesOf"],
     engine,
-    stubs: { holdFloor: async () => {}, measure: async () => {} },
+    stubs: { holdFloor: async () => {}, measure: async () => {}, rackKnobNames },
     prelude: ["let performControls;", "const treesSent = new Map([[4, \"(tree)\"]]);"],
     returns: ["treesSent"],
   });

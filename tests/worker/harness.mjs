@@ -38,12 +38,15 @@ const WEB = new URL("../../apps/web/", import.meta.url);
 const WORKER_URL = new URL("worker.js", WEB).href;
 const WASM = new URL("pkg/auracle_wasm_bg.wasm", WEB);
 const GLUE = new URL("pkg/auracle_wasm.js", WEB).href;
+const WORDS = new URL("words.js", WEB).href;
 // The worker's `?v=`, which it imports its glue with: the harness imports the
 // same URL, so both hold one module and one `WasmEngine`.
 const V = "harness";
 // The stamp the worker is given when its glue is to be lost: a URL of its own,
 // since the harness has the real one loaded already.
 const V_LOST = "lost";
+const V_NO_WORDS = "lost-words"; // …and when its words.js is
+const LOST = [`${GLUE}?v=${V_LOST}`, `${WORDS}?v=${V_NO_WORDS}`];
 
 /** How long a wait on the engine may take before the test fails: renders on
  *  a loaded runner, never a claim about speed. The slowest whole test seen
@@ -63,14 +66,14 @@ async function host() {
   if (typeof nodeModule.registerHooks === "function") {
     nodeModule.registerHooks({
       load(url, context, next) {
-        if (url === `${GLUE}?v=${V_LOST}`) throw new TypeError("Failed to fetch dynamically imported module");
+        if (LOST.includes(url)) throw new TypeError("Failed to fetch dynamically imported module");
         if (url.split("?")[0] !== WORKER_URL) return next(url, context);
         return { format: "module", source: readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
       },
     });
   } else {
     const hook = `export async function load(url, context, next) {
-      if (url === ${JSON.stringify(`${GLUE}?v=${V_LOST}`)}) throw new TypeError("Failed to fetch dynamically imported module");
+      if (${JSON.stringify(LOST)}.includes(url)) throw new TypeError("Failed to fetch dynamically imported module");
       if (url.split("?")[0] !== ${JSON.stringify(WORKER_URL)}) return next(url, context);
       return { ...(await next(url, { ...context, format: "module" })), format: "module", shortCircuit: true };
     }`;
@@ -88,14 +91,15 @@ async function host() {
   const say = (h) => parentPort.postMessage({ __harness: h });
 
   // What goes wrong with the engine's files, when the test asks for it:
-  // `{ glue: true }` loses the glue; `{ wasm: n }` loses the first `n`
+  // `{ glue: true }` loses the glue and `{ words: true }` words.js;
+  // `{ wasm: n }` loses the first `n`
   // requests for the wasm (`status`: answered with that status instead);
   // `{ refused: true }` is a browser that will not run it.
   const fault = workerData.fault || {};
   let wasmAsked = 0;
 
   globalThis.self = globalThis;
-  self.location = { href: `${WORKER_URL}?v=${fault.glue ? V_LOST : V}` };
+  self.location = { href: `${WORKER_URL}?v=${fault.glue ? V_LOST : fault.words ? V_NO_WORDS : V}` };
   // The stand-in IndexedDB, when the test asked for one (`idb`), starting
   // from what it handed over.
   const idb = workerData.idb ? fakeIndexedDB({ dbs: workerData.idb }) : null;

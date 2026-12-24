@@ -176,7 +176,7 @@ const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
-  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
+  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
@@ -199,7 +199,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel,
+  dealRule, jobEta, knobLabel, knobName, keepTogether, longestOf, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -330,6 +330,7 @@ const guide = createGuide({
     perform: "That is the loop. Every offer you hear, then take or pass, teaches it what you like.",
     patch: "That is the patch: turn it, lock what you love, and ⚡ breeds around what you kept.",
   },
+  up: () => $("boot").classList.contains("done"),
 });
 // PATCH's first steps (Plan-008 C2a; they were the bench's one-line tour):
 // play it, turn a knob, lock what you love, ⚡. Each ticks off when it
@@ -5205,10 +5206,18 @@ function dropToast(el) {
 //    time along the map's foot, its label with it: on a narrow map with the
 //    height for it the label is a row of its own over the track, neither a
 //    control nor a head, and a phone's banner stood on it (#529).
+//  - B in PERFORM's well while it holds an offer or grows one (LANE_FACES):
+//    its face, its label and its words are what the player is deciding on,
+//    so a toast stands over them only where nowhere else is free of every
+//    control (it takes no press, and a control comes first).
 // What it may stand over is a level's picture (LANE_PICTURES): PERFORM's
 // well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels;
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
+const LANE_FACES = [".pf-offer", ".pf-offer-body"];
+// The two faces and B's words, as they are drawn (`drawn`).
+const LANE_DRAWN = [".pf-faces .pf-face > img.face"];
+const LANE_WORDS = [".pf-offer-label", ".pf-offer-body"];
 const LANE_SURFACES = "#taste-crt, #rack-svg";
 const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", "#pt-top", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
@@ -5233,6 +5242,10 @@ const PHONE_FROM_TOP = new Set(["evolve"]);
 // The narrowest a toast is made to stand inside a picture, in px: a few
 // words to a line and its action beside them.
 const LANE_NARROWEST = 240;
+// …and beside a picture's corner, or inside a tablet's narrow well, where its
+// words may take a line more: only where every other place would cover a
+// control.
+const LANE_BESIDE = 200;
 // A finger on the banner (a swipe under way): the lane is not moved under it.
 let laneTouched = false;
 // A mouse or a pen resting on the lane, from its own pointerenter and
@@ -5307,7 +5320,7 @@ function positionToastLane({ fresh = false } = {}) {
     : { left: (stage ? stage.left : 0) + 8, right, top: ceiling, bottom: floor };
   const level = document.body.dataset.level;
   const prefer = phone ? (PHONE_FROM_TOP.has(level) ? "top" : "bottom") : "corner";
-  const { reserved, pictures, strips, guide } = laneObstacles();
+  const { reserved, faces, drawn, pictures, strips, guide } = laneObstacles();
   // On a phone, a banner across the screen that meets a control standing
   // along a picture's side is first narrowed to the picture's inside
   // between such controls (toasts.js `bannerColumn`), the picture nearest
@@ -5334,6 +5347,23 @@ function positionToastLane({ fresh = false } = {}) {
   //    at its own shape and then, where the column is LANE_NARROWEST or
   //    wider, one row (at its own shape the action goes under the words
   //    when they need the room);
+  //  - while B holds an offer, on a wider screen, all of these again in the
+  //    well's empty part, clear of the two faces as they are drawn and B's
+  //    words: a slot in a tall well is taller than its picture (a tablet
+  //    held upright, 768 x 1024 with the keys on two lines: 120 px are empty
+  //    over the faces, and no other band is left);
+  //  - on a screen wider than a phone's, inside a picture narrower than
+  //    LANE_NARROWEST too (`slim`): on a tablet held upright PERFORM's
+  //    controls keep their width and the well is 241 px (768 x 1024), and
+  //    NEXT's toast stood on UNDER THE HOOD's rows;
+  //  - then all of these again over B: a control is never
+  //    covered to keep B clear (on a phone at 375 × 667 with the guide pill
+  //    gone, the well is the one band free of every control);
+  //  - then over B in the part of the well beside its corner's buttons
+  //    (toasts.js `besideCorner`): at 360 × 640 with the pill gone, 37 px are
+  //    left between those buttons and BLEND, and a banner needs 46; and
+  //    there as one row: at 375 × 547 (an iPhone SE in Safari) with the pill
+  //    gone the well is 82 px tall, and every other band is a control's;
   //  - then clear of the teaching strips and the panels at least, as the
   //    lane always was, and failing that, its corner.
   const yielding = guide ? reserved.filter((r) => r !== guide) : reserved;
@@ -5349,10 +5379,13 @@ function positionToastLane({ fresh = false } = {}) {
   const deal = $("skip-duel")?.getBoundingClientRect();
   const pool = $("evolve-btn")?.getBoundingClientRect();
   const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
-  const narrower = phone ? [] : [...pictures, ...foot]
+  const inside = phone ? [] : [...pictures, ...foot]
     .map((p) => ({ p, w: Math.floor(p.right - p.left - 2 * LANE_INSET) }))
-    .filter(({ w }) => w < size.w && w >= LANE_NARROWEST)
+    .filter(({ w }) => w < size.w)
     .sort((a, b) => (bounds.right - a.p.right) + (bounds.bottom - a.p.bottom) - ((bounds.right - b.p.right) + (bounds.bottom - b.p.bottom)));
+  const narrower = inside.filter(({ w }) => w >= LANE_NARROWEST);
+  const slim = SHORT_SCREEN.matches ? [] : inside.filter(({ w }) => w < LANE_NARROWEST && w >= LANE_BESIDE);
+  const within = (alsoClear) => slim.map(({ w }) => ({ keep: [...yielding, ...alsoClear], shape: () => { holder.style.maxWidth = `${w}px`; } }));
   const columns = phone ? pictures
     .map((p) => ({ p, c: bannerColumn(p, yielding) }))
     .filter(({ c }) => c)
@@ -5363,16 +5396,35 @@ function positionToastLane({ fresh = false } = {}) {
     holder.style.left = `${Math.round(c.left)}px`;
     holder.style.right = `${Math.round(window.innerWidth - c.right)}px`;
   };
+  const ownShape = () => {
+    holder.classList.remove("tight");
+    holder.style.maxWidth = "";
+  };
+  const ladder = (alsoClear) => {
+    const all = [...reserved, ...alsoClear];
+    const less = [...yielding, ...alsoClear];
+    return [
+      { keep: all, shape: ownShape },
+      ...columns.map((c) => ({ keep: all, column: true, shape: inColumn(c, false) })),
+      ...(guide ? [{ keep: less }] : []),
+      ...(phone ? [{ keep: less, shape: () => holder.classList.add("tight") }] : []),
+      ...narrower.map(({ w }) => ({ keep: less, shape: () => { holder.style.maxWidth = `${w}px`; } })),
+      ...columns.flatMap((c) => [
+        ...(guide ? [{ keep: less, column: true, shape: inColumn(c, false) }] : []),
+        ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: less, column: true, shape: inColumn(c, true) }] : []),
+      ]),
+    ];
+  };
+  const beside = phone ? pictures
+    .map((p) => besideCorner(p, yielding))
+    .filter((c) => c && c.right - c.left >= LANE_BESIDE) : [];
   const rungs = [
-    { keep: reserved },
-    ...columns.map((c) => ({ keep: reserved, column: true, shape: inColumn(c, false) })),
-    ...(guide ? [{ keep: yielding }] : []),
-    ...(phone ? [{ keep: yielding, shape: () => holder.classList.add("tight") }] : []),
-    ...narrower.map(({ w }) => ({ keep: yielding, shape: () => { holder.style.maxWidth = `${w}px`; } })),
-    ...columns.flatMap((c) => [
-      ...(guide ? [{ keep: yielding, column: true, shape: inColumn(c, false) }] : []),
-      ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: yielding, column: true, shape: inColumn(c, true) }] : []),
-    ]),
+    ...(faces.length ? ladder(faces) : []),
+    ...(faces.length && !phone ? [...ladder(drawn), ...within(drawn)] : []),
+    ...ladder([]),
+    ...within([]),
+    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, false) })),
+    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, true) })),
   ];
   let kept = reserved;
   let at = null;
@@ -5397,7 +5449,7 @@ function positionToastLane({ fresh = false } = {}) {
     kept = rung.keep;
     if (at) break;
   }
-  if (!at && narrower.length) {
+  if (!at && inside.length) {
     holder.style.maxWidth = "";
     size = measured();
   }
@@ -5493,13 +5545,26 @@ function laneObstacles() {
     return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true;
   };
   const rect = (el) => restingRect(el);
+  // A large face as it is drawn: its vessel's box (`FACE_OPTS`, the same for
+  // every sound) in its picture, which is whole in its slot at its own
+  // proportions (`object-fit: contain`): in a slot taller than it needs, the
+  // well over it is empty.
+  const vessel = (img) => {
+    const r = rect(img);
+    const kind = img.parentElement.dataset.kind;
+    if (!FACE_FLUID.has(kind)) return r;
+    const [w, h] = FACE_SIZE[kind];
+    const { box } = FACE_OPTS[kind]();
+    const k = Math.min(r.width / w, r.height / h);
+    return new DOMRect(r.left + (r.width - w * k) / 2 + box.x * k, r.top + (r.height - h * k) / 2 + box.y * k, box.w * k, box.h * k);
+  };
   const all = (sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown);
   const strips = [...all(LANE_STRIPS), ...all(LANE_COLUMNS)].map(rect);
   const html = document.documentElement;
-  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], pictures: [], strips: [], guide: null };
+  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], faces: [], drawn: [], pictures: [], strips: [], guide: null };
   const bank = $("bank");
   if (document.body.classList.contains("bank-open") && bank && getComputedStyle(bank).position === "fixed") {
-    return { reserved: [rect(bank)], pictures: [], strips: [rect(bank)], guide: null };
+    return { reserved: [rect(bank)], faces: [], drawn: [], pictures: [], strips: [rect(bank)], guide: null };
   }
   const stage = document.querySelector(".stage");
   // The guide pill's controls are its own: it is kept clear of whole, and
@@ -5508,9 +5573,13 @@ function laneObstacles() {
   const controls = stage ? [...stage.querySelectorAll(LANE_CONTROLS)].filter((el) => !el.closest(LANE_SURFACES) && !(pill && pill.contains(el)) && shown(el)) : [];
   // Measured as the pill is, standing aside for a toast or not: one hidden
   // under the toast is still the pill, back once the toast moves off it.
-  const guide = pill && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") && rect(pill).width > 0 : shown(pill)) ? rect(pill) : null;
+  // Clipped to a pixel (PERFORM on a short phone on its side with the keys
+  // up, where it is only read), it is in nothing's way.
+  const guide = pill && rect(pill).width > 1 && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") : shown(pill)) ? rect(pill) : null;
   return {
     reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips],
+    faces: all(LANE_FACES).map(rect),
+    drawn: [...all(LANE_DRAWN).map(vessel), ...all(LANE_WORDS).map(rect)],
     pictures: all(LANE_PICTURES).map(rect),
     strips,
     guide,
@@ -5529,7 +5598,7 @@ function laneObstacles() {
 // moves past the patch's ends (a banner over the rack on a phone is narrowed
 // beside them). PERFORM builds its parts after boot, so what is watched is
 // gathered each time the lane is placed.
-const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
+const LANE_WATCH = [...LANE_FACES, ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
 let laneFrame = 0;
 function laneLater() {
   if (laneFrame || !$("toasts")?.firstChild) return;
@@ -5556,9 +5625,16 @@ function laneStays() {
     && t.left < r.right - 0.5 && t.right > r.left + 0.5 && t.top < r.bottom - 0.5 && t.bottom > r.top + 0.5);
 }
 const laneSized = typeof ResizeObserver === "function" ? new ResizeObserver(laneLater) : null;
-const laneWatched = new WeakSet();
+const laneWatched = new Set();
 function watchLane() {
   if (!laneSized) return;
+  // B's words are a new element with each offer: the last one's is let go,
+  // or the observer would hold every offer's of the session.
+  for (const el of laneWatched) {
+    if (el.isConnected) continue;
+    laneSized.unobserve(el);
+    laneWatched.delete(el);
+  }
   // …and the toast's own: a line more, its counter, its button retired.
   for (const el of [$("toasts"), ...LANE_WATCH.flatMap((s) => [...document.querySelectorAll(s)])]) {
     if (laneWatched.has(el)) continue;
@@ -6465,7 +6541,10 @@ async function bootPerform() {
     // each input's it reads, named as the engine's render key names them.
     clipTag: (json) => audioIn.clipTag(json),
     // The offer strip names what B changed, in the lineage's words.
-    describeDiff: (diff) => humanizeDiff(diff),
+    // What an offer changed from the sound in hand, its knobs named from the
+    // bench's rack of it (not while the voices play a sound on its way there:
+    // `voicesAheadOfRack`, as `knobInfo` reads it).
+    describeDiff: (diff) => humanizeDiff(diff, voicesAheadOfRack() ? null : wb.rack?.modules),
     engineer: () => engineerMode,
     // The model view is up (shell.js): PERFORM draws each control's lean.
     modelOn: () => modelOn,
@@ -6499,23 +6578,22 @@ async function bootPerform() {
     // Not while the voices play a sound on its way to the bench
     // (`voicesAheadOfRack`): the rack is still the last sound's, and an
     // address both share can be another module there. The knob is then its
-    // label in the rack's words, with no module (`knobLabel`).
+    // label in the rack's words, with no module (`knobLabel`). The module is
+    // numbered where the rack has two of its title (words.js `placeTitle`:
+    // LFO 1, LFO 2), as everywhere a knob is named (#526).
     knobInfo: (addr, v) => {
-      for (const m of (voicesAheadOfRack() ? null : wb.rack?.modules) || []) {
-        const k = (m.knobs || []).find((x) => x.addr === addr);
-        if (!k) continue;
-        const fk = m.knobs.find((x) => x.addr.endsWith("#fkind"));
-        const variant = fk && fk.kind.t === "enum"
-          ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
-          : null;
-        // With sync on, a sequencer plays the division its rate snaps to, not
-        // the rate on the knob: say what is heard — the same words the rack
-        // uses (`heardUnit`), with the room the strip has.
-        let text = knobUnit(addr, v, m.kind, variant);
-        if (perf.sync && addr.endsWith("#srate")) text = `${fmtHz(syncedStepHz(v, perf.bpm))} · sync`;
-        return { module: m.title, label: k.label, text };
-      }
-      return { module: "", label: knobLabel(addr), text: knobUnit(addr, v) };
+      const at = hoodKnob(addr);
+      const text = at.says(v);
+      if (!at.module) return { module: "", label: knobLabel(addr), text };
+      return { module: placeTitle(at.module, at.mods), label: at.knob.label, text };
+    },
+    // The longest value that knob can show, anywhere on its travel: the room
+    // the strip keeps for it, so no value coming or going moves a bar
+    // (words.js `longestOf`). Read once for each kind of knob.
+    knobRoom: (addr) => {
+      const at = hoodKnob(addr);
+      if (!hoodRooms.has(at.key)) hoodRooms.set(at.key, longestOf(at.says));
+      return hoodRooms.get(at.key);
     },
     // Opening PATCH re-renders the rack, which can replace the node found on
     // the first frame, so the pulse re-finds its knob until the rack settles.
@@ -8364,7 +8442,7 @@ function renderDealRule() {
   const line = dealRule(duelMeta.method, dealRuleRead);
   dealRuleRead = line.rule;
   if (!line.said) return;
-  el.textContent = line.said.text;
+  el.textContent = keepTogether(line.said.text);
   el.title = line.said.title;
   el.classList.toggle("check", line.check);
 }
@@ -12110,7 +12188,7 @@ function paintLaneLength(kg, value) {
 }
 
 /** Draw a module's step lane into its control group `g`. */
-function drawStepLane(g, m, box, interactive, locks) {
+function drawStepLane(g, m, box, interactive, locks, title = m.title) {
   const L = laneGeom(m, box);
   const lane = svgEl("g", { transform: `translate(0,${L.top})` }, "step-lane");
   lane.appendChild(svgEl("line", {
@@ -12145,13 +12223,13 @@ function drawStepLane(g, m, box, interactive, locks) {
         x: -2, y: -2, width: L.barW + 4, height: STEP_BAR_H + 4,
       }, "step-hit");
       const tt = svgEl("title", {});
-      tt.dataset.label = `${m.title} ${k.label}`;
+      tt.dataset.label = `${title} ${k.label}`;
       hit.appendChild(tt);
       kg.appendChild(hit);
       attachStepDrag(hit, kg, k);
       kg.setAttribute("tabindex", "-1");
       kg.setAttribute("role", "slider");
-      kg.setAttribute("aria-label", `${m.title} ${k.label}${latent ? " (not playing)" : ""}`);
+      kg.setAttribute("aria-label", `${title} ${k.label}${latent ? " (not playing)" : ""}`);
       kg.setAttribute("aria-valuemin", "0");
       kg.setAttribute("aria-valuemax", "1");
       kg.dataset.addr = k.addr;
@@ -14001,6 +14079,10 @@ function buildRack(svg, rack, opts) {
   for (const m of rack.modules) {
     const p = pos.get(m.key);
     const box = { w: p.w, h: p.h, perRow: p.perRow };
+    // The module as its knobs' names say it: numbered where the rack has two
+    // of its title (LFO 1 rate), as everywhere a knob is named (#526). The
+    // plate's silkscreen is its title alone.
+    const knobModule = placeTitle(m, rack.modules);
     // `plateG` is the faceplate — panel, bevel, screws, silkscreen — and lives
     // under the cables. `g` is everything you can put a hand on, and lives
     // over them. Same transform, same `data-kind`, so every existing selector
@@ -14572,7 +14654,7 @@ function buildRack(svg, rack, opts) {
         kg.setAttribute("role", k.kind.t === "continuous" ? "slider" : "button");
         // Space and Enter cycle a setting, as for any button; with ⇧, back.
         if (k.kind.t !== "continuous") kg.setAttribute("aria-keyshortcuts", "Shift+Enter Shift+Space");
-        kg.dataset.name = `${m.title} ${k.label}`;
+        kg.dataset.name = `${knobModule} ${k.label}`;
         // A setting's name carries its value ("VCO wave, sin"), so cycling
         // it says what it is now (`nameSetting`).
         if (k.kind.t === "continuous") kg.setAttribute("aria-label", kg.dataset.name);
@@ -14640,7 +14722,7 @@ function buildRack(svg, rack, opts) {
         g.appendChild(cg);
       });
     }
-    if (!compact && !isEmpty && m.lane) drawStepLane(g, m, box, interactive, locks);
+    if (!compact && !isEmpty && m.lane) drawStepLane(g, m, box, interactive, locks, knobModule);
     // AUDIO IN's lane belongs to the player's inputs, so only the bench draws
     // it; a picture of another patch leaves the space plain. Drawn in compact
     // too: its buttons (MONITOR, NEW CLIP, RECORD) are the ones a touch
@@ -18306,7 +18388,8 @@ function setFlip(side, on) {
   // the s-expression says, in a form a player can read.
   $(`readout-${side}`).classList.toggle("hidden", !(on && engineerMode));
   $(`mini-${side}`).classList.toggle("hidden", !on);
-  $(`flip-${side}`).textContent = on ? "⇄ face" : "⇄ circuit";
+  // (Its arrow is a span of its own, which a narrow phone leaves out.)
+  $(`flip-${side}`).lastChild.textContent = on ? "face" : "circuit";
   if (on && currentDuel) {
     const id = side === "a" ? currentDuel[0] : currentDuel[1];
     send({ type: "describe", id });
@@ -18576,8 +18659,9 @@ function eqBand(x) {
  *  anyone has been shown, so the plate's own silkscreen answers where it can
  *  and the port name is the fallback. */
 function addrLabel(addr) {
-  for (const m of wb.rack?.modules || []) {
-    for (const k of m.knobs || []) if (k.addr === addr) return `${m.title} ${k.label}`;
+  const mods = wb.rack?.modules || [];
+  for (const m of mods) {
+    for (const k of m.knobs || []) if (k.addr === addr) return `${placeTitle(m, mods)} ${k.label}`;
   }
   const port = String(addr || "").split("#").pop();
   return port ? `the ${port} control` : "that control";
@@ -18606,6 +18690,31 @@ function knobUnit(addr, value, kind, variant) {
     KNOB_UNITS[site];
   return f ? f(value) : pct(value);
 }
+
+/** A knob under PERFORM's hood, on the bench's rack while it is the sound
+ *  playing (`knobInfo`): its module and the rack's modules, none while the
+ *  voices are ahead of it; `says`, its value in its own units; and `key`,
+ *  the same for two knobs that say theirs alike (`hoodRooms`). With SYNC on,
+ *  a sequencer plays the division its rate snaps to, not the rate on the
+ *  knob: it says what is heard, in the words the rack uses (`heardUnit`),
+ *  with the room the strip has. */
+function hoodKnob(addr) {
+  const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
+  const module = mods.find((m) => (m.knobs || []).some((x) => x.addr === addr));
+  const knob = module && module.knobs.find((x) => x.addr === addr);
+  const fk = module && module.knobs.find((x) => x.addr.endsWith("#fkind"));
+  const variant = fk && fk.kind.t === "enum"
+    ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
+    : null;
+  const synced = !!module && perf.sync && addr.endsWith("#srate");
+  return {
+    module, mods, knob,
+    says: synced ? (v) => `${fmtHz(syncedStepHz(v, perf.bpm))} · sync` : (v) => knobUnit(addr, v, module?.kind, variant),
+    key: [module?.kind, variant, addr.split("#").pop(), synced && perf.bpm].join("|"),
+  };
+}
+// Each kind of knob's longest value (`knobRoom`), by `hoodKnob`'s key.
+const hoodRooms = new Map();
 
 /** A bench knob's readout: what the voices do with the value, which is the
  *  knob's own unit everywhere but one place. With SYNC on, a step sequencer
@@ -24786,8 +24895,22 @@ const SITE_NAMES = {
 
 // STRUCT_SITES and SKIP_SITES come from words.js, with `changeParts`.
 
-function humanizeDiff(diff) {
+// `modules`: the rack the diff's addresses are of, when it is on hand (B's
+// offer, a change to the sound in hand: the bench's rack of it). A knob of
+// one of two modules of a title is then named as everywhere else, with its
+// module's number ("lfo 2 rate", words.js `placeTitle`, #526), where its
+// site's name alone ("lfo rate") would say either.
+function humanizeDiff(diff, modules = null) {
   if (!diff || diff.length === 0) return "no visible change";
+  const placed = (addr) => {
+    for (const m of modules || []) {
+      const k = (m.knobs || []).find((x) => x.addr === addr);
+      if (!k) continue;
+      const title = placeTitle(m, modules);
+      return title !== m.title ? `${title} ${knobName(k)}` : null;
+    }
+    return null;
+  };
   const parts = [];
   const added = diff.filter((d) => d.before == null);
   const removed = diff.filter((d) => d.after == null);
@@ -24800,7 +24923,7 @@ function humanizeDiff(diff) {
   for (const d of shown.slice(0, 3)) {
     const site = d.addr.split("#").pop();
     if (STRUCT_SITES.has(site)) { parts.push(`${d.before} → ${d.after}`); continue; }
-    const name = SITE_NAMES[site] || site;
+    const name = placed(d.addr) || SITE_NAMES[site] || site;
     // A continuous site's display value is its latent position, two decimals
     // in [0, 1] (grammar `display_value`); anything else (an octave "+1", an
     // enum name) is already in words.
@@ -26276,6 +26399,7 @@ function dropBootVeil() {
   mark("veil-down");
   $("boot").classList.add("done");
   setTimeout(() => $("boot").classList.add("hidden"), 460);
+  guide.refresh(); // a closing line kept from the last visit waited for this
 }
 
 // The bank keeps growing after the veil lifts. The count in the bank header is

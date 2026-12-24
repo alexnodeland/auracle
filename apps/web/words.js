@@ -621,6 +621,58 @@ export function capital(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+/** A line of short phrases (`◇ random pair · a fair test`) that breaks
+ *  between them, never inside a mark: a leading mark keeps to its word and
+ *  each separator to the phrase before it, so a second line never opens on
+ *  "·" (#520: EVOLVE's foot read "◇ random pair" over "· a fair test"). */
+export function keepTogether(line) {
+  return String(line).replace(/^([◇⇄↓]) /, "$1 ").replace(/ · /g, " · ");
+}
+
+/** The longest a knob's value gets anywhere on its travel, 0 to 1, as `says`
+ *  words it: the most characters, since the values are set in a face whose
+ *  characters are all as wide. PERFORM's hood keeps that much room for each
+ *  value, so nothing beside it moves as it changes (893 Hz, 1.06 kHz). A
+ *  thousand steps, since a sustain is at its longest (−108.0 dB) only in the
+ *  first few thousandths of its travel. */
+export function longestOf(says, steps = 1000) {
+  let longest = "";
+  for (let i = 0; i <= steps; i++) {
+    const text = says(i / steps);
+    if ([...text].length > [...longest].length) longest = text;
+  }
+  return longest;
+}
+
+/** A module's name wherever one of its knobs is named (PERFORM's captions,
+ *  tooltips and hood, its toasts, PATCH's knobs): its rack title, and where
+ *  the rack has more than one module of that title, its place among them,
+ *  counted as the rack lays them out, left to right from the patch's start
+ *  toward OUT (the farther from OUT, `column`, the earlier; one column, the
+ *  rack's own order): FILTER 1, FILTER 2 (#526: two hood rows read "FILTER
+ *  cutoff", and a tooltip "raises filter cutoff" for either). */
+export function placeTitle(m, modules) {
+  const same = (modules || []).filter((x) => x.title === m.title);
+  if (same.length < 2) return m.title;
+  const at = (x) => modules.indexOf(x);
+  same.sort((a, b) => b.column - a.column || at(a) - at(b));
+  return `${m.title} ${same.indexOf(m) + 1}`;
+}
+
+/** Each knob of a rack as every place names it, `[addr, module, label]` in
+ *  the rack's order: its module's title numbered where the rack has two of
+ *  it (`placeTitle`). The engine worker sends these with a tree (`names`,
+ *  #532), and PERFORM reads a preset's shipped rack through it, so a knob
+ *  is named the same before the bench's rack of its sound lands as after. */
+export function rackKnobNames(modules) {
+  const out = [];
+  for (const m of modules || []) {
+    const title = placeTitle(m, modules) || "";
+    for (const k of m.knobs || []) out.push([k.addr, title, k.label || ""]);
+  }
+  return out;
+}
+
 /** What the model makes of a module it is sure about, on the module rail's
  *  spec card: a sentence after "In 12 of 40 sounds.", where it used to
  *  run on in lowercase ("in analog sustain (60% of your pool) you lean
@@ -754,18 +806,39 @@ const sharesWord = (a, b) => {
 /** The caption under a PERFORM control, from its knobs' names
  *  (`knobNames`): two of them, then how many more ("mod depth · lfo rate
  *  +2"), or the first and how many more where two would run past
- *  `CAPTION_CHARS` ("wavefolder mod depth +1") or say a word twice: two
- *  filters' cutoffs are "filter cutoff +1", a chorus's rate and an lfo's
- *  "chorus rate +1". The caption wraps in three lines, and three lines of
- *  the narrowest column (1000 px) hold 24 characters on any renderer; the
+ *  `CAPTION_CHARS` ("wavefolder mod depth +1"), say a word twice (two
+ *  filters' cutoffs are "filter 1 cutoff +1", a chorus's rate and an lfo's
+ *  "chorus rate +1"), or not each stand on a line of `CAPTION_LINE`
+ *  characters ("depth · flanger rate +2" is "depth +3"). The caption wraps
+ *  in three lines, and three lines of the narrowest column (1000 px) hold 24
+ *  characters on any renderer; on a phone it has two (`captionParts`). The
  *  tooltip and the under-the-hood strip list every knob. */
 export const CAPTION_CHARS = 24;
+/** The characters one line of a caption holds in the narrowest phone's cell:
+ *  98 px, at 7 px a character in Chromium on Linux (6.6 elsewhere). A caption
+ *  has 112 px on a 360 px phone, and 100 on a 390 px one with its text at
+ *  125% (312 CSS px). */
+export const CAPTION_LINE = 14;
 export function knobCaption(names) {
   if (names.length < 2) return names.join("");
   const more = (n) => (n > 0 ? ` +${n}` : "");
   const two = `${names[0]} · ${names[1]}${more(names.length - 2)}`;
-  if (two.length <= CAPTION_CHARS && !sharesWord(names[0], names[1])) return two;
+  const lines = captionParts(two).every((part) => part.length <= CAPTION_LINE);
+  if (two.length <= CAPTION_CHARS && lines && !sharesWord(names[0], names[1])) return two;
   return `${names[0]}${more(names.length - 1)}`;
+}
+
+/** Where a caption (`knobCaption`) breaks when it takes two lines, as a
+ *  phone draws it: its parts, each whole on a line. Two knobs, a line each,
+ *  the dot with the first ("decay ·", "chorus rate +2"); one knob, its
+ *  module and its own name (`label`, the knob's name without its module)
+ *  with how many more ("filter", "resonance +1"). Broken wherever the words
+ *  fitted, a name was split ("decay · chorus" over "rate +2"). */
+export function captionParts(caption, label = "") {
+  const dot = caption.indexOf(" · ");
+  if (dot > 0) return [caption.slice(0, dot + 2), caption.slice(dot + 3)];
+  const at = label ? caption.lastIndexOf(` ${label}`) : -1;
+  return at > 0 ? [caption.slice(0, at), caption.slice(at + 1)] : [caption];
 }
 
 /** A weight row's words for a screen reader: the quality, which way it
