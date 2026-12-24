@@ -30,10 +30,10 @@ inputs:
     description: >-
       'true' for a run that asks for each test more than once and may be
       stopped for time among the repeats (ci.yml's Burn-in): stopped once
-      every test has passed and with none failed, the runner is green, with
-      a warning and the tests not run every time in the run's summary
-      (shard.mjs `--repeats-may-be-cut`). Empty, a run stopped for time is
-      red
+      every test has passed and with none failed or hung, the runner is
+      green, with a warning and the tests not run every time in the run's
+      summary (shard.mjs `--repeats-may-be-cut`). Empty, a run stopped for
+      time is red
     required: false
     default: ""
 

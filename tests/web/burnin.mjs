@@ -30,7 +30,7 @@
 // A test main has never timed weighs the median, so one that is new and slow
 // is still planned short. The runner that takes it may be stopped among its
 // repeats, and is green all the same if every test had passed once and none
-// had failed (shard.mjs `--repeats-may-be-cut`).
+// had failed or hung (shard.mjs `--repeats-may-be-cut`).
 import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

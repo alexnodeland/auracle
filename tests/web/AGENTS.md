@@ -111,7 +111,8 @@ times each, #456: as many as fit three runners of about six minutes by
 new spec, and see it fail without the fix. The files a PR's summary lists
 *Not burned in* (too heavy beside the rest) are owed `REPEAT=3` here, and
 so are the files of the tests it lists *Not run every time* (their runner ran
-out of time among the repeats, with none failed: green, with a warning).
+out of time among the repeats, with none failed or hung: green, with a
+warning).
 
 A new spec belongs to a view in `changed.mjs`'s `VIEWS` (or to `NO_VIEW`,
 with the reason), or the selection's tests in `make web-check` fail

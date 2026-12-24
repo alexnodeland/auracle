@@ -313,15 +313,21 @@ scripts/ops/rows_resolve.py keeps both. -->
   own rule applies (more than twenty reached files run Browser smoke
   instead).
   A runner stopped for time (*One report*, below) once every test it was
-  dealt has passed, with none failed, is green: the run warns, and its
+  dealt has passed, with none failed or hung, is green: the run warns, and its
   summary lists the tests *Not run every time* with how often each passed,
   their files owed the same as those *Not burned in*
   (`shard.mjs --repeats-may-be-cut`). How slow a runner is says nothing
   about the PR
   ([ADR-022](../decisions/022-a-slow-runner-makes-a-test-slower-never-wrong.md)),
   and a test that is both new and slow has no time to be planned by. A test
-  that failed is red whenever it failed, and so is a runner stopped before
-  every test had passed once, which says that time ran out. Playwright runs
+  that failed is red whenever it failed. So is the test the stop caught, if
+  its page had thrown an uncaught error by then (one thrown on purpose
+  included), or if it hung: it had gone on for more than three times its own
+  slowest pass on that runner, and for more than 30 s. Short of that the
+  summary says how long it had run and what it had passed in. A runner
+  stopped before every test had passed once is red too, and says that time
+  ran out; a test that skipped itself has not passed, and one that only ever
+  does is not waited for. Playwright runs
   every test once before any a second time, so a stop costs repeats first;
   `shard.test.mjs` holds that. (A spec with worker options of its own,
   `launchOptions` say, would run all its passes before or after the others',

@@ -48,7 +48,7 @@ three runners of their own sized by `main`'s times (*Burn-in*), inside the
 required `CI`, and no longer once beside the rest; files too heavy to fit
 run once, and the run's summary names them as owed a burn-in on a
 workstation. A runner stopped for time among the repeats, every test passed
-once and none failed, is green too, and the summary names what it did not
+once and none failed or hung, is green too, and the summary names what it did not
 repeat (ADR-022: a slow runner makes a test slower, never wrong).
 So a new spec that fails one run in three
 keeps its own PR out of the queue rather than turning a batch red, and the

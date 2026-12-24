@@ -1151,11 +1151,13 @@ jobs:
   # and a failure is fixed, never retried (testing.md § Flakes).
   #
   # A runner that reaches its limit among the repeats, with every test it was
-  # dealt passed at least once and none failed, is green, with a warning and
-  # the tests not run three times in the run's summary (`repeats-may-be-cut`,
-  # shard.mjs): how slow a runner is says nothing about the PR (ADR-022), and
-  # no plan can size a test that is new and slow. Only here: anywhere else a
-  # run stopped for time has tests that never ran.
+  # dealt passed at least once and none failed or hung, is green, with a
+  # warning and the tests not run three times in the run's summary
+  # (`repeats-may-be-cut`, shard.mjs): how slow a runner is says nothing about
+  # the PR (ADR-022), and no plan can size a test that is new and slow. Only
+  # here: the Browser shards run each test once, so one stopped for time has
+  # tests that never ran, and the nightly Flake hunt and Touch in WebKit
+  # repeat theirs because the repeats are what they are for.
   burnin:
     name: Burn-in (${{ matrix.shard }})
     needs: changes
