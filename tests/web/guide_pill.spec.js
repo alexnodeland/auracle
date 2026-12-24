@@ -15,6 +15,9 @@
 //   all, and asked for again on a sound one of them turns (#480). The
 //   closing line is said once: a turn done there after it ticks off without
 //   a second, and `auracle-guide` keeps that it was said (`ended`).
+// - It counts as said from when it is on the screen: with TASTE the last step,
+//   reached by way of EVOLVE, it is said back on PERFORM, a reload between or
+//   not, and PATCH a moment later shows its own step.
 const { test, expect, goLevel, modelView, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
@@ -132,7 +135,32 @@ test("the first steps' old ticks carry over into the pill, and the old key goes"
   await expect(page.locator("#guide .pips i.done")).toHaveCount(1);
   const store = await page.evaluate(() => ({ old: localStorage.getItem("auracle-perform-steps"), now: JSON.parse(localStorage.getItem("auracle-guide")) }));
   expect(store.old).toBeNull();
-  expect(store.now).toEqual({ done: ["play"], closed: [], ended: [] });
+  expect(store.now).toEqual({ done: ["play"], closed: [], ended: [], owed: [] });
+});
+
+test("with TASTE the last step, reached from EVOLVE, the closing line waits to be seen, through a reload, back on PERFORM", async ({ page, app }) => {
+  test.setTimeout(240_000);
+  // (As a record written before a line could wait is: with no `owed`.)
+  const step = { done: ["play", "turn", "offer", "model"], closed: [], ended: [] };
+  await boot(app, { stored: { "auracle-guide": JSON.stringify(step) } });
+  await expect(page.locator("#guide .pf-step.now")).toHaveAttribute("data-step", "zoom");
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("auracle-guide")));
+  const line = async () => (({ ended, owed }) => ({ ended, owed }))(await kept());
+  await goLevel(page, "evolve");
+  await goLevel(page, "taste");
+  await expect.poll(async () => (await kept()).done, "TASTE reached").toContain("zoom");
+  await expect(pill(page)).toBeHidden();
+  expect(await line(), "a line nobody has seen is not marked as said").toEqual({ ended: [], owed: ["perform"] });
+  await page.reload();
+  await expect(page.locator("#boot")).toHaveClass(/\bdone\b/, { timeout: 120_000 });
+  await goLevel(page, "perform");
+  await expect(page.locator("#guide .pf-step.all")).toContainText("That is the loop");
+  await expect(page.locator("#guide .pips i.done"), "every step's pip").toHaveCount(5);
+  // (Said once no toast stands over it, as one may on a phone.)
+  await expect.poll(line, { timeout: 20_000 }).toEqual({ ended: ["perform"], owed: [] });
+  // Left in its seven seconds, it stays PERFORM's: PATCH shows its own step.
+  await goLevel(page, "patch");
+  await expect(page.locator("#guide .pf-step.now")).toHaveAttribute("data-step", /^patch-/);
 });
 
 test("on a sound none of the controls reach, the pill leaves the turn out, and on a sound one turns asks for it with no second closing line", async ({ page, app }) => {

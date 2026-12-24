@@ -1,5 +1,5 @@
 // A boot that fails (#629, docs/architecture/web-runtime.md "A start that
-// fails"): `boot_failed` says whether a file of the engine's was lost on its
+// fails"): `boot_failed` says whether a file it starts from was lost on its
 // way (`lost`), because main tells the player two different things. A lost
 // file is asked for again and then said, with the connection to check;
 // anything else names what went wrong, and no connection comes into it.
@@ -23,16 +23,17 @@ async function boot(t, { fault, init = {}, until = (r) => r.type === "ready" || 
   return { w, said: await w.until(until) };
 }
 
-for (const [what, fault] of [
-  ["its glue", { glue: true }],
-  ["the wasm", { wasm: 9 }],
-  ["the wasm, answered with an error status", { wasm: 9, status: 503 }],
+for (const [what, fault, file] of [
+  ["its glue", { glue: true }, /^auracle_wasm\.js did not load/],
+  ["the wasm", { wasm: 9 }, /^auracle_wasm_bg\.wasm did not load/],
+  ["the wasm, answered with an error status", { wasm: 9, status: 503 }, /^auracle_wasm_bg\.wasm did not load/],
+  ["words.js", { words: true }, /^words\.js did not load/],
 ]) {
   test(`${what} lost: boot_failed says a file was lost, and which`, { timeout: TIMEOUT }, async (t) => {
     const { said } = await boot(t, { fault, init: { module: null } });
     assert.equal(said.type, "boot_failed");
     assert.equal(said.lost, true);
-    assert.match(said.error, fault.glue ? /^auracle_wasm\.js did not load/ : /^auracle_wasm_bg\.wasm did not load/);
+    assert.match(said.error, file);
     assert.equal(said.re, 1, "it is init's answer");
   });
 }

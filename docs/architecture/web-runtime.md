@@ -1165,7 +1165,16 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
 - **First steps** are per level (guide.js `levels`, `setLevel` from
   `levelChanged`), and so is ×: `auracle-guide` keeps `closed` as the levels
   closed (an old `closed: true` reads as PERFORM's). A level's closing line
-  is said once: `ended` keeps the levels that said it, beside `closed`.
+  is said once: `ended` keeps the levels that said it, beside `closed`, from
+  when it is on the screen. `done` looks at every level the step belongs to,
+  whichever is up: a level whose last step it is has its line `owed`, kept in
+  the same record, and the pill says it once it is on the screen at that
+  level. It is not with another level up, on a short phone on its side with
+  the keys up (the pill is clipped to a pixel there and only read), under a
+  toast (`.under-toast`; one that lands on the line in its seven seconds
+  gives it seven more), or behind the boot veil (`up`), where a reload puts
+  it. × drops what is owed with the steps, and the line goes with its level
+  when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
   (`auracle-bench-tour`) counts the last three done and a sound already
@@ -1820,7 +1829,32 @@ knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
 The caption is two names, or one and how many more where two would run
-past 24 characters or say a word twice (`knobCaption`).
+past 24 characters or say a word twice (`knobCaption`), or where either
+would run past a line of a phone's cell, 14 characters (`CAPTION_LINE`:
+98 px of a 112 px cell at 360 px wide). On a phone held upright a caption
+that takes two lines breaks between its parts and nowhere else: between the
+two names (*decay ·* over *chorus rate +2*), or between a module and its
+knob (*filter* over *resonance +1*). `captionParts` cuts it there and
+`paintCaption` sets each part whole on a line (`.pf-k-part`); left to break
+where the words fitted, *decay · chorus* stood over *rate +2*, and which
+captions broke so was the dealt sound's. Where a rack has
+two modules of one title, each is numbered, left to right as the rack lays
+them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
+source above: the worker numbers the `names` it sends (`rackKnobNames`,
+imported at `init` beside the engine), PERFORM reads a preset's shipped rack
+through the same function, and main's `knobInfo` numbers the bench's. So a
+module has one number in its knob's control's caption and tooltip, a toast, HOW
+IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
+rack of the sound in hand) and PATCH's knobs (their names for a screen
+reader, a step's tooltip, the refusal of an edit to a knob the patch no
+longer has), from the click on; a plate's silkscreen is its title alone.
+The names are not all as long: a caption gives a knob's label alone unless
+two of its control's knobs share it (`knobNames`), where the tooltip, HOW IT
+WORKS and the hood always give its module too (*rate*, *lfo rate*).
+Until then the hood alone numbered them, and a tooltip said *raises lfo
+rate* for either. The lineage's line for what a generation changed has no
+rack of the sounds it describes, and still names a knob by its site
+(`SITE_NAMES`: *lfo rate*).
 
 No wiring lands under the hand (#304). A first measurement, a background
 re-check, a guess's measurement and a Take's all wait while a control or the
@@ -1970,7 +2004,13 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 
 **The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
 (the head, and the well with the held face, B, Blend, XY and How it works)
-and `.pf-right` (CONTROLS, the deck, the hood, the pad row). The well has one
+and `.pf-right` (CONTROLS, the deck, the hood, the pad row). A hood row's
+value is out of the layout (`contain: size layout`) over the longest text its
+knob can show, drawn unseen in the same cell (`data-room`, from main's
+`knobRoom`, words.js `longestOf`): so a value changing length under a turning
+control moves no bar and lays out no row but its own. The rows stand in two
+columns from 400 px of hood and three from 720, and in one in a phone's pane
+(`pf-hood-pane`). The well has one
 mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend a native range input under the
@@ -2022,7 +2062,8 @@ which comes before the first file it hears of):
     script that did not arrive (or cannot be read), and an `ErrorEvent` with
     a message for one that threw;
   - the engine lost: a `boot_failed` marked `lost`, which `worker.js` puts on
-    its two files (`engineFile`) when one did not arrive;
+    the files it starts from (`engineFile`: the glue, the binary, and
+    `words.js`, which names a rack's knobs) when one did not arrive;
   - the modules it waits for later and cannot do without (`needed`:
     `live-audio.js` with the engine's two files it reads for the voices, and
     `perform.js`).
@@ -2751,7 +2792,7 @@ and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
 The lane keeps clear of every control and level heading (#517), but in the
-one case the last rung below describes. Each time a toast comes on screen,
+cases the last rung below describes. Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in
@@ -2768,11 +2809,29 @@ What it may stand over is a level's picture (`LANE_PICTURES`: PERFORM's
 well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels),
 wholly inside one and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
 picks the free spot nearest the stage's bottom right, lining the toast up
-against the edges of what it measured. So at 1440 × 900 a pick's receipt
-on PERFORM stands over the floor of the well, under the sound's face, and
-on EVOLVE over the foot of card B's well, above its PLAY and PICK, where it
-used to cover EVOLVE POOL and *what each generation did*; at 1280 × 720 on
-PERFORM it used to cover rows of UNDER THE HOOD and the rail's PATCH stop.
+against the edges of what it measured. B in PERFORM's well, while it holds an
+offer or grows one, is kept clear of too, its face, its label and its words
+(`LANE_FACES`), but after every control: with B up, the steps below are tried
+clear of B's whole box first, then over it. Between the two, on a wider screen
+than a phone's, they are tried clear of the two faces as they are drawn and of
+B's words (`drawn`): a face is whole in its slot at its own proportions, its
+vessel's box the same for every sound (`FACE_OPTS`), so in a slot taller than
+it needs the well over it is empty. That is a tablet held upright: at
+768 × 1024 with the keys on two lines, about 120 px between the corner's
+buttons and the sound's face, and no other band is left; there and at 810 × 1080 the toast
+stood on B's words. The well is 241 px wide there (220 in the wider letters of
+Chromium on Linux), since PERFORM's controls keep their width on a tablet
+(#529), so on a screen wider than a phone's a toast may be as narrow as
+`LANE_BESIDE` (200 px) inside a picture, once nothing wider is free of every
+control: NEXT's stands over the faces, 225 px wide (204), where it stood on
+two of UNDER THE HOOD's rows. (With the guide pill gone the well at 810 × 1080
+is taller, and the toast stands between the two floors and B's words.) In a
+wider well the faces fill their slots, and the toast stands over the well's
+floor as before. So at 1440 × 900 a pick's receipt on PERFORM stands over the
+floor of the well, under the sound's face, and on EVOLVE over the foot of card
+B's well, above its PLAY and PICK, where it used to cover EVOLVE POOL and
+*what each generation did*; at 1280 × 720 on PERFORM it used to cover rows of
+UNDER THE HOOD and the rail's PATCH stop.
 The toast's own size is watched too (a line more, its counter), and a
 change under it does not move it while the pointer rests on it or a finger
 is on it (ADR-025): it moves when the hand leaves. A mouse or a pen counts
@@ -2804,14 +2863,22 @@ steps down until one is:
 1. the guide pill gives way while the toast stands over it, its place
    kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
-   accessibility tree. Measured on PERFORM: at 375 × 667 in each of the
-   well's modes, where the band under the pads is the pill's; at 390 × 844
-   with the XY pad or HOW IT WORKS up; at 844 × 390 for a short toast with
-   the XY pad up; and, for some toasts, at 1280 × 720 with the XY pad up;
+   accessibility tree. Measured on PERFORM with a pick's receipt (46 px on
+   a phone, its action under its words): at 360 × 640, 375 × 547, 375 × 667
+   and 390 × 664 in each of the well's modes (a well 61 to 88 px tall has no
+   band for it under the corner's buttons), and at 312 × 675 (a 390 × 844
+   phone with its text at 125%), there and at 360 × 640 as one row (below);
+   at 390 × 844 and 430 × 932 with the XY pad up, and at 390 × 844 with HOW
+   IT WORKS; at 360 × 640, 375 × 667, 390 × 664 and 390 × 844 with the
+   keys' drawer up, in the band between the pads and the keys (55 to 64 px
+   since #520 kept WANDER's dial the pads' height); and at 844 × 390 and
+   874 × 330 with the face or the XY pad up, and at 844 × 390 with the keys
+   up. A short toast (one line, no action) with the
+   XY pad up takes this rung at 667 × 375, and stands free at 844 × 390;
 2. on a phone held upright, the banner is one row (`.toasts.tight`): its
    words (two lines at most, the phone's clamp on them) beside its action
-   rather than over it, which is what the band under PERFORM's pads holds
-   at 375 × 667;
+   rather than over it (on PERFORM at 312 × 675 and 360 × 640, in the
+   pill's band);
 3. elsewhere, the toast is narrowed to the inside of a picture, the
    nearest its corner first, down to `LANE_NARROWEST` (240 px): PERFORM's
    well on a phone on its side, a little narrower than a toast, with the
@@ -2825,7 +2892,17 @@ steps down until one is:
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
-5. then it keeps clear of the strips and panels, as it did before #517,
+5. on a phone held upright, the banner over B or the sound's face,
+   beside the buttons in the well's corner (`besideCorner` in toasts.js:
+   controls of any height, the first within twice `LANE_INSET` of the
+   picture's side), in 200 px or more (`LANE_BESIDE`): at 360 × 640 with the
+   guide pill gone, where 37 px are left between those buttons and BLEND and
+   a banner needs 46. It is 219 px wide there and 81 tall, its action under
+   its words. Then there as one row (46 px, its words on two lines beside
+   its action): at 375 × 547 with the pill gone, whose well is 82 px tall,
+   while BLEND is up. With HOW IT WORKS up and the pill gone it stands there
+   on every phone held upright;
+6. then it keeps clear of the strips and panels, as it did before #517,
    and of EVOLVE POOL with its STOP (so at 568 × 320 and 320 × 454, and
    while a generation breeds at 667 × 331 and with a notch at 812 × 375, a
    receipt stands over **CIRCUIT** and **PATCH**), and failing that stands
@@ -2844,12 +2921,22 @@ side, where what a walk came back as stands under its count; upright they have
 half of the foot, whatever the bar says); and the receipt moves at most once,
 as a generation begins.
 
-The last rung is reached with the keys' drawer up on a small phone: PERFORM
-then keeps no band a toast fits (at 375 × 667 the band under the pads is
-37 px, a one-row banner 46), and the toast stands above the pads, over the
-foot of the second row of knobs (their labels and the lower edge of their
-dials, their middles still pressed); on a phone on its side it stands over
-the knobs' labels. Nothing is free there to move it to.
+The last rung is reached with the keys' drawer up on a phone with larger
+text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
+stands above the pads, over the foot of the second row of knobs (their
+labels and the lower edge of their dials, their middles still pressed). A
+pick's receipt reaches it, on a phone held upright, with the XY pad up or
+the keys up once the pill has gone (at 402 × 725 with the keys up it stands
+free), and on a phone on its side with the XY pad or HOW IT WORKS up (the
+XY pad with the pill up takes the pill's band at 844 × 390 and 874 × 330)
+and with the keys up. It stands over the controls' names and lines there (at
+667 px wide over the foot of XY and stage mode too, their middles free), as
+on main before #520. With the face up it stands free of every control at
+375 × 547, 375 × 667, 390 × 664, 402 × 725, 667 × 331, 667 × 375, 844 × 390
+and 874 × 330, the pill up or gone, with an offer in B or nothing there. At 1280 × 720 with the XY pad up the
+receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
+PATCH stop, also as before; a short toast stands free. Nothing is free
+there to move it to.
 
 On a phone held upright the toast is a banner across the screen, so only
 its height is chosen: the free band nearest the foot of the level, over the
@@ -2865,10 +2952,16 @@ EVOLVE's pips and its small TASTE map. On a phone on its side a banner as
 wide as the screen finds no band clear of the controls beside the well, so
 the toast there is as wide as its words and placed as on a desk, left of
 the levels' stops.
-`toasts_keep_clear.spec.js` holds all of this at 1440 × 900, 1280 × 720,
-820 × 1180, 390 × 844, 375 × 667 and 844 × 390, and on EVOLVE also at
-874 × 330 and 667 × 331 (an iPhone's Safari with its bars showing), 740 × 360,
-568 × 320, and 874 × 330 and 812 × 375 with a notch.
+`toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at
+1440 × 900, 1280 × 720, 820 × 1180, 390 × 844, 375 × 667 and 844 × 390, and
+on EVOLVE also at 874 × 330 and 667 × 331 (an iPhone's Safari with its bars
+showing), 740 × 360, 568 × 320, and 874 × 330 and 812 × 375 with a notch.
+NEXT's toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 547,
+375 × 667, 390 × 664, 402 × 725 and 390 × 844, and at 768 × 1024 and
+810 × 1080 (tablets held upright). On one taller for
+its width (744 × 1133, 820 × 1180, 834 × 1112) the toast stands in the band
+over the controls, clear of the well; `.pf-right`'s gaps are 12 px there, not
+16, to keep that band with the line under the pads.
 
 The controls drawn on TASTE's map and PATCH's rack are not kept clear of
 (`LANE_SURFACES`): their sounds and modules reach to every corner, and there

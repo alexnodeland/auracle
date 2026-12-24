@@ -1,4 +1,4 @@
-// PERFORM's dials and the pads beside them (#532, #523).
+// PERFORM's dials and the pads beside them (#532, #523, #526).
 //
 // - A control's caption names its knobs in the rack's words (its
 //   description's labels: "cutoff", "mod depth", with the module where two
@@ -12,6 +12,12 @@
 //   each caption is the same before the bench's rack lands as after, and as
 //   PERFORM drawn afresh. Every caption shown is read, by an observer
 //   installed before boot: a read after the open would miss the gap.
+// - Two modules of one kind are numbered wherever a knob is named, left to
+//   right as the rack lays them out: Two Minds' MOTION's caption and
+//   tooltip say *lfo 1 rate* and *lfo 2 rate*, as its hood rows, B's line
+//   for an offer that moved one (*lfo 2 rate 1.2 Hz → 2.0 Hz*) and PATCH's
+//   knobs do (#526: the caption, the tooltip and B's line said *lfo rate*
+//   for either).
 // - A dial or the XY pad pressed with the mouse takes the focus with no
 //   ring, once a key has been pressed too (any key in Chromium, Tab in
 //   Firefox, made focus a script gives count as the keyboard's: the ring
@@ -188,6 +194,46 @@ test("a control's caption names its knobs in the rack's words from the moment a 
   expect(stems, "captions that print a knob's site").toEqual([]);
   const twice = all.filter((c) => new Set(wordsOf(c.t)).size !== wordsOf(c.t).length).map((c) => `${c.name}: ${c.t}`);
   expect(twice, "captions that say a word twice").toEqual([]);
+});
+
+// Two modules of one kind are numbered everywhere a knob is named (#526),
+// left to right as the rack lays them out: Two Minds' MOTION turns both its
+// LFOs' rates, and its caption and tooltip say *lfo 1 rate* and *lfo 2
+// rate*, as the hood's rows, B's line and PATCH's knobs do (the caption,
+// the tooltip and B's line said *lfo rate* for either, the hood alone
+// numbering them). Its shipped wiring stays the one in hand (its re-check
+// never reaches the engine), so MOTION is the control that turns them.
+test("two modules of one kind are numbered everywhere a knob is named: a control's caption and tooltip, the hood, B's line and PATCH's knobs", async ({ page, app }) => {
+  await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+  await app.reached();
+  await app.stall("perform_wire");
+  await app.openOnPerform("Two Minds");
+  const motion = page.locator(".pf-knob[data-index]", { has: page.locator(".pf-k-name", { hasText: /^Motion$/i }) });
+  await expect(motion).toHaveCount(1);
+  // Its tooltip names each LFO's rate by its number, and no knob of an LFO
+  // unnumbered.
+  await expect(motion).toHaveAttribute("title", /lfo 2 rate.*lfo 1 rate|lfo 1 rate.*lfo 2 rate/s);
+  const said = () => page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => `${k.querySelector(".pf-k-sub").textContent} | ${k.title}`).join("\n"));
+  expect(await said(), "a control's caption or tooltip naming an LFO unnumbered").not.toMatch(/\blfo (?!\d)/);
+  // Its caption, where it names its knobs: *lfo 2 rate · mod depth +1*.
+  // A one-way control's line says which way it turns instead, and its
+  // name for a screen reader is the tooltip's sentence.
+  await expect(motion.locator(".pf-k-sub")).toHaveText(/^(lfo [12] rate\b.*|turns toward \w+ only)$/);
+  // The hood's rows, as before.
+  await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
+  await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
+  // B's line says what an offer changed in the same words: an offer that
+  // moved the second LFO's rate (its diff rewritten to say so, as the engine
+  // grows what it grows) reads *lfo 2 rate …*, where it read *lfo rate …*.
+  await app.amend({ type: "perform_offered" }, { "offer.diff": [{ addr: "node/m/1#rate", before: "0.58", after: "0.71" }] });
+  const OFFER_MS = await app.offerBudget({ waits: 1 });
+  await page.locator(".pf-pad.primary").click();
+  await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
+  await expect(page.locator(".pf-offer-what")).toHaveText(/^lfo 2 rate \S.* → \S.*$/);
+  // PATCH's knobs: each LFO's rate is a slider named with its number.
+  await goLevel(page, "patch");
+  await expect(page.locator('#rack-svg [role=slider][data-addr="node/m/0#rate"]')).toHaveAttribute("aria-label", "lfo 1 rate");
+  await expect(page.locator('#rack-svg [role=slider][data-addr="node/m/1#rate"]')).toHaveAttribute("aria-label", "lfo 2 rate");
 });
 
 test("a dial or the XY pad pressed with the mouse shows no focus ring, and a dial reached with Tab shows one", async ({ page, app }) => {

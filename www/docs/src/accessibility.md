@@ -69,7 +69,9 @@ modal dialog. Each named control and WANDER is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
 sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
 since a slider cannot also be a toggle. BLEND is a native slider under the
-faces while B holds an offer. **XY** in the well’s corner is a toggle button
+faces while B holds an offer. What an offer changed, where it grew from and
+how to hear it are read with B at every size, though a phone shows only the
+first of them, and in a short well none. **XY** in the well’s corner is a toggle button
 (`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
 fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
 The moved bar’s KEEP and BACK leave the tab order while the sound is home.
@@ -99,7 +101,9 @@ A setting on the rack (a wave, a filter mode) is a button: reached with the
 keyboard, <kbd>Space</kbd> or <kbd>Enter</kbd> cycles it, and with
 <kbd>Shift</kbd> it goes back. A click leaves no focus on it, so Space after a
 click plays the sound you’re playing, as it does with a knob focused. Its name
-says what it is set to (*VCO wave, sin*), and each change is read out.
+says what it is set to (*VCO wave, sin*), and each change is read out. A
+knob's or a setting's name carries its module's number where the patch has
+two of a kind (*VCO 2 wave, saw*), as PERFORM names it.
 
 PATCH's modules are announced as you walk them (*filter, module 3 of 5*);
 the selected one's name and what it does are in the readout, a live region (at
@@ -273,15 +277,16 @@ enough that each dial's two ends (*dark · bright*) read on one line, its well
 taking the rest.
 
 A toast keeps clear of every control and each level's heading, but in two
-places: PERFORM with the keys up on a small phone, and EVOLVE on a small
-phone when it has no room (below). It stands
+places: PERFORM on some phones, and EVOLVE on a small phone when it has no
+room (below). It stands
 nearest the stage's bottom right, in free space or over the level's picture
 (PERFORM's well, an EVOLVE card's, the rack, TASTE's map), and higher up the
 level when nothing lower is free. On a phone held upright it is a banner as
 wide as its words up to the screen's: one or two lines with its action
 beside them, one at a time, in the free band of the level nearest its foot
-(on PERFORM inside the well, over its floor under the sound's face; on
-EVOLVE under the cards' corners, away from the thumb that swipes a card up).
+(on PERFORM inside the well, over its floor under the sound's face, where
+the well is tall enough; on EVOLVE under the cards' corners, away from the
+thumb that swipes a card up).
 Over PATCH's rack, when the patch is wider than the well, it is narrowed to
 stand beside the edges (*n ›*, *‹ n*) rather than across them.
 On a phone on its side it stands where it is free, as on a wider screen, on
@@ -292,14 +297,20 @@ free at 568 × 320, nor, while a generation breeds, on one with under about
 740 px of width once any notch has taken its own, nor on the smallest phone
 held upright with the browser's bars showing (320 × 454): there a pick's
 receipt stands over the cards' **CIRCUIT** and **PATCH** for its moment.
-Where PERFORM has no other room (on a small phone, or with the XY pad or HOW
-IT WORKS filling the well), the first-steps pill steps aside while the toast
+Where PERFORM has no other room (on a phone: with the XY pad or HOW IT
+WORKS filling the well, with an offer in B, with the keys up, on a small one
+or with larger text), the first-steps pill steps aside while the toast
 stands in its place: unseen, its × out of reach until the toast goes, its
 step still read as it comes up. On a phone the banner then keeps to one row
-if two would not fit, its words beside its action. With the keys up on a
-small phone PERFORM has no room left even so, and a toast stands over the
-foot of its knobs for its moment, their middles still free to turn. Swipe it
-up to put it away (taking it back is its action's, as before).
+if two would not fit, its words beside its action. While B holds an offer a
+toast keeps off B as well, but stands over B before it stands over a
+control. With the keys up on a phone with larger text, and on a phone on its
+side (with the keys up, or with HOW IT WORKS filling the well; on a small
+one, for any toast with an action, such as a pick's receipt), PERFORM has no
+room left even so, and a toast stands over its knobs for its moment (the
+foot of them, or their labels; at 667 × 375 the top edge of the well's two
+buttons too), their middles still free to press. Swipe it up to put it away
+(taking it back is its action's, as before).
 
 ## Hit targets
 
@@ -325,7 +336,8 @@ anywhere else on a module's panel, or on its name, opens its settings, and
 one on a knob or a socket is that one's. An input that is not lit keeps its drawn size:
 a tap there does nothing, and a drag from it pulls its cable out. UNDER THE
 HOOD's rows are 44 px too, the hood showing three and scrolling on its own
-to the rest.
+to the rest, its heading saying how many are in sight (*3 of 9*); a row
+under your finger shows it.
 
 ## Color and contrast
 
