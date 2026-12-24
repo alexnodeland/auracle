@@ -71,5 +71,5 @@ runs:
       with:
         name: blob-${{ inputs.name }}-${{ inputs.index }}
         path: tests/web/blob-report/
-        retention-days: 7
+        retention-days: 2
         if-no-files-found: ignore
