@@ -28,6 +28,10 @@
   PERFORM. A control turns early only when Auracle's guess at what it does is
   right often enough, and on the new sounds it is for WARMTH and just misses for
   HAZE.
+- **On an older laptop, your first visit takes about half a second longer to be
+  playable.** The new sounds have a little more in them to render: 3.6 seconds
+  against 3.1 on the 2018 MacBook Air we hold Auracle to. On a fast computer
+  there is no difference you could notice.
 - **Nothing you have changes.** Your saved sounds, the presets and a patch
   someone sent you sound exactly as they did: what changed is how often a
   setting is drawn, never what it does. A link with a seed in it deals a
