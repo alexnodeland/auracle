@@ -128,6 +128,8 @@ mouse or a finger takes the focus without a ring.
 - **A lasting condition,** such as a sound muted because it failed its check,
   or an engine that has stopped, goes to a pinned alert that stays until it’s
   resolved, rather than a toast that might vanish before it’s read.
+- **If Auracle doesn’t load,** the loading screen says so in an alert, and the
+  focus is on **RELOAD**.
 
 ## Touch
 

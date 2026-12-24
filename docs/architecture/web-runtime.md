@@ -687,7 +687,9 @@ A request whose handler throws is answered with `engine_error`, carrying its
 boot's fill (`fill_progress`, `repaired`, `playable`, `filled`, a restore's
 `audition_clip` with each input's clip, `restore_failed` and `fitted`, and
 `boot_failed` once `ready` has gone: `init` itself is answered by `ready`,
-or by `boot_failed` before it), a face that was `pending` when its `faces`
+or by `boot_failed` before it, marked `lost` when a file of the engine's did
+not arrive; one after `playable` is marked `filling` when the engine still
+answers), a face that was `pending` when its `faces`
 request was answered, the sound of your own re-ranked when the presets'
 file lands (`own_sound` with `presets`), and the `engine_error` for a
 rejection nothing awaited (`request: null`).
@@ -1954,6 +1956,153 @@ or velocity: the offset the last struck held note's velocity wrote on a knob
 at note-on (`noteStruck`, `velocityOffset`), dropped when the note is let go
 or a write to that knob reaches every voice. Velocity is not a move from
 home: the moved bar asks `movedOn` without it.
+
+## A start that fails
+
+A file the app cannot do without may not arrive. `main.js` cannot report its
+own loss, nor that of a module it waits for at its top level, so
+`index.html`'s head does, inline (`__aurStart`, the script `start-guard`,
+which comes before the first file it hears of):
+
+- **What reaches it.** `style.css` lost is its link's `onerror`, and the app is
+  not started on that page (`failed`). The head starts the app with
+  `import("./main.js")`, whose one promise is rejected when `main.js` is lost,
+  when one of the modules it waits for is, and when it stops part way. What
+  `main.js` hears itself it hands over in `startLost`:
+  - the engine's worker lost: `worker.onerror` with no message, before
+    `ready`. Chromium, Firefox and WebKit all send a plain event for a
+    script that did not arrive (or cannot be read), and an `ErrorEvent` with
+    a message for one that threw;
+  - the engine lost: a `boot_failed` marked `lost`, which `worker.js` puts on
+    its two files (`engineFile`) when one did not arrive;
+  - the modules it waits for later and cannot do without (`needed`:
+    `live-audio.js` with the engine's two files it reads for the voices, and
+    `perform.js`).
+
+  MIDI, explain and booth mode are not needed to play, and their loss fails
+  no start: it is a warning in the console (`spare`), and PERFORM waits on
+  none of them.
+- **What does not.** A browser that will not run the engine, a worker that
+  throws, a restore or a fill that throws: no file is lost, the connection
+  has nothing to do with it, and the strip says what went wrong in words of
+  its own. An import is the one case that can't be told apart: it is rejected
+  whether its file was lost or it threw as it ran, so `main.js` stopping part
+  way is said as a loss too.
+- **One reload, then the message.** The first failure loads the page once
+  more, which asks for every file again whichever it was. Asking again in
+  place was the other way: Chromium and WebKit do ask again for a module whose
+  import failed, but a module that has already run and failed cannot be run
+  again (`main.js` itself), and the worker's failure would need a path of its
+  own. The page never reloads itself twice running: `sessionStorage` holds a
+  mark from the reload until the veil is down or the failure has been said,
+  and where it can't be kept the page doesn't reload. It asks the server for
+  itself first (a `HEAD`), because a reload with no server to answer puts the
+  browser's own error page where the veil is. The question can be lost as the
+  file was: a server too busy to take a connection drops the next one too. So
+  it is asked once more, 250 ms later (in 40 starts on `python3 -m
+  http.server` one question was lost: asked again at once it was lost too,
+  and 50 ms later it was answered). With no answer a second after the
+  first question, or with two lost, the failure is said.
+- **The veil says it.** *Auracle didn't load. Check your connection, then
+  reload.* in a live region, with RELOAD focused and everything behind the
+  veil inert. It is over everything the app may have opened by then (⌘K's
+  list is, at a level), and needs no stylesheet: the rest of the page, and
+  what the veil said while it waited (`data-wait`), are put out of sight by
+  `hidden`. No key reaches the app: the head's listeners are the first on
+  the page, and once the failure is said they stop every key there. RELOAD's
+  own keys are the browser's.
+- **It stays.** `startLost` ends the engine worker, but a `main.js` that
+  stopped part way leaves one running, and its `playable` still arrives. So
+  `dropBootVeil` asks the guard (`up`), which says no once a failure has
+  reached it, and `playable` goes no further: nothing is dealt, and no warm
+  start opens. The veil never lifts, so nothing is saved (`saveNow`).
+- **No clock.** Nothing decides that a start has failed by how long it has
+  taken; a slow file is waited for.
+- **A page being left fails nothing, except on an iPhone or iPad.** Safari
+  fails every import still on its way when the page is left or reloaded. From
+  `beforeunload` on, a failure is set aside, and heard only if the page is
+  still there 5 s later, when the page counts as staying again (the link was a
+  download); a page left while the server is being asked for it is not
+  reloaded either. What else is cut off on a page that is going, or whose
+  start has failed (`ending`), is not thrown: Safari ends the voices'
+  `addModule` that way. Safari on iOS sends no `beforeunload`, and its
+  `pagehide` comes only as the next page arrives, so nothing tells the guard
+  in time: leaving in the middle of a start shows the message until then.
+- **Once the veil is down** nothing is reloaded under the player's hands. The
+  voices or PERFORM lost then put *Part of Auracle didn't load…* in the
+  strip, with RELOAD.
+- **A `boot_failed` that is no lost file** drops the veil and names the error
+  in the strip. Before `playable` the engine may hold half of the session, so
+  autosave stops for the visit (`keepSession`: `saveBlocked` is
+  `"unrestored"`), unless it is a first visit, which has no session to write
+  half of one over. After `playable` the restore is over and saving is as it
+  was: on, or off already for a save this build could not read. One
+  after it that is not `filling` (below) took the engine with it, and is said
+  as the crash it is.
+- **A fill that stops with the app up** is `filling` on that `boot_failed`: the
+  engine answers, and what is missing is the rest of the pool. The strip says
+  *The pool stopped filling. You can still play, pick and save.*, with RELOAD
+  (`sayFillStopped`, #661); without its second sentence where a save can't
+  land, and while a save is failing the strip stays the save's until one
+  does. The pool is then done arriving as it is after `filled`
+  (`poolArrived`): the bank lists every sound that joined, and POOL's *+N*
+  goes. The error is in the console. A fill, or a restore, that throws as a
+  farm's render is folded in (`runFarm`) fails the same way as one rendered
+  here; a trap there is still a crash.
+- **While saving is off the strip says so.** `saveBlocked` holds why: a save
+  this build cannot read, a crash, a start that failed with the session on
+  its way back. The strip is one slot that other messages take, so `alarm`
+  itself adds *Your session is as it was last saved, and nothing since then
+  is being written.* to whatever goes up, unless its own words say it, and
+  puts back what stands for the visit (`stays`) when a question or a muted
+  runaway is cleared.
+- **A save that is refused says so** (`saveFailed`), once for as long as the
+  strip says anything. If something else took the strip and was cleared, the
+  next refusal says it again.
+- **Nothing deletes a saved session, or writes over it, until a restore of it
+  has finished or it has a copy.** A restore has finished at `playable`; a copy
+  is known to exist once an `idbPut` of it resolved true; or the player was
+  told plainly that there is none and chose it. A restore that finished has
+  not always brought everything back. A pick that can't be read is dropped, and
+  said (`repaired`); a sound that fails its check is dropped, and a field that
+  a later build added is passed over, with nothing said. `savedSession` holds
+  what became of the session this page booted from, apart from why saving is
+  off, which a later crash changes: `"back"` from `playable`, `"unread"`, or
+  nothing yet.
+  - One this build can't read is copied as `state-quarantine-…` before
+    anything else is written (`keepCopy`). The strip says that it is kept, and
+    offers **start fresh**, only once the copy has landed. Refused (the
+    browser's storage is full), the strip says that instead, and *try again*
+    tries the copy again.
+  - Reset over such a save tries for the copy too (`recordKept`), and with
+    none resets nothing. Booth mode's New visitor starts again and leaves the
+    save where it is.
+  - The first save of a visit copies what it booted from to `state-prev`.
+    Refused, the save goes on where the session is back or the quarantine has
+    its copy (`recordSafe`): not saving would lose what was picked and saved
+    since. What the restore mended, dropped or passed over goes then. The strip
+    says nothing of that copy, only of a save that is refused itself; and once
+    a save has landed the copy is not tried again. A record that is not back
+    (one with no session this build knows of) stays, and the strip says so.
+  - A save left under a name the app had before is taken up only where there
+    is none (`idbGet`'s null). One that could not be read (undefined) is there
+    still, though the visit starts as a first one, whose first save goes over
+    it.
+- **Reset after a restore that did not finish** asks about the session on
+  disk, not the engine's part of it: its counts, a copy of its taste, and its
+  saved sounds kept (`sessionNotRestored`). It needs no engine, so it is the
+  same after a trap, and from ⌘K while the session is still on its way. Only
+  after a crash with the session back does Reset say that the engine has
+  stopped and nothing can be kept.
+- **What a start does not stop at.** A saved setting that is not the shape it
+  was saved in is passed over, by itself, and `init` is still sent. With site
+  data blocked in the browser, where touching `localStorage` throws, a
+  preference is kept for the visit (`pref`, `setPref`).
+
+The guard's rule is unit-tested as it stands in the page
+(`apps/web/tests/start-guard.test.mjs`); which failures the worker marks
+`lost` is `tests/worker/boot_failed.test.mjs`'s; that each reaches the player
+is `tests/web/failure_flows.spec.js`.
 
 ## Timing marks
 
