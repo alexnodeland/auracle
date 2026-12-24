@@ -14,6 +14,8 @@
 //   small one, and is back when the keys go.
 // - The first edit moves nothing under the finger on a phone on its side: the
 //   edit bar comes, and the rack stays where it is and shows what it showed.
+//   With the bar up the rack is whole when the keys come up or go, and back
+//   in its place when they are.
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot), and fades where it goes
 //   on past the two rows it shows.
@@ -203,6 +205,13 @@ async function turnKeys(page, up) {
   await expect.poll(are, `the keys ${up ? "up" : "down"}`).toBe(up);
 }
 
+/** Whether the whole rack is on the screen, between the menu bar and what is
+ *  under the level (the keys' drawer, when it is up), and at least 90 px. */
+const rackInView = (page) => page.evaluate(() => {
+  const [r, l] = [document.getElementById("rack-scroll"), document.querySelector(".view.on")].map((e) => e.getBoundingClientRect());
+  return r.height >= 90 && r.top >= l.top && r.bottom <= l.bottom + 0.5;
+});
+
 /** With the keys up: how far PATCH runs past its foot, and its rack's least
  *  height; and with them down again, what to do next, in px. */
 async function withKeys(page, [width, height]) {
@@ -367,6 +376,15 @@ test.describe("on a touch screen", () => {
       // The bar is there to press, with nothing over it.
       still[`${size}, KEEP AS NEW in reach`] = Math.min(...(await pressed(page, "#rack-commit"))) >= 40;
       at[`${size}, KEEP AS NEW in reach`] = true;
+      // The drawer going the other way and back, the bar still up.
+      await turnKeys(page, keys !== "up");
+      await rackAtRest(page);
+      still[`${size}, then turned, the rack whole`] = await rackInView(page);
+      at[`${size}, then turned, the rack whole`] = true;
+      await turnKeys(page, keys === "up");
+      await rackAtRest(page);
+      still[`${size}, and back`] = (await rackShown(page)).at;
+      at[`${size}, and back`] = rest;
       await openPreset(app, sounds[i % 2], { finger: true });
       await expect(page.locator("#pt-editbar")).toBeHidden();
       still[`${size}, opened another`] = (await rackShown(page)).at;

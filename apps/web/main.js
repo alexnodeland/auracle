@@ -13417,8 +13417,7 @@ function metaSpans(metaEl, parts) {
  *  for (a small one, or the keys up), and it comes with the first turn of a
  *  knob: the well keeps its height and its place under the finger, and the
  *  head goes up past the menu bar instead (`change` shows the bar or puts it
- *  away; the level scrolls to the rest of the head). Until the page is
- *  resized. */
+ *  away; the level scrolls to the rest of the head). */
 const LOW_SCREEN = matchMedia("(max-height: 500px) and (max-width: 999px)");
 function holdWell(change, grows) {
   const level = $("view-patch");
@@ -13430,7 +13429,16 @@ function holdWell(change, grows) {
   if (!grows) well.style.minHeight = "";
   level.scrollTop += well.getBoundingClientRect().top - top;
 }
-window.addEventListener("resize", () => { $("view-patch").querySelector(".play-body").style.minHeight = ""; });
+// With the bar up the well has the height and the place it has without it,
+// taken again as the page changes size or the keys' drawer goes up or down
+// (shell.js `resized` says so): laid out without the bar, then with it.
+window.addEventListener("resize", () => {
+  const bar = $("pt-editbar");
+  $("view-patch").querySelector(".play-body").style.minHeight = "";
+  if (bar.hidden || !LOW_SCREEN.matches) return;
+  bar.hidden = true;
+  holdWell(() => { bar.hidden = false; }, true);
+});
 
 /** The edit bar (`#pt-editbar`): shown once the bench has been edited, as
  *  KEEP AS NEW is lit. "N changes" is the undo steps since the sound was

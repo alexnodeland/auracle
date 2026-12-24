@@ -9443,6 +9443,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-sub > * { flex: none; }
   #view-patch .pt-sub .subject-meta, #rack-meta { white-space: nowrap; }
 }
+@media (max-height: 500px) and (max-width: 999px) and (pointer: coarse) {
+  /* A finger swipes the level, so its scroll bar takes no room: the rack is
+     as wide once the edit bar has made it scroll. */
+  #view-patch::-webkit-scrollbar { display: none; }
+}
 @media (max-height: 500px) and (max-width: 760px) {
   /* A smaller phone on its side: what to do next beside the line under the
      name. */

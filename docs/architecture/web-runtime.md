@@ -1052,7 +1052,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   side it holds still as the edit bar comes too: beside the subtitle where the
   head has that row, and where it has none (a small phone, or the keys up)
   `holdWell` keeps the well's height and scrolls the level by what the head
-  grew. The top line holds
+  grew, and again when the page or the keys' drawer changes size, so the rack
+  is where it would be without the bar. The top line holds
   the guess's line (`#guess-read`) and the model view's chips (`#pt-worth`,
   in support.js's order, `worthShown`: settled leans first), a row that scrolls sideways where it is wider than its
   room (a phone's and any touch screen's scrolls whole, chips first). On a
