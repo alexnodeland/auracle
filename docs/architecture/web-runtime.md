@@ -2777,9 +2777,9 @@ steps down until one is:
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
 5. then it keeps clear of the strips and panels, as it did before #517,
-   and of EVOLVE POOL with its STOP (so at 568 × 320, and at 667 × 331
-   while a generation breeds, a receipt stands over **CIRCUIT** and
-   **PATCH**), and failing that stands in its corner.
+   and of EVOLVE POOL with its STOP (so at 568 × 320 and 320 × 454, and
+   at 667 × 331 while a generation breeds, a receipt stands over
+   **CIRCUIT** and **PATCH**), and failing that stands in its corner.
 
 The last rung is reached with the keys' drawer up on a small phone: PERFORM
 then keeps no band a toast fits (at 375 × 667 the band under the pads is
