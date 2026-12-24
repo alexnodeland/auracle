@@ -330,6 +330,7 @@ const guide = createGuide({
     perform: "That is the loop. Every offer you hear, then take or pass, teaches it what you like.",
     patch: "That is the patch: turn it, lock what you love, and ⚡ breeds around what you kept.",
   },
+  up: () => $("boot").classList.contains("done"),
 });
 // PATCH's first steps (Plan-008 C2a; they were the bench's one-line tour):
 // play it, turn a knob, lock what you love, ⚡. Each ticks off when it
@@ -26163,6 +26164,7 @@ function dropBootVeil() {
   mark("veil-down");
   $("boot").classList.add("done");
   setTimeout(() => $("boot").classList.add("hidden"), 460);
+  guide.refresh(); // a closing line kept from the last visit waited for this
 }
 
 // The bank keeps growing after the veil lifts. The count in the bank header is

@@ -100,6 +100,7 @@
   phone held upright, a tablet or a desk the *vel* tick stands clear of
   BRIGHT's dial; and EVOLVE's *◇ random pair · a fair test* breaks after
   its dot, never before it.
-- **The first steps' last line waits for you.** When going to **TASTE** was
-  the last of PERFORM's first steps, *That is the loop…* came and went while
-  you were there. It now waits until you are back in PERFORM.
+- **The first steps' last line waits for you.** When the last of PERFORM's
+  first steps was done on another level (going to **TASTE**, or holding the
+  model view there), *That is the loop…* came and went while you were away,
+  or was never said. It now waits until you are back in PERFORM.

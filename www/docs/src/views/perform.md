@@ -40,9 +40,9 @@ down*), never one it can’t reach. On a sound none of the controls reach
 (every one amber), the pill leaves that step out, pip and all, and asks for
 it again on a sound one of them turns. When the steps it shows are done, it
 says what the loop was (*That is the loop. Every offer you hear, then take or
-pass, teaches it what you like.*) and goes; where the last one was going to
-TASTE, it says so when you are back. It says that only once, so a turn
-it comes back for later just ticks off. Its **×** stops it showing. When
+pass, teaches it what you like.*) and goes; where you did the last one on
+another level, it says so when you are back. It says that only once, so a
+turn it comes back for later just ticks off. Its **×** stops it showing. When
 PERFORM has no other room for a toast (on a phone: with the XY pad or HOW
 IT WORKS filling the well, with an offer in B, with the keys up, on a small
 one or with larger text), the pill steps aside while the toast stands in its

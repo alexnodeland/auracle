@@ -1119,10 +1119,14 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   `levelChanged`), and so is ×: `auracle-guide` keeps `closed` as the levels
   closed (an old `closed: true` reads as PERFORM's). A level's closing line
   is said once: `ended` keeps the levels that said it, beside `closed`, from
-  when it is on the screen. A level's last step done while the pill is off
-  it (on another level, or on a short phone on its side with the keys up,
-  where the pill is clipped to a pixel and only read) leaves the line `owed`,
-  and the pill says it once it is back.
+  when it is on the screen. `done` looks at every level the step belongs to,
+  whichever is up: a level whose last step it is has its line `owed`, kept in
+  the same record, and the pill says it once it is on the screen at that
+  level. It is not with another level up, on a short phone on its side with
+  the keys up (the pill is clipped to a pixel there and only read), under a
+  toast (`.under-toast`), or behind the boot veil (`up`), where a reload puts
+  it. × drops what is owed with the steps, and the line goes with its level
+  when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
   (`auracle-bench-tour`) counts the last three done and a sound already
