@@ -164,8 +164,6 @@ const BUILD = window.__aurBuild || await (async () => {
 //    refit.js: what a refit landing does.
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
 //    finger wide (#518): as many octaves as fit, or C to B.
-//  - locks.js: what each lock on the rack promises, a hand's and LOCK KNOBS's
-//    (#668), and how a set of them is saved.
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -173,14 +171,13 @@ const BUILD = window.__aurBuild || await (async () => {
 // here is not one: the import there asks again and says what went wrong.
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { lockByHand, lockKnobs, lockLists, sameLocks, saveLocks, readLocks },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -193,7 +190,6 @@ const [
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
   import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
-  import(`./locks.js?v=${BUILD}`),
 ]);
 const { directionsScale, pullMark } = geom;
 const {
@@ -1578,11 +1574,10 @@ const wb = {
   // away. Only meaningful while `vetOk` is false.
   vetSilent: false,
   dirty: false,
-  // Locked sites, each with what its lock promises (locks.js). Keyed by
-  // **node identity** rather than by trace address — `41#cut`, not
-  // `node/0#cut`. See the lock section below for why the whole point of this
-  // phase hangs off that one substitution.
-  locks: new Map(),
+  // Locked sites, keyed by **node identity** rather than by trace address —
+  // `41#cut`, not `node/0#cut`. See the lock section below for why the whole
+  // point of this phase hangs off that one substitution.
+  locks: new Set(),
 };
 // The bench lane: every edit waiting its turn at the worker, in the order the
 // player made them. See `pumpLane` for what an entry is and why there is one
@@ -2004,8 +1999,7 @@ function uiState() {
     // with the rack looking exactly as it had. Safe to persist only because a
     // lock is keyed by node identity now: under the old trace-address keys a
     // restored lock would have named whatever had since moved into that slot.
-    // `[subject, every lock, those LOCK KNOBS made]` (`saveLocks`).
-    locks: [...lockStore].filter(([, s]) => s.size).map(([id, s]) => [id, ...saveLocks(s)]),
+    locks: [...lockStore].filter(([, s]) => s.size).map(([id, s]) => [id, [...s]]),
     // Which sockets you left empty, per patch. Same shape and same argument as
     // `locks` above: unplugging is a destructive act the app promises to keep
     // showing, and a reload used to quietly refill every hole with the vco
@@ -2550,11 +2544,14 @@ function settleRestore() {
   to.push(cur);
   // The tree is already back — the engine sent it. These are the parts of the
   // step the engine has never heard of…
-  wb.locks = new Map(step.locks);
+  wb.locks = new Set(step.locks);
   // …plus the locks the player toggled while it was on its way, which are
   // newer than either step (see `setLock`). The prune after this drops any
   // whose module the restore took away.
-  for (const change of toggles) change(wb.locks);
+  for (const [id, on] of toggles) {
+    if (on) wb.locks.add(id);
+    else wb.locks.delete(id);
+  }
   // `settlePlaceholders` runs after this on the same reply and prunes whatever
   // the restored tree no longer contains, so this only has to be the set as it
   // stood — it does not have to be right about the tree.
@@ -16889,10 +16886,12 @@ function locksRemember() {
   // click for a set that is identical to the one already stored is a cost
   // paid for no information.
   const prev = lockStore.get(k);
-  if (sameLocks(wb.locks, prev || new Map())) return;
+  const same = wb.locks.size === (prev ? prev.size : 0) &&
+    (!prev || [...wb.locks].every((id) => prev.has(id)));
+  if (same) return;
   if (wb.locks.size) {
     lockStore.delete(k); // re-insert, so eviction order stays recency order
-    lockStore.set(k, new Map(wb.locks));
+    lockStore.set(k, new Set(wb.locks));
     while (lockStore.size > LOCK_KEEP) lockStore.delete(lockStore.keys().next().value);
   } else {
     // An empty set is not a set worth keeping: "no locks" is what an absent
@@ -16911,7 +16910,7 @@ function locksRestoreFor(id) {
   if (wb.locks.size) return;
   const saved = lockStore.get(String(id));
   if (!saved || !saved.size) return;
-  wb.locks = new Map(saved);
+  wb.locks = new Set(saved);
   // Against this rack, not the one they were set on: the store can outlive a
   // patch's own eviction and reuse of an id, and a lock that names nothing
   // here has to go rather than sit in the count as a phantom.
@@ -16922,9 +16921,9 @@ function locksRestoreFor(id) {
  *  existed — which is every save on disk right now. */
 function restoreLocks(saved) {
   if (!Array.isArray(saved)) return;
-  for (const [id, list, kept] of saved) {
+  for (const [id, list] of saved) {
     if (!Array.isArray(list) || !list.length) continue;
-    lockStore.set(String(id), readLocks(list, kept));
+    lockStore.set(String(id), new Set(list.filter((x) => typeof x === "string")));
   }
   while (lockStore.size > LOCK_KEEP) lockStore.delete(lockStore.keys().next().value);
 }
@@ -16971,43 +16970,37 @@ function isLockedAddr(addr) {
   return wb.locks.has(lockIdOf(addr));
 }
 
-/** Change the locks: `change` is handed the set. */
-function changeLocks(change) {
-  change(wb.locks);
-  // A ⌘Z on its way puts back the lock set of the step it restores, which
-  // was read before this change — so the change rides along and is made
-  // again over it (`settleRestore`), rather than silently undone by a reply
-  // that was already in flight when the player made it.
-  if (restorePending) (restorePending.toggles = restorePending.toggles || []).push(change);
-  locksRemember();
-}
-
-/** Set or clear the lock on a trace address, by hand: it stays, at its value,
- *  and so does the module it is on (`lockByHand`). */
+/** Set or clear the lock on a trace address. */
 function setLock(addr, on) {
   const id = lockIdOf(addr);
   if (on) guide.done("patch-lock");
-  changeLocks((locks) => lockByHand(locks, id, on));
+  if (on) wb.locks.add(id);
+  else wb.locks.delete(id);
+  // A ⌘Z on its way puts back the lock set of the step it restores, which
+  // was read before this toggle — so the toggle rides along and is applied
+  // over it (`settleRestore`), rather than silently undone by a reply that
+  // was already in flight when the player made it.
+  if (restorePending) (restorePending.toggles = restorePending.toggles || []).push([id, on]);
+  locksRemember();
 }
 
-/** The locks as the engine takes them, which knows only positions: trace
- *  addresses against the current rack, one list for each promise. */
-function locksForEngine() {
-  return lockLists(wb.locks, lockAddrOf);
-}
-
-/** Every locked trace address on the current rack, whatever its lock
- *  promises — what `buildRack` draws from: the two look the same. */
+/** The locked set as trace addresses against the current rack — what
+ *  `buildRack` draws from and what `refine_from` sends to the engine, which
+ *  knows only positions. */
 function lockedAddrs() {
-  const { locks, kept } = locksForEngine();
-  return new Set([...locks, ...kept]);
+  const out = new Set();
+  for (const id of wb.locks) {
+    const a = lockAddrOf(id);
+    if (a) out.add(a);
+  }
+  return out;
 }
 
 /** Drop the locks whose module is gone, and report how many. The whole of
  *  "carrying locks through an edit" now: everything else simply stays. */
 function pruneLocks() {
   let dropped = 0;
-  for (const id of [...wb.locks.keys()]) {
+  for (const id of [...wb.locks]) {
     if (lockAddrOf(id) === null) {
       wb.locks.delete(id);
       dropped += 1;
@@ -18769,11 +18762,9 @@ function startEvolveFrom(id) {
   // Identity is the panel's business; the engine's walk holds *trace
   // addresses*, so the set is projected back onto the rack that is on screen
   // on the way out.
-  // Each lock says which promise it makes: LOCK KNOBS's `kept` let a module be
-  // swapped or go, a hand's `locks` hold it there (#668).
-  const { locks, kept } = locksForEngine();
-  logImplicit("evolve_from", { locks: locks.length + kept.length }, { id });
-  send({ type: "refine_from", id, locks, kept });
+  const locks = [...lockedAddrs()];
+  logImplicit("evolve_from", { locks: locks.length }, { id });
+  send({ type: "refine_from", id, locks });
 }
 
 // ⚡ is disabled and says what it is doing while its walk runs; the rack stays
@@ -19019,22 +19010,22 @@ $("rack-evolve").onclick = () => {
 };
 $("lock-knobs").onclick = () => {
   if (!wb.rack) return;
-  const ids = wb.rack.modules.flatMap((m) => m.knobs.map((k) => lockIdOf(k.addr)));
-  guide.done("patch-lock");
-  changeLocks((locks) => lockKnobs(locks, ids));
+  for (const a of lockKnobsAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-structure").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const a of m.structural_addrs) setLock(a, true);
+  for (const a of lockWiringAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-clear").onclick = () => {
-  // Through `changeLocks`, so a ⌘Z already on its way does not put them all
-  // back when it lands, and because clearing is a decision too, which has to
-  // survive a reload.
-  const ids = [...wb.locks.keys()];
-  changeLocks((locks) => { for (const id of ids) lockByHand(locks, id, false); });
+  // Through the same record `setLock` keeps, so a ⌘Z already on its way does
+  // not put them all back when it lands.
+  if (restorePending) {
+    for (const id of wb.locks) (restorePending.toggles = restorePending.toggles || []).push([id, false]);
+  }
+  wb.locks.clear();
+  locksRemember(); // clearing is a decision too, and it has to survive a reload
   renderRack();
 };
 $("pt-revert").onclick = () => revertToOpened();

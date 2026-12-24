@@ -15,13 +15,11 @@
 //!   has `x(a) = value` for each held address `a` *that it has*, weighted by
 //!   what the grammar gives it. A structural step may take the program past a
 //!   held address (its module went) and a later one back, and the address
-//!   comes back at its value. A rule that only refused a step changing a value
-//!   both states have would not say that: the module could go and come back
-//!   with new knobs.
-//! - **Whether a held address may go is the caller's**, because it is another
-//!   promise. "These knobs keep their values" lets a module be swapped for
-//!   another; "this module stays" does not, and is a second condition on the
-//!   patch (every held address present), refused in the target.
+//!   comes back at its value.
+//! - **That a held address stays is the caller's to add.** The program says
+//!   nothing about an address it does not reach, so a lock, which also holds
+//!   its module in place, is a second condition on the patch (every held
+//!   address present), refused in the target.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -50,21 +48,6 @@ impl HeldGrammar {
             prior,
             held: Arc::new(held),
         }
-    }
-
-    /// This, conditioned further on `seed`'s own value at every address `on`
-    /// names that `seed` has.
-    pub fn and_at(mut self, seed: &PatchTree, on: impl Fn(&str) -> bool) -> Self {
-        let sites = seed.to_trace().choices;
-        let more: Vec<_> = sites
-            .into_iter()
-            .filter(|(a, _)| on(a.as_str()))
-            .map(|(a, c)| (a, c.value))
-            .collect();
-        if !more.is_empty() {
-            Arc::make_mut(&mut self.held).extend(more);
-        }
-        self
     }
 
     /// The held sites.

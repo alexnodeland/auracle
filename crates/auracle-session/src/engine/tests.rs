@@ -1811,13 +1811,11 @@ fn locked_refinement_respects_locks() {
     assert!(ev.diff.iter().all(|d| !d.addr.starts_with("amp#")));
 }
 
-/// **LOCK KNOBS, then ⚡, breeds another sound (#668).** From a preset on
-/// PATCH with every knob kept, the child lands in the pool, sounds different,
-/// and every knob the two share is where the player had it, but the depth of
-/// a slot that was empty. Its job carries the two lists apart, as they were
-/// asked for.
+/// **LOCK KNOBS, then ⚡, adds to the sound (#668).** From a preset on PATCH,
+/// the child lands in the pool, sounds different, and has every module and
+/// every locked knob the preset has, where the player had it.
 #[test]
-fn a_preset_with_every_knob_kept_evolves_into_another_sound() {
+fn a_preset_after_lock_knobs_evolves_into_the_same_patch_with_more_in_it() {
     use fugue_evo::genome::trace_genome::TraceGenome;
     let mut engine = taught(0x668);
     let mut rng = StdRng::seed_from_u64(0x668);
@@ -1826,18 +1824,9 @@ fn a_preset_with_every_knob_kept_evolves_into_another_sound() {
     let id = engine
         .insert_preset(glass.tree.clone(), glass.name)
         .expect("a preset is admitted");
-    let rack = auracle_grammar::describe(&glass.tree);
-    let knobs = rack.modules.iter().flat_map(|m| &m.knobs);
-    let kept: Vec<String> = knobs.map(|k| k.addr.clone()).collect();
-    let locked = vec!["amp#sustain".to_string()];
+    let locked = lock_knobs(&glass.tree);
     // The pool may refuse a child it has no room for, so a few tries.
-    let child = (0..4).find_map(|_| {
-        let (_, job) = engine
-            .refine_from_keeping_job(&mut rng, id, &locked, &kept)
-            .expect("taught");
-        assert_eq!((&job.locked, &job.kept), (&locked, &kept));
-        engine.refine_from_walk(id)
-    });
+    let child = (0..6).find_map(|_| engine.refine_from(&mut rng, id, &locked));
     let child = child.unwrap_or_else(|| panic!("{:?}", engine.last_refine()));
     let of = |id| &engine.pool[engine.find(id).expect("in the pool")];
     assert_ne!(
@@ -1846,11 +1835,10 @@ fn a_preset_with_every_knob_kept_evolves_into_another_sound() {
         "the child is the preset's own sound"
     );
     let (was, now) = (of(id).tree.to_trace(), of(child).tree.to_trace());
-    for k in kept.iter().filter(|k| !k.ends_with("#mdepth")) {
-        let k = fugue::Address::new(k.clone());
-        if let Some(c) = now.choices.get(&k) {
-            assert_eq!(c.value, was.choices[&k].value, "{k} moved");
-        }
+    assert!(now.choices.len() > was.choices.len(), "nothing was added");
+    for a in locked.iter().map(|a| fugue::Address::new(a.clone())) {
+        let kept = now.choices.get(&a).map(|c| &c.value);
+        assert_eq!(kept, Some(&was.choices[&a].value), "{a}");
     }
 }
 

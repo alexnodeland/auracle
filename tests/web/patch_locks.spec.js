@@ -1,13 +1,12 @@
-// PATCH's locks and ⚡ (#668). A lock makes one of two promises
-// (apps/web/locks.js): a hand's, on a knob or a module, that it stays; and
-// LOCK KNOBS's, that each knob keeps its value while its module is there. The
-// second lets a walk change the modules, so ⚡ with every knob locked breeds a
-// sound you can hear the difference in. It used to breed the same one again.
+// PATCH's locks and ⚡ (#668). LOCK KNOBS locks every module and every knob, and
+// leaves free only the empty modulation slots and their depths, so ⚡ keeps the
+// sound and adds something that moves it. It used to breed the same sound again.
 //
-// What each promise holds is the engine's (`walk/tests.rs`) and the worker's
-// (tests/worker/locks.test.mjs); here is the page: which promise each control
-// makes, that both outlive ⌘Z and a reload, what PERFORM is told, and that the
-// whole path ends in another sound.
+// That the engine keeps what is locked is its own (`walk/tests.rs`) and the
+// worker's (tests/worker/locks.test.mjs), and the rule is
+// apps/web/tests/locks.test.mjs's; here is the page: what ⚡ and PERFORM are
+// told, that it outlives ⌘Z and a reload, and that the whole path ends in the
+// same modules, more of them, and another sound.
 const { test, expect } = require("./fixtures");
 const { openPreset } = require("./patch_page");
 
@@ -25,16 +24,21 @@ async function evolve(page, app) {
   await expect.poll(async () => (await app.sent("refine_from", { after: t0 })).length).toBe(1);
   const [asked] = await app.sent("refine_from", { after: t0 });
   const answer = await app.replyTo(asked, { timeout: 300_000 });
-  return { asked, answer, lists: [new Set(asked.locks), new Set(asked.kept)] };
+  return { asked, answer, locks: new Set(asked.locks) };
 }
 
-/** The bench as the engine last described it: the sound's id, its knobs, and
- *  the addresses a lock on its filter (L, or its ▢) is on. */
+/** The bench as the engine last described it: the sound's id, its modules, the
+ *  addresses a lock can be on (`every`), a lock on its filter's (L, or its ▢),
+ *  and LOCK KNOBS's: all but each empty slot and its depth. */
 async function bench(app) {
   // eslint-disable-next-line playwright/no-useless-await -- app.last is the tap's (a promise), not Locator.last()
   const { subject, rack: { modules } } = await app.last("bench");
-  const f = modules.find((m) => m.kind === "filter");
-  return { subject, knobs: modules.flatMap((m) => m.knobs.map((k) => k.addr)), filter: [...f.knobs.map((k) => k.addr), ...f.structural_addrs] };
+  const all = (m) => [...m.knobs.map((k) => k.addr), ...m.structural_addrs];
+  // An empty slot is its own module's; a filled one, the modulator's in it.
+  const free = modules.filter((m) => m.structural_addrs.includes(`${m.key}/m#mod`)).flatMap((m) => [`${m.key}/m#mod`, `${m.key}#mdepth`]);
+  expect(free.length, "the sound has an empty slot").toBeGreaterThan(0);
+  const every = modules.flatMap(all);
+  return { subject, modules, every, filter: all(modules.find((m) => m.kind === "filter")), knobsLocked: every.filter((a) => !free.includes(a)) };
 }
 
 /** ⚡ until it breeds a child: a walk can come back with nothing the bank has
@@ -65,22 +69,16 @@ const soundOf = (page, id) =>
     window.__tap.post({ type: "render", id: want });
   }), id);
 
-test("LOCK KNOBS lets modules change and a hand's lock does not, and undo and a reload keep which is which", async ({ page, app }) => {
+test("LOCK KNOBS holds all but the empty slots, and undo, a reload and a lock by hand keep it so", async ({ page, app }) => {
   await app.boot();
   await openPreset(app, "Glass Pad");
-  const { subject, knobs, filter } = await bench(app);
-
-  // The filter by hand, then every knob: the filter's keep the promise the
-  // hand made.
-  const plate = page.locator('#rack-svg .rack-controls g.mod-group[data-kind="filter"]').first();
-  await plate.focus();
-  await page.keyboard.press("l");
+  const { subject, every, filter, knobsLocked } = await bench(app);
+  const want = new Set(knobsLocked);
+  const all = `${want.size} locked`;
   await pick(page, "#lock-knobs");
-  const want = [new Set(filter), new Set(knobs.filter((a) => !filter.includes(a)))];
-  const all = `${want[0].size + want[1].size} locked`;
   await expect(page.locator("#rack-meta")).toContainText(all);
   // Not taught yet, so ⚡ is answered at once and breeds nothing.
-  expect((await evolve(page, app)).lists).toEqual(want);
+  expect((await evolve(page, app)).locks).toEqual(want);
 
   // A knob turned, every lock cleared, and ⌘Z: back to the step before the
   // turn, with its locks as they were.
@@ -94,51 +92,63 @@ test("LOCK KNOBS lets modules change and a hand's lock does not, and undo and a 
   await page.keyboard.press("Control+z");
   await app.reply("bench", { where: { edited: "restore" }, after: t1 });
   await expect(page.locator("#rack-meta")).toContainText(all);
-  expect((await evolve(page, app)).lists).toEqual(want);
+  expect((await evolve(page, app)).locks).toEqual(want);
 
   // Saved (the autosave, 2.5 s after a change), and back after a reload.
   await app.engine((timeout) => expect.poll(async () => (((await app.savedUi()) || {}).locks || []).some(([id]) => Number(id) === subject), { timeout }).toBe(true), { ms: 30_000 });
   await app.reload();
   await openPreset(app, "Glass Pad");
   await expect(page.locator("#rack-meta")).toContainText(all);
-  expect((await evolve(page, app)).lists).toEqual(want);
+  expect((await evolve(page, app)).locks).toEqual(want);
 
-  // The filter let go by hand is let go; CLEAR LOCKS lets go of the rest.
+  // A module let go by hand is let go; CLEAR LOCKS lets go of the rest, and a
+  // lock by hand is that module and nothing else.
+  const plate = page.locator('#rack-svg .rack-controls g.mod-group[data-kind="filter"]').first();
   await plate.focus();
   await page.keyboard.press("l");
-  expect((await evolve(page, app)).lists).toEqual([new Set(), want[1]]);
+  expect((await evolve(page, app)).locks).toEqual(new Set(knobsLocked.filter((a) => !filter.includes(a))));
   await pick(page, "#lock-clear");
-  expect((await evolve(page, app)).lists).toEqual([new Set(), new Set()]);
+  expect((await evolve(page, app)).locks).toEqual(new Set());
+  // With LOCK WIRING after it, nothing is left.
+  await pick(page, "#lock-knobs");
+  await pick(page, "#lock-structure");
+  expect((await evolve(page, app)).locks).toEqual(new Set(every));
+  await pick(page, "#lock-clear");
+  await plate.focus();
+  await page.keyboard.press("l");
+  expect((await evolve(page, app)).locks).toEqual(new Set(filter));
 });
 
-test("PERFORM is told of every lock in one list, a hand's and LOCK KNOBS's", async ({ page, app }) => {
+test("PERFORM's offers are told of LOCK KNOBS as ⚡ is", async ({ page, app }) => {
   await app.boot();
   await openPreset(app, "Glass Pad");
-  const { knobs, filter } = await bench(app);
-  await page.locator('#rack-svg .rack-controls g.mod-group[data-kind="filter"]').first().focus();
-  await page.keyboard.press("l");
+  const { knobsLocked } = await bench(app);
   await pick(page, "#lock-knobs");
   // The spare offer PERFORM grows ahead, asked for by itself.
   const t0 = await app.now();
   await app.level("perform");
   const offers = () => app.sent("perform_offer", { after: t0 });
   await app.engine((timeout) => expect.poll(async () => (await offers()).length, { timeout }).toBeGreaterThan(0), { ms: 60_000 });
-  expect(new Set((await offers())[0].locks)).toEqual(new Set([...filter, ...knobs]));
+  expect(new Set((await offers())[0].locks)).toEqual(new Set(knobsLocked));
 });
 
-test("with every knob locked, ⚡ breeds another sound", { tag: "@slow" }, async ({ page, app }) => {
+test("after LOCK KNOBS, ⚡ breeds the same modules with more among them, and another sound", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot();
   await app.teach(6);
   await openPreset(app, "Glass Pad");
-  const { subject, knobs } = await bench(app);
+  const { subject, modules, knobsLocked } = await bench(app);
   const was = await soundOf(page, subject);
   await pick(page, "#lock-knobs");
-  await expect(page.locator("#rack-meta")).toContainText(`${knobs.length} locked`);
 
   const child = await breed(page, app, (asked) => {
     expect(asked.id).toBe(subject);
-    expect(asked.locks).toEqual([]);
-    expect(new Set(asked.kept)).toEqual(new Set(knobs));
+    expect(new Set(asked.locks)).toEqual(new Set(knobsLocked));
   });
   expect(await soundOf(page, child), "the child is the sound ⚡ was pressed on").not.toBe(was);
+  const t0 = await app.now();
+  await app.post({ type: "describe", id: child });
+  const { rack } = await app.reply("described", { where: { id: child }, after: t0 });
+  const kinds = new Map(rack.modules.map((m) => [m.key, m.kind]));
+  for (const m of modules) expect(kinds.get(m.key), `the ${m.kind} at ${m.key}`).toBe(m.kind);
+  expect(rack.modules.length, "something was added").toBeGreaterThan(modules.length);
 });

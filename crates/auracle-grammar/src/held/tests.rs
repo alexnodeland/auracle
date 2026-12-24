@@ -38,7 +38,9 @@ fn structural(a: &str) -> bool {
 
 /// `prior` with `seed`'s own value held at every address `on` names.
 fn at(prior: PatchGrammarPrior, seed: &PatchTree, on: impl Fn(&str) -> bool) -> HeldGrammar {
-    HeldGrammar::new(prior, Held::new()).and_at(seed, on)
+    let sites = seed.to_trace().choices.into_iter();
+    let held = sites.filter(|(a, _)| on(a.as_str()));
+    HeldGrammar::new(prior, held.map(|(a, c)| (a, c.value)).collect())
 }
 
 #[test]

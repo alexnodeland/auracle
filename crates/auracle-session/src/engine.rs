@@ -21,10 +21,9 @@
 //! is *observed* at its value there instead of sampled
 //! ([`auracle_grammar::HeldGrammar`]): the kernel never proposes one, spends
 //! no step or render on one, and samples the *conditional* posterior given the
-//! held values. Locking is exact, not a heuristic. A lock makes one of two
-//! promises ([`WalkJob::locked`], [`WalkJob::kept`]): it stays, at its value
-//! (a patch that lost it is outside the target, refused before its render),
-//! or it keeps its value while its module is there.
+//! held values. Locking is exact, not a heuristic. A lock also stays: a patch
+//! that lost one, because its module went, is outside the target, refused
+//! before its render.
 //!
 //! All UI modes are emitters into the same observation stream: the engine
 //! does not know which surface produced an event. Candidates carry stable
@@ -2837,7 +2836,6 @@ impl Engine {
                 parent_id: self.pool[i].id,
                 seed: self.pool[i].tree.clone(),
                 locked: Vec::new(),
-                kept: Vec::new(),
                 steps: self.cfg.refine_steps,
                 rng_seed: walk_seed(base, index as u64),
             })
@@ -3195,19 +3193,6 @@ impl Engine {
         seed_id: u64,
         locked: &[String],
     ) -> Result<(WalkContext, WalkJob), RefineOutcome> {
-        self.refine_from_keeping_job(rng, seed_id, locked, &[])
-    }
-
-    /// [`Engine::refine_from_job`] with a second set of locks, `kept`: sites
-    /// that keep their value while their module is there, and let it be
-    /// swapped or go ([`WalkJob::kept`]). LOCK KNOBS asks for these.
-    pub fn refine_from_keeping_job<R: Rng>(
-        &mut self,
-        rng: &mut R,
-        seed_id: u64,
-        locked: &[String],
-        kept: &[String],
-    ) -> Result<(WalkContext, WalkJob), RefineOutcome> {
         let Some(i) = self.find(seed_id) else {
             self.last_refine = RefineOutcome::UnknownSeed;
             return Err(RefineOutcome::UnknownSeed);
@@ -3222,7 +3207,6 @@ impl Engine {
             parent_id: seed_id,
             seed: self.pool[i].tree.clone(),
             locked: locked.to_vec(),
-            kept: kept.to_vec(),
             steps: self.cfg.refine_steps,
             rng_seed: walk_seed(rng.gen(), 0),
         };

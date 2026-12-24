@@ -1914,25 +1914,11 @@ impl WasmEngine {
     /// (shapes as [`WasmEngine::refine_jobs`]), or `{"reason":"unknown_seed"}`
     /// / `{"reason":"no_taste"}`. Walk it with [`farm_walk`] and hand the
     /// result to [`WasmEngine::refine_from_absorb`] with the same `id`.
-    ///
-    /// The locks are two JSON arrays of `key#site` addresses, one for each
-    /// promise: `locked_json` stay, at their values ([`WalkJob::locked`]);
-    /// `kept_json` keep their values while they are there, and let their
-    /// modules be swapped or go ([`WalkJob::kept`]). Left out, nothing is
-    /// kept.
-    pub fn refine_from_job(
-        &mut self,
-        id: u32,
-        locked_json: &str,
-        kept_json: Option<String>,
-    ) -> String {
+    pub fn refine_from_job(&mut self, id: u32, locked_json: &str) -> String {
         let locked: Vec<String> = serde_json::from_str(locked_json).unwrap_or_default();
-        let kept: Vec<String> = kept_json
-            .and_then(|k| serde_json::from_str(&k).ok())
-            .unwrap_or_default();
-        let made =
-            self.engine
-                .refine_from_keeping_job(&mut self.rng.refine, id as u64, &locked, &kept);
+        let made = self
+            .engine
+            .refine_from_job(&mut self.rng.refine, id as u64, &locked);
         let reply = match &made {
             Ok((ctx, job)) => FromJobReply {
                 context: Some(ctx),

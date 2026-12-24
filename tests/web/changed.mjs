@@ -60,8 +60,6 @@ export const MODULES = {
   "apps/web/deal.js": ["evolve_ahead", "evolve_truth", "evolve_feedback", "budgets"],
   "apps/web/bank-find.js": ["bank_find"],
   "apps/web/marks.js": ["bank_lineage", "bank_kept"],
-  // What a lock on PATCH promises, and the lists ⚡ sends the engine.
-  "apps/web/locks.js": ["patch_locks"],
   "apps/web/params.js": ["session_seed"],
   "apps/web/warm.js": ["first_run", "faces", "text_fits"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk"],

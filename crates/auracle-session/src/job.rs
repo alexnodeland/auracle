@@ -5,11 +5,11 @@
 //! render is the unit the web worker can be interrupted at. (Starting the next
 //! walk of an aimed offer scores where the last one ended, which the memo
 //! holds, so the pause between walks costs a lookup, not a render.) An offer is
-//! twenty steps, or up to three such walks when it is aimed, and
-//! as one call it kept the worker deaf to the player for the whole of it
-//! (`docs/architecture/web-runtime.md`). As a [`PerformJob`] the worker
-//! advances it one step per turn and answers the player between steps, the way
-//! it renders a measurement one tree at a time.
+//! twenty steps, or up to three such walks when it is aimed or comes after
+//! LOCK KNOBS ([`crate::FILL_WALKS`]), and as one call it kept the worker deaf
+//! to the player for the whole of it (`docs/architecture/web-runtime.md`). As a
+//! [`PerformJob`] the worker advances it one step per turn and answers the
+//! player between steps, the way it renders a measurement one tree at a time.
 //!
 //! ## Why cutting a walk up cannot change it
 //!
@@ -49,6 +49,10 @@ use crate::walk::{Locks, WalkRun};
 /// A walk the job can start from any tree: how a fresh walk is set up on the
 /// target the job was made with (the same prior, fitness, locks and budget).
 type Start = Box<dyn Fn(&PatchTree) -> Result<Box<dyn Stepper>, RefineOutcome> + Send + Sync>;
+
+/// What a job makes of a walk's end state before it is an offer: the state, or
+/// why it is none ([`crate::walk::another_sound`]).
+pub(crate) type Check = Box<dyn Fn(PatchTree) -> Result<PatchTree, RefineOutcome> + Send + Sync>;
 
 /// How to start a locked walk of `steps` on the target `prior`, `beta`,
 /// `keep` and `fitness` make, from any tree ([`WalkRun::begin`]).
@@ -146,23 +150,25 @@ where
     }
 }
 
-/// How a search control's offer is aimed: the tilt, where the home patch
-/// stands along it, and how many walks it may take to go the asked way.
+/// How a search control's offer is aimed: the tilt, and where the home patch
+/// stands along it.
 struct Aim {
     tilt: TiltedFitness<()>,
     home: Option<f64>,
-    walks: usize,
 }
 
 /// A walk of PERFORM's (an offer, an aimed offer or a drift) that can be
 /// advanced a few steps at a time. See the module's notes.
 pub struct PerformJob {
     start: Start,
+    check: Check,
     home: PatchTree,
     aim: Option<Aim>,
+    /// How many walks it may take: to go the asked way, or to find anything.
+    tries: usize,
     /// The walk running now.
     cur: Option<Box<dyn Stepper>>,
-    /// Walks started, an aimed offer's first and any it continued with.
+    /// Walks started, the first and any after it.
     walked: usize,
     /// An aimed offer's best end state so far ([`RefineOutcome::NoMove`]
     /// until a walk moves).
@@ -171,9 +177,15 @@ pub struct PerformJob {
 }
 
 impl PerformJob {
-    /// A job of one walk from `home`.
-    pub(crate) fn single(home: PatchTree, start: Start) -> Result<Self, RefineOutcome> {
-        Self::make(home, start, None)
+    /// A job of up to `walks` walks from `home`, which goes again while it has
+    /// found nothing.
+    pub(crate) fn plain(
+        home: PatchTree,
+        start: Start,
+        check: Check,
+        walks: usize,
+    ) -> Result<Self, RefineOutcome> {
+        Self::make(home, start, check, None, walks)
     }
 
     /// A job of up to `walks` walks from `home` on a tilted target, which
@@ -182,26 +194,27 @@ impl PerformJob {
     pub(crate) fn aimed(
         home: PatchTree,
         start: Start,
+        check: Check,
         tilt: TiltedFitness<()>,
         walks: usize,
     ) -> Result<Self, RefineOutcome> {
         let at = tilt.along(&home);
-        Self::make(
-            home,
-            start,
-            Some(Aim {
-                tilt,
-                home: at,
-                walks: walks.max(1),
-            }),
-        )
+        Self::make(home, start, check, Some(Aim { tilt, home: at }), walks)
     }
 
-    fn make(home: PatchTree, start: Start, aim: Option<Aim>) -> Result<Self, RefineOutcome> {
+    fn make(
+        home: PatchTree,
+        start: Start,
+        check: Check,
+        aim: Option<Aim>,
+        tries: usize,
+    ) -> Result<Self, RefineOutcome> {
         let mut job = PerformJob {
             start,
+            check,
             home,
             aim,
+            tries,
             cur: None,
             walked: 0,
             grown: Err(RefineOutcome::NoMove),
@@ -231,7 +244,11 @@ impl PerformJob {
     /// A walk ended (or could not begin): the job's verdict, or the next walk.
     fn settle(&mut self, walk: Result<PatchTree, RefineOutcome>) {
         let Some(aim) = &self.aim else {
-            self.out = Some(walk);
+            if walk == Err(RefineOutcome::NoMove) && self.walked < self.tries {
+                self.launch();
+            } else {
+                self.out = Some(walk);
+            }
             return;
         };
         match walk {
@@ -248,7 +265,7 @@ impl PerformJob {
             (Ok(t), Some(h)) => aim.tilt.along(t).map(|a| aim.tilt.sign * (a - h)),
             _ => None,
         };
-        if went.is_some_and(|m| m >= REACH_FLOOR) || self.walked >= aim.walks {
+        if went.is_some_and(|m| m >= REACH_FLOOR) || self.walked >= self.tries {
             self.out = Some(self.grown.clone());
         } else {
             self.launch();
@@ -272,7 +289,8 @@ impl PerformJob {
             }
             if self.cur.as_ref().is_some_and(|w| w.left() == 0) {
                 if let Some(w) = self.cur.take() {
-                    self.settle(w.finish());
+                    let end = w.finish().and_then(&self.check);
+                    self.settle(end);
                 }
             }
         }
@@ -285,14 +303,16 @@ impl PerformJob {
     }
 
     /// Steps left in the walk running now. An aimed offer that has not yet
-    /// gone the asked way may begin another walk when this one ends, so this
-    /// is a floor on what is left, not the total.
+    /// gone the asked way, or one that has found nothing after LOCK KNOBS, may
+    /// begin another walk when this one ends, so this is a floor on what is
+    /// left, not the total.
     pub fn left(&self) -> usize {
         self.cur.as_ref().map_or(0, |w| w.left())
     }
 
-    /// Walks started so far: 1 for an offer or a drift, up to
-    /// [`crate::perform::AIM_WALKS`] for an aimed one.
+    /// Walks started so far: 1 for a drift or an offer (after LOCK KNOBS, up
+    /// to [`crate::FILL_WALKS`]), up to [`crate::perform::AIM_WALKS`] for an
+    /// aimed one.
     pub fn walks(&self) -> usize {
         self.walked
     }

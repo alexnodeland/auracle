@@ -1,71 +1,46 @@
-// Unit tests for locks.js: which promise each lock makes, the two lists ⚡
-// sends the engine, and what a saved session gives back.
+// Unit tests for what LOCK KNOBS and LOCK WIRING lock (patch.js, #668): every
+// module and every knob, but an empty modulation slot and its depth; and every
+// module. That the engine then keeps all of it is tests/worker/locks.test.mjs.
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lockByHand, lockKnobs, lockLists, sameLocks, saveLocks, readLocks } from "../locks.js";
+import { lockKnobsAddrs, lockWiringAddrs } from "../patch.js";
 
-/** The rack as it stands: node 7 has gone. */
-const ADDR = { "41#cut": "node/0#cut", "41#op": "node/0#op", "3#wave": "node/0/0#wave" };
-const addrOf = (id) => ADDR[id] ?? (/^\d/.test(id) ? null : id);
-const KNOBS = ["41#cut", "3#wave", "amp#attack"];
+const module = (key, structural_addrs, ...knobs) => ({ key, structural_addrs, knobs: knobs.map((k) => ({ addr: `${key}#${k}` })) });
+// A filter with nothing in its slot, over a VCO with an LFO in its own, as the
+// engine describes them: an empty slot is its module's, a filled one the
+// modulator's.
+const RACK = [
+  module("amp", [], "attack", "release"),
+  module("node", ["node#leaf", "node#op", "node/m#mod"], "cut", "mdepth"),
+  module("node/0", ["node/0#leaf", "node/0#src"], "wave", "mdepth"),
+  module("node/0/m", ["node/0/m#mod"], "rate"),
+];
+const every = RACK.flatMap((m) => [...m.structural_addrs, ...m.knobs.map((k) => k.addr)]);
+/** The addresses left free by pressing `buttons` in turn, from `locked`. */
+const left = (buttons, locked = []) => {
+  const on = new Set(locked);
+  for (const press of buttons) for (const a of press(RACK, (x) => on.has(x))) on.add(a);
+  assert.ok([...on].every((a) => every.includes(a)));
+  return every.filter((a) => !on.has(a));
+};
+const KNOBS = lockKnobsAddrs, WIRING = lockWiringAddrs;
 
-test("LOCK KNOBS keeps values, and a hand's lock says stay", () => {
-  const locks = new Map();
-  lockKnobs(locks, KNOBS);
-  assert.deepEqual(lockLists(locks, addrOf), { locks: [], kept: ["node/0#cut", "node/0/0#wave", "amp#attack"] });
-  const byHand = new Map();
-  for (const id of KNOBS) lockByHand(byHand, id, true);
-  assert.deepEqual(lockLists(byHand, addrOf), { locks: ["node/0#cut", "node/0/0#wave", "amp#attack"], kept: [] });
+test("LOCK KNOBS leaves an empty slot and its depth, and nothing else", () => {
+  assert.deepEqual(left([KNOBS]), ["node/m#mod", "node#mdepth"]);
 });
 
-test("a hand's lock is the stronger, whichever came first, and no place is on both lists", () => {
-  for (const handFirst of [true, false]) {
-    const locks = new Map();
-    if (handFirst) lockByHand(locks, "41#cut", true);
-    lockKnobs(locks, KNOBS);
-    if (!handFirst) lockByHand(locks, "41#cut", true);
-    assert.deepEqual(lockLists(locks, addrOf), { locks: ["node/0#cut"], kept: ["node/0/0#wave", "amp#attack"] }, `hand first: ${handFirst}`);
-  }
+test("a slot that is locked already can't be filled, so its depth is locked too", () => {
+  assert.deepEqual(left([KNOBS], ["node/m#mod"]), []);
+  // With its depth locked by hand and not the slot, the slot is still open.
+  assert.deepEqual(left([KNOBS], ["node#mdepth"]), ["node/m#mod"]);
 });
 
-test("a dot pressed on a knob LOCK KNOBS holds frees it", () => {
-  const locks = new Map();
-  lockKnobs(locks, KNOBS);
-  lockByHand(locks, "amp#attack", false);
-  assert.deepEqual(lockLists(locks, addrOf), { locks: [], kept: ["node/0#cut", "node/0/0#wave"] });
-});
-
-test("a lock whose module has gone is sent to nobody", () => {
-  const locks = readLocks(["7#cut", "7#res", "41#op"], ["7#res"]);
-  assert.equal(locks.size, 3);
-  assert.deepEqual(lockLists(locks, addrOf), { locks: ["node/0#op"], kept: [] });
-});
-
-test("a saved set comes back with its promises, through JSON", () => {
-  const locks = new Map();
-  lockKnobs(locks, KNOBS);
-  lockByHand(locks, "41#op", true);
-  const back = readLocks(...JSON.parse(JSON.stringify(saveLocks(locks))));
-  assert.deepEqual([...back], [["41#cut", "kept"], ["3#wave", "kept"], ["amp#attack", "kept"], ["41#op", "locked"]]);
-  assert.ok(sameLocks(back, locks));
-});
-
-test("an older app finds every lock in a save's first list, and an older save's locks still say stay", () => {
-  const locks = new Map([["41#cut", "kept"], ["41#op", "locked"]]);
-  assert.deepEqual(saveLocks(locks)[0], ["41#cut", "41#op"]);
-  assert.deepEqual([...readLocks(["41#cut", "41#op"])], [["41#cut", "locked"], ["41#op", "locked"]]);
-  // A damaged save: what is not an id is dropped, and a kept id that is not
-  // locked is not a lock.
-  assert.deepEqual([...readLocks(["41#cut", 5, null], ["41#cut", "9#x"])], [["41#cut", "kept"]]);
-  assert.deepEqual([...readLocks(null, "x")], []);
-});
-
-test("two sets are the same only with the same promises", () => {
-  const a = new Map([["41#cut", "kept"]]);
-  assert.ok(sameLocks(a, new Map([["41#cut", "kept"]])));
-  assert.ok(!sameLocks(a, new Map([["41#cut", "locked"]])));
-  assert.ok(!sameLocks(a, new Map([["41#op", "kept"]])));
-  assert.ok(!sameLocks(a, new Map()));
-  assert.ok(!sameLocks(new Map(), a));
+test("LOCK WIRING leaves every knob, and with LOCK KNOBS nothing, in either order", () => {
+  assert.deepEqual(left([WIRING]), RACK.flatMap((m) => m.knobs.map((k) => k.addr)));
+  assert.deepEqual(left([KNOBS, WIRING]), []);
+  assert.deepEqual(left([WIRING, KNOBS]), []);
+  // One knob short of LOCK KNOBS is locks by hand: the wiring alone is added.
+  const but = every.filter((a) => a !== "amp#attack" && !a.startsWith("node/m") && a !== "node#mdepth");
+  assert.deepEqual(left([WIRING], but), ["amp#attack", "node#mdepth"]);
 });

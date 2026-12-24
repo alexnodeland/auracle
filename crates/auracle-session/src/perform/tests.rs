@@ -795,8 +795,8 @@ fn a_stepped_walk_is_the_walk() {
 }
 
 /// **Once there is a taste, an offer walks on it**: it is ⚡'s walk from the
-/// same patch, draw for draw. With the taste taken away the same draws lead
-/// somewhere else.
+/// same patch, draw for draw, with nothing locked and after LOCK KNOBS. With
+/// the taste taken away the same draws lead somewhere else.
 #[test]
 fn an_offer_is_the_walk_on_the_taste() {
     use crate::walk::{run_walk, WalkJob};
@@ -806,19 +806,23 @@ fn an_offer_is_the_walk_on_the_taste() {
     let mut engine = crate::testkit::taught(0x0FFE);
     let ctx = engine.walk_context().expect("taught");
     let tree = preset_named("Glass Pad");
+    let jobs = [vec![], crate::testkit::lock_knobs(&tree)]
+        .into_iter()
+        .flat_map(|locked| (0..3).map(move |k| (locked.clone(), k)));
     let offers = |e: &Engine| -> Vec<Result<PatchTree, RefineOutcome>> {
-        (0..3)
-            .map(|k| e.offer(&mut StdRng::seed_from_u64(k), &tree, &[], STEPS))
-            .collect()
+        let offer = |(locked, k): (Vec<String>, u64)| {
+            e.offer(&mut StdRng::seed_from_u64(k), &tree, &locked, STEPS)
+        };
+        jobs.clone().map(offer).collect()
     };
-    let walks: Vec<_> = (0..3)
-        .map(|rng_seed| WalkJob {
+    let walks: Vec<_> = jobs
+        .clone()
+        .map(|(locked, rng_seed)| WalkJob {
             generation: 0,
             index: 0,
             parent_id: 0,
             seed: tree.clone(),
-            locked: vec![],
-            kept: vec![],
+            locked,
             steps: STEPS,
             rng_seed,
         })
@@ -826,7 +830,9 @@ fn an_offer_is_the_walk_on_the_taste() {
         .collect();
     let on_the_taste = offers(&engine);
     assert_eq!(on_the_taste, walks);
-    assert!(walks.iter().any(Result::is_ok), "no walk moved");
+    for under in walks.chunks(3) {
+        assert!(under.iter().any(Result::is_ok), "no walk moved");
+    }
     engine.posterior = None;
     assert_ne!(offers(&engine), on_the_taste);
 }

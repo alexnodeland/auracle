@@ -10,14 +10,12 @@
 //! $B census REF.json SEEDS ARM ARM ...       # one walk a parent, nothing admitted
 //! $B offers REF.json SEEDS ARM ...           # PERFORM's OFFER, 20 steps
 //! $B climb REF.json SEEDS ARM ...            # six generations, twelve picks between
-//! $B likes REF.json SEEDS ARM ...            # a listener with three likes, one hidden
 //! $B splicecheck REF.json SEEDS              # the insert/remove move is exact
 //! $B heldcheck REF.json SEEDS                # the conditioned walk is exact
 //! $B between REF.json SEEDS ARM ...          # from one sound toward another
-//! $B duo REF.json SEEDS                      # two tastes, one child
 //! $B cost REF.json SEEDS ARM ...             # thread CPU a walk, cold memo
+//! $B knobs REF.json SEEDS steps=N ...        # LOCK KNOBS as it ships, by step budget
 //! $B stored REF.json                         # a stored taste: time, size, held-out picks
-//! $B tails REF.json                          # which coordinates have long tails
 //! ```
 //!
 //! `REF.json` is one standardizer every listener is scored on (`$B ref`
@@ -44,7 +42,11 @@
 //! steps insert or remove one module), `heard=40:1600` (walk until 40
 //! proposals were rendered, 1600 made at most), `cap=0` (no compensation for
 //! locked sites), `best`, `last18=2:4` / `best18=2:4` (return the last or best
-//! state visited in that band), `drift=0.1`, `thompson`, `ucb=1`.
+//! state visited in that band), `drift=0.1`.
+//!
+//! The arms of three questions the note closes (breeding with curiosity, one
+//! child for two tastes, which coordinates have long tails) are gone from
+//! here. They are in this file at 12219baf (PR #680).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -58,7 +60,7 @@ use auracle_session::{
     run_walk, Candidate, Engine, SessionConfig, WalkContext, WalkJob, WalkResult,
     QUARANTINE_FITNESS,
 };
-use auracle_taste::{MixtureSyntheticUser, Standardizer, SyntheticUser, TastePosterior};
+use auracle_taste::{Standardizer, SyntheticUser, TastePosterior};
 use fugue::{score_given_trace_reconciled, Address, ChoiceValue, SiteProposal, Trace};
 use fugue_evo::genome::trace_genome::TraceGenome;
 use fugue_evo::inference::likelihood::FactorFitness;
@@ -164,8 +166,6 @@ struct Arm {
     cap: f64,
     pick: Pick,
     drift: Option<f64>,
-    thompson: bool,
-    ucb: f64,
 }
 
 impl Arm {
@@ -194,8 +194,6 @@ impl Arm {
             cap: LOCK_SCALE_CAP,
             pick: Pick::Last,
             drift: None,
-            thompson: false,
-            ucb: 0.0,
         };
         for term in s.split(',') {
             let (k, v) = term.split_once('=').unwrap_or((term, ""));
@@ -242,8 +240,6 @@ impl Arm {
                 "last18" | "last44" => a.pick = Pick::LastIn(metric, nums[0], nums[1]),
                 "best18" | "best44" => a.pick = Pick::BestIn(metric, nums[0], nums[1]),
                 "drift" => a.drift = Some(nums[0]),
-                "thompson" => a.thompson = true,
-                "ucb" => a.ucb = nums[0],
                 _ => panic!("unknown arm term {term:?}"),
             }
         }
@@ -616,29 +612,13 @@ impl Hold {
 /// What a state is worth before the seed has a say.
 #[derive(Clone)]
 enum Worth {
-    /// The posterior's mean utility, plus κ of its spread.
-    Taste(Arc<TastePosterior>, f64),
+    /// The posterior's mean utility.
+    Taste(Arc<TastePosterior>),
     /// Vetted or not: an offer before the first fit.
     Vet,
     /// Unheard: the grammar prior, tilted by this much a module
     /// (`splicecheck`, `heldcheck`).
     Free(f64),
-    /// Two tastes, each under its own scale and in units of its own pool.
-    Duo(Arc<[Side; 2]>, bool),
-}
-
-/// One of two tastes: its posterior, its scale, its pool's mean and spread.
-struct Side {
-    posterior: Arc<TastePosterior>,
-    sz: Arc<Standardizer>,
-    mean: f64,
-    sd: f64,
-}
-
-impl Side {
-    fn z(&self, raw: &[f64]) -> f64 {
-        (self.posterior.utility_mix(&self.sz.transform(raw)).0 - self.mean) / self.sd
-    }
 }
 
 #[derive(Default)]
@@ -730,22 +710,10 @@ impl fugue_evo::fitness::traits::Fitness for Steered {
                 QUARANTINE_FITNESS
             };
         };
-        let raw = cf.features.phi();
-        let z = self.sz.transform(&raw);
+        let z = self.sz.transform(&cf.features.phi());
         let u = match &self.worth {
-            Worth::Taste(p, kappa) => {
-                let (m, s) = p.utility_mix(&z);
-                m + kappa * s
-            }
+            Worth::Taste(p) => p.utility_mix(&z).0,
             Worth::Vet | Worth::Free(_) => 0.0,
-            Worth::Duo(s, lower) => {
-                let (a, b) = (s[0].z(&raw), s[1].z(&raw));
-                if *lower {
-                    a.min(b)
-                } else {
-                    0.5 * (a + b)
-                }
-            }
         };
         let d = |m: Metric| distance(m, &self.home_z, &z);
         match self.dist {
@@ -790,7 +758,7 @@ impl Ground {
             prior: ctx.prior.clone(),
             beta: ctx.beta,
             steps,
-            worth: Worth::Taste(Arc::clone(&ctx.posterior), 0.0),
+            worth: Worth::Taste(Arc::clone(&ctx.posterior)),
             sz: Arc::clone(&ctx.standardizer),
             phrase: ctx.phrase.clone(),
             memo: memo.clone(),
@@ -893,10 +861,6 @@ fn walk(g: &Ground, arm: &Arm, seed: &PatchTree, rng: &mut StdRng) -> Walked {
     let Some(home_z) = g.z(seed) else { return out };
     let home_z = g.target.as_deref().cloned().unwrap_or(home_z);
     let counts = Arc::new(Counts::default());
-    let worth = match (&g.worth, arm.ucb) {
-        (Worth::Taste(p, _), k) if k != 0.0 => Worth::Taste(Arc::clone(p), k),
-        (w, _) => w.clone(),
-    };
     let mut locked: HashSet<String> = arm
         .lock
         .map(|c| lock_addresses(seed, c))
@@ -942,7 +906,7 @@ fn walk(g: &Ground, arm: &Arm, seed: &PatchTree, rng: &mut StdRng) -> Walked {
     }
     let early = arm.early || conditioned;
     let steered = Steered {
-        worth,
+        worth: g.worth.clone(),
         sz: Arc::clone(&g.sz),
         phrase: g.phrase.clone(),
         memo: g.memo.clone(),
@@ -1082,7 +1046,7 @@ fn go(e: &Engine, g: &Ground, arm: &Arm, seed: &PatchTree, rng_seed: u64) -> Wal
             ..Default::default()
         };
     }
-    if let (Some(gamma), Worth::Taste(p, _), Some(z)) = (arm.toward, &g.worth, g.z(seed)) {
+    if let (Some(gamma), Worth::Taste(p), Some(z)) = (arm.toward, &g.worth, g.z(seed)) {
         let steps = arm.steps.unwrap_or(g.steps);
         let ctx = WalkContext {
             prior: g.prior.clone(),
@@ -1106,10 +1070,6 @@ fn go(e: &Engine, g: &Ground, arm: &Arm, seed: &PatchTree, rng_seed: u64) -> Wal
                 .lock
                 .map(|c| lock_addresses(seed, c).into_iter().collect())
                 .unwrap_or_default(),
-            kept: arm
-                .hold
-                .map(|c| lock_addresses(seed, c).into_iter().collect())
-                .unwrap_or_default(),
             steps,
             rng_seed,
         };
@@ -1119,24 +1079,6 @@ fn go(e: &Engine, g: &Ground, arm: &Arm, seed: &PatchTree, rng_seed: u64) -> Wal
             heard: steps,
             ..Default::default()
         };
-    }
-    if arm.thompson {
-        if let Worth::Taste(p, k) = &g.worth {
-            // One draw of the posterior, from a stream of its own, so the
-            // walk's own randomness stays paired with every other arm's.
-            let mut own = StdRng::seed_from_u64(rng_seed ^ 0x5EE_D0F7_A57E);
-            let i = auracle_grammar::rng::gen_index(&mut own, p.samples.len());
-            let one = TastePosterior {
-                cfg: p.cfg.clone(),
-                samples: vec![p.samples[i].clone()],
-                weights: vec![1.0],
-            };
-            let g = Ground {
-                worth: Worth::Taste(Arc::new(one), *k),
-                ..g.clone()
-            };
-            return walk(&g, arm, seed, &mut rng);
-        }
     }
     walk(g, arm, seed, &mut rng)
 }
@@ -1168,30 +1110,22 @@ fn ground_truth() -> Vec<f64> {
     ])
 }
 
-enum Listener {
-    One(SyntheticUser),
-    Many(MixtureSyntheticUser),
-}
+/// A listener whose preferences are linear in φ.
+struct Listener(SyntheticUser);
 
 impl Listener {
     fn linear(theta: Vec<f64>) -> Listener {
-        Listener::One(SyntheticUser {
+        Listener(SyntheticUser {
             theta,
             tau: 0.0,
             cuts: vec![-2.0, -0.9, 0.0, 0.9, 2.0],
         })
     }
     fn u(&self, z: &[f64]) -> f64 {
-        match self {
-            Listener::One(u) => u.utility(z),
-            Listener::Many(u) => u.utility(z),
-        }
+        self.0.utility(z)
     }
     fn picks_a(&self, rng: &mut StdRng, a: &[f64], b: &[f64]) -> bool {
-        match self {
-            Listener::One(u) => u.duel(rng, a, b),
-            Listener::Many(u) => u.duel(rng, a, b),
-        }
+        self.0.duel(rng, a, b)
     }
 }
 
@@ -1394,7 +1328,7 @@ fn row(
         others.iter().filter(|x| **x < d).count() as f64 / others.len().max(1) as f64
     };
     let fit = |z: &[f64]| match &g.worth {
-        Worth::Taste(p, _) => p.utility_mix(z).0,
+        Worth::Taste(p) => p.utility_mix(z).0,
         _ => 0.0,
     };
     let ch = changes(parent, child);
@@ -1437,7 +1371,7 @@ fn row(
         Features::phi_names()[top].split(':').next().unwrap_or(""),
         cs[top] - ps[top],
         match &g.worth {
-            Worth::Taste(p, _) => p.prob_prefers(&cs, &ps),
+            Worth::Taste(p) => p.prob_prefers(&cs, &ps),
             _ => 0.5,
         },
         w.floored,
@@ -1862,27 +1796,16 @@ fn climb(st: &Study) {
 
 /// The replica against `run_walk`, child for child, then the climb it makes
 /// (compare the `base` rows with ADR-028's shaped column).
-/// What `run_walk` makes of the state a walk ended on: with `slots`, the depth
-/// of a slot still empty is back where `seed` had it, and a patch that is the
-/// seed or measures as its sound does is no child. (The arms return the end
+/// What `run_walk` makes of the state a walk ended on: a patch that is the
+/// seed, or measures as its sound does, is no child. (The arms return the end
 /// state itself: how often one is silent is what `census` counts.)
-fn handed_back(g: &Ground, arm: &Arm, seed: &PatchTree, end: Walked) -> Option<PatchTree> {
-    let mut end = end.child?;
-    if arm.slots {
-        let still: HashSet<String> = empty_slots(&end).into_iter().collect();
-        let mut t = end.to_trace();
-        for a in empty_slots(seed).iter().filter(|a| still.contains(*a)) {
-            let a = Address::new(a.clone());
-            let was = seed.to_trace().choices[&a].value.clone();
-            t.choices.get_mut(&a)?.value = was;
-        }
-        end = PatchTree::from_trace(&t).ok()?;
-    }
+fn handed_back(g: &Ground, seed: &PatchTree, end: Walked) -> Option<PatchTree> {
+    let end = end.child?;
     let heard =
         |t: &PatchTree| featurize_memo(t, &g.phrase, &g.memo, false).map(|(c, _)| c.features.audio);
     match (heard(&end), heard(seed)) {
         (Ok(a), Ok(b)) if a == b => None,
-        _ => (end != *seed).then_some(end),
+        _ => Some(end),
     }
 }
 
@@ -1902,7 +1825,6 @@ fn validate(st: &Study) {
                     parent_id: e.pool[k].id,
                     seed: e.pool[k].tree.clone(),
                     locked: vec![],
-                    kept: vec![],
                     steps,
                     rng_seed: auracle_session::walk_seed(seed, i as u64),
                 };
@@ -1910,7 +1832,7 @@ fn validate(st: &Study) {
                 let mut arm = base.clone();
                 arm.steps = Some(steps);
                 let end = go(&e, &g, &arm, &job.seed, job.rng_seed);
-                let ours = handed_back(&g, &arm, &job.seed, end);
+                let ours = handed_back(&g, &job.seed, end);
                 n += 1;
                 same += usize::from(
                     theirs.as_ref().map(|t| t.to_sexpr()) == ours.as_ref().map(|t| t.to_sexpr())
@@ -1926,7 +1848,6 @@ fn validate(st: &Study) {
             ("lock=K,held", "toward=0,lock=K"),
             ("lock=SNM,held", "toward=0,lock=SNM"),
             ("lock=SNM,held,spring18=1", "toward=1,lock=SNM"),
-            ("hold=SNM,slots", "toward=0,hold=SNM"),
         ] {
             let (a, b) = (Arm::parse(ours), Arm::parse(theirs));
             let same = e
@@ -1939,7 +1860,7 @@ fn validate(st: &Study) {
                         &e.pool[r.0].tree,
                         auracle_session::walk_seed(seed, *i as u64),
                     );
-                    handed_back(&g, &a, t, go(&e, &g, &a, t, s)) == go(&e, &g, &b, t, s).child
+                    handed_back(&g, t, go(&e, &g, &a, t, s)) == go(&e, &g, &b, t, s).child
                 })
                 .count();
             more += &format!("  {ours} is {theirs}: {same} of 5\n");
@@ -2307,37 +2228,6 @@ fn cost(st: &Study) {
     });
 }
 
-// ---------------------------------------------------------------- likes, duo, stored
-
-/// Three likes a listener holds at once: a bright quick tone, a dark slow
-/// swell, and something noisy that keeps moving.
-fn three_likes() -> [Vec<f64>; 3] {
-    [
-        theta(&[
-            ("centroid_mean", 1.6),
-            ("attack_s", -1.2),
-            ("flatness_mean", -1.2),
-            ("tail_ratio", -0.8),
-        ]),
-        theta(&[
-            ("centroid_mean", -1.6),
-            ("attack_s", 1.2),
-            ("bass_fraction", 1.0),
-            ("tail_ratio", 0.8),
-        ]),
-        theta(&[
-            ("flatness_mean", 1.5),
-            ("motion_mid", 1.2),
-            ("motion_fast", 0.8),
-            ("rms_std", 0.8),
-        ]),
-    ]
-}
-
-fn dot(a: &[f64], b: &[f64]) -> f64 {
-    a.iter().zip(b).map(|(x, y)| x * y).sum()
-}
-
 /// One sound pointed at another: walks from A with the pull's target on the
 /// line from A to B, over the audio coordinates. Four pairs of presets and
 /// four of the pool's (one of its ten best, and any other) a seed.
@@ -2475,320 +2365,156 @@ fn between(st: &Study) {
     });
 }
 
-/// Does breeding with curiosity find a like the first pool did not show? The
-/// listener has [`three_likes`]; the first pool holds no sound whose hidden
-/// like is above `HIDE` (its 60th percentile over dealt sounds).
-fn likes(st: &Study) {
-    let gens = 6;
-    let likes = three_likes();
-    // Dealt sounds nobody breeds from: what "hidden" and "found" are read on,
-    // and what a fit is examined on.
-    let bank: Vec<Vec<f64>> = {
-        let mut e = Engine::new(PatchGrammarPrior::default(), config(300));
-        e.cfg.max_draws = 2_000;
-        e.begin_session();
-        e.fill_pool(&mut StdRng::seed_from_u64(0xBA7C));
-        e.pool.iter().map(|c| c.features.phi()).collect()
-    };
-    let bank_z: Vec<Vec<f64>> = bank.iter().map(|p| st.r.transform(p)).collect();
-    let level = |k: usize, q: f64| {
-        let mut v: Vec<f64> = bank_z.iter().map(|z| dot(&likes[k], z)).collect();
-        v.sort_by(f64::total_cmp);
-        v[(q * (v.len() - 1) as f64) as usize]
-    };
-    println!("arm\tseed\thidden\tgen\tmean\ttop5\thid_max\thid_n\thid_share\tcos\texam\texam_hid\tspread44\treturned\tadmitted\tkids44\tkidnear44\tkidhid\tk");
-    let work: Vec<u64> = (0..(st.seeds.len() * st.arms.len()) as u64).collect();
-    each_seed(&work, |i| {
-        let si = i as usize / st.arms.len();
-        let (seed, arm) = (st.seeds[si], &st.arms[i as usize % st.arms.len()]);
-        let hidden = si % 3;
-        let who = Listener::Many(MixtureSyntheticUser {
-            thetas: likes.to_vec(),
-        });
-        let (hide, found) = (level(hidden, 0.6), level(hidden, 0.9));
-        let mut rng = StdRng::seed_from_u64(seed);
-        let mut e = Engine::new(PatchGrammarPrior::default(), config(120));
-        e.begin_session();
-        e.fill_pool(&mut rng);
-        let hid = |c: &Candidate| dot(&likes[hidden], &st.r.transform(&c.features.phi()));
-        e.pool.retain(|c| hid(c) < hide);
-        e.pool.truncate(48);
-        e.cfg.pool_size = 48;
-        e.restandardize_if_untaught();
-        let n0 = e.pool.len();
-        for _ in 0..4 {
-            vote(&mut e, &mut rng, &who, &st.r, 15);
-        }
-        let mut out = String::new();
-        for gen in 0..=gens {
-            let mut b = None;
-            if gen > 0 {
-                b = Some(breed(&mut e, arm, &mut rng));
-                vote(&mut e, &mut rng, &who, &st.r, 12);
-            }
-            let p = e.posterior.as_ref().unwrap();
-            let own = e.standardizer.as_ref().unwrap();
-            let zs: Vec<Vec<f64>> = e
-                .pool
-                .iter()
-                .map(|c| st.r.transform(&c.features.phi()))
-                .collect();
-            let mut u: Vec<f64> = zs.iter().map(|z| who.u(z)).collect();
-            u.sort_by(f64::total_cmp);
-            let h: Vec<f64> = e.pool.iter().map(&hid).collect();
-            let hn = h.iter().filter(|x| **x > found).count();
-            // The nearest lens to the hidden like, on the reference scale.
-            let cos = (0..p.k_styles())
-                .map(|k| {
-                    let t: Vec<f64> = p
-                        .theta_mean(k)
-                        .iter()
-                        .enumerate()
-                        .map(|(j, x)| x * st.r.std[j] / own.std[j])
-                        .collect();
-                    auracle_taste::synthetic::cosine(&t, &likes[hidden])
-                })
-                .fold(f64::NEG_INFINITY, f64::max);
-            let fit: Vec<f64> = bank
-                .iter()
-                .map(|x| p.utility_mix(&own.transform(x)).0)
-                .collect();
-            let truth: Vec<f64> = bank_z.iter().map(|z| who.u(z)).collect();
-            // The exam on the sounds the hidden like is the reason for: does
-            // the fit rate them above the bank's middle?
-            let r = rank(&fit);
-            let theirs: Vec<f64> = (0..bank.len())
-                .filter(|&j| {
-                    let v = dot(&likes[hidden], &bank_z[j]);
-                    v > found && v >= truth[j]
-                })
-                .map(|j| r[j] / (bank.len() - 1) as f64)
-                .collect();
-            let bred = b.map_or("nan\tnan\tnan\tnan\tnan".to_string(), |b| {
-                let kid: Vec<f64> = b
-                    .children
-                    .iter()
-                    .map(|z| dot(&likes[hidden], &st.r.transform(&own.inverse(z))))
-                    .collect();
-                format!(
-                    "{}\t{}\t{:.4}\t{:.4}\t{:.4}",
-                    b.returned,
-                    b.admitted,
-                    mean(&pairs(&b.children, Metric::Map)),
-                    median(&b.near),
-                    kid.iter().filter(|x| **x > found).count() as f64
-                )
-            });
-            out += &format!(
-                "{}\t{seed:x}\t{hidden}\t{gen}\t{:.4}\t{:.4}\t{:.4}\t{hn}\t{:.4}\t{cos:.4}\t{:.4}\t{:.4}\t{:.4}\t{bred}\t{}\n",
-                arm.name,
-                mean(&u),
-                mean(&u[u.len() - 5..]),
-                h.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-                hn as f64 / h.len() as f64,
-                spearman(&fit, &truth),
-                mean(&theirs),
-                median(&pairs(&zs, Metric::Map)),
-                p.k_styles(),
-            );
-        }
-        if n0 < 48 {
-            eprintln!("{seed:x}: only {n0} sounds without like {hidden}");
-        }
-        out
-    });
-}
-
-/// Two listeners, two pools, two fits; then a pool bred for both.
-fn duo(st: &Study) {
-    println!("cos\tseed\tarm\tgen\tbest_pool\tbest_dealt\tpicked1\tpicked5\toracle\tclear\tza\tzb");
-    let a = ground_truth();
-    // A second listener at each angle: the first turned toward a direction
-    // orthogonal to it.
-    let other = {
-        let b = theta(&[
-            ("motion_slow", 1.5),
-            ("n_reverb", 1.2),
-            ("rms_std", -1.0),
-            ("crest", 1.0),
-            ("n_drive", -1.0),
-            ("bass_fraction", -0.8),
-        ]);
-        let k = dot(&b, &a) / dot(&a, &a);
-        let mut o: Vec<f64> = b.iter().zip(&a).map(|(x, y)| x - k * y).collect();
-        let s = (dot(&a, &a) / dot(&o, &o)).sqrt();
-        o.iter_mut().for_each(|x| *x *= s);
-        o
-    };
-    let angles = [0.8, 0.4, 0.0, -0.4, -0.8];
-    let work: Vec<u64> = (0..(st.seeds.len() * angles.len()) as u64).collect();
-    each_seed(&work, |i| {
-        let seed = st.seeds[i as usize / angles.len()];
-        let c = angles[i as usize % angles.len()];
-        let s = (1.0f64 - c * c).sqrt();
-        let b: Vec<f64> = a.iter().zip(&other).map(|(x, y)| c * x + s * y).collect();
-        let who = [Listener::linear(a.clone()), Listener::linear(b)];
-        let (ea, _) = taught(seed, &who[0], &st.r, 20_000);
-        let (eb, _) = taught(seed ^ 0x7070, &who[1], &st.r, 20_000);
-        let side = |e: &Engine| {
-            let p = Arc::clone(e.posterior.as_ref().unwrap());
-            let u: Vec<f64> = e.pool.iter().map(|c| p.utility_mix(&c.phi_std).0).collect();
-            let m = mean(&u);
-            let sd = (u.iter().map(|x| (x - m).powi(2)).sum::<f64>() / u.len() as f64).sqrt();
-            Side {
-                posterior: p,
-                sz: Arc::clone(e.standardizer.as_ref().unwrap()),
-                mean: m,
-                sd: sd.max(1e-6),
-            }
-        };
-        let sides = Arc::new([side(&ea), side(&eb)]);
-        // What each really thinks, in the spread of the union of both pools.
-        let union: Vec<PatchTree> = ea
-            .pool
-            .iter()
-            .chain(&eb.pool)
-            .map(|c| c.tree.clone())
-            .collect();
-        let memo = RenderMemo::new(60_000, 0);
-        let phrase = ea.cfg.phrase.clone();
-        let raw = |t: &PatchTree| {
-            featurize_memo(t, &phrase, &memo, false)
-                .ok()
-                .map(|(c, _)| c.features.phi())
-        };
-        let own: Vec<Vec<f64>> = union.iter().filter_map(&raw).collect();
-        let stats: Vec<(f64, f64)> = who
-            .iter()
-            .map(|w| {
-                let u: Vec<f64> = own.iter().map(|p| w.u(&st.r.transform(p))).collect();
-                let m = mean(&u);
-                (
-                    m,
-                    (u.iter().map(|x| (x - m).powi(2)).sum::<f64>() / u.len() as f64).sqrt(),
-                )
-            })
-            .collect();
-        let truth = |p: &[f64]| -> [f64; 2] {
-            let z = st.r.transform(p);
-            [0, 1].map(|k| (who[k].u(&z) - stats[k].0) / stats[k].1)
-        };
-        let joint = |p: &[f64]| {
-            let [x, y] = truth(p);
-            x.min(y)
-        };
-        let best_pool = own
-            .iter()
-            .map(|p| joint(p))
-            .fold(f64::NEG_INFINITY, f64::max);
-        // The same number of renders spent on dealing instead of breeding:
-        // four generations of ten walks of forty steps.
-        let mut deal = StdRng::seed_from_u64(seed ^ 0xDEA1);
-        let dealt: Vec<Vec<f64>> = (0..1600)
-            .filter_map(|_| raw(&PatchGrammarPrior::default().sample_with_rng(&mut deal)))
-            .collect();
-        let mut out = String::new();
-        for arm in ["lower", "mean", "one", "dealt"] {
-            let worth = match arm {
-                "lower" | "dealt" => Worth::Duo(Arc::clone(&sides), true),
-                "mean" => Worth::Duo(Arc::clone(&sides), false),
-                _ => Worth::Taste(Arc::clone(&sides[0].posterior), 0.0),
-            };
-            let score = |p: &[f64]| match arm {
-                "one" => sides[0].z(p),
-                "mean" => 0.5 * (sides[0].z(p) + sides[1].z(p)),
-                _ => sides[0].z(p).min(sides[1].z(p)),
-            };
-            // The grammar tilted by both tastes: neither's own tilt.
-            let g = Ground {
-                prior: if arm == "one" {
-                    ea.walk_context().unwrap().prior
-                } else {
-                    PatchGrammarPrior::default()
-                },
-                beta: ea.cfg.beta,
-                steps: ea.cfg.refine_steps,
-                worth,
-                sz: Arc::clone(&sides[0].sz),
-                phrase: phrase.clone(),
-                memo: memo.clone(),
-                target: None,
-            };
-            let mut pop: Vec<(f64, PatchTree, Vec<f64>)> = union
-                .iter()
-                .filter_map(|t| raw(t).map(|p| (score(&p), t.clone(), p)))
-                .collect();
-            if arm == "dealt" {
-                pop.extend(
-                    dealt
-                        .iter()
-                        .map(|p| (score(p), union[0].clone(), p.clone())),
-                );
-            }
-            let base = Arm::parse("base");
-            for gen in 0..=4usize {
-                if gen > 0 && arm != "dealt" {
-                    pop.sort_by(|x, y| y.0.total_cmp(&x.0));
-                    let parents: Vec<PatchTree> =
-                        pop.iter().take(10).map(|x| x.1.clone()).collect();
-                    for (k, t) in parents.iter().enumerate() {
-                        let mut rng = StdRng::seed_from_u64(auracle_session::walk_seed(
-                            seed ^ 0xD0 ^ ((gen as u64) << 32),
-                            k as u64,
-                        ));
-                        if let Some(kid) = walk(&g, &base, t, &mut rng).child {
-                            if let Some(p) = raw(&kid) {
-                                pop.push((score(&p), kid, p));
-                            }
-                        }
-                    }
-                }
-                pop.sort_by(|x, y| y.0.total_cmp(&x.0));
-                let five: Vec<f64> = pop.iter().take(5).map(|x| joint(&x.2)).collect();
-                let t = truth(&pop[0].2);
-                out += &format!(
-                    "{c}\t{seed:x}\t{arm}\t{gen}\t{best_pool:.4}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{}\t{:.4}\t{:.4}\n",
-                    dealt.iter().map(|p| joint(p)).fold(f64::NEG_INFINITY, f64::max),
-                    five[0],
-                    mean(&five),
-                    pop.iter().map(|x| joint(&x.2)).fold(f64::NEG_INFINITY, f64::max),
-                    pop.iter().filter(|x| joint(&x.2) > best_pool).count(),
-                    t[0],
-                    t[1],
-                );
-            }
-        }
-        out
-    });
-}
-
-/// How far dealt sounds sit from the middle on each audio coordinate.
-fn tails(st: &Study) {
-    let z: Vec<Vec<f64>> = {
-        let mut e = Engine::new(PatchGrammarPrior::default(), config(480));
-        e.cfg.max_draws = 3_000;
-        e.begin_session();
-        e.fill_pool(&mut StdRng::seed_from_u64(0x7A11));
-        e.pool
-            .iter()
-            .map(|c| st.r.transform(&c.features.phi()))
-            .collect()
-    };
-    println!("coordinate\tstd\tmax_abs\tover4\tover8\tkurtosis");
-    for (j, name) in Features::phi_names().iter().take(N_AUDIO).enumerate() {
-        let v: Vec<f64> = z.iter().map(|x| x[j]).collect();
-        let m = mean(&v);
-        let s2 = v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / v.len() as f64;
-        let k = v.iter().map(|x| (x - m).powi(4)).sum::<f64>() / v.len() as f64 / (s2 * s2);
-        let over = |t: f64| v.iter().filter(|x| x.abs() > t).count() as f64 / v.len() as f64;
-        println!(
-            "{name}\t{:.3}\t{:.1}\t{:.4}\t{:.4}\t{k:.1}",
-            s2.sqrt(),
-            v.iter().fold(0.0f64, |a, x| a.max(x.abs())),
-            over(4.0),
-            over(8.0)
-        );
+/// What LOCK KNOBS locks (`patch.js`): every module and every knob, but an empty
+/// modulation slot and its depth. With `wiring`, LOCK WIRING too: everything.
+fn lock_knobs(tree: &PatchTree, wiring: bool) -> Vec<String> {
+    let mut out = vec![];
+    for m in auracle_grammar::describe(tree).modules {
+        let (slot, depth) = (format!("{}/m#mod", m.key), format!("{}#mdepth", m.key));
+        let open = m.structural_addrs.contains(&slot);
+        let knobs = m.knobs.into_iter().map(|k| k.addr);
+        out.extend(knobs.filter(|a| wiring || !(open && *a == depth)));
+        let wires = m.structural_addrs.into_iter();
+        out.extend(wires.filter(|a| wiring || *a != slot));
     }
+    out
+}
+
+/// LOCK KNOBS, then ⚡, as the engine ships it: `run_walk` from seven presets
+/// and the seven best of each taught pool, under three listeners, against the
+/// same walk with nothing locked. Then a second ⚡ on the child with the locks
+/// it carries, ⚡ with LOCK WIRING too, and PERFORM's OFFER.
+fn knobs(st: &Study) {
+    println!("seed\tset\trow\tname\twhat\tsteps\tslots\tout\td18\tlocked\tlocked_kept\tmodules\tmodules_kept\tadded\trenders\tcpu_s\tgain\tlands\tchild");
+    let likes = [
+        ground_truth(),
+        theta(&[
+            ("centroid_mean", -1.6),
+            ("attack_s", 1.2),
+            ("bass_fraction", 1.0),
+            ("tail_ratio", 0.8),
+        ]),
+        theta(&[
+            ("flatness_mean", 1.5),
+            ("motion_mid", 1.2),
+            ("motion_fast", 0.8),
+            ("rms_std", 0.8),
+        ]),
+    ];
+    // Presets with no part of the player's own, shuffled once and dealt round
+    // the pools.
+    let bank = preset_bank();
+    let mut deck: Vec<usize> = (0..bank.len())
+        .filter(|&i| bank[i].tree.player_sites().is_empty())
+        .collect();
+    let mut shuffle = StdRng::seed_from_u64(0x9E3E7);
+    for i in (1..deck.len()).rev() {
+        deck.swap(i, auracle_grammar::rng::gen_index(&mut shuffle, i + 1));
+    }
+    const EACH: usize = 7;
+    each_seed(&st.seeds, |seed| {
+        let k = ((seed - 0xE05) / 0x101) as usize;
+        let who = Listener::linear(likes[k % 3].clone());
+        let (mut e, _) = taught(seed, &who, &st.r, 0);
+        let ctx = e.walk_context().expect("taught");
+        let dealt = (0..EACH).map(|j| &bank[deck[(k * EACH + j) % deck.len()]]);
+        let mut parents: Vec<(&str, String, PatchTree)> = dealt
+            .map(|p| ("preset", p.name.to_string(), p.tree.clone()))
+            .collect();
+        let ranked = e.ranked();
+        let best = ranked.iter().map(|&(i, _, _)| &e.pool[i]);
+        let best = best.filter(|c| c.tree.player_sites().is_empty());
+        parents.extend(
+            best.take(EACH)
+                .map(|c| ("top", c.id.to_string(), c.tree.clone())),
+        );
+        let budget = e.cfg.refine_steps;
+        let mut out = String::new();
+        // What a child must rate above to join the pool: the sound it would
+        // replace. Loading a preset has replaced the lowest one already.
+        let lowest: Vec<f64> = ranked.iter().rev().map(|r| r.1).collect();
+        for (i, (set, name, parent)) in parents.iter().enumerate() {
+            let bar = lowest[usize::from(*set == "preset")];
+            let rng_seed = auracle_session::walk_seed(seed ^ 0xA25, i as u64);
+            // One walk on a cold memo, the parent's own render not counted.
+            // `offer` is PERFORM's.
+            let mut walk = |what: &str, from: &PatchTree, locked: &[String], steps, offer: bool| {
+                let memo = RenderMemo::new(4_096, 0);
+                let g = Ground::of(&ctx, steps, &memo);
+                let home = g.z(from).expect("the parent vets");
+                let (before, c) = (memo.stats().misses, cpu());
+                let child = if offer {
+                    e.set_memo(memo.clone());
+                    let mut rng = StdRng::seed_from_u64(rng_seed);
+                    e.offer(&mut rng, from, locked, steps).ok()
+                } else {
+                    let job = WalkJob {
+                        generation: 0,
+                        index: i,
+                        parent_id: 0,
+                        seed: from.clone(),
+                        locked: locked.to_vec(),
+                        steps,
+                        rng_seed,
+                    };
+                    run_walk(&ctx, &job, &memo).child
+                };
+                let (spent, renders) = (cpu() - c, memo.stats().misses - before);
+                let slots = empty_slots(from).len();
+                let (was, now) = (from.to_trace(), child.as_ref().map(PatchTree::to_trace));
+                let now = now.as_ref().unwrap_or(&was);
+                let at = |t: &Trace, a: &str| {
+                    let c = t.choices.get(&Address::new(a.to_string()));
+                    c.map(|c| c.value.clone())
+                };
+                let held = locked.iter().filter(|a| at(&was, a) == at(now, a));
+                let kinds = |t: &PatchTree| -> HashMap<String, String> {
+                    let mods = auracle_grammar::describe(t).modules.into_iter();
+                    mods.map(|m| (m.key, m.kind)).collect()
+                };
+                let (a, b) = (kinds(from), kinds(child.as_ref().unwrap_or(from)));
+                let z = child.as_ref().and_then(|t| g.z(t));
+                let u = |z: &[f64]| ctx.posterior.utility_mix(z).0;
+                let rates = z.as_ref().map_or(f64::NAN, |z| u(z));
+                let (gain, lands) = (rates - u(&home), usize::from(rates > bar));
+                let d = z.map_or(f64::NAN, |z| distance(Metric::Heard, &home, &z));
+                // An offer has no check that it ends on another sound.
+                let silent = |t: &PatchTree| {
+                    let z = |t| featurize_memo(t, &g.phrase, &memo, false).map(|x| x.0.features);
+                    matches!((z(t), z(from)), (Ok(x), Ok(y)) if x.audio == y.audio)
+                };
+                out += &format!(
+                    "{seed:x}\t{set}\t{i}\t{name}\t{what}\t{steps}\t{slots}\t{}\t{d:.4}\t{}\t{}\t{}\t{}\t{}\t{renders}\t{spent:.3}\t{gain:.4}\t{lands}\t{}\n",
+                    match &child {
+                        None => "unchanged",
+                        Some(t) if silent(t) => "silent",
+                        Some(_) => "another",
+                    },
+                    locked.len(),
+                    held.count(),
+                    a.len(),
+                    a.iter().filter(|(k, v)| b.get(*k) == Some(v)).count(),
+                    b.keys().filter(|k| !a.contains_key(*k)).count(),
+                    child.as_ref().map(PatchTree::to_sexpr).unwrap_or_default(),
+                );
+                child
+            };
+            let locks = lock_knobs(parent, false);
+            walk("nothing locked", parent, &[], budget, false);
+            for arm in &st.arms {
+                let steps = arm.steps.unwrap_or(budget);
+                let child = walk("LOCK KNOBS", parent, &locks, steps, false);
+                if let Some(child) = child.filter(|_| steps == budget) {
+                    walk("LOCK KNOBS, ⚡ again", &child, &locks, steps, false);
+                }
+            }
+            let all = lock_knobs(parent, true);
+            walk("with LOCK WIRING", parent, &all, budget, false);
+            walk("OFFER, nothing locked", parent, &[], 20, true);
+            walk("OFFER, LOCK KNOBS", parent, &locks, 20, true);
+        }
+        out
+    });
 }
 
 /// A stored taste: how long it takes to bring back, what it weighs, and
@@ -3001,14 +2727,12 @@ fn main() {
         "census" => census(&st),
         "offers" => offers(&st),
         "climb" => climb(&st),
-        "likes" => likes(&st),
-        "duo" => duo(&st),
         "between" => between(&st),
         "cost" => cost(&st),
         "splicecheck" => splicecheck(&st),
         "heldcheck" => heldcheck(&st),
         "stored" => stored(&st),
-        "tails" => tails(&st),
+        "knobs" => knobs(&st),
         _ => panic!("see the header for how to run this"),
     }
 }

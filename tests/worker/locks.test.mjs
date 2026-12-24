@@ -1,66 +1,69 @@
-// ⚡ under PATCH's locks, as the engine worker answers it (#668): a request
-// carries two lists of addresses, one for each promise a lock makes
-// (apps/web/locks.js), and the child that comes back keeps both and is
-// another sound. With every knob locked on PATCH, ⚡ used to answer with the
-// sound it was pressed on.
+// ⚡ under PATCH's locks, as the engine worker answers it (#668). After LOCK
+// KNOBS (the page's own rule, patch.js `lockKnobsAddrs`) a child has every
+// module and every locked knob the sound had, something added in a slot that
+// was empty, and another sound. With LOCK WIRING too there is nothing left to
+// change, and with every knob locked by hand ⚡ never answers with the sound it
+// was pressed on, as it used to.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { lockKnobsAddrs, lockWiringAddrs } from "../../apps/web/patch.js";
 import { workerFor } from "./harness.mjs";
 
 // A test that hangs fails here, well inside the CI job's limit.
 const TIMEOUT = 240_000;
 
-test("⚡ with every knob kept answers with another sound, and one with every knob locked never with its own", { timeout: TIMEOUT }, async (t) => {
+test("after LOCK KNOBS ⚡ keeps every module and every locked knob, and answers with another sound", { timeout: TIMEOUT }, async (t) => {
   const w = await workerFor(t, { seed: 7 });
-  await w.send({ type: "warm_start", picked: [0, 1, 2], rest: [3, 4, 5, 6, 7, 8] });
+  const { ids } = (await w.send({ type: "warm_start", picked: [0, 1, 2], rest: [3, 4, 5, 6, 7, 8] })).at(-1);
   await w.send({ type: "fit" });
-  const { rows } = (await w.send({ type: "presets" })).at(-1);
-  const glass = rows.findIndex((p) => p.name === "Glass Pad");
-  assert.ok(glass >= 0, "the bank has no Glass Pad");
-  const { id } = (await w.send({ type: "load_preset", index: glass, pin: true })).at(-1);
-
-  const knobsOf = async (of) => {
-    const { rack } = (await w.send({ type: "describe", id: of })).at(-1);
-    return new Map(rack.modules.flatMap((m) => m.knobs).map((k) => [k.addr, k.value]));
-  };
+  const modulesOf = async (of) => (await w.send({ type: "describe", id: of })).at(-1).rack.modules;
   const soundOf = async (of) => {
     const r = (await w.send({ type: "render", id: of })).find((x) => x.type === "render");
     assert.ok(r && !r.failed, `no render of ${of}`);
     return Buffer.from(r.buffer.buffer, r.buffer.byteOffset, r.buffer.byteLength);
   };
-  const evolve = async (msg) => (await w.send({ type: "refine_from", id, ...msg }, { timeout: TIMEOUT })).at(-1);
-  // The pool may refuse a child it has no room for, so a few tries.
-  const breed = async (msg) => {
-    const refused = [];
-    for (let k = 0; k < 4; k++) {
-      const m = await evolve(msg);
-      assert.equal(m.type, "evolved_from");
-      if (m.childId > 0) return m.childId;
-      refused.push(m.reason);
-    }
-    assert.fail(`four ⚡ bred nothing: ${refused}`);
+  const evolve = async (locks) => {
+    const m = (await w.send({ type: "refine_from", id, locks }, { timeout: TIMEOUT })).at(-1);
+    assert.equal(m.type, "evolved_from");
+    return m;
   };
 
-  const was = await knobsOf(id);
+  // One of the three picked, so the pool has room for its children, with the
+  // most slots left to fill.
+  const free = (modules) => modules.filter((m) => m.structural_addrs.includes(`${m.key}/m#mod`)).length;
+  const picked = await Promise.all([0, 1, 2].map(async (card) => ({ id: ids[card], was: await modulesOf(ids[card]) })));
+  const { id, was } = picked.sort((a, b) => free(b.was) - free(a.was))[0];
+  assert.ok(free(was) > 0, "no picked sound has an empty slot");
   const sound = await soundOf(id);
-  const every = [...was.keys()];
+  const locks = lockKnobsAddrs(was, () => false);
 
-  // LOCK KNOBS, with one knob locked by hand.
-  const [stays] = every.filter((a) => a.endsWith("#cut"));
-  const child = await breed({ locks: [stays], kept: every.filter((a) => a !== stays) });
-  assert.ok(!sound.equals(await soundOf(child)), "the child is the sound ⚡ was pressed on");
-  const now = await knobsOf(child);
-  assert.equal(now.get(stays), was.get(stays), "the knob locked by hand moved or went");
-  for (const [addr, value] of now) {
-    // An empty slot's depth is the one thing LOCK KNOBS leaves free, for the
-    // modulator that may be plugged into it.
-    if (was.has(addr) && !addr.endsWith("#mdepth")) assert.equal(value, was.get(addr), `${addr} moved`);
+  // A walk can come back with nothing, so a few tries.
+  const refused = [];
+  let child = 0;
+  while (!child && refused.length < 6) {
+    const m = await evolve(locks);
+    if (m.childId > 0) child = m.childId;
+    else refused.push(m.reason);
   }
+  assert.ok(child, `six ⚡ bred nothing: ${refused}`);
+  assert.ok(!sound.equals(await soundOf(child)), "the child is the sound ⚡ was pressed on");
+  const now = await modulesOf(child);
+  const at = new Map(now.map((m) => [m.key, m]));
+  for (const m of was) {
+    assert.equal(at.get(m.key)?.kind, m.kind, `the ${m.kind} at ${m.key} went`);
+    const knobs = new Map(at.get(m.key).knobs.map((k) => [k.addr, k.value]));
+    for (const k of m.knobs) if (locks.includes(k.addr)) assert.equal(knobs.get(k.addr), k.value, `${k.addr} moved`);
+  }
+  assert.ok(now.length > was.length, "nothing was added");
 
-  // Every knob in the one list there was before there were two. Whatever is
+  // With LOCK WIRING pressed after it.
+  const nothing = await evolve(lockWiringAddrs(was, (a) => locks.includes(a)));
+  assert.deepEqual([nothing.childId, nothing.reason], [0, "no_move"]);
+
+  // Every knob by hand, one dot at a time. LOCK KNOBS did the same before
+  // #668, so this is also what a session saved then asks for. Whatever is
   // left to move, a child is another sound, and there may be none.
-  const old = await evolve({ locks: every });
-  assert.equal(old.type, "evolved_from");
-  if (old.childId > 0) assert.ok(!sound.equals(await soundOf(old.childId)), "the child is the sound ⚡ was pressed on");
+  const dots = await evolve(was.flatMap((m) => m.knobs.map((k) => k.addr)));
+  if (dots.childId > 0) assert.ok(!sound.equals(await soundOf(dots.childId)), "the child is the sound ⚡ was pressed on");
   await w.close();
 });

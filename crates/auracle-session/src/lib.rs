@@ -65,4 +65,4 @@ pub use map::{
 pub use naming::{claim_name, NameScale, NAME_FLOOR};
 pub use own::{OwnSound, PresetPhi, Toward, TowardFitness, OWN_GAMMA};
 pub use surrogate::{SurrogateFitness, QUARANTINE_FITNESS};
-pub use walk::{run_walk, walk_seed, WalkContext, WalkJob, WalkResult};
+pub use walk::{run_walk, walk_seed, WalkContext, WalkJob, WalkResult, FILL_WALKS};

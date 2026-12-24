@@ -1416,7 +1416,7 @@ fn evolve_from_this_on_the_farm_is_evolve_from_this() {
     let size = pool_ids(&engine).len();
     // The farm's path, from the best member.
     let id = pool_ids(&engine)[0];
-    let reply = engine.refine_from_job(id, "[]", None);
+    let reply = engine.refine_from_job(id, "[]");
     let v: serde_json::Value = serde_json::from_str(&reply).unwrap();
     let result = farm_walk(
         &serde_json::to_string(&v["context"]).unwrap(),
@@ -1429,7 +1429,7 @@ fn evolve_from_this_on_the_farm_is_evolve_from_this() {
     assert_eq!(pool_ids(&engine).len(), size, "retired at once");
     // The engine's own path: the job drawn first, then walked here.
     let id = pool_ids(&engine)[1];
-    let reply = engine.refine_from_job(id, "[]", None);
+    let reply = engine.refine_from_job(id, "[]");
     let (_, _, also) = walk_of(&reply, engine.engine.memo());
     let other = engine.refine_from_walk(id);
     lands(&engine, other, &also);
@@ -1442,7 +1442,7 @@ fn evolve_from_this_on_the_farm_is_evolve_from_this() {
     // the stop, and the stop spares the ⚡ seed, the lowest member.
     assert!(engine.refine_jobs().contains("\"jobs\""));
     let seed = *pool_ids(&engine).last().unwrap();
-    let reply = engine.refine_from_job(seed, "[]", None);
+    let reply = engine.refine_from_job(seed, "[]");
     let (_, _, want) = walk_of(&reply, engine.engine.memo());
     assert!(
         want.child.is_some(),
@@ -1470,43 +1470,30 @@ fn evolve_from_this_on_the_farm_is_evolve_from_this() {
 
     // A dropped job is gone; a broken result changes nothing.
     let id = pool_ids(&engine)[0];
-    assert!(engine.refine_from_job(id, "[]", None).contains("\"job\""));
+    assert!(engine.refine_from_job(id, "[]").contains("\"job\""));
     assert!(engine.refine_from_cancel(id));
     assert!(!engine.refine_from_cancel(id), "dropped once");
     assert_eq!(engine.refine_from_walk(id), 0);
     assert_eq!(engine.last_refine_reason(), "unknown_seed");
     assert_eq!(engine.refine_from_absorb(id, "{"), 0);
     assert_eq!(
-        engine.refine_from_job(0xDEAD, "[]", None),
+        engine.refine_from_job(0xDEAD, "[]"),
         r#"{"reason":"unknown_seed"}"#
     );
 
-    // Each list of locks reaches the job as its own. A call with one list,
-    // from a page before there were two, keeps nothing, and neither does a
-    // second list that does not read.
-    let lists = |reply: String| {
+    // The locks reach the job, and a list that does not read locks nothing.
+    let locked = |reply: String| {
         let v: serde_json::Value = serde_json::from_str(&reply).unwrap();
-        (v["job"]["locked"].clone(), v["job"].get("kept").cloned())
+        v["job"]["locked"].to_string()
     };
-    let (stay, keep) = (r#"["amp#attack"]"#, r#"["amp#decay","amp#release"]"#);
-    let (stays, keeps) = (
-        serde_json::from_str(stay).unwrap(),
-        serde_json::from_str(keep).unwrap(),
-    );
-    assert_eq!(
-        lists(engine.refine_from_job(id, stay, Some(keep.into()))),
-        (stays, Some(keeps))
-    );
-    for none in [None, Some("[]".into()), Some("{".into())] {
-        let (locked, kept) = lists(engine.refine_from_job(id, stay, none));
-        assert_eq!(locked[0], "amp#attack");
-        assert_eq!(kept, None);
-    }
+    let two = r#"["amp#attack","node#leaf"]"#;
+    assert_eq!(locked(engine.refine_from_job(id, two)), two);
+    assert_eq!(locked(engine.refine_from_job(id, "{")), "[]");
 
     let mut cold = WasmEngine::new(0x1F7, 4);
     while cold.fill_step(4) > 0 {}
     assert_eq!(
-        cold.refine_from_job(pool_ids(&cold)[0], "[]", None),
+        cold.refine_from_job(pool_ids(&cold)[0], "[]"),
         r#"{"reason":"no_taste"}"#
     );
 }
@@ -1605,7 +1592,7 @@ fn a_listening_seed_evolves_on_the_farm_with_its_clip_and_take() {
             "attempt {attempt}"
         );
         let reply: serde_json::Value =
-            serde_json::from_str(&farmed.refine_from_job(b, "[]", None)).unwrap();
+            serde_json::from_str(&farmed.refine_from_job(b, "[]")).unwrap();
         assert_eq!(
             reply["context"]["phrase"], phrase,
             "the walk's context is not the session's phrase with its clip"
