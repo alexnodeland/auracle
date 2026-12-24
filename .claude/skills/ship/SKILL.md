@@ -87,7 +87,7 @@ to ask:
 
 - the scope, the decisions already made (don't re-ask), and what not to touch
   (files another stream is changing);
-- the rules: commit only, never push or open a PR; small commits; `Refs #<n>`
+- the rules: commit only, never push the branch or open a PR; small commits; `Refs #<n>`
   in commit messages; no hand-written attribution (`Co-Authored-By`, model
   names); the session link line last, when the session asks for one;
 - the advisor: if an advisor tool is available, call it before committing to
@@ -131,8 +131,8 @@ keeps its context), and have only the **blocking** fixes looked at again:
 - a spec that can pass vacuously or that a slow runner can fail.
 
 Every other finding becomes an issue, one per area, named in the PR body, and
-the branch ships (`process.md` § Review, ADR-029). So does what the builder
-listed as open. A finding you decline goes in the PR body with the reason.
+the branch ships (`process.md` § Review, ADR-029). So does small work the
+builder listed as open; a real fault it left is fixed. A finding you decline goes in the PR body with the reason.
 
 **A branch built on another open PR** is held until that one merges, then
 moved onto `main` before step 5:
@@ -153,7 +153,8 @@ have the builder commit the approved rows.
 
 ## 5. The PR, in the merge queue
 
-No browser run is owed before the push (#456). The builder ran its new
+The builder has run what the branch can break asks for (ADR-029), its
+last full run on GitHub green where one was owed. It ran its new
 specs and saw each fail without its fix; the PR's own CI burns in the spec
 files the branch adds or edits, three times each (*Burn-in*, in the
 required `CI`), as many as fit three runners of about six minutes by

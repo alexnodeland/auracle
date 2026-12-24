@@ -72,10 +72,10 @@ const ADVISOR = 'If an advisor tool is available, call it before you commit to a
 // nothing, tests at the lowest level, the gates) is in the AGENTS.md files
 // every agent is given.
 const RULES = `Rules for this run (docs/process.md; the operator's):
-- Work only in your worktree, never in the main checkout. Commit only: never push, open or edit a PR, comment on GitHub, or merge; the operator does all of that. Never change any git config. Run git with the GIT_* variables unset (env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git ...).
+- Work only in your worktree, never in the main checkout. Commit only: never push your branch, open or edit a PR, comment on GitHub, or merge; the operator does all of that. (scripts/ops/check_branch.sh, below, is the one thing that pushes: a copy, which it deletes.) Never change any git config. Run git with the GIT_* variables unset (env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git ...).
 - Commit with: git -c user.name="Alex Nodeland" -c user.email="nodeland.alex@gmail.com" -c core.fsmonitor=false commit (a dev-check inside a commit once hung on git's fsmonitor socket). Small commits, each leaving the app working; a loose conventional prefix (fix(web):, feat(engine):, tests:, docs:, ci:); a body that says what was wrong and why this is the fix; "Refs #<issue>" in the body.${SESSION ? ` The LAST line of every message, exactly: Claude-Session: ${SESSION}` : ''}
 - No hand-written attribution: no Co-Authored-By, no "generated with" line, no model name or version.
-- Browser runs only through www/video/tools/one_browser.sh with AURACLE_TEST_PORT set to your port: the specs you add or touch, once each, and each new spec seen failing without its fix (the PR's CI burns them in, three times each, as many as fit its runners; the operator burns in any it leaves out). Never a full suite. tests/web needs its packages once: cd tests/web && npm ci.
+- Browser tests run on GitHub from your first commit: scripts/ops/check_branch.sh <your worktree>, in the background, runs the full gate on your last commit and says what failed. On this machine run only the spec you are writing, through www/video/tools/one_browser.sh with AURACLE_TEST_PORT set to your port: the specs you add or touch, once each, and each new spec seen failing without its fix (the PR's CI burns them in, three times each, as many as fit its runners; the operator burns in any it leaves out). Never a full suite. tests/web needs its packages once: cd tests/web && npm ci.
 - Rust builds and tests under nice -n 10, in the worktree's own target/. After Rust the app calls, make wasm before any browser run.
 - A change a player, listener or site reader can notice gets a changelog.d/<topic>.md entry (changelog.d/README.md, the changelog skill's voice). Nothing else touches CHANGELOG.md.
 - New words for www/brand/voice.md's word table (a label, a toast, a refusal, a guide phrase): reuse the approved words where they are true. A new phrase you can't avoid is built with your best draft, voice.md is NOT edited, and the phrase goes in voice_drafts; the maintainer approves the batch.
@@ -360,7 +360,7 @@ const items = results.map((s, i) => {
   // The review's smaller findings hold nothing (ADR-029): they come back as
   // open items, which the operator files, one issue per area.
   const small = s.review ? [...s.review.should_fix, ...s.review.nits] : []
-  const filed = small.map(f => ({ kind: 'other_area', text: `${f.file}${f.line ? ':' + f.line : ''}: ${f.summary}` }))
+  const filed = small.map(f => ({ kind: 'other_area', text: `${f.file}${f.line ? ':' + f.line : ''}: ${f.summary} (${f.scenario})` }))
   const final = { ...report, open_items: [...(report.open_items || []), ...filed] }
   const problems = problemsOf(final, item)
   if (!s.review) problems.push('the review did not return: review the branch (review-pr) before the PR')

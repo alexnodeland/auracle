@@ -111,10 +111,10 @@ queue_rules:
       - check-success = @github-actions/Mutants in the changed code
       - label != release
     # Up to three PRs in one draft PR, so one full gate for the lot: the two
-    # streams of work docs/process.md allows by hand, and a Dependabot PR. A
-    # wave runs more (ADR-024); the operator queues its PRs in groups of up
-    # to three, all at once (scripts/ops/queue_group.sh), so a group shares
-    # a batch (a group of three fills it at once, without the wait below).
+    # streams of work docs/process.md allows (ADR-029), and a Dependabot PR.
+    # The operator queues a wave's PRs in groups of up to three, all at once
+    # (scripts/ops/queue_group.sh), so a group shares a batch (a group of
+    # three fills it at once, without the wait below).
     batch_size: 3
     # How long a batch that isn't full waits for another PR to join it,
     # counted from the first PR's entry into the queue; then it is tested as

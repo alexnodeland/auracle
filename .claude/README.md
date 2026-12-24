@@ -60,7 +60,8 @@ fast-forwarded. Before that, `make dev-check` tries the branch's own
 | `reviewer` | Read-only: review a diff against this repo's invariants |
 
 Give agents that change code their own worktree, under `.claude/worktrees/`.
-They commit there and hand back a report; they never push, open a PR or merge.
+They commit there and hand back a report; they never push their branch, open a PR
+or merge (`scripts/ops/check_branch.sh` tests a copy of it on GitHub).
 The session that coordinates the work (the operator) reviews, pushes and opens
 the PR in the merge queue, which merges it once the full gate is green on its
 batch ([`docs/process.md`](../docs/process.md)). The one-browser rule applies

@@ -145,15 +145,16 @@ in a plan's prose, a session's notes or a conversation.
   ([ADR-029](decisions/029-only-a-real-fault-holds-a-branch.md) rule 2). Always
   the fast ones for what changed (the `check` skill). Words alone owe nothing
   more. A change to how something looks owes the specs of the views it
-  changes, and a look at the four phone sizes; a change to what a control
+  changes, and a look in Chrome's and Safari's engines at the sizes a phone's
+  browser leaves (402 × 725, 375 × 547, 874 × 330, 667 × 331); a change to what a control
   does, the full gate once as well; sound, learning or saved data, everything.
 - **Browser tests run on GitHub, from the first commit.**
   `scripts/ops/check_branch.sh <worktree>`, as a background task, runs the full
   gate on the branch's last commit, on up to twelve runners, and says what
   failed. Two such runs go at once; a third waits its turn. The Mac is for
   looking, and for the spec being written, through the browser queue on the
-  branch's own port. No browser run is owed
-  before the push: the PR's own CI burns in the spec files it adds or
+  branch's own port. No repeated run is owed before the push: the PR's own
+  CI burns in the spec files it adds or
   edits, three times each (*Burn-in*, #456), as many as fit its runners,
   and the queue's run has the rest. Files its summary lists *Not burned in*
   (an edit too heavy for its runners) are burned in on a workstation
@@ -231,8 +232,9 @@ Findings come back ranked, and review is **one round**:
     why in the PR body is not enough on its own.
 - **Every other finding becomes an issue,** and the branch ships
   ([ADR-029](decisions/029-only-a-real-fault-holds-a-branch.md)): one issue per
-  area, not one per finding, named in the PR body. So does work the builder
-  lists as left open, and a choice for the maintainer.
+  area, not one per finding, named in the PR body. So does small work the
+  builder lists as left open, and a choice for the maintainer. A real fault the
+  builder left open is fixed, like a blocking finding.
 - A finding the operator declines is said in the PR body with the reason.
 - Nothing is added once the PR is open ([Merge at green](#ci-and-merging)):
   a branch that grows in CI runs CI again, and every run is another roll of

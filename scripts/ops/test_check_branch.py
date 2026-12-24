@@ -13,9 +13,11 @@ nothing reaches GitHub. Python 3 standard library only, and jq.
 import json
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_branch.sh")
@@ -50,7 +52,10 @@ FAKE_GH = textwrap.dedent(
                 for r in state["runs"]:
                     r["status"] = "completed"
     elif args[:2] == ["workflow", "run"]:
-        if os.environ["FAKE_END"] != "never":
+        state["pushed"] = subprocess.run(["git", "-C", os.environ["ORIGIN"], "rev-parse", opt("--ref"), opt("--ref") + "^{tree}"], capture_output=True, text=True).stdout.split()
+        if os.environ["FAKE_END"] == "refused":
+            code = 1
+        elif os.environ["FAKE_END"] != "never":
             state["runs"].append({"databaseId": 900, "headBranch": opt("--ref"), "status": "in_progress", "conclusion": ""})
     elif args[:2] == ["run", "cancel"]:
         for r in state["runs"]:
@@ -59,7 +64,10 @@ FAKE_GH = textwrap.dedent(
     elif args[:2] == ["run", "view"]:
         run = [r for r in state["runs"] if str(r["databaseId"]) == args[2]][0]
         answer(dict(run, jobs=[{"name": "Lint", "conclusion": "success", "url": "u1"}, {"name": "Browser (3/12)", "conclusion": "failure", "url": "u2"}]))
-        run.update(status="completed", conclusion=os.environ["FAKE_END"])
+        if os.environ["FAKE_END"] == "forever":
+            open(path + ".polled", "w").close()
+        else:
+            run.update(status="completed", conclusion=os.environ["FAKE_END"])
     with open(path, "w", encoding="utf-8") as f:
         json.dump(state, f)
     sys.exit(code)
@@ -67,7 +75,7 @@ FAKE_GH = textwrap.dedent(
 )
 
 
-@unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+@unittest.skipUnless(shutil.which("jq") or os.environ.get("CI"), "jq is not installed")
 class CheckBranch(unittest.TestCase):
     def setUp(self):
         self.dir = d = tempfile.mkdtemp()
@@ -81,6 +89,7 @@ class CheckBranch(unittest.TestCase):
         os.chmod(gh, 0o755)
         self.env["PATH"] = os.path.join(d, "bin") + os.pathsep + self.env["PATH"]
         self.origin, self.wt = os.path.join(d, "origin.git"), os.path.join(d, "wt")
+        self.env["ORIGIN"] = self.origin
         self.git("init", "-q", "--bare", "-b", "main", self.origin, cwd=d)
         self.git("init", "-q", "-b", "claude/thing", self.wt, cwd=d)
         self.git("remote", "add", "origin", self.origin)
@@ -113,7 +122,11 @@ class CheckBranch(unittest.TestCase):
     def test_a_green_run_is_exit_0_and_leaves_no_branch(self):
         done, state = self.check()
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(state["runs"][0]["headBranch"], f"check/thing-{self.sha[:8]}")
+        self.assertRegex(state["runs"][0]["headBranch"], r"^check/thing-[0-9a-f]{8}$")
+        commit, tree = state["pushed"]
+        self.assertNotEqual(commit, self.sha, "a commit of its own: its CI is no PR's")
+        self.assertEqual(tree, self.git("rev-parse", "HEAD^{tree}").strip(), "the same files")
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), self.sha, "the branch is as it was")
         self.assertIn("actions/runs/900", done.stdout)
         self.assertEqual(self.left(), [])
 
@@ -128,6 +141,44 @@ class CheckBranch(unittest.TestCase):
         done, state = self.check((1, "check/thing-0a1b2c3d"), (2, "check/thing-two-0a1b2c3d"))
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual([x for x in state["log"] if x.startswith("run cancel")], ["run cancel 1"])
+
+    def test_a_copy_a_killed_one_left_is_deleted_and_no_other(self):
+        for ref in ("check/thing-0a1b2c3d", "check/thing-two-0a1b2c3d", "claude/thing"):
+            self.git("push", "-q", "origin", f"HEAD:refs/heads/{ref}")
+        done, _ = self.check()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.left(), ["check/thing-two-0a1b2c3d", "claude/thing"])
+
+    def test_runs_by_hand_on_other_branches_take_no_place(self):
+        done, _ = self.check((1, "claude/a"), (2, "main"))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("waiting for a place", done.stdout)
+
+    def test_a_wait_given_up_mid_run_is_exit_2_and_cancels_it(self):
+        done, state = self.check(end="forever", hours="0.0006")
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertEqual((state["runs"][0]["conclusion"], self.left()), ("cancelled", []))
+
+    def test_stopped_by_hand_it_cancels_its_run_and_leaves_no_branch(self):
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            with open(self.env["STATE"], "w", encoding="utf-8") as f:
+                json.dump({"runs": [], "log": [], "looks": 0, "down": 0}, f)
+            polled = self.env["STATE"] + ".polled"
+            p = subprocess.Popen(["bash", SCRIPT, "--every", "1", self.wt], env=dict(self.env, FAKE_END="forever"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            while not os.path.exists(polled):
+                self.assertIsNone(p.poll(), "it ended before it was stopped")
+                time.sleep(0.05)
+            p.send_signal(sig)
+            self.assertEqual(p.wait(timeout=30), 130)
+            os.remove(polled)
+            with open(self.env["STATE"], encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["runs"][0]["conclusion"], "cancelled")
+            self.assertEqual(self.left(), [])
+
+    def test_a_run_github_refuses_is_exit_2(self):
+        done, _ = self.check(end="refused")
+        self.assertEqual(done.returncode, 2)
+        self.assertEqual(self.left(), [])
 
     def test_a_third_run_waits_for_a_place(self):
         done, state = self.check((1, "check/a-0a1b2c3d"), (2, "check/b-0a1b2c3d"))
