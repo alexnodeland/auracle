@@ -13,7 +13,9 @@
 //   guess for that module's place (`guess`'s `at`, which the page never sent
 //   before); its ghost is drawn there with where it goes and its reason on
 //   the well's top line, Enter takes it, Esc on it (or the line's ✕) goes
-//   back to the output's, and it never takes the focus from a knob.
+//   back to the output's, and it never takes the focus from a knob. The ✕
+//   is one button for as long as the place is asked about: a press the
+//   answer lands under goes back.
 //
 // - What a generation changed: on a bred sound as it was bred, the subtitle
 //   names its seed and counts the changes, each changed module has a silk
@@ -133,6 +135,26 @@ async function hereRanked(app, at, after, timeout = 120_000) {
   await app.engine((ms) => expect.poll(async () => (found = await app.page.evaluate(find, [at, after])) != null, { timeout: ms }).toBe(true), { ms: timeout });
   return found;
 }
+
+test("the ✕ back from a place asked about takes a press that the answer lands under", async ({ page, app }) => {
+  await app.boot({ warmed: false });
+  await app.warmStart();
+  await openPreset(app, "Reese");
+  await app.hold("guess");
+  await selectPlate(page, "mix");
+  await page.locator('#rack-svg .rack-controls g[data-kind="mix"] .mod-menu-btn').first().click();
+  await page.locator("#ctx-menu .cm-item", { hasText: /^what goes here/ }).click();
+  const line = page.locator("#guess-read");
+  await expect(line).toHaveText(/hearing the modules that fit at the mix…/);
+  await app.engine((timeout) => expect.poll(async () => (await app.held()).length, { timeout, message: "the answer, held" }).toBeGreaterThan(0), { ms: 60_000 });
+  const x = await line.locator(".gr-back").boundingBox();
+  await page.mouse.move(x.x + x.width / 2, x.y + x.height / 2);
+  await page.mouse.down();
+  await app.release();
+  await expect(line.locator(".gr-at"), "the answer landed under the press").toHaveCount(1);
+  await page.mouse.up();
+  await expect(line, "back to the output's guess").not.toHaveClass(/\bhere\b/);
+});
 
 test("What goes here? asks the model's guess for a module's place, draws it there with where it goes, and Enter takes it", { tag: "@slow" }, async ({ page, app }) => {
   test.setTimeout(120_000); // about 66 s on CI: the warm start, and three places ranked

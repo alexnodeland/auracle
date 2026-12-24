@@ -613,7 +613,10 @@ export function createPatch(host) {
     const cam = cameraBox();
     const boxes = [...drawnBoxes(), ...taken];
     const m = cam ? 8 / cam.s : 0;
-    const clear = ([x, y]) => !boxes.some((b) => overlap({ x, y, w: w + beside, h }, b, 4));
+    const clear = ([x, y]) => {
+      const p = { x, y, w: w + beside, h };
+      return !boxes.some((o) => overlap(p, o, 4));
+    };
     const inView = ([x, y], width) => !cam || (x >= cam.x + m && y >= cam.y + m && x + width <= cam.x + cam.w - m && y + h <= cam.y + cam.h - m);
     // A wanted place slides sideways into the view, as far as it must.
     const slid = cam ? want.map(([x, y]) => [Math.max(cam.x + m, Math.min(x, cam.x + cam.w - w - m)), y]) : want;
@@ -626,21 +629,30 @@ export function createPatch(host) {
       xs.push(cam.x + m, cam.x + cam.w - w - m, cam.x + cam.w - w - beside - m);
       ys.push(cam.y + m, cam.y + cam.h - h - m);
     }
-    // How far the plate's nearest edge is from the socket.
-    const far = ([x, y]) => Math.hypot(Math.max(x - at[0], 0, at[0] - x - w), Math.max(y - at[1], 0, at[1] - y - h));
-    // The nearest of each kind, in one pass: whole in view with what stands
-    // beside it, in view itself, anywhere. This runs on the frames of a pan.
-    const best = [Infinity, Infinity, Infinity];
-    const found = [null, null, null];
-    for (const x of new Set(xs)) {
-      for (const y of new Set(ys)) {
-        const p = [x, y];
-        const d = far(p);
-        const kind = inView(p, w + beside) ? 0 : inView(p, w) ? 1 : 2;
-        if (d < best[kind] && clear(p)) { best[kind] = d; found[kind] = p; }
+    // How far the plate's nearest edge is from the socket, across and down,
+    // nearest first: this runs on the frames of a pan, so a search stops as
+    // soon as nothing left can be nearer.
+    const near = (vs, to, size) => [...new Set(vs)].map((v) => [Math.max(v - to, 0, to - v - size), v]).sort((a, b) => a[0] - b[0]);
+    const X = near(xs, at[0], w);
+    const Y = near(ys, at[1], h);
+    const nearest = (across, down) => {
+      let best = Infinity;
+      let found = null;
+      for (const [dx, x] of across) {
+        if (dx >= best) break;
+        for (const [dy, y] of down) {
+          const far = Math.hypot(dx, dy);
+          if (far >= best) break;
+          if (clear([x, y])) { best = far; found = [x, y]; }
+        }
       }
-    }
-    return found[0] || found[1] || found[2];
+      return found;
+    };
+    if (!cam) return nearest(X, Y);
+    // Whole in view with what stands beside it, in view itself, anywhere.
+    const down = Y.filter(([, y]) => y >= cam.y + m && y + h <= cam.y + cam.h - m);
+    const across = (width) => X.filter(([, x]) => x >= cam.x + m && x + width <= cam.x + cam.w - m);
+    return nearest(across(w + beside), down) || nearest(across(w), down) || nearest(X, Y);
   }
 
   // Where the guess's plate stands, for as long as it is that guess.
@@ -695,7 +707,9 @@ export function createPatch(host) {
     // Written when it changes: this runs on every frame the camera moves.
     if (read && line && read.dataset.says !== says) {
       read.dataset.says = says;
+      const moved = read.classList.contains("here") !== !!here;
       read.classList.toggle("here", !!here);
+      if (moved && host.placeAsked) host.placeAsked();
       if (g) {
         line.replaceChildren(
           el("span", { class: "gr-chip", text: `guess · ${nameOfKind(g.kind)}` }),
@@ -712,8 +726,11 @@ export function createPatch(host) {
       }
       // The live region itself stays in place (one moved is a new region,
       // which a screen reader may not read): only the ✕ comes and goes.
-      read.querySelector(":scope > .gr-back")?.remove();
-      if (here && (g || say)) read.append(back());
+      // While a place is asked about it is one button: an answer landing
+      // between a press and its release would take it from under the finger.
+      const x = read.querySelector(":scope > .gr-back");
+      if (!here || read.hidden) x?.remove();
+      else if (!x) read.append(back());
     }
     drawRailMark(g);
     if (!svg) return;

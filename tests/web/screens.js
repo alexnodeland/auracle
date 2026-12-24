@@ -9,8 +9,11 @@
 // context's options under `use`. An upright phone 320 px wide and under
 // 500 px tall is left out: it is given the sideways layout, by mistake.
 
-/** What a phone or a tablet is to a page, over its viewport. */
-const TOUCH = { hasTouch: true, isMobile: true };
+/** What a phone or a tablet is to a page, over its viewport (Firefox has no
+ *  `isMobile`: there it is a small window that can be touched), and a laptop,
+ *  in WebKit's project too, which is an iPhone's otherwise. */
+const TOUCH = { hasTouch: true, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") };
+const MOUSE = { hasTouch: false, isMobile: false };
 
 const SCREENS = {
   // A current iPhone, an iPhone SE, a small Android phone, and the shortest
@@ -18,7 +21,7 @@ const SCREENS = {
   "a phone held upright": { use: TOUCH, sizes: [[402, 725], [375, 547], [360, 640], [320, 501]] },
   "a phone on its side": { use: TOUCH, sizes: [[874, 330], [667, 331]] },
   "a tablet": { use: TOUCH, sizes: [[820, 1106], [1180, 746]] },
-  "a laptop": { use: {}, sizes: [[1280, 720], [1440, 789]] },
+  "a laptop": { use: MOUSE, sizes: [[1280, 720], [1440, 789]] },
 };
 
-module.exports = { SCREENS, TOUCH };
+module.exports = { SCREENS, TOUCH, MOUSE };

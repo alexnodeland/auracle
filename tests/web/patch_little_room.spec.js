@@ -11,17 +11,22 @@
 //   screen and answers a finger, or is once the level is scrolled to it.
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot).
+// - One thing at a time has the well's top line there, whole at its start and
+//   in reach of its ✕: what is in hand, else the answer for a place asked
+//   about, else the selected module, else the model's guess.
 // - Turning the model view on or off moves neither the rack nor the well, and
 //   resizes neither: its chips read along the well's top.
-// - A module past the well's edge that takes the focus is brought in by the
-//   camera, and the well stays where it is (the browser scrolled it aside).
+// - A module past the well's edge that takes the focus, by the arrows or by
+//   Tab, is brought in by the camera, and the well stays where it is (a
+//   browser would scroll it aside). A press on a module at the edge moves
+//   nothing, whatever was pressed before it.
 // - A row of chips wider than the well can be read to its end: by a swipe's
 //   own scrolling, with the arrow keys, and with a mouse's wheel.
 // - The model's guess, its two faces and its runners-up stand over no module,
 //   wherever the player moves the rack.
 const { test, expect, modelView } = require("./fixtures");
 const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess } = require("./patch_page");
-const { SCREENS, TOUCH } = require("./screens");
+const { SCREENS, TOUCH, MOUSE } = require("./screens");
 
 /** A session that has learned something, with a patch far wider than the
  *  well on the bench and the model's guess drawn. */
@@ -89,6 +94,21 @@ const lostAtFoot = (page) => page.evaluate(() => {
   return { buttons: all.length, lost: lost.map((b) => b.id) };
 });
 
+/** Select a module of this kind from its neighbour, as the arrows walk the
+ *  modules: the camera brings it in. */
+async function walkTo(page, kind) {
+  await page.locator(`#rack-svg g.mod-group[data-kind="${kind}"]`).first().focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
+  await rackAtRest(page);
+}
+
+/** Whether the selected module's name stands whole in the rack's window. */
+const selectedInWell = (page) => page.evaluate(() => {
+  const [w, t] = ["#rack-scroll", "#rack-svg .rack-plates g.selected .mod-title"].map((q) => document.querySelector(q)?.getBoundingClientRect());
+  return !!t && t.left >= w.left && t.right <= w.right && t.top >= w.top && t.bottom <= w.bottom;
+});
+
 /** What of the first claims fails with the page at `width` x `height`: each
  *  under the size and what it is. */
 async function atSize(page, [width, height]) {
@@ -112,16 +132,19 @@ async function atSize(page, [width, height]) {
   claim("chips no scrolling shows whole", chips.chips > 0 && !chips.cut.length, chips);
   await modelView(page, false);
 
-  await page.locator('#rack-svg g.mod-group[data-kind="filter"]').first().focus();
+  await walkTo(page, "filter");
   await expect(page.locator("#pt-read .pr-name")).toHaveText(/filter/i);
-  await rackAtRest(page);
   const [left, , ...size] = (await rackShown(page)).at;
+  const inWell = await selectedInWell(page);
+  claim("the module in focus, its name in the well", inWell, inWell);
   claim("the well's place, a module in focus", left === rest.at[0] && `${size}` === `${rest.at.slice(2)}`, [rest.at, left, ...size]);
   const line = await page.locator("#pt-read .pr-line").evaluate((e) => {
     const says = e.querySelector(".pr-says");
     const [l, s] = [e.getBoundingClientRect(), says.getBoundingClientRect()];
     const scrolls = /auto|scroll/.test(getComputedStyle(e).overflowY);
-    const across = Math.max(e.scrollWidth - e.clientWidth, says.scrollWidth - says.clientWidth, s.right - l.right);
+    // Words laid inline have no width of their own to overflow.
+    const own = getComputedStyle(says).display === "inline" ? 0 : says.scrollWidth - says.clientWidth;
+    const across = Math.max(e.scrollWidth - e.clientWidth, own, s.right - l.right);
     return { says: says.textContent, seen: Math.round(l.height), cut: Math.round(Math.max(across, scrolls ? 0 : e.scrollHeight - e.clientHeight)) };
   });
   claim("the module's line", !!line.says && line.seen >= 12 && line.cut <= 1, line);
@@ -129,6 +152,45 @@ async function atSize(page, [width, height]) {
   await page.keyboard.press("Shift+Home"); // the patch fitted again
   return wrong;
 }
+
+/** What reads on the well's top line: each of the things that take turns
+ *  there whose words start on it with nothing over them. */
+const onTopLine = (page) => page.evaluate(() => {
+  const line = document.getElementById("pt-top").getBoundingClientRect();
+  return Object.entries({
+    "what is in hand": "#pick-chip :is(.pick-armed b, .pick-chip-text)", "a place asked about": "#guess-read.here .gr-line",
+    "the module": "#pt-read .pr-name", "the guess": "#guess-read:not(.here) .gr-line",
+  }).filter(([, q]) => [...document.querySelectorAll(q)].some((e) => {
+    const r = e.getClientRects()[0];
+    const y = r && r.top + r.height / 2;
+    if (!r?.width || getComputedStyle(e).visibility !== "visible" || y < line.top || y > line.bottom) return false;
+    const hit = document.elementFromPoint(r.left + Math.min(12, r.width / 2), y);
+    return e.contains(hit);
+  })).map(([what]) => what);
+});
+
+/** The top line's takers in turn: what reads there after each step. */
+const TURNS = [
+  ["nothing selected", "the guess", async (page) => {
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Shift+Home"); // the patch fitted
+    await rackAtRest(page);
+  }],
+  ["a module selected", "the module", (page) => walkTo(page, "vco")],
+  ["what goes here? asked at it", "a place asked about", async (page) => {
+    await page.locator('#rack-svg .rack-controls g[data-kind="vco"] .mod-menu-btn').first().click();
+    await page.locator("#ctx-menu .cm-item", { hasText: /^what goes here/ }).click();
+  }],
+  ["back from there", "the module", (page) => page.locator("#guess-read .gr-back").click()],
+  ["a module picked up from the catalog", "what is in hand", async (page) => {
+    await page.locator("#pt-add").click();
+    await page.locator('#nb-groups .nb-item[data-kind="distortion"]').click();
+  }],
+  ["that put down", "the module", async (page) => {
+    await page.locator("#pick-chip .pick-chip-x").click();
+    await page.locator("#nb-collapse").click();
+  }],
+];
 
 test.describe("on a touch screen", () => {
   const sizes = [...SCREENS["a tablet"].sizes, ...SCREENS["a phone held upright"].sizes, ...SCREENS["a phone on its side"].sizes];
@@ -140,10 +202,21 @@ test.describe("on a touch screen", () => {
     for (const size of sizes) Object.assign(wrong, await atSize(page, size));
     expect(wrong).toEqual({});
   });
+
+  test("one thing at a time has the well's top line, and its ✕ is in reach", async ({ page, app }) => {
+    await taught(app);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      for (const [when, what, act] of TURNS) {
+        await act(page);
+        await expect.poll(() => onTopLine(page), `${width}x${height}, ${when}`).toEqual([what]);
+      }
+    }
+  });
 });
 
 test.describe("on a laptop", () => {
-  test.use({ viewport: { width: 1280, height: 720 } });
+  test.use({ ...MOUSE, viewport: { width: 1280, height: 720 } });
 
   test("the model view moves nothing, and its chips read to the last by the wheel and the arrow keys", async ({ page, app }) => {
     await taught(app);
@@ -165,6 +238,49 @@ test.describe("on a laptop", () => {
     await page.locator("#pt-worth").focus();
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => along(page), "the row after an arrow key").toBeGreaterThan(0);
+  });
+
+  test("a module reached with Tab while it is out of the well is brought in by the camera, and the well stays put", async ({ page, app }) => {
+    await taught(app);
+    await modelView(page, true);
+    await rackAtRest(page);
+    const { at } = await rackShown(page);
+    await page.mouse.move(at[0] + at[2] / 2, at[1] + at[3] / 2);
+    await page.mouse.wheel(1200, 0);
+    await rackAtRest(page);
+    await page.locator("#pt-worth").focus();
+    await expect(async () => {
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#rack-svg g.mod-group:focus")).toHaveCount(1, { timeout: 100 });
+    }, "Tab reaches a module").toPass();
+    await expect.poll(() => selectedInWell(page), "the module's name in the well").toBe(true);
+    expect((await rackShown(page)).at, "the well's place").toEqual(at);
+
+    // That module half past the edge, and pressed just after a note key: the
+    // focus a press brings is not the keyboard's.
+    const key = await page.locator("#rack-svg .rack-plates g.selected").getAttribute("data-key");
+    const plate = page.locator(`#rack-svg .rack-plates g[data-key="${key}"] .mod-plate`);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#rack-svg .rack-plates g.selected")).toHaveCount(0);
+    await page.mouse.wheel((await plate.boundingBox()).x - at[0] + 40, 0);
+    await rackAtRest(page);
+    const b = await plate.boundingBox();
+    expect(b.x, "the module's left edge is past the well's").toBeLessThan(at[0]);
+    const before = await rackShown(page);
+    await page.keyboard.press("a");
+    await page.mouse.click(b.x + b.width - 20, b.y + b.height - 6);
+    await expect(page.locator("#rack-svg .rack-plates g.selected")).toHaveAttribute("data-key", key);
+    await rackAtRest(page);
+    expect(await rackShown(page), "the rack after a press").toEqual(before);
+  });
+
+  test("one thing at a time has the well's top line in a narrow window", async ({ page, app }) => {
+    await taught(app);
+    await page.setViewportSize({ width: 900, height: 720 });
+    for (const [when, what, act] of TURNS) {
+      await act(page);
+      await expect.poll(() => onTopLine(page), when).toEqual([what]);
+    }
   });
 
   test("no guess stands over a module, wherever the rack is moved", async ({ page, app }) => {

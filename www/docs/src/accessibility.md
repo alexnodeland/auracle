@@ -12,7 +12,8 @@ included.
 Each region is one tab stop, and the arrows move inside it. Tabbing through
 several hundred rack controls would be unusable, so the bank’s list is one
 stop, the patch is one stop (its modules walked with <kbd>←</kbd> and
-<kbd>→</kbd> in signal order, <kbd>Enter</kbd> into one, <kbd>Esc</kbd> out),
+<kbd>→</kbd> in signal order, <kbd>Enter</kbd> into one, <kbd>Esc</kbd> out;
+the camera brings the one you’re on into view),
 and the catalog is one stop per group. The
 bank’s three tabs are a tab list, one stop, whose <kbd>←</kbd> and
 <kbd>→</kbd> show the next bank as they move; **Find a sound** and the

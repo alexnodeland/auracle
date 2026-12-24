@@ -22,6 +22,11 @@
 - **On a tablet and a phone, a module's line can be read whole.** What the
   selected module does, and which of PERFORM's controls turn it, was cut short
   beside the camera's buttons. It reads along the well's top now.
+- **The ✕ back from *what goes here?* stays where it is** while the model's
+  answer arrives. It starts the line now; it stood at the end, moved as the
+  words changed, and a press it moved from under was lost.
+- **A module you reach with Tab is brought into view** by the camera, whole
+  even in a phone's short well.
 - **A small phone opens a patch on its first modules.** With the keys up, or
   in Safari on a small iPhone, the well could open on an empty corner of the
   patch.
@@ -31,6 +36,6 @@
 - **On a touch screen, no message names keys it doesn't have.** After skipping
   the first picks a message about pressing a key and ⌘K lay over both sounds'
   pictures; the line under the level already says how to play.
-- **Typing a style's name, a module's or a sound's no longer zooms the page on
-  an iPhone.** The fields' text was under 16 px, the size below which Safari
-  zooms in as you tap one, and stays there.
+- **Tapping a field no longer zooms the page on an iPhone.** A style's name, a
+  sound's, the tempo and the catalog's search were under 16 px, the size below
+  which Safari zooms in as you tap a field, and stays there.

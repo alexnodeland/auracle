@@ -61,6 +61,20 @@ const READ = ({ except = [], panned = false }) => {
       const image = cs.backgroundImage.includes("gradient") ? Math.min(1, ...alphas(cs.backgroundImage)) : 0;
       return Math.max(alphas(cs.backgroundColor)[0] ?? 0, image) * opacity(e);
     };
+    /** Everything painted at a point, the top first. Inside one drawing what
+     *  comes later is painted over what comes before (SVG has no z-index), so
+     *  its own order says so: WebKit lists a drawing's words twice, and here
+     *  under the plate they are printed on. */
+    const paintedAt = (x, y) => {
+      const at = [...new Set(document.elementsFromPoint(x, y))];
+      const drawings = new Map();
+      for (const e of at) {
+        const svg = e.ownerSVGElement;
+        if (svg) drawings.set(svg, [...(drawings.get(svg) || []), e]);
+      }
+      for (const es of drawings.values()) es.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1));
+      return at.map((e) => (e.ownerSVGElement ? drawings.get(e.ownerSVGElement).shift() : e));
+    };
     const nameOf = (e) => {
       const at = e.closest("[id]");
       const own = e.classList.length ? `.${[...e.classList].join(".")}` : e.tagName.toLowerCase();
@@ -104,7 +118,7 @@ const READ = ({ except = [], panned = false }) => {
         const [p, q] = [words[i], words[j]];
         const [x0, x1, y0, y1] = [Math.max(p.l, q.l), Math.min(p.r, q.r), Math.max(p.t, q.t), Math.min(p.b, q.b)];
         if (p.e === q.e || x1 - x0 < 2 || y1 - y0 < 2) continue;
-        const at = document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2);
+        const at = paintedAt((x0 + x1) / 2, (y0 + y1) / 2);
         const [ip, iq] = [at.indexOf(p.e), at.indexOf(q.e)];
         // Not hit there: clipped away, or a line of it that is elsewhere.
         if (ip < 0 || iq < 0) continue;
@@ -117,7 +131,7 @@ const READ = ({ except = [], panned = false }) => {
     for (const w of words) {
       if (panned && w.e.closest("#rack-svg")) continue;
       for (const k of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-        const at = document.elementsFromPoint(w.l + (w.r - w.l) * k, (w.t + w.b) / 2);
+        const at = paintedAt(w.l + (w.r - w.l) * k, (w.t + w.b) / 2);
         const i = at.indexOf(w.e);
         const over = at.slice(0, Math.max(0, i)).find((e) => !w.e.contains(e) && !e.contains(w.e) && !left(e) && ground(e) >= 0.4);
         if (over) said.add(`COVERED ${quote(w)} by ${nameOf(over)}`);

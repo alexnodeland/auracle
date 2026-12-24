@@ -199,7 +199,7 @@ GUESS · REVERB   it moves toward still, as your picks lean · 67% · leaning
 ```
 
 Hover the line to read the whole of it where the well is too narrow; on a
-phone swipe it sideways.
+touch screen swipe it sideways.
 
 The module itself is drawn dashed amber at its place in the patch: above the
 cable it would be patched into, over the empty socket it would fill, or under
@@ -239,7 +239,7 @@ module's slot), and draws its guess there, saying where (*GUESS · DELAY ·
 AFTER THE MIX*) with its reason. While it listens, the line says *hearing the
 modules that fit at the mix…*. Click it or press <kbd>Enter</kbd> to add it,
 **×** to skip it (the next for that place shows), and <kbd>Esc</kbd> on it, or
-the **✕** at the end of its line, to go back to the guess for the output, which
+the **✕** that starts its line, to go back to the guess for the output, which
 also comes back after any change to the patch's structure. Asked with
 <kbd>Q</kbd>, the guess takes the keyboard's focus when it lands, unless you
 have gone into a module's knobs since. Before the warm start it says *no guess yet: it needs
@@ -288,7 +288,9 @@ there, and **FIT** frames the patch between the two.
   <kbd>⌥</kbd>, how your taste leans on it. It takes two lines at most; hover
   it for the whole of a longer one. In a window under 1000 px wide, and on a
   touch screen, the selected module's line is along the well's top instead,
-  over the guess's, and scrolls when it is longer.
+  over the guess's, and scrolls when it is longer. That line says one thing
+  at a time: what is in your hand, or the guess for a place you asked about,
+  or the selected module, or the guess for the output.
 - **TEACH · 6 PICKS ▸,** bottom right, while a pair is dealt: see
   [TEACH](#teach).
 
@@ -340,8 +342,8 @@ THE PATCH   even branches +0.39 · plucked strings +0.18 · mod chaining +0.17
             in your analog sustain style   utility 1.43 ± 0.31
 ```
 
-With a module selected (or under the pointer), a note opens above the
-readout: its family's part of that utility (*filtering +0.12 of this patch’s
+With a module selected (or under the pointer), a note opens beside the
+readout (above it, or under it where it reads along the well's top): its family's part of that utility (*filtering +0.12 of this patch’s
 utility*), then which way your taste leans on that family, from how many of
 your sounds. The model counts how many of a family a patch has, not which one
 is where, so the note is about the family (a filter, an EQ and a vocoder share
@@ -354,7 +356,7 @@ module's family is settled the model says so along the well's top: *no
 settled lean on anything in this patch yet*.
 
 **What each kind is worth,** along the well's top, after the guess's line (on
-a phone, before it): one chip for each family of module the patch holds, with what one more of that family is worth to the
+a phone and any touch screen, before it): one chip for each family of module the patch holds, with what one more of that family is worth to the
 model, in the same units as the readout's parts (*filtering +0.12*). It is a
 chip per family, never per module: the model counts how many filters a patch
 has, not which is which, so two filters share one figure (*VCOs −0.07 · shared

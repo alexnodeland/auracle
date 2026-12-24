@@ -6987,7 +6987,10 @@ html.xl-on .alarm { z-index: 62; }
 }
 .guess-read .gr-why:only-child { color: var(--silk-dim); }
 /* The way back from a place asked about to the output's guess. */
+/* It starts the line: the words after it change as the answer lands, and a
+   finger on its way to it is not left pressing something else. */
 .gr-back {
+  order: -1;
   flex: none;
   align-self: center;
   border: 0;
@@ -7835,7 +7838,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pick-armed b { font-family: var(--font-silk); font-size: var(--t-body); color: var(--phos-a); letter-spacing: 0.02em; text-transform: none; }
 .pick-chip .pick-chip-text { color: var(--silk-dim); }
 .pick-chip .pick-chip-text:empty { display: none; }
-.guess-read.held, .guess-read.held ~ .pt-worth { visibility: hidden; }
+.rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { visibility: hidden; }
 #view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
 @media (pointer: coarse) { .pick-chip-x { width: 40px; height: 40px; } #view-patch .pick-chip { padding-top: 0; padding-bottom: 0; } }
 /* With the catalog open, the well's top line starts past it. */
@@ -9328,8 +9331,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      the foot is back when the drawer closes. */
   body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot { display: none; }
   body.keys-open #view-patch .rack-frame { --pt-foot: 0px; }
-  /* The top line is one row that scrolls: under the model view the chips
-     first, then the guess's line, each read whole. */
+  /* The foot on one row: the camera's keys as wide as a finger, and TEACH on
+     two lines beside them. */
+  .pt-foot { gap: var(--s1); padding: 0 var(--s1); }
+  .pt-foot .pt-corner { gap: 0; }
+  .pt-foot .pt-cam { padding: 0 var(--s1); letter-spacing: 0.04em; }
+  .pt-foot .pt-teach, .pt-foot .pt-aside { max-width: 76px; white-space: normal; text-align: left; line-height: 1.2; }
+}
+/* On a touch screen the top line is one row that scrolls: under the model
+   view the chips first, then the guess's line, each read whole. */
+@media (pointer: coarse), (max-width: 700px), (max-height: 500px) and (max-width: 999px) {
   .pt-lines {
     overflow-x: auto;
     overflow-y: hidden;
@@ -9346,13 +9357,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-lines::after { width: var(--s2); }
   .pt-worth { order: -1; flex: none; overflow: visible; padding: 0; -webkit-mask-image: none; mask-image: none; }
   .guess-read, body.model-view .guess-read, .guess-read .gr-line { flex: none; max-width: none; }
+  /* A place asked about answers at the line's start, before the chips. */
+  .guess-read.here { order: -2; padding-left: var(--s2); }
   .gr-why { overflow: visible; text-overflow: clip; }
-  /* The foot on one row: the camera's keys as wide as a finger, and TEACH on
-     two lines beside them. */
-  .pt-foot { gap: var(--s1); padding: 0 var(--s1); }
-  .pt-foot .pt-corner { gap: 0; }
-  .pt-foot .pt-cam { padding: 0 var(--s1); letter-spacing: 0.04em; }
-  .pt-foot .pt-teach, .pt-foot .pt-aside { max-width: 76px; white-space: normal; text-align: left; line-height: 1.2; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
   .pt-head { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
@@ -9403,10 +9410,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* The readout on a touch screen, whose foot the camera and TEACH fill: a
-   selected module's line reads on the well's top line instead, the width of
-   the well, over the guess's line, which is back when nothing is selected.
-   What adds up to the patch's belief line stays in the foot on a tablet
-   (`.patch`), and is in the head on a phone. */
+   module's line reads on the well's top line instead, the width of the well.
+   One thing has that line at a time: what is in hand (`.pick-chip`), else
+   the answer for a place asked about, else the module selected (`.read-on`),
+   else the guess's line and the chips. What adds up to the patch's belief
+   line stays in the foot on a tablet (`.patch`), and is in the head on a
+   phone. */
 @media (pointer: coarse), (max-width: 999px) {
   .pt-read.sel:not(.patch) {
     position: absolute;
@@ -9418,6 +9427,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     padding: 0 var(--s4);
     background: var(--bezel);
   }
+  .rack-frame:is(:not(.read-on), :has(.pick-chip:not(.hidden))) .pt-read.sel:not(.patch) { visibility: hidden; }
   .rack-frame.read-on .pt-lines { visibility: hidden; }
   .rack-frame.cat-open .pt-read.sel:not(.patch) { left: calc(248px + var(--s3)); }
   .pt-read.sel:not(.patch) .pr-line { -webkit-line-clamp: none; display: block; max-height: 100%; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
@@ -9439,5 +9449,5 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A field a finger types in is 16 px, on every touch screen: under that an
    iPhone zooms the page into it as it is tapped, and leaves it zoomed. */
 @media (pointer: coarse) {
-  .md-chip-name, .nb-q, .bank-item input.bi-rename, .perf-num { font-size: 16px; } /* token-exempt: the size under which iOS zooms, not a step of the scale */
+  body :is(.md-chip-name, .nb-q, .bank-item input.bi-rename, .perf-num) { font-size: 16px; } /* token-exempt: the size under which iOS zooms, not a step of the scale */
 }

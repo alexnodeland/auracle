@@ -2593,6 +2593,8 @@ const patchView = createPatch({
   guessFace,
   // The model view is up (hold ⌥, or MODEL): the guess's runners-up show.
   modelOn: () => modelOn,
+  // The guess went to a place asked about, or back to the output's.
+  placeAsked: () => renderSpecDock(),
   words: PATCH_WORDS,
   send: (msg) => send(msg),
   visible: () => currentView === "patch",
@@ -15625,17 +15627,27 @@ function paintWorth(leans = null) {
 }
 
 // The well's top line where it is wider than its room (style.css `.pt-worth`,
-// and on a phone `.pt-lines`, the whole line): a finger swipes it and the
-// arrow keys move it as the browser does; a mouse's wheel, which only turns
-// up and down, moves it sideways too. ⌥ and the wheel are the levels'
-// (shell.js), and ctrl's the page's own.
+// and on a touch screen `.pt-lines`, the whole line): a finger swipes it as
+// the browser does; a mouse's wheel, which only turns up and down, moves it
+// sideways too, and so do ← and → on the chips (WebKit scrolls nothing for
+// them there). ⌥ and the wheel are the levels' (shell.js), and ctrl's the
+// page's own.
+const topLineRow = () => [$("pt-worth"), $("pt-top").querySelector(".pt-lines")]
+  .find((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === "auto");
 $("pt-top").addEventListener("wheel", (ev) => {
   if (ev.altKey || ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
-  const row = [$("pt-worth"), $("pt-top").querySelector(".pt-lines")].find((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === "auto");
+  const row = topLineRow();
   if (!row) return;
   ev.preventDefault();
   row.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
 }, { passive: false });
+$("pt-worth").addEventListener("keydown", (ev) => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
+  const row = way && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && topLineRow();
+  if (!row) return;
+  ev.preventDefault();
+  row.scrollLeft += way * 80;
+});
 
 /** The family lean on each plate, under the model view only. How many it
  *  drew, or null where it draws none at all (no view, no rack, compact). */
@@ -16085,12 +16097,14 @@ function ensureRackVisible(el) {
   if (!el || !wb.rack) return;
   const r = el.getBoundingClientRect();
   const f = $("rack-svg").getBoundingClientRect();
-  const m = 36;
+  // Clear of the edges by 36 px, or by what a small phone's well has over it.
+  const mx = Math.max(0, Math.min(36, (f.width - r.width) / 2));
+  const my = Math.max(0, Math.min(36, (f.height - r.height) / 2));
   let dx = 0, dy = 0;
-  if (r.left < f.left + m) dx = r.left - (f.left + m);
-  else if (r.right > f.right - m) dx = r.right - (f.right - m);
-  if (r.top < f.top + m) dy = r.top - (f.top + m);
-  else if (r.bottom > f.bottom - m) dy = r.bottom - (f.bottom - m);
+  if (r.left < f.left + mx) dx = r.left - (f.left + mx);
+  else if (r.right > f.right - mx) dx = r.right - (f.right - mx);
+  if (r.top < f.top + my) dy = r.top - (f.top + my);
+  else if (r.bottom > f.bottom - my) dy = r.bottom - (f.bottom - my);
   if (dx === 0 && dy === 0) return;
   // The keys moving the camera are the player aiming it (`aimCamera`).
   viewAimed = true;
@@ -17320,7 +17334,7 @@ function openStructMenu(mod, x, y, above) {
       {
         label: "what goes here?",
         sub: `the model’s guess for the ${kindName(owner)}’s ${port} slot · Q`,
-        run: () => patchView.askHere(parentKey),
+        run: () => askWhatGoes(parentKey),
       },
       {
         label: "unplug this modulator",
@@ -17404,7 +17418,7 @@ function openStructMenu(mod, x, y, above) {
   rows.push({
     label: "what goes here?",
     sub: isPlaceholderKey(key) ? "the model’s guess for this empty socket · Q" : "the model’s guess for after it, or its modulation · Q",
-    run: () => patchView.askHere(key),
+    run: () => askWhatGoes(key),
   });
   if (ins === 2) {
     rows.push({
@@ -18601,7 +18615,12 @@ function focusPlate(el, say) {
 // rack's pan handler, which sees every press first).
 $("rack-svg").addEventListener("focusin", (e) => {
   const g = e.target.closest?.("g.mod-group");
-  if (g) selectPlate(g.getAttribute("data-key"));
+  if (!g) return;
+  selectPlate(g.getAttribute("data-key"));
+  // Tabbed to while it is out of the well: the camera brings it in, as it
+  // does for the arrows (nothing here scrolls, so the browser can't). Not for
+  // a press's focus, nor for one a rebuild gives back.
+  if (e.target === g && !restoringFocus && g.matches(":focus-visible")) ensureRackVisible(g);
 });
 
 // The keyboard's knob gesture: presses on one knob less than this far apart
@@ -18689,7 +18708,7 @@ $("rack-svg").addEventListener("keydown", (e) => {
       if (mod.kind === "amp") nbAnnounce("The model’s guess already looks at the amp’s input.");
       else {
         const at = mod.is_mod ? key.replace(/\/m$/, "") : key;
-        patchView.askHere(at, { focus: true });
+        askWhatGoes(at, { focus: true });
         nbAnnounce(`Asking what goes at the ${mod.title || kindName(mod.kind)}.`);
       }
     } else if (e.key.toLowerCase() === "l" && mod && mod.kind !== "amp") {
@@ -21058,7 +21077,6 @@ function renderSpecDock() {
     }
     $("pick-chip").classList.remove("hidden");
     $("pick-chip").classList.add("armed");
-    $("guess-read").classList.add("held");
     paintPreviewScope(target);
   } else if (pendingTarget) {
     const line = $("pick-armed");
@@ -21067,14 +21085,12 @@ function renderSpecDock() {
       `<b>${esc(pendingTarget.prompt || "pick a module")}</b>` +
       `<span class="sd-hint mono">the socket is chosen; anything dimmed can’t go in it</span>`;
     $("pick-chip").classList.remove("hidden", "armed");
-    $("guess-read").classList.add("held");
   } else {
     const line = $("pick-armed");
     delete line.dataset.armedHtml;
     line.innerHTML = "";
     if (!connectPick) $("pick-chip").classList.add("hidden");
     $("pick-chip").classList.remove("armed");
-    $("guess-read").classList.remove("held");
   }
   // Under the model view, what adds up to the belief line in the subtitle
   // (`beliefParts`): the readout's with nothing selected, and on a phone a
@@ -21126,14 +21142,26 @@ function renderSpecDock() {
     model);
 }
 
+/** "What goes here?" at the module `key`. Its line has the well's top line
+ *  until another module is selected, or its ✕. */
+let askedFrom = null; // the module selected as the place was asked about
+function askWhatGoes(key, opts) {
+  askedFrom = plateSel;
+  $("rack-frame").querySelector(".pt-lines").scrollLeft = 0;
+  patchView.askHere(key, opts);
+  renderSpecDock();
+}
+
 /** Write the readout only when what it says changed: it is a live region,
  *  and a knob turn redraws it several times with the same words, each of
  *  them otherwise announced again. */
 function setDock(dock, cls, html) {
   if (dock.className !== cls) dock.className = cls;
-  // A module selected: where its line reads along the well's top, the
-  // guess's line steps aside for it (style.css `.read-on`).
-  $("rack-frame").classList.toggle("read-on", cls.includes("sel") && !cls.includes("patch"));
+  // A module's line to read: where it reads along the well's top, the
+  // guess's line steps aside for it (style.css `.read-on`), unless that line
+  // answers a place asked about since the module was selected.
+  const asked = patchView.asking() && plateSel === askedFrom;
+  $("rack-frame").classList.toggle("read-on", cls.includes("sel") && !cls.includes("patch") && !asked);
   if (dock.dataset.html !== html) {
     dock.innerHTML = html;
     dock.dataset.html = html;

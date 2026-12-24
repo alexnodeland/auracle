@@ -1051,10 +1051,12 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   lands, the model view comes up or a module is picked up. The top line holds
   the guess's line (`#guess-read`) and the model view's chips (`#pt-worth`,
   settled leans first), a row that scrolls sideways where it is wider than its
-  room (a phone's scrolls whole, chips first); the thing in hand
-  (`#pick-chip`) takes the line over. On a touch screen and under 1000 px
-  wide the selected module's readout does too (`.pt-read.sel`, and
-  `.read-on` on the frame hides the line under it).
+  room (a phone's and any touch screen's scrolls whole, chips first). On a
+  touch screen and under 1000 px wide the selected module's readout reads
+  there too (`.pt-read.sel`), and one thing has the line at a time: what is
+  in hand (`#pick-chip`), else the answer for a place asked about
+  (`askWhatGoes`, until another module is selected, or its ✕), else the
+  readout (`.read-on` on the frame), else the guess's line and the chips.
 - **Fits** frame the patch in the rack's window (`fitRoom`, which `fitBox`
   frames in), less a margin (`FIT_PAD_X`, `FIT_PAD_Y`), the catalog while it
   is open (`catalogReserve`) and the scope's corner (`scopeReserve`). A fit
