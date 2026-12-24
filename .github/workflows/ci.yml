@@ -34,7 +34,8 @@ name: CI
 #   conditions). It is not the whole gate.
 # - The merge queue's run (Mergify's draft PR, from a branch under
 #   mergify/merge-queue/: .mergify.yml) is the FULL GATE, about twelve
-#   minutes: everything, as on main, the browser tier on twelve runners. It
+#   minutes: everything, the browser tier on twelve runners, but for the
+#   browser tier and Coverage where these files already passed them (#581). It
 #   tests the tree that lands, up to three queued PRs at once (a release PR
 #   alone), and its `Full gate` job is the check the queue merges on.
 #
@@ -137,9 +138,10 @@ jobs:
   # Which lane is this run, and what does the change reach?
   #
   # The lane comes from the event and the branch (the header says what each
-  # runs). A queue run, a push and a run by hand run everything: main is what
-  # the site deploys from and what releases are cut from, and the queue's run
-  # is the verdict main reuses, so neither is ever partly verified. Only a
+  # runs). A queue run, a push and a run by hand ask for everything: main is
+  # what the site deploys from and what releases are cut from, and the queue's
+  # run is the verdict main reuses. A job they skip has passed on these same
+  # files (the reuse and lookup steps), so neither is ever partly verified. Only a
   # PR's fast lane is narrowed, by the paths it changed.
   #
   # It also restores or builds the engine for the jobs that run it, in its
@@ -176,13 +178,16 @@ jobs:
       reuse_web: ${{ steps.reuse.outputs.web }}
       reuse_worker: ${{ steps.reuse.outputs.worker }}
       reuse_doctests: ${{ steps.reuse.outputs.doctests }}
-      reuse_coverage: ${{ steps.reuse.outputs.coverage }}
-      reuse_browser: ${{ steps.reuse.outputs.browser }}
+      # These two are the queue's to skip as well as main's (the lookup step).
+      reuse_coverage: ${{ steps.reuse.outputs.coverage || steps.lookup.outputs.coverage }}
+      reuse_browser: ${{ steps.reuse.outputs.browser || steps.lookup.outputs.browser }}
       reuse_run: ${{ steps.reuse.outputs.run }}
-      # Each class's record key, and in the queue's run the record of each
-      # it would reuse (a dry run, #581): JSON objects, by class.
+      # The run that holds Coverage's report, when the queue reused it too.
+      coverage_run: ${{ steps.reuse.outputs.coverage_run }}
+      # Each class's record key, and in the queue's run the record found for
+      # each (#581): JSON objects, by class.
       keys: ${{ steps.keys.outputs.json }}
-      would_reuse: ${{ steps.lookup.outputs.json }}
+      records: ${{ steps.lookup.outputs.json }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -278,7 +283,7 @@ jobs:
                 exit 0
               fi
             fi
-            echo "$lane: running everything"
+            echo "$lane: everything, but for what a step below finds has passed on these files"
             full
             exit 0
           fi
@@ -489,10 +494,13 @@ jobs:
           done
           if [ "$(jq -r .ran.browser verified/verified.json)" = full ]; then echo "browser=true" >> "$GITHUB_OUTPUT"; reused="$reused, browser"; fi
           echo "run=$art" >> "$GITHUB_OUTPUT"
+          # The queue may have reused Coverage itself: its report is then in
+          # the run that measured it.
+          echo "coverage_run=$(jq -r --arg run "$art" '.from.coverage // $run' verified/verified.json)" >> "$GITHUB_OUTPUT"
           {
             echo "### Reused from the merge queue"
             echo
-            echo "Queue run [$art]($GITHUB_SERVER_URL/$REPO/actions/runs/$art) passed these jobs on these exact files (tree \`${tree:0:12}\`), and they are not run again: ${reused#, }."
+            echo "Queue run [$art]($GITHUB_SERVER_URL/$REPO/actions/runs/$art) has these jobs passed on these exact files (tree \`${tree:0:12}\`), and they are not run again: ${reused#, }."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # The queue run's browser times, folded into main's timings by a step
@@ -533,16 +541,20 @@ jobs:
           echo "$keys" | jq .
           echo "json=$keys" >> "$GITHUB_OUTPUT"
 
-      # A dry run of reuse in the queue (#581): for each class, a record of
-      # a run that passed it on byte-identical inputs, a PR's own run (when
-      # it ran the class in full) or an earlier queue run. Logged as `would
-      # reuse <class> (record <run>)`, and nothing is skipped: everything
-      # runs, and `CI` sets each against what ran here, so a wave's batches
-      # can be diffed before skipping turns on. Only a pull_request run of
-      # this workflow from this repository counts, as for main's reuse
-      # above. Any error means no reuse, as there.
+      # Reuse in the queue (#581): for each class, the record of a run that
+      # passed it on byte-identical inputs, a PR's own run (when it ran the
+      # class in full) or an earlier queue run. The two long classes are not
+      # run again: the browser tier, and Coverage out of `rust`. The
+      # others run always, side by side and under two minutes each (Lint
+      # says which compiler ran), and `CI` still sets each record against
+      # them. A dry run over eleven
+      # batches (23 and 24 December 2026) found a record for `rust` ten
+      # times and for `browser` three, and the jobs agreed every time. Only a
+      # pull_request run of this workflow from this repository counts, as
+      # for main's reuse above. Any error means no reuse, as there: nothing
+      # is written until the whole lookup is done.
       - id: lookup
-        name: Records these files match (a dry run)
+        name: Reuse what passed on the same files
         if: steps.filter.outputs.lane == 'queue' && steps.keys.outcome == 'success'
         continue-on-error: true
         env:
@@ -559,25 +571,29 @@ jobs:
             run="$(gh api "repos/$REPO/actions/artifacts?name=ci-record-$class-$key&per_page=20" \
               -q "[.artifacts[] | select(.expired == false) | .workflow_run.id | select(. != $GITHUB_RUN_ID)] | first // empty")" || run=""
             if [ -z "$run" ]; then
-              echo "would run $class: no record of key ${key:0:12}"
+              echo "$class: no record of key ${key:0:12}"
               rows="$rows| $class | none |"$'\n'
               continue
             fi
             IFS=$'\t' read -r event path head <<<"$(gh api "repos/$REPO/actions/runs/$run" -q '[.event, .path, .head_repository.full_name] | @tsv')" || true
             if [ "${event:-}" = pull_request ] && [ "${path:-}" = .github/workflows/ci.yml ] && [ "${head:-}" = "$REPO" ]; then
-              echo "would reuse $class (record $run)"
+              echo "$class passed on these files in run $run"
               found="$(jq -c --arg c "$class" --arg r "$run" '. + {($c): $r}' <<<"$found")"
               rows="$rows| $class | [$run]($GITHUB_SERVER_URL/$REPO/actions/runs/$run) |"$'\n'
             else
-              echo "would run $class: the record is from run $run (${event:-?}, ${path:-?}, ${head:-?}), which does not count"
+              echo "$class: the record is from run $run (${event:-?}, ${path:-?}, ${head:-?}), which does not count"
               rows="$rows| $class | none (run $run's does not count) |"$'\n'
             fi
           done
-          echo "json=$found" >> "$GITHUB_OUTPUT"
           {
-            echo "### Records these files match (a dry run)"
+            echo "json=$found"
+            if jq -e .browser <<<"$found" > /dev/null; then echo "browser=true"; fi
+            if jq -e .rust <<<"$found" > /dev/null; then echo "coverage=true"; fi
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Already passed on these files"
             echo
-            echo "A class with a record would have been reused had skipping been on. Nothing was skipped: \`CI\`'s summary sets each against what ran here."
+            echo "The browser tier and Coverage (\`rust\`) are not run again when they have a record. The other jobs are short, and run."
             echo
             echo "| Class | Record |"
             echo "| --- | --- |"
@@ -619,7 +635,7 @@ jobs:
         uses: ./.github/actions/playwright-version
       - if: steps.filter.outputs.site == 'true' || steps.filter.outputs.browser == 'true' || steps.filter.outputs.worker == 'true' || steps.filter.outputs.burnin == 'true'
         uses: ./.github/actions/web-engine
-      - if: (steps.filter.outputs.browser == 'true' && steps.reuse.outputs.browser != 'true') || steps.filter.outputs.burnin == 'true'
+      - if: (steps.filter.outputs.browser == 'true' && steps.reuse.outputs.browser != 'true' && steps.lookup.outputs.browser != 'true') || steps.filter.outputs.burnin == 'true'
         uses: ./.github/actions/browser-timings
         with:
           tier: fast
@@ -1278,6 +1294,9 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
           SPECS: ${{ needs.changes.outputs.specs }}
           RUSTC: ${{ needs.lint.outputs.rustc }}
+          RECORDS: ${{ needs.changes.outputs.records }}
+          REUSED_BROWSER: ${{ needs.changes.outputs.reuse_browser }}
+          REUSED_COVERAGE: ${{ needs.changes.outputs.reuse_coverage }}
         run: |
           set -euo pipefail
           # The tree it tested, and the main it tested it on (the merge's
@@ -1287,8 +1306,17 @@ jobs:
           if [ "$browser" = success ]; then
             if [ -n "$SPECS" ]; then browser=partial; else browser=full; fi
           fi
-          jq -n --arg tree "$tree" --arg base "$base" --arg run "$GITHUB_RUN_ID" --arg browser "$browser" --arg rustc "$RUSTC" --argjson r "$RESULTS" \
-            '{tree: $tree, base: $base, run: $run, rustc: $rustc, ran: {lint: $r.lint.result, web: $r.web.result, doctests: $r.doctests.result, coverage: $r.coverage.result, site: $r.site.result, worker: $r.worker.result, browser: $browser}}' \
+          # What this run reused passed on these files too, so main reuses it
+          # from here; `from` names the run that holds Coverage's report.
+          from='{}'
+          coverage="$(jq -r .coverage.result <<<"$RESULTS")"
+          if [ "$browser" = skipped ] && [ "$REUSED_BROWSER" = true ]; then browser=full; fi
+          if [ "$coverage" = skipped ] && [ "$REUSED_COVERAGE" = true ]; then
+            coverage=success
+            from="$(jq -c '{coverage: .rust}' <<<"$RECORDS")"
+          fi
+          jq -n --arg tree "$tree" --arg base "$base" --arg run "$GITHUB_RUN_ID" --arg browser "$browser" --arg rustc "$RUSTC" --arg coverage "$coverage" --argjson from "$from" --argjson r "$RESULTS" \
+            '{tree: $tree, base: $base, run: $run, rustc: $rustc, from: $from, ran: {lint: $r.lint.result, web: $r.web.result, doctests: $r.doctests.result, coverage: $coverage, site: $r.site.result, worker: $r.worker.result, browser: $browser}}' \
             > verified.json
           cat verified.json
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
@@ -1309,9 +1337,10 @@ jobs:
       # From a PR's own run and the queue's, from this repository; what a
       # class's jobs passed on byte-identical inputs is what a later run of
       # them would answer, but for a flake. The queue's run looks them up
-      # and, for now, only says which it would reuse (What changed's lookup
-      # step). Like the record above, one that cannot be written costs a
-      # later run a reuse, never this one its green.
+      # (What changed's lookup step). A class it reused writes no new record:
+      # the first one stands until it expires, and then the class runs. Like the
+      # record above, one that cannot be written costs a later run a reuse,
+      # never this one its green.
       - name: Record each class that passed on these inputs
         id: records
         if: ${{ always() && (needs.changes.outputs.lane == 'fast' || needs.changes.outputs.lane == 'queue') && needs.changes.outputs.keys != '' && github.event.pull_request.head.repo.full_name == github.repository }}
@@ -1385,29 +1414,36 @@ jobs:
           path: records/tree.json
           retention-days: 14
 
-      # The dry run's other half (#581): beside each class the queue would
-      # have reused, what its jobs did here. A class it would have reused
-      # that went red here is what reuse would have hidden. Kept as
-      # `reuse-dry-run` too, for the diff over a wave's batches.
-      - name: What the dry run would have reused, and what ran
+      # Beside each class with a record, what its jobs did here (#581):
+      # `reused`, or their answer. One that went red here on files a record
+      # says passed is a flake, or an input its key misses. Kept as
+      # `reuse-dry-run`, the name its history is under.
+      - name: What was reused, and what ran
         if: ${{ always() && needs.changes.outputs.lane == 'queue' }}
         continue-on-error: true
         env:
           RESULTS: ${{ toJSON(needs) }}
-          WOULD: ${{ needs.changes.outputs.would_reuse }}
+          RECORDS: ${{ needs.changes.outputs.records }}
+          REUSED_BROWSER: ${{ needs.changes.outputs.reuse_browser }}
+          REUSED_COVERAGE: ${{ needs.changes.outputs.reuse_coverage }}
           KEYS: ${{ needs.changes.outputs.keys }}
           SPECS: ${{ needs.changes.outputs.specs }}
         run: |
           set -euo pipefail
           r() { jq -r --arg j "$1" '.[$j].result' <<<"$RESULTS"; }
           # A class's answer here: success when each of its jobs passed,
-          # else the first that did not.
+          # reused when one of them was, else the first that did not.
           ran() {
+            y=success
             for j in "$@"; do
               x="$(r "$j")"
-              [ "$x" = success ] || { echo "$j: $x"; return; }
+              case "$j:$x:$REUSED_BROWSER:$REUSED_COVERAGE" in
+                *:success:*) ;;
+                browser:skipped:true:*|coverage:skipped:*:true) y=reused ;;
+                *) echo "$j: $x"; return ;;
+              esac
             done
-            echo success
+            echo "$y"
           }
           here() {
             case "$1" in
@@ -1419,12 +1455,12 @@ jobs:
           }
           out='{}'
           {
-            echo "### What the dry run would have reused, and what ran"
+            echo "### What was reused, and what ran"
             echo
-            echo "| Class | Would reuse | Ran here |"
+            echo "| Class | Passed on these files in | Here |"
             echo "| --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
-          would="${WOULD:-}"
+          would="${RECORDS:-}"
           [ -n "$would" ] || would='{}'
           for class in rust browser worker web site tree; do
             rec="$(jq -r --arg c "$class" '.[$c] // empty' <<<"$would")"
@@ -1582,7 +1618,8 @@ jobs:
   # Codecov keeps coverage by commit, and a run on main that reuses the
   # queue's verdict runs none of Coverage, Web and Worker protocol, whose
   # steps upload it: main would have no report, and a PR's comment no base to
-  # compare with. The queue's run kept its lcovs, measured on these exact
+  # compare with. The queue's run kept its lcovs (Coverage's may be in the
+  # run it reused, `coverage_run`), measured on these exact
   # files (the `coverage-report`, `coverage-web` and `coverage-worker`
   # artifacts), so each reused job's is uploaded here, as this commit's. A
   # job not reused runs on main and uploads its own. (`reuse_run` is set on a
@@ -1621,20 +1658,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ needs.changes.outputs.reuse_run }}
+          COVERAGE_RUN: ${{ needs.changes.outputs.coverage_run }}
           RUST: ${{ needs.changes.outputs.reuse_coverage }}
           WEB: ${{ needs.changes.outputs.reuse_web }}
           WORKER: ${{ needs.changes.outputs.reuse_worker }}
         run: |
           get() {
-            if gh run download "$RUN" --repo "$REPO" -n "$2" -D "$3"; then
+            if gh run download "$4" --repo "$REPO" -n "$2" -D "$3"; then
               echo "$1=true" >> "$GITHUB_OUTPUT"
             else
-              echo "no $2 from run $RUN"
+              echo "no $2 from run $4"
             fi
           }
-          if [ "$RUST" = true ]; then get rust coverage-report target/llvm-cov; fi
-          if [ "$WEB" = true ]; then get web coverage-web target/js-cov; fi
-          if [ "$WORKER" = true ]; then get worker coverage-worker target/js-cov; fi
+          if [ "$RUST" = true ]; then get rust coverage-report target/llvm-cov "$COVERAGE_RUN"; fi
+          if [ "$WEB" = true ]; then get web coverage-web target/js-cov "$RUN"; fi
+          if [ "$WORKER" = true ]; then get worker coverage-worker target/js-cov "$RUN"; fi
       - name: Coverage to Codecov (rust)
         if: steps.download.outputs.rust == 'true'
         continue-on-error: true

@@ -53,8 +53,8 @@ grep -aE "passed|failed|✘|Expected|Received" <scratch>/run.log | tail
 ## In CI
 
 - The fast tier (every spec not tagged `@slow` or `@quarantine`) is inside the
-  required `CI` check. The merge queue's run, the full gate, runs all of it,
-  dealt to twelve runners by main's last timings (`tests/web/shard.mjs`). A
+  required `CI` check. The merge queue's run, the full gate, runs all of it
+  (unless these files already passed it), dealt to twelve runners by main's last timings (`tests/web/shard.mjs`). A
   PR's own run, the fast lane, runs only the specs its change reaches
   (`tests/web/changed.mjs`, as `make browser-changed` picks them before it
   follows the views), on up to four runners, and the smoke pair when the app, the engine or what runs the

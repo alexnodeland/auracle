@@ -36,6 +36,7 @@ add one then conflict only when no row sorts between theirs. -->
 | Mutants | `make mutants DIFF=1` (the code changed since `origin/main`, `BASE=` for another), `make mutants CRATE=<crate>` (needs cargo-mutants at the `Makefile`'s `MUTANTS_VERSION`: `make setup`) | A test notices when the code is wrong: every mutant cargo-mutants makes of the code (a function returning a default, a `<` made `<=`) fails a test of its crate's fast tier. Each survivor is named by file, line, function and change in `mutants.out/missed.txt` ([`crates/AGENTS.md` § Mutation testing](../../crates/AGENTS.md#mutation-testing)) | Any Rust change, before review; a survivor there keeps the PR out of the merge queue (its *Mutants* check is required: [CI tiers](#ci-tiers)) |
 | Native and wasm agree | `make test-crate CRATE=auracle-wasm TEST_TARGETS="--test boot_agrees"`; the wasm half is `tests/web/boot_agrees.spec.js` (after `make wasm`, no page opened) | The shipped seed deals the same trees, vetting and standardizer natively and in the built wasm, and from that pool the same PERFORM offer, taste fit and ⚡ walk, all pinned to `crates/auracle-wasm/tests/boot_probe.json`; and every preset's face rendered in the built wasm is the one `apps/web/preset-faces.json` ships, which `tests/shipped_faces.rs` holds to the native render | A draw from an RNG, the prior, vetting, the standardizer fit, the taste model, a walk's kernel (a `fugue-ppl` or `fugue-evo` bump); regenerate with `UPDATE_BOOT_PROBE=1` and owe what a moved pool or a moved search owes. A preset whose face the wasm renders otherwise than the native build is drawn in the page from a face its engine does not make: the spec names it. No Rust test fails without the `gen_index` fix, or `fugue-ppl` 0.2.3's, on a target CI runs (CI's hosts are 64-bit, where it changes nothing), so the spec is the only regression guard against a width-dependent draw |
 | Off-gate skips | `python3 scripts/test_ci_skip.py` (in `make dev-check`, its `dev-ci-skip` part); against the live repository, `GITHUB_REPOSITORY=alexnodeland/auracle GITHUB_SHA=<sha> python3 scripts/ci_skip.py nightly --workflow search-health.yml` (or `main-push --workflow slow-suite.yml`) prints what that run would do, and why | When *Search health*'s and the *Slow suite*'s nightly runs skip: `main`'s head is the commit the newest run of theirs on `main` that tested anything tested green, a night's, a push's or one by hand (a `cold` one too), never a PR's, a red one never looked past and one that skipped never counted; when the *Slow suite* skips a push to `main` that changes nothing its tests cover since the newest commit a run of it on `main` tested green (by `scripts/changes.py`'s `rust`, `reach` and `full`, every path of [When the slow tier runs](#ci-tiers)); that a superseded or skipped run is never that base, nor a PR's run; that a push that cancelled the waiting nightly run runs in its place until a run on `main` has tested green since; and that any error (the API, an answer it can't read, a compare it can't trust, the time) is a run, never a skip or a red step. Beside them, that the *Flake hunt* never asks, and holds at most three runners at once: the most its jobs can hold side by side, from their `needs` and `max-parallel` (it was nine) | `scripts/ci_skip.py`, the *Asked for* jobs that call it, `scripts/changes.py`'s classes, or `flake-hunt.yml`'s jobs |
+| The queue's reuse | `python3 scripts/test_ci_reuse.py` (in `make dev-check`, its `dev-ci-reuse` part) | The steps of `ci.yml` that look records up and write them, `main`'s `reuse` step among them, run as they are written on a stand-in for GitHub (not the jobs' `if`s, which only GitHub reads): only the browser tier and Coverage are skipped, only on a record that counts, an error means they run, a class is recorded only when all of it passed, and main is told where Coverage's report is | `ci.yml`'s `reuse`, `lookup` or `CI` steps |
 | PR checks | `python3 scripts/pr_checks.py check --pr <n>` (reads the PR with `gh`); before a PR is opened, `PR_TITLE="…" PR_BODY="$(cat <body file>)" python3 scripts/pr_checks.py title` (and `links`); its tests, `python3 scripts/test_pr_checks.py`, are in `make dev-check` | A PR's title is a conventional subject; its body names each issue it finishes with a closing keyword of its own (`Closes #a, #b` fails: GitHub would close #a only), each it advances with `Refs`, or says why on a `No issue:` line; every issue named exists and is an issue, and none named with `Closes` is closed; a warning when `apps/web/`, `www/docs/src/` or `www/landing/` changed with no `changelog.d/` entry. `merged --pr <n> --dry-run` says what the merge job would do. The tests cover the parse, the title, the warning and the merge job on a fake API, with no network: the boxes it ticks among them (one issue; two, one still open; in a code block, a comment or a quote; a `<!--` in code, mid-line or never closed; ticked already; naming a PR; naming an issue closed as not planned; a run again, and one after a red run; a line changed between the read and the write; a read or a write that failed; another run's write putting a box back) | A PR's title or body before it is opened or edited; `scripts/pr_checks.py` |
 | Preset faces | `make preset-faces` | Regenerates `apps/web/preset-faces.json`, every preset's face (one render each, natively: about 14 s of one core's time) | A preset, the phrase, the render namespace (`RENDER_EPOCH`, the quiver version), the reference clip, the face's encoding, or anything that moves a render (`make test` says so: `tests/shipped_faces.rs`) |
 | Preset wirings | `make perform-wirings` | Regenerates `apps/web/perform-wirings.json` (minutes, natively) | A preset, the phrase, φ (features, normalization, vetting, DSP), the grammar prior or PERFORM changed (`make test` says so) |
@@ -330,8 +331,9 @@ scripts/ops/rows_resolve.py keeps both. -->
   refused).
 - **The full gate** is the merge queue's run: CI on the draft PR Mergify
   opens for a batch of up to three PRs (a release PR alone), from a branch
-  under `mergify/merge-queue/`. Everything runs, as on `main`, on the tree that
-  lands. There is no Browser smoke job there, since the browser tier runs its
+  under `mergify/merge-queue/`. Everything runs, on the tree that
+  lands, but the browser tier and Coverage where those files already passed
+  them (*What passed on the same files is not run again*, below). There is no Browser smoke job there, since the browser tier runs its
   two specs itself. The `Full gate` job is the check the queue merges on:
   beside `CI`, it waits for the same jobs and is green when they passed, and
   Mergify waits for `CI` there as well, since `main`'s ruleset requires it.
@@ -388,7 +390,7 @@ scripts/ops/rows_resolve.py keeps both. -->
     cancel stopped, and nothing in `needs` tells the two apart. So a red
     batch with such a job loses what `CI` keeps once the next batch's run
     cancels it: `CI` is skipped, or cancelled if it had started, and with it
-    the records, the dry-run table and the merged report (the runners' blob
+    the records, the reuse table and the merged report (the runners' blob
     reports stay; *One report*, below). Running `CI` for it would run it in
     every reset batch's run too. In a run that was not cancelled `CI` reads
     the job as red, as before. Coverage's tests stop a hung test at ten
@@ -405,7 +407,7 @@ the engine and twelve runners planned at about six minutes each (the hosted
 runners differ in speed by about two times, and each shard's log and the
 run's summary name its CPU). Coverage takes about seven, on one runner
 ([Coverage](#coverage)), and starts with the browser runners; the Doctests
-two or three (a compile); Web and Site two to three. So a PR's fast lane is about five minutes for docs,
+about one, Web about two, Site under one. So a PR's fast lane is about five minutes for docs,
 and up to about ten when Rust changed (Coverage sets the length), an app
 module's specs run (`patch.js` reaches about 23 test-minutes, on four
 runners) or specs are burned in (*Burn-in*'s runners are planned at about
@@ -491,7 +493,7 @@ record of the queue's: the *Slow suite* runs in full on a push that changes
 what its tests cover, and runs nothing on one that doesn't
 ([When the slow tier runs](#ci-tiers)).
 
-**A record per class, read as a dry run (#581).** Of the last 44 queue runs
+**What passed on the same files is not run again (#581).** Of 44 queue runs
 (30 October to 1 November), 24 tested a tree byte-identical to the PR's last
 green fast lane (the same head on the same `main`), and in 39 the Rust's
 inputs were those of a run that had passed it: the queue ran those jobs
@@ -506,13 +508,24 @@ commit under test and, where a gate reads the `main` it was merged onto
 (Coverage's floors and changed lines, the specs' lint's suppressions), there
 too, beside CI's own files and `rust-toolchain.toml` in every key. The
 queue's *What changed* looks up a record for each class of its own inputs,
-from this repository's runs of `ci.yml` only, and logs `would reuse <class>
-(record <run>)`; and runs everything. `CI`'s summary then sets each class it
-would have reused against what its jobs did there, and keeps the table as
-the artifact `reuse-dry-run`, a red batch's included (its `CI` runs to its
-end when the next batch's run cancels it). A wave's batches are diffed from those before
-skipping turns on, in a second change that amends ADR-023's rule 4 with what
-the diff shows. A record that cannot be read is no reuse, never a red run.
+from this repository's runs of `ci.yml` only. The two long classes are then
+not run again: the browser tier, and Coverage out of `rust`. The others
+always run: they go side by side and took from 27 seconds (Site) to 108
+(Web) in #686's batch, where the two long classes took 7 to 9 minutes. Lint
+is among them because it says which compiler ran. `CI`'s summary sets each record against what its
+jobs did there (`reused`, or their answer), and keeps the table as the
+artifact `reuse-dry-run`, a red batch's included (its `CI` runs to its end
+when the next batch's run cancels it).
+
+Before skipping turned on, eleven batches (23 and 24 December 2026) looked
+the records up and ran everything anyway. `rust` had a record ten times and
+the browser tier three, and every time the jobs passed again. One of the
+three was the docs-only #686, which ran all twelve browser runners. What
+reuse gives up is a second sample of a flake; the nightly *Flake hunt* runs
+the tier three times over. A reused class writes no new record, so it runs
+again once the first has expired. What main then reads says a reused class
+passed, and which run holds Coverage's report. A record that cannot be read
+is no reuse, never a red run (`scripts/test_ci_reuse.py`).
 
 **Latest only.** A batch lands as two or three merges seconds apart, and
 only the last one's files are the files the queue tested. So main keeps its
@@ -536,8 +549,8 @@ saved for a new compiler or a bumped dependency.
 
 **The timings come from the queue's run, and from the nightly hunt.** Main
 no longer runs the browser tier when it reuses the queue's verdict, so the
-queue run's `CI` job folds its times into main's timings and keeps
-the file as an artifact, and main's *What changed* job saves it to the cache
+queue run's `CI` job folds its times into main's timings (when it ran the
+tier itself) and keeps the file as an artifact, and main's *What changed* job saves it to the cache
 the next run deals from (a cache saved by a pull_request run is restored by
 that PR's runs only). The nightly *Flake hunt* runs the whole tier on main
 three times, and its report folds in each test's median of the runs that

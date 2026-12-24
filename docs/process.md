@@ -340,7 +340,8 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
     full gate in its own lane.
   - **A green PR is fit to queue, not proven.** The fast lane is quick word on
     what the PR changed. The full gate is the merge queue's run.
-- **The merge queue's run is the full gate.** Everything, as on `main`:
+- **The merge queue's run is the full gate.** Everything, but for a long job
+  that already passed on the same files (below):
   Lint, Web, Site, Coverage, the Doctests, Worker protocol and the browser
   tier on twelve runners, about twelve minutes, on the tree the batch makes on top of
   `main`. It is CI on a draft PR the queue opens from a branch under
@@ -362,11 +363,11 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
     records and merged report are lost (the runners' blob reports stay)
     ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)).
   - Each class of job that passes in full, in a PR's own run or the
-    queue's, leaves a record keyed by the files it reads, and the queue's
-    run says which it would reuse (`would reuse <class> (record <run>)`)
-    while still running everything: a dry run (#581). The operator diffs a
-    wave's batches (each run's `reuse-dry-run` artifact) before a second
-    change turns skipping on
+    queue's, leaves a record keyed by the files it reads. The queue's run
+    doesn't run the browser tier or Coverage again on files a record says
+    passed (#581), so a batch of docs alone waits about two minutes for its tests,
+    not nine.
+    `CI`'s summary there says what was reused, and from which run
     ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)).
 - **The required check is `CI`,** in both lanes. `main`'s ruleset requires
   it on a PR's head commit, from GitHub Actions, with no bypass for anyone,
