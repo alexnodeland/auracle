@@ -26046,7 +26046,9 @@ $("warm-skip").onclick = () => {
   // once after a few duels and stays reachable from ⌘K.
   localStorage.setItem("auracle-warm-deferred", "1");
   closeWarmStart(false);
-  note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
+  // A touch screen has no keys to name, and the guide's pill already says
+  // how to play it there.
+  if (!COARSE) note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
 };
 
 $("warm-go").onclick = () => {

@@ -115,6 +115,34 @@ test("PERFORM's first steps tick off as they happen; measurements are one comman
   expect(t).toContain("purity");
 });
 
+// Skipping the warm start says where the rest is found, by its keys: a touch
+// screen has none, its pill says how to play it, and the toast covered both
+// of EVOLVE's drawings on a phone.
+test("skipping the warm start with a mouse says which keys to press", async ({ page, app }) => {
+  await firstVisit(app);
+  await page.locator("#warm-skip").click();
+  await expect(page.locator("#toasts .toast")).toHaveText(/^Press a key to hear it\. (⌘|Ctrl )K lists what you can do, with its keys\.$/);
+});
+
+test.describe("a phone, 402 × 725", () => {
+  test.use({ viewport: { width: 402, height: 725 }, hasTouch: true, isMobile: true });
+
+  test("skipping the warm start on a touch screen names no key: the pill says how to play it, and no toast shows", async ({ page, app }) => {
+    // Every toast the page has shown, however briefly.
+    await page.addInitScript(() => {
+      window.__toasts = [];
+      document.addEventListener("DOMContentLoaded", () => {
+        new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => window.__toasts.push(n.textContent)))).observe(document.getElementById("toasts"), { childList: true });
+      });
+    });
+    await firstVisit(app);
+    await page.locator("#warm-skip").tap();
+    await expect(page.locator("#guide .pf-step.now")).toHaveText(/Tap KEYS, then play the keybed/);
+    await expect(page.locator("#warmstart")).toBeHidden();
+    expect(await page.evaluate(() => window.__toasts), "toasts shown").toEqual([]);
+  });
+});
+
 // While the warm start is open, PERFORM measures its cards in the background
 // against this session's model, one at a time, once the pool has filled (so
 // the fill is not slowed), without putting any of them into the pool: the
