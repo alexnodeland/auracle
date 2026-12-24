@@ -60,7 +60,8 @@ fast-forwarded. Before that, `make dev-check` tries the branch's own
 | `reviewer` | Read-only: review a diff against this repo's invariants |
 
 Give agents that change code their own worktree, under `.claude/worktrees/`.
-They commit there and hand back a report; they never push, open a PR or merge.
+They commit there and hand back a report; they never push their branch, open a PR
+or merge (`scripts/ops/check_branch.sh` tests a copy of it on GitHub).
 The session that coordinates the work (the operator) reviews, pushes and opens
 the PR in the merge queue, which merges it once the full gate is green on its
 batch ([`docs/process.md`](../docs/process.md)). The one-browser rule applies
@@ -150,6 +151,7 @@ repository from the `origin` remote, `GH_REPO` to override; their tests in
 | Script | Does |
 | --- | --- |
 | `wf_result.py <run>` | Reads a finished run's output file, or a running run's journal, and writes each branch's PR body and a summary: status, problems, voice drafts, open items by kind, the `ship_pr.sh` command |
+| `check_branch.sh <worktree>` | Tests a branch on GitHub before it has a PR: the full gate on a copy of its last commit, two runs at once, then says what failed and deletes the copy. Run it in the background |
 | `ship_pr.sh [--full-ci] [--hold] [--priority] <worktree> <branch> <title> <body>` | Checks the title and body as `PR checks` will, pushes, opens the PR with `queue` and queues it (`--full-ci`: opened with `full-ci`, queued once its Slow suite is green; `--hold`: opened with neither the label nor the comment, for `queue_group.sh`); through the REST API when `gh pr create` fails |
 | `queue_group.sh [--drop-red] <pr>...` | Waits until each PR's `CI`, `PR checks` and `Mutants in the changed code` (and a `full-ci` PR's Slow suite) are green on its head, then labels all `queue` and comments `@mergifyio queue` on each, within seconds, so a wave's PRs share a batch (it warns of more than three, which fit no batch); stops and names a PR that went red (`--drop-red` leaves it out); run as a background task. Its rule is `queue_state.py --ready` |
 | `watch_queue.sh <pr>...` | Polls until a PR merges, closes, leaves the queue, goes red, or (`full-ci`) its Slow suite finishes; run as a background task. Its rule is `queue_state.py` |
