@@ -561,6 +561,23 @@ const CHANGE_CUT = () => {
   return out;
 };
 
+/** Keeps what every ResizeObserver on the page watches, in `__sized`. */
+const SIZED = () => {
+  const on = new Set();
+  window.__sized = on;
+  window.ResizeObserver = class extends window.ResizeObserver {
+    observe(e, o) {
+      on.add(e);
+      super.observe(e, o);
+    }
+
+    unobserve(e) {
+      on.delete(e);
+      super.unobserve(e);
+    }
+  };
+};
+
 /** B's pads by their names, pressed as a finger does. */
 const pressPad = (page, name) => page.locator(".pf-pad", { hasText: name }).first().dispatchEvent("pointerdown");
 /** NEXT, on an offer not heard: B passed on, and its toast (*Skipped B. …*)
@@ -624,6 +641,7 @@ for (const { width, height, touch, may } of [
     test.use({ viewport: { width, height }, ...touch });
 
     test(`NEXT's toast stands over neither B nor a control, ${may.length ? "and over B before a control once the guide pill has gone" : "the guide pill up or gone"}, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
+      await page.addInitScript(SIZED);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", true);
       const OFFER_MS = await app.offerBudget({ waits: 3 });
@@ -643,6 +661,8 @@ for (const { width, height, touch, may } of [
       await passOn(page, app);
       await expect(offer).toHaveClass(/\bready\b/);
       await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => !may.includes(c)), { message: "what NEXT's toast covers that it may not, the pill gone and B full", timeout: SETTLE_MS }).toEqual([]);
+      // Each offer's words are a new element: the lane watches the one there.
+      await expect.poll(() => page.evaluate(() => [...window.__sized].filter((e) => !e.isConnected && e.matches(".pf-offer-body")).length), "past offers' words the lane still watches").toBe(0);
     });
   });
 }
