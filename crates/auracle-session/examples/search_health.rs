@@ -82,19 +82,49 @@
 //!
 //! ## The baselines now, and what each was measured on
 //!
-//! These are the nearest readings of the search now, and better than the
-//! wave-3 table below, which predates 2026-10-07 (fugue-ppl 0.2.3 and octaves
-//! drawn by weight). Every figure here but the last is copied from the bodies
+//! **Main's baseline is the "shaped" side of the first table**, measured on
+//! 2026-12-23 for #637, which changed what the grammar draws and so what every
+//! walk's target holds. Its "even" side is 1367dd50, the walk main had from
+//! 2026-10-07 until then. The two sides deal different pools, so the hit rates
+//! are unpaired, and each listener of measurement 1 is scored on its own
+//! pool's spreads, centered at 0. A shaped pool starts better, which that
+//! centering hides, so its gain reads lower than the level it reaches. On one
+//! scale for both sides the shaped pool starts at +0.40 against -0.03, and
+//! after six generations it ends at +3.23 against +3.45 with twelve picks
+//! between generations, as a session has them (-0.21 +/- 0.14), and at +1.29
+//! against +1.79 without (-0.50 +/- 0.52), as measurement 1 runs (ADR-028).
+//!
+//! ```text
+//!    shaped draws (#637), 16 seeds                even       shaped
+//! 1  pool climb, mean gain                        +1.868     -1.610 (two seeds
+//!                                                            at -11 and -30)
+//! 1  pool climb, median gain                      +2.223     +1.475
+//! 1  climbed on                                   15/16      11/16
+//! 1  best sound's utility, start to end           5.5 to 7.4 5.3 to 7.2
+//! 3  beat parent, 20 steps (128 tries a rate)     65.6%      56.3%
+//! 3  beat parent, 40 *                            68.0%      63.3%
+//! 3  beat parent, 80                              71.1%      73.4%
+//!
+//!    the default run, the first 6 of those seeds
+//! 2  acceptance (12000 steps)                     68.9%      65.4%
+//! 2  structural share of accepted                 20.9%      20.9%
+//! 4  fitted vs true utility (spearman)            0.409      0.377
+//! 4  fitted ranking across refits                 0.581      0.529
+//! 4  true best survived the generation            100%       100%
+//! ```
+//!
+//! The rest are the older readings, better than the wave-3 table below, which
+//! predates 2026-10-07 (fugue-ppl 0.2.3 and octaves drawn by weight). Every
+//! figure but the last is copied from the bodies
 //! of #355 and #357, was measured on 2026-10-07 on frozen builds that the
 //! issues do not name, with the first N seeds of this harness's list
 //! (`0xE05 + i·0x101`) and the 95% interval the issue printed.
 //!
 //! **Read which fugue-ppl each row ran on.** The octave rows (#357) ran on
 //! fugue-ppl 0.2.2, on builds of #363's branch from before it was rebased onto
-//! main's 0.2.3; the fugue-ppl rows (#355) ran with octaves uniform. The walk
-//! main has had since 2026-10-07, fugue-ppl 0.2.3 with weighted octaves, was
-//! never measured by the hit rate at any walk length, so no hit-rate row is
-//! its baseline, and the last row is a climb. The octave rows were taken
+//! main's 0.2.3; the fugue-ppl rows (#355) ran with octaves uniform. The two
+//! together, fugue-ppl 0.2.3 with weighted octaves, are the "even" side
+//! above, and the last row here, a climb. The octave rows were taken
 //! before #356 (fugue-ppl 0.2.3) reached #363's branch, and no row was
 //! re-measured after #389 (fugue-evo 0.4.0, a walk runs its model once a
 //! step: the same draws), #393 (quiver-dsp 0.4.1: φ moves by at most 1.34e-11
@@ -176,8 +206,9 @@
 //! feeling. "Twenty steps is not enough" (`SessionConfig::refine_steps`) is
 //! a `--budget-ab` finding under fugue-ppl 0.2.2; on this measure, under the
 //! weighted octaves on 0.2.2, 20 steps hit no less often than 40 (71.1%
-//! against 68.0%, inside the noise; see the baselines above), and under
-//! 0.2.3 with the weighted octaves nobody has measured it.
+//! against 68.0%, inside the noise; see the baselines above), nor much less
+//! under 0.2.3 with them (65.6% against 68.0%), and with the shaped draws it
+//! leans the finding's way (56.3% against 63.3%), inside the noise too.
 
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};

@@ -1007,17 +1007,26 @@ fn everything_a_hand_can_reach_has_finite_prior() {
         }
     }
 
-    // A knob at both ends of its range — the stop is where the panel puts
-    // a dragged knob, and the stop used to be `1.0`.
-    for (addr, v) in [
-        ("amp#attack", 1.0),
-        ("amp#sustain", 1e30),
-        ("node#cut", 0.0),
-    ] {
-        let t = set_param(&base, addr, ParamValue::Continuous(v))
-            .unwrap_or_else(|e| panic!("{addr} is a knob on {}: {e}", presets::presets()[0].0));
-        finite(&format!("knob {addr} = {v}"), &t);
+    // Every knob of every preset at both ends of its range, and in the
+    // middle — the stop is where the panel puts a dragged knob, and the stop
+    // used to be `1.0`. The shaped knobs (`prior::KnobBands`) are among them:
+    // a slow attack, a deep pitch modulation and a wide detune are drawn
+    // rarely and score finite.
+    let mut turned = 0usize;
+    for (name, tree) in presets::presets() {
+        for (addr, choice) in &tree.to_trace().choices {
+            if !matches!(choice.value, fugue::ChoiceValue::F64(_)) {
+                continue;
+            }
+            for v in [0.0, 0.5, 1.0, 1e30] {
+                let t = set_param(&tree, addr.as_str(), ParamValue::Continuous(v))
+                    .unwrap_or_else(|e| panic!("{addr} is a knob on {name}: {e}"));
+                finite(&format!("{name}: {addr} = {v}"), &t);
+                turned += 1;
+            }
+        }
     }
+    assert!(turned > 2000, "the sweep turned only {turned} knobs");
 
     // The whole op vocabulary over prior draws. Whatever `apply_struct_op`
     // accepts, the prior must be able to score — that is what the ceilings
@@ -1566,7 +1575,11 @@ fn default_filter_over(inner: term::AudioNode) -> term::AudioNode {
 /// *Parsimony is the prior*). Each level wraps the patch in one more filter,
 /// so it multiplies in one more `#leaf` that came out "processor", the
 /// filter's kind and its own sites, and nothing else; below the depth at
-/// which `#leaf` is forced, every level's cost is the same number.
+/// which `#leaf` is forced, every level's cost is the same number, but the
+/// first's. A bare source draws its one `#leaf` at the root, where a source
+/// comes out three times in ten and not four, so the first processor over it
+/// costs `ln((0.4 / 0.6) / (0.3 / 0.7))` = 0.442 nats less than any later one:
+/// what makes a patch of one module a little rarer than its size alone would.
 #[test]
 fn every_level_of_nesting_costs_the_same_prior_mass() {
     let prior = PatchGrammarPrior::default();
@@ -1592,53 +1605,322 @@ fn every_level_of_nesting_costs_the_same_prior_mass() {
             c.is_finite() && *c > 1.0,
             "a level costs {c} nats: {costs:?}"
         );
+    }
+    for c in &costs[1..] {
         assert!(
-            (c - costs[0]).abs() < 1e-9,
+            (c - costs[1]).abs() < 1e-9,
             "levels cost differently: {costs:?}"
+        );
+    }
+    let off_a_bare_source = ((0.4f64 / 0.6) / (0.3 / 0.7)).ln();
+    assert!(
+        (costs[1] - costs[0] - off_a_bare_source).abs() < 1e-9,
+        "the first processor costs {} nats, a later one {}",
+        costs[0],
+        costs[1]
+    );
+}
+
+/// **Small patches are what the prior draws most**: the root's `#leaf`
+/// comes out "source" three times in ten and every other one four times in
+/// ten (0.3 and 0.4, literals here, so a changed `root_source_prob` or
+/// `source_prob` moves the draws and not the bound), so three draws in ten
+/// are a lone source, half hold at most two modules, and the median holds
+/// two or three. In both samplers: the plain RNG deals the pool, the program
+/// grows the walks. A root drawn as every other node is (0.4), or at 0.2,
+/// fails it.
+///
+/// The bands come from a sweep: 4,000 draws on each of seeds 0 to 299, in
+/// each sampler, put the lone-source share between 0.277 and 0.324 (binomial
+/// σ ≈ 0.007 around 0.3), the share of size ≤ 2 between 0.497 and 0.541, and
+/// the median at 2 or 3.
+#[test]
+fn the_prior_draws_small_patches_most_often() {
+    let prior = PatchGrammarPrior::default();
+    let n = 4_000;
+    for program in [false, true] {
+        let by = if program { "program" } else { "RNG" };
+        let mut rng = StdRng::seed_from_u64(5);
+        let mut sizes: Vec<usize> = (0..n)
+            .map(|_| {
+                if program {
+                    draw(&prior, &mut rng).0
+                } else {
+                    prior.sample_with_rng(&mut rng)
+                }
+                .root
+                .size()
+            })
+            .collect();
+        sizes.sort_unstable();
+        let share =
+            |keep: fn(usize) -> bool| sizes.iter().filter(|&&s| keep(s)).count() as f64 / n as f64;
+        let lone = share(|s| s == 1);
+        assert!(
+            (lone - 0.3).abs() < 0.035,
+            "by the {by}: {lone:.3} of draws are a lone source, not three in ten"
+        );
+        let small = share(|s| s <= 2);
+        assert!(
+            (0.48..0.56).contains(&small),
+            "by the {by}: {small:.3} of draws hold at most two modules"
+        );
+        assert!(
+            (2..=3).contains(&sizes[n / 2]),
+            "by the {by}: the median draw holds {} modules",
+            sizes[n / 2]
         );
     }
 }
 
-/// **Small patches are what the prior draws most**: the shipped `#leaf`
-/// comes out "source" four times in ten (0.4, a literal here, so a changed
-/// `source_prob` moves the draws and not the bound), so four draws in ten
-/// are a lone source, over half hold at most two modules, and the median
-/// holds two. A parsimony regression (a leaf probability lowered, processor
-/// weights that favour the binary kinds) moves these first; `source_prob`
-/// at 0.35 or 0.45 fails it.
+/// **Most draws are in tune and quick, and the rare ones still come**, in
+/// both samplers (#637). Of 4,000 trees each: nine attacks in ten are under
+/// a second, eight VCOs in ten sit within 10 cents of their note, and three
+/// oscillators in four bend theirs by 30 cents at most. The bounds are
+/// two-sided, so a table that cut the slow, the detuned or the bent off
+/// would fail as one that drew them evenly does (0.75, 0.2 and 0.05).
+/// A supersaw's detune is the spread of its own saws, so it is drawn evenly:
+/// a fifth of them within the VCO's 10 cents of travel.
 ///
-/// The bands come from a sweep: 4,000 draws on each of seeds 0 to 299 put
-/// the lone-source share between 0.376 and 0.426 (binomial σ ≈ 0.008 around
-/// 0.4), the share of size ≤ 2 between 0.566 and 0.616, and the median at
-/// 2 on every seed. (At 400 draws a share swings 0.325 to 0.475 over 1,000
-/// seeds, too wide to see a leaf probability move by 0.05.)
+/// The bounds come from a sweep: over seeds 0 to 299, in each sampler, the
+/// three shares stayed between 0.887 and 0.912, 0.776 and 0.827, and 0.726
+/// and 0.773.
 #[test]
-fn the_prior_draws_small_patches_most_often() {
+fn most_draws_are_in_tune_and_quick_and_the_rest_still_come() {
+    fn knobs(n: &term::AudioNode, vco: &mut Vec<f64>, saw: &mut Vec<f64>, bend: &mut Vec<f64>) {
+        match n {
+            term::AudioNode::Vco {
+                detune, mod_depth, ..
+            } => {
+                vco.push(*detune);
+                bend.push(*mod_depth);
+            }
+            term::AudioNode::Supersaw {
+                detune, mod_depth, ..
+            } => {
+                saw.push(*detune);
+                bend.push(*mod_depth);
+            }
+            _ => {}
+        }
+        for c in n.children() {
+            knobs(c, vco, saw, bend);
+        }
+    }
     let prior = PatchGrammarPrior::default();
-    let mut rng = StdRng::seed_from_u64(5);
-    let n = 4_000;
-    let mut sizes: Vec<usize> = (0..n)
-        .map(|_| draw(&prior, &mut rng).0.root.size())
+    for program in [false, true] {
+        let mut rng = StdRng::seed_from_u64(0x637);
+        let (mut attack, mut vco, mut saw, mut bend) = (vec![], vec![], vec![], vec![]);
+        for _ in 0..4_000 {
+            let t = if program {
+                draw(&prior, &mut rng).0
+            } else {
+                prior.sample_with_rng(&mut rng)
+            };
+            attack.push(t.amp.attack);
+            knobs(&t.root, &mut vco, &mut saw, &mut bend);
+        }
+        let share = |v: &[f64], common: fn(f64) -> bool| {
+            v.iter().filter(|&&x| common(x)).count() as f64 / v.len() as f64
+        };
+        let near: fn(f64) -> bool = |d| (d - 0.5).abs() < 0.1;
+        for (what, got, want) in [
+            ("attacks under 1 s", share(&attack, |a| a < 0.75), 0.9),
+            ("VCOs within 10 cents", share(&vco, near), 0.8),
+            ("bends within 30 cents", share(&bend, |d| d < 0.05), 0.75),
+            ("supersaws' even spread", share(&saw, near), 0.2),
+        ] {
+            assert!(
+                (got - want).abs() < 0.04,
+                "by the {}: {what}: {got:.3}, not {want}",
+                if program { "program" } else { "RNG" }
+            );
+        }
+    }
+}
+
+/// **A walk over the prior alone settles on the shapes it is drawn from.**
+/// The kernel every walk of the app runs on (a generation, ⚡, an offer),
+/// on a flat fitness, started from the slowest, most detuned and most bent
+/// oscillator there is: sixty thousand steps put the attack, the detune and
+/// the pitch depth in their common band as often as a draw does. So the
+/// density a walk scores is the draw's, and a walk that starts far out can
+/// come back, and one that starts in tune can leave.
+///
+/// The bounds come from a sweep of 200 seeds, whose worst chains were 0.023,
+/// 0.048 and 0.132 away (neighboring steps are nearly the same state, and
+/// the pitch depth's common band is a twentieth of its knob, so a chain
+/// crosses in and out of it least often). Scored evenly, the shares would be
+/// 0.75, 0.2 and 0.05.
+#[test]
+fn a_walk_over_the_prior_alone_keeps_the_shaped_knobs_shapes() {
+    use fugue_evo::inference::{mh::EvolutionChain, model::EvolutionModel};
+    #[derive(Clone)]
+    struct Flat;
+    impl fugue_evo::fitness::traits::Fitness for Flat {
+        type Genome = PatchTree;
+        type Value = f64;
+        fn evaluate(&self, _: &PatchTree) -> f64 {
+            0.0
+        }
+    }
+    let mut source_weights = [0.0; prior::N_SOURCES];
+    source_weights[0] = 1.0;
+    let prior = PatchGrammarPrior {
+        max_depth: 0,
+        source_weights,
+        ..PatchGrammarPrior::default()
+    };
+    let far = PatchTree {
+        amp: term::AmpEnv {
+            attack: PARAM_MAX,
+            ..held_amp()
+        },
+        root: term::AudioNode::Vco {
+            uid: Uid::NEW,
+            wave: term::Waveform::Saw,
+            octave: 0,
+            detune: PARAM_MAX,
+            mod_depth: PARAM_MAX,
+            modulation: term::ModNode::None,
+        },
+    };
+    let mut chain = EvolutionChain::new(EvolutionModel::new(prior, Flat));
+    let mut state = chain
+        .init_from(&far)
+        .expect("a far sound can be walked from");
+    let mut rng = StdRng::seed_from_u64(637);
+    let steps = 60_000;
+    let mut common = [0usize; 3];
+    for _ in 0..steps {
+        if let Some((_, next, _)) = chain.step_scored(&mut rng, &state) {
+            state = next;
+        }
+        let at = |key: &str, site: &str| state.get_f64(&fugue::addr!(key, site)).unwrap();
+        common[0] += usize::from(at("amp", "attack") < 0.75);
+        common[1] += usize::from((at("node", "det") - 0.5).abs() < 0.1);
+        common[2] += usize::from(at("node", "mdepth") < 0.05);
+    }
+    for (i, (what, want, within)) in [
+        ("attack", 0.9, 0.04),
+        ("detune", 0.8, 0.08),
+        ("pitch depth", 0.75, 0.2),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let got = common[i] as f64 / steps as f64;
+        assert!(
+            (got - want).abs() < within,
+            "the walk held the {what} in its common band {got:.3} of the time, not {want}"
+        );
+    }
+}
+
+/// **Walks that change the rack settle on what is dealt.** The test above
+/// holds the structure still; here the kernel swaps, adds and drops modules
+/// too, on the prior a pool is dealt from. Every walk starts at one far sound,
+/// a lone oscillator set to the slowest, most detuned and most bent there is,
+/// with no fitness to climb, and 400 steps on, 1,500 of them hold what dealt
+/// sounds do: as many bare sources, the same mean size, as many with an
+/// oscillator at the root, and each shaped knob in its common band as often.
+/// A knob weighed by one density and drawn by another, or a root dealt one
+/// share of sources and walked on another, moves one of them.
+///
+/// The bounds come from a sweep: over 200 seeds the six were at most 0.031,
+/// 0.21, 0.021, 0.024, 0.044 and 0.037 apart, and leaned neither way.
+#[test]
+fn walks_that_change_the_rack_settle_on_what_is_dealt() {
+    use fugue_evo::inference::{mh::EvolutionChain, model::EvolutionModel};
+    use term::AudioNode;
+    #[derive(Clone)]
+    struct Flat;
+    impl fugue_evo::fitness::traits::Fitness for Flat {
+        type Genome = PatchTree;
+        type Value = f64;
+        fn evaluate(&self, _: &PatchTree) -> f64 {
+            0.0
+        }
+    }
+    /// What a set of sounds holds: the shares and the mean the test compares.
+    fn held(sounds: &[PatchTree]) -> [f64; 6] {
+        fn knobs(n: &AudioNode, det: &mut Vec<bool>, bend: &mut Vec<bool>) {
+            if let AudioNode::Vco { detune, .. } = n {
+                det.push((detune - 0.5).abs() < 0.1);
+            }
+            if let AudioNode::Vco { mod_depth, .. } | AudioNode::Supersaw { mod_depth, .. } = n {
+                bend.push(*mod_depth < 0.05);
+            }
+            for c in n.children() {
+                knobs(c, det, bend);
+            }
+        }
+        let share = |v: &[bool]| v.iter().filter(|&&x| x).count() as f64 / v.len() as f64;
+        let of = |keep: fn(&PatchTree) -> bool| share(&sounds.iter().map(keep).collect::<Vec<_>>());
+        let (mut det, mut bend) = (vec![], vec![]);
+        for t in sounds {
+            knobs(&t.root, &mut det, &mut bend);
+        }
+        let modules: usize = sounds.iter().map(|t| t.root.size()).sum();
+        [
+            of(|t| t.root.size() == 1),
+            modules as f64 / sounds.len() as f64,
+            of(|t| matches!(t.root, AudioNode::Vco { .. })),
+            of(|t| t.amp.attack < 0.75),
+            share(&det),
+            share(&bend),
+        ]
+    }
+
+    let prior = PatchGrammarPrior::default();
+    let mut rng = StdRng::seed_from_u64(637);
+    let dealt: Vec<PatchTree> = (0..20_000)
+        .map(|_| prior.sample_with_rng(&mut rng))
         .collect();
-    sizes.sort_unstable();
-    let share =
-        |keep: fn(usize) -> bool| sizes.iter().filter(|&&s| keep(s)).count() as f64 / n as f64;
-    let lone = share(|s| s == 1);
-    assert!(
-        (lone - 0.4).abs() < 0.035,
-        "{lone:.3} of draws are a lone source, not four in ten"
-    );
-    let small = share(|s| s <= 2);
-    assert!(
-        (0.55..0.635).contains(&small),
-        "{small:.3} of draws hold at most two modules"
-    );
-    assert_eq!(
-        sizes[n / 2],
-        2,
-        "the median draw holds {} modules",
-        sizes[n / 2]
-    );
+    let far = PatchTree {
+        amp: term::AmpEnv {
+            attack: PARAM_MAX,
+            ..held_amp()
+        },
+        root: AudioNode::Vco {
+            uid: Uid::NEW,
+            wave: term::Waveform::Saw,
+            octave: 0,
+            detune: PARAM_MAX,
+            mod_depth: PARAM_MAX,
+            modulation: term::ModNode::None,
+        },
+    };
+    let walked: Vec<PatchTree> = (0..1_500)
+        .map(|_| {
+            let mut chain = EvolutionChain::new(EvolutionModel::new(prior.clone(), Flat));
+            let mut state = chain.init_from(&far).expect("a far sound is in support");
+            let mut at = far.clone();
+            for _ in 0..400 {
+                if let Some((tree, next, _)) = chain.step_scored(&mut rng, &state) {
+                    (at, state) = (tree, next);
+                }
+            }
+            at
+        })
+        .collect();
+    for (i, (what, within)) in [
+        ("share of bare sources", 0.06),
+        ("mean size", 0.4),
+        ("share with an oscillator at the root", 0.04),
+        ("attacks under a second", 0.04),
+        ("oscillators within 10 cents", 0.08),
+        ("bends within 30 cents", 0.08),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let (walk, deal) = (held(&walked)[i], held(&dealt)[i]);
+        assert!(
+            (walk - deal).abs() < within,
+            "{what}: {walk:.3} after a walk, {deal:.3} dealt"
+        );
+    }
 }
 
 /// **Three draws in four sit at octave 0 or above.** Of the prior's draws
@@ -2088,22 +2370,16 @@ fn player_kinds_round_trip_and_score_finite() {
     }
     // The `#op` term is the same constant wherever the kind sits, so it
     // cancels from every ratio a walk takes.
-    let filter_over = |inner: term::AudioNode| {
-        patch(term::AudioNode::Filter {
-            uid: Uid::NEW,
-            kind: term::FilterKind::SvfLp,
-            cutoff: 0.5,
-            resonance: 0.2,
-            mod_depth: 0.0,
-            input: Box::new(inner),
-            modulation: term::ModNode::None,
-        })
+    let tracked = || tracked(term::PitchBand::Mid, 0.5);
+    let filters = |n: usize, inner: term::AudioNode| {
+        let root = (0..n).fold(inner, |inner, _| default_filter_over(inner));
+        log_prior(&prior, &patch(root))
     };
-    let top = log_prior(&prior, &patch(tracked(term::PitchBand::Mid, 0.5)));
-    let under = log_prior(&prior, &filter_over(tracked(term::PitchBand::Mid, 0.5)));
-    let filter_alone =
-        log_prior(&prior, &filter_over(sine_vco())) - log_prior(&prior, &patch(sine_vco()));
-    assert!((under - top - filter_alone).abs() < 1e-9);
+    let over_a_player_kind = filters(1, tracked()) - filters(0, tracked());
+    // Over a processor too: a bare source's root draws its `#leaf` by
+    // `root_source_prob`, so the first filter over one costs less.
+    let over_a_drawn_kind = filters(2, sine_vco()) - filters(1, sine_vco());
+    assert!((over_a_player_kind - over_a_drawn_kind).abs() < 1e-9);
 }
 
 /// **A take is carried, never lost, wherever a term is rebuilt.** The codec

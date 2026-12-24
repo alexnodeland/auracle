@@ -252,13 +252,15 @@ comfortable, with one cluster that is not:
 
 | Coordinate | VIF |
 |---|---|
-| `rolloff_mean` | ≈ 18.7 |
-| `zcr_mean` | ≈ 12.0 |
-| `centroid_mean` | ≈ 6.8 |
+| `rolloff_mean` | ≈ 18.0 |
+| `zcr_mean` | ≈ 11.1 |
+| `centroid_mean` | ≈ 6.2 |
 
 These are the values with the grammar’s octave weights
-([Discrete sites](../genome/parameters.md#discrete-sites)); drawing the octave
-uniformly, as it did before them, gave 19.7, 12.9, and 6.1. The zero-crossing
+([Discrete sites](../genome/parameters.md#discrete-sites)) and its shaped knobs
+([Three shaped knobs](../genome/parameters.md#three-shaped-knobs)). Before the
+shaped knobs they were 18.7, 12.0, and 6.8, and with the octave drawn uniformly
+too, 19.7, 12.9, and 6.1. The zero-crossing
 rate’s DC removal, when it shipped, took them from 18.4, 10.4, and 5.9 to 16.9,
 9.7, and 5.9 ([Open questions](../design/open-questions.md) has the history).
 

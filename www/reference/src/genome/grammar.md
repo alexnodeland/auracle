@@ -46,7 +46,7 @@ probabilistic choices at path-keyed addresses:
 
 | Site | Address | Distribution |
 |---|---|---|
-| source-vs-processor | `<p>#leaf` | $\mathrm{Bernoulli}(\text{source\_prob})$, forced at max depth |
+| source-vs-processor | `<p>#leaf` | $\mathrm{Bernoulli}(\text{source\_prob})$, 0.4, and 0.3 at the root (`ROOT_SOURCE_PROB`); forced at max depth |
 | source kind | `<p>#src` | $\mathrm{Categorical}(w_{\text{src}})$, 8 kinds |
 | processor kind | `<p>#op` | $\mathrm{Categorical}(w_{\text{op}})$, 20 kinds |
 | modulation kind | `<p>/m#mod` | $\mathrm{Categorical}(w_{\text{mod}})$, 9 kinds |
@@ -55,7 +55,8 @@ probabilistic choices at path-keyed addresses:
 | oscillator octave | `<p>#oct` | $\mathrm{Categorical}(w_{\text{oct}})$ over −2…+2 (see [Discrete sites](parameters.md#discrete-sites)) |
 | discrete params | `<p>#wave`, `#color`, `#fkind`, `#table`, `#dmode`, `#channel` | Uniform categoricals |
 | input slot | `<p>#input` | `PlayerInput`: draws slot 0, scores every slot alike (see [AUDIO IN](#audio-in-the-players-input)) |
-| continuous params | `<p>#cut`, `#res`, `#det`, … | $\mathrm{Uniform}(0,1)$ |
+| a VCO’s detune, an oscillator’s pitch depth, the attack | `<p>#det`, `<p>#mdepth`, `amp#attack` | Banded: most draws in one part of the knob, the rest over all of it (see [Three shaped knobs](parameters.md#three-shaped-knobs)) |
+| every other continuous param | `<p>#cut`, `#res`, … | $\mathrm{Uniform}(0,1)$ |
 
 The amplitude envelope is fixed at `amp#attack` … `amp#release`.
 
@@ -69,6 +70,11 @@ Deeper terms pay more prior mass **by construction**: each additional level of
 recursion multiplies in another `#leaf` Bernoulli that came out “processor”,
 and each processor node draws its own parameters. There is no size penalty term
 anywhere.
+
+The root’s Bernoulli is the one that differs. A source there is a whole patch of
+one module, and four sounds in ten used to be one: an oscillator or a noise, with
+little for a player to shape. Three in ten are now. Every level below the root
+costs the same as every other.
 
 Ad-hoc parsimony penalties are the norm in genetic programming and a persistent
 source of trouble: they need tuning, they interact badly with fitness scaling,

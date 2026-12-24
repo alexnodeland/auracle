@@ -78,6 +78,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [025](decisions/025-every-interaction-answers-at-once.md) | Every interaction answers at once, on the reference machine: direct manipulation at the next audio quantum and frame, anything else within 100 ms, budgets on a reference profile (amends ADR-022; applies ADR-012 to predictions) |
 | [026](decisions/026-the-sonic-floor.md) | The sonic floor: a verdict beside φ (noise, roughness and the high band), applied at the fill and nowhere else, and the films cast by it |
 | [027](decisions/027-a-sound-is-two-lines.md) | A sound is drawn as two lines, pitch and loudness over time, at three depths (replaces the vessel of RFC-006 §2) |
+| [028](decisions/028-the-grammar-draws-near-the-note.md) | The grammar draws most sounds near the note and quick, by shaping the draw and not the knobs, and keeps every range |
 
 ## Proposals
 

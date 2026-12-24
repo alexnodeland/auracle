@@ -615,17 +615,32 @@ const MOTION_R_SEED_FLOOR: f64 = 0.15;
 /// acquisition, or the fit itself — while telling you nothing about the
 /// change. The seeds run concurrently, so the wall cost is ~one run.
 ///
-/// The surviving per-seed asserts are deliberately loose floors — "this
-/// seed learned *something*" — set below the worst of 13 seeds at the
-/// shipped budget (min r 0.551, min cos 0.315). They catch a loop that
-/// stopped working; they are not the gate.
+/// **Thirteen seeds, the ones the budget tables were read off.** Five held
+/// the same gates until the grammar shaped its draws (#637), and the
+/// cosine's was the tightest: over 120 seeds (`closed_loop_sweep`) its mean
+/// was 0.358 with the even draws and 0.339 with the shaped ones (paired,
+/// −0.019 ± 0.010), at a spread of 0.08 a seed. Drawn from those runs, five
+/// seeds put their mean under 0.3 7% of the time before and 14% after, and
+/// thirteen do 4% of the time. That is nearly the whole chance of this test
+/// failing on other seeds: thirteen put their mean `r` under 0.6 less than
+/// once in 10,000 sets, and their top five under the bar in none of 200,000.
+///
+/// **One floor is held seed by seed, on `r`**: "this seed learned
+/// *something*". It is under the worst of the 120 (0.474; 0.385 with the
+/// even draws), and catches a loop that stopped working; it is not the gate.
+/// The cosine has none. Its worst was 0.110, and the best of four lenses
+/// that learned nothing averages 0.15 against a θ of 44 coordinates, so a
+/// floor every seed clears would say nothing. (One at 0.2 stood here, which
+/// 6 of the 120 miss, and half of all sets of thirteen hold one of them.)
 #[test]
 fn closed_loop_learns_synthetic_taste() {
     // Fixed, not drawn: a regression gate has to fail for the same
     // reason twice. 0xE05 leads — it is the historical single seed, so
     // its printed line still reproduces the numbers the budget tables
     // were read off.
-    const SEEDS: [u64; 5] = [0xE05, 0x1, 0x2, 0x3, 0x4];
+    const SEEDS: [u64; 13] = [
+        0xE05, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0xA, 0xB, 0xC,
+    ];
 
     /// One closed loop. Returns `(r, top5, pool mean + 0.5σ, best cos)`.
     fn one(seed: u64) -> (f64, f64, f64, f64) {
@@ -710,14 +725,10 @@ fn closed_loop_learns_synthetic_taste() {
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
 
-    for (seed, (r, _, _, cos)) in &rows {
+    for (seed, (r, ..)) in &rows {
         assert!(
-            *r > 0.45,
+            *r > 0.35,
             "seed {seed:#x}: posterior/truth correlation {r:.3} under the per-seed floor"
-        );
-        assert!(
-            *cos > 0.2,
-            "seed {seed:#x}: best theta cosine {cos:.3} under the per-seed floor"
         );
     }
 
@@ -3102,6 +3113,34 @@ fn names_spread_across_the_pool() {
         assert!(v.split(' ').count() >= 2, "not a <character> <role>: {v}");
         assert!(v.starts_with(char::is_uppercase), "not capitalized: {v}");
     }
+    // None that is up at once (an attack under 100 ms) is called slow, in a
+    // bank that deals one its thirds alone would call slow: each read, as the
+    // fill reads it, off the sounds that joined before it, and at least the
+    // first `NAME_FLOOR`.
+    let mut joined: Vec<&Candidate> = engine.pool.iter().collect();
+    joined.sort_by_key(|c| c.id);
+    let moved = |(k, c): (usize, &&Candidate)| {
+        let bank = &joined[..NAME_FLOOR.max(k + 1)];
+        let scale = NameScale::fit(bank.iter().map(|c| &c.features));
+        scale.name(&c.features) != scale.name_by_thirds(&c.features)
+    };
+    assert!(
+        joined.iter().enumerate().any(moved),
+        "no sound here is up at once and in the slow third; the test needs a seed with one"
+    );
+    let slow = |v: &String| {
+        ["Swell", "Pad", "Wash"]
+            .iter()
+            .any(|r| base(v).ends_with(r))
+    };
+    for c in engine.pool.iter().filter(|c| slow(&names[&c.id])) {
+        assert!(
+            c.tree.amp.attack >= 0.5,
+            "{}: {:?}",
+            names[&c.id],
+            c.tree.amp
+        );
+    }
     let id = engine.pool[0].id;
     engine.set_name(id, "My Bass");
     assert_eq!(engine.display_names()[&id], "My Bass");
@@ -3252,7 +3291,9 @@ fn a_patch_keeps_its_name_when_the_bank_moves() {
 /// kept is named once, on restore, as it always was: every unnamed sound
 /// read off the whole restored bank, claimed in id order. A restore is not
 /// a fill, so the fill's joining order (#154) must not reach it; when it
-/// did, 12 of these 16 sounds came back under new names.
+/// did, 12 of these 16 sounds came back under new names. Nor may the floor
+/// under the slow names (#637): a sound that was up at once and called a
+/// *Wash* then is called a *Wash* still.
 #[test]
 fn names_are_kept_across_a_reload() {
     let mut rng = StdRng::seed_from_u64(0x9A6);
@@ -3292,9 +3333,18 @@ fn names_are_kept_across_a_reload() {
         let mut taken = std::collections::HashSet::new();
         let mut by_id: Vec<&Candidate> = restored.pool.iter().collect();
         by_id.sort_by_key(|c| c.id);
+        assert!(
+            by_id
+                .iter()
+                .any(|c| scale.name(&c.features) != scale.name_by_thirds(&c.features)),
+            "no sound here is up at once and in the slow third; the test needs a seed with one"
+        );
         by_id
             .into_iter()
-            .map(|c| (c.id, claim_name(&scale.name(&c.features), &mut taken)))
+            .map(|c| {
+                let name = scale.name_by_thirds(&c.features);
+                (c.id, claim_name(&name, &mut taken))
+            })
             .collect::<std::collections::HashMap<u64, String>>()
     };
     assert_eq!(
@@ -5287,6 +5337,55 @@ fn a_saved_sound_not_in_normal_form_restores_folded_and_sounds_the_same() {
     assert_eq!(f.tree, normal);
     assert_eq!(f.features.phi(), c.features.phi());
     assert_eq!(farmed.repair_report(), (0, 0, 0));
+}
+
+/// **A session saved before the grammar shaped its draws opens with its own
+/// sounds** (#637). The shapes are of what is drawn, not of what a knob value
+/// means, so twelve sounds the old even draw dealt, six of them with an
+/// oscillator over 10 cents off its note and three with an attack over a
+/// second, come back as the trees they were, under the names they had, and
+/// measure on every feature what the engine that saved them measured (to
+/// 1e-6: another machine's `libm` parts by the last digits). A shape put in
+/// the compiler, where it would retune them, fails this.
+#[test]
+fn a_session_saved_before_the_draws_were_shaped_opens_unchanged() {
+    use auracle_grammar::AudioNode;
+    let saved: serde_json::Value =
+        serde_json::from_str(include_str!("saved_session.json")).unwrap();
+    let state: SessionState = serde_json::from_value(saved["state"].clone()).unwrap();
+    let bank = state.bank.clone();
+    let mut engine = Engine::new(PatchGrammarPrior::default(), SessionConfig::default());
+    engine.import_state(state);
+
+    let names = engine.display_names();
+    assert_eq!(engine.pool.len(), 12);
+    assert_eq!(engine.repair_report(), (0, 0, 0), "a sound was mended");
+    for entry in &bank {
+        let c = &engine.pool[engine.find(entry.id).expect("a sound was lost")];
+        assert_eq!(c.tree, entry.tree, "sound {} is another tree", entry.id);
+        let was = &saved["measured"][entry.id.to_string()];
+        assert_eq!(names[&entry.id], was["name"], "sound {}", entry.id);
+        let phi: Vec<f64> = serde_json::from_value(was["phi"].clone()).unwrap();
+        let now = c.features.phi();
+        assert_eq!(now.len(), phi.len());
+        for (i, (a, b)) in now.iter().zip(&phi).enumerate() {
+            assert!(
+                (a - b).abs() <= 1e-6 * b.abs().max(1.0),
+                "sound {} measures {a} on {}, not {b}",
+                entry.id,
+                Features::phi_names()[i]
+            );
+        }
+    }
+
+    // The save holds what the shapes make rare, or it tests less than it says.
+    fn off_the_note(n: &AudioNode) -> bool {
+        matches!(n, AudioNode::Vco { detune, .. } if (detune - 0.5).abs() > 0.1)
+            || n.children().into_iter().any(off_the_note)
+    }
+    let off = bank.iter().filter(|e| off_the_note(&e.tree.root)).count();
+    let slow = bank.iter().filter(|e| e.tree.amp.attack >= 0.75).count();
+    assert_eq!((off, slow), (6, 3));
 }
 
 /// **A clip the listeners cannot be measured with leaves them as they
