@@ -542,10 +542,10 @@ jobs:
       # Reuse in the queue (#581): for each class, the record of a run that
       # passed it on byte-identical inputs, a PR's own run (when it ran the
       # class in full) or an earlier queue run. The two long classes are not
-      # run again: the browser tier, and Coverage out of `rust`. Lint and the
-      # Doctests take seconds and say which compiler ran, and Worker
-      # protocol, Web and Site a minute at most, so those run always, and
-      # `CI` still sets each record against them. A dry run over eleven
+      # run again: the browser tier, and Coverage out of `rust`. The
+      # others run always, side by side and under two minutes each (Lint
+      # says which compiler ran), and `CI` still sets each record against
+      # them. A dry run over eleven
       # batches (23 and 24 December 2026) found a record for `rust` ten
       # times and for `browser` three, and the jobs agreed every time. Only a
       # pull_request run of this workflow from this repository counts, as
@@ -591,7 +591,7 @@ jobs:
           {
             echo "### Already passed on these files"
             echo
-            echo "The browser tier and Coverage (\`rust\`) are not run again when they have a record. The rest run in seconds, and run."
+            echo "The browser tier and Coverage (\`rust\`) are not run again when they have a record. The other jobs are short, and run."
             echo
             echo "| Class | Record |"
             echo "| --- | --- |"

@@ -508,9 +508,10 @@ commit under test and, where a gate reads the `main` it was merged onto
 too, beside CI's own files and `rust-toolchain.toml` in every key. The
 queue's *What changed* looks up a record for each class of its own inputs,
 from this repository's runs of `ci.yml` only. The two long classes are then
-not run again: the browser tier, and Coverage out of `rust`. The rest take a
-minute or less each, so they always run, Lint among them because it
-says which compiler ran. `CI`'s summary sets each record against what its
+not run again: the browser tier, and Coverage out of `rust`. The others
+always run: they go side by side and took from 27 seconds (Site) to 108
+(Web) in #686's batch, where the two long classes took 7 to 9 minutes. Lint
+is among them because it says which compiler ran. `CI`'s summary sets each record against what its
 jobs did there (`reused`, or their answer), and keeps the table as the
 artifact `reuse-dry-run`, a red batch's included (its `CI` runs to its end
 when the next batch's run cancels it).

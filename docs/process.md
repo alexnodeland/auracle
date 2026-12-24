@@ -353,7 +353,8 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
   - Each class of job that passes in full, in a PR's own run or the
     queue's, leaves a record keyed by the files it reads. The queue's run
     doesn't run the browser tier or Coverage again on files a record says
-    passed (#581), so a batch of docs alone takes about a minute of tests.
+    passed (#581), so a batch of docs alone waits about two minutes for its tests,
+    not nine.
     `CI`'s summary there says what was reused, and from which run
     ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)).
 - **The required check is `CI`,** in both lanes. `main`'s ruleset requires
