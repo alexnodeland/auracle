@@ -40,9 +40,11 @@
 //   forecast it writes included, the forecast's words among what it must not
 //   cover. (The forecast widened the box beside the receipt's slot, which was
 //   then not offered, and from the seventh pick on the receipt stood over
-//   EVOLVE POOL.) The other levels are not claimed at the first two. At
-//   568 × 320 nothing on EVOLVE is free, and it covers CIRCUIT and PATCH
-//   alone.
+//   EVOLVE POOL.) Nor does it cover EVOLVE POOL's bar or STOP, which comes
+//   up under it, when a generation begins as it stands there (874 × 330).
+//   The other levels are not claimed at the first two. Where nothing on
+//   EVOLVE is free it covers CIRCUIT and PATCH alone: at 568 × 320, and at
+//   667 × 331 while a generation breeds.
 // - On a phone, a swipe up on the banner puts it away: the swipe itself
 //   (`.swiped`, which nothing but a swipe adds), not its window running out.
 // - The toast covers none of the label of TASTE's track either (in HEADS,
@@ -352,11 +354,11 @@ for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]
   });
 }
 
-/** The next pick forecast as a miss at 88%, the longest line the page writes
- *  for one ("it guessed the other · 88% · fairly sure"): the engine's own
- *  probability for A rewritten, the words the page's. */
-const missNext = (app) => app.amend({ type: "duel_pred", choseA: true }, { pred: 0.12 });
-const MISS = "it guessed the other · 88% · fairly sure";
+/** The next pick forecast as a miss all but certain, whose line is the longest
+ *  the page writes: the engine's own probability for A rewritten, the words
+ *  the page's. */
+const missNext = (app) => app.amend({ type: "duel_pred", choseA: true }, { pred: 0.001 });
+const MISS = "it guessed the other · 100% · fairly sure";
 
 /** EVOLVE at its top, as a player finds it: Playwright scrolls a phone's
  *  level to press what a receipt was over, and what the next one covers is
@@ -390,16 +392,46 @@ for (const [width, height] of [[667, 331], [874, 330], [844, 390]]) {
   });
 }
 
+/** What the receipt covers on EVOLVE, and what it covers there but the cards'
+ *  CIRCUIT and PATCH, over which it stands where nothing is free. */
+const coveredAll = (page) => covered(page, "evolve", false);
+/** Of those, what is the receipt's doing while a generation breeds: EVOLVE
+ *  POOL is then its bar and takes no press, which reaches the box round it. */
+const byTheReceipt = async (list) => (await list).filter((said) => !/ reaches #evolve-wrap /.test(said));
+const coveredButCircuit = async (page) => (await covered(page, "evolve", false)).filter((said) => !/#(flip|promote)-[ab]\b/.test(said));
+
+/** A generation begun, and kept from ending: the engine's walks are held at
+ *  the tap, its bar at none of ten and STOP up beside it. */
+async function breeding(page, app) {
+  await app.hold([{ type: "refine_child" }, { type: "refined" }]);
+  await page.locator("#evolve-btn").evaluate((el) => el.click());
+  await expect(page.locator("#evolve-btn")).toHaveClass(/\bbreeding\b/);
+  await app.engine((timeout) => expect(page.locator("#evolve-stop")).toBeVisible({ timeout }), { ms: 30_000 });
+}
+
 test.describe("the smallest phone on its side, 568 × 320", () => {
   test.use({ viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true });
 
   test("at 568 × 320, with nowhere free on EVOLVE, a pick's receipt covers CIRCUIT and PATCH and nothing else", async ({ page, app }) => {
     await app.boot();
     await receiptBesideAForecast(page, app);
-    const rest = async () => (await covered(page, "evolve", false)).filter((said) => !/#(flip|promote)-[ab]\b/.test(said));
-    await expect.poll(rest, { message: "what a pick's receipt covers but CIRCUIT and PATCH", timeout: SETTLE_MS }).toEqual([]);
+    await expect.poll(() => coveredButCircuit(page), { message: "what a pick's receipt covers but CIRCUIT and PATCH", timeout: SETTLE_MS }).toEqual([]);
   });
 });
+
+for (const { width, height, over } of [{ width: 874, height: 330, over: coveredAll }, { width: 667, height: 331, over: coveredButCircuit }]) {
+  test.describe(`breeding on a phone on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`at ${width} × ${height} a generation begun under a pick's receipt moves it off STOP and EVOLVE POOL's bar`, async ({ page, app }) => {
+      await app.boot();
+      await app.filled();
+      await receiptBesideAForecast(page, app);
+      await breeding(page, app);
+      await expect.poll(() => byTheReceipt(over(page)), { message: "what the receipt covers once STOP is up", timeout: SETTLE_MS }).toEqual([]);
+    });
+  });
+}
 
 // PATCH's edges (#519) are controls a finger needs, and they run down the
 // well's sides: while the patch is wider than the well, *n ›* (and once the

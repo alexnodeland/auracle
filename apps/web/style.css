@@ -8576,19 +8576,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-card { grid-template-rows: minmax(80px, 1fr) auto; }
   .duel-well { height: auto; min-height: 80px; }
   .duel-foot { flex-direction: row; align-items: center; }
-  /* The foot: ANOTHER PAIR and EVOLVE POOL at its two ends, the row between
-     them left for a pick's receipt (main.js `foot`). Under them what the
-     model guessed, then how the pair was dealt, set close: a screen 330 px
-     tall holds the two lines and no more. Beside them, what each generation
-     did. The guess's line is kept while it is empty, so its words push
-     neither the pair nor ANOTHER PAIR from under a finger. */
-  .ev-foot { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; grid-template-rows: auto auto 1fr; grid-template-areas: "deal evolve" "pred lineage" "rule lineage"; gap: var(--s1) var(--s2); align-items: start; }
-  .ev-foot .duel-deal, .ev-evolve { display: contents; }
-  .ev-foot #skip-duel { grid-area: deal; justify-self: start; }
-  .ev-foot .duel-pred { grid-area: pred; justify-self: start; min-height: 1.2em; line-height: 1.2; white-space: nowrap; }
-  .ev-foot .duel-rule { grid-area: rule; justify-self: start; max-width: none; line-height: 1.2; text-align: left; }
-  .ev-evolve .evolve-wrap { grid-area: evolve; }
-  .ev-lineage-btn { grid-area: lineage; justify-self: end; padding-top: 0; line-height: 1.3; text-align: right; text-wrap: balance; }
 
   /* The cross's stops are a finger's size (below): the level leaves them a
      desktop's room, EVOLVE's beside the line clear of the controls. */
@@ -8596,6 +8583,26 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-hood-row { min-height: 44px; }
   /* The catalog the screen's height, not the short well's. */
   .nodebank { position: fixed; top: calc(var(--menubar-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
+}
+
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
+  /* The foot: ANOTHER PAIR and EVOLVE POOL at its two ends, the row between
+     them left for a pick's receipt (main.js `foot`). Under them what the
+     model guessed, then how the pair was dealt, set close: a screen 330 px
+     tall holds the two lines and no more. Beside them, what each generation
+     did. The guess's line is kept while it is empty, so its words push
+     neither the pair nor ANOTHER PAIR from under a finger. The two ends
+     share one row across, so EVOLVE POOL is free to grow as it breeds (its
+     bar, then STOP) beside a guess of any length. Not under 501 px
+     wide (a small phone upright with the browser's bars, 320 × 454): the
+     guess alone would push EVOLVE POOL past the screen's edge. */
+  .ev-foot { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; grid-template-rows: auto auto 1fr; grid-template-areas: "ends ends" "pred lineage" "rule lineage"; gap: var(--s1) var(--s2); align-items: start; }
+  .ev-foot .duel-deal, .ev-evolve { display: contents; }
+  .ev-foot #skip-duel { grid-area: ends; justify-self: start; }
+  .ev-foot .duel-pred { grid-area: pred; justify-self: start; min-height: 1.2em; line-height: 1.2; white-space: nowrap; }
+  .ev-foot .duel-rule { grid-area: rule; justify-self: start; max-width: none; line-height: 1.2; text-align: left; }
+  .ev-evolve .evolve-wrap { grid-area: ends; }
+  .ev-lineage-btn { grid-area: lineage; justify-self: end; padding-top: 0; line-height: 1.3; text-align: right; text-wrap: balance; }
 }
 
 /* The shortest (an iPhone in Safari with its bars, 330 px tall; 568 × 320):
@@ -8609,16 +8616,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* …and on a narrow one some of its width, so the line beside it keeps to two
    lines, no taller than the map. What each generation did goes on two there,
    beside the guess at its longest. */
-@media (max-height: 500px) and (max-width: 639px) {
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
   .ev-map { width: 160px; }
   .ev-lineage-btn { max-width: 152px; }
 }
 /* What each generation did stands at the top of its 44 px, on the guess's
    line: at their middle the screen's edge cut its words. */
-@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
   .ev-lineage-btn { padding-bottom: calc(44px - 1.3em); } /* token-exempt: a finger's 44 px, less its line */
 }
-@media (pointer: coarse) and (max-height: 500px) and (max-width: 639px) {
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
   .ev-lineage-btn { padding-bottom: calc(44px - 2.6em); } /* token-exempt: the same, less its two lines */
 }
 

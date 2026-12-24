@@ -5499,14 +5499,14 @@ function laneObstacles() {
 // panel, the lineage opening, a rail collapsed or expanded (their class), or
 // a part of a level growing or going (BLEND coming up in PERFORM's well
 // under an offer, the XY pad or HOW IT WORKS filling the well, the guide
-// pill, the line under EVOLVE's cards: their size, which is none while they
-// are hidden). The lane is placed again then, not only when the next toast
+// pill, the line under EVOLVE's cards, STOP coming up beside EVOLVE POOL:
+// their size, which is none while they are hidden). The lane is placed again then, not only when the next toast
 // arrives, a frame later and once for any number of changes, and never
 // under the hand (`laneUnderHand`). PATCH's edges come and go as the camera
 // moves past the patch's ends (a banner over the rack on a phone is narrowed
 // beside them). PERFORM builds its parts after boot, so what is watched is
 // gathered each time the lane is placed.
-const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
+const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
 let laneFrame = 0;
 function laneLater() {
   if (laneFrame || !$("toasts")?.firstChild) return;

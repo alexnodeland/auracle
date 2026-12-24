@@ -56,16 +56,16 @@ under its name. The level is one screen that stands still, and the two faces
 take what the words, the map and the foot leave, so **PLAY** and **PICK** are
 in sight. On a phone on its side under about 370 px tall (a small one, or a
 large one with the browser's bars showing) the faces keep a height of their
-own instead, and on one under about 330 px the level scrolls to the foot's
-last line. **CIRCUIT** and **PATCH** are a row of their own at the top of each
+own instead, and on one under about 330 px the foot's last line is a scroll
+away. **CIRCUIT** and **PATCH** are a row of their own at the top of each
 card's well, over the face rather than on it, and the foot reads one line
 each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
 what each generation did. On a phone on its side what the model guessed comes
 first under **ANOTHER PAIR**, on the screen without a scroll, with how the
-pair was dealt under it, and a pick's receipt stands between the two buttons.
-With the keys up the map and the foot (**ANOTHER PAIR**, **EVOLVE POOL**, what
-each generation did) give their room to the pair, and come back when the keys
-go.
+pair was dealt under it, and a pick's receipt keeps clear of them and of the
+two buttons. With the keys up the map and the foot (**ANOTHER PAIR**,
+**EVOLVE POOL**, what each generation did) give their room to the pair, and
+come back when the keys go.
 
 On a touch screen, swipe a card up to pick it: the card follows your finger,
 and let go past a third of its height (or swiped up fast) it is picked as

@@ -48,10 +48,12 @@
   (`shell_phone.spec.js`, #529).
 - **A pick's receipt no longer covers EVOLVE POOL on a phone on its side.**
   On a small one it stood over it from the first pick, and on most others
-  from the seventh, once the model guesses each pair. It now stands between
-  **ANOTHER PAIR** and **EVOLVE POOL**, on one row, where a long name is cut
-  short. At 568 × 320 there is no room between them, and it stands over
-  **CIRCUIT** and **PATCH** instead (`toasts_keep_clear.spec.js`, #529).
+  from the seventh, once the model guesses each pair. It is one row now, and
+  stands between **ANOTHER PAIR** and **EVOLVE POOL** (where a long name is
+  cut short) or over a card's picture, and it moves off **STOP** as a
+  generation begins. Where there is no room between them (568 × 320, or a
+  small phone while a generation breeds) it stands over **CIRCUIT** and
+  **PATCH** instead (`toasts_keep_clear.spec.js`, #529).
 - **With the keys up on a phone on its side, the levels' stops no longer
   cover the menu bar or the keys.** The top one stood over the search button.
   The stops now draw closer together where the screen is short, and on one
