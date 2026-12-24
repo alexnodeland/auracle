@@ -246,6 +246,7 @@ worktree-rm:
 ## when Search health's and the Slow suite's runs skip a head a run on main
 ## has tested green or a push their tests don't cover, that an error is always a run, and that
 ## the Flake hunt never asks and holds at most three runners at once), the
+## queue's reuse (scripts/test_ci_reuse.py: what it skips, what it tells main), the
 ## Claude Code hooks against inputs they must block and pass,
 ## the syntax of every film tool, the film tools' own tests (on .venv-voice
 ## when it exists), the tests of the coverage gate's, the mutation
@@ -264,7 +265,7 @@ worktree-rm:
 ## `make -j4 -O dev-check` on Linux (GNU Make 4, where `-O` keeps each part's
 ## output together); macOS ships GNU Make 3.81, which has no `-O`, so locally
 ## run plain `make -j8 dev-check` (the pre-commit hook does).
-DEV_CHECKS := dev-docs dev-names dev-tokens dev-voice dev-sound dev-changelog dev-pr-checks dev-changes dev-ci-skip dev-hooks dev-syntax dev-film-tests dev-coverage dev-mutants dev-ci-stats dev-ops dev-wasm-pkg dev-serve dev-release
+DEV_CHECKS := dev-docs dev-names dev-tokens dev-voice dev-sound dev-changelog dev-pr-checks dev-changes dev-ci-skip dev-ci-reuse dev-hooks dev-syntax dev-film-tests dev-coverage dev-mutants dev-ci-stats dev-ops dev-wasm-pkg dev-serve dev-release
 dev-check: $(DEV_CHECKS)
 .PHONY: $(DEV_CHECKS)
 
@@ -292,6 +293,8 @@ dev-changes:
 	@python3 scripts/test_changes.py
 dev-ci-skip:
 	@python3 scripts/test_ci_skip.py
+dev-ci-reuse:
+	@python3 scripts/test_ci_reuse.py
 dev-hooks:
 	@bash .claude/checks/test_hooks.sh
 # The stage's scripts are ES modules: `node --check` on a .js with an

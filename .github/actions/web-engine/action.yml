@@ -25,7 +25,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: apps/web/pkg
-        key: web-engine-${{ runner.os }}-${{ hashFiles('crates/**', 'Cargo.toml', 'Cargo.lock', 'Makefile', 'rust-toolchain*') }}
+        key: web-engine-${{ runner.os }}-${{ hashFiles('.cargo/config*', 'crates/**', 'Cargo.toml', 'Cargo.lock', 'Makefile', 'rust-toolchain*') }}
 
     - if: steps.pkg.outputs.cache-hit != 'true'
       name: Install Rust (rust-toolchain.toml)
