@@ -5657,8 +5657,8 @@ input[type="range"]::-moz-range-thumb {
 }
 /* On a tablet held upright, and in a window as narrow, the column's parts
    stand closer, which makes up for the line under the pads: a toast keeps
-   the band over the controls (744 x 1133, 834 x 1112), and the hood its
-   fifth row in Chromium (701 x 900). */
+   the band over the controls (744 x 1133, 834 x 1112), and the hood has 14
+   to 16 px more (701 x 900). */
 @media (min-width: 701px) and (max-width: 1180px) {
   .pf-right { gap: var(--s3); }
 }
@@ -9618,8 +9618,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    874 x 402 are 667 x 331 and 874 x 330. */
 /* On its side the moved bar (KEEP, BACK) rides at the name's line's end, as
    on a phone held upright: the row it had to itself, empty until the sound
-   moved, is the well's (52 px: at 874 x 330 a face was 34 px tall). Its word
-   goes where the column is 270 px, so the name keeps some of it. */
+   moved, is the well's (52 px: at 874 x 330 a face was 34 px tall). Where
+   the column is 270 px its word goes and its buttons stand closer, so a name
+   as long as Glass Pad stays whole and SHARE where it was. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-head { position: relative; display: block; }
   .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
@@ -9630,7 +9631,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 @media (max-height: 500px) and (max-width: 839px) {
   .pf-moved-w { display: none; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 150px; } /* token-exempt: KEEP and BACK's width (146 px) and 4 more, not spacing */
+  .pf-mv { padding-inline: var(--s2); }
+  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
 }
 /* With the keys up on its side WANDER stands at the head of the pads' row,
    as on a phone held upright: on a row of its own it put the pads 12 px
