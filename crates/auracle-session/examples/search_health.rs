@@ -102,6 +102,13 @@
 //! 3  beat parent, 20 steps (128 tries a rate)     65.6%      56.3%
 //! 3  beat parent, 40 *                            68.0%      63.3%
 //! 3  beat parent, 80                              71.1%      73.4%
+//!
+//!    the default run, the first 6 of those seeds
+//! 2  acceptance (12000 steps)                     68.9%      65.4%
+//! 2  structural share of accepted                 20.9%      20.9%
+//! 4  fitted vs true utility (spearman)            0.409      0.377
+//! 4  fitted ranking across refits                 0.581      0.529
+//! 4  true best survived the generation            100%       100%
 //! ```
 //!
 //! The rest are the older readings, better than the wave-3 table below, which

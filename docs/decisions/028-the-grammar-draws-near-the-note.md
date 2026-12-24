@@ -171,7 +171,9 @@ pads and bare sources for it, which were to thin and not to go.
 - What the fit learns from the first 60 picks is the same: its ranking agrees
   with the listener's as well (0.639 against 0.633 over 120 seeds,
   +0.006 ± 0.010). A locked ⚡ walk beats its parent 63% of the time against
-  68% (81 and 87 of 128), inside the noise. In the closed loop, over 120 paired
+  68% (81 and 87 of 128), inside the noise; a walk's steps are accepted 65% of
+  the time against 69%; and the true best sound survived every generation on
+  both sides. In the closed loop, over 120 paired
   seeds, the fit's r went from 0.691 to 0.683 (−0.008 ± 0.008) and the best
   cosine from 0.358 to 0.339 (−0.019 ± 0.010).
 

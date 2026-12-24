@@ -415,13 +415,13 @@ pub struct SessionConfig {
     /// | Shaped draws | 56.3% | **63.3%** | 73.4% |
     /// | Shaped minus even | −9.4 pp | −4.7 pp | +2.3 pp |
     ///
-    /// Each difference is inside its noise (about ±12 points). Two things
-    /// would lean the short walks lower, and neither was isolated. A shaped
-    /// pool starts better for the same listener (+0.35 ± 0.02 over 120 seeds,
-    /// on one scale), so a child has a better parent to beat; and its trees
-    /// are a seventh larger, so a walk's steps are shared among more knobs.
-    /// "Twenty steps is not enough" does not show on the even side, and leans
-    /// that way on the shaped one.
+    /// Each difference is inside its noise (about ±12 points). A shaped pool
+    /// starts better for the same listener (+0.35 ± 0.02 over 120 seeds, on
+    /// one scale), so a child has a better parent to beat, which would lean
+    /// the rate lower; that was not isolated. A walk's steps are not spread
+    /// thinner: the trees walked hold no more sites (41.0 against 42.5, 6
+    /// seeds). "Twenty steps is not enough" does not show on the even side,
+    /// and leans that way on the shaped one.
     ///
     /// The shipped 40 steps passed under each change, measured one at a time
     /// (not worse beyond noise). Longer walks lean negative inside the noise

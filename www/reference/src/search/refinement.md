@@ -242,11 +242,11 @@ octaves, which ran on fugue-ppl 0.2.2, before the branch that drew them met
 16 seeds, on 2026-12-23. That was the before side of the last change: the
 grammar draws [three knobs](../genome/parameters.md#three-shaped-knobs) by a
 shape, and a walk’s target holds it. The after side, the walk now, reads 56.3%,
-63.3%, and 73.4%, each inside the noise of about 12 points. Two things about a
-shaped pool would lean the short lengths lower, and neither was isolated: its
-sounds start better for the same listener, so a child has a better parent to
-beat, and its trees are a seventh larger, so the same steps are shared among
-more knobs.
+63.3%, and 73.4%, each inside the noise of about 12 points. A shaped
+pool’s sounds start better for the same listener, so a child has a better parent
+to beat, which would lean it lower; that was not isolated. It is not that a
+walk’s steps are spread thinner: the trees walked hold no more sites than before
+(41.0 against 42.5).
 
 On 0.2.2, “twenty steps is not enough” read as 60.9% against 71.1% at 20 and 40
 steps with octaves uniform, and did not show with them weighted (71.1% against
