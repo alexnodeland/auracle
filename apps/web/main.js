@@ -4762,8 +4762,10 @@ function renderJobSlot() {
   if (!job) {
     if (slotTicker) clearInterval(slotTicker);
     slotTicker = null;
-    // No job, no lamp to ask: its button and its sheet go with it.
+    // No job, no lamp to ask: its button and its sheet go with it, and what
+    // the level is has its place back.
     lampAsks(null);
+    $("where").classList.remove("named");
     return;
   }
   slot.dataset.job = job.kind;
@@ -4789,9 +4791,13 @@ function renderJobSlot() {
  *  ⚡'s mark, else nothing but the lamp (#521): on a phone the slot has the
  *  width of a mark between the wordmark's lamp and the sound in hand, and
  *  the words used to be cut to "refittin…" while the pill shrank until its
- *  ▶ stood over TAUGHT. The pill keeps its size now (style.css `.inhand`);
- *  the slot tries each form, longest first, and keeps the first not cut
- *  short, in one task, so only that one is drawn. With no room even for
+ *  ▶ stood over TAUGHT. The pill keeps its size now (style.css `.inhand`),
+ *  and so does the slot. It tries each form, longest first, beside what the
+ *  level is and then beside the level's name alone (`.named`), and keeps the
+ *  first that cuts nothing short and leaves the bar's end where it is, in
+ *  one task, so only that one is drawn. So a job's words come before the
+ *  level's line, whatever a font or a platform's key names make of the
+ *  widths. With no room even for
  *  ⚡ (or for a job with no mark: a refit, a keep, a file), the slot stands
  *  aside (`none`) and the lamp, lit while it runs, is the sign. Whole, the
  *  words are its text; otherwise they stay its text for a screen reader,
@@ -4802,14 +4808,26 @@ function fitJobSlot(job = slotJob()) {
   if (!slot || !job || slot.classList.contains("hidden")) return;
   const short = $("job-short");
   const cut = (el) => el.scrollWidth > el.clientWidth + 0.5;
+  const where = $("where");
+  const line = where.querySelector(".where-d");
+  // The bar's last part, ⌘K, stands at the bar's end while all has room.
+  const bar = slot.parentElement;
+  const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
+  const fits = (words, named) => {
+    where.classList.toggle("named", named);
+    return !cut(words) && !cut(where) && (named || !cut(line)) && $("cmdk-btn").getBoundingClientRect().right <= end + 0.5;
+  };
   const forms = [["", job.text], ["short", job.short], ["icon", job.icon], ["none", ""]].filter(([, words]) => words != null);
   let form = "";
   for (const [f, words] of forms) {
     form = f;
     slot.dataset.form = f;
     short.textContent = f ? words : "";
-    if (f === "none" || !cut(f ? short : $("job-text"))) break;
+    const shown = f ? short : $("job-text");
+    if (f !== "none" && (fits(shown, false) || fits(shown, true))) break;
   }
+  // Nothing in the slot: the bar as it is with no job.
+  if (form === "none") where.classList.remove("named");
   // STOP is in the slot with its words or its word; with ⚡ alone, or none,
   // the title names the STOP the job keeps elsewhere, and the lit lamp
   // opens the job's words and its STOP (`lampAsks`).
@@ -5574,14 +5592,19 @@ function placeModelTag() {
 }
 
 /** The tag's place (`{left, top, w, line}`; `line`: what makes way), or null
- *  where it has none. Its words whole wherever there is room for them, else
- *  without the stars and the cuts (`.brief`, words.js `modelTagParts`). */
+ *  where it has none. Its words whole wherever there is room for them, if
+ *  need be without its LED and some of its padding (`.snug`: a font a few
+ *  pixels wider than here would else leave it no line at all); else without
+ *  the stars and the cuts (`.brief`, words.js `modelTagParts`). */
 function tagPlace(tag) {
   const voice = tag.querySelector(".mt-voice");
   const lines = tagLines();
   let under = null;
-  for (const brief of voice.querySelector(".mt-more") ? [false, true] : [false]) {
+  const forms = ["", "snug", ...(voice.querySelector(".mt-more") ? ["brief", "brief snug"] : [])];
+  for (const form of forms) {
+    const brief = form.startsWith("brief");
     tag.classList.toggle("brief", brief);
+    tag.classList.toggle("snug", form.endsWith("snug"));
     const { width: w, height: h } = tag.getBoundingClientRect();
     if (!brief && voice.scrollWidth > voice.clientWidth + 1) continue;
     const bar = tagInBar(w, h);

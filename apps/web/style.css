@@ -536,11 +536,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: var(--t-value);
   color: var(--silk-dim);
 }
+/* What the level is, gone while a job's words need its room (main.js
+   `fitJobSlot`): out of sight and taking no room, but still in the row, whose
+   baseline it sets (the name would move up without it), and still a screen
+   reader's, which a live region would else say again as it came back. */
+.where.named .where-d {
+  flex: none;
+  width: 1px;
+  margin-left: calc(-1px - var(--s2));
+  clip-path: inset(50%);
+}
 
 /* The sound in hand: its face, its name, and ▶ (Space). Never narrower
    than what it holds (#521): it used to shrink for the job slot until ▶
    stood outside it, over TAUGHT. The name keeps to its own measure; what
-   gives way for a job is the job's words (main.js `fitJobSlot`). */
+   gives way for a job is what the level is (`.named`), then the job's words
+   (main.js `fitJobSlot`). */
 .inhand {
   flex: none;
   margin-left: auto;
@@ -682,6 +693,9 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
    button is out of reach, as it is out of sight. With no line to take, the
    tag stands aside, unseen, its words still a status. */
 body.model-view .model-tag.aside { opacity: 0; }
+/* Its LED and some of its padding go before any of its words does. */
+.model-tag.snug { padding-inline: var(--s2); }
+.model-tag.snug .led { display: none; }
 .model-tag.brief .mt-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stage .tag-line { transition-property: opacity; transition-delay: var(--d-state); }
 .stage .tag-line.under-tag { opacity: 0; pointer-events: none; transition: none; }
@@ -729,8 +743,7 @@ body.model-view .model-tag.aside { opacity: 0; }
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: none;
   max-width: 340px;
   margin-left: auto;
   padding: 3px var(--s1) 3px var(--s2);
@@ -753,7 +766,8 @@ body.model-view .model-tag.aside { opacity: 0; }
 .job-slot > .job-text, .job-slot > .job-stop { position: relative; }
 .job-slot .job-text, .job-slot .job-short { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Where the bar has no room for the job's words, a word (`short`) or ⚡'s
-   mark (`icon`), never a word cut short (#521, main.js `fitJobSlot`); with
+   mark (`icon`), never a word cut short (#521, main.js `fitJobSlot`; the
+   slot is always as wide as what it holds); with
    room for neither (a phone, a refit), the slot stands aside (`none`) and
    the lamp after the wordmark, lit while the job runs, is its sign. The
    whole words stay the slot's text for a screen reader, and its title says

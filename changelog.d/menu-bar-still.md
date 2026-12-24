@@ -13,7 +13,9 @@
 - **On a phone, long work no longer squeezes the sound you're playing.**
   While a refit ran, the sound's pill shrank until its ▶ stood over the
   TAUGHT count, and the job's words were cut to *refittin…*. The pill keeps
-  its size. Held upright, a phone shows a generation or ⚡ as ⚡ (on one
+  its size. On a desktop the job's words come first: in a narrower window what
+  the level is (*the sound, under your hands*) makes way for them until the
+  work is done. Held upright, a phone shows a generation or ⚡ as ⚡ (on one
   320 px wide, as the lit lamp after the wordmark), and a refit, a file or
   an edit you kept as the lamp alone. At any size, where the words don't fit
   the menu bar shows a shorter word (*⚡ 3/10*, *refitting…*) rather than a
