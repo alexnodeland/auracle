@@ -77,8 +77,8 @@
   mouse's room: EVOLVE's stop stood over PERFORM's SPACE dial and over
   EVOLVE's second card. PERFORM's dials now also keep the room for their two
   ends to read on one line, where *still · restless* broke in two. The room
-  comes from the sound's drawing beside them, which is narrower there: 244 px
-  from 330 on a 768 px wide tablet, 296 from 356 on an 820 px one
+  comes from the sound's drawing beside them, which is narrower there: 242 px
+  from 330 on a 768 px wide tablet, 294 from 356 on an 820 px one
   (`shell_phone.spec.js`, #529).
 - **EVOLVE, TASTE and LEARNING print no keys on a touch screen.** A tablet's
   small taste map said *⌥4* among its sounds, and EVOLVE's buttons said *1*,

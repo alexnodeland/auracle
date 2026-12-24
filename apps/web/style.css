@@ -8699,14 +8699,19 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
   .stage { --rail-w: 104px; }
   /* PERFORM's controls keep the room for three dials whose two ends read
-     whole on one line: the palette's longest, steady · throbbing, is 119 px
-     of mono at --t-label, a dial's tile 4 px more, and the deck's two gaps
-     16. The well takes the rest. At 820 px the ends had 105 px, and
-     still · restless wrapped (#529). A finger scrolls the column by what is
-     in it: a bar 9 px wide, where the browser draws one in the column
-     (WebKit's own at 1180 x 820), came out of the dials and wrapped it
-     again. */
-  .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(388px, 1fr); }
+     whole on one line: the palette's longest, steady · throbbing, is 18
+     letters. The column is measured in those letters, by an unseen line of
+     the ends' own type standing in it (6 px more a dial: its tile's 4, and
+     2 to spare), since how wide a letter is drawn is the screen's to say:
+     6.6 px on an iPad, a whole 7 at one pixel a point in Chromium on Linux.
+     The well takes the rest. At 820 px the ends had 105 px, and still ·
+     restless wrapped (#529). A finger scrolls the column by what is in it: a
+     bar 9 px wide, where the browser draws one in the column (WebKit's own
+     at 1180 x 820), came out of the dials and wrapped it again. */
+  .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(auto, 1fr); }
+  .pf-grid::before { content: ""; grid-area: 1 / 2; align-self: start; height: 0; width: calc(3 * (18ch + 6px) + 2 * var(--s2)); font: var(--t-label) var(--font-mono); }
+  .pf-left { grid-area: 1 / 1; }
+  .pf-right { grid-area: 1 / 2; }
   .pf-right::-webkit-scrollbar { width: 0; }
 }
 
