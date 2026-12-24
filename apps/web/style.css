@@ -9264,6 +9264,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      corner's whole width and their words fit their boxes. */
   .duel-side { top: auto; bottom: var(--s2); }
   .duel-corner { left: var(--s2); right: var(--s2); top: var(--s2); }
+}
+/* On a narrow phone the corner stands nearer its card's edges, and under
+   360 px wide (or with larger text) CIRCUIT's and PATCH's arrows stand over
+   their words, as the levels' glyphs do in the bar along the bottom: side
+   by side the two are 135 px in the widest renderer's letters, more than
+   such a card has, and its edge cut ⇄ (#520). */
+@media (max-width: 380px) and (min-height: 501px) {
+  .duel-corner { left: var(--s1); right: var(--s1); }
+}
+@media (max-width: 359px) and (min-height: 501px) {
+  .duel-corner .dc-arrow { display: none; }
+  .duel-corner .inspect-btn::before { content: "⇄"; display: block; line-height: 1.2; }
+  .duel-corner .inspect-btn.promote::before { content: "↓"; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
   /* Words in the foot wrap as two lines of a length, never one alone. */
   .ev-foot .duel-rule { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
   .ev-lineage-btn { text-wrap: balance; }

@@ -18220,7 +18220,8 @@ function setFlip(side, on) {
   // the s-expression says, in a form a player can read.
   $(`readout-${side}`).classList.toggle("hidden", !(on && engineerMode));
   $(`mini-${side}`).classList.toggle("hidden", !on);
-  $(`flip-${side}`).textContent = on ? "⇄ face" : "⇄ circuit";
+  // (Its arrow is a span of its own, which a narrow phone leaves out.)
+  $(`flip-${side}`).lastChild.textContent = on ? "face" : "circuit";
   if (on && currentDuel) {
     const id = side === "a" ? currentDuel[0] : currentDuel[1];
     send({ type: "describe", id });

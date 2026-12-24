@@ -51,7 +51,8 @@
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
 //   match and each square button's glyph is in its middle (±1 px); and no level leaves a
 //   band over 48 px tall with nothing in it (the guide pill counts), and
-//   no text in a level is cut with an ellipsis.
+//   no text in a level is cut with an ellipsis; EVOLVE's card holds its
+//   corner's two buttons, neither past its edge.
 //
 // - The same of PERFORM's other pane, under the hood, every value whole,
 //   judged on Glass Pad as soon as its rows are drawn (it has rows on
@@ -239,6 +240,14 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
   // hood, each whole in its column (#520, #526).
   for (const e of view.querySelectorAll("#view-perform [role=tab], .duel-corner button, .pf-hood-val, .pf-hood-name")) {
     if (reachable(e) && e.scrollWidth > e.clientWidth) out.push(`${name(e)} runs past its box: ${e.scrollWidth} in ${e.clientWidth}`);
+  }
+  // …nor out of its card's corner: the two buttons each as wide as their
+  // words, ⇄ CIRCUIT ran 21 px out of it at 312 px (26 in Linux's letters),
+  // and the card's edge cut it.
+  for (const e of view.querySelectorAll(".duel-corner button")) {
+    const b = e.getBoundingClientRect();
+    const c = e.parentElement.getBoundingClientRect();
+    if (b.width && (b.left < c.left - 1 || b.right > c.right + 1)) out.push(`${name(e)} runs ${Math.round(Math.max(c.left - b.left, b.right - c.right))} px out of its corner`);
   }
   // Each stop's name in the bar along the bottom is whole.
   for (const rl of document.querySelectorAll("#rail .rl")) {

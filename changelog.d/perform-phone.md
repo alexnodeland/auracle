@@ -96,7 +96,8 @@
   two pixels at 375 wide, **HOW IT WORKS**, cut by the column's edge on a
   phone on its side (with a notch or without), the controls' names and each one's *listening…* there,
   which ran into the next one's (from 660 pixels wide), and EVOLVE's **⇄ CIRCUIT**, a pixel past
-  its box at 360, are whole; *re-checking* no longer breaks at its hyphen; on a
+  its box at 360, are whole (narrower still, its arrow and **↓ PATCH**'s
+  stand over their words); *re-checking* no longer breaks at its hyphen; on a
   phone held upright, a tablet or a desk the *vel* tick stands clear of
   BRIGHT's dial; and EVOLVE's *◇ random pair · a fair test* breaks after
   its dot, never before it.

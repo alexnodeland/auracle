@@ -84,7 +84,8 @@ ring says your press was taken, and the phrase plays the moment the audio
 arrives. In the well’s corner, **⇄ CIRCUIT** flips the face to the patch’s
 modules (and back, **⇄ FACE**), and **↓ PATCH** opens the sound in
 [PATCH](./play.md) without picking, its face flying from the card to the
-sound in hand in the menu bar as you go. Hold <kbd>⌥</kbd> for [the model
+sound in hand in the menu bar as you go. (On a phone held upright and under
+360 pixels wide, or with larger text, each arrow stands over its word.) Hold <kbd>⌥</kbd> for [the model
 view](../reading-the-model.md#the-model-view) and each card also shows the
 style that rates it highest, and the card the model favours says so before
 you pick: *it guesses this · 62% · leaning*. The names come from how a
