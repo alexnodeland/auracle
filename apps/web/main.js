@@ -5321,7 +5321,8 @@ function positionToastLane({ fresh = false } = {}) {
   //    row, not two);
   //  - elsewhere, the toast is narrowed to the inside of a picture, the
   //    nearest its corner first (PERFORM's well on a phone on its side is a
-  //    little narrower than a toast, and the controls fill the rest);
+  //    little narrower than a toast, and the controls fill the rest), or to
+  //    EVOLVE's foot between its two buttons (`foot`);
   //  - on a phone, the banner in a column again, over the guide pill now,
   //    at its own shape and then, where the column is LANE_NARROWEST or
   //    wider, one row (at its own shape the action goes under the words
@@ -5333,7 +5334,13 @@ function positionToastLane({ fresh = false } = {}) {
     const t = holder.getBoundingClientRect();
     return { w: t.width, h: t.height };
   };
-  const narrower = phone ? [] : pictures
+  // Inside a picture, or on EVOLVE's foot between ANOTHER PAIR and EVOLVE
+  // POOL: a small phone on its side in Safari (667 x 331) shows the pair whole
+  // and has no band left under the foot.
+  const deal = $("skip-duel")?.parentElement.getBoundingClientRect();
+  const pool = $("evolve-btn")?.getBoundingClientRect();
+  const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
+  const narrower = phone ? [] : [...pictures, ...foot]
     .map((p) => ({ p, w: Math.floor(p.right - p.left - 2 * LANE_INSET) }))
     .filter(({ w }) => w < size.w && w >= LANE_NARROWEST)
     .sort((a, b) => (bounds.right - a.p.right) + (bounds.bottom - a.p.bottom) - ((bounds.right - b.p.right) + (bounds.bottom - b.p.bottom)));
@@ -5522,6 +5529,9 @@ window.addEventListener("resize", () => positionToastLane());
   for (const s of [...LANE_STRIPS, ...LANE_COLUMNS]) {
     for (const el of document.querySelectorAll(s)) watch.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
   }
+  // A pair just dealt slides in across EVOLVE's foot (`.deal`), with nothing
+  // changing size: once it stands, a receipt that found no room has it.
+  document.querySelector(".duel-row")?.addEventListener("animationend", laneLater);
   // A mouse or a pen on the lane (`laneHovered`); the hand gone, a move it
   // held back is made.
   $("toasts")?.addEventListener("pointerenter", (e) => {

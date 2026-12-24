@@ -8752,6 +8752,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    to a desk's toast. */
 @media (max-height: 500px) and (max-width: 999px) {
   .toast { max-width: min(360px, 62vw); }
+  /* One row on EVOLVE, its action beside its words: between the foot's two
+     buttons (main.js `foot`) a receipt has 295 px across and 56 down. */
+  body[data-level="evolve"] .toast { flex-wrap: nowrap; }
 }
 
 /* The keys' drawer, a phone held upright: one row of its controls (the

@@ -33,6 +33,9 @@
 //   the toast stands clear of the edges (*n ›*, and *‹ n* once a tap on
 //   *n ›* brings it up under the toast), which are controls like any other,
 //   and on PATCH's first visit the guide pill does not give way to it.
+// - At 667 × 331 (a phone on its side in Safari with its bars) the receipt
+//   covers nothing of EVOLVE: it stands between ANOTHER PAIR and EVOLVE POOL,
+//   where it stood over EVOLVE POOL. The other levels are not claimed there.
 // - On a phone, a swipe up on the banner puts it away: the swipe itself
 //   (`.swiped`, which nothing but a swipe adds), not its window running out.
 // - The toast covers none of the label of TASTE's track either (in HEADS,
@@ -341,6 +344,16 @@ for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]
     });
   });
 }
+
+test.describe("a phone on its side in Safari with its bars, 667 × 331", () => {
+  test.use({ viewport: { width: 667, height: 331 }, hasTouch: true, isMobile: true });
+
+  test("on a phone at 667 × 331 a pick's receipt stands between ANOTHER PAIR and EVOLVE POOL, over neither", async ({ page, app }) => {
+    await app.boot();
+    await receiptAt(page, app, "evolve");
+    await expect.poll(() => covered(page, "evolve", false), { message: "what a pick's receipt covers at evolve", timeout: SETTLE_MS }).toEqual([]);
+  });
+});
 
 // PATCH's edges (#519) are controls a finger needs, and they run down the
 // well's sides: while the patch is wider than the well, *n ›* (and once the

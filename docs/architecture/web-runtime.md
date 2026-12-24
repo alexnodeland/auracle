@@ -2767,7 +2767,9 @@ steps down until one is:
 3. elsewhere, the toast is narrowed to the inside of a picture, the
    nearest its corner first, down to `LANE_NARROWEST` (240 px): PERFORM's
    well on a phone on its side, a little narrower than a toast, with the
-   controls filling the rest;
+   controls filling the rest; or to EVOLVE's foot between **ANOTHER PAIR** and
+   **EVOLVE POOL**, where a phone on its side has nothing free under the foot
+   (667 × 331);
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
