@@ -15,7 +15,7 @@
 // - The first edit moves nothing under the finger on a phone on its side: the
 //   edit bar comes, and the rack stays where it is and shows what it showed.
 //   With the bar up the rack is whole when the keys come up or go, and back
-//   in its place when they are.
+//   in its place when they are, and when PATCH is left and come back to.
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot), and fades where it goes
 //   on past the two rows it shows.
@@ -42,7 +42,7 @@
 //   own scrolling, with the arrow keys, and with a mouse's wheel.
 // - The model's guess, its two faces and its runners-up stand over no module,
 //   wherever the player moves the rack.
-const { test, expect, modelView } = require("./fixtures");
+const { test, expect, goLevel, modelView } = require("./fixtures");
 const { LONG_CHAIN, openPatchFile, openPreset, rackAtRest, drawnGuess, onTopLine } = require("./patch_page");
 const { SCREENS, TOUCH, MOUSE } = require("./screens");
 
@@ -402,6 +402,11 @@ test.describe("on a touch screen", () => {
       await rackAtRest(page);
       still[`${size}, and back`] = (await rackShown(page)).at;
       at[`${size}, and back`] = rest;
+      await goLevel(page, "perform");
+      await goLevel(page, "patch");
+      await rackAtRest(page);
+      still[`${size}, PERFORM and back`] = (await rackShown(page)).at;
+      at[`${size}, PERFORM and back`] = rest;
       await openPreset(app, sounds[i % 2], { finger: true });
       await expect(page.locator("#pt-editbar")).toBeHidden();
       still[`${size}, opened another`] = (await rackShown(page)).at;

@@ -5680,6 +5680,7 @@ function levelChanged(prev, name, { chosen = false } = {}) {
     if (name === "perform") perform.show();
     else perform.hide();
   }
+  if (name === "patch") holdWellAgain();
   if (name === "patch") refitRack();
   if (name === "patch") patchView.shown();
   else patchView.hidden();
@@ -13429,16 +13430,19 @@ function holdWell(change, grows) {
   if (!grows) well.style.minHeight = "";
   level.scrollTop += well.getBoundingClientRect().top - top;
 }
-// With the bar up the well has the height and the place it has without it,
-// taken again as the page changes size or the keys' drawer goes up or down
-// (shell.js `resized` says so): laid out without the bar, then with it.
-window.addEventListener("resize", () => {
+/** With the bar up the well has the height and the place it has without it:
+ *  laid out without the bar, then with it. Taken again as the page changes
+ *  size or the keys' drawer goes up or down (shell.js `resized` says so),
+ *  and as PATCH is shown (the bar may have come at another level, with an
+ *  offer taken in PERFORM). */
+function holdWellAgain() {
   const bar = $("pt-editbar");
   $("view-patch").querySelector(".play-body").style.minHeight = "";
   if (bar.hidden || !LOW_SCREEN.matches) return;
   bar.hidden = true;
   holdWell(() => { bar.hidden = false; }, true);
-});
+}
+window.addEventListener("resize", holdWellAgain);
 
 /** The edit bar (`#pt-editbar`): shown once the bench has been edited, as
  *  KEEP AS NEW is lit. "N changes" is the undo steps since the sound was
