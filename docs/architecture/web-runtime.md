@@ -2036,7 +2036,9 @@ which comes before the first file it hears of):
   autosave stops for the visit (`keepSession`: `saveBlocked` is
   `"unrestored"`), unless it is a first visit, which has no session to write
   half of one over. After `playable` the session is whole and saving is as it
-  was: on, or off already for a save this build could not read.
+  was: on, or off already for a save this build could not read. One
+  after it that is not `filling` (below) took the engine with it, and is said
+  as the crash it is.
 - **A fill that stops with the app up** is `filling` on that `boot_failed`: the
   engine answers, and what is missing is the rest of the pool. The strip says
   *The pool stopped filling. You can still play, pick and save.*, with RELOAD
@@ -2054,9 +2056,27 @@ which comes before the first file it hears of):
   is being written.* to whatever goes up, unless its own words say it, and
   puts back what stands for the visit (`stays`) when a question or a muted
   runaway is cleared.
-- **Reset after a start like that** asks about the session on disk, not the
-  engine's part of it: its counts, a copy of its taste, and its saved sounds
-  kept (`sessionNotRestored`). Only a crash's Reset says that the engine has
+- **Nothing deletes a saved session, or writes over it, without a copy.** One
+  is known to exist (an `idbPut` that resolved true), or the player was told
+  plainly that there is none and chose it. `savedSession` holds what became of
+  the session this page booted from, apart from why saving is off, which a
+  later crash changes: `"back"` from `playable`, `"unread"`, or nothing yet.
+  - One this build can't read is copied as `state-quarantine-…` before
+    anything else is written (`keepCopy`). The strip says that it is kept, and
+    offers **start fresh**, only once the copy has landed. Refused (the
+    browser's storage is full), the strip says that instead, and *try again*
+    tries the copy again.
+  - Reset over such a save tries for the copy too (`recordKept`), and with
+    none resets nothing. Booth mode's New visitor starts again and leaves the
+    save where it is.
+  - The first save of a visit copies what it booted from to `state-prev`, and
+    writes nothing if that is refused. After **start fresh** the quarantine's
+    copy is enough.
+- **Reset after a restore that did not finish** asks about the session on
+  disk, not the engine's part of it: its counts, a copy of its taste, and its
+  saved sounds kept (`sessionNotRestored`). It needs no engine, so it is the
+  same after a trap, and from ⌘K while the session is still on its way. Only
+  after a crash with the session back does Reset say that the engine has
   stopped and nothing can be kept.
 - **What a start does not stop at.** A saved setting that is not the shape it
   was saved in is passed over, by itself, and `init` is still sent. With site

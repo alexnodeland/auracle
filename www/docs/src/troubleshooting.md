@@ -53,7 +53,16 @@ keys or PERFORM’s controls did not arrive.
 something went wrong in the engine. When that happens before your sounds are
 back, nothing is saved for the rest of that visit, so your session stays as
 it was, and the message says so until you press **RELOAD**. *Reset your
-taste…* then counts, copies and keeps what you had saved.
+taste…* then counts, copies and keeps what you had saved. The message can be
+*The engine crashed: reload to continue* instead, and your session is just as
+safe.
+
+*This build couldn’t read your saved session* means what it says, and nothing
+is saved over it. Auracle first copies it, in the same browser storage. Once
+the copy is there the message names it and offers **START FRESH**. If your
+browser’s storage is full the copy can’t be made: the message says so, with
+**TRY AGAIN**, and until it’s made nothing is written over that session, by
+*Reset your taste…* either.
 
 *The pool stopped filling. You can still play, pick and save.* means that the
 rest of the pool isn’t coming on this visit. The sounds that joined are all

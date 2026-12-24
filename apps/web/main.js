@@ -1693,26 +1693,30 @@ const STATE_VERSION = 2;
 // (`QuotaExceededError`) failed in silence, with the app still reading
 // "saved" to itself. Dropped and reopened if the browser closes it under us.
 let idbConn = null;
+// The connection is open: a save can land. (`idbConn` is a promise, there from
+// the moment one is asked for.)
+let idbUp = false;
 function idbOpen() {
   if (idbConn) return idbConn;
+  let req;
+  try {
+    req = indexedDB.open("auracle", 1);
+  } catch (_) {
+    return Promise.resolve(null); // no IndexedDB at all: run without saves
+  }
   idbConn = new Promise((resolve) => {
-    let req;
-    try {
-      req = indexedDB.open("auracle", 1);
-    } catch (_) {
-      idbConn = null;
-      return resolve(null); // no IndexedDB at all: run without saves
-    }
+    const gone = () => { idbConn = null; idbUp = false; };
     req.onupgradeneeded = () => req.result.createObjectStore("kv");
     req.onsuccess = () => {
       const db = req.result;
       // Another tab upgrading the schema, or the browser reclaiming the
       // connection: let go, and the next call opens a fresh one.
-      db.onversionchange = () => { db.close(); idbConn = null; };
-      db.onclose = () => { idbConn = null; };
+      db.onversionchange = () => { db.close(); gone(); };
+      db.onclose = gone;
+      idbUp = true;
       resolve(db);
     };
-    req.onerror = () => { idbConn = null; resolve(null); }; // private mode etc.
+    req.onerror = () => { gone(); resolve(null); }; // private mode etc.
   });
   return idbConn;
 }
@@ -1782,7 +1786,14 @@ function saveFailed(err, key) {
       : `The session couldn’t be saved (${name}). It keeps running, but nothing since the last save will survive a reload:`;
   alarm(`${why} try again.`, {
     label: "try again",
-    run: () => { alarm(null); saveAlarmUp = false; saveNow(); },
+    run: () => {
+      alarm(null);
+      saveAlarmUp = false;
+      // What was refused may be the copy of a save this build can't read, with
+      // saving off until there is one.
+      if (savedSession === "unread" && !copyKey) keepCopy();
+      else saveNow();
+    },
   });
   $("alarm").dataset.tag = "save";
 }
@@ -1794,11 +1805,21 @@ function saveLanded() {
   if (fillUnsaid) sayFillStopped();
 }
 
+// Nothing writes over a saved session, or deletes it, unless a copy of it is
+// known to exist, or the player was told plainly that there is none and chose
+// it. An `idbPut` that resolved true is what makes a copy known.
+
 // The record this page booted from, verbatim — what `state-prev` and a
 // quarantine are copies of. Undefined until it has been read, and null for a
 // first run.
 let bootRecord;
 let bootRecordKept = false;
+// What became of the session in that record, whatever happened to saving
+// since: `"back"` once the engine has the whole of it (`playable`),
+// `"unread"` for one this build cannot read (`restore_failed`), and null until
+// one of those is known. After a restore that threw or trapped it stays null:
+// the session is on disk and in `bootRecord`, and nowhere else.
+let savedSession = null;
 // Why autosave is off, or null. `"unparseable"`: the save on disk is one this
 // build cannot read, and writing would destroy it (see `restore_failed`).
 // `"crashed"`: the engine is gone, and whatever it would export now is not a
@@ -1810,24 +1831,81 @@ let saveBlocked = null;
 // What the strip says for as long as saving is off, whatever else is on it
 // (`alarm`): it is one slot, and other messages take it.
 const SAVING_OFF = "Your session is as it was last saved, and nothing since then is being written";
-let quarantineKey = null;
+// The key a copy of the record is under, once it is known to exist, and the
+// write on its way.
+let copyKey = null;
+let copying = null;
 
-/** The one place the `state` key is written. */
+/** Where a session is saved as you play. (A reset writes its own record,
+ *  `finishReset`, and a start adopts an older name's where there is none.) */
 async function persistState(record) {
   if (saveBlocked) return;
   if (bootRecord && !bootRecordKept) {
-    // Before, not after: this must exist by the time `state` is overwritten.
-    bootRecordKept = await idbPut("state-prev", bootRecord);
+    // Before, not after: a copy must exist by the time `state` is overwritten.
+    // Refused, nothing is written, and the strip says so (`saveFailed`), but
+    // after **start fresh**, which was offered for a copy there is already.
+    bootRecordKept = (await idbPut("state-prev", bootRecord)) || !!copyKey;
+    if (!bootRecordKept) return;
   }
   if (await idbPut("state", record)) saveLanded();
 }
 
+/** Copy the record this page booted from under a key of its own: true once
+ *  the copy is known to exist. Refused, the strip says why (`saveFailed`), and
+ *  its *try again* comes back here. */
+function keepCopy() {
+  if (copyKey) return Promise.resolve(true);
+  if (!bootRecord) return Promise.resolve(false); // not read yet
+  if (copying) return copying;
+  saveAlarmUp = false; // a refusal here is said, though one was before
+  const key = `state-quarantine-${Date.now()}`;
+  copying = idbPut(key, bootRecord).then((landed) => {
+    copying = null;
+    if (landed) copyKey = key;
+    // Said where the strip is still this save's; otherwise once it is again.
+    if (alarmStands?.tag === "quarantine") {
+      alarmStands = unreadStrip();
+      if ($("alarm").dataset.tag === "quarantine") alarm(null);
+    }
+    return landed;
+  });
+  return copying;
+}
+
+/** May the record on disk be deleted, or written over by a session it is not
+ *  part of? Yes where there was none, or the engine had the whole of it; any
+ *  other goes only once its copy is known to exist, tried for here. */
+function recordKept() {
+  if (bootRecord === null || savedSession === "back") return Promise.resolve(true);
+  return keepCopy();
+}
+
+/** What the strip says of a save this build can't read (`restore_failed`).
+ *  That it is kept, and **start fresh**, only once its copy exists; with the
+ *  copy refused, *try again*, and nothing to press while it is on its way. */
+let unreadWhy = "";
+function unreadStrip() {
+  const fresh = { label: "start fresh", run: startFresh };
+  const again = { label: "try again", run: keepCopy };
+  const says = `This build couldn’t read your saved session (${unreadWhy}), so nothing is being saved over it.`;
+  return {
+    text: copyKey
+      ? `${says} It is kept untouched in this browser’s storage as “${copyKey}” (IndexedDB › auracle › kv). ` +
+        `Reload once a newer build is available to try again, or start fresh and keep the copy.`
+      : says,
+    action: copyKey ? fresh : copying ? null : again,
+    own: true,
+    tag: "quarantine",
+  };
+}
+
 /** Autosave is off, and stays off until the player says otherwise. */
 function startFresh() {
+  if (!copyKey || saveBlocked !== "unparseable") return;
   saveBlocked = null;
   alarm(null);
   note(
-    `Starting fresh. The unreadable session is still in this browser under “${quarantineKey}”, where a newer build may be able to read it.`,
+    `Starting fresh. The unreadable session is still in this browser under “${copyKey}”, where a newer build may be able to read it.`,
   );
   saveNow();
 }
@@ -2753,6 +2831,7 @@ worker.onmessage = (e) => {
       // The bank is duel-able — not full. Hand the app over now and let the
       // remaining patches land behind it; the fill loop yields to the worker's
       // message queue, so everything below is serviced while it runs.
+      if (bootRecord?.session && !savedSession) savedSession = "back"; // the restore is over
       dropBootVeil();
       // The start has failed (`dropBootVeil`), and the veil says so: nothing is
       // dealt, said or opened behind it. The warm start came up over it.
@@ -2829,14 +2908,16 @@ worker.onmessage = (e) => {
     // Boot threw inside the engine worker, so `filled` is not coming, nor
     // `playable` if it has not been. With one of the engine's files lost
     // (`lost`), the start has failed (`startLost`). With the app up and the
-    // engine answering (`filling`), only the rest of the pool is missing.
-    // Otherwise (a browser that will not run it, a restore that threw, a fill
-    // that did with too few sounds to play, or that took the engine with it)
-    // there may be no pool, but a veil left up forever tells the user nothing
-    // at all, so drop it and say what happened. Before the veil is down the
-    // engine may hold half a restored session, and must not save it over the
-    // whole one (`keepSession`). Once it is, the restore was over (`playable`
-    // comes after it): what the player does from there is saved, as ever.
+    // engine answering (`filling`), only the rest of the pool is missing; with
+    // the app up and no answer, the fill took the engine with it, a crash, as
+    // it is on the farm (`worker.onerror`). Otherwise (a browser that will not
+    // run it, a restore that threw, a fill that did with too few sounds to
+    // play) there may be no pool, but a veil left up forever tells the user
+    // nothing at all, so drop it and say what happened. Before the veil is down
+    // the engine may hold half a restored session, and must not save it over
+    // the whole one (`keepSession`). Once it is, the restore was over
+    // (`playable` comes after it): what the player does from there is saved, as
+    // ever, for as long as there is an engine.
     case "boot_failed": {
       if (m.lost) {
         startLost(m.error);
@@ -2847,6 +2928,10 @@ worker.onmessage = (e) => {
         console.error("[auracle] the pool stopped filling:", m.error);
         poolArrived(fillPool, fillPool);
         sayFillStopped();
+        break;
+      }
+      if (booted) {
+        engineCrashed(m.error);
         break;
       }
       keepSession();
@@ -2886,22 +2971,19 @@ worker.onmessage = (e) => {
     // was enough to trigger it.
     //
     // Order matters here: the copy lands *before* anything else can write,
-    // and autosave stays off until the player says "start fresh" or reloads
+    // and autosave stays off until the player says "start fresh", which is
+    // offered only once it has landed (full storage refuses it), or reloads
     // (with a newer build, the next boot reads the record where it is).
     case "restore_failed": {
       // Nothing was restored: the engine fills a fresh pool instead.
       if (!booted) $("boot-sub").textContent = bootSubLine(false);
+      savedSession = "unread";
       saveBlocked = "unparseable";
       clearTimeout(saveTimer);
-      quarantineKey = `state-quarantine-${Date.now()}`;
-      if (bootRecord) idbPut(quarantineKey, bootRecord);
-      alarm(
-        `This build couldn’t read your saved session (${m.status}), so nothing is being saved over it. ` +
-          `It is kept untouched in this browser’s storage as “${quarantineKey}” (IndexedDB › auracle › kv). ` +
-          `Reload once a newer build is available to try again, or start fresh and keep the copy.`,
-        { label: "start fresh", run: startFresh },
-        { stays: true, own: true, tag: "quarantine" },
-      );
+      unreadWhy = m.status;
+      keepCopy();
+      alarmStands = unreadStrip();
+      alarm(null); // puts up what stands
       break;
     }
     // Which clip each input's sounds with an AUDIO IN are measured with
@@ -4518,13 +4600,14 @@ let fillUnsaid = false;
 /** The fill stopped (`boot_failed`, `filling`): the app is up and the
  *  engine answers, so what is missing is the rest of the pool. The error is in
  *  the console. *Save* is said only where a save can land: not with saving
- *  off (`alarm` says that), nor in a browser that keeps nothing. While a save is failing the strip stays the save's, which is worse
- *  news and which RELOAD would lose; this is said once one lands. */
+ *  off (`alarm` says that), nor in a browser that keeps nothing. While a save
+ *  is failing the strip stays the save's, which is worse news and which RELOAD
+ *  would lose; this is said once one lands. */
 function sayFillStopped() {
   fillUnsaid = saveAlarmUp;
   if (fillUnsaid) return;
   alarm(
-    `The pool stopped filling.${saveBlocked || !idbConn ? "" : " You can still play, pick and save."}`,
+    `The pool stopped filling.${saveBlocked || !idbUp ? "" : " You can still play, pick and save."}`,
     { label: "reload", run: () => location.reload() },
     { stays: true },
   );
@@ -6601,7 +6684,9 @@ function boothPrewarmLanded(m) {
  *  downloaded: the next visitor must not inherit the last one's bank. */
 async function boothResetVisitor() {
   clearTimeout(saveTimer);
-  await idbDel("state");
+  // A save this build can't read was nobody's at the booth today, and with
+  // saving off since, nothing of theirs is in it: with no copy it stays.
+  if (savedSession !== "unread" || await keepCopy()) await idbDel("state");
   // The guide pill's steps (`auracle-guide`), and the key they had before it.
   // A model view the last visitor left up by a tap (`auracle-model-view`) goes too.
   for (const k of ["auracle-warmed", "auracle-warm-deferred", "auracle-warm-reoffered", "auracle-played", "auracle-bench-tour", "auracle-view", "auracle-guide", "auracle-perform-steps", "auracle-model-view", "auracle-belief"])
@@ -24622,28 +24707,30 @@ function resetQuestion(session) {
     saved: (session ? session.bank : (views && views.ranked) || []).filter((r) => r.pinned).length,
   });
 }
-/** The session this page was bringing back when its start failed
- *  (`"unrestored"`), as it was saved, or null. The engine runs, and holds part
- *  of it: asked for a copy and a save, it reset the saved sounds that had not
- *  come back with the rest. */
+/** The session this page was bringing back when its start failed, as it was
+ *  saved, or null. An engine that still runs holds part of it: asked for a copy
+ *  and a save, it reset the saved sounds that had not come back with the rest.
+ *  One that has stopped is not needed: the record is here, whole. */
 function sessionNotRestored() {
-  if (saveBlocked !== "unrestored") return null;
+  if (savedSession) return null;
   try {
     const s = JSON.parse(bootRecord.session);
     return Array.isArray(s.profile.log.observations) && Array.isArray(s.bank) ? s : null;
   } catch (_) { return null; }
 }
 /** Reset your taste… (⌘K): the question, with the counts (or what a crashed
- *  engine costs), and its answers. */
+ *  engine costs), and its answers. A save this build couldn't read goes only
+ *  with its copy known to exist (`recordKept`); with none, nothing is reset. */
 function askReset() {
   const session = sessionNotRestored();
-  if (saveBlocked === "crashed") {
+  if (saveBlocked === "crashed" && !session) {
     // No engine to export from or to ask for the bank: say what that costs.
     alarm("Reset your taste? The engine has stopped, so no copy can be downloaded and nothing can " +
       "be kept: every pick, star, saved sound, and generation is forgotten.", {
       label: "reset everything",
       run: async () => {
         clearTimeout(saveTimer);
+        if (!(await recordKept())) return;
         await idbDel("state");
         clearFirstRunMarks();
         reloadAfresh();
@@ -24652,14 +24739,18 @@ function askReset() {
   } else {
     alarm(resetQuestion(session), {
       label: "download & reset",
-      run: () => {
+      run: async () => {
         alarm(null);
         clearTimeout(saveTimer); // a pending autosave would rewrite the record
-        if (session) {
-          downloadProfile(JSON.stringify(session.profile), "before-reset");
+        // As it is now: the question may have been up since before the session
+        // was back, and what was saved since is the engine's to say.
+        const asSaved = sessionNotRestored();
+        if (asSaved) {
+          downloadProfile(JSON.stringify(asSaved.profile), "before-reset");
           finishReset(bootRecord.session);
           return;
         }
+        if (!(await recordKept())) return;
         // A pick still inside its undo window is one of the picks the question
         // counted: it goes into the log, so the copy holds it too.
         commitPendingVote();
@@ -26721,6 +26812,10 @@ function bootSubLine(returning) {
         if (s) { idbPut("state", s); break; }
       }
     }
+    // What this page is booting from, byte for byte. `persistState` keeps it
+    // as `state-prev` before the first overwrite; `restore_failed` quarantines
+    // it.
+    bootRecord = s;
     // index.html's head may have said it already, from the same read.
     const line = bootSubLine(!!(s && s.session));
     $("boot-sub").dataset.said = "1";
@@ -26736,9 +26831,6 @@ function bootSubLine(returning) {
     console.warn("[auracle] farm unavailable; filling serially:", err);
   }
   const saved = await savedRead;
-  // What this page is booting from, byte for byte. `persistState` keeps it as
-  // `state-prev` before the first overwrite; `restore_failed` quarantines it.
-  bootRecord = saved;
   if (saved && saved.ui) {
     // Restore UI prefs before the engine finishes booting. Each by itself: one
     // that is not the shape it was saved in is passed over. It threw here,

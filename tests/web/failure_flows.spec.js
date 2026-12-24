@@ -657,7 +657,7 @@ for (const [what, fault, said] of [
     const seen = await lose(page, /\/nothing$/);
     // With no renderers the page compiles nothing to share: the worker does.
     await app.boot({ wait: false, query: "?farm=0", workerPrefix: fault });
-    await expect(alarmOf(page)).toContainText(said);
+    await app.engine((timeout) => expect(alarmOf(page)).toContainText(said, { timeout }));
     await expect(alarmOf(page)).not.toContainText("connection");
     await expect(alarmOf(page).getByRole("button", { name: "reload" })).toBeVisible();
     await expect(veil(page)).toHaveClass(/\bdone\b/);
@@ -674,15 +674,31 @@ for (const [what, fault, said] of [
 /** Code for the engine worker that makes its boot throw, once, at the message
  *  `when` (an expression of `m`) describes, in place of posting it: an
  *  ordinary error, the engine itself unharmed. */
-const throwAt = (when) => `{
+const throwAt = (when, before = "", error = 'new Error("a fault on purpose")') => `{
   const post = self.postMessage.bind(self);
   self.postMessage = (m, ...rest) => {
     if (!(${when})) return post(m, ...rest);
     self.postMessage = post;
-    throw new Error("a fault on purpose");
+    ${before}
+    throw ${error};
   };
 }\n`;
+/** The same as a trap in the engine: a `RuntimeError`, and every call of the
+ *  engine after it throws what wasm-bindgen says of one that trapped. */
+const trapAt = (when) => throwAt(when,
+  'engine = new Proxy({}, { get: () => () => { throw new Error("recursive use of an object detected"); } });',
+  'new WebAssembly.RuntimeError("unreachable")');
 const msgOf = (page) => alarmOf(page).locator(".al-msg");
+/** A wait on the engine (`app.engine`): the strip says `text`. */
+const stripSays = (page, text) => (timeout) => expect(msgOf(page)).toHaveText(text, { timeout });
+const NOT_SAVED = "Your session is as it was last saved, and nothing since then is being written.";
+/** On the farm a trap is the worker's own uncaught error, and so is each render
+ *  that lands after it, on an engine that is gone; some browsers hand the page
+ *  those too. Those, and no other. */
+function trapsOnly(pageErrors) {
+  expect(pageErrors.filter((e) => !/unreachable|recursive use/.test(e))).toEqual([]);
+  pageErrors.length = 0;
+}
 const savedState = (page) => idb(page, "get", "state");
 const bankOf = (record) => (record ? JSON.parse(record.session).bank.length : 0);
 const picksIn = (record) => (record ? JSON.parse(record.session).profile.log.observations.length : 0);
@@ -706,7 +722,7 @@ for (const [how, query] of [["", "?farm=0"], [" on the farm", ""]]) test(`a rest
   expect(bankOf(whole)).toBeGreaterThan(3);
   const again = await openApp(next);
   await again.boot({ wait: false, query, workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool >= 3') });
-  await expect(alarmOf(next)).toContainText("The audio engine failed to start: a fault on purpose. Your session is as it was last saved, and nothing since then is being written.");
+  await again.engine(stripSays(next, `The audio engine failed to start: a fault on purpose. ${NOT_SAVED}`));
   // The veil is down and the engine answers: asked to save, it would hand
   // over the three.
   await expect(veil(next)).toHaveClass(/\bdone\b/);
@@ -726,7 +742,7 @@ test("a fill that fails once the app is up says that the pool stopped filling, a
   const said = [];
   page.on("console", (m) => { if (m.type() === "error") said.push(m.text()); });
   await app.boot({ workerPrefix: FILL_STOPS });
-  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} You can still play, pick and save.`, { timeout: 60_000 });
+  await app.engine(stripSays(page, `${POOL_STOPPED} You can still play, pick and save.`));
   await expect(alarmOf(page).getByRole("button", { name: "reload" })).toBeVisible();
   // What went wrong is the console's, for a report.
   await expect.poll(() => said.join("\n")).toContain("the pool stopped filling: a fault on purpose");
@@ -741,7 +757,7 @@ test("a fill that fails once the app is up says that the pool stopped filling, a
   expect(picksIn(await savedState(page))).toBe(0);
   await goLevel(page, "evolve");
   const pick = page.locator("#choose-a");
-  await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }));
   await pick.click();
   // The pick's undo window, then the save's debounce.
   await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBeGreaterThan(0);
@@ -749,17 +765,18 @@ test("a fill that fails once the app is up says that the pool stopped filling, a
 
 test("a fill that fails as it ends says the same, over a whole pool", async ({ page, app }) => {
   await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
-  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} You can still play, pick and save.`, { timeout: 60_000 });
+  await app.engine(stripSays(page, `${POOL_STOPPED} You can still play, pick and save.`));
   await app.poolRows();
   await expect(page.locator("#bank-count")).toHaveText("");
 });
 
-test("a fill that takes the engine with it is not said to be the pool's alone", async ({ page, app }) => {
-  // The worker's word for it (`filling`, tests/worker/boot_failed.test.mjs).
-  await app.boot();
-  await app.filled();
-  await app.inject({ type: "boot_failed", error: "unreachable", lost: false, filling: false });
-  await expect(msgOf(page)).toHaveText("The audio engine failed to start: unreachable.");
+// On the farm the first word of it may be the next render's to land.
+for (const [how, query, why] of [["", "?farm=0", "unreachable"], [" on the farm", "", "(unreachable|recursive use of an object detected)"]]) test(`a fill that takes the engine with it${how} is a crash, once the app is up: it did start, and nothing more is saved`, async ({ page, app, pageErrors }) => {
+  await app.boot({ query, workerPrefix: trapAt('m.type === "fill_progress" && playableSaid') });
+  await app.engine(stripSays(page, new RegExp(`^The engine crashed: reload to continue\\. Your session is as it was last saved, and nothing since then is being written \\(.*${why}\\)\\.$`)));
+  await idb(page, "put", "state", { v: 2, session: "as it was" });
+  await savesNothingOver(page, app, { v: 2, session: "as it was" });
+  trapsOnly(pageErrors);
 });
 
 test("while a save is failing the strip stays the save's, and says the pool stopped filling once one lands", async ({ page, app }) => {
@@ -784,7 +801,6 @@ test("while a save is failing the strip stays the save's, and says the pool stop
 });
 
 // ---------- while nothing is being saved, the strip says so ----------
-const NOT_SAVED = "Your session is as it was last saved, and nothing since then is being written.";
 /** A record this build cannot read. */
 const UNREADABLE = { v: 2, session: JSON.stringify({ profile: "written by a build this one is older than", bank: 3 }), ui: { stars: [], cut: [], probe: "seeded-by-test" } };
 /** `record` written where the app reads its save, at an address of the app's
@@ -809,7 +825,7 @@ test("after a restore that fails part way, what takes the strip's place gives it
   await app.filled();
   await goLevel(page, "evolve");
   const pick = page.locator("#choose-a");
-  await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }));
   await pick.click();
   await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBe(1);
   await page.close(); // it writes nothing more
@@ -826,7 +842,7 @@ test("after a restore that fails part way, what takes the strip's place gives it
   const again = await openApp(next);
   await again.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool === 3') });
   const stands = `The audio engine failed to start: a fault on purpose. ${NOT_SAVED}`;
-  await expect(msgOf(next)).toHaveText(stands);
+  await again.engine(stripSays(next, stands));
 
   // A sound opened on the bench whose check finds a runaway: the strip is the
   // mute's, and still says that nothing is saved. The check passes, and the
@@ -868,7 +884,7 @@ test("after a restore that fails part way, what takes the strip's place gives it
 test("a save this build cannot read, then a fill that fails once the app is up: the strip says that nothing is saved", async ({ page, app }) => {
   await seedState(page, UNREADABLE);
   await app.boot({ query: "?farm=0", workerPrefix: FILL_STOPS });
-  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} ${NOT_SAVED}`, { timeout: 60_000 });
+  await app.engine(stripSays(page, `${POOL_STOPPED} ${NOT_SAVED}`));
   await savesNothingOver(page, app, UNREADABLE);
 });
 
@@ -925,7 +941,7 @@ test("PERFORM lost under a page cached from before the start was watched: the st
 test("a first visit whose fill fails before the app is up speaks of no session, and what is done from there is saved", async ({ page, app }) => {
   // There is no session for half of one to be written over.
   await app.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.pool === 4') });
-  await expect(msgOf(page)).toHaveText("The audio engine failed to start: a fault on purpose.");
+  await app.engine(stripSays(page, "The audio engine failed to start: a fault on purpose."));
   await pageHides(page);
   await expect.poll(async () => bankOf(await savedState(page))).toBe(4);
 });
@@ -936,6 +952,184 @@ test("a crash as the app loads for the first time speaks of no session", async (
   await app.stalled();
   await app.inject({ type: "engine_error", request: "init", message: "unreachable", fatal: true });
   await expect(msgOf(page)).toHaveText("The engine crashed: reload to continue (unreachable).");
+});
+
+// ---------- nothing deletes a saved session, or writes over it, without a copy ----------
+
+/** The browser refusing to write any key that starts with `prefix`, as one
+ *  with no storage left does, until the page's `__full` says otherwise. */
+const refuseWrites = (page, prefix) => page.addInitScript((prefix) => {
+  const put = IDBObjectStore.prototype.put;
+  window.__full = prefix;
+  IDBObjectStore.prototype.put = function (...a) {
+    if (window.__full && String(a[1]).startsWith(window.__full)) throw new DOMException("full", "QuotaExceededError");
+    return put.apply(this, a);
+  };
+}, prefix);
+const press = (page, name) => alarmOf(page).getByRole("button", { name }).click();
+const copiesOf = async (page) => (await idb(page, "keys")).filter((k) => String(k).startsWith("state-quarantine-"));
+/** A visit gone, and a new page (`next`, `again` its app) at what it saved
+ *  (`whole`), whose last sound is saved: one that a restore which stops early
+ *  has not got to. */
+async function visitAgain(page, context, app) {
+  await app.boot();
+  await app.filled();
+  await idb(page, "put", "state", null); // the next save is one made now
+  await pageHides(page);
+  await expect.poll(async () => bankOf(await savedState(page))).toBe(40);
+  await page.close(); // it writes nothing more
+  const next = await context.newPage();
+  await seedState(next, null);
+  const left = await savedState(next);
+  const session = JSON.parse(left.session);
+  session.bank.at(-1).pinned = true;
+  const whole = { ...left, session: JSON.stringify(session) };
+  await idb(next, "put", "state", whole);
+  return { next, again: await openApp(next), whole };
+}
+/** Reset's question about a session with nothing counted in it but its one
+ *  saved sound. */
+const ONE_SAVED = "Your 0 picks, 0 stars, 0 cuts, and 0 generations are forgotten, with every sound you haven’t saved. " +
+  "Your 1 saved sound stays. A copy of your taste downloads first.";
+
+test("a save this build cannot read, with no room for its copy: none is claimed and start fresh is not offered, and neither try again nor Reset loses it", async ({ page, app }) => {
+  await refuseWrites(page, "state-quarantine-");
+  await seedState(page, UNREADABLE);
+  await app.boot();
+  const refused = async () => {
+    await expect(msgOf(page)).toContainText("storage is full");
+    await expect(msgOf(page)).toContainText(NOT_SAVED);
+    await expect(alarmOf(page).getByRole("button", { name: "start fresh" })).toHaveCount(0);
+  };
+  await refused();
+  // What stands under that says only what is true of it, and has a way on.
+  await runCommand(page, "Reset your taste…");
+  await press(page, "keep it");
+  await expect(msgOf(page)).toHaveText("This build couldn’t read your saved session (unparseable), so nothing is being saved over it.");
+  await expect(alarmOf(page).getByRole("button", { name: "start fresh" })).toHaveCount(0);
+  await press(page, "try again");
+  await refused();
+  await press(page, "try again");
+  await refused();
+  // Reset would delete it: with no copy, it resets nothing and says why.
+  await runCommand(page, "Reset your taste…");
+  await press(page, "download & reset");
+  await refused();
+  await savesNothingOver(page, app, UNREADABLE);
+  expect(await copiesOf(page)).toEqual([]);
+
+  // Room again, for one copy and not a second: it lands, only now is it said
+  // to be there, and it is all that starting fresh needs.
+  await page.evaluate(() => { window.__full = "state-prev"; });
+  await press(page, "try again");
+  await expect(msgOf(page)).toContainText("It is kept untouched in this browser’s storage as “state-quarantine-");
+  const [key] = await copiesOf(page);
+  await expect(msgOf(page)).toContainText(key);
+  await press(page, "start fresh");
+  await expect.poll(async () => bankOf(await savedState(page)), { timeout: 15_000 }).toBeGreaterThan(3);
+  expect(await idb(page, "get", key)).toEqual(UNREADABLE);
+});
+
+test("a save this build cannot read, with no room for its copy, then a crash: Reset deletes nothing until there is a copy", async ({ page, app }) => {
+  await refuseWrites(page, "state-quarantine-");
+  await seedState(page, UNREADABLE);
+  await app.boot();
+  await app.inject({ type: "engine_error", request: "refine", message: "unreachable", fatal: true });
+  await runCommand(page, "Reset your taste…");
+  await press(page, "reset everything");
+  await expect(msgOf(page)).toContainText("storage is full");
+  await savesNothingOver(page, app, UNREADABLE);
+
+  await page.evaluate(() => { window.__full = false; });
+  await runCommand(page, "Reset your taste…");
+  await Promise.all([page.waitForEvent("load"), press(page, "reset everything")]);
+  const [key] = await copiesOf(page);
+  expect(await idb(page, "get", key)).toEqual(UNREADABLE);
+});
+
+test("a save this build cannot read, with no room for its copy: booth mode's New visitor starts again and leaves it", async ({ page, app }) => {
+  await refuseWrites(page, "state-quarantine-");
+  await seedState(page, UNREADABLE);
+  await app.boot({ query: "?booth=600" });
+  await expect(msgOf(page)).toContainText("storage is full");
+  await Promise.all([page.waitForEvent("load"), page.keyboard.press("Shift+Escape")]);
+  expect(await savedState(page)).toEqual(UNREADABLE);
+});
+
+/** With no farm the start is said to have failed, until something is asked of
+ *  the engine and finds it gone: the app itself may ask first. On the farm the
+ *  trap is heard as it happens. */
+const findsItGone = async (again, next, id) => {
+  await again.engine(stripSays(next, /^The (audio engine failed to start: unreachable|engine crashed: reload to continue)\. Your session is as it was last saved/));
+  await again.post({ type: "edit_begin", id });
+};
+for (const [how, query, finds] of [["", "?farm=0", findsItGone], [" on the farm", "", async () => {}]]) test(`a restore that takes the engine with it${how}: Reset asks about the session as it was saved, copies its taste, and keeps its saved sound`, async ({ page, context, app, pageErrors }) => {
+  const { next, again, whole } = await visitAgain(page, context, app);
+  await again.boot({ wait: false, query, workerPrefix: trapAt('m.type === "fill_progress" && m.stage === 0 && m.pool >= 3') });
+  await finds(again, next, JSON.parse(whole.session).bank[0].id);
+  await again.engine(stripSays(next, /^The engine crashed: reload to continue\. Your session is as it was last saved/));
+  await runCommand(next, "Reset your taste…");
+  await expect(msgOf(next)).toContainText(ONE_SAVED);
+  await savesNothingOver(next, again, whole);
+  const [download] = await Promise.all([
+    next.waitForEvent("download", { timeout: 30_000 }),
+    next.waitForEvent("load", { timeout: 60_000 }),
+    press(next, "download & reset"),
+  ]);
+  expect(JSON.parse(fs.readFileSync(await download.path(), "utf8"))).toEqual(JSON.parse(whole.session).profile);
+  const kept = await savedState(next);
+  expect([picksIn(kept), bankOf(kept), pinsIn(kept)]).toEqual([0, 1, 1]);
+  trapsOnly(pageErrors);
+});
+
+test("Reset asked for while the session is on its way back is about that session, and keeps its saved sound", async ({ page, app }) => {
+  // ⌘K opens over the loading screen, and the engine has nothing yet.
+  await app.stall("init");
+  await seedState(page, { v: 2, session: JSON.stringify({ profile: { log: { observations: [] } }, bank: [{ id: 1 }, { id: 2, pinned: true }], generation: 0 }), ui: {} });
+  await app.boot({ wait: false });
+  await app.stalled();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.locator("#cmdk")).toBeVisible();
+  await runCommand(page, "Reset your taste…");
+  await expect(msgOf(page)).toContainText(ONE_SAVED);
+  const go = alarmOf(page).getByRole("button", { name: "download & reset" });
+  await Promise.all([page.waitForEvent("load"), go.press("Enter")]); // the veil is over it for a pointer
+  expect(JSON.parse((await savedState(page)).session).bank).toEqual([{ id: 2, pinned: true }]);
+});
+
+test("Reset asked for while the session is on its way back, and pressed once it is: a sound saved in between stays too", async ({ page, context, app }) => {
+  const { next, again } = await visitAgain(page, context, app);
+  await again.holdRequests("init");
+  await again.boot({ wait: false });
+  await expect.poll(() => again.count("sent:init")).toBe(1);
+  await next.keyboard.press("ControlOrMeta+k");
+  await expect(next.locator("#cmdk")).toBeVisible();
+  await runCommand(next, "Reset your taste…");
+  await expect(msgOf(next)).toContainText(ONE_SAVED);
+  await again.releaseRequests();
+  await again.booted();
+  await again.filled();
+
+  await runCommand(next, "Save the sound you’re on");
+  await again.engine((timeout) => expect(next.locator('.btab .bt-n[data-n="saved"]')).toHaveText("2", { timeout }));
+  await expect(msgOf(next)).toContainText(ONE_SAVED);
+  await Promise.all([next.waitForEvent("load"), press(next, "download & reset")]);
+  const kept = await savedState(next);
+  expect([picksIn(kept), bankOf(kept), pinsIn(kept)]).toEqual([0, 2, 2]);
+});
+
+test("a session that came back is not written over while the copy of what it came back from is refused", async ({ page, context, app }) => {
+  const { next, again, whole } = await visitAgain(page, context, app);
+  await refuseWrites(next, "state-prev");
+  await again.boot();
+  await pageHides(next);
+  await expect(msgOf(next)).toContainText("storage is full");
+  await savesNothingOver(next, again, whole);
+  await next.evaluate(() => { window.__full = false; });
+  await press(next, "try again");
+  await expect(alarmOf(next)).toHaveClass(/\bhidden\b/);
+  await expect.poll(() => idb(next, "get", "state-prev")).toEqual(whole);
+  await expect.poll(async () => (await savedState(next)).session === whole.session).toBe(false);
 });
 
 // ---------- what a start does not stop at ----------
@@ -953,27 +1147,30 @@ test("saved settings of the wrong shape are passed over one by one, and the app 
   await expect(page.locator("#vol-val")).not.toContainText("NaN");
 });
 
-/** What Chrome does with site data blocked (its cookie setting at *block
- *  all*): reading either store throws, and a database does not open. */
-const blockStorage = (page) => page.addInitScript(() => {
+/** What a browser does with site data blocked: reading either store throws,
+ *  and a database does not open. Chrome (its cookie setting at *block all*)
+ *  says so a moment later; others throw as it is asked for (`atOnce`). */
+const blockStorage = (page, atOnce) => page.addInitScript((atOnce) => {
   const blocked = () => { throw new DOMException("Access is denied for this document.", "SecurityError"); };
   for (const store of ["localStorage", "sessionStorage"]) Object.defineProperty(window, store, { get: blocked });
   IDBFactory.prototype.open = () => {
+    if (atOnce) blocked();
     const req = { error: new DOMException("Internal error.", "UnknownError") };
     setTimeout(() => req.onerror?.({ target: req }), 0);
     return req;
   };
-});
+}, atOnce);
 
-test("with the browser's storage blocked, a pool that stops filling is not said to leave saving on", async ({ page, app }) => {
-  await blockStorage(page);
+for (const [how, atOnce] of [["", false], [" (a database refused at once)", true]]) {
+test(`with the browser's storage blocked${how}, a pool that stops filling is not said to leave saving on`, async ({ page, app }) => {
+  await blockStorage(page, atOnce);
   await app.boot({ workerPrefix: FILL_STOPS });
-  await expect(msgOf(page)).toHaveText(POOL_STOPPED, { timeout: 60_000 });
+  await app.engine(stripSays(page, POOL_STOPPED));
 });
 
-test("with the browser's storage blocked the app starts, and the warm start opens and is skipped", async ({ page, app }) => {
+test(`with the browser's storage blocked${how} the app starts, and the warm start opens and is skipped`, async ({ page, app }) => {
   // Nothing could be lost, and the message blamed the connection.
-  await blockStorage(page);
+  await blockStorage(page, atOnce);
   await app.boot({ wait: false, warmed: false, seen: false });
   await app.booted();
   await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
@@ -983,3 +1180,4 @@ test("with the browser's storage blocked the app starts, and the warm start open
   await expect(page.locator("#warmstart")).toBeHidden();
   await app.toast("Press a key to hear it.");
 });
+}
