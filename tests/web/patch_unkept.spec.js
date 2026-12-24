@@ -2,46 +2,63 @@
 //
 // What this claims:
 //
-// - The page reloaded the moment an edit lands (inside the autosave's 2.5 s)
+// - An edit is saved as it lands, on a page still up and with no word from the
+//   engine, so the page reloaded there and then (inside the autosave's 2.5 s)
 //   opens the sound it is an edit of, with the edit on the bench: the same
 //   tree, the edit bar up with one change, the menu bar's "(edited)", a lock on
 //   a module the edit added, and ↺ going back to the sound as it was opened.
+// - A knob dragged is written once, as it is let go. A lock set on the edit is
+//   written as the page goes, a reload included (but in WebKit).
 // - Back on the bench it is kept like any edit, and an empty socket it left is
 //   empty still. A start on PERFORM opens on it too, and it is what the voices
 //   hold.
-// - A page out of sight writes the edit with no word from the engine, and one
-//   that lands while it is out of sight as it lands; on a phone, and with
+// - A page going out of sight writes a lock set since the last change, and an
+//   edit that lands while it is out of sight as it lands; on a phone, and with
 //   the page closed after that.
-// - An edit kept, taken back or left for another sound does not come back,
-//   whenever the page is reloaded.
+// - An edit kept, taken back or left for another sound does not come back. One
+//   kept is let go only with a session that has the sound it became: until that
+//   is on disk the edit is, whatever is turned next and whichever save lands.
 // - An edit whose sound has left the pool, one the engine refuses, and one it
 //   traps on cost that edit alone: the pool, the other settings and the start
 //   are as they were, and the start after is clean.
+// - An edit there as the engine crashed, in other work or as its sound was
+//   opened, comes back once more, and not after a second crash running.
 // - A sound the player opens while the start is still opening the edit's
 //   stands, and never gets that edit.
-// - Booth mode's New visitor leaves no edit behind.
+// - A reset that keeps a saved sound keeps no edit of it, and booth mode's New
+//   visitor leaves none behind.
 //
 // What is saved and what can be read back is apps/web/tests/unkept.test.mjs's.
-const { test, expect, openApp, bankTab } = require("./fixtures");
-const { openPreset, benchTree, settled } = require("./patch_page");
+const { test, expect, openApp, bankTab, runCommand } = require("./fixtures");
+const { openPreset, benchTree, settled, knobInReach } = require("./patch_page");
+
+// A desktop's window in every browser, WebKit's phone profile (the config's)
+// too, but where a test says a phone.
+test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false });
 
 const bar = (page) => page.locator("#pt-editbar");
 const subject = (page) => page.locator("#rack-subject");
-const savedEdit = async (app) => (await app.savedUi())?.edit ?? null;
+/** What the browser has saved under `key`, or null. */
+const saved = (page, key) => page.evaluate((key) => new Promise((ok, no) => {
+  const req = indexedDB.open("auracle", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("kv");
+  req.onerror = () => no(req.error);
+  req.onsuccess = () => {
+    const get = req.result.transaction("kv").objectStore("kv").get(key);
+    get.onsuccess = () => { req.result.close(); ok(get.result ?? null); };
+    get.onerror = () => no(get.error);
+  };
+}), key);
+/** …the edit not kept, and whether the sound `id` is in the session. */
+const savedEdit = (app) => saved(app.page, "state-edit");
+const inSession = async (app, id) => JSON.parse((await saved(app.page, "state"))?.session ?? '{"bank":[]}').bank.some((e) => Number(e.id) === id);
 
 /** PATCH with the preset `name` open, and saved as one of the pool's sounds:
  *  an edit goes back on a sound the session beside it has. */
 async function openSaved(app, name, how) {
   await openPreset(app, name, how);
   const id = await onBench(app);
-  await expect.poll(() => app.page.evaluate((id) => new Promise((ok) => {
-    const req = indexedDB.open("auracle");
-    req.onerror = () => ok(false);
-    req.onsuccess = () => {
-      const get = req.result.transaction("kv").objectStore("kv").get("state");
-      get.onsuccess = () => { req.result.close(); ok(!!get.result && JSON.parse(get.result.session).bank.some((e) => Number(e.id) === id)); };
-    };
-  }), id), `${name} is in the saved session`).toBe(true);
+  await app.engine((timeout) => expect.poll(() => inSession(app, id), { timeout, message: `${name} is in the saved session` }).toBe(true));
 }
 
 /** One change: the first knob in the page's order turned a step by its key.
@@ -74,18 +91,22 @@ async function nextVisit(app, context, set = async () => {}) {
   return again;
 }
 
-/** What the browser has saved, its edit rewritten by `change`. */
+/** The edit on the bench kept as a new sound, whose id comes back. */
+async function keep(app) {
+  const t = await app.now();
+  await app.page.locator("#improve-check").check();
+  await app.page.locator("#rack-commit").click();
+  return (await app.reply("committed", { after: t })).id;
+}
+
+/** The saved edit rewritten by `change`. */
 const rewriteSaved = (page, change) => page.evaluate((change) => new Promise((ok, no) => {
   const req = indexedDB.open("auracle");
   req.onerror = () => no(req.error);
   req.onsuccess = () => {
     const tx = req.result.transaction("kv", "readwrite");
     const kv = tx.objectStore("kv");
-    kv.get("state").onsuccess = (e) => {
-      const state = e.target.result;
-      Object.assign(state.ui.edit, change);
-      kv.put(state, "state");
-    };
+    kv.get("state-edit").onsuccess = (e) => kv.put({ ...e.target.result, ...change }, "state-edit");
     tx.oncomplete = () => { req.result.close(); ok(); };
     tx.onerror = () => no(tx.error);
   };
@@ -102,15 +123,15 @@ test("a reload right after an edit opens its sound with the edit on the bench: t
   await app.boot();
   await openSaved(app, "Reese");
   const asOpened = await benchTree(app);
-  await edit(app);
-  // …and a module the edit adds, locked: the sound itself has nothing for that
+  // The engine saves nothing more: what comes back was saved without it.
+  await app.holdRequests("save");
+  // A module the edit adds, locked: the sound itself has nothing for that
   // lock to be on.
   const filters = page.locator('#rack-svg .rack-controls g.mod-group[data-kind="filter"]');
   const before = await filters.count();
   await filters.first().focus();
   await filters.first().locator(".mod-menu-btn").click();
   await page.locator("#ctx-menu .cm-item").filter({ hasText: /^duplicate/ }).click();
-  await expect(page.locator("#pt-ed-n")).toHaveText("2 changes");
   await settled(app);
   await expect(filters).toHaveCount(before + 1);
   for (let i = 0; i <= before; i++) {
@@ -120,6 +141,8 @@ test("a reload right after an edit opens its sound with the edit on the bench: t
   const locked = page.locator("#rack-svg .rack-plates .mod-plate.locked");
   await expect(locked).toHaveCount(before + 1);
   const said = /\d+ locked/.exec(await page.locator("#rack-meta").textContent())[0];
+  await edit(app);
+  await expect(page.locator("#pt-ed-n")).toHaveText("2 changes");
   const edited = await benchTree(app);
   const id = await onBench(app);
 
@@ -148,6 +171,48 @@ test("a reload right after an edit opens its sound with the edit on the bench: t
   expect(await savedEdit(app)).toBeNull();
 });
 
+test("a knob dragged is saved as it is let go, and only then", async ({ page, app }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.__edits = 0;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (key === "state-edit") window.__edits += 1;
+      return put.call(this, value, key);
+    };
+  });
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await app.holdRequests("save");
+  const writes = () => page.evaluate(() => window.__edits);
+  const before = await writes();
+  const knob = await knobInReach(page);
+  await page.mouse.move(knob.x, knob.y);
+  await page.mouse.down();
+  await page.mouse.move(knob.x, knob.y - 40, { steps: 30 });
+  await page.mouse.move(knob.x, knob.y - 20, { steps: 30 });
+  expect(await writes()).toBe(before);
+  await page.mouse.up();
+  await settled(app);
+  const turned = await benchTree(app);
+  await expect.poll(async () => (await savedEdit(app))?.tree).toBe(turned);
+  expect(await writes()).toBe(before + 1);
+});
+
+test("a lock set on an edit is saved as the page reloads", async ({ page, app, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit drops a write made as the page reloads");
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await app.holdRequests("save");
+  await edit(app);
+  await page.locator('#rack-svg .rack-controls g.mod-group[data-kind="filter"]').first().focus();
+  await page.keyboard.press("l");
+  const locked = page.locator("#rack-svg .rack-plates .mod-plate.locked");
+  await expect(locked).toHaveCount(1);
+  await app.reload();
+  await opened(app);
+  await expect(locked).toHaveCount(1);
+});
+
 test("an edit that came back is kept like any other, its empty socket still empty", async ({ page, app }) => {
   await app.boot();
   await openSaved(app, "Glass Pad");
@@ -173,10 +238,7 @@ test("an edit that came back is kept like any other, its empty socket still empt
   await app.reload();
   await opened(app);
   const edited = await benchTree(app);
-  await page.locator("#improve-check").check();
-  await page.locator("#rack-commit").click();
-  const kept = await app.reply("committed");
-  expect(kept.id).toBeGreaterThan(id);
+  expect(await keep(app)).toBeGreaterThan(id);
   await expect(bar(page)).toBeHidden();
   expect(await benchTree(app)).toBe(edited);
   await expect.poll(() => savedEdit(app)).toBeNull();
@@ -219,10 +281,8 @@ test("an edit kept, or left for another sound, doesn't come back", async ({ page
   await openPreset(app, "Glass Pad");
   await edit(app);
   await expect.poll(() => savedEdit(app)).not.toBeNull();
-  await page.locator("#improve-check").check();
-  const t = await app.now();
-  await page.locator("#rack-commit").click();
-  await app.reply("committed", { after: t });
+  const kept = await keep(app);
+  await app.engine((timeout) => expect.poll(() => inSession(app, kept), { timeout }).toBe(true));
   // Kept, then turned and put back: the sound as it was kept, so no edit,
   // though it isn't the one that was opened.
   await edit(app);
@@ -232,6 +292,50 @@ test("an edit kept, or left for another sound, doesn't come back", async ({ page
   await opened(app);
   await expect(bar(page)).toBeHidden();
   expect(await savedEdit(app)).toBeNull();
+});
+
+for (const [then, more] of [["", async () => {}], [", then turned", (app) => edit(app)]]) test(`an edit kept${then} is still there after a reload before the sound it became is saved`, async ({ page, app }) => {
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await edit(app);
+  await expect.poll(() => savedEdit(app)).not.toBeNull();
+  const edited = await benchTree(app);
+  // The save that would have the new sound in it never comes.
+  await app.holdRequests("save");
+  const kept = await keep(app);
+  await more(app);
+  await app.reload();
+  await opened(app);
+  expect(await inSession(app, kept)).toBe(false);
+  expect(await benchTree(app)).toBe(edited);
+  await expect(subject(page)).toHaveText("Glass Pad (edited)");
+});
+
+test("a save on its way as an edit is kept lands without the sound it became, and the edit stays", async ({ page, app }) => {
+  // The page hears of a write that has landed when the test says so.
+  await page.addInitScript(() => {
+    const was = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete");
+    window.__landed = null;
+    Object.defineProperty(IDBTransaction.prototype, "oncomplete", {
+      ...was,
+      set(f) { was.set.call(this, (e) => (window.__landed ? window.__landed.push(() => f.call(this, e)) : f.call(this, e))); },
+    });
+  });
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await edit(app);
+  await expect.poll(() => savedEdit(app)).not.toBeNull();
+  const edited = await benchTree(app);
+  const t = await app.now();
+  await page.evaluate(() => { window.__landed = []; window.dispatchEvent(new Event("pagehide")); });
+  await app.reply("saved", { after: t });
+  await app.holdRequests("save");
+  const kept = await keep(app);
+  expect(await page.evaluate(() => { const landed = window.__landed; window.__landed = null; landed.forEach((f) => f()); return landed.length; })).toBeGreaterThan(0);
+  await app.reload();
+  await opened(app);
+  expect(await inSession(app, kept)).toBe(false);
+  expect(await benchTree(app)).toBe(edited);
 });
 
 test("a sound opened while the start is still opening the edit's stands, and never gets that edit", async ({ page, app, context }) => {
@@ -293,27 +397,87 @@ test("an edit the engine traps on stops one start, not every one", async ({ page
   expect(await again.savedUi(), "the session is still there").not.toBeNull();
 });
 
+for (const [when, op, laid] of [
+  // The cables' levels, measured for a rack on show: other work.
+  ["with it on the bench", "cable_levels", 1],
+  ["as its sound was opened", "edit_begin", 0],
+]) test(`an edit the engine crashed ${when} comes back, and not after a second crash running`, async ({ app, context }) => {
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await edit(app);
+  await expect.poll(() => savedEdit(app)).not.toBeNull();
+  const edited = await benchTree(app);
+  const crashes = async (from) => {
+    const next = await nextVisit(from, context, (n) => n.fail(op, { fatal: true }));
+    await next.engine((timeout) => expect(next.page.locator("#alarm")).toContainText("The engine crashed", { timeout }));
+    expect(await next.sentCount("edit_set_tree")).toBe(laid);
+    return next;
+  };
+  let visit = await crashes(app);
+  // One crash, and the edit is back: a visit that doesn't crash ends the count.
+  visit = await nextVisit(visit, context);
+  await opened(visit);
+  expect(await benchTree(visit)).toBe(edited);
+  await expect.poll(async () => (await savedEdit(visit))?.crashes ?? 0).toBe(0);
+  visit = await crashes(await crashes(visit));
+  // Two running: the start after goes without it, whole.
+  visit = await nextVisit(visit, context);
+  await visit.toast(/^That edit to Glass Pad didn’t happen: the engine crashed/);
+  await visit.filled();
+  await opened(visit);
+  expect(await visit.sentCount("edit_set_tree")).toBe(0);
+  await expect(bar(visit.page)).toBeHidden();
+  await expect(visit.page.locator("#alarm")).toBeHidden();
+  await expect.poll(() => savedEdit(visit)).toBeNull();
+});
+
+test("a reset keeps a saved sound, and no edit of it", async ({ page, app }) => {
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  const id = await onBench(app);
+  await bankTab(page, "pool");
+  const row = page.locator(`#bank-list .bank-item[data-id="${id}"]`);
+  const t = await app.now();
+  await row.hover();
+  await row.locator(".bi-save").click();
+  expect((await app.reply("pinned", { after: t })).pinned).toBe(true);
+  await edit(app);
+  await expect.poll(() => savedEdit(app)).not.toBeNull();
+  await runCommand(page, "Reset your taste…");
+  await Promise.all([
+    page.waitForEvent("load", { timeout: 60_000 }),
+    page.locator("#alarm").getByRole("button", { name: "download & reset" }).click(),
+  ]);
+  expect(await inSession(app, id)).toBe(true);
+  expect(await savedEdit(app)).toBeNull();
+});
+
 test("booth mode's New visitor leaves no edit behind", async ({ page, app }) => {
   await app.boot({ query: "?booth=600" });
   await openSaved(app, "Glass Pad");
   await edit(app);
   await Promise.all([page.waitForEvent("load"), page.keyboard.press("Shift+Escape")]);
   expect(await app.savedUi()).toBeNull();
+  expect(await savedEdit(app)).toBeNull();
 });
 
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 402, height: 725 } });
 
-  test("an edit is saved as the page goes out of sight, and one that lands after that as it lands, with nothing asked of the engine", async ({ page, app, context }) => {
+  test("a lock is saved with the edit as the page goes out of sight, and an edit that lands after that as it lands, with nothing asked of the engine", async ({ page, app, context }) => {
     await app.boot();
     await openSaved(app, "Glass Pad", { finger: true });
     // From here the engine saves nothing more, as on a page put to sleep.
     await app.holdRequests("save");
     await edit(app);
-    await outOfSight(page);
     const first = await benchTree(app);
     await expect.poll(async () => (await savedEdit(app))?.tree).toBe(first);
-    // Another, still at the engine as the page goes out of sight.
+    await page.locator('#rack-svg .rack-controls g.mod-group[data-kind="filter"]').first().focus();
+    await page.keyboard.press("l");
+    await expect(page.locator("#rack-svg .rack-plates .mod-plate.locked")).toHaveCount(1);
+    await outOfSight(page);
+    await expect.poll(async () => (await savedEdit(app))?.locks.length).toBeGreaterThan(0);
+    // Another edit, with the page out of sight.
     await edit(app);
     const second = await benchTree(app);
     expect(second).not.toBe(first);

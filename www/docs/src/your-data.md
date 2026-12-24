@@ -40,12 +40,14 @@ It is kept as you play:
 | Your inputs | Which microphone or interface each AUDIO IN input number means: the browser’s id for it and its name |
 | Taste over time | What the model posted at each of your last 200 moments (picks, stars, cuts, redraws): TASTE’s track and LEARNING’s **REPLAY**. A reset clears it, and a taste file doesn’t carry it |
 
-An edit is saved within a few seconds of your last change, and at once when you
-leave the page or put it in the background. Two things are not: a change the
-engine hasn’t answered yet as you close the page, and an edit to a sound that
-joined the pool only seconds before. If the sound you were editing is no
-longer in the pool, or a later version can’t read the edit, the edit is lost
-and the rest of the session is not.
+An edit is saved as each change lands on the sound: let go of a knob, and it’s
+saved a moment later. A sound you keep as new is saved within a few seconds;
+close the page before that, and the edit comes back instead, to keep again.
+What isn’t saved is a change still on its way as you close the page, and an
+edit to a sound that joined the pool only seconds before, or made in the first
+seconds of a first visit. If the sound you were editing is no longer in the
+pool, a later version can’t read the edit, or the engine crashes twice running
+with it open, the edit is lost and the rest of the session is not.
 
 AUDIO IN’s input is played and measured in the tab, and only the clips are
 kept. Monitoring is never kept: it starts off every time.

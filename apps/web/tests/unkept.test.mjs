@@ -1,8 +1,8 @@
 // The edit not kept yet (apps/web/unkept.js, #693): what is saved of it, and
-// whether what a record holds can go back on the bench.
+// whether what was saved can go back on the bench.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { editOf, readEdit, sameEdit, withEdit } from "../unkept.js";
+import { crashedWith, crashesStarts, editOf, readEdit, sameEdit } from "../unkept.js";
 
 const bench = (over = {}) => ({
   of: 7, dirty: true, tree: '{"a":2}', own: '{"a":1}', makeup: 1.5, vetOk: true, why: null,
@@ -26,7 +26,7 @@ test("an edit that failed its vet is saved without a makeup, so the voices wait 
   assert.equal(editOf(bench({ makeup: 0 })).makeup, null);
 });
 
-test("what was saved reads back as the same edit, through the record's copy", () => {
+test("what was saved reads back as the same edit, through the store's copy", () => {
   const edit = editOf(bench({ why: "taken offer" }));
   assert.deepEqual(readEdit(structuredClone(edit)), edit);
 });
@@ -56,20 +56,27 @@ test("two edits are the same only where every part is", () => {
   }
 });
 
-test("a record takes the edit and keeps the rest as it was saved", () => {
-  const record = { v: 2, session: "S", ui: { vol: 0.5, cut: [3] } };
-  const edit = editOf(bench());
-  const next = withEdit(record, edit);
-  assert.deepEqual(next, { v: 2, session: "S", ui: { vol: 0.5, cut: [3], edit } });
-  assert.equal(record.ui.edit, undefined, "the record handed in is not changed");
-  // …and lets it go.
-  assert.deepEqual(withEdit(next, null).ui, { vol: 0.5, cut: [3], edit: null });
+test("a crash is counted against the edit this start brought back, and against no other", () => {
+  const back = editOf(bench());
+  const once = crashedWith(structuredClone(back), back);
+  assert.deepEqual(once, { ...back, crashes: 1 });
+  // What the player has locked since goes along.
+  assert.deepEqual(crashedWith({ ...back, locks: [] }, back), { ...back, locks: [], crashes: 1 });
+  // The next start reads the count, and the bench's own edit has none.
+  const again = readEdit(structuredClone(once));
+  assert.equal(again.crashes, 1);
+  assert.deepEqual(crashedWith(back, again), { ...back, crashes: 2 });
+  assert.ok(!sameEdit(back, again), "brought back, it is saved without the count");
+  assert.equal(crashedWith(null, back), null, "nothing on the bench");
+  assert.equal(crashedWith(back, null), null, "nothing brought back");
+  assert.equal(crashedWith({ ...back, tree: "{}" }, back), null, "turned since");
+  assert.equal(crashedWith({ ...back, of: 8 }, back), null, "an edit of another sound");
 });
 
-test("nothing is written where there is no record, or it holds that edit already", () => {
+test("an edit there in two crashes running is not brought back again, and one crash costs nobody an edit", () => {
   const edit = editOf(bench());
-  assert.equal(withEdit(null, edit), null);
-  assert.equal(withEdit({ v: 2, session: "S" }, null), null);
-  assert.equal(withEdit({ session: "S", ui: { edit } }, structuredClone(edit)), null);
-  assert.deepEqual(withEdit({ session: "S" }, edit), { session: "S", ui: { edit } });
+  assert.ok(!crashesStarts(edit));
+  assert.ok(!crashesStarts(readEdit({ ...edit, crashes: 1 })));
+  assert.ok(crashesStarts(readEdit({ ...edit, crashes: 2 })));
+  for (const crashes of [undefined, null, "no", -1, NaN]) assert.deepEqual(readEdit({ ...edit, crashes }), edit, String(crashes));
 });

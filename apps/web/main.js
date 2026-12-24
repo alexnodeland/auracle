@@ -164,7 +164,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //    refit.js: what a refit landing does.
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
 //    finger wide (#518): as many octaves as fit, or C to B.
-//  - unkept.js: the bench's edit not kept yet, in the saved record (#693).
+//  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -181,7 +181,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { editOf, readEdit, sameEdit, withEdit },
+  { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -1671,10 +1671,16 @@ function setLiveMuted(on) {
 
 // ---------- persistence (IndexedDB autosave) ----------
 // One record under `state`: `{v: 2, session: <engine SessionState JSON>, ui:
-// {edit, stars, cut, vol, oct, perf, …}}`. A v1 record is the same two fields with
+// {stars, cut, vol, oct, perf, …}}`. A v1 record is the same two fields with
 // no `v`, and is read exactly as before. The version is the UI's, not the
 // engine's — `SessionState` carries its own `schema` — and exists so a later
 // change to the `ui` blob has something to branch on rather than sniffing.
+//
+// Beside it, `state-edit` holds the edit on the bench that has not been kept,
+// or null (`writeEdit`): a key of its own, because it is written as each edit
+// lands, and the whole record is too much to copy for that. It is an edit of a
+// sound in that session, so what writes `state` or deletes it does the same to
+// this, in the one transaction.
 //
 // Two more keys keep this honest:
 //
@@ -1745,8 +1751,9 @@ async function idbGet(key) {
  *  it: a quota the browser has run out of is a condition the player has to be
  *  told about, because every autosave from then on is a save that did not
  *  happen. `spare`: a write the session is saved without, refused in the
- *  console alone. */
-async function idbPut(key, value, { spare = false } = {}) {
+ *  console alone. `edit`: what `state-edit` holds from then on, with it or not
+ *  at all; left out, that key stays as it is. */
+async function idbPut(key, value, { spare = false, edit } = {}) {
   const db = await idbOpen();
   if (!db) return false;
   const refused = (err) => {
@@ -1758,6 +1765,7 @@ async function idbPut(key, value, { spare = false } = {}) {
     try {
       tx = db.transaction("kv", "readwrite");
       tx.objectStore("kv").put(value, key);
+      if (edit !== undefined) tx.objectStore("kv").put(edit, "state-edit");
       // Nothing follows it. Said here, a write made as the page goes lands
       // (measured in Chromium, which dropped it otherwise, and in Firefox).
       tx.commit?.();
@@ -1776,7 +1784,9 @@ async function idbDel(key) {
   return new Promise((resolve) => {
     let tx;
     try {
-      tx = db.transaction("kv", "readwrite").objectStore("kv").delete(key);
+      const kv = db.transaction("kv", "readwrite").objectStore("kv");
+      if (key === "state") kv.delete("state-edit");
+      tx = kv.delete(key);
     } catch (_) {
       return resolve();
     }
@@ -1863,6 +1873,10 @@ let copying = null;
  *  `finishReset`, and a start adopts an older name's where there is none.) */
 async function persistState(record) {
   if (saveBlocked) return;
+  const kept = keptUnsaved;
+  // A sound kept from here on is not in this session: the edit it was kept
+  // from stays as it is saved, for the next one.
+  const whole = () => keptUnsaved === kept;
   if (bootRecord && !bootRecordPassed) {
     // Before, not after: a copy must exist by the time `state` is overwritten.
     // Refused, the save goes on where the session is back or has a copy
@@ -1872,8 +1886,9 @@ async function persistState(record) {
     bootRecordPassed = await idbPut("state-prev", bootRecord, { spare });
     if (!bootRecordPassed && !spare) return;
   }
-  lastRecord = record;
-  if (await idbPut("state", record)) {
+  if (whole()) editSaved = unkeptEdit();
+  if (await idbPut("state", record, whole() ? { edit: editSaved } : {})) {
+    if (whole()) keptUnsaved = null;
     bootRecordPassed = true;
     saveLanded();
   }
@@ -2088,20 +2103,25 @@ function saveNow() {
   send({ type: "save" });
 }
 
-// The edit on the bench that has not been kept yet (#693) is the page's part
-// of the record (`ui.edit`, unkept.js): the engine saves the sound it is an
-// edit of, never the bench.
+// The edit on the bench that has not been kept yet (#693) is the page's to save
+// (`state-edit`, unkept.js): the engine saves the sound it is an edit of, never
+// the bench.
 //
-// The record this page last wrote, or the one it booted from once that session
-// is back: what the edit alone is written into as the page goes.
-let lastRecord = null;
+// What is saved of it, or undefined while no session of this page's is on disk
+// for it to be an edit in: a first visit's, until its first save.
+let editSaved;
 // The bench's sound itself, as it was opened or kept: an edit back at this
 // tree is none. (`openedTreeJson` stays the sound's from before a keep.)
 let ownTreeJson = null;
-// The edit the record came with, until it is on the bench again or is not
+// The edit the last visit left, until it is on the bench again or is not
 // going to be: `{edit, tick, sent}`, with the open it waits for
 // (`benchPendingTick`) and whether it has gone to the engine.
 let editBack = null;
+// The edit this start went to bring back, for as long as the visit lasts.
+let broughtBack = null;
+// The sound last kept, until a session that has it is on disk. Until then the
+// edit it was kept from is all that is saved of it, and stays.
+let keptUnsaved = null;
 function unkeptEdit() {
   // Still on its way back, it is what a save made meanwhile holds.
   if (editBack) return editBack.edit;
@@ -2110,32 +2130,35 @@ function unkeptEdit() {
     vetOk: wb.vetOk, why: benchDirtyWhy, locks: wb.locks, holes: placeholderUids,
   });
 }
-/** The edit as it stands, written into the last record at once and with no
- *  word to the engine: its reply would find the page gone. */
-function writeEdit() {
-  if (saveBlocked || !booted) return;
-  const next = withEdit(lastRecord, unkeptEdit());
-  if (!next) return;
-  lastRecord = next;
-  idbPut("state", next, { spare: true });
+/** The edit as it stands (or `edit`), saved at once by itself and with no word
+ *  to the engine: its reply could find the page gone. */
+function writeEdit(edit = unkeptEdit()) {
+  if (saveBlocked || !booted || editSaved === undefined || keptUnsaved !== null || sameEdit(editSaved, edit)) return;
+  editSaved = edit;
+  idbPut("state-edit", edit, { spare: true });
 }
-/** After every reply about the bench: an edit made, kept, taken back or left
- *  behind is saved by the debounce like the rest, or at once on a page out of
- *  sight, which may never get those 2.5 s. A save already due is left due:
- *  put off by each edit, it would never come while the knobs keep turning. */
+/** After every reply about the bench: an edit made, taken back or left behind
+ *  is written there and then, not as the page goes, since Safari drops a write
+ *  made during a reload. One reply is one gesture (a knob is sent when it is
+ *  let go), and nothing waits for the write. The rest is saved by the debounce,
+ *  or at once on a page out of sight, which may never get those 2.5 s. A save
+ *  already due is left due: put off by each edit, it would never come while the
+ *  knobs keep turning. */
 function editMoved() {
-  if (sameEdit(lastRecord?.ui?.edit, unkeptEdit())) return;
-  if (document.visibilityState !== "hidden") {
-    if (saveTimer === null) scheduleSave();
-    return;
-  }
+  if (sameEdit(editSaved, unkeptEdit())) return;
   writeEdit();
-  saveNow();
+  if (document.visibilityState === "hidden") saveNow();
+  else if (saveTimer === null) scheduleSave();
 }
 /** The sound a start opens first: the one an edit was left on, where that
- *  session is back and still has it, or the top of the pool. */
+ *  session is back and still has it, or the top of the pool. An edit that was
+ *  there as the last two starts crashed is dropped, and said. */
 function firstSound() {
-  const here = editBack && editBack.tick == null && savedSession === "back" && views.ranked.some((r) => r.id === editBack.edit.of);
+  let here = editBack && editBack.tick == null && savedSession === "back" && views.ranked.some((r) => r.id === editBack.edit.of);
+  if (here && crashesStarts(editBack.edit)) {
+    note(`That edit to ${nameOf(editBack.edit.of)} didn’t happen: the engine crashed`, { urgent: true });
+    here = false;
+  }
   if (!here) editBack = null;
   return here ? editBack.edit.of : views.ranked[0].id;
 }
@@ -2156,9 +2179,9 @@ function layEditBack(m) {
     performRestore("redo");
   }
 }
-/** The engine would not take it: the edit alone is lost, and leaves the record
- *  now, so no later start meets it again (one that trapped the engine would
- *  stop every one). */
+/** The engine would not take it, or trapped as it did: the edit alone is lost,
+ *  and what is saved of it goes now, so no later start meets it again. (A trap in
+ *  other work may not be its doing, and is only counted: `engineCrashed`.) */
 function editBackRefused() {
   if (!editBack?.sent) return;
   editBack = null;
@@ -2167,7 +2190,6 @@ function editBackRefused() {
 }
 function uiState() {
   return {
-    edit: unkeptEdit(),
     stars: [...starsById],
     cut: [...cutIds],
     vol: volume,
@@ -2950,7 +2972,7 @@ worker.onmessage = (e) => {
       // remaining patches land behind it; the fill loop yields to the worker's
       // message queue, so everything below is serviced while it runs.
       if (bootRecord?.session && !savedSession) savedSession = "back"; // the restore is over
-      if (savedSession === "back") lastRecord ??= bootRecord;
+      if (savedSession === "back") editSaved ??= editBack?.edit ?? null;
       dropBootVeil();
       // The start has failed (`dropBootVeil`), and the veil says so: nothing is
       // dealt, said or opened behind it. The warm start came up over it.
@@ -4105,6 +4127,7 @@ worker.onmessage = (e) => {
         wb.subjectId = m.id;
         wb.dirty = false;
         ownTreeJson = benchTreeJson;
+        keptUnsaved = m.id;
         benchDirtyWhy = null;
         // The bench is now a different patch — the child this commit inserted
         // — and everything keyed by subject has to be told, or it stays filed
@@ -4276,6 +4299,7 @@ worker.onmessage = (e) => {
       if (wb.subjectId == null && benchPending == null && presetClicks.size === 0 && views.ranked && views.ranked.length > 0) {
         openOnBench(firstSound(), { auto: true });
         if (editBack) editBack.tick = benchPendingTick;
+        broughtBack = editBack?.edit ?? null;
       } else if (editBack && editBack.tick == null && views.ranked?.length) {
         editBack = null; // the player has opened something: that stands
         editMoved();
@@ -4666,6 +4690,14 @@ let engineDown = false;
 // The engine has answered `init` (`ready`): its worker and its binary arrived.
 let engineUp = false;
 function engineCrashed(message) {
+  // An edit this start brought back, on the bench or on its way there: what is
+  // saved of it says it was there, before saving goes off, so that one which
+  // stops the engine cannot stop every start (`firstSound`).
+  const crashed = broughtBack && crashedWith(unkeptEdit(), broughtBack);
+  if (crashed) {
+    writeEdit(crashed);
+    editBack = null; // counted, not refused
+  }
   releaseEverything(message);
   saveBlocked = "crashed";
   clearTimeout(saveTimer);
@@ -6876,7 +6908,7 @@ async function boothResetVisitor() {
   clearTimeout(saveTimer);
   // A save this build can't read was nobody's at the booth today, and with
   // saving off since, nothing of theirs is in it: with no copy it stays.
-  lastRecord = null; // …and the reload's own save as the page goes writes none back
+  editSaved = undefined; // …and the page writes no edit back as it goes
   if (savedSession !== "unread" || await keepCopy()) await idbDel("state");
   // The guide pill's steps (`auracle-guide`), and the key they had before it.
   // A model view the last visitor left up by a tap (`auracle-model-view`) goes too.
@@ -7585,10 +7617,11 @@ window.addEventListener("blur", () => {
 // closed or reloaded. The vote is committed first so the save that follows it
 // through the worker's serial queue contains it.
 //
-// The edit not kept yet needs no engine and is written first, by itself
-// (`writeEdit`), so it lands however the page goes. An edit still at the
-// engine is not in it: hidden, the page writes it when its reply comes
-// (`editMoved`); closed, that edit is lost.
+// The edit not kept yet needs no engine and is on disk already
+// (`editMoved`); what has changed since its last reply (a lock) is written
+// here, by itself, and lands but in Safari as it reloads or closes. An edit
+// still at the engine is in neither: hidden, the page writes it when its reply
+// comes; closed, that edit is lost.
 function saveOnLeave() {
   commitAndSettle();
   writeEdit();
@@ -25171,7 +25204,7 @@ async function finishReset(json) {
         holes: theirs(ui.holes),
         marks: theirs(ui.marks),
       },
-    });
+    }, { edit: null });
   } else {
     await idbDel("state");
   }
@@ -27158,6 +27191,7 @@ function bootSubLine(returning) {
   // say first (its head reads the save before this module has run); this
   // read confirms it from BOOT_POOL, and covers a save adopted from an older
   // name.
+  const editRead = idbGet("state-edit");
   const savedRead = (async () => {
     let s = await idbGet("state");
     if (s === null) {
@@ -27191,6 +27225,8 @@ function bootSubLine(returning) {
     console.warn("[auracle] farm unavailable; filling serially:", err);
   }
   const saved = await savedRead;
+  const edit = saved && readEdit(await editRead);
+  if (edit) editBack = { edit, tick: null, sent: false };
   if (saved && saved.ui) {
     // Restore UI prefs before the engine finishes booting. Each by itself: one
     // that is not the shape it was saved in is passed over. It threw here,
@@ -27221,10 +27257,6 @@ function bootSubLine(returning) {
       () => restoreBookmarks(ui.marks),
       () => restoreLocks(ui.locks),
       () => restoreHoles(ui.holes),
-      () => {
-        const edit = readEdit(ui.edit);
-        if (edit) editBack = { edit, tick: null, sent: false };
-      },
       () => { if (taste) taste.restore(ui.taste); },
       // `selectBank` re-applies `aria-selected`, which the markup hard-codes
       // onto the first tab — restoring the variable alone would leave the

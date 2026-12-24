@@ -356,9 +356,11 @@ to a pinned `role="alert"` strip that stays until resolved.
   fresh** or reloads under a build that can read it. `idbPut` resolves on
   transaction completion and reports a refused write — a full quota used to
   fail in silence — through the same alert strip. One connection is kept for
-  the life of the page. The bench's edit not kept yet is in `ui.edit`, and is
-  the one part written as the page goes with nothing asked of the engine
-  (`unkept.js`; `docs/architecture/web-runtime.md` § An edit not kept yet).
+  the life of the page. A fourth key, `state-edit`, holds the bench's edit not
+  kept yet, or null: written by itself as each edit lands, with nothing asked
+  of the engine, and in the same transaction as `state` whenever that is
+  written or deleted (`unkept.js`;
+  `docs/architecture/web-runtime.md` § An edit not kept yet).
 
 - **Hit targets are measured, not eyeballed.** Two controls turned out to be
   much smaller than they looked, both because an SVG shape only hit-tests

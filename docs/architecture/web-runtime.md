@@ -1721,29 +1721,41 @@ through one ordered lane in `main.js`:
 ### An edit not kept yet
 
 The engine saves the pool, the log and the history, never the bench, so an
-edit that has not been kept is the page's to save (#693). It is `ui.edit` in
-the one record: the sound's id, the tree (the engine's own text from the last
-bench reply, `benchTreeJson`, never serialized again), its makeup if it passed
-its vet, *taken offer* if that is what it is, its locks and its empty sockets.
-What counts as an edit and what can be read back are `unkept.js`'s, pure. A
-bench whose tree is the sound's own again, as opened or as last kept
-(`ownTreeJson`), holds none. The undo history is not saved.
+edit that has not been kept is the page's to save (#693). It has a key of its
+own beside the record, `state-edit`: the sound's id, the tree (the engine's own
+text from the last bench reply, `benchTreeJson`, never serialized again), its
+makeup if it passed its vet, *taken offer* if that is what it is, its locks and
+its empty sockets; or null. What counts as an edit and what can be read back
+are `unkept.js`'s, pure. A bench whose tree is the sound's own again, as opened
+or as last kept (`ownTreeJson`), holds none. The undo history is not saved.
 
-- **When it is written.** Every bench reply asks whether the edit on record is
-  still the bench's (`editMoved`), and a difference, a cleared one included,
-  goes through the autosave's 2.5 s debounce, without putting off a save
-  already due: steady editing would hold back everyone's. As the page goes (`saveOnLeave`)
-  the edit alone is written into the last record this page wrote or booted
-  from (`writeEdit`, `lastRecord`), with nothing asked of the engine, whose
-  reply would find the page gone. The rest of that record stays as it was
-  saved: page state newer than its session could name a sound the session has
-  not got. `idbPut` commits its transaction itself, or Chromium drops a write
-  made as the page goes. On a page already hidden a bench reply writes at once.
+- **When it is written.** Every bench reply asks whether the edit saved is
+  still the bench's (`editMoved`), and a difference, none included, is written
+  there and then (`writeEdit`), with the full save left to its 2.5 s debounce
+  (one already due is not put off: steady editing would hold back everyone's).
+  Not as the page goes: a write made in `pagehide` or `visibilitychange` during
+  a reload or a close does not land in WebKit, and in Chromium it did not until
+  `idbPut` committed its transaction itself. A knob is sent when it is
+  let go, so that is once a gesture and never per frame of a drag. As the page
+  goes (`saveOnLeave`) what changed with no reply, a lock, is written too; in
+  WebKit that lands only on the way to the background.
+- **Why a key of its own.** A write copies its value on the main thread, and
+  the record grows with what has been taught: rewriting it took 1.5 ms on a new
+  session with a full pool, 2.5 ms after 30 picks, and 9.5 ms with TASTE's
+  history filled to its 200 moments (medians, Chromium slowed 6 times). The
+  edit alone took 0.1 ms on the first two, and 1.6 ms at worst.
+- **With its session.** The edit is of a sound in the record beside it, so
+  whatever writes or deletes `state` does the same to `state-edit` in the same
+  transaction (`idbPut`'s `edit`, `idbDel`). A keep ends the edit only there:
+  from the engine's `committed` until a session that has the new sound is on
+  disk (`keptUnsaved`), nothing else writes the key, neither the page as it
+  goes nor a save that was already on its way. A page gone before that comes
+  back with the edit, to keep again.
 - **What is not saved.** An edit still at the engine as the page closes. One
-  made on a first visit before anything has been saved: there is no record to
-  write it into. And one of a sound that joined the pool since the last save
-  (a preset opened a few seconds ago): the edit is on record, and the session
-  beside it has no such sound yet.
+  made on a first visit before anything has been saved (`editSaved` is
+  undefined). And one of a sound that joined the pool since the last save (a
+  preset opened a few seconds ago): the session beside it has no such sound
+  yet.
 - **The way back.** On the first `taste_views` the start opens the edit's sound
   in place of the pool's first (`firstSound`), if the session came back and
   still has it. When that open lands, the edit is posted as a redo
@@ -1753,9 +1765,12 @@ bench whose tree is the sound's own again, as opened or as last kept
   edit's sound is still opening (told by `benchPendingTick`), leaves the edit
   behind: posted then, it would land on the other sound.
 - **What it can cost.** An edit whose sound is gone is dropped, with nothing
-  said. One the engine refuses is dropped with the refusal's own toast. One it
-  traps on is cleared from the record before saving goes off for the crash
-  (`editBackRefused`), so it stops one start and not every one.
+  said. One the engine refuses, or traps on as it takes it, is dropped at once
+  (`editBackRefused`). A crash in other work with the edit on the bench, or on
+  its way there, may not be its doing: `engineCrashed` saves it with the crash
+  counted, before saving goes off. Brought back, it is saved without the count,
+  so a visit that does not crash ends it; there in two crashes running, it is
+  not brought back again, and the start says so in a refused edit's words.
 
 ### An open reaches the voices early
 
