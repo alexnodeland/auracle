@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Build', detail: 'the area agent builds and commits in the worktree (opus by default; an item sets sonnet when it is well specified and mechanical)' },
     { title: 'Review', detail: 'the reviewer agent, read-only, on the branch (opus)' },
-    { title: 'Fix', detail: "every blocking and should-fix finding, the nits and the in-area open items, fixed on the branch (opus by default; an item's model sets it, with the build)" },
+    { title: 'Fix', detail: "every blocking finding and the real faults the build left, fixed on the branch; the rest come back as open items to file (opus by default; an item's model sets it, with the build)" },
     { title: 'Verify', detail: 'the reviewer re-checks the blocking findings, the last gate on each (opus)' },
     { title: 'Finalize', detail: 'rebased onto origin/main, the quick gates again, the PR checks on the title and body (sonnet)' },
   ],
@@ -72,14 +72,14 @@ const ADVISOR = 'If an advisor tool is available, call it before you commit to a
 // nothing, tests at the lowest level, the gates) is in the AGENTS.md files
 // every agent is given.
 const RULES = `Rules for this run (docs/process.md; the operator's):
-- Work only in your worktree, never in the main checkout. Commit only: never push, open or edit a PR, comment on GitHub, or merge; the operator does all of that. Never change any git config. Run git with the GIT_* variables unset (env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git ...).
+- Work only in your worktree, never in the main checkout. Commit only: never push your branch, open or edit a PR, comment on GitHub, or merge; the operator does all of that. (scripts/ops/check_branch.sh, below, is the one thing that pushes: a copy, which it deletes.) Never change any git config. Run git with the GIT_* variables unset (env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git ...).
 - Commit with: git -c user.name="Alex Nodeland" -c user.email="nodeland.alex@gmail.com" -c core.fsmonitor=false commit (a dev-check inside a commit once hung on git's fsmonitor socket). Small commits, each leaving the app working; a loose conventional prefix (fix(web):, feat(engine):, tests:, docs:, ci:); a body that says what was wrong and why this is the fix; "Refs #<issue>" in the body.${SESSION ? ` The LAST line of every message, exactly: Claude-Session: ${SESSION}` : ''}
 - No hand-written attribution: no Co-Authored-By, no "generated with" line, no model name or version.
-- Browser runs only through www/video/tools/one_browser.sh with AURACLE_TEST_PORT set to your port: the specs you add or touch, once each, and each new spec seen failing without its fix (the PR's CI burns them in, three times each, as many as fit its runners; the operator burns in any it leaves out). Never a full suite. tests/web needs its packages once: cd tests/web && npm ci.
+- Browser tests run on GitHub from your first commit: scripts/ops/check_branch.sh <your worktree>, in the background, runs the full gate on your last commit and says what failed. On this machine run only the spec you are writing, through www/video/tools/one_browser.sh with AURACLE_TEST_PORT set to your port: the specs you add or touch, once each, and each new spec seen failing without its fix (the PR's CI burns them in, three times each, as many as fit its runners; the operator burns in any it leaves out). Never a full suite. tests/web needs its packages once: cd tests/web && npm ci.
 - Rust builds and tests under nice -n 10, in the worktree's own target/. After Rust the app calls, make wasm before any browser run.
 - A change a player, listener or site reader can notice gets a changelog.d/<topic>.md entry (changelog.d/README.md, the changelog skill's voice). Nothing else touches CHANGELOG.md.
 - New words for www/brand/voice.md's word table (a label, a toast, a refusal, a guide phrase): reuse the approved words where they are true. A new phrase you can't avoid is built with your best draft, voice.md is NOT edited, and the phrase goes in voice_drafts; the maintainer approves the batch.
-- In-area problems are fixed in this branch: a bug, a flaky or vacuous test, or an untrue description in what the branch touches does not leave as an open item. Only a choice for the maintainer (kind decision) or work in another area (kind other_area) leaves the PR.
+- Only a real fault holds the branch (docs/process.md § Review): something a player would hit, lost work, a wrong sound, a false description, or a test that can't fail or that a slow runner fails. Fix those here. Anything smaller you notice is an open item of kind other_area, for an issue: don't grow the branch with it.
 - Scratch files go in a directory of your own (mktemp -d), outside every checkout.`
 
 const TITLE = /^(feat|fix|docs|tests|test|ci|build|refactor|perf|chore|revert|style|release)(\([^()\s]+\))?!?: \S/
@@ -102,7 +102,7 @@ const OPEN_ITEM = {
     kind: {
       type: 'string',
       enum: ['in_area', 'decision', 'other_area', 'note'],
-      description: 'in_area: work in what this branch touches that is not done yet (the fix stage does it; the final report has none). decision: a choice only the maintainer can make; the text is the exact question. other_area: work in an area this branch does not touch; it becomes an issue. note: something the operator should know that needs no work.',
+      description: 'in_area: a real fault in what this branch touches that is not fixed yet (the fix stage does it; the final report has none). decision: a choice only the maintainer can make; the text is the exact question. other_area: work for an issue, in an area this branch does not touch or too small to hold it. note: something the operator should know that needs no work.',
     },
     text: { type: 'string' },
   },
@@ -156,9 +156,9 @@ const REVIEW = {
   properties: {
     verdict: { type: 'string' },
     blocking: { type: 'array', items: FINDING, description: 'a wrong result, a dropped capability, an untrue description, a test that can pass vacuously or that a slow runner can fail' },
-    should_fix: { type: 'array', items: FINDING, description: 'every other finding in what the branch touches; it is fixed in this branch' },
+    should_fix: { type: 'array', items: FINDING, description: 'a finding worth fixing that is not a real fault; it becomes an issue' },
     maintainers_call: { type: 'array', items: FINDING, description: 'a choice only the maintainer can make' },
-    nits: { type: 'array', items: FINDING },
+    nits: { type: 'array', items: FINDING, description: 'smaller still; filed with the rest' },
   },
   required: ['verdict', 'blocking', 'should_fix', 'maintainers_call', 'nits'],
 }
@@ -221,7 +221,7 @@ ${RULES}
 
 Gates before you report: the check skill's set for what you changed (make web-check for JS; make dev-check always; make fmt-check lint and the crate's tests for Rust, and make mutants DIFF=1; make wasm-check when the wasm crate or what it calls changed), and the specs you added or touched.
 
-Report with the structured output. needs_full_ci: docs/process.md § CI and merging lists what the Slow suite covers. open_items carry a kind; in-area work is done, not listed. The pr_title and pr_body are drafts the operator will use.
+Report with the structured output. needs_full_ci: docs/process.md § CI and merging lists what the Slow suite covers. open_items carry a kind; a real fault is fixed, not listed. The pr_title and pr_body are drafts the operator will use.
 
 ${ADVISOR}`,
     { label: `build #${item.issue}`, phase: 'Build', agentType: item.agentType, model: modelOf('build', item), schema: REPORT },
@@ -243,7 +243,7 @@ Hunt for, running things where you can:
 - new words for voice.md's table not listed as voice drafts; a user-visible change with no changelog.d/ entry;
 - needs_full_ci, closes or refs that the diff does not bear out.
 
-Rank them: blocking (a wrong result, a dropped capability, an untrue description, a vacuous or slow-runner-flaky test); should_fix (every other finding in what the branch touches: the builder fixes it in this branch); maintainers_call (only a choice the maintainer must make); nits. Mark a finding other_area when its fix belongs elsewhere.
+Rank them: blocking (a wrong result, a dropped capability, an untrue description, a vacuous or slow-runner-flaky test); should_fix (worth fixing, but nothing a player would hit: it becomes an issue, and the branch ships); maintainers_call (only a choice the maintainer must make); nits (filed too). Mark a finding other_area when its fix belongs elsewhere.
 
 Read-only: change nothing in any checkout; scratch files in a directory of your own (mktemp -d). Browser runs, if needed, through one_browser.sh on port ${item.port + 100}.
 
@@ -255,19 +255,13 @@ ${ADVISOR}`,
 function fix(report, item, rv, round) {
   const items = inArea(report)
   return agent(
-    `Continue issue #${item.issue} in worktree ${item.worktree} (branch ${item.branch}, head ${report.head}, browser port ${item.port}). Fix every finding below in new commits on the branch, then return the full report again.
+    `Continue issue #${item.issue} in worktree ${item.worktree} (branch ${item.branch}, head ${report.head}, browser port ${item.port}). Fix each finding below in new commits on the branch, and nothing else, then return the full report again.
 
 Blocking:
 ${fmt(rv.blocking)}
 
-Should fix:
-${fmt(rv.should_fix)}
-
-Your own in-area open items (do them; they do not leave the PR):
+The real faults your own report left open (fix them too):
 ${items.map(o => `- ${o.text}`).join('\n') || '- none'}
-
-Nits (fix them unless one is wrong; say which you declined and why):
-${fmt(rv.nits)}
 
 The maintainer's call: make the choice only where the issue, its decisions or keeping today's behavior settles it, and say what you chose in decisions; otherwise leave it as an open item of kind decision with the exact question.
 ${fmt(rv.maintainers_call)}
@@ -330,22 +324,22 @@ const results = await pipeline(
     let lost = null
     const rv = s.review
     let open = rv ? rv.blocking : []
-    if (rv && (rv.blocking.length || rv.should_fix.length || rv.nits.length || rv.maintainers_call.length || inArea(report).length)) {
+    if (rv && (rv.blocking.length || rv.maintainers_call.length || inArea(report).length)) {
       const fixed = await fix(report, item, rv, ++rounds)
       if (fixed) report = fixed
-      else lost = `the fix did not return: the review's ${rv.blocking.length} blocking, ${rv.should_fix.length} should-fix and ${rv.nits.length} nit finding(s) and ${inArea(report).length} in-area item(s) are not done on the branch`
+      else lost = `the fix did not return: the review's ${rv.blocking.length} blocking finding(s), ${rv.maintainers_call.length} choice(s) and ${inArea(report).length} in-area item(s) are not done on the branch`
       while (fixed && open.length) {
         verified = await verify(report, item, open, rounds)
         if (!verified) break
         if (verified.all_resolved) { open = []; break }
         if (verified.remaining.length) open = verified.remaining
         if (!verified.remaining.length || rounds >= MAX_FIX_ROUNDS) break
-        const again = await fix(report, item, { blocking: open, should_fix: [], maintainers_call: [], nits: [] }, ++rounds)
+        const again = await fix(report, item, { blocking: open, maintainers_call: [] }, ++rounds)
         if (!again) { lost = `fix round ${rounds} did not return`; break }
         report = again
       }
     } else if (!rv && inArea(report).length) {
-      const fixed = await fix(report, item, { blocking: [], should_fix: [], maintainers_call: [], nits: [] }, ++rounds)
+      const fixed = await fix(report, item, { blocking: [], maintainers_call: [] }, ++rounds)
       if (fixed) report = fixed
       else lost = `the fix did not return: ${inArea(report).length} in-area item(s) are not done on the branch`
     }
@@ -362,7 +356,12 @@ const items = results.map((s, i) => {
   const item = args.items[i]
   const base = { issue: item.issue, branch: item.branch, worktree: item.worktree }
   if (!s || !s.build) return { ...base, status: 'failed', problems: ['the build did not return: read its transcript, then brief a fresh agent or run again'] }
-  const final = s.final || s.report
+  const report = s.final || s.report
+  // The review's smaller findings hold nothing (ADR-029): they come back as
+  // open items, which the operator files, one issue per area.
+  const small = s.review ? [...s.review.should_fix, ...s.review.nits] : []
+  const filed = small.map(f => ({ kind: 'other_area', text: `${f.file}${f.line ? ':' + f.line : ''}: ${f.summary} (${f.scenario})` }))
+  const final = { ...report, open_items: [...(report.open_items || []), ...filed] }
   const problems = problemsOf(final, item)
   if (!s.review) problems.push('the review did not return: review the branch (review-pr) before the PR')
   if (!s.final) problems.push('finalize did not return: rebase, the gates and the PR checks are still to do')

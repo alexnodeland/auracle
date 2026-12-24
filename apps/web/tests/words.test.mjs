@@ -17,6 +17,7 @@ import {
   onApple,
   platformKeys,
   fittedFrom,
+  nothingYet,
   modelTag,
   pairGuess,
   mapFoot,
@@ -49,6 +50,8 @@ import {
   panelCount,
   walkSaid,
   walkLabel,
+  WALK_SAID_LONGEST,
+  FORECAST_LONGEST,
   belowNote,
   fromLine,
   bredLine,
@@ -146,6 +149,9 @@ test("the forecast names the side it guessed, at the probability it gave it", ()
   assert.equal(forecastLine(0.38), "it guessed the other · 62% · leaning");
   assert.equal(forecastLine(0.52), "it guessed this · 52% · a hunch");
   for (const p of [0.1, 0.38, 0.5, 0.72, 0.99]) voiced(forecastLine(p));
+  // The line keeps this one's room while it is empty (`#duel-pred`).
+  assert.equal(forecastLine(0), FORECAST_LONGEST);
+  for (let p = 0; p <= 1; p += 0.01) assert.ok(forecastLine(p).length <= FORECAST_LONGEST.length, forecastLine(p));
 });
 
 test("TAUGHT's tooltip breaks the count down by kind", () => {
@@ -278,6 +284,7 @@ test("EVOLVE POOL narrates each walk from the engine's reason, and only a refuse
     // "keep" is PERFORM's Keep pad, and nothing else (voice.md's word table).
     assert.ok(!/\b(keep|kept)\b/.test(walkSaid(0, r)), walkSaid(0, r));
     voiced(walkSaid(0, r));
+    assert.ok(walkSaid(0, r).length <= WALK_SAID_LONGEST.length, `the bar keeps no room for "${walkSaid(0, r)}"`);
   }
 });
 
@@ -344,12 +351,15 @@ test("TASTE and LEARNING say what the model was fitted from, or how far it is", 
   assert.equal(fittedFrom({ fitted: false, left: 3 }), "3 more picks and it fits your taste.");
   assert.equal(fittedFrom({ fitted: false, left: 1 }), "1 more pick and it fits your taste.");
   assert.equal(fittedFrom({ fitted: false, left: 0 }), "Fitting your taste…");
+  // TASTE's, under *What it has learned*, before the first fit.
+  assert.equal(nothingYet(fittedFrom({ fitted: false, left: 6 })), "Nothing yet: 6 more picks and it fits your taste.");
+  assert.equal(nothingYet(fittedFrom({ fitted: false, left: 0 })), "Nothing yet: fitting your taste…");
 });
 
 test("TASTE's and LEARNING's sentences are in the voice", () => {
   const facts = { audio: 18, structural: 26, draws: 500, styles: 2, styles_max: 5, obs_per_style: 20 };
   const all = [
-    fittedFrom({ fitted: true, picks: 18 }), mapFoot(40, 0.312), haloLegend(true), haloLegend(false),
+    fittedFrom({ fitted: true, picks: 18 }), nothingYet(fittedFrom({ fitted: false, left: 3 })), mapFoot(40, 0.312), haloLegend(true), haloLegend(false),
     pickSaid("Glass Pad", "Soft Wash"), pickSaid(null, null), refitSaid(), weightSaid("grit", -0.12, 0.3, true),
     weightsMore(true, 44, 6), weightsMore(false, 44, 6), directionLegend({ r2: 0.16 }), directionLegend(null),
     forecastNote({ expected: 0.64, was: 0.58 }), noForecasts(true), noForecasts(false), stripSaid(1),

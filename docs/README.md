@@ -74,11 +74,12 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [021](decisions/021-merges-go-through-mergifys-queue.md) | Merges go through Mergify's queue (amends ADR-020's rules 3 and 4) |
 | [022](decisions/022-a-slow-runner-makes-a-test-slower-never-wrong.md) | Time in a test: wait for the engine's reply, assert the app's own order, record the machine's speed as a budget; a slow runner may make a test slower, never wrong |
 | [023](decisions/023-the-gate-runs-in-the-queue.md) | The gate runs in the queue: a fast lane on the PR, the full gate on the batch that lands (amends ADR-021) |
-| [024](decisions/024-in-area-findings-are-fixed-in-the-pr-and-waves-run-wider.md) | A review's in-area findings are fixed in the PR, and a wave runs more than two streams (amends ADR-020's rule 2 and ADR-019's rule 5) |
+| [024](decisions/024-in-area-findings-are-fixed-in-the-pr-and-waves-run-wider.md) | A review's in-area findings are fixed in the PR, and a wave runs more than two streams (superseded by 029) |
 | [025](decisions/025-every-interaction-answers-at-once.md) | Every interaction answers at once, on the reference machine: direct manipulation at the next audio quantum and frame, anything else within 100 ms, budgets on a reference profile (amends ADR-022; applies ADR-012 to predictions) |
 | [026](decisions/026-the-sonic-floor.md) | The sonic floor: a verdict beside φ (noise, roughness and the high band), applied at the fill and nowhere else, and the films cast by it |
 | [027](decisions/027-a-sound-is-two-lines.md) | A sound is drawn as two lines, pitch and loudness over time, at three depths (replaces the vessel of RFC-006 §2) |
 | [028](decisions/028-the-grammar-draws-near-the-note.md) | The grammar draws most sounds near the note and quick, by shaping the draw and not the knobs, and keeps every range |
+| [029](decisions/029-only-a-real-fault-holds-a-branch.md) | Only a real fault holds a branch, checks match the risk, a branch is tested on GitHub from its first commit, and at most two are in progress (supersedes ADR-024) |
 
 ## Proposals
 
@@ -93,6 +94,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [007](proposals/007-the-sound-of-the-films.md) | accepted | The sound of the films: one key, one room, the instrument on top |
 | [008](proposals/008-audio-in.md) | accepted | Audio in: your own signal in the patch, measured and bred like any other |
 | [009](proposals/009-how-work-flows.md) | accepted | How work flows: from an issue to main, written down once |
+| [012](proposals/012-three-places.md) | accepted | Three places: small controls, one floating bar, and what each screen is for |
 
 ## Plans
 
@@ -108,6 +110,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [008](plans/008-the-shell.md) | accepted | RFC-006, ADR-017 (Plan-005 task 2: the shell, the levels and ⌘K, in four PRs) |
 | [009](plans/009-the-sonic-floor.md) | active | RFC-005, ADR-026 (the floor's reading, the floored fill and its revalidation, and the films cast by it) |
 | [010](plans/010-two-lines.md) | active | ADR-027 (the face measured on one scale, the two lines in every view, and looking closer) |
+| [011](plans/011-three-places.md) | active | RFC-012 (the shared controls, the bar, then each screen) |
 
 ## Notes
 
@@ -159,6 +162,9 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
   counted a CI PR as Rust. 1,900 of its 2,470 minutes of `main` red are one
   weekend: two reds re-run green by hand (a re-run is not believed), then
   about 30 hours with no push
+- [`shell-2026-12/`](notes/shell-2026-12/README.md): every control in the app
+  before the new shell, and the source of the mock-up the maintainer approved
+  (informed RFC-012)
 
 ## Runbooks
 

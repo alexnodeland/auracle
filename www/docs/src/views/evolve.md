@@ -52,20 +52,26 @@ take back it says *Nothing to undo here. PATCH edits undo in PATCH.*
 On a phone the head is the pips and the teaching line (the bar along the
 bottom names the level, and the line asks the question), the small map runs
 the screen's width under it, and each card keeps its **PLAY** and **PICK**
-under its name. The level is one screen that stands still, upright or on its
-side: the two faces take what the words, the map and the foot leave, so
-**PLAY** and **PICK** are always in sight. **CIRCUIT** and **PATCH** are a
-row of their own at the top of each card's well, over the face rather than
-on it, and the foot reads one line each: **ANOTHER PAIR** beside
-**EVOLVE POOL**, how the pair was dealt, then what each generation did. With the keys up the map and the
-foot (**ANOTHER PAIR**, **EVOLVE POOL**, what each generation did) give their
-room to the pair, and come back when the keys go.
+under its name. The level is one screen that stands still, and the two faces
+take what the words, the map and the foot leave, so **PLAY** and **PICK** are
+in sight. On a phone on its side under about 370 px tall (a small one, or a
+large one with the browser's bars showing) the faces keep a height of their
+own instead, and on one under about 330 px the foot's last line is a scroll
+away. **CIRCUIT** and **PATCH** are a row of their own at the top of each
+card's well, over the face rather than on it, and the foot reads one line
+each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
+what each generation did. On a phone on its side what the model guessed comes
+first under **ANOTHER PAIR**, on a screen 313 px tall or more without a
+scroll, with how the pair was dealt under it, and a pick's receipt keeps clear
+of them and of the two buttons. With the keys up the map and the foot
+(**ANOTHER PAIR**, **EVOLVE POOL**, what each generation did) give their room
+to the pair, and come back when the keys go.
 
 On a touch screen, swipe a card up to pick it: the card follows your finger,
 and let go past a third of its height (or swiped up fast) it is picked as
 its **PICK** picks it, with the same moment to take it back. Short of that
 it settles back and nothing is picked; a drag down or sideways leaves the
-card where it is, and nothing under it scrolls. A long press on a card shows the model view while your
+card where it is. A long press on a card shows the model view while your
 finger stays down (as holding <kbd>⌥</kbd> does).
 
 **The head.** *Pick the one you’d reach for.*, with the six pips and the
@@ -94,10 +100,13 @@ mean something: Auracle calls a sound a Swell, a Pad or a Wash when it is one of
 your slower ones, never when it starts at once.
 
 **The teaching line.** Under the question, six pips count down to the next
-refit, and the line says how far it is:
+refit (an empty ring for each pick still to come, filled as you pick), and
+the line says how far it is:
 
-- *Play both. Pick the one you’d reach for.* before your first pick;
-- *3 more picks and it redraws your taste map.* on the way;
+- *6 more picks and it redraws your taste map.* before your first pick, and
+  *3 more picks …* on the way. On a phone, where the question has no
+  headline, the line asks it before your first pick instead: *Play both.
+  Pick the one you’d reach for.*;
 - *● learning from your last 6 picks…* while the refit runs;
 - *● it just learned: see what changed ▸* when it lands. The link opens the
   [TASTE](./taste.md) map, and the line says so until your next pick.
@@ -105,16 +114,17 @@ refit, and the line says how far it is:
 During a generation or a ⚡ walk the line reads *● it will learn from these 6
 when breeding finishes* instead, because a refit waits for them.
 
-**The forecast.** After each pick, the line beside **ANOTHER PAIR** says what
-the model guessed before you picked, and how sure it was: *it guessed this ·
-72% · fairly sure*, or *it guessed the other · 62% · leaning*. The words come
-from one scale: *a hunch*, *leaning*, and *fairly sure*. It is the same guess
-the model view shows on a card before the pick; if the model refits while the
-pair is up, the card’s guess is asked again.
+**The forecast.** After each pick, the line beside **ANOTHER PAIR** (under it
+on a phone) says what the model guessed before you picked, and how sure it
+was: *it guessed this · 72% · fairly sure*, or *it guessed the other · 62% ·
+leaning*. The words come from one scale: *a hunch*, *leaning*, and *fairly
+sure*. It is the same guess the model view shows on a card before the pick; if
+the model refits while the pair is up, the card’s guess is asked again.
 
-**How the pair was dealt.** Beside **ANOTHER PAIR**, *◇ random pair · a fair
-test* says that every pair is dealt at random from the pool. The model
-doesn’t choose what you hear, so every pick is a fair test of its guess.
+**How the pair was dealt.** Under **ANOTHER PAIR**, or beside it where the
+window has the width, *◇ random pair · a fair test* says that every pair is
+dealt at random from the pool. The model doesn’t choose what you hear, so
+every pick is a fair test of its guess.
 [its forecasts in LEARNING](./learning.md#its-forecasts) are graded on them all.
 
 **EVOLVE POOL**, at the right under the cards, with **WHAT EACH GENERATION
@@ -204,8 +214,10 @@ dealt](../../reference/search/acquisition.html).
 **EVOLVE POOL** becomes its own progress bar, with **STOP** beside it. It
 says each walk as it comes back, and what came of it: **WALK 3 OF 10**
 *joined the pool*, *rated below the pool*, *already in the pool*, *came back
-unchanged*, or *couldn’t start*. The job slot in the menu bar counts the
-walks with the time left (*⚡ breeding 3/10 · about 40 s*), at every level.
+unchanged*, or *couldn’t start* (under the count on a phone). It keeps one
+size from the press to the generation’s end. The job slot in the menu bar
+counts the walks with the time left (*⚡ breeding 3/10 · about 40 s*), at every
+level.
 **GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will

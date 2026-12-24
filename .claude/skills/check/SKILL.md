@@ -17,10 +17,12 @@ lane, runs what the change reaches: the Rust jobs when Rust changed, the site,
 the browser specs `make browser-changed` would pick before it follows the
 views (up to four runners), and the smoke pair when the app, the engine or
 what runs the specs changed. The merge queue's run is the full gate:
-everything, the browser tier dealt to twelve runners by time. The slow tier runs on a PR only with the `full-ci`
+everything, the browser tier dealt to twelve runners by time, but for a long
+job that already passed on the same files. The slow tier runs on a PR only with the `full-ci`
 label.
-Locally, run what your change reaches, never the full browser suite
-(`docs/process.md` § Building).
+Before a PR, test a branch on GitHub (`scripts/ops/check_branch.sh <worktree>`,
+the full gate on its last commit). Locally, run what your change reaches, never
+the full browser suite (`docs/process.md` § Building).
 
 ## 1. See what changed
 
