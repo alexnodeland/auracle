@@ -9,9 +9,10 @@
 // own line, which is unseen while the tag says its words there and back once
 // it has.
 //
-// What this claims, at each level, with PERFORM's sound moved from home so
-// KEEP and BACK are up and the view held up with ⌥, on a desk, a tablet and
-// phones upright and on their side, on a phone with the keys up too:
+// What this claims, with the view held up with ⌥, on a desk, a tablet and
+// phones upright and on their side, on a phone with the keys up too: over
+// PERFORM with the sound boot deals, then at each level with a preset moved
+// from home, so KEEP and BACK are up:
 //
 //  - no word on the page, no control and no picture (EVOLVE's cards and
 //    small map, TASTE's map, LEARNING's panels, PERFORM's well, PATCH's
@@ -123,13 +124,18 @@ async function answerFromTheEngine(app, counts = {}) {
 }
 const noToasts = (page) => expect(page.locator("#toasts > *"), "the toasts gone").toHaveCount(0, { timeout: 15_000 });
 
-/** PERFORM's sound moved from home, so KEEP and BACK are up (a knob turned
- *  up from the keyboard, as toasts_keep_clear.spec.js turns one). */
-async function moveFromHome(page) {
-  await goLevel(page, "perform");
-  const knob = page.locator(".pf-deck .pf-knob:not(.search):not(.pending):not(.half-hi)").first();
+/** PERFORM's sound moved from home, so KEEP and BACK are up: Glass Pad, on
+ *  the wiring it ships with, a control of it turned from the keyboard the
+ *  way it opens. Not the sound boot deals, which may have no control that
+ *  turns up, or none at all (#574; toasts_keep_clear.spec.js `moveFromHome`). */
+async function moveFromHome(page, app) {
+  const sheet = page.locator("#bank-btn");
+  if (await sheet.isVisible()) await sheet.click();
+  await app.openOnPerform("Glass Pad", { wired: true });
+  const knob = page.locator(".pf-deck .pf-knob:not(.search):not(.pending)").first();
+  const key = /\bhalf-hi\b/.test(await knob.getAttribute("class")) ? "ArrowDown" : "ArrowUp";
   await knob.focus();
-  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowUp");
+  for (let i = 0; i < 8; i++) await page.keyboard.press(key);
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
   await page.evaluate(() => document.activeElement.blur());
 }
@@ -143,7 +149,7 @@ const LEVELS_LINE = { perform: "PERFORM's (blurb|status|name)", patch: "aside", 
 const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `menu bar|${places[l]}`]));
 const BAR = Object.fromEntries(LEVELS.map((l) => [l, "menu bar"]));
 const LINE = orTheBar(LEVELS_LINE);
-const KEYS = orTheBar({ ...LEVELS_LINE, perform: "the pill|aside", patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
+const KEYS = orTheBar({ ...LEVELS_LINE, perform: `${LEVELS_LINE.perform}|the pill|aside`, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
 const PLACES = [
   { width: 1440, height: 900, at: BAR },
   { width: 1280, height: 720, at: LINE },
@@ -162,11 +168,11 @@ const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 // is enough for its `pointer: coarse`.
 const screen = ({ width, height, touch, phone }) => ({ viewport: { width, height }, hasTouch: !!(touch || phone), isMobile: async ({ browserName }, use) => use(!!phone && browserName !== "firefox") });
 
-/** The view held up at each level: the tag at its place (`places`) over
+/** The view held up at each level `places` names: the tag at its place over
  *  nothing, its words whole, the line it takes keeping its box and seen
  *  again after. */
 async function expectTagAtEachLevel(page, places, when = "") {
-  for (const level of LEVELS) {
+  for (const level of LEVELS.filter((l) => places[l])) {
     await test.step(`${level}${when}`, async () => {
       await goLevel(page, level);
       const before = await page.evaluate(LINES);
@@ -200,14 +206,21 @@ for (const { width, height, touch, phone, at, keys } of PLACES) {
     test.use(screen({ width, height, touch, phone }));
 
     test(`at ${width} × ${height} the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes`, async ({ page, app }) => {
+      // Every sound's measurement held, so PERFORM's status line says the
+      // same words all through.
+      await app.hold("perform_wired");
       await app.boot();
-      await moveFromHome(page);
+      // The sound boot deals, a bred one, has no blurb; the preset has one.
+      await noToasts(page);
+      await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt");
+      await moveFromHome(page, app);
       await noToasts(page);
       for (const { places, press, when } of passes) {
         for (const button of [press].filter(Boolean)) await page.locator(button).click();
         await expectTagAtEachLevel(page, places, when);
       }
       await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+      await app.release();
     });
   });
 }
