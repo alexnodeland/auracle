@@ -348,7 +348,18 @@ jobs:
             if [ "$tcount" -gt 20 ]; then
               echo "the change edits $tcount spec files: no burn-in"
             elif [ "$tcount" -gt 0 ]; then
-              planned="$(cd tests/web && node burnin.mjs --timings timings-fast.json --files "$(echo "$touched" | paste -sd' ' -)")" || planned=0
+              # Which tests those files hold now is Playwright's to say
+              # (burnin.mjs): the ones this PR adds, and a loop's, are in no
+              # time of main's, and a burn-in planned without them is cut at
+              # fourteen minutes with nothing failing. It lists them with no
+              # browser and no engine. With npm's registry down the source
+              # is counted instead.
+              listing="$RUNNER_TEMP/burnin-listing.json"
+              (cd tests/web && timeout -k 10 90 npm ci --no-audit --no-fund --ignore-scripts > /dev/null &&
+                env -u GH_TOKEN npx --no-install playwright test --list --reporter=json --pass-with-no-tests \
+                  --grep-invert "@slow|@quarantine" $(echo "$touched" | sed 's#^#/#') > "$listing") ||
+                echo "Playwright could not list the specs: the burn-in is planned from their source"
+              planned="$(cd tests/web && node burnin.mjs --timings timings-fast.json --listing "$listing" --files "$(echo "$touched" | paste -sd' ' -)")" || planned=0
               read -r bn chosen <<<"$planned" || true
               if [ "${bn:-0}" -gt 0 ] && [ -n "$chosen" ]; then
                 burnin=true

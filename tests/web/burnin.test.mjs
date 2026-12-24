@@ -2,7 +2,7 @@
 // heavy (#456).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { plan, fileSeconds, testsDeclared, median, TARGET_S, LIMIT_S, MAX_RUNNERS } from "./burnin.mjs";
+import { plan, fileSeconds, testsDeclared, testsListed, median, TARGET_S, LIMIT_S, MAX_RUNNERS } from "./burnin.mjs";
 
 const t = (file, ...secs) => Object.fromEntries(secs.map((s, i) => [`${file} › test ${i}`, s]));
 
@@ -17,6 +17,45 @@ test("a file main never timed weighs its declared tests at the median", () => {
   const timings = t("other.spec.js", 5, 10, 40);
   assert.equal(median(timings), 10);
   assert.equal(fileSeconds("new.spec.js", timings, src), 20);
+});
+
+test("the tests a PR adds to a file main has timed weigh the median each", () => {
+  // failure_flows.spec.js: main timed 4, the PR's file declared 40.
+  const timings = { ...t("a.spec.js", 10, 20), ...t("other.spec.js", 8, 8, 8) };
+  const src = Array.from({ length: 5 }, (_, i) => `test("t${i}", f);`).join("\n");
+  assert.equal(median(timings), 8);
+  assert.equal(fileSeconds("a.spec.js", timings, src), 30 + 3 * 8);
+  // Fewer than main timed takes nothing off: the source can't say which went.
+  assert.equal(fileSeconds("a.spec.js", timings, 'test("t0", f);'), 30);
+});
+
+const listing = {
+  suites: [
+    {
+      file: "a.spec.js", title: "a.spec.js",
+      specs: [{ file: "a.spec.js", title: "test 0" }],
+      suites: [{ file: "a.spec.js", title: "at 375", specs: [{ file: "a.spec.js", title: "fits" }, { file: "a.spec.js", title: "plays" }] }],
+    },
+    { file: "b.spec.js", title: "b.spec.js", specs: [{ file: "b.spec.js", title: "one" }] },
+  ],
+};
+
+test("a listing gives each file's tests by the keys main's times have", () => {
+  assert.deepEqual(testsListed(listing), {
+    "a.spec.js": ["a.spec.js › test 0", "a.spec.js › at 375 › fits", "a.spec.js › at 375 › plays"],
+    "b.spec.js": ["b.spec.js › one"],
+  });
+});
+
+test("listed, a file weighs the tests it has now: a loop's each, and none that is gone", () => {
+  const timings = { "a.spec.js › test 0": 10, "a.spec.js › at 375 › fits": 4, "a.spec.js › gone": 99, "o.spec.js › x": 6, "o.spec.js › y": 6, "o.spec.js › z": 6 };
+  const listed = testsListed(listing);
+  assert.equal(median(timings), 6);
+  assert.equal(fileSeconds("a.spec.js", timings, 'test("one line, in a loop", f)', 6, listed["a.spec.js"]), 10 + 4 + 6);
+  const p = plan({ files: ["a.spec.js", "slow.spec.js"], timings, sources: {}, listed });
+  assert.equal(p.load, 3 * 20);
+  // A file whose tests are all slow is listed with none: nothing to run here.
+  assert.equal(p.perFile.find((f) => f.file === "slow.spec.js").seconds, 0);
 });
 
 test("light files get one runner, three times each", () => {
