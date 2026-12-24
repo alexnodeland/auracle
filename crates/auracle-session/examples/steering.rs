@@ -13,6 +13,7 @@
 //! $B likes REF.json SEEDS ARM ...            # a listener with three likes, one hidden
 //! $B splicecheck REF.json SEEDS              # the insert/remove move is exact
 //! $B heldcheck REF.json SEEDS                # the conditioned walk is exact
+//! $B between REF.json SEEDS ARM ...          # from one sound toward another
 //! $B duo REF.json SEEDS                      # two tastes, one child
 //! $B cost REF.json SEEDS ARM ...             # thread CPU a walk, cold memo
 //! $B stored REF.json                         # a stored taste: time, size, held-out picks
@@ -35,6 +36,9 @@
 //! that let go with their module), `pair` (a locked address may not change value from one state
 //! to the next, but may be born and die), `slots` (an empty modulation slot's
 //! depth is left out of the locks), `toward=G` (`run_walk` itself, with the seed as its `toward`),
+//! `at=0.5` (`between`: the pull's target stands half the way from the first
+//! sound to the second), `fromb` and `frompool` (start from the second, or
+//! from the pool's sound nearest the target), `bare` (no floor),
 //! `splice=0.3` (that share of
 //! steps insert or remove one module), `heard=40:1600` (walk until 40
 //! proposals were rendered, 1600 made at most), `cap=0` (no compensation for
@@ -112,6 +116,17 @@ enum Pick {
     BestIn(Metric, f64, f64),
 }
 
+/// Where a walk between two sounds starts.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Start {
+    /// The first sound.
+    A,
+    /// The second.
+    B,
+    /// The pool's sound nearest the target.
+    Pool,
+}
+
 #[derive(Clone, Debug)]
 struct Arm {
     name: String,
@@ -128,6 +143,12 @@ struct Arm {
     pair: bool,
     slots: bool,
     toward: Option<f64>,
+    /// How far from A to B the pull's target stands (`between`).
+    at: Option<f64>,
+    /// Where a `between` walk starts.
+    start: Start,
+    /// The pull without its floor.
+    bare: bool,
     early: bool,
     splice: f64,
     heard: Option<(usize, usize)>,
@@ -155,6 +176,9 @@ impl Arm {
             pair: false,
             slots: false,
             toward: None,
+            at: None,
+            start: Start::A,
+            bare: false,
             early: false,
             splice: 0.0,
             heard: None,
@@ -196,6 +220,10 @@ impl Arm {
                 "pair" => a.pair = true,
                 "slots" => a.slots = true,
                 "toward" => a.toward = Some(nums[0]),
+                "at" => a.at = Some(nums[0]),
+                "fromb" => a.start = Start::B,
+                "frompool" => a.start = Start::Pool,
+                "bare" => a.bare = true,
                 "early" => a.early = true,
                 "splice" => a.splice = nums[0],
                 "heard" => a.heard = Some((nums[0] as usize, nums[1] as usize)),
@@ -622,6 +650,8 @@ struct Steered {
     home: Arc<Plan>,
     home_z: Arc<Vec<f64>>,
     dist: Dist,
+    /// Where the pull stops growing: `OWN_FLOOR`, or never.
+    floor: f64,
     mods: Option<usize>,
     cls: Option<Classes>,
     splice: bool,
@@ -722,7 +752,7 @@ impl fugue_evo::fitness::traits::Fitness for Steered {
                 if pull >= OWN_FLOOR {
                     self.counts.floored.fetch_add(1, Ordering::Relaxed);
                 }
-                u - pull.min(OWN_FLOOR)
+                u - pull.min(self.floor)
             }
             Dist::Away(m, g, cap) => u + g * d(m).min(cap),
             Dist::Ring(m, at, g) => u - (0.5 * g * (d(m) - at).powi(2)).min(25.0),
@@ -740,6 +770,8 @@ struct Ground {
     sz: Arc<Standardizer>,
     phrase: PhraseSpec,
     memo: RenderMemo,
+    /// What the distance is measured from, when it is not the seed.
+    target: Option<Arc<Vec<f64>>>,
 }
 
 impl Ground {
@@ -752,6 +784,7 @@ impl Ground {
             sz: Arc::clone(&ctx.standardizer),
             phrase: ctx.phrase.clone(),
             memo: memo.clone(),
+            target: None,
         }
     }
     fn z(&self, t: &PatchTree) -> Option<Vec<f64>> {
@@ -848,6 +881,7 @@ fn splice_step(
 fn walk(g: &Ground, arm: &Arm, seed: &PatchTree, rng: &mut StdRng) -> Walked {
     let mut out = Walked::default();
     let Some(home_z) = g.z(seed) else { return out };
+    let home_z = g.target.as_deref().cloned().unwrap_or(home_z);
     let counts = Arc::new(Counts::default());
     let worth = match (&g.worth, arm.ucb) {
         (Worth::Taste(p, _), k) if k != 0.0 => Worth::Taste(Arc::clone(p), k),
@@ -905,6 +939,7 @@ fn walk(g: &Ground, arm: &Arm, seed: &PatchTree, rng: &mut StdRng) -> Walked {
         home: Arc::new(Plan::of(seed)),
         home_z: Arc::new(home_z.clone()),
         dist: arm.dist,
+        floor: if arm.bare { f64::INFINITY } else { OWN_FLOOR },
         mods: arm.mods,
         cls: arm.cls,
         splice: arm.splice > 0.0,
@@ -1048,7 +1083,7 @@ fn go(e: &Engine, g: &Ground, arm: &Arm, seed: &PatchTree, rng_seed: u64) -> Wal
             refine_keep: auracle_session::RefineKeep::Last,
             toward: Some(auracle_session::Toward {
                 observed: (0..N_AUDIO).collect(),
-                target: z[..N_AUDIO].to_vec(),
+                target: g.target.as_deref().unwrap_or(&z)[..N_AUDIO].to_vec(),
                 gamma,
             }),
         };
@@ -1061,7 +1096,10 @@ fn go(e: &Engine, g: &Ground, arm: &Arm, seed: &PatchTree, rng_seed: u64) -> Wal
                 .lock
                 .map(|c| lock_addresses(seed, c).into_iter().collect())
                 .unwrap_or_default(),
-            kept: vec![],
+            kept: arm
+                .hold
+                .map(|c| lock_addresses(seed, c).into_iter().collect())
+                .unwrap_or_default(),
             steps,
             rng_seed,
         };
@@ -1853,6 +1891,7 @@ fn validate(st: &Study) {
             ("lock=K,held", "toward=0,lock=K"),
             ("lock=SNM,held", "toward=0,lock=SNM"),
             ("lock=SNM,held,spring18=1", "toward=1,lock=SNM"),
+            ("hold=SNM,slots", "toward=0,hold=SNM"),
         ] {
             let (a, b) = (Arm::parse(ours), Arm::parse(theirs));
             let same = e
@@ -1914,6 +1953,7 @@ fn splicecheck(st: &Study) {
                     home: Arc::new(Plan::of(&seed_tree)),
                     home_z: Arc::new(vec![]),
                     dist: Dist::None,
+                    floor: OWN_FLOOR,
                     mods: None,
                     cls: None,
                     splice: true,
@@ -2102,6 +2142,7 @@ fn heldcheck(st: &Study) {
                     home: Arc::default(),
                     home_z: Arc::default(),
                     dist: Dist::None,
+                    floor: OWN_FLOOR,
                     mods: None,
                     cls: None,
                     splice: false,
@@ -2245,6 +2286,126 @@ fn three_likes() -> [Vec<f64>; 3] {
 
 fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
+}
+
+/// One sound pointed at another: walks from A with the pull's target on the
+/// line from A to B, over the audio coordinates. Four pairs of presets and
+/// four of the pool's (one of its ten best, and any other) a seed.
+fn between(st: &Study) {
+    println!("set\tseed\tpair\tarm\tchild\tab\tac\tbc\ttc\tt\toff\tpool_b\tpool_t\tpool_t_at\tu_a\tu_b\tu_c\tf_a\tf_b\tf_c\theard\tfloored\tstood\taccepted\tmodules\tstart_t");
+    let who = Listener::linear(ground_truth());
+    each_seed(&st.seeds, |seed| {
+        let (e, _) = taught(seed, &who, &st.r, 60_000);
+        let ctx = e.walk_context().expect("taught");
+        let g = Ground::of(&ctx, e.cfg.refine_steps, e.memo());
+        let bank = preset_bank();
+        let mut pick = StdRng::seed_from_u64(seed ^ 0xA2B);
+        let mut any = |of: &[PatchTree]| loop {
+            let t = &of[auracle_grammar::rng::gen_index(&mut pick, of.len())];
+            if t.player_sites().is_empty() && g.z(t).is_some() {
+                break t.clone();
+            }
+        };
+        let presets: Vec<PatchTree> = bank.iter().map(|p| p.tree.clone()).collect();
+        let pool: Vec<PatchTree> = e.pool.iter().map(|c| c.tree.clone()).collect();
+        let top: Vec<PatchTree> = e
+            .ranked()
+            .iter()
+            .take(10)
+            .map(|r| e.pool[r.0].tree.clone())
+            .collect();
+        let mut pairs: Vec<(&str, PatchTree, PatchTree)> = vec![];
+        for (set, from, to) in [("preset", &presets, &presets), ("top", &top, &pool)] {
+            for _ in 0..4 {
+                let a = any(from);
+                let b = loop {
+                    let b = any(to);
+                    if b != a {
+                        break b;
+                    }
+                };
+                pairs.push((set, a, b));
+            }
+        }
+        let d = |x: &[f64], y: &[f64]| distance(Metric::Heard, x, y);
+        let p = e.posterior.as_ref().unwrap();
+        let fit = |z: &[f64]| p.utility_mix(z).0;
+        let truth = |t: &PatchTree| {
+            let (c, _) = featurize_memo(t, &g.phrase, &g.memo, false).expect("vetted");
+            who.u(&st.r.transform(&c.features.phi()))
+        };
+        let mut out = String::new();
+        for (i, (set, a, b)) in pairs.iter().enumerate() {
+            let (za, zb) = (g.z(a).unwrap(), g.z(b).unwrap());
+            let ab = d(&za, &zb);
+            // Where the line from A to B passes nearest a sound, as a share of
+            // the way, and how far off the line it is.
+            let along = |z: &[f64]| {
+                let t = (0..N_AUDIO)
+                    .map(|j| (z[j] - za[j]) * (zb[j] - za[j]))
+                    .sum::<f64>()
+                    / ab.powi(2);
+                let off = (d(z, &za).powi(2) - (t * ab).powi(2)).max(0.0).sqrt();
+                (t, off)
+            };
+            // The pool as a player would search it: neither end is in it.
+            let others: Vec<(&PatchTree, &Vec<f64>)> = e
+                .pool
+                .iter()
+                .filter(|c| c.tree != *a && c.tree != *b)
+                .map(|c| (&c.tree, &c.phi_std))
+                .collect();
+            for arm in &st.arms {
+                let f = arm.at.unwrap_or(1.0);
+                let zt: Vec<f64> = za.iter().zip(&zb).map(|(x, y)| x + f * (y - x)).collect();
+                let near = |z: &[f64]| {
+                    others
+                        .iter()
+                        .map(|(t, x)| (d(x, z), *t, *x))
+                        .min_by(|x, y| x.0.total_cmp(&y.0))
+                        .unwrap()
+                };
+                let (pool_t, nearest, nearest_z) = near(&zt);
+                let start = match arm.start {
+                    Start::A => a,
+                    Start::B => b,
+                    Start::Pool => nearest,
+                };
+                let g = Ground {
+                    target: Some(Arc::new(zt.clone())),
+                    ..g.clone()
+                };
+                let rs = auracle_session::walk_seed(seed ^ 0xA2B, i as u64);
+                let w = go(&e, &g, arm, start, rs);
+                let c = w.child.as_ref().unwrap_or(start);
+                let zc = g.z(c).unwrap();
+                let (t, off) = along(&zc);
+                out += &format!(
+                    "{set}\t{seed:x}\t{i}\t{}\t{}\t{ab:.4}\t{:.4}\t{:.4}\t{:.4}\t{t:.4}\t{off:.4}\t{:.4}\t{pool_t:.4}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{}\t{}\t{}\t{}\t{}\t{:.4}\n",
+                    arm.name,
+                    u8::from(w.child.is_some()),
+                    d(&za, &zc),
+                    d(&zb, &zc),
+                    d(&zt, &zc),
+                    near(&zb).0,
+                    along(nearest_z).0,
+                    truth(a),
+                    truth(b),
+                    truth(c),
+                    fit(&za),
+                    fit(&zb),
+                    fit(&zc),
+                    w.heard,
+                    w.floored,
+                    w.stood,
+                    w.accepted,
+                    changes(a, c).modules,
+                    d(&g.z(start).unwrap(), &zt),
+                );
+            }
+        }
+        out
+    });
 }
 
 /// Does breeding with curiosity find a like the first pool did not show? The
@@ -2484,6 +2645,7 @@ fn duo(st: &Study) {
                 sz: Arc::clone(&sides[0].sz),
                 phrase: phrase.clone(),
                 memo: memo.clone(),
+                target: None,
             };
             let mut pop: Vec<(f64, PatchTree, Vec<f64>)> = union
                 .iter()
@@ -2774,6 +2936,7 @@ fn main() {
         "climb" => climb(&st),
         "likes" => likes(&st),
         "duo" => duo(&st),
+        "between" => between(&st),
         "cost" => cost(&st),
         "splicecheck" => splicecheck(&st),
         "heldcheck" => heldcheck(&st),
