@@ -102,10 +102,13 @@ contributor guide; this file does not repeat it.
    which git ignores (`make worktree TOPIC=<topic>`). An agent there also
    loads the main checkout's root `AGENTS.md`, from an ancestor directory;
    where the two differ, its worktree's own is the one to follow. An agent
-   commits in its worktree and never pushes, opens a PR or merges; the
+   commits in its worktree and never pushes its branch, opens a PR or merges
+   (it may test it on GitHub: `scripts/ops/check_branch.sh`); the
    operator pushes it and opens the PR in the merge queue (a
    human contributor pushes their own branch). Every branch an agent builds
-   is reviewed before its PR, and a PR merges through Mergify's queue: its
+   is reviewed before its PR, where only a real fault holds it and the rest
+   become issues ([ADR-029](docs/decisions/029-only-a-real-fault-holds-a-branch.md)),
+   and a PR merges through Mergify's queue: its
    own `CI` is a fast lane that, with `PR checks` and
    `Mutants in the changed code` (no surviving mutant in the Rust it
    changed), puts it in the queue, and
@@ -141,10 +144,11 @@ contributor guide; this file does not repeat it.
 | Only JS changed | `make web-check` |
 | `worker.js`'s replies or lanes | `make worker-test` (after `make wasm`) |
 | One crate's tests | `make test-crate CRATE=auracle-<crate>` (`FILTER=` a test name) |
+| A branch, tested on GitHub before its PR | `scripts/ops/check_branch.sh <worktree>` in the background: the full gate on its last commit, two such runs at once |
 | Browser tests | `cd tests/web && AURACLE_TEST_PORT=8690 ../../www/video/tools/one_browser.sh npx playwright test [spec]` |
 | One CI tier, locally | `make test-fast-tier` / `make test-slow-tier` (Rust), `make browser-fast` / `make browser-slow` (specs tagged `@slow` or `@quarantine`) |
 | Rust coverage, as CI holds it | `make coverage` (each crate at its floor, every changed line covered; `make coverage-floors` in a PR that raises one; [`crates/AGENTS.md` § Coverage](crates/AGENTS.md#coverage)) |
-| The specs a change reaches | `make browser-changed` (against `origin/main`, `BASE=` for another; for `main.js` the specs of the views it changed; `REPEAT=3` repeats the specs it adds or edits). Not owed before a push: the PR's CI burns in its new and edited specs (*Burn-in*, as many as fit), and the queue runs the rest; `REPEAT=3` for the files its summary lists *Not burned in*, and those of the tests it lists *Not run every time* |
+| The specs a change reaches | `make browser-changed` (against `origin/main`, `BASE=` for another; for `main.js` the specs of the views it changed; `REPEAT=3` repeats the specs it adds or edits). What a branch owes before its PR is ADR-029's rule 2; the PR's CI burns in its new and edited specs (*Burn-in*, as many as fit), and the queue runs the rest; `REPEAT=3` for the files its summary lists *Not burned in*, and those of the tests it lists *Not run every time* |
 | The instrument, locally | `make serve`, then <http://localhost:8642> |
 | The site | `make site && make site-check` (needs `make site-tools` once) |
 | A φ-touching change | `make revalidate` before and after, then diff; then `make perform-wirings` and `make preset-faces` |

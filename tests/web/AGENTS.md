@@ -407,7 +407,8 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   tagged `@slow`, above).
 - **Go to a level with `goLevel(page, level)`** (or `app.level`), which
   waits for the move to land (`landed(page)`: one section `.on`, nothing
-  flying; a move between the levels animates for `--d-zoom`), into KEYS ⋯
+  flying; a move between the levels animates for `--d-zoom`), put a phone's
+  keys' drawer up or down with `setKeys(page, "up"|"down")`, go into KEYS ⋯
   with `openKeys(page)`, to a bank with `bankTab(page,
   "pool"|"saved"|"presets")`, into the model view with `modelView(page,
   on)`, and run a command from ⌘K's list with `runCommand(page, label)`
@@ -422,6 +423,10 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   (Plan-008), so a spec about PATCH goes there first, and waits for the
   state it needs (the rack drawn, a pair named), not for a name or a time:
   PERFORM's first measurement runs at boot and moves when the rest lands.
+- **A generation without its minutes is `evolve_page.js`'s `generation`**: the
+  replies of a whole one put in at the tap (after `app.stall("refine")`),
+  every outcome a walk can have among them, with what EVOLVE POOL's bar says
+  after each, the box it and STOP take, and what of its words is cut.
 - **PATCH's specs share `patch_page.js`**: a preset opened with its rack
   drawn and at rest (`openPreset`, and `rackAtRest` on a page: the camera's
   fit and the plates' moves are tweens, and a size read or a press aimed

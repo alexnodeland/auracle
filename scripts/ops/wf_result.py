@@ -138,6 +138,12 @@ def is_report(r: object) -> bool:
 BRANCH_STAGES = {"build", "diagnose", "measure", "kill", "fix", "prove", "verify", "finalize"}
 
 
+def to_file(f: dict) -> dict:
+    """A review's small finding as an open item, as ship-issues writes it."""
+    where = f"{f.get('file')}:{f['line']}" if f.get("line") else str(f.get("file"))
+    return {"kind": "other_area", "text": f"{where}: {f.get('summary')} ({f.get('scenario')})"}
+
+
 def items_from_journal(agents: list[dict], journal: str = "") -> list[dict]:
     """A ship-shaped item per key, from the agents' labels and results; its
     branch and worktree from its first agent's prompt. An agent that failed
@@ -151,9 +157,10 @@ def items_from_journal(agents: list[dict], journal: str = "") -> list[dict]:
         if it is None:
             prompt = prompt_of(journal, a.get("id")) if journal else ""
             wt, br = WORKTREE.search(prompt), BRANCH.search(prompt)
-            it = items[words[1]] = {"key": words[1], "running": [], "failed": [], "final": None, "review": None, "verify": None}
+            it = items[words[1]] = {"key": words[1], "built": False, "running": [], "failed": [], "final": None, "review": None, "verify": None}
             if wt and br:
                 it.update(worktree=wt.group(1), branch=br.group(1))
+        it["built"] = it["built"] or words[0] == "build"
         r = a["result"]
         if not a["done"]:
             it["running"].append(a["label"])
@@ -171,6 +178,11 @@ def items_from_journal(agents: list[dict], journal: str = "") -> list[dict]:
         if not it["final"] and not it["running"] and not branch_work:
             continue  # a key with no report: not a branch (a triage's or a review's agents)
         it["problems"] = [f"{label} did not return" for label in it["failed"]]
+        # ship-issues hands the review's small findings back as open items to
+        # file (ADR-029) as it returns, which a journal has not seen.
+        if it["built"] and it["final"] and it["review"]:
+            small = [f for k in ("should_fix", "nits") for f in it["review"].get(k) or []]
+            it["final"] = {**it["final"], "open_items": [*(it["final"].get("open_items") or []), *map(to_file, small)]}
         if it["running"]:
             it["status"] = f"running ({', '.join(it['running'])})"
         else:

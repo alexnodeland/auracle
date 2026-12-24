@@ -50,7 +50,9 @@ Where your work goes ([`docs/process.md`](../../docs/process.md)):
 
 - Work in the worktree and on the branch you were given, never in the main
   checkout. Commit there, in small commits, each leaving the app working.
-  Never push, open a PR or merge: the operator does, after a review.
+  Never push your branch, open a PR or merge: the operator does, after a
+  review. To test it on GitHub, run `scripts/ops/check_branch.sh <worktree>`
+  in the background, from your first commit.
 - Commit messages explain why, carry `Refs #N` when there is an issue, and
   hold no hand-written attribution: no `Co-Authored-By`, no "generated with"
   line, no model name. When you are given a session link line, it is the

@@ -126,13 +126,14 @@ test('ship-issues: a second fix round, or its re-check, that did not return is a
   assert.deepEqual(stillLeft.item.problems, ['1 blocking finding(s) remain after 2 fix round(s)'])
 })
 
-test('ship-issues: should-fix findings a fix never made are a problem too (the fold-in rule)', async () => {
+test('ship-issues: a small finding holds nothing, and comes back as an open item to file', async () => {
   const c = SHIPPING['ship-issues']
   const rv = { verdict: 'v', blocking: [], should_fix: [FINDING], maintainers_call: [], nits: [FINDING] }
-  const { labels, item } = await run('ship-issues', c.args, ready(c.args, c.issues, label => (label === 'review #300' ? rv : undefined)), 2)
-  assert.equal(labels[2], 'fix #300')
-  assert.equal(item.status, 'needs_attention')
-  assert.deepEqual(item.problems, ["the fix did not return: the review's 0 blocking, 1 should-fix and 1 nit finding(s) and 0 in-area item(s) are not done on the branch"])
+  const { labels, item } = await run('ship-issues', c.args, ready(c.args, c.issues, label => (label === 'review #300' ? rv : undefined)))
+  assert.deepEqual(labels, ['build #300', 'review #300', 'finalize #300'])
+  assert.equal(item.status, 'ready')
+  assert.deepEqual(item.final.open_items.map(o => o.kind), ['other_area', 'other_area'])
+  assert.ok(item.final.open_items.every(o => o.text.includes(FINDING.summary)))
 })
 
 test('review-pr: findings that share a place each get a refuter, and none is lost', async () => {

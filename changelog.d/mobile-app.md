@@ -1,9 +1,12 @@
 ### Changed: on a phone each level stands still
 
-- **Nothing scrolls on a phone.** Each level is one screen with the keys up
-  or down: no level scrolls under your finger, and a swipe up on an EVOLVE
-  card always picks it. Only a list scrolls, as a phone's own lists do: the
-  bank's, the catalog's, the rows under the hood, and what LEARNING weighs.
+- **Each level is one screen on a phone.** With the keys up or down, no level
+  scrolls under your finger on a phone from 360 × 640 held upright, or from
+  390 px tall on its side. Only a list scrolls, as a phone's own lists do: the
+  bank's, the catalog's, the rows under the hood, and what LEARNING weighs. On
+  a smaller screen (a small phone, or one on its side with the browser's bars
+  showing) a level that cannot fit scrolls rather than squeezing what it is
+  for. A swipe up on an EVOLVE card picks it at any size.
 - **PERFORM and LEARNING show one part at a time on a phone.** Two tabs on
   PERFORM, **controls** and **under the hood**, and three on LEARNING,
   **where liking rises**, **what it weighs** and **its forecasts**, each

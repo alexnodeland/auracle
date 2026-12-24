@@ -11,6 +11,11 @@
 // the next: the ▶ on a warm-start card has to be the element under the
 // pointer (a card lifted over it turned "hear this" into "pick this"), and
 // PERFORM has to name the patch that is playing, not the one before it.
+//
+// And the toast a session opens with while its pool fills says what is true
+// at the level it opens on (#531): on PERFORM, where the app opens, that
+// the rest of the sounds are still arriving; on EVOLVE, to start picking
+// too. It said *Start picking.* on PERFORM, where there is nothing to pick.
 const { test, expect, goLevel, runCommand } = require("./fixtures");
 
 /** A warm-start card heard before choosing, between its ▶ and its stop: a
@@ -149,4 +154,20 @@ test("the warm start measures its cards in the background while it is open", asy
   await expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/);
   const loads = await app.sentCount("load_preset");
   expect(loads, "measuring a card inserted it into the pool").toBe(0);
+});
+
+test("the toast a session opens with while its pool fills says on PERFORM only that the rest are arriving", async ({ page, app }) => {
+  await app.boot();
+  await expect(page.locator("body")).toHaveAttribute("data-level", "perform");
+  const said = await app.toast(/still arriving/);
+  expect(said).toMatch(/^\d+ more sounds? (is|are) still arriving\.$/);
+});
+
+test("the toast a session opens with while its pool fills says on EVOLVE to start picking", async ({ page, app }) => {
+  // The level a session opens on when it was last left there.
+  await page.addInitScript(() => localStorage.setItem("auracle-view", "evolve"));
+  await app.boot();
+  await expect(page.locator("body")).toHaveAttribute("data-level", "evolve");
+  const said = await app.toast(/still arriving/);
+  expect(said).toMatch(/^Start picking\. \d+ more sounds? (is|are) still arriving\.$/);
 });
