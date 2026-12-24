@@ -466,10 +466,13 @@ test.describe("a menu on a phone", () => {
   });
 });
 
-test.describe("a press on the main action", () => {
-  test.use(DESK);
+// Three ways to press, because each has its own way to a click, and a browser
+// may send none once the words that were pressed are gone. Under a finger a
+// button's touch area lies over its words, for a mouse beside it too.
+for (const [by, use, how] of [["a mouse", DESK, "click"], ["a finger", phone(402, 725), "tap"], ["a mouse on a touch screen", phone(402, 725), "click"]]) test.describe(`a press on the main action by ${by}`, () => {
+  test.use(use);
 
-  test("means what the button said as the press began, and the button that changed by itself takes no new press for 300 ms", async ({ page }) => {
+  test(`means what the button said as the press began, and the button that changed by itself takes no new press for 300 ms, by ${by}`, async ({ page }) => {
     await openParts(page);
     // A slot of its own, on a clock the test moves, whose offer lands while
     // the button is held down.
@@ -485,16 +488,16 @@ test.describe("a press on the main action", () => {
     });
     const did = () => page.evaluate(() => window.did);
     const button = page.locator("#time");
-    await button.click();
+    await button[how]();
     await expect(button).toHaveText("Take it");
     await expect.poll(did).toEqual(["Offer"]);
     await page.evaluate(() => { window.clock = 1299; });
-    await button.click();
+    await button[how]();
     await expect.poll(did).toEqual(["Offer", "held"]);
     await button.press("Enter");
     await expect.poll(did).toEqual(["Offer", "held", "held"]);
     await page.evaluate(() => { window.clock = 1300; });
-    await button.click();
+    await button[how]();
     await expect.poll(did).toEqual(["Offer", "held", "held", "Take it"]);
     await button.press("Enter");
     await expect.poll(did).toEqual(["Offer", "held", "held", "Take it", "Take it"]);
