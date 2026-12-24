@@ -439,8 +439,18 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   than the well puts over the knobs at its end), the bench lane settled (`settled`, a state:
   every edit sent has had its last reply, and two frames later still has,
   so the rack is drawn; `laneCounts`), the model's guess as drawn and as asked (`drawnGuess`,
-  `rankedGuess`, `guessAfter`), and a pinned fit (`pinPulls`). Every helper
+  `rankedGuess`, `guessAfter`), a pinned fit (`pinPulls`), and a patch far
+  wider than any well (`LONG_CHAIN`). Every helper
   but `rackAtRest` and `knobInReach` takes the test's `app`.
+- **The sizes a browser leaves are in `screens.js`** (`SCREENS`): a phone's
+  bars take a sixth of its screen, so 390 x 844 is a size no browser shows a
+  page at. A claim about what fits takes its sizes from there.
+- **Words over words: `words_drawn.js`.** `wordsDrawn(page)` waits for the
+  screen to stand still with no toast up, then says which texts are drawn
+  through each other and which something lies over, from their lines as laid
+  out and what the browser would hit there. `words_clear.spec.js` holds it for
+  the levels in its table (`HELD`); a change that clears a level's words adds
+  its row.
 - **A spec for every fix** of user-visible behaviour, named for the behaviour
   (`a bank row's cut appears on hover and can be pressed`).
 
