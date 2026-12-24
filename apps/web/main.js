@@ -1782,11 +1782,14 @@ async function idbDel(key) {
 // Why a write was refused, said once and cleared by the next write that
 // lands. The alarm strip is one slot, so this owns it only while the tag is
 // its own — a crash or a quarantine alert must not be wiped by a later save.
+// Once is for as long as there is something in the strip: what took its place
+// and has been cleared since (Reset's question, a muted runaway) left the
+// player with no word of it, and the next refusal says it again.
 let saveAlarmUp = false;
 function saveFailed(err, key) {
   const name = (err && err.name) || "unknown error";
   console.error(`[auracle] IndexedDB write of "${key}" failed:`, err);
-  if (saveAlarmUp) return;
+  if (saveAlarmUp && !$("alarm").classList.contains("hidden")) return;
   saveAlarmUp = true;
   const why =
     name === "QuotaExceededError"
@@ -1813,10 +1816,12 @@ function saveLanded() {
   if (fillUnsaid) sayFillStopped();
 }
 
-// Nothing writes over a saved session, or deletes it, unless the engine has
-// brought it back, a copy of it is known to exist, or the player was told
+// Nothing writes over a saved session, or deletes it, until a restore of it has
+// finished or a copy of it is known to exist, unless the player was told
 // plainly that there is none and chose it. An `idbPut` that resolved true is
-// what makes a copy known.
+// what makes a copy known. A restore that finished has not always brought all of
+// it back (`savedSession`): with no room for `state-prev`, the rest goes with
+// the first save.
 
 // The record this page booted from, verbatim — what `state-prev` and a
 // quarantine are copies of. Undefined until it has been read, and null for a
@@ -1825,9 +1830,11 @@ let bootRecord;
 // `state-prev` holds it, or a save has gone over it without (`persistState`).
 let bootRecordPassed = false;
 // What became of the session in that record, whatever happened to saving
-// since: `"back"` once the engine has the whole of it (`playable`),
-// `"unread"` for one this build cannot read (`restore_failed`), and null until
-// one of those is known. After a restore that threw or trapped it stays null:
+// since: `"back"` once its restore has finished (`playable`), `"unread"` for one
+// this build cannot read (`restore_failed`), and null until one of those is
+// known. Back is what this build could bring back: a pick it can't read is
+// dropped, and said (`repaired`); a sound that fails its check is dropped, and
+// a field that a later build added is passed over, with nothing said. After a restore that threw or trapped it stays null:
 // the session is on disk and in `bootRecord`, and nowhere else.
 let savedSession = null;
 // Why autosave is off, or null. `"unparseable"`: the save on disk is one this
@@ -1888,8 +1895,8 @@ function keepCopy() {
 }
 
 /** May the record this page booted from be written over, or deleted, as things
- *  are? Where there was none, the engine has brought its session back (mended
- *  where it said so, `repaired`), or a copy of it is known to exist. */
+ *  are? Where there was none, its session is back (`savedSession`), or a copy
+ *  of it is known to exist. */
 const recordSafe = () => bootRecord === null || savedSession === "back" || !!copyKey;
 /** The same, with the copy tried for where that is what is missing. */
 function recordKept() {

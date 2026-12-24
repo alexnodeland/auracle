@@ -691,6 +691,9 @@ const trapAt = (when) => throwAt(when,
 const msgOf = (page) => alarmOf(page).locator(".al-msg");
 /** A wait on the engine (`app.engine`): the strip says `text`. */
 const stripSays = (page, text) => (timeout) => expect(msgOf(page)).toHaveText(text, { timeout });
+/** The same for a save refused with no storage left, which is known once the
+ *  engine has handed over the session. */
+const saysFull = (page) => (timeout) => expect(msgOf(page)).toContainText("storage is full", { timeout });
 const NOT_SAVED = "Your session is as it was last saved, and nothing since then is being written.";
 /** On the farm a trap is the worker's own uncaught error, and so is each render
  *  that lands after it, on an engine that is gone; some browsers hand the page
@@ -710,7 +713,7 @@ for (const [how, query] of [["", "?farm=0"], [" on the farm", ""]]) test(`a rest
   await app.boot({ query: "?farm=0" });
   await app.filled();
   await pageHides(page);
-  await expect.poll(async () => !!(await savedState(page))).toBe(true);
+  await app.engine((timeout) => expect.poll(async () => !!(await savedState(page)), { timeout }).toBe(true));
   await page.close(); // it writes nothing more
 
   // The next visit, whose restore throws with three sounds back. The record
@@ -750,7 +753,7 @@ test("a fill that fails once the app is up says that the pool stopped filling, a
   await expect(page.locator("#bank-count")).toHaveText("");
   await idb(page, "put", "state", null); // the next save is one made now
   await pageHides(page);
-  await expect.poll(async () => bankOf(await savedState(page))).toBeGreaterThan(7);
+  await app.engine((timeout) => expect.poll(async () => bankOf(await savedState(page)), { timeout }).toBeGreaterThan(7));
   const joined = bankOf(await savedState(page));
   expect(joined).toBeLessThan(40);
   await expect(page.locator("#bank-list .bank-item[data-id]")).toHaveCount(joined);
@@ -760,7 +763,7 @@ test("a fill that fails once the app is up says that the pool stopped filling, a
   await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }));
   await pick.click();
   // The pick's undo window, then the save's debounce.
-  await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBeGreaterThan(0);
+  await app.engine((timeout) => expect.poll(async () => picksIn(await savedState(page)), { timeout }).toBeGreaterThan(0));
 });
 
 test("a fill that fails as it ends says the same, over a whole pool", async ({ page, app }) => {
@@ -791,13 +794,13 @@ test("while a save is failing the strip stays the save's, and says the pool stop
     };
   });
   await pageHides(page);
-  await expect(msgOf(page)).toContainText("storage is full");
+  await app.engine(saysFull(page));
   await app.inject({ type: "boot_failed", error: "a fault on purpose", lost: false, filling: true });
   await app.quiet(500);
   await expect(msgOf(page), "saving is not said to work").toContainText("storage is full");
   await page.evaluate(() => { window.__full = false; });
   await alarmOf(page).getByRole("button", { name: "try again" }).click();
-  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} You can still play, pick and save.`);
+  await app.engine(stripSays(page, `${POOL_STOPPED} You can still play, pick and save.`));
 });
 
 // ---------- while nothing is being saved, the strip says so ----------
@@ -827,7 +830,7 @@ test("after a restore that fails part way, what takes the strip's place gives it
   const pick = page.locator("#choose-a");
   await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }));
   await pick.click();
-  await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBe(1);
+  await app.engine((timeout) => expect.poll(async () => picksIn(await savedState(page)), { timeout }).toBe(1));
   await page.close(); // it writes nothing more
 
   // The next one's restore throws with three sounds back. The last sound is
@@ -943,7 +946,7 @@ test("a first visit whose fill fails before the app is up speaks of no session, 
   await app.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.pool === 4') });
   await app.engine(stripSays(page, "The audio engine failed to start: a fault on purpose."));
   await pageHides(page);
-  await expect.poll(async () => bankOf(await savedState(page))).toBe(4);
+  await app.engine((timeout) => expect.poll(async () => bankOf(await savedState(page)), { timeout }).toBe(4));
 });
 
 test("a crash as the app loads for the first time speaks of no session", async ({ page, app }) => {
@@ -976,7 +979,7 @@ async function visitAgain(page, context, app) {
   await app.filled();
   await idb(page, "put", "state", null); // the next save is one made now
   await pageHides(page);
-  await expect.poll(async () => bankOf(await savedState(page))).toBe(40);
+  await app.engine((timeout) => expect.poll(async () => bankOf(await savedState(page)), { timeout }).toBe(40));
   await page.close(); // it writes nothing more
   const next = await context.newPage();
   await seedState(next, null);
@@ -1026,7 +1029,7 @@ test("a save this build cannot read, with no room for its copy: none is claimed 
   const [key] = await copiesOf(page);
   await expect(msgOf(page)).toContainText(key);
   await press(page, "start fresh");
-  await expect.poll(async () => bankOf(await savedState(page)), { timeout: 15_000 }).toBeGreaterThan(3);
+  await app.engine((timeout) => expect.poll(async () => bankOf(await savedState(page)), { timeout }).toBeGreaterThan(3));
   expect(await idb(page, "get", key)).toEqual(UNREADABLE);
 });
 
@@ -1119,7 +1122,7 @@ test("Reset asked for while the session is on its way back, and pressed once it 
 });
 
 test("a session that came back is saved over what it came back from where only the copy of that is refused, and nothing says it was not", async ({ page, context, app }) => {
-  // The engine has all of it. Not saved, a sound saved since would be lost.
+  // Not saved, a sound saved since would be lost.
   const { next, again } = await visitAgain(page, context, app);
   await refuseWrites(next, "state-prev");
   await next.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
@@ -1137,8 +1140,9 @@ test("a session that came back is saved over what it came back from where only t
   // The copy is the first save's alone: later, it could take the room that the
   // next one needs.
   await next.evaluate(() => { window.__full = false; });
+  await idb(next, "put", "state", null); // the next save is one made now
   await pageHides(next);
-  await again.quiet(3_500);
+  await again.engine((timeout) => expect.poll(async () => bankOf(await savedState(next)), { timeout }).toBe(40));
   expect(await idb(next, "get", "state-prev")).toBeNull();
 });
 
@@ -1147,13 +1151,45 @@ test("a session that came back, with no room for a save either: the strip says s
   await refuseWrites(next, "state");
   await again.boot();
   await pageHides(next);
-  await expect(msgOf(next)).toContainText("storage is full");
+  await again.engine(saysFull(next));
   await savesNothingOver(next, again, whole);
   await next.evaluate(() => { window.__full = false; });
   await press(next, "try again");
-  await expect.poll(() => idb(next, "get", "state-prev")).toEqual(whole);
+  await again.engine((timeout) => expect.poll(() => idb(next, "get", "state-prev"), { timeout }).toEqual(whole));
   await expect.poll(async () => (await savedState(next)).session === whole.session).toBe(false);
   await expect(alarmOf(next)).toHaveClass(/\bhidden\b/);
+});
+
+// The strip is one slot, and what took it from the save's words was cleared:
+// nothing was left to say that saving fails, and no refusal after it was said.
+for (const [what, take] of [
+  ["Reset's question is kept from", async (page) => {
+    await runCommand(page, "Reset your taste…");
+    await expect(msgOf(page)).toContainText("Reset your taste?");
+    await press(page, "keep it");
+  }],
+  ["a muted runaway passes its check", async (page, app) => {
+    const id = await firstBankId(page);
+    await app.amend({ type: "bench" }, { vetOk: false, vetSilent: false });
+    await app.post({ type: "edit_begin", id });
+    await app.engine((timeout) => expect(msgOf(page)).toContainText("this setting can run away", { timeout }));
+    await app.unamend();
+    await app.post({ type: "edit_begin", id });
+  }],
+]) test(`a save refused after ${what} is said, though one before it was`, async ({ page, app }) => {
+  await refuseWrites(page, "state");
+  await app.boot();
+  await app.filled();
+  await pageHides(page);
+  await app.engine(saysFull(page));
+  await take(page, app);
+  await app.engine((timeout) => expect(alarmOf(page)).toHaveClass(/\bhidden\b/, { timeout }));
+  await pageHides(page);
+  await app.engine(saysFull(page));
+  await page.evaluate(() => { window.__full = false; });
+  await press(page, "try again");
+  await app.engine((timeout) => expect.poll(async () => bankOf(await savedState(page)), { timeout }).toBe(40));
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
 });
 
 test("a record with no session this build knows of is not written over while the copy of it is refused", async ({ page, app }) => {
@@ -1163,11 +1199,11 @@ test("a record with no session this build knows of is not written over while the
   await seedState(page, later);
   await app.boot();
   await pageHides(page);
-  await expect(msgOf(page)).toContainText("storage is full");
+  await app.engine(saysFull(page));
   await savesNothingOver(page, app, later);
   await page.evaluate(() => { window.__full = false; });
   await press(page, "try again");
-  await expect.poll(() => idb(page, "get", "state-prev")).toEqual(later);
+  await app.engine((timeout) => expect.poll(() => idb(page, "get", "state-prev"), { timeout }).toEqual(later));
   await expect.poll(async () => (await savedState(page)).v).toBe(2);
   await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
 });

@@ -2035,7 +2035,7 @@ which comes before the first file it hears of):
   in the strip. Before `playable` the engine may hold half of the session, so
   autosave stops for the visit (`keepSession`: `saveBlocked` is
   `"unrestored"`), unless it is a first visit, which has no session to write
-  half of one over. After `playable` the session is whole and saving is as it
+  half of one over. After `playable` the restore is over and saving is as it
   was: on, or off already for a save this build could not read. One
   after it that is not `filling` (below) took the engine with it, and is said
   as the crash it is.
@@ -2056,12 +2056,19 @@ which comes before the first file it hears of):
   is being written.* to whatever goes up, unless its own words say it, and
   puts back what stands for the visit (`stays`) when a question or a muted
   runaway is cleared.
-- **Nothing deletes a saved session, or writes over it, before it is back or
-  has a copy.** The engine has brought it back (`playable`), or a copy is
-  known to exist (an `idbPut` that resolved true), or the player was told
-  plainly that there is none and chose it. `savedSession` holds what became of
-  the session this page booted from, apart from why saving is off, which a
-  later crash changes: `"back"` from `playable`, `"unread"`, or nothing yet.
+- **A save that is refused says so** (`saveFailed`), once for as long as the
+  strip says anything. If something else took the strip and was cleared, the
+  next refusal says it again.
+- **Nothing deletes a saved session, or writes over it, until a restore of it
+  has finished or it has a copy.** A restore has finished at `playable`; a copy
+  is known to exist once an `idbPut` of it resolved true; or the player was
+  told plainly that there is none and chose it. A restore that finished has
+  not always brought everything back. A pick that can't be read is dropped, and
+  said (`repaired`); a sound that fails its check is dropped, and a field that
+  a later build added is passed over, with nothing said. `savedSession` holds
+  what became of the session this page booted from, apart from why saving is
+  off, which a later crash changes: `"back"` from `playable`, `"unread"`, or
+  nothing yet.
   - One this build can't read is copied as `state-quarantine-…` before
     anything else is written (`keepCopy`). The strip says that it is kept, and
     offers **start fresh**, only once the copy has landed. Refused (the
@@ -2073,11 +2080,10 @@ which comes before the first file it hears of):
   - The first save of a visit copies what it booted from to `state-prev`.
     Refused, the save goes on where the session is back or the quarantine has
     its copy (`recordSafe`): not saving would lose what was picked and saved
-    since. After a restore that mended something (`repaired`), what it was
-    mended from goes then. The strip says nothing of that copy, only of a save
-    that is refused itself; and once a save has landed the copy is not tried
-    again. A record that is not back (one with no session this build knows of)
-    stays, and the strip says so.
+    since. What the restore mended, dropped or passed over goes then. The strip
+    says nothing of that copy, only of a save that is refused itself; and once
+    a save has landed the copy is not tried again. A record that is not back
+    (one with no session this build knows of) stays, and the strip says so.
   - A save left under a name the app had before is taken up only where there
     is none (`idbGet`'s null). One that could not be read (undefined) is there
     still, though the visit starts as a first one, whose first save goes over
