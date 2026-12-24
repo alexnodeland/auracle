@@ -87,21 +87,22 @@ RUST_READS = (
 )
 _READS = "|".join(re.escape(f) + "$" for f in RUST_READS)
 # What `make wasm` builds the engine from: the key of the web-engine action's
-# cache (.github/actions/web-engine).
-ENGINE = re.compile(r"^(crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain)")
+# cache (.github/actions/web-engine). There is no .cargo/config.toml today; one
+# would change how every crate is built, so it is here and in each list below.
+ENGINE = re.compile(r"^(\.cargo/config(\.toml)?$|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain)")
 # The Makefile defines every build, so a change to it touches everything.
 # So do the coverage gate's own scripts, which only the Coverage job runs on
 # real numbers (their tests run in Web's dev-check), setup.sh, and nextest's
 # config (.config/nextest.toml), which every Rust test run reads. Another
 # script under scripts/ is no reason to run the Rust.
 RUST = re.compile(
-    r"^(crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.config/nextest\.toml$"
+    r"^(\.cargo/config(\.toml)?$|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.config/nextest\.toml$"
     r"|scripts/(coverage_gate|test_coverage_gate)\.py$|scripts/setup\.sh$|" + _READS + ")"
 )
 SITE = re.compile(r"^(www/|apps/web/|tests/web/|docs/|\.claude/)|(^|/)(AGENTS|CLAUDE)\.md$")
 SCRIPT = re.compile(r"^scripts/([^/]+\.py$|ops/)")
 # What the browser reads: the app, its specs and what runs them, the engine.
-BROWSER = re.compile(r"^(apps/web/|tests/web/|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain)")
+BROWSER = re.compile(r"^(\.cargo/config(\.toml)?$|apps/web/|tests/web/|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain)")
 PROSE = re.compile(r"\.md$")
 # What Web runs and no browser reads: the specs' lint (its config, its
 # suppressions, its own tests), CI's flake routing (flakes.mjs and its tests)
@@ -136,14 +137,14 @@ EVERYTHING = re.compile(r"")
 # files outside crates/ it reads. Coverage's gate also reads the commit the
 # change went onto: each crate's floor there, and the lines changed since.
 RUST_INPUTS = re.compile(
-    r"^(crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.config/nextest\.toml$"
+    r"^(\.cargo/config(\.toml)?$|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.config/nextest\.toml$"
     r"|scripts/coverage_gate\.py$|" + _READS + ")"
 )
 # The whole browser tier: the app, its specs and what runs them, the engine
 # (ENGINE) and node's version. A fast lane's few specs leave no record.
-BROWSER_INPUTS = re.compile(r"^(apps/web/|tests/web/|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.node-version$)")
+BROWSER_INPUTS = re.compile(r"^(\.cargo/config(\.toml)?$|apps/web/|tests/web/|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.node-version$)")
 # Worker protocol: worker.js and what it loads, its tests, the engine, node.
-WORKER_INPUTS = re.compile(r"^(apps/web/|tests/worker/|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.node-version$)")
+WORKER_INPUTS = re.compile(r"^(\.cargo/config(\.toml)?$|apps/web/|tests/worker/|crates/|Cargo\.(toml|lock)$|Makefile$|rust-toolchain|\.node-version$)")
 # Web's `make web-check` and `make dev-check` read most of the tree, and its
 # specs' lint the suppressions file, and the files, of the commit the change
 # went onto (tests/web/suppressions.mjs, given HEAD^1).

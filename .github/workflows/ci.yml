@@ -34,7 +34,8 @@ name: CI
 #   conditions). It is not the whole gate.
 # - The merge queue's run (Mergify's draft PR, from a branch under
 #   mergify/merge-queue/: .mergify.yml) is the FULL GATE, about twelve
-#   minutes: everything, as on main, the browser tier on twelve runners. It
+#   minutes: everything, the browser tier on twelve runners, but for the
+#   browser tier and Coverage where these files already passed them (#581). It
 #   tests the tree that lands, up to three queued PRs at once (a release PR
 #   alone), and its `Full gate` job is the check the queue merges on.
 #
@@ -137,9 +138,10 @@ jobs:
   # Which lane is this run, and what does the change reach?
   #
   # The lane comes from the event and the branch (the header says what each
-  # runs). A queue run, a push and a run by hand run everything: main is what
-  # the site deploys from and what releases are cut from, and the queue's run
-  # is the verdict main reuses, so neither is ever partly verified. Only a
+  # runs). A queue run, a push and a run by hand ask for everything: main is
+  # what the site deploys from and what releases are cut from, and the queue's
+  # run is the verdict main reuses. A job they skip has passed on these same
+  # files (the reuse and lookup steps), so neither is ever partly verified. Only a
   # PR's fast lane is narrowed, by the paths it changed.
   #
   # It also restores or builds the engine for the jobs that run it, in its
@@ -281,7 +283,7 @@ jobs:
                 exit 0
               fi
             fi
-            echo "$lane: running everything"
+            echo "$lane: everything, but for what a step below finds has passed on these files"
             full
             exit 0
           fi
@@ -498,7 +500,7 @@ jobs:
           {
             echo "### Reused from the merge queue"
             echo
-            echo "Queue run [$art]($GITHUB_SERVER_URL/$REPO/actions/runs/$art) passed these jobs on these exact files (tree \`${tree:0:12}\`), and they are not run again: ${reused#, }."
+            echo "Queue run [$art]($GITHUB_SERVER_URL/$REPO/actions/runs/$art) has these jobs passed on these exact files (tree \`${tree:0:12}\`), and they are not run again: ${reused#, }."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # The queue run's browser times, folded into main's timings by a step
@@ -1336,8 +1338,9 @@ jobs:
       # class's jobs passed on byte-identical inputs is what a later run of
       # them would answer, but for a flake. The queue's run looks them up
       # (What changed's lookup step). A class it reused writes no new record:
-      # the first one stands until it expires, and then the class runs. Like the record above, one that cannot be written costs a
-      # later run a reuse, never this one its green.
+      # the first one stands until it expires, and then the class runs. Like the
+      # record above, one that cannot be written costs a later run a reuse,
+      # never this one its green.
       - name: Record each class that passed on these inputs
         id: records
         if: ${{ always() && (needs.changes.outputs.lane == 'fast' || needs.changes.outputs.lane == 'queue') && needs.changes.outputs.keys != '' && github.event.pull_request.head.repo.full_name == github.repository }}
@@ -1615,7 +1618,8 @@ jobs:
   # Codecov keeps coverage by commit, and a run on main that reuses the
   # queue's verdict runs none of Coverage, Web and Worker protocol, whose
   # steps upload it: main would have no report, and a PR's comment no base to
-  # compare with. The queue's run kept its lcovs, measured on these exact
+  # compare with. The queue's run kept its lcovs (Coverage's may be in the
+  # run it reused, `coverage_run`), measured on these exact
   # files (the `coverage-report`, `coverage-web` and `coverage-worker`
   # artifacts), so each reused job's is uploaded here, as this commit's. A
   # job not reused runs on main and uploads its own. (`reuse_run` is set on a

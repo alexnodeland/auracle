@@ -33,10 +33,14 @@ KEYS = {c: c[0] * 40 for c in CLASSES}
 GH = """#!/bin/bash
 url="$2"
 case "$url" in
+  *name=verified-tree-*) jq -r .tree "$ANSWERS" ;;
   *actions/artifacts*) c="${url#*name=ci-record-}"; c="${c%%-*}"; jq -r --arg c "$c" 'if .[$c] == "down" then error("down") else (.[$c] // empty) end' "$ANSWERS" ;;
   *actions/runs/*) jq -r --arg r "${url##*/}" '.runs[$r] // "pull_request\\t.github/workflows/ci.yml\\to/r"' "$ANSWERS" ;;
   *git/commits*) printf 'treesha\\tbasesha\\n' ;;
 esac
+if [ "$1 $2" = "run download" ]; then
+  while [ $# -gt 1 ]; do shift; if [ "$1" = -D ]; then mkdir -p "$2"; jq .verified "$ANSWERS" > "$2/verified.json"; fi; done
+fi
 """
 
 
@@ -54,9 +58,9 @@ def script(name):
     return "\n".join(out)
 
 
-@unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+@unittest.skipUnless(shutil.which("jq") or os.environ.get("CI"), "jq is not installed")
 class Reuse(unittest.TestCase):
-    def step(self, name, answers=None, **env):
+    def step(self, name, answers=None, repo=False, **env):
         with tempfile.TemporaryDirectory() as d:
             gh = os.path.join(d, "gh")
             with open(gh, "w", encoding="utf-8") as f:
@@ -70,6 +74,11 @@ class Reuse(unittest.TestCase):
             e = {"PATH": f"{d}:{os.environ['PATH']}", "ANSWERS": os.path.join(d, "answers"), "GITHUB_OUTPUT": out,
                  "GITHUB_STEP_SUMMARY": summary, "GITHUB_RUN_ID": "900", "GITHUB_SHA": "sha", "GITHUB_SERVER_URL": "https://x",
                  "GITHUB_REPOSITORY": "o/r", "REPO": "o/r", "KEYS": json.dumps(KEYS), "SPECS": "", **env}
+            if repo:
+                with open(os.path.join(d, "rust-toolchain.toml"), "w", encoding="utf-8") as f:
+                    f.write('channel = "1.99.0"\n')
+                for a in (["init", "-q"], ["add", "rust-toolchain.toml"], ["commit", "-q", "-m", "x"]):
+                    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", *a], cwd=d, env={**e, "HOME": d}, check=True)
             p = subprocess.run(["bash", "-c", script(name)], cwd=d, env=e, capture_output=True, text=True)
             outputs = dict(line.split("=", 1) for line in read(out).splitlines())
             files = {n: json.loads(read(os.path.join(d, n))) for n in ("verified.json", "reuse-dry-run.json") if os.path.exists(os.path.join(d, n))}
@@ -122,8 +131,35 @@ class Reuse(unittest.TestCase):
         self.assertEqual((v["ran"]["browser"], v["ran"]["coverage"], v["from"]), ("skipped", "skipped", {}))
 
     def test_a_class_that_ran_is_recorded_as_it_ran(self):
-        v = self.record(self.results(coverage="failure"), "true", "true")
-        self.assertEqual((v["ran"]["browser"], v["ran"]["coverage"], v["from"]), ("full", "failure", {}))
+        v = self.record(self.results(browser="failure", coverage="failure"), "true", "true")
+        self.assertEqual((v["ran"]["browser"], v["ran"]["coverage"], v["from"]), ("failure", "failure", {}))
+        self.assertEqual(self.record(self.results())["ran"]["browser"], "full")
+
+    def classes(self, results, specs=""):
+        p, out, _ = self.step("Record each class that passed on these inputs", RESULTS=results, SPECS=specs, LANE="fast")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return set(out)
+
+    def test_a_class_is_recorded_only_when_all_of_it_passed(self):
+        self.assertEqual(self.classes(self.results()), set(CLASSES))
+        self.assertEqual(self.classes(self.results(), specs="/a.spec.js"), {"rust", "worker", "web", "site"})
+        for job in ("lint", "doctests", "coverage"):
+            for result in ("failure", "skipped"):
+                self.assertEqual(self.classes(self.results(**{job: result})), {"browser", "worker", "web", "site"}, (job, result))
+
+    def main_reads(self, **record):
+        ran = {j: "success" for j in ("lint", "web", "doctests", "coverage", "worker")}
+        verified = {"base": "HEAD", "rustc": "1.99.0 (x)", "ran": {**ran, "browser": "full"}, **record}
+        answers = {"verified": verified, "tree": "77", "runs": {"77": "pull_request\t.github/workflows/ci.yml\to/r\tmergify/merge-queue/x"}}
+        p, out, _ = self.step("Reuse the queue's verdict on the same files", answers, repo=True, BEFORE="HEAD")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return out
+
+    def test_main_reads_coverage_s_report_from_the_run_that_measured_it(self):
+        out = self.main_reads(**{"from": {"coverage": "11"}})
+        self.assertEqual((out["run"], out["coverage_run"], out["coverage"], out["browser"]), ("77", "11", "true", "true"))
+        for record in ({"from": {}}, {}):
+            self.assertEqual(self.main_reads(**record)["coverage_run"], "77")
 
     def test_the_table_tells_reused_from_ran_and_from_skipped(self):
         def table(results, **env):

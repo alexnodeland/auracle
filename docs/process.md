@@ -329,7 +329,8 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
     full gate in its own lane.
   - **A green PR is fit to queue, not proven.** The fast lane is quick word on
     what the PR changed. The full gate is the merge queue's run.
-- **The merge queue's run is the full gate.** Everything, as on `main`:
+- **The merge queue's run is the full gate.** Everything, but for a long job
+  that already passed on the same files (below):
   Lint, Web, Site, Coverage, the Doctests, Worker protocol and the browser
   tier on twelve runners, about twelve minutes, on the tree the batch makes on top of
   `main`. It is CI on a draft PR the queue opens from a branch under
