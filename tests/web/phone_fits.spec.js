@@ -61,7 +61,8 @@
 //   and the hood shows its heading and at least two of them.
 // - Nothing in a level is out of reach: every control in it is on the
 //   screen, or inside something that scrolls to it.
-// - On a smaller phone (568 × 320, 667 × 375 on their sides) and on a
+// - On a smaller phone (568 × 320, 667 × 375 on their sides, and 667 × 331,
+//   the same phone in Safari with its bars) and on a
 //   390 × 844 phone zoomed to 125% for larger text (which lays the page out
 //   in 312 × 675 CSS pixels: the type tokens are pixels), a level that cannot fit
 //   scrolls instead of cutting: nothing scrolls sideways, nothing is out of
@@ -369,7 +370,7 @@ async function lostAt(page, level) {
   return () => page.evaluate(MISFITS, { primary: [], fits: false });
 }
 
-for (const [width, height] of [[568, 320], [667, 375]]) {
+for (const [width, height] of [[568, 320], [667, 375], [667, 331]]) {
   test.describe(`a smaller phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 

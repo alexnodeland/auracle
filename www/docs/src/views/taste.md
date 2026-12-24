@@ -20,9 +20,10 @@ On the way, the face of the sound you’re playing flies to its mark on the
 map. A sound that isn’t on the map as it is (one you have edited since you
 opened it) has no mark to fly to, and its face fades as you go.
 
-The line under the title says what the map is drawn from: *From 18 picks.*,
-or before the first fit, how far away it is (*3 more picks and it fits your
-taste.*).
+The title is *What it has learned*, and the line under it says what the map
+is drawn from: *From 18 picks.*, or before the first fit, that it has learned
+nothing yet and how far its first fit is (*Nothing yet: 3 more picks and it
+fits your taste.*).
 
 ## Reading the map
 
@@ -103,7 +104,11 @@ where the map was redrawn, a green diamond for a generation, with how many
 sounds joined (*+3*), and a bright full-height line where you opened a taste
 file. The label says which moment the map shows: *now · after 26 picks* at
 the right-hand end, counting your picks as the title does; an earlier moment
-counts the picks the model had taken then.
+counts the picks the model had taken then. On a narrow map with the height
+for it (a phone held upright) the label sits over the track, so the track has
+the bar’s width; on a wider map, or a narrow one too short for it (a small
+phone on its side), it sits beside it. On a touch screen the track and its
+**▶** are a finger’s height.
 
 1. Drag along the track, or click it, to look back. The line under the title
    reads *Looking back.*, and the map shows the glows and places as the
@@ -162,8 +167,9 @@ redraw to the next. Each axis is then pulled about halfway toward its ranks,
 which opens the crowded middle while keeping every sound’s order along both
 axes, and marks that would sit on each other are nudged apart as far as the
 map has room. On a phone held sideways, whose map is short, sounds crowded at
-the top left can still sit close together. With the keys bar up there can be
-no room below the switch at all, and then every sound sits to its right.
+the top left can still sit close together, though never two on one point. On
+the smallest phones, or with the keys bar up on others, there is no room below
+the switch at all, and then every sound sits to its right.
 
 The glow is the logistic of the model’s average rating of the sound, the same
 number as the percentage on its card. After a pick, that is the rating under
