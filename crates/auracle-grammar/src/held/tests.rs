@@ -139,27 +139,43 @@ fn a_patch_at_another_value_is_refused() {
         .is_ok());
 }
 
-/// The combinator on a program with every kind of statement the grammar does
-/// not use: held samples become observations, the rest pass through.
+/// The combinator on a program with every kind of statement there is: each kind
+/// of held sample becomes an observation at its value, and the rest pass
+/// through.
 #[test]
-fn every_kind_of_statement_passes_through() {
+fn every_kind_of_statement_is_held_or_passes_through() {
     use fugue::{addr, factor, observe, sample, Bernoulli, Categorical, DiscreteUniform, ModelExt};
     use fugue::{Normal, Poisson};
+    type Drawn = (f64, bool, u64, usize, i64);
     let program = || {
-        sample(addr!("n"), Poisson::new(3.0).unwrap()).bind(|n: u64| {
-            sample(addr!("i"), DiscreteUniform::new(-3, 3).unwrap()).bind(move |i: i64| {
-                observe(addr!("x"), Normal::new(0.0, 1.0).unwrap(), 0.5)
-                    .bind(|()| observe(addr!("b"), Bernoulli::new(0.3).unwrap(), true))
-                    .bind(|()| observe(addr!("c"), Categorical::uniform(4).unwrap(), 2usize))
-                    .bind(|()| observe(addr!("u"), Poisson::new(2.0).unwrap(), 1u64))
-                    .bind(|()| observe(addr!("d"), DiscreteUniform::new(0, 4).unwrap(), 3i64))
-                    .bind(|()| factor(-0.25))
-                    .map(move |()| (n, i))
+        sample(addr!("r"), Normal::new(0.0, 1.0).unwrap()).bind(|r| {
+            sample(addr!("t"), Bernoulli::new(0.4).unwrap()).bind(move |t| {
+                sample(addr!("n"), Poisson::new(3.0).unwrap()).bind(move |n: u64| {
+                    sample(addr!("k"), Categorical::uniform(5).unwrap()).bind(move |k: usize| {
+                        sample(addr!("i"), DiscreteUniform::new(-3, 3).unwrap()).bind(
+                            move |i: i64| {
+                                observe(addr!("x"), Normal::new(0.0, 1.0).unwrap(), 0.5)
+                                    .bind(|()| {
+                                        observe(addr!("b"), Bernoulli::new(0.3).unwrap(), true)
+                                    })
+                                    .bind(|()| {
+                                        observe(addr!("c"), Categorical::uniform(4).unwrap(), 2)
+                                    })
+                                    .bind(|()| observe(addr!("u"), Poisson::new(2.0).unwrap(), 1))
+                                    .bind(|()| {
+                                        observe(addr!("d"), DiscreteUniform::new(0, 4).unwrap(), 3)
+                                    })
+                                    .bind(|()| factor(-0.25))
+                                    .map(move |()| (r, t, n, k, i))
+                            },
+                        )
+                    })
+                })
             })
         })
     };
-    let go = |m: Model<(u64, i64)>| {
-        let mut rng = StdRng::seed_from_u64(9);
+    let go = |m: Model<Drawn>, seed| {
+        let mut rng = StdRng::seed_from_u64(seed);
         run(
             PriorHandler {
                 rng: &mut rng,
@@ -168,17 +184,22 @@ fn every_kind_of_statement_passes_through() {
             m,
         )
     };
-    let (drawn, free) = go(program());
+    let (drawn, free) = go(program(), 9);
     let held: Held = [
-        (addr!("n"), ChoiceValue::U64(drawn.0)),
-        (addr!("i"), ChoiceValue::I64(drawn.1)),
+        (addr!("r"), ChoiceValue::F64(drawn.0)),
+        (addr!("t"), ChoiceValue::Bool(drawn.1)),
+        (addr!("n"), ChoiceValue::U64(drawn.2)),
+        (addr!("k"), ChoiceValue::Usize(drawn.3)),
+        (addr!("i"), ChoiceValue::I64(drawn.4)),
     ]
     .into();
-    let (same, all) = go(observe_held(program(), Arc::new(held)));
+    // Whatever the generator would have drawn, the held values are what comes.
+    let (same, all) = go(observe_held(program(), Arc::new(held)), 10);
+    assert_ne!(go(program(), 10).0, drawn);
     assert_eq!((same, all.choices.len()), (drawn, 0));
     assert!((all.total_log_weight() - free.total_log_weight()).abs() < 1e-9);
     // A value of another type is not that site's.
     let odd: Held = [(addr!("n"), ChoiceValue::F64(1.0))].into();
-    let (again, some) = go(observe_held(program(), Arc::new(odd)));
-    assert_eq!((again, some.choices.len()), (drawn, 2));
+    let (again, some) = go(observe_held(program(), Arc::new(odd)), 9);
+    assert_eq!((again, some.choices.len()), (drawn, 5));
 }
