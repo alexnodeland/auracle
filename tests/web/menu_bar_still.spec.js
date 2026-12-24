@@ -24,8 +24,8 @@
 //   and no part of the bar or the tabs is reported moved by the browser (a
 //   PerformanceObserver for `layout-shift`: the largest move of any source,
 //   under a pixel; the bar's old move was 42 px). The platform is set to
-//   Windows, so it reads the same on a Mac and on CI's Linux. Firefox
-//   reports no layout shifts: there the boxes are the claim.
+//   Windows, so it reads the same on a Mac and on CI's Linux. Firefox and
+//   Safari report no layout shifts: there the boxes are the claim.
 // - POOL's "+N" stands inside POOL's own tab: shown on a phone's sheet,
 //   where it has the room, and in a bank column, where it has none (at
 //   1040 × 800 it fell over SAVED's word), clipped away, with POOL's
@@ -108,8 +108,14 @@ const WATCH = `(() => {
   } catch (_) { /* Firefox reports none */ }
   // The first frame with the page's fonts in (preloaded, they are in by the
   // first frame here; a runner that drew before they came would see their
-  // swap, which is not what this is about).
-  document.addEventListener("DOMContentLoaded", () => document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); }))));
+  // swap, which is not what this is about). Asked each frame, not of
+  // document.fonts.ready: Safari settles that only once the page has loaded,
+  // and the page waits for main.js, which is held for this.
+  const read = () => requestAnimationFrame(() => {
+    if (document.fonts.status !== "loaded") return read();
+    requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); });
+  });
+  document.addEventListener("DOMContentLoaded", read);
 })();`;
 
 // Each size, whether POOL's "+N" has the room to show there (`fresh`), and
@@ -312,9 +318,19 @@ const BARE_BAR = () => {
   return { x: (brand.right + next.left) / 2, y: brand.top + brand.height / 2 };
 };
 
-/** What Tab reaches after the lamp's button: the first stop of the sound
- *  in hand (the job slot, ⚡ alone or the lamp alone, has none). */
-const AFTER_THE_LAMP = "inhand-play";
+/** What Tab reaches from the lamp's button with no sheet open, kept on the
+ *  page: ▶ in the sound in hand (the job slot, ⚡ alone or the lamp alone,
+ *  has no stop), or, in Safari, whose Tab passes over buttons, the first knob
+ *  after it. */
+async function tabFromTheLamp(page) {
+  await page.locator("#lamp-btn").focus();
+  await page.keyboard.press("Tab");
+  await page.evaluate(() => { window.__afterTheLamp = document.activeElement; });
+  await expect(page.locator("#lamp-btn"), "Tab from the lamp").not.toBeFocused();
+}
+/** The lamp and its sheet, and whether the focus is where Tab from the lamp
+ *  goes. */
+const pastTheSheet = async (page) => ({ ...(await page.evaluate(LAMP)), focus: await page.evaluate(() => document.activeElement === window.__afterTheLamp) });
 
 /** A tap on the lit lamp, timed: whether the sheet was shown by the end of
  *  the click's own task (`inTask`), and how long from the lift to the
@@ -376,6 +392,7 @@ for (const { width, height, form } of ZAP_SIZES) {
       const refitSheet = { role: "dialog", named: REFIT, says: "Redrawing your taste from everything you taught it.", stop: false, underBar: true, inside: true };
       // From the keyboard: Enter on the lamp, the focus on the sheet (it has
       // no STOP), and Tab past it closes it and goes on from the lamp.
+      await tabFromTheLamp(page);
       await page.locator("#lamp-btn").focus();
       await page.keyboard.press("Enter");
       await expect.poll(() => page.evaluate(LAMP), "the refit's sheet, opened with Enter").toEqual({
@@ -384,10 +401,10 @@ for (const { width, height, form } of ZAP_SIZES) {
         focus: "job-sheet",
       });
       await page.keyboard.press("Tab");
-      await expect.poll(() => page.evaluate(LAMP), "the refit's sheet, Tab past it").toEqual({
+      await expect.poll(() => pastTheSheet(page), "the refit's sheet, Tab past it").toEqual({
         button: { size: "44 × 44", inBar: true, onLamp: true, name: REFIT, expanded: "false" },
         sheet: null,
-        focus: AFTER_THE_LAMP,
+        focus: true,
       });
       await page.locator("#lamp-btn").tap();
       await expect.poll(() => page.evaluate(LAMP), "the refit's sheet").toEqual({
@@ -459,10 +476,12 @@ for (const { width, height, form } of ZAP_SIZES) {
       await expect.poll(async () => (await page.evaluate(LAMP)).focus, "the sheet, opened with Enter again").toBe("job-sheet-stop");
       await page.keyboard.press("Shift+Tab");
       await expect.poll(() => page.evaluate(LAMP), "the sheet, Shift+Tab from STOP").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: "lamp-btn" });
+      await tabFromTheLamp(page);
+      await page.locator("#lamp-btn").focus();
       await page.keyboard.press("Enter");
       await expect.poll(async () => (await page.evaluate(LAMP)).focus, "the sheet, opened with Enter once more").toBe("job-sheet-stop");
       await page.keyboard.press("Tab");
-      await expect.poll(() => page.evaluate(LAMP), "the sheet, Tab past STOP").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: AFTER_THE_LAMP });
+      await expect.poll(() => pastTheSheet(page), "the sheet, Tab past STOP").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: true });
 
       // Tapped open, shown in the tap's own task, and how long to its frame.
       const open = await lampTapTimed(page);
