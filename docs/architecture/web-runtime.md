@@ -2769,15 +2769,19 @@ than a phone's, they are tried clear of the two faces as they are drawn and of
 B's words (`drawn`): a face is whole in its slot at its own proportions, its
 vessel's box the same for every sound (`FACE_OPTS`), so in a slot taller than
 it needs the well over it is empty. That is a tablet held upright: at
-768 × 1024 with the keys on two lines, 90 px between the corner's buttons and
+768 × 1024 with the keys on two lines, 119 px between the corner's buttons and
 the sound's face, and no other band is left; there and at 810 × 1080 the toast
-stood on B's words. (With the guide pill gone the well at 810 × 1080 is
-taller, and the toast stands between the two floors and B's words.) In a
-wider well the faces fill their slots, and the toast stands over the well's
-floor as before. So at 1440 × 900 a pick's receipt
-on PERFORM stands over the floor of the well, under the sound's face, and
-on EVOLVE over the foot of card B's well, above its PLAY and PICK, where it
-used to cover EVOLVE POOL and *what each generation did*; at 1280 × 720 on
+stood on B's words. The well is 241 px wide there, since PERFORM's controls
+keep their width on a tablet (#529), so on a screen wider than a phone's a
+toast may be as narrow as `LANE_BESIDE` (200 px) inside a picture, once
+nothing wider is free of every control: NEXT's stands over the faces, 225 px
+wide, where it stood on two of UNDER THE HOOD's rows. (With the guide pill
+gone the well at 810 × 1080 is taller, and the toast stands between the two
+floors and B's words.) In a wider well the faces fill their slots, and the
+toast stands over the well's floor as before. So at 1440 × 900 a pick's
+receipt on PERFORM stands over the floor of the well, under the sound's face,
+and on EVOLVE over the foot of card B's well, above its PLAY and PICK, where
+it used to cover EVOLVE POOL and *what each generation did*; at 1280 × 720 on
 PERFORM it used to cover rows of UNDER THE HOOD and the rail's PATCH stop.
 The toast's own size is watched too (a line more, its counter), and a
 change under it does not move it while the pointer rests on it or a finger

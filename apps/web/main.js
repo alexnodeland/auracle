@@ -5236,8 +5236,9 @@ const PHONE_FROM_TOP = new Set(["evolve"]);
 // The narrowest a toast is made to stand inside a picture, in px: a few
 // words to a line and its action beside them.
 const LANE_NARROWEST = 240;
-// …and beside a picture's corner, where its words may take a line more: only
-// where every other place would cover a control.
+// …and beside a picture's corner, or inside a tablet's narrow well, where its
+// words may take a line more: only where every other place would cover a
+// control.
 const LANE_BESIDE = 200;
 // A finger on the banner (a swipe under way): the lane is not moved under it.
 let laneTouched = false;
@@ -5343,8 +5344,12 @@ function positionToastLane({ fresh = false } = {}) {
   //  - while B holds an offer, on a wider screen, all of these again in the
   //    well's empty part, clear of the two faces as they are drawn and B's
   //    words: a slot in a tall well is taller than its picture (a tablet
-  //    held upright, 768 x 1024 with the keys on two lines: 90 px are empty
+  //    held upright, 768 x 1024 with the keys on two lines: 119 px are empty
   //    over the faces, and no other band is left);
+  //  - on a screen wider than a phone's, inside a picture narrower than
+  //    LANE_NARROWEST too (`slim`): on a tablet held upright PERFORM's
+  //    controls keep their width and the well is 241 px (768 x 1024), and
+  //    NEXT's toast stood on UNDER THE HOOD's rows;
   //  - then all of these again over B: a control is never
   //    covered to keep B clear (on a phone at 375 × 667 with the guide pill
   //    gone, the well is the one band free of every control);
@@ -5368,10 +5373,13 @@ function positionToastLane({ fresh = false } = {}) {
   const deal = $("skip-duel")?.getBoundingClientRect();
   const pool = $("evolve-btn")?.getBoundingClientRect();
   const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
-  const narrower = phone ? [] : [...pictures, ...foot]
+  const inside = phone ? [] : [...pictures, ...foot]
     .map((p) => ({ p, w: Math.floor(p.right - p.left - 2 * LANE_INSET) }))
-    .filter(({ w }) => w < size.w && w >= LANE_NARROWEST)
+    .filter(({ w }) => w < size.w)
     .sort((a, b) => (bounds.right - a.p.right) + (bounds.bottom - a.p.bottom) - ((bounds.right - b.p.right) + (bounds.bottom - b.p.bottom)));
+  const narrower = inside.filter(({ w }) => w >= LANE_NARROWEST);
+  const slim = SHORT_SCREEN.matches ? [] : inside.filter(({ w }) => w < LANE_NARROWEST && w >= LANE_BESIDE);
+  const within = (alsoClear) => slim.map(({ w }) => ({ keep: [...yielding, ...alsoClear], shape: () => { holder.style.maxWidth = `${w}px`; } }));
   const columns = phone ? pictures
     .map((p) => ({ p, c: bannerColumn(p, yielding) }))
     .filter(({ c }) => c)
@@ -5406,8 +5414,9 @@ function positionToastLane({ fresh = false } = {}) {
     .filter((c) => c && c.right - c.left >= LANE_BESIDE) : [];
   const rungs = [
     ...(faces.length ? ladder(faces) : []),
-    ...(faces.length && !phone ? ladder(drawn) : []),
+    ...(faces.length && !phone ? [...ladder(drawn), ...within(drawn)] : []),
     ...ladder([]),
+    ...within([]),
     ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, false) })),
     ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, true) })),
   ];
@@ -5434,7 +5443,7 @@ function positionToastLane({ fresh = false } = {}) {
     kept = rung.keep;
     if (at) break;
   }
-  if (!at && narrower.length) {
+  if (!at && inside.length) {
     holder.style.maxWidth = "";
     size = measured();
   }

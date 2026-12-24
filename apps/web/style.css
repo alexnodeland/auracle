@@ -9824,6 +9824,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     }
   }
 }
+/* On a touch tablet PERFORM's controls keep their width and the well takes
+   the rest, so B's column can be 76 to 125 px, where its words ran to five
+   and seven lines and stood on its face (1024 x 768, 768 x 1024). They run to
+   the left there, under the sound's floor, ending at B's edge, as a phone's
+   do. */
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  @container pf-offer (max-width: 129px) {
+    .pf-offer.ready .pf-offer-body, .pf-ghost-body { left: calc(-100% - var(--s4)); text-align: right; }
+  }
+}
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-ghost-how { display: none; }
   /* Off the screen, still in the page: a screen reader reads it with B. */

@@ -48,10 +48,12 @@
   B's words end above **BLEND**. On a laptop or a tablet, where B's column
   is narrow, what changed is one line and where it grew from and how to
   hear it are a size smaller, the two faces standing a little higher to
-  leave them room. On a phone B shows only what changed, and not even that
-  in a well under 110 pixels tall; a screen reader still reads all of it,
-  and with a mouse it is in B's tooltip. An aimed offer's label (*B · more
-  restless*) is one line, where on a phone it took two, over B's face.
+  leave them room; on a tablet held upright, or a small one on its side,
+  they run left under your sound's floor. On a phone B shows only what
+  changed, and not even that in a well under 110 pixels tall; a screen reader
+  still reads all of it, and with a mouse it is in B's tooltip. An aimed
+  offer's label (*B · more restless*) is one line, where on a phone it took
+  two, over B's face.
 - **A toast keeps off B wherever another place is free of controls.** NEXT's
   *Skipped B* could land on the offer that had just come in. On a phone it
   now stands over B only where the rest of the screen is controls, and on a
