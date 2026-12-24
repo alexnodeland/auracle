@@ -8,15 +8,15 @@
 // and that job's issue comment show. And `cut`: what a run stopped for time
 // says where its repeats may be cut, the Burn-in's, with the order Playwright
 // runs repeats in, which decides what a cut costs. Run as CI runs it, the CLI
-// on files, and `run --repeats-may-be-cut` itself on specs that open no page,
-// stopped after six seconds. `make web-check` runs it.
+// on files, and `run --repeats-may-be-cut` itself on specs that open no page.
+// `make web-check` runs it.
 import assert from "node:assert/strict";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -411,7 +411,7 @@ test("--repeat-each runs every test of every file once before any a second time"
   const dir = mkdtempSync(join(tmpdir(), "shard-"));
   const order = join(dir, "order.txt");
   symlinkSync(join(HERE, "node_modules"), join(dir, "node_modules"));
-  writeFileSync(join(dir, "playwright.config.js"), "module.exports = { testDir: __dirname, workers: 1, fullyParallel: true, reporter: 'line' };\n");
+  writeFileSync(join(dir, "playwright.config.js"), "module.exports = { testDir: __dirname, outputDir: __dirname + '/results', workers: 1, fullyParallel: true, reporter: 'line' };\n");
   // What the specs do: a loop of describes on one line, each with a screen
   // of its own; a describe with hooks; tests at the top of their file.
   const file = (name) => `
@@ -434,35 +434,49 @@ test("--repeat-each runs every test of every file once before any a second time"
 });
 
 // The whole way from the stop to the exit code, on the suite's own config
-// (its reporters, its limit) with no server: a run stopped six seconds in,
-// its first pass over in about one. The specs open no page, so no
-// browser starts. Side by side, since what each does is wait.
+// (its reporters, its limit), with no server and an output folder of its own
+// (Playwright clears the one it is given). The specs open no page, so no
+// browser starts. No clock decides them: the timer `run` sets for the stop is
+// held until the spec says it is where it is to be stopped (`hang`), since a
+// loaded machine can take longer to start Playwright than any wait worth
+// having here.
 describe("run --repeats-may-be-cut, for real", { concurrency: true }, () => {
   /** `run`, as the Burn-in's job calls it, of a folder of these specs (name →
-   *  its code) three times each: its exit code, what it printed, and what it
-   *  added to the run's summary after the plan. */
-  function burnIn(files, { limit = 0.2, shard = "1/1", may = ["--repeats-may-be-cut"] } = {}) {
+   *  its code) three times each, with a limit of ten minutes: its exit code,
+   *  what it printed, what it added to the run's summary after the plan, and
+   *  the time it set for the stop, in minutes. */
+  function burnIn(files, { shard = "1/1", may = ["--repeats-may-be-cut"] } = {}) {
     const dir = mkdtempSync(join(tmpdir(), "shard-"));
     symlinkSync(join(HERE, "node_modules"), join(dir, "node_modules"));
     copyFileSync(join(HERE, "playwright.config.js"), join(dir, "suite.config.js"));
-    writeFileSync(join(dir, "playwright.config.js"), 'module.exports = { ...require("./suite.config.js"), webServer: undefined };\n');
+    writeFileSync(join(dir, "playwright.config.js"), 'module.exports = { ...require("./suite.config.js"), webServer: undefined, outputDir: __dirname + "/results" };\n');
+    // The one timer shard.mjs sets, fired by the spec's file.
+    writeFileSync(join(dir, "stop.mjs"), `
+      import { existsSync, writeFileSync } from "node:fs";
+      globalThis.setTimeout = (stop, ms) => {
+        writeFileSync(process.env.STOP_HERE + ".set", String(ms));
+        const held = setInterval(() => { if (existsSync(process.env.STOP_HERE)) { clearInterval(held); stop(); } }, 20);
+        return held;
+      };
+    `);
     for (const [name, code] of Object.entries(files)) writeFileSync(join(dir, `${name}.spec.js`), code);
     const summary = join(dir, "summary.md");
-    const env = { ...process.env, AURACLE_GLOBAL_TIMEOUT_MIN: String(limit), AURACLE_BROWSER: "", AURACLE_RUN_REPORT: "", CI: "", GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary };
+    const env = { ...process.env, STOP_HERE: join(dir, "stop"), AURACLE_GLOBAL_TIMEOUT_MIN: "10", AURACLE_BROWSER: "", AURACLE_RUN_REPORT: "", CI: "", GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary };
     delete env.NODE_TEST_CONTEXT;
     const args = ["run", "--shard", shard, "--files", Object.keys(files).map((n) => `/${n}.spec.js`).join(" "), ...may, "--", "--config", join(dir, "playwright.config.js"), "--repeat-each=3"];
     return new Promise((resolve) => {
-      execFile(process.execPath, [join(HERE, "shard.mjs"), ...args], { encoding: "utf8", env }, (error, stdout, stderr) => {
+      execFile(process.execPath, ["--import", pathToFileURL(join(dir, "stop.mjs")).href, join(HERE, "shard.mjs"), ...args], { encoding: "utf8", env }, (error, stdout, stderr) => {
         const said = readFileSync(summary, "utf8").split("```").at(-1);
-        resolve({ code: error ? error.code : 0, printed: stdout + stderr, rows: said.split("\n").filter((l) => l.startsWith("- ")) });
+        resolve({ code: error ? error.code : 0, printed: stdout + stderr, stopAt: Number(readFileSync(join(dir, "stop.set"), "utf8")) / 60_000, rows: said.split("\n").filter((l) => l.startsWith("- ")) });
       });
     });
   }
+  const hang = 'const hang = () => { require("node:fs").writeFileSync(process.env.STOP_HERE, ""); return new Promise(() => {}); };';
   /** A spec of one test, `title`, whose runs do `body` (`rep`: which run it
-   *  is, from 0; `hang()`: wait to be stopped). */
+   *  is, from 0; `hang()`: be stopped here). */
   const specOf = (title, body) => `
     const { test } = require("@playwright/test");
-    const hang = () => new Promise(() => {});
+    ${hang}
     test(${JSON.stringify(title)}, async ({}, info) => { const rep = info.repeatEachIndex; ${body} });
   `;
   /** The same on the suite's own fixtures, its context and browser stood in
@@ -479,23 +493,24 @@ describe("run --repeats-may-be-cut, for real", { concurrency: true }, () => {
       context: async ({}, use) => { await use(fake()); },
       page: async ({ context, pageErrors }, use, info) => { const page = opened(context); await use(page); ${leaving} },
     });
-    const hang = () => new Promise(() => {});
+    ${hang}
     test(${JSON.stringify(title)}, async ({ page, newContext }, info) => { const rep = info.repeatEachIndex; const other = opened(await newContext()); ${body} });
   `;
   const threw = (page, text) => `${page}.emit("pageerror", new Error(${JSON.stringify(text)}));`;
-  // Passes once, then is still running at the stop, and its page throws as it
-  // goes.
-  const cutOnly = pageSpecOf("waits", "if (rep) await hang();", `if (info.status === "interrupted") ${threw("page", "unreachable")}`);
+  // Passes once, then is stopped a third of a second into the next, and its
+  // page throws as it goes.
+  const cutOnly = pageSpecOf("waits", "if (rep) { await new Promise((r) => setTimeout(r, 300)); await hang(); }", `if (info.status === "interrupted") ${threw("page", "unreachable")}`);
 
   test("stopped with only repeats left it exits 0, and says how far the stopped one had got", async () => {
     // Two specs over two runners: this one answers for its own.
-    const { code, printed, rows } = await burnIn({ a: cutOnly, b: cutOnly }, { shard: "1/2" });
+    const { code, printed, rows, stopAt } = await burnIn({ a: cutOnly, b: cutOnly }, { shard: "1/2" });
     assert.equal(code, 0, printed);
     assert.match(printed, /interrupting the run/);
     assert.match(printed, /^::warning title=Not run every time::/m);
     assert.equal(rows.length, 1, rows.join("\n"));
     const [, into] = /waits: passed 1 of 3, stopped (\d+\.\d) s into the next \(it had passed in \d+\.\d s at the slowest\)$/.exec(rows[0]) || [];
-    assert.ok(into > 0 && into <= 6, rows[0]);
+    assert.ok(into >= 0.3 && into < 60, rows[0]);
+    assert.equal(stopAt, 9, "a minute ahead of the limit");
   });
 
   test("the same run is red where repeats may not be cut", async () => {
@@ -527,7 +542,7 @@ describe("run --repeats-may-be-cut, for real", { concurrency: true }, () => {
   });
 
   test("a failure in a run that was not stopped is Playwright's own to report: exit 1, and no word of time", async () => {
-    const { code, printed } = await burnIn({ a: specOf("one time in three", 'if (rep === 1) throw new Error("no");') }, { limit: 10 });
+    const { code, printed } = await burnIn({ a: specOf("one time in three", 'if (rep === 1) throw new Error("no");') });
     assert.equal(code, 1, printed);
     assert.match(printed, /1 failed/);
     assert.doesNotMatch(printed, /Time ran out/);
