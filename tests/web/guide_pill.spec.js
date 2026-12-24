@@ -15,6 +15,8 @@
 //   all, and asked for again on a sound one of them turns (#480). The
 //   closing line is said once: a turn done there after it ticks off without
 //   a second, and `auracle-guide` keeps that it was said (`ended`).
+// - It counts as said from when it is on the screen: with TASTE the last step,
+//   done where the pill is not shown, it is said back on PERFORM.
 const { test, expect, goLevel, modelView, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
@@ -133,6 +135,20 @@ test("the first steps' old ticks carry over into the pill, and the old key goes"
   const store = await page.evaluate(() => ({ old: localStorage.getItem("auracle-perform-steps"), now: JSON.parse(localStorage.getItem("auracle-guide")) }));
   expect(store.old).toBeNull();
   expect(store.now).toEqual({ done: ["play"], closed: [], ended: [] });
+});
+
+test("with TASTE the last step, the closing line waits to be seen, back on PERFORM", async ({ page, app }) => {
+  const step = { done: ["play", "turn", "offer", "model"], closed: [], ended: [] };
+  await boot(app, { stored: { "auracle-guide": JSON.stringify(step) } });
+  await expect(page.locator("#guide .pf-step.now")).toHaveAttribute("data-step", "zoom");
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("auracle-guide")));
+  await goLevel(page, "taste");
+  await expect.poll(async () => (await kept()).done, "TASTE reached").toContain("zoom");
+  await expect(pill(page)).toBeHidden();
+  expect((await kept()).ended, "a line nobody has seen is not marked as said").toEqual([]);
+  await goLevel(page, "perform");
+  await expect(page.locator("#guide .pf-step.all")).toContainText("That is the loop");
+  expect((await kept()).ended).toEqual(["perform"]);
 });
 
 test("on a sound none of the controls reach, the pill leaves the turn out, and on a sound one turns asks for it with no second closing line", async ({ page, app }) => {

@@ -5519,7 +5519,9 @@ function laneObstacles() {
   const controls = stage ? [...stage.querySelectorAll(LANE_CONTROLS)].filter((el) => !el.closest(LANE_SURFACES) && !(pill && pill.contains(el)) && shown(el)) : [];
   // Measured as the pill is, standing aside for a toast or not: one hidden
   // under the toast is still the pill, back once the toast moves off it.
-  const guide = pill && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") && rect(pill).width > 0 : shown(pill)) ? rect(pill) : null;
+  // Clipped to a pixel (PERFORM on a short phone on its side with the keys
+  // up, where it is only read), it is in nothing's way.
+  const guide = pill && rect(pill).width > 1 && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") : shown(pill)) ? rect(pill) : null;
   return {
     reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips],
     faces: all(LANE_FACES).map(rect),
@@ -5554,8 +5556,6 @@ const laneSized = typeof ResizeObserver === "function" ? new ResizeObserver(lane
 const laneWatched = new Set();
 function watchLane() {
   if (!laneSized) return;
-  // …and the toast's own: a line more, its counter, its button retired.
-  for (const el of [$("toasts"), ...LANE_WATCH.flatMap((s) => [...document.querySelectorAll(s)])]) {
   // B's words are a new element with each offer: the last one's is let go,
   // or the observer would hold every offer's of the session.
   for (const el of laneWatched) {
@@ -5563,6 +5563,8 @@ function watchLane() {
     laneSized.unobserve(el);
     laneWatched.delete(el);
   }
+  // …and the toast's own: a line more, its counter, its button retired.
+  for (const el of [$("toasts"), ...LANE_WATCH.flatMap((s) => [...document.querySelectorAll(s)])]) {
     if (laneWatched.has(el)) continue;
     laneWatched.add(el);
     laneSized.observe(el);

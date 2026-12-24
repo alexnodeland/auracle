@@ -106,6 +106,8 @@ function onPage(t) {
       children: [],
       setAttribute() {},
       append: (...xs) => e.children.push(...xs),
+      querySelector: (q) => (q === ".all" ? e.children.flatMap((c) => c.children).find((c) => /\ball\b/.test(c.className)) || null : null),
+      getBoundingClientRect: () => ({ width: e.width ?? 300 }),
       classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
     };
     Object.defineProperty(e, "innerHTML", { set: () => (e.children = []) });
@@ -189,6 +191,31 @@ test("a closing line said before a reload is not said again after it", (t) => {
   h.done("turn");
   assert.equal(next.shows(), null, "the closing line is not said again");
   assert.deepEqual(JSON.parse(page.kept.get(GUIDE_KEY)).ended, ["perform"]);
+});
+
+test("a closing line that came up off the screen is said once the pill is back, and only then counts as said", (t) => {
+  const page = onPage(t);
+  const pill = page.load();
+  const g = performGuide(pill, { reaches: false });
+  const said = () => JSON.parse(page.kept.get(GUIDE_KEY)).ended;
+  for (const id of ["play", "turn", "offer", "zoom"]) g.done(id);
+  // The keys up on a short phone on its side: the pill is clipped to a pixel.
+  pill.el.width = 1;
+  g.done("model");
+  assert.deepEqual(pill.shows(), { closing: LOOP }, "a screen reader hears it as it comes up");
+  page.wait(60_000);
+  assert.deepEqual(said(), [], "not on screen, it is not marked as said");
+  // Another level's steps are not held up by it.
+  g.add({ id: "patch-play", levels: ["patch"], text: () => "Play it" });
+  g.setLevel("patch");
+  assert.deepEqual(pill.shows(), { step: "patch-play" });
+  // Back, with the keys down: on screen, said, and gone after its seconds.
+  pill.el.width = 300;
+  g.setLevel("perform");
+  assert.deepEqual(pill.shows(), { closing: LOOP });
+  assert.deepEqual(said(), ["perform"]);
+  page.wait(7000);
+  assert.equal(pill.shows(), null);
 });
 
 test("a level whose steps are all done the first time says its closing line", (t) => {
