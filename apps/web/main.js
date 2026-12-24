@@ -1793,14 +1793,21 @@ function saveLanded() {
 }
 
 // The record this page booted from, verbatim — what `state-prev` and a
-// quarantine are copies of. Null for a first run.
-let bootRecord = null;
+// quarantine are copies of. Undefined until it has been read, and null for a
+// first run.
+let bootRecord;
 let bootRecordKept = false;
 // Why autosave is off, or null. `"unparseable"`: the save on disk is one this
 // build cannot read, and writing would destroy it (see `restore_failed`).
 // `"crashed"`: the engine is gone, and whatever it would export now is not a
-// session anyone should reload into.
+// session anyone should reload into. `"unrestored"`: the start failed with the
+// session still on its way back (`keepSession`), so the engine runs, and holds
+// part of it at most. `"resetting"`: the record a reset wrote stands until the
+// reload.
 let saveBlocked = null;
+// What the strip says for as long as saving is off, whatever else is on it
+// (`alarm`): it is one slot, and other messages take it.
+const SAVING_OFF = "Your session is as it was last saved, and nothing since then is being written";
 let quarantineKey = null;
 
 /** The one place the `state` key is written. */
@@ -2823,26 +2830,17 @@ worker.onmessage = (e) => {
     // restore or the fill that threw) there may be no pool, but a veil left
     // up forever tells the user nothing at all, so drop it and say what
     // happened. Before the veil is down the engine may hold half a restored
-    // session, and must not save it over the whole one. Once it is, the
-    // restore was over (`playable` comes after it): what the player does from
-    // there is saved, as ever.
+    // session, and must not save it over the whole one (`keepSession`). Once
+    // it is, the restore was over (`playable` comes after it): what the player
+    // does from there is saved, as ever.
     case "boot_failed": {
       if (m.lost) {
         startLost(m.error);
         break;
       }
-      const unsaved = !booted;
-      if (unsaved) saveBlocked = "crashed";
+      keepSession();
       dropBootVeil();
-      // A condition, not a remark: this stays until it is resolved. A 4.2s
-      // toast for a dead engine left a blank instrument with no explanation.
-      // With saving off it says so, as a crash's does (`engineCrashed`).
-      const why = String(m.error).replace(/[.\s]+$/, "");
-      alarm(`The audio engine failed to start: ${why}.` +
-        (unsaved ? " Your session is as it was last saved, and nothing since then is being written." : ""), {
-        label: "reload",
-        run: () => location.reload(),
-      });
+      startFailed(m.error);
       break;
     }
     case "filled": {
@@ -2903,8 +2901,8 @@ worker.onmessage = (e) => {
           `It is kept untouched in this browser’s storage as “${quarantineKey}” (IndexedDB › auracle › kv). ` +
           `Reload once a newer build is available to try again, or start fresh and keep the copy.`,
         { label: "start fresh", run: startFresh },
+        { stays: true, own: true, tag: "quarantine" },
       );
-      $("alarm").dataset.tag = "quarantine";
       break;
     }
     // Which clip each input's sounds with an AUDIO IN are measured with
@@ -4210,18 +4208,7 @@ worker.onmessage = (e) => {
       break;
     }
     case "exported": {
-      const blob = new Blob([m.json], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      // The safety copies taken before an import or a reset are named for
-      // what they are, so neither can be mistaken for one the player asked for.
-      a.download = m.reason === "before-import"
-        ? "auracle-profile-before-import.json"
-        : m.reason === "before-reset"
-          ? "auracle-profile-before-reset.json"
-          : "auracle-profile.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const file = downloadProfile(m.json, m.reason);
       if (m.reason === "before-reset" && resetting === "exporting") resetting = "saving";
       // A save the player asked for said nothing: the file landed in the
       // downloads bar, and the app itself was silent. Counted from the file,
@@ -4230,7 +4217,7 @@ worker.onmessage = (e) => {
         fileWaitEnd("download");
         let k = null;
         try { k = kindsInLog(JSON.parse(m.json).log.observations); } catch (_) { /* counted below */ }
-        note(`Downloaded your taste (${a.download}): ${taughtSentence(k || taughtKinds())}.`, { replace: "profile" });
+        note(`Downloaded your taste (${file}): ${taughtSentence(k || taughtKinds())}.`, { replace: "profile" });
       }
       break;
     }
@@ -4470,14 +4457,16 @@ function engineCrashed(message) {
   clearTimeout(saveTimer);
   if (engineDown) return; // said once; the strip is already up
   engineDown = true;
+  const kept = noSessionYet() ? "" : `. ${SAVING_OFF}`;
   dropBootVeil(); // a crash behind the veil must not leave a blank screen up
   alarm(
-    `The engine crashed: reload to continue. Your session is as it was last saved, and ` +
-      `nothing since then is being written (${message}).`,
+    `The engine crashed: reload to continue${kept} (${message}).`,
     { label: "reload", run: () => location.reload() },
+    { stays: true, own: true, tag: "crash" },
   );
-  $("alarm").dataset.tag = "crash";
 }
+/** A first visit that is not up yet: there is no session, on disk or here. */
+const noSessionYet = () => !booted && bootRecord === null;
 worker.onerror = (e) => {
   // A script the browser could not load is a plain event with no message, in
   // Chromium, Firefox and WebKit: nothing has run, so nothing crashed, and
@@ -4507,12 +4496,23 @@ function startLost(reason) {
     return;
   }
   console.error("[auracle] a file did not load:", reason);
-  if (!booted) saveBlocked = "crashed"; // a restore may still be on its way (`boot_failed`)
+  keepSession(); // a restore may still be on its way
   dropBootVeil();
-  alarm($("boot-lost")?.dataset.part || `The audio engine failed to start: ${reason}`, {
-    label: "reload",
-    run: () => location.reload(),
-  });
+  startFailed(reason, $("boot-lost")?.dataset.part);
+}
+/** Saving goes off for the visit when a start fails before the app is up: the
+ *  engine may hold part of the session it was bringing back, and that must not
+ *  go over the whole one. Not on a first visit, which has none; and a save
+ *  that is off already keeps its own reason. */
+function keepSession() {
+  if (booted || saveBlocked || noSessionYet()) return;
+  saveBlocked = "unrestored";
+  clearTimeout(saveTimer);
+}
+/** Said in the strip, a condition and not a remark: a 4.2 s toast for a dead
+ *  engine left a blank instrument with no explanation. */
+function startFailed(reason, said = `The audio engine failed to start: ${String(reason).replace(/[.\s]+$/, "")}.`) {
+  alarm(said, { label: "reload", run: () => location.reload() }, { stays: true });
 }
 /** Something the app cannot do without, on its way (`loading`). Lost, the start
  *  has failed, and what waits on it waits for good: there is nothing for it to
@@ -5472,11 +5472,23 @@ function renderSkill() {
   }
 }
 
-function alarm(text, action) {
+// What stands in the strip for the rest of the visit (`stays`): the last word
+// on an engine or a session that will not come back without a reload.
+let alarmStands = null;
+/** The pinned strip: `text` and its button, or none (`alarm(null)`). One slot,
+ *  so while saving is off (`saveBlocked`) it never stops saying so: whatever
+ *  goes up says it too, unless its own words do (`own`), and what stands
+ *  (`stays`) comes back when a question, or a runaway that was muted, is
+ *  cleared. */
+function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
   const el = $("alarm");
-  // One slot. Whoever wants to clear only their own condition tags it *after*
-  // this call (`dataset.tag`) and checks the tag before calling `alarm(null)`.
+  if (stays) alarmStands = { text, action, own, tag };
+  if (!text && saveBlocked && alarmStands) ({ text, action, own, tag } = alarmStands);
+  // Whoever wants to clear only their own condition tags it (here, or
+  // `dataset.tag` *after* this call) and checks the tag before calling
+  // `alarm(null)`.
   delete el.dataset.tag;
+  if (tag) el.dataset.tag = tag;
   if (!text) {
     el.classList.add("hidden");
     el.innerHTML = "";
@@ -5484,7 +5496,7 @@ function alarm(text, action) {
   }
   el.classList.remove("hidden");
   el.innerHTML = `<span class="al-icon">⚠</span><span class="al-msg"></span>`;
-  el.querySelector(".al-msg").textContent = text;
+  el.querySelector(".al-msg").textContent = saveBlocked && !own ? `${text} ${SAVING_OFF}.` : text;
   if (action) {
     const b = document.createElement("button");
     b.className = "toast-undo";
@@ -24497,6 +24509,22 @@ function lineageChanges(diff) {
 }
 
 // ---------- profile ----------
+/** `json`, a profile, as a file, and what the file is called. The safety copies
+ *  taken before an import or a reset are named for what they are, so neither
+ *  can be mistaken for one the player asked for. */
+function downloadProfile(json, reason) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  a.download = reason === "before-import"
+    ? "auracle-profile-before-import.json"
+    : reason === "before-reset"
+      ? "auracle-profile-before-reset.json"
+      : "auracle-profile.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  return a.download;
+}
+
 // A taste file on its way, either way, says so from the press until the
 // engine has answered (#305), in the job slot with the lamp (`fileWait`): it
 // used to say nothing until the file had landed or been read. The answer
@@ -24568,20 +24596,32 @@ $("import-input").onchange = async (e) => {
 let resetting = null; // null | "exporting" | "saving"
 /** Reset's question, with the counts (words.js `resetQuestion`,
  *  tests/words.test.mjs): TAUGHT's kinds, the generations bred and the saved
- *  sounds that stay. */
-function resetQuestion() {
-  const { picks, stars, cuts } = taughtKinds();
+ *  sounds that stay, as the engine has them, or as `session` does. */
+function resetQuestion(session) {
+  const { picks, stars, cuts } = session ? kindsInLog(session.profile.log.observations) : taughtKinds();
   return words.resetQuestion({
     picks,
     stars,
     cuts,
-    generations: status.generation || 0,
-    saved: ((views && views.ranked) || []).filter((r) => r.pinned).length,
+    generations: (session || status).generation || 0,
+    saved: (session ? session.bank : (views && views.ranked) || []).filter((r) => r.pinned).length,
   });
+}
+/** The session this page was bringing back when its start failed
+ *  (`"unrestored"`), as it was saved, or null. The engine runs, and holds part
+ *  of it: asked for a copy and a save, it reset the saved sounds that had not
+ *  come back with the rest. */
+function sessionNotRestored() {
+  if (saveBlocked !== "unrestored") return null;
+  try {
+    const s = JSON.parse(bootRecord.session);
+    return Array.isArray(s.profile.log.observations) && Array.isArray(s.bank) ? s : null;
+  } catch (_) { return null; }
 }
 /** Reset your taste… (⌘K): the question, with the counts (or what a crashed
  *  engine costs), and its answers. */
 function askReset() {
+  const session = sessionNotRestored();
   if (saveBlocked === "crashed") {
     // No engine to export from or to ask for the bank: say what that costs.
     alarm("Reset your taste? The engine has stopped, so no copy can be downloaded and nothing can " +
@@ -24595,11 +24635,16 @@ function askReset() {
       },
     });
   } else {
-    alarm(resetQuestion(), {
+    alarm(resetQuestion(session), {
       label: "download & reset",
       run: () => {
         alarm(null);
         clearTimeout(saveTimer); // a pending autosave would rewrite the record
+        if (session) {
+          downloadProfile(JSON.stringify(session.profile), "before-reset");
+          finishReset(bootRecord.session);
+          return;
+        }
         // A pick still inside its undo window is one of the picks the question
         // counted: it goes into the log, so the copy holds it too.
         commitPendingVote();
