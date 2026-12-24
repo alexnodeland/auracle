@@ -419,7 +419,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   grid-template-areas: "bar bar" "bank stage" "keys keys";
   grid-template-rows: var(--menubar-h) minmax(0, 1fr) var(--keybar-h);
   grid-template-columns: auto minmax(0, 1fr);
+  /* Cut, never scrolled: `hidden` can still be scrolled by the browser as
+     something takes the focus, and the whole screen stood 4 px aside from
+     then on where a phone had been turned. */
   overflow: hidden;
+  overflow: clip;
 }
 .deck { display: contents; }
 .menubar { grid-area: bar; }
@@ -1738,12 +1742,18 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 }
 /* A hard cut mid-plate says "the window ends here"; a fade says "there is
    more this way". Applied only on the side that actually has content past
-   it, so a fitted patch keeps its full contrast right to the hairline. */
+   it, so a fitted patch keeps its full contrast right to the hairline.
+   Where an edge counts the modules past it (`n ›`, main.js `syncEdges`) the
+   rack stops short of the count, so no name is drawn through it. */
+.rack-scroll { clip-path: inset(0 var(--cut-r, 0px) 0 var(--cut-l, 0px)); }
+.rack-scroll.cut-l { --cut-l: 32px; }
+.rack-scroll.cut-r { --cut-r: 32px; }
 .rack-scroll.faded {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--fade-l, 0px),
-    var(--black) calc(100% - var(--fade-r, 0px)), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--fade-l, 0px),
-    var(--black) calc(100% - var(--fade-r, 0px)), transparent 100%);
+  --mask: linear-gradient(90deg,
+    transparent var(--cut-l, 0px), var(--black) calc(var(--cut-l, 0px) + var(--fade-l, 0px)),
+    var(--black) calc(100% - var(--cut-r, 0px) - var(--fade-r, 0px)), transparent calc(100% - var(--cut-r, 0px)));
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
 }
 .rack-scroll.grabbing { cursor: grabbing; }
 .rack-scroll.grabbing * { cursor: grabbing !important; }
@@ -2163,6 +2173,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ev-map:hover { border-color: var(--silk-mute); }
 .ev-map:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 .ev-map-cap { position: absolute; left: var(--s2); bottom: var(--s1); font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--silk-dim); }
+/* These levels print no key under a finger, as the menu bar and ⌘K print
+   none: there is no keyboard to press it on, and on the small map the hint
+   stood among the sounds. */
+@media (pointer: coarse) { :is(#view-evolve, #view-taste, #view-learning) kbd { display: none; } }
 .ev-map-cap kbd { font-family: var(--font-mono); letter-spacing: 0; text-transform: none; padding: 0 var(--s1); border: 1px solid var(--hairline); border-radius: 3px; }
 .duel-row {
   flex: 1;
@@ -2517,7 +2531,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-tog:disabled { cursor: default; opacity: 0.7; }
 /* Taste over time: a slim track along the map's foot, once there are two
    moments to move between. Its inset and height are taste-geom.js's
-   MAP_TRACK_ROOM: the map draws no sound below that. */
+   MAP_TRACK_ROOM (on a narrow map tall enough for its label to stand over
+   the track, below, MAP_TRACK_ROOM_NARROW under a finger and _MOUSE with
+   a mouse): the map draws no sound, a mark's room included, below its top
+   edge. */
 .ts-time {
   position: absolute;
   left: var(--s3);
@@ -2551,6 +2568,64 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-track { flex: 1; min-width: 0; height: 36px; cursor: pointer; touch-action: none; border-radius: var(--r1); }
 .ts-track canvas { display: block; width: 100%; height: 100%; }
 .ts-tlabel { flex: none; min-width: 13ch; text-align: right; white-space: nowrap; font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
+/* Under a finger the track and its ▶ are a finger's height, the bar's
+   whole inside (taste.js draws the thumb larger there too). */
+@media (pointer: coarse) {
+  .ts-tplay { width: 44px; height: 44px; }
+  .ts-track { height: 44px; }
+}
+/* A narrow map that is tall enough (under 520 px wide, taste-geom
+   `mapFrame`'s `small`, and 216 px or more tall, its
+   MAP_TRACK_OVER_MIN_H: a phone held upright): the label over the track,
+   so the track has the bar's width beside ▶. The bar is then 65 px tall
+   under a finger and 57 with a mouse, and the map draws no sound under it
+   or its label (taste-geom's MAP_TRACK_ROOM_NARROW and _MOUSE,
+   `mapTrackRoom`). Beside it, the label took about 60% of the bar and left
+   the track 72 px at 390 × 844 and 57 px at 375 × 667 (#529). A shorter
+   narrow map (a small phone on its side) keeps the label beside the
+   track: the taller bar would take the sounds' room below the switch.
+   The well's children all stand over it (position: absolute), so
+   its size is its grid row's, and size containment changes no box. */
+.ts-well { container-type: size; }
+@container (width < 520px) and (height >= 216px) {
+  .ts-time.on {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "play label" "play track";
+    align-items: center;
+    height: auto;
+    gap: 0 var(--s2);
+    padding: var(--s1) var(--s1) 0;
+  }
+  .ts-tplay { grid-area: play; }
+  .ts-track { grid-area: track; }
+  .ts-tlabel { grid-area: label; min-width: 0; line-height: 1.25; padding-right: var(--s3); }
+}
+/* On a phone the map is never shorter than its layout: 216 px held upright,
+   where its label stands over the track, and on its side the 160 px taste.js
+   lays its sounds out in at least (each with the well's border, 2 px). Where
+   the keys' drawer leaves less, on a small phone, the level scrolls to the
+   note under the map: squeezed to what was left, 79 px at 568 × 320, the
+   track's bar stood over the switch and over every sound. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .ts { flex: 1 0 auto; grid-template-rows: auto minmax(218px, 1fr) auto; }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  .ts { flex: 1 0 auto; grid-template-rows: auto minmax(162px, 1fr) auto; }
+}
+/* On the narrowest phones the line before the first fit (*Nothing yet: 6 more
+   picks and it fits your taste.*, 277 px) takes two lines, and what it says
+   after takes one: the line keeps two, so the map under it does not grow as
+   the fit lands. */
+@media (max-width: 330px) { #taste-sub { min-height: 2.9em; } }
+/* On the narrowest maps (a phone's up to 375 px wide held upright: 270 px at
+   320, 310 at 360, 325 at 375) the glow's key has no room beside the switch,
+   and stood over it: its glows over its words there, the words on two
+   lines. */
+@container (width < 330px) {
+  .ts-legend { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; line-height: 1.15; }
+  .tl-words { max-width: 8ch; }
+}
 
 /* ---- LEARNING: the model room ---- */
 .md {
@@ -2584,6 +2659,15 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   color: var(--silk-dim);
 }
 .md-none { margin: 0; font-family: var(--font-silk); font-size: var(--t-body); color: var(--silk-dim); }
+/* A panel with nothing in it yet (taste.js: no weights before the first
+   fit, no forecast to score) is only as tall as what it says, not the
+   height of the room (#531). */
+.md-panel.empty { align-self: start; }
+.md-panel.empty .md-bars { display: none; }
+/* REPLAY keeps its place in the panel's head while there is nothing to
+   replay, unseen and out of reach, so the rows under it never move when it
+   comes (a finger's 44 px on a touch screen). */
+.md-replay.away { visibility: hidden; }
 /* The styles: pick one to see its weights, name it, hear what it rates
    highest. */
 .md-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -2698,10 +2782,20 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .md-val { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .md-more { display: none; align-self: flex-start; }
 .md-scale { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
-.md-scale span { grid-column: 3; grid-row: 1; }
+.md-scale span { grid-column: 3; grid-row: 1; white-space: nowrap; }
 .md-scale span:nth-child(1) { justify-self: start; }
 .md-scale span:nth-child(2) { justify-self: center; }
 .md-scale span:nth-child(3) { justify-self: end; }
+/* The scale's two ends stand under the bars, 0 between them, where the bars
+   have the room (about 170 px). In a panel narrower than this they have not
+   (119 px in a window 1280 px wide, 63 on a 390 px phone), and the words were
+   drawn over each other and over the 0: each has its own side of the bars
+   there, *likes less* under the names, *likes more* out to the weights. */
+.md-weighs { container-type: inline-size; }
+@container (width < 460px) {
+  .md-scale span:nth-child(1) { grid-column: 1 / span 2; justify-self: end; }
+  .md-scale span:nth-child(3) { grid-column: 3 / -1; }
+}
 /* The map keeps room to be read, and the forecasts their own height: with
    the math open, the room scrolls rather than one panel drawing over the
    next (a panel's `min-height: 0` let its row shrink under its content). */
@@ -2761,6 +2855,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   .md { grid-template-rows: auto auto; align-content: start; }
   .md-body { display: flex; flex-direction: column; }
   .md-body > *, .md-right > * { flex: none; }
+  .md-body .md-panel.empty { align-self: stretch; }
   .md-right { display: contents; }
   .md-mapp { order: 1; }
   .md-weighs { order: 2; }
@@ -3031,6 +3126,15 @@ input, textarea, .bi-rename {
   transition: width var(--d-move) ease;
 }
 .boot-status { font-size: var(--t-value); color: var(--phos-a); }
+/* A start that failed (index.html's `__aurStart`): the wait goes, and the line
+   and RELOAD stand in its place, by `hidden`, which needs none of these styles.
+   Over everything the app had put over the veil: ⌘K's list was. */
+.boot.lost { z-index: 100; }
+.boot [hidden] { display: none; }
+.boot-lost { margin: 0; } /* empty until then, and in the page: a live region is read when it changes */
+.boot.lost .boot-lost { margin: var(--s5) 0 var(--s4); font-size: var(--t-body); color: var(--silk); text-wrap: balance; }
+.boot.lost .boot-reload { display: inline-block; min-width: 9em; }
+@media (pointer: coarse) { .boot.lost .boot-reload { min-height: 44px; } }
 
 /* ---- the three banks ---- */
 /* One "?" for both heads. The look was scoped to the bank's head, so the node
@@ -3182,7 +3286,7 @@ input, textarea, .bi-rename {
   position: absolute;
   left: var(--s3);
   top: var(--s3);
-  bottom: calc(var(--s3) + 40px);
+  bottom: calc(var(--pt-foot) + var(--s2));
   z-index: 11;
   width: 248px;
   display: flex;
@@ -4223,11 +4327,28 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
   background: var(--rack);
   font-size: var(--t-value);
   color: var(--phos-b);
-  white-space: nowrap;
+  /* Whole in its card: on two lines where the card is narrower than it. */
+  max-width: calc(100% - 2 * var(--s3));
+  text-align: center;
+  text-wrap: balance;
   pointer-events: none;
   z-index: 2;
 }
 .duel-guess:empty, body:not(.model-view) .duel-guess { display: none; }
+/* …which a finger's CIRCUIT and PATCH make taller. */
+@media (pointer: coarse) { .duel-guess { top: calc(var(--s3) + 44px + 2px); } }
+/* A phone on its side: the well can be 80 px tall (330 px of screen in
+   Safari), and the guess passed its lower edge. The buttons stand 4 px
+   higher, and it stands closer under them, in small type: one line where
+   the card holds it, else two. By the card, not the screen: a notch takes
+   50 px a side of it, and at 812 px wide the guess lost its first letters. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .duel-guess { display: grid; align-content: center; min-height: 21px; right: var(--s2); max-width: calc(100% - 2 * var(--s2)); padding: 0 var(--s1); font-size: var(--t-label); line-height: 1; border-radius: var(--r1); }
+}
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  .duel-corner { top: var(--s2); }
+  .duel-guess { top: calc(var(--s2) + 44px + 1px); }
+}
 .duel-pred { font-size: var(--t-value); color: var(--silk-dim); text-align: center; min-height: 12px; }
 .duel-pred.hit { color: var(--phos-a); }
 .duel-pred.miss { color: var(--phos-b); }
@@ -4838,11 +4959,14 @@ html:not(.engineer) .dn-sig { display: none; }
    The first six votes used to produce no pixel change anywhere. */
 .teach { display: flex; align-items: center; gap: var(--s3); }
 .teach-pips { display: flex; gap: var(--s1); }
+/* An unlit pip is an empty one, its ring drawn: filled with an unlit amber
+   cell it was near-black on the black stage, and unseen until a pick lit
+   it (#531). */
 .teach-pips i {
   width: 9px; height: 9px;
   border-radius: 50%;
-  background: var(--amber-off);
-  box-shadow: inset 0 0 2px var(--black);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--phos-b-dim);
   transition: background var(--d-state) ease, box-shadow var(--d-state) ease;
 }
 .teach-pips i.lit {
@@ -4856,6 +4980,10 @@ html:not(.engineer) .dn-sig { display: none; }
   color: var(--silk-dim);
   text-align: left;
 }
+/* Before the first pick the line counts to the redraw under the headline's
+   question, and asks the question only where the headline is not drawn
+   (a phone, below). */
+.teach-ask { display: none; }
 /* The sentence that teaches the whole product lands whole, not as three
    ragged lines beside 900px of empty bar. */
 @media (min-width: 1200px) {
@@ -4863,16 +4991,23 @@ html:not(.engineer) .dn-sig { display: none; }
 }
 /* EVOLVE POOL and, while it breeds, its stop. */
 .evolve-wrap { justify-self: end; display: inline-flex; align-items: center; gap: var(--s2); }
+/* While it breeds its place is kept with nothing to stop yet, or no longer
+   (`.hidden` is important, so this is too). */
 .evolve-wrap .evolve-stop.hidden { display: none; }
+.evolve-wrap #evolve-btn.breeding + .evolve-stop.hidden { display: block !important; visibility: hidden; }
 /* While it breeds the button is its own progress bar: an amber fill for the
    share of the generation absorbed, the count over it, full strength rather
    than the dimmed look of a disabled button — it is working, not unavailable.
-   The wrapper hears the pointer (the "may be replaced" marks). */
+   The wrapper hears the pointer (the "may be replaced" marks). One size from
+   its first word to its last: the widest it can say stands unseen in the
+   same cell (`.eb-room`, main.js `renderEvolveBtn`). */
 #evolve-btn.breeding {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
   position: relative;
   overflow: hidden;
   opacity: 1;
-  min-width: 150px;
   pointer-events: none;
   color: var(--phos-b);
   background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
@@ -4884,16 +5019,40 @@ html:not(.engineer) .dn-sig { display: none; }
   box-shadow: inset -1px 0 0 var(--phos-b);
   transition: width var(--d-move) ease;
 }
-#evolve-btn.breeding .eb-text { position: relative; }
+#evolve-btn.breeding :is(.eb-line, .eb-room) { grid-area: 1 / 1; position: relative; white-space: nowrap; }
+#evolve-btn.breeding .eb-room { visibility: hidden; }
+#evolve-btn.breeding .eb-room::before { content: attr(data-text); }
+#evolve-btn.breeding .eb-room:not([data-said=""])::after { content: attr(data-said); }
 /* What the last walk came back as, beside its count: plain, not a label. */
-#evolve-btn.breeding .eb-said {
-  position: relative;
+#evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after {
   margin-left: var(--s2);
   font-family: var(--font-mono);
   font-size: var(--t-value);
   letter-spacing: 0;
   text-transform: none;
   color: var(--silk);
+}
+/* On a phone on its side what came back stands under the count, inside the
+   button's 44 px: on one line the bar and STOP took 343 px of the foot, and
+   left a pick's receipt no room between the buttons on an iPhone with a
+   notch (630 px between its insets and the levels' stops). */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  #evolve-btn.breeding { padding: 0 var(--s2); line-height: 1.2; }
+  #evolve-btn.breeding :is(.eb-line, .eb-room) { display: grid; justify-items: center; }
+  #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after { margin-left: 0; }
+}
+/* Upright the bar has its half of the foot beside STOP, whatever it says: 91
+   to 132 px. On one line it was cut off a word after the count, and STOP
+   stood half past the screen's edge. What came back stands under the count
+   there too, over two small lines, in the same 44 px, and
+   STOP is no wider than a finger needs: on a 320 px screen the longest line
+   (rated below) is 73 to 77 px, and beside a wider STOP the bar was 75. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .evolve-wrap .evolve-stop { min-width: 44px; padding-left: var(--s1); padding-right: var(--s1); }
+  #evolve-btn.breeding { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; line-height: 1.1; letter-spacing: 0.02em; }
+  #evolve-btn.breeding .eb-line { display: grid; justify-items: center; white-space: normal; text-align: center; text-wrap: balance; }
+  #evolve-btn.breeding .eb-said { margin-left: 0; font-size: var(--t-label); letter-spacing: 0; text-wrap: balance; }
+  #evolve-btn.breeding .eb-room { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #evolve-btn.breeding .eb-fill { transition: none; } }
 
@@ -5375,25 +5534,22 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
    top line: what one more of the family is worth to the model. Solid amber
    for a settled lean, dashed for a guess. */
 .pt-worth {
-  position: absolute;
-  z-index: 5;
-  right: var(--s4);
-  top: calc(var(--s3) + 32px);
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--s1);
-  pointer-events: none;
 }
 .pt-worth[hidden] { display: none; }
 .pt-worth-chip {
-  pointer-events: auto;
+  flex: none;
   padding: var(--s1) var(--s2);
   border: 1px solid var(--phos-b-40);
   border-radius: var(--r1);
-  background: var(--panel-94);
   font-family: var(--font-silk);
   font-size: var(--t-label);
+  line-height: 1.3;
   letter-spacing: 0.04em;
   color: var(--silk-dim);
   white-space: nowrap;
@@ -5405,7 +5561,8 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
 .pt-worth-chip .pw-note { color: var(--silk-mute); }
 /* No family settled, so no edge drawn: the model says so, in its voice. */
 .pt-worth-none {
-  pointer-events: auto;
+  flex: none;
+  margin-right: var(--s2);
   font-family: var(--font-voice);
   font-style: italic;
   font-size: var(--t-voice);
@@ -5459,7 +5616,10 @@ body.model-view #view-patch #rack-meta .pm:first-child:not(.pt-made)::before { c
 .belief.stale { opacity: 0.45; }
 .belief .bl-stale { color: var(--phos-b-dim); }
 /* The parts that add up to it, the style judging it and the utility: the
-   readout's under the model view with nothing selected (`beliefParts`). */
+   readout's under the model view with nothing selected (`beliefParts`), and
+   on a phone, whose foot has no room for them, a line under the belief's. */
+.belief-parts { display: none; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: var(--t-value); }
+.belief-parts::-webkit-scrollbar { display: none; }
 .pr-belief b.up { color: var(--phos-b); font-weight: 400; }
 .pr-belief b.down { color: var(--silk-dim); font-weight: 400; }
 .pr-belief .pr-parts, .pr-belief .pr-u { font-size: var(--t-value); }
@@ -5502,6 +5662,12 @@ body.model-view #view-patch #rack-meta .pm:first-child:not(.pt-made)::before { c
 @media (max-width: 900px) {
   .duel-deal { flex-direction: column; gap: 3px; }
   .duel-rule { white-space: normal; max-width: 16ch; text-align: center; line-height: 1.3; }
+}
+/* Under EVOLVE's pair on a tablet, ANOTHER PAIR without its key, they start
+   at the cards' own left edge. */
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 900px) and (min-height: 501px) {
+  .ev-foot .duel-deal { align-items: flex-start; }
+  .ev-foot .duel-rule { text-align: left; }
 }
 
 /* ---------- round-2 corrections ---------- */
@@ -5777,6 +5943,13 @@ input[type="range"]::-moz-range-thumb {
   min-width: 0;
   min-height: 0;
 }
+/* On a tablet held upright, and in a window as narrow, the column's parts
+   stand closer, which makes up for the line under the pads: a toast keeps
+   the band over the controls (744 x 1133, 834 x 1112), and the hood has 14
+   to 16 px more (701 x 900). */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .pf-right { gap: var(--s3); }
+}
 /* The head: the family and "in hand" (with the moved bar at its end), the
    name at the display size with share, and the blurb. Each line keeps its
    height, so the well under it never moves from one sound to the next. */
@@ -5818,6 +5991,9 @@ input[type="range"]::-moz-range-thumb {
 }
 .pf-share svg,
 .pf-stage-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Its line is kept, said or not (perform.js `renderHeadWords`), so the well
+   under it never moves from one sound to the next: on a phone a taken offer,
+   which has no blurb, moved it up 20 px (#526). */
 .pf-blurb {
   min-height: 1.45em;
   font-family: var(--font-silk);
@@ -5912,11 +6088,16 @@ input[type="range"]::-moz-range-thumb {
 .pf-offer { position: relative; min-width: 0; transform-origin: 0 0; }
 .pf-offer.empty { display: none; }
 .pf-offer.moving { pointer-events: none; }
+/* Its label keeps one line. An aimed offer's (B · MORE RESTLESS) can be
+   wider than B's column, where it took two, the second over B's face: over
+   B's middle where it fits, a longer one runs to the left, over the sound's
+   side, never to the right, under the corner's buttons. */
 .pf-offer-label,
 .pf-ghost-label {
   position: absolute;
-  left: 0;
-  right: 0;
+  right: calc(-1 * var(--s1));
+  min-width: calc(100% + 2 * var(--s1));
+  white-space: nowrap;
   top: calc(33% - var(--s5));
   font-family: var(--font-silk);
   font-size: var(--t-label);
@@ -5984,8 +6165,11 @@ input[type="range"]::-moz-range-thumb {
 .pf-blend-v { grid-area: v; text-align: center; letter-spacing: 0; text-transform: none; font-size: var(--t-value); color: var(--phos-b-dim); }
 /* The live trace, small in the well's top left (the corner the buttons
    leave free): clear of B and of Blend, so it stays while you compare. The
-   XY pad and How it works cover the well, and it gives way to them. */
-.pf-scope { position: absolute; left: var(--s3); top: var(--s3); width: 120px; height: 30px; opacity: 0.55; pointer-events: none; }
+   XY pad and How it works cover the well, and it gives way to them. Shown
+   only while something sounds (perform.js `drawScope`): at rest its flat
+   line read as a stray rule or a progress bar (#520). */
+.pf-scope { position: absolute; left: var(--s3); top: var(--s3); width: 120px; height: 30px; opacity: 0; pointer-events: none; transition: opacity var(--d-state) var(--e-settle); }
+.pf-scope.on { opacity: 0.55; }
 .pf-well:not([data-mode="face"]) .pf-scope { display: none; }
 /* The well's corner: XY and stage mode. */
 .pf-corner { position: absolute; top: var(--s3); right: var(--s3); display: flex; gap: var(--s2); z-index: 3; }
@@ -6021,7 +6205,12 @@ input[type="range"]::-moz-range-thumb {
 .pf-disclose[aria-expanded="true"]::before { transform: rotate(90deg); }
 .pf-disclose:hover, .pf-disclose[aria-expanded="true"] { color: var(--silk); }
 .pf-disclose:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-.pf-status { min-height: 1.4em; font-size: var(--t-value); color: var(--silk-dim); }
+/* The status line keeps two lines' room whatever it says (one line at
+   boot, two once "re-checking" joins it), so the controls under it never
+   move when a measurement starts or lands (#526). A hyphenated word in it
+   (perform.js `renderStatus`) never breaks at its hyphen. */
+.pf-status { min-height: 2.6em; line-height: 1.3; font-size: var(--t-value); color: var(--silk-dim); }
+.pf-status .nobr { white-space: nowrap; }
 
 .pf-deck {
   display: grid;
@@ -6100,11 +6289,16 @@ input[type="range"]::-moz-range-thumb {
   overflow-wrap: break-word;
 }
 /* What velocity plays (Arrange › Velocity plays): a tick over the ring's
-   corner, so no word in the cell moves for it. */
+   corner, so no word in the cell moves for it, in the cell's own corner,
+   where the round dial leaves room on a phone held upright, a tablet and a
+   desk (an inset of s1 brought it onto the ring: 0.3 px clear at
+   1024 x 768, touching at 360 px, #520). On a phone on its side the dial
+   (44 px) is as wide as its cell, and the tick stands over the ring's
+   corner there. */
 .pf-k-vel {
   position: absolute;
-  top: var(--s1);
-  left: var(--s1);
+  top: 0;
+  left: 0;
   display: none;
   font-size: var(--t-label);
   color: var(--phos-a-dim);
@@ -6157,11 +6351,17 @@ input[type="range"]::-moz-range-thumb {
   display: grid;
   grid-template-columns: 160px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.95fr);
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s1) var(--s2);
 }
+/* Wander stands beside the pads and the line under them. */
+.pf-pads > .pf-wander { grid-row: 1 / span 2; }
+/* A pad is one line, its name and its printed key, so every pad's name
+   stands on one baseline (#520): PEEK's and TAKE's keys wrapped under their
+   names at 1440 px while OFFER's and PASS's did not. */
 .pf-pad {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   gap: 2px var(--s2);
@@ -6216,18 +6416,20 @@ input[type="range"]::-moz-range-thumb {
   background: transparent;
   color: var(--silk-dim);
 }
-/* A pad whose press does more than its name says (Offer, while B holds an
-   offer, passes on it: NEXT · passes on B), or that speaks for the pads
-   waiting on it (OFFER · then peek, take or pass), says so underneath. */
-.pf-pad[data-sub]:not([data-sub=""])::after { content: attr(data-sub); }
-.pf-pad[data-sub]:not([data-sub=""])::after {
-  order: 2;
-  flex-basis: 100%;
-  font-family: var(--font-mono);
+/* What OFFER's press does beyond its name (NEXT · passes on B), or what the
+   pads waiting on it wait for (OFFER · then peek, take or pass), on a line
+   of its own under the row, from OFFER's left edge (perform.js `padHint`).
+   In the pad it took two to four lines, and OFFER stood twice the height of
+   its neighbours (#520); here every pad is one line, the same height, and
+   the line keeps its height whatever it says, so nothing moves when B fills
+   or empties (#526). */
+.pf-pad-hint {
+  grid-column: 2 / -1;
+  min-height: 1.3em;
   font-size: var(--t-label);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
+  line-height: 1.3;
+  color: var(--silk-dim);
+  white-space: nowrap;
 }
 @keyframes pf-flash { from { color: var(--phos-a); box-shadow: 0 0 18px var(--phos-a-50); } }
 /* Wander in the pad row: its dial, and beside it its name and the word for
@@ -6254,38 +6456,98 @@ input[type="range"]::-moz-range-thumb {
 .pf-wander.held .pf-k-half { stroke: var(--phos-b); }
 .pf-wander.held svg { filter: drop-shadow(0 0 6px var(--phos-b-45)); }
 .pf-knob.held .pf-k-sub { color: var(--phos-b); }
+/* Beside WANDER (over 1360 px) the four pads are 70 to 84 px wide, and a
+   pad's name and key, on one line, need its inset: Firefox sets Jost wider,
+   and TAKE's ran 5 px past its box at 1440 px. */
+@media (min-width: 1361px) {
+  .pf-pad { gap: 2px var(--s1); padding-inline: var(--s1); }
+}
 /* Narrower, the row takes two lines: Wander across the first, the four pads
    under it (the same order). */
 @media (max-width: 1360px) {
   .pf-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--s1); }
-  .pf-pads .pf-wander { grid-column: 1 / -1; justify-self: stretch; grid-template-columns: 36px auto minmax(0, 1fr); grid-template-areas: "dial name line"; }
+  .pf-pads .pf-wander { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; grid-template-columns: 36px auto minmax(0, 1fr); grid-template-areas: "dial name line"; }
+  .pf-pad-hint { grid-column: 1 / -1; }
   .pf-wander svg { max-width: 36px; }
+  /* Its word on its name's line, both in the middle of the dial: the dial
+     is taller than two lines of the word, so the row keeps its height
+     without the word keeping room it does not use (with that room kept,
+     "still" stood a line above WANDER's baseline, #520). */
   .pf-wander .pf-k-name, .pf-wander .pf-k-line { align-self: center; }
-  .pf-wander .pf-k-sub { min-height: 2.6em; }
+  .pf-wander .pf-k-name, .pf-wander .pf-k-sub { line-height: 1.3; }
+  .pf-wander .pf-k-sub { min-height: 0; }
+}
+/* With a mouse Wander's row is as tall as its dial (a finger keeps 44 px),
+   and the hood has the rest. */
+@media (max-width: 1360px) and (pointer: fine) {
+  .pf-pads .pf-wander { padding-top: 0; padding-bottom: 0; }
 }
 
 /* Under the hood: the strip between the controls and the pads. */
-.pf-hood { flex: 0 1 auto; min-height: 5.5em; max-height: 9.5em; overflow-y: auto; overscroll-behavior: contain; }
+/* Its room is kept whatever it lists (a height, not its rows'), so the
+   controls and pads around it never move when a measurement fills it or a
+   new sound empties it (#526): at boot it grew from 77 to 106 px under the
+   deck and the pads. Short of room the column takes it down to its floor,
+   which depends on the window, never on the rows. */
+.pf-hood { flex: 0 1 auto; height: 9.5em; min-height: 5.5em; max-height: 9.5em; display: flex; flex-direction: column; overflow: hidden; container: pf-hood / inline-size; }
 .pf-ctlhead, .pf-status, .pf-deck, .pf-pads { flex: none; }
-.pf-hood-h { font-family: var(--font-silk); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--t-label); color: var(--silk-dim); margin-bottom: var(--s1); }
-.pf-hood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px var(--s4); }
-/* The value's column holds nine of the mono value's characters: a +2.7 dB,
-   1.78 kHz, −12.0 dB whole. At the label's size a character is 7 px in
-   Chromium on Linux, which sets each on a whole pixel, and 6.6 px in
-   Firefox on Linux; at 5em the column cut nine in both, and eight to
-   "1.78 k…" in Chromium. Two values are longer. The balance's far ends
-   (a +12.3 dB) are ten, 70 px in Chromium: where the rows stand side by
-   side, that room would come out of every name, so they get it only where
-   a row has the column's width (max-width: 1180px, below). A sequencer's
-   rate with SYNC on (4.00 Hz · sync, main.js's knobInfo) is fourteen, and
-   is cut at every width. */
-.pf-hood-row {
+/* Its heading stays while its rows scroll under it, and says how many are
+   in sight when they don't all fit (perform.js `paintHoodScroll`: "3 of
+   7"), on its own line's room, so it moves nothing when it comes. */
+.pf-hood-h { flex: none; display: flex; justify-content: space-between; gap: var(--s2); font-family: var(--font-silk); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--t-label); color: var(--silk-dim); margin-bottom: var(--s1); }
+.pf-hood-n { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; visibility: hidden; }
+.pf-hood.scrolls .pf-hood-n { visibility: visible; }
+/* What is true of a sound whose controls turn none of its knobs (or are
+   still listening), where the rows would be (#526: the pane was blank).
+   Still listening, or not measured, the status line over the controls says
+   it already: the hood says it where that line is out of sight, a phone's
+   hood pane (below), and keeps its room empty beside it. */
+.pf-hood-none { font-size: var(--t-value); color: var(--silk-dim); text-wrap: balance; }
+.pf-hood.echo { visibility: hidden; }
+/* The rows: one list (a scroller of their own), a fade at each edge that
+   cuts one (#526: two or three of seven showed, with no sign of the rest),
+   and one column of values sized to the longest value its rows can show (a
+   subgrid), so every value is whole with its unit, the names keep the rest
+   and no bar moves as a value under it changes. A name too long for its
+   room wraps. One column of rows under 400 px of hood, two to 720, three
+   past it; under 480 the two are close, and a bar gives way to its name,
+   down to 20 px. A phone's hood, a pane of finger-high rows, keeps one
+   (`pf-hood-pane`, below). */
+.pf-hood-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 6em);
+  grid-template-columns: minmax(0, 1fr) 44px max-content;
+  align-content: start;
+  gap: 2px var(--s2);
+}
+.pf-hood.cut-bottom .pf-hood-grid { mask-image: linear-gradient(to bottom, var(--black) calc(100% - 1.6em), transparent); }
+.pf-hood.cut-top .pf-hood-grid { mask-image: linear-gradient(to top, var(--black) calc(100% - 1.6em), transparent); }
+.pf-hood.cut-top.cut-bottom .pf-hood-grid { mask-image: linear-gradient(to bottom, transparent, var(--black) 1.6em, var(--black) calc(100% - 1.6em), transparent); }
+@container pf-hood (min-width: 400px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, max-content) minmax(20px, 1fr) max-content 0 minmax(0, max-content) minmax(20px, 1fr) max-content; }
+  .pf-hood-row:nth-child(odd) { grid-column: 1 / span 3; }
+  .pf-hood-row:nth-child(even) { grid-column: 5 / span 3; }
+}
+@container pf-hood (min-width: 480px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
+}
+@container pf-hood (min-width: 720px) {
+  .pf-hood-grid { grid-template-columns: minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content 0 minmax(0, 1fr) 44px max-content; }
+  .pf-hood-row:nth-child(3n + 1) { grid-column: 1 / span 3; }
+  .pf-hood-row:nth-child(3n + 2) { grid-column: 5 / span 3; }
+  .pf-hood-row:nth-child(3n) { grid-column: 9 / span 3; }
+}
+.pf-hood-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--s2);
   background: none;
   border: 0;
+  border-radius: var(--r1);
   padding: 2px 0;
   color: var(--silk-dim);
   font: inherit;
@@ -6294,12 +6556,21 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 .pf-hood-row:hover .pf-hood-name, .pf-hood-row:focus-visible .pf-hood-name { color: var(--silk); }
-.pf-hood-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Pressed: a finger sees the row it is on (perform.js puts `down` on it
+   from the press to the lift; a scroll takes it off). */
+.pf-hood-row.down { background: var(--panel-hi); }
+.pf-hood-row.down .pf-hood-name { color: var(--silk); }
+.pf-hood-name { min-width: 0; overflow-wrap: break-word; }
 .pf-hood-mod { font-family: var(--font-silk); text-transform: uppercase; letter-spacing: 0.08em; color: var(--silk); }
 .pf-hood-track { position: relative; height: 6px; border-radius: 3px; background: var(--bezel); border: 1px solid var(--hairline); overflow: hidden; }
 .pf-hood-fill { position: absolute; inset: 0 auto 0 0; background: var(--phos-a-deep); }
 .pf-hood-home { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--silk-dim); }
-.pf-hood-val { color: var(--phos-a-dim); text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* The value stands over the longest one its knob can show (perform.js
+   `data-room`), which is unseen and sizes the column: the value itself
+   counts for nothing in the layout, so one changing under a turning control
+   moves nothing and lays out nothing else. */
+.pf-hood-row::after { content: attr(data-room); grid-column: 3; grid-row: 1; visibility: hidden; font-family: var(--font-mono); white-space: nowrap; }
+.pf-hood-val { grid-column: 3; grid-row: 1; align-self: stretch; display: grid; align-content: center; contain: size layout; color: var(--phos-a-dim); text-align: right; white-space: nowrap; }
 #rack-svg .hood-pulse { animation: hood-pulse 1.4s ease-out; } /* token-exempt: one attention beat, slower than any move */
 @keyframes hood-pulse { 0%, 40% { filter: drop-shadow(0 0 6px var(--phos-a)); } 100% { filter: none; } }
 @media (prefers-reduced-motion: reduce) { #rack-svg .hood-pulse { animation: none; outline: 2px solid var(--phos-a); } }
@@ -6332,9 +6603,6 @@ input[type="range"]::-moz-range-thumb {
   .view.perform { padding: var(--s4) var(--s3) var(--s3); }
   .pf-knob svg { max-width: 68px; }
   .pf-pad { letter-spacing: 0.1em; padding-inline: var(--s1); }
-  .pf-hood-grid { grid-template-columns: minmax(0, 1fr); }
-  /* A row the column's width: its value's column holds the balance's ten. */
-  .pf-hood-row { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 6.5em); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pf-pad.flash, .pf-mv.flash { animation: none; }
@@ -6490,15 +6758,17 @@ body.model-view .pf-knob.leaning .pf-k-wait { visibility: hidden; }
   z-index: 30;
   margin: 0;
   box-sizing: border-box;
-  overflow: hidden;
   pointer-events: none;
   transform-origin: 0 0;
   border-radius: var(--r2);
 }
 .pf-offer-ghost > .pf-face { position: absolute; inset: 0; }
+/* Its fill keeps to its rounded box; B's words may stand under the box, as
+   B's do in a narrow well (perform.js `snapshot`), and are not cut. */
 .pf-ghost-fill {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: var(--phos-a-24);
   transform-origin: 50% 100%;
   transform: scaleY(0);
@@ -6758,13 +7028,15 @@ g.performed .knob-value { fill: var(--phos-b); }
    left the accessibility tree, and a step that came up then went unsaid). */
 .guide.under-toast { opacity: 0; pointer-events: none; }
 .guide.under-toast button { visibility: hidden; }
-/* PATCH leaves the pill a row under its well, as PERFORM does. */
+/* PATCH leaves the pill a row under its well, as PERFORM does: the level
+   ends above it, so where the level scrolls (a small screen) nothing in it
+   passes under the pill. */
 /* Each room for the pill is asked of the stage, whose child the pill is,
    and of its children only: asked of body, it was asked again across the
    whole page at every element added or taken away anywhere in it, so each
    of ⌘K's letters restyled more of the page, and slower (#513). :where()
    keeps each rule's specificity. */
-body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { padding-bottom: calc(var(--s7) + var(--s2)); }
+body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { bottom: calc(var(--s7) + var(--s2)); padding-bottom: 0; }
 body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: var(--s7); }
 .guide .next {
   display: inline-flex;
@@ -6828,7 +7100,15 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   .pf-deck { row-gap: var(--s1); }
   .pf-knob svg { max-width: 56px; }
   .pf-pad { min-height: 44px; }
-  .pf-hood { min-height: 3.6em; max-height: 6.5em; }
+  /* The hood asks for its room as on a taller screen and gives way to its
+     floor here: how much it gives depends on the window, never its rows. */
+  .pf-hood { min-height: 3.6em; }
+}
+/* A short laptop window, where Wander has a row of its own: the dials are a
+   little smaller, and the hood shows two whole lines (four knobs at 1280 x
+   720, where it showed one). */
+@media (max-width: 1360px) and (min-height: 501px) and (max-height: 740px) and (pointer: fine) {
+  .pf-knob svg { max-width: 50px; }
 }
 
 /* ---------- Explain anything (explain.js, Plan-005 task 10) ----------
@@ -7069,18 +7349,14 @@ html.xl-on .alarm { z-index: 62; }
 
 /* ---------- the guess ----------
    A guess looks like a guess (voice.md, ADR-012): dashed amber, and the
-   model's italic for its reason. The line sits over the rack's top left, as
-   the prototype's readout does; the module is drawn at its socket. */
+   model's italic for its reason. The line sits along the well's top, as the
+   prototype's readout does; the module is drawn at its socket. */
 .guess-read {
-  position: absolute;
-  z-index: 5;
-  left: var(--s4);
-  top: var(--s3);
-  right: var(--s7);
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--s3);
-  pointer-events: none;
 }
 .guess-read[hidden] { display: none; }
 /* The words, the live region: laid out as the line was before the ✕ moved
@@ -7113,9 +7389,11 @@ html.xl-on .alarm { z-index: 62; }
 }
 .guess-read .gr-why:only-child { color: var(--silk-dim); }
 /* The way back from a place asked about to the output's guess. */
+/* It starts the line: the words after it change as the answer lands, and a
+   finger on its way to it is not left pressing something else. */
 .gr-back {
+  order: -1;
   flex: none;
-  pointer-events: auto;
   align-self: center;
   border: 0;
   background: none;
@@ -7126,7 +7404,7 @@ html.xl-on .alarm { z-index: 62; }
   cursor: pointer;
 }
 .gr-back:hover, .gr-back:focus-visible { color: var(--silk); }
-@media (pointer: coarse) { .gr-back { min-width: 40px; min-height: 40px; } }
+@media (pointer: coarse) { .gr-back { min-width: 44px; min-height: 44px; } }
 /* "What goes here?": where the guess asked for a place goes (after the
    drive, on the filter's cutoff, in the empty socket). */
 .gr-at {
@@ -7611,9 +7889,62 @@ html.xl-on .alarm { z-index: 62; }
   background: radial-gradient(120% 90% at 50% 60%, var(--panel-lo), var(--bezel) 62%);
   box-shadow: inset 0 0 0 1px var(--black-60), inset 0 30px 60px -30px var(--black-75);
 }
+/* The well in three, top to bottom: a line along its top (the guess, worth
+   per kind, what is in hand), the rack, and its foot (the camera, the
+   readout, TEACH). The line and the foot are strips with a ground of their
+   own, and all of the rack's window is between them: what they say can lie
+   over no module's name, and what a player pans past the rack's edges is
+   cut there. Their heights are the screen's, never what they are saying, so
+   the rack holds still as a guess lands or the model view comes and goes. */
+#view-patch .rack-frame { --pt-line: 36px; --pt-foot: 40px; flex-direction: column; }
+@media (pointer: coarse) { #view-patch .rack-frame { --pt-line: 44px; --pt-foot: 48px; } }
+.pt-top {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  height: var(--pt-line);
+  background: linear-gradient(var(--hairline), var(--hairline)) 0 100% / 100% 1px no-repeat var(--bezel);
+}
+.pt-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: 0 var(--s4);
+}
+/* A row wider than its room scrolls sideways (a finger, a wheel, the arrow
+   keys), fading out at its ends: there is more that way. */
+.pt-worth {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  padding: 0 var(--s5) 0 var(--s3);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+}
+.pt-worth::-webkit-scrollbar { display: none; }
+.pt-worth:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
+/* Beside the chips the guess's line gives them the most of the row (its
+   whole words are its title). */
+body.model-view .guess-read { max-width: 42%; }
+/* Cut, never scrolled: `hidden` can still be scrolled by the browser, to a
+   module past the edge as it takes the focus (the face at OUT, placed by the
+   camera, is how far it could go), and the rack stood aside from then on. */
+.rack-well {
+  position: relative;
+  z-index: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  overflow: clip;
+}
 #view-patch .rack-scroll {
   border: 0;
-  border-radius: inherit;
+  border-radius: 0;
   background: none;
   box-shadow: none;
 }
@@ -7737,8 +8068,8 @@ html.xl-on .alarm { z-index: 62; }
 /* The well's edges: modules past the view, and a press to go to them. */
 .pt-edge {
   position: absolute;
-  top: var(--s7);
-  bottom: var(--s7);
+  top: 0;
+  bottom: 0;
   z-index: 6;
   width: 44px;
   display: flex;
@@ -7758,22 +8089,24 @@ html.xl-on .alarm { z-index: 62; }
 .pt-edge:hover, .pt-edge:focus-visible { color: var(--silk); }
 .pt-edge:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
 
-/* ---- the well's foot: the camera's corner, then the readout (C2a) ---- */
+/* ---- the well's foot: the camera's corner, then the readout (C2a) ----
+   A strip under the rack. Not positioned, so that where the readout reads on
+   the well's top line instead (a touch screen, below) it is placed on the
+   well; its z-index holds as a flex item's. */
 .pt-foot {
-  position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  bottom: var(--s3);
-  z-index: 9;
+  flex: none;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--s3);
-  min-height: 32px;
-  pointer-events: none;
+  height: var(--pt-foot);
+  padding: 0 var(--s2);
+  border-top: 1px solid var(--hairline);
+  background: var(--bezel);
 }
-.pt-foot > * { pointer-events: auto; }
 .pt-foot .pt-corner { position: static; flex: none; }
-/* The readout: one line, the module's name in silk caps and what it does. */
+/* The readout: the module's name in silk caps, how it is set and what it
+   does, on two lines when it takes two. */
 .pt-read {
   position: relative;
   flex: 1 1 auto;
@@ -7783,9 +8116,17 @@ html.xl-on .alarm { z-index: 62; }
   min-height: 28px;
 }
 .pt-read.rest { pointer-events: none; }
-.pr-line { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; white-space: nowrap; overflow: hidden; }
+.pr-line {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.pr-line > .pr-words > * { margin-right: var(--s2); }
+.pr-line > .pr-words > :last-child { margin-right: 0; }
 .pr-name {
-  flex: none;
   font-family: var(--font-silk);
   font-size: var(--t-label);
   font-weight: 600;
@@ -7793,22 +8134,19 @@ html.xl-on .alarm { z-index: 62; }
   text-transform: uppercase;
   color: var(--phos-a);
 }
-.pr-sub { flex: none; font-size: var(--t-value); color: var(--silk-mute); }
+.pr-sub { font-size: var(--t-value); color: var(--silk-mute); }
 .pr-says {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-family: var(--font-silk);
   font-size: var(--t-body);
   color: var(--silk);
 }
-.pr-lock { flex: none; font-size: var(--t-value); color: var(--phos-b); }
+.pr-lock { font-size: var(--t-value); color: var(--phos-b); }
 /* A measurement about the selected module: what the patch is without it,
    when there is no face to draw (silent, or failing the vet). */
-.pr-without { flex: none; font-size: var(--t-value); color: var(--silk-dim); }
+.pr-without { font-size: var(--t-value); color: var(--silk-dim); }
 /* Which of PERFORM's controls turn it, as measured: the controls' names are
-   silk labels, so caps; kept whole, the description gives way. */
-.pr-wired { flex: none; font-family: var(--font-silk); font-size: var(--t-label); letter-spacing: 0.06em; color: var(--silk); }
+   silk labels, so caps. */
+.pr-wired { font-family: var(--font-silk); font-size: var(--t-label); letter-spacing: 0.06em; color: var(--silk); }
 /* Pointed at in the catalog: the longer description opens over the well's
    bottom edge, above the line, and never resizes the well. */
 .pr-more { display: none; }
@@ -7828,22 +8166,28 @@ html.xl-on .alarm { z-index: 62; }
   box-shadow: var(--shadow-pop);
 }
 /* Under the model view, what the model makes of the selected module (its
-   family's part of the utility, the lean): over the well's bottom edge,
-   above the line, as the catalog's description is. */
-.pr-model {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--s2));
-  max-width: min(100%, 560px);
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r2);
-  background: var(--panel-94);
-  box-shadow: var(--shadow-pop);
-  font-size: var(--t-value);
-  line-height: 1.5;
-  color: var(--silk-dim);
+   family's part of the utility, the lean): in its line, after its name. The
+   line is then longer than the two whole rows it shows, so it scrolls, as it
+   does on a touch screen (below). */
+.pr-model { font-family: var(--font-silk); font-size: var(--t-value); color: var(--silk-dim); }
+.pt-read.model:not(.patch) .pr-line {
+  --pr-row: 17px;
+  -webkit-line-clamp: none;
+  display: block;
+  max-height: calc(2 * var(--pr-row) + 4px);
+  padding-block: 2px;
+  line-height: var(--pr-row);
+  overflow-y: auto;
+  scrollbar-width: none;
 }
+/* Where it goes on past them the row it goes on from fades (main.js
+   `markModuleLine`), as the ends of the chips' row do. */
+.pr-line:is(.more-on, .more-back) {
+  -webkit-mask-image: linear-gradient(180deg, var(--pr-back, var(--black)) 0, var(--black) 45%, var(--black) 55%, var(--pr-on, var(--black)) 100%);
+  mask-image: linear-gradient(180deg, var(--pr-back, var(--black)) 0, var(--black) 45%, var(--black) 55%, var(--pr-on, var(--black)) 100%);
+}
+.pr-line.more-on { --pr-on: transparent; }
+.pr-line.more-back { --pr-back: transparent; }
 .pr-model b.up { color: var(--phos-b); font-weight: 400; }
 .pr-model b.down { color: var(--silk-dim); font-weight: 400; }
 /* Which way your taste leans on a module is the model view's (⌥, or MODEL):
@@ -7873,9 +8217,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   background: var(--panel-94);
 }
 .pt-read.armed .pv-scope { height: 30px; }
-/* The scope stands clear of the foot. */
-#view-patch .scope-shell.corner-bl,
-#view-patch .scope-shell.corner-br { bottom: calc(var(--s3) + 40px); }
 
 /* ---- the selection (C2a) ----
    The selected plate shows its ⋯ (the structure menu) and its lock; any
@@ -7895,8 +8236,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 #rack-svg .rack-plates g.selected .mod-title { fill: var(--phos-a); }
 /* A finger has no hover: ⋯ and the lock show on every plate. */
 @media (pointer: coarse) { #rack-svg .mod-menu-btn, #rack-svg .mod-lock { opacity: 1; } }
-/* The well's top line while something is in hand: over the guess's line,
-   which steps aside for it. */
+/* The well's top line while something is in hand: the guess's line and the
+   worth chips step aside for it. */
 .pick-chip { gap: var(--s2); padding: var(--s1) var(--s1) var(--s1) var(--s3); }
 .pick-chip.hidden { display: none; }
 .pick-armed { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }
@@ -7904,18 +8245,23 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pick-armed b { font-family: var(--font-silk); font-size: var(--t-body); color: var(--phos-a); letter-spacing: 0.02em; text-transform: none; }
 .pick-chip .pick-chip-text { color: var(--silk-dim); }
 .pick-chip .pick-chip-text:empty { display: none; }
-.guess-read.held { visibility: hidden; }
-@media (pointer: coarse) { .pick-chip-x { width: 40px; height: 40px; } }
+/* Aside, the guess's line is not drawn and takes no press, and is still a
+   live region: a new guess is read out whatever has the line. */
+.rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { opacity: 0; pointer-events: none; }
+.rack-frame:has(.pick-chip:not(.hidden)) :is(.pt-worth, .gr-back) { visibility: hidden; }
+#view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
+/* A finger's: ✕ is the line's own end, 44 px of it, whatever comes before
+   it, and ▶ is pressed 11 px around what is drawn of it. */
+@media (pointer: coarse) {
+  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: the width of the ✕ that is pinned there, not spacing */
+  .pick-chip-x { position: absolute; inset: -1px -1px -1px auto; width: 44px; }
+  .pv-play { position: relative; }
+  .pv-play::after { content: ""; position: absolute; inset: -12px; }
+}
 /* With the catalog open, the well's top line starts past it. */
-.rack-frame.cat-open .pick-chip,
-.rack-frame.cat-open .guess-read { left: calc(248px + var(--s3) + var(--s3)); }
+.rack-frame.cat-open :is(.pick-chip, .pt-lines) { left: calc(248px + var(--s3) + var(--s3)); }
 .pick-armed { overflow: hidden; flex-wrap: wrap; row-gap: 2px; }
 .pick-armed > * { white-space: nowrap; }
-/* The line stands over the well's top: a pointer goes through it to the
-   plates and sockets under it, except on what it can press (▶, ✕) or read
-   on hover (the price). */
-#pick-chip { pointer-events: none; }
-#pick-chip button, #pick-chip .sd-price, #pick-chip .pv-strip { pointer-events: auto; }
 .pick-armed .sd-hint { margin-left: 0; }
 /* Beside the open catalog the line has less room than the well: its width
    is what is left, and the price and ▶ go to a second line rather than past
@@ -7935,6 +8281,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    and label, after it. */
 .pick-chip .pick-armed .pv { flex: 0 1 auto; min-width: 22px; overflow: hidden; }
 .pick-chip .pick-armed .pv-scope { width: 96px; height: 26px; }
+/* Not cut for a finger, whose ▶ reaches past what is drawn of it: the trace
+   gives way by itself. */
+@media (pointer: coarse) {
+  .pick-chip .pick-armed .pv { overflow: visible; }
+  .pick-chip .pick-armed .pv-scope { flex: 0 1 96px; min-width: 0; }
+}
 .pick-chip .pick-armed .pv-label,
 .pick-chip .pick-armed .sd-hint,
 .pick-chip .pick-armed .sd-price:has(.pr-mute),
@@ -7960,7 +8312,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* ---- the camera's corner (C2a): fit · − · + · map · layout ▾ ---- */
-.pt-corner { gap: 2px; padding: 2px; border-radius: var(--r2); background: var(--bezel-72); }
+.pt-corner { gap: 2px; }
 .pt-cam {
   min-width: 28px;
   height: 28px;
@@ -7988,20 +8340,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pt-laymenu .tt { display: grid; }
 .pt-laymenu .tt.held { visibility: visible; }
 .pt-msep { display: block; height: 1px; margin: var(--s1) var(--s2); background: var(--hairline); }
-/* The minimap stands over the corner. */
-#view-patch .rack-map { bottom: calc(var(--s3) + 40px); left: var(--s3); }
+/* The minimap stands over the corner, on a ground that hides what it lies
+   over. */
+#view-patch .rack-map { bottom: var(--s2); left: var(--s2); background: var(--bezel); }
 .cknob, .cknob * { pointer-events: none; }
 /* The fit hint is a note in the well's corner, over the camera. */
-#view-patch .fit-hint { left: var(--s3); top: auto; bottom: calc(var(--s3) + 44px); transform: none; }
+#view-patch .fit-hint { left: var(--s2); top: auto; bottom: var(--s2); transform: none; }
 
 /* ---- set aside (C2a): the chip at the foot, the shelf over it ---- */
 .pt-aside b { font-weight: 600; color: var(--phos-a); margin-left: var(--s1); }
 .pt-aside[hidden] { display: none; }
 .pt-shelf {
   position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  bottom: calc(var(--s3) + 40px);
+  left: var(--s2);
+  right: var(--s2);
+  bottom: calc(var(--pt-foot) + var(--s2));
   z-index: 12;
   min-height: 40px;
   background: var(--panel-94);
@@ -8021,9 +8374,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pt-teach[hidden] { display: none; }
 #view-patch .play-duel {
   position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  bottom: calc(var(--s3) + 40px);
+  left: var(--s2);
+  right: var(--s2);
+  bottom: calc(var(--pt-foot) + var(--s2));
   z-index: 12;
   margin: 0;
 }
@@ -8373,24 +8726,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      the acts), and the well the rest of the screen: a tapped module opens
      its sheet (patch.js), and two fingers zoom the rack. */
   #view-patch { padding: var(--s3) var(--s3) var(--s2); gap: var(--s2); overflow-y: auto; }
-  /* The well keeps room for the rack and its foot; past that the level
-     scrolls (a shorter screen, larger text) rather than cutting the foot. */
-  #view-patch .play-body { min-height: 200px; }
-  body.keys-open #view-patch .play-body { min-height: 120px; }
   .pt-head {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "cap next" "title title" "sub sub" "acts acts" "edit edit";
+    grid-template-areas: "cap next" "title next" "sub sub" "acts acts" "edit edit";
   }
   #view-patch .pt-title { font-size: var(--t-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pt-sub { min-height: 0; }
   .pt-headacts { justify-content: flex-start; flex-wrap: wrap; }
   .pt-editbar { justify-self: start; }
-  /* The well's foot: the readout on a line of its own over the camera, and
-     TEACH after the camera, on the next line if it must. */
-  .pt-foot { flex-wrap: wrap; row-gap: var(--s1); }
-  .pt-foot .pt-read { order: -1; flex: 1 0 100%; }
-  .pt-foot .pt-read:empty { display: none; }
-
   /* The catalog: the well's width. With a module in hand it folds to its
      head and its status line at the well's foot, so the lit sockets above
      can be tapped (a socket chosen first keeps the list: a module is still
@@ -8437,7 +8780,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* A phone has no keys to print: the hints go, and the keybed keeps only its
-   C's octave. A touch tablet keeps them, since it may have a keyboard. */
+   C's octave. A touch tablet keeps its keybed's letters, since it may have a
+   keyboard; EVOLVE, TASTE and LEARNING print no key on any touch screen
+   (above). */
 @media (hover: none) and (pointer: coarse) and (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   kbd { display: none !important; }
   /* The octave's keys, named Z and X for a keyboard there is none of: an
@@ -8485,11 +8830,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn, .pf-disclose, .md-disclose,
   .ev-lineage-btn, .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
   .pt-act, .pt-cam, .pt-evolve-more, .pt-evolve #rack-evolve, .guide .x,
-  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand {
+  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
+  .md-chip-pick, .md-chip-name, .md-chip-play, .md-more {
     min-height: 44px;
   }
   .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-act, .pt-cam, .pt-evolve-more, .guide .x,
-  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand { min-width: 44px; }
+  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
   .inspect-btn, .hw-btn, .pt-cam, .pf-disclose { white-space: nowrap; }
@@ -8520,7 +8866,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      room for it at its foot; the well needs none. */
   body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: 0; }
   .pf-head { gap: 0; }
-  .pf-blurb:empty { display: none; }
   .pf-knob svg { max-width: 60px; }
   .pf-cap-row { min-height: 0; }
   /* The row keeps its height (the moved bar's, shown or not), so the
@@ -8553,11 +8898,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-evolve #rack-evolve { padding-left: var(--s2); padding-right: var(--s2); letter-spacing: 0.06em; }
   .pt-sub { flex-wrap: wrap; row-gap: 0; }
   #view-patch .pt-sub .subject-meta { white-space: normal; overflow: visible; text-overflow: clip; }
-  /* With the keys' drawer up the well is short: the words go, and so does
-     its foot (the camera and TEACH), which stood over the rack; two
-     fingers still zoom it, and the foot is back when the drawer closes. */
-  body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot { display: none; }
-
   /* UNDER THE HOOD's rows, in the controls' own scroll here. */
   .pf-hood-row { min-height: 44px; }
 
@@ -8580,8 +8920,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
   #view-evolve { overflow-y: auto; padding-bottom: var(--s2); gap: var(--s2); }
   .ev-map { height: 56px; }
-  .duel-row { flex: 1 1 0; min-height: 0; }
-  .duel-card { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  /* Never shorter than a well and its PLAY and PICK: squeezed to what a
+     320 px tall screen had left, the well stood over both. The level scrolls
+     (above) where they don't fit. */
+  .duel-row { flex: 1 0 auto; }
+  .duel-card { grid-template-rows: minmax(80px, 1fr) auto; }
   .duel-well { height: auto; min-height: 80px; }
   .duel-foot { flex-direction: row; align-items: center; }
 
@@ -8591,19 +8934,102 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-hood-row { min-height: 44px; }
   /* The catalog the screen's height, not the short well's. */
   .nodebank { position: fixed; top: calc(var(--menubar-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
+}
 
-  /* LEARNING: the map beside what it weighs and its forecasts. */
-  .md-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; align-items: start; }
-  .md-mapp { grid-column: 1; grid-row: 1 / span 3; }
-  .md-weighs, .md-fcp, .md-foot { grid-column: 2; min-height: auto; }
-  .md-map { height: clamp(120px, 40dvh, 240px); }
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
+  /* The foot: ANOTHER PAIR and EVOLVE POOL at its two ends, the row between
+     them left for a pick's receipt (main.js `foot`). Under them what the
+     model guessed, then how the pair was dealt, set close: a screen 330 px
+     tall holds the two lines and no more. Beside them, what each generation
+     did. The guess's line is kept while it is empty, at its longest
+     (`data-room`), so its words push neither the pair nor ANOTHER PAIR from
+     under a finger, nor a receipt from over it. With larger text what each
+     generation did gives up its width first, to its longest word, then the
+     guess wraps. The two ends
+     share one row across, so EVOLVE POOL is free to grow as it breeds (its
+     bar, then STOP) beside a guess of any length. Not under 501 px
+     wide (a small phone upright with the browser's bars, 320 × 454): the
+     guess alone would push EVOLVE POOL past the screen's edge. */
+  .ev-foot { display: grid; grid-template-columns: fit-content(100%) minmax(min-content, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "ends ends" "pred lineage" "rule lineage"; gap: var(--s1) var(--s2); align-items: start; }
+  .ev-foot .duel-deal, .ev-evolve { display: contents; }
+  .ev-foot #skip-duel { grid-area: ends; justify-self: start; }
+  .ev-foot .duel-pred { grid-area: pred; justify-self: start; min-height: 1.2em; line-height: 1.2; text-align: left; }
+  .ev-foot .duel-pred::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
+  .ev-foot .duel-rule { grid-area: rule; justify-self: start; max-width: none; line-height: 1.2; text-align: left; }
+  .ev-evolve .evolve-wrap { grid-area: ends; }
+  .ev-lineage-btn { grid-area: lineage; justify-self: end; padding-top: 0; line-height: 1.3; text-align: right; text-wrap: balance; }
+}
+
+/* The shortest (an iPhone in Safari with its bars, 330 px tall; 568 × 320):
+   EVOLVE's small map gives 12 px, a finger's 44 left, and the band over it
+   4, so what the model guessed stands whole above the screen's edge, and on
+   an iPhone how the pair was dealt with it… */
+@media (max-height: 348px) and (max-width: 999px) {
+  #view-evolve { padding-top: var(--s2); }
+  .ev-map { height: 44px; }
+}
+/* …and on a narrow one some of its width, so the line beside it keeps to two
+   lines, no taller than the map. */
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
+  .ev-map { width: 160px; }
+}
+/* What each generation did stands at the top of its 44 px, on the guess's
+   line: at their middle the screen's edge cut its words. On a narrow one it
+   goes on two lines, beside the guess at its longest. */
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
+  .ev-lineage-btn { padding-bottom: calc(44px - 1.3em); } /* token-exempt: a finger's 44 px, less its line */
+}
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 659px) {
+  .ev-lineage-btn { padding-bottom: calc(44px - 2.6em); } /* token-exempt: the same, less its two lines */
 }
 
 /* A touch tablet, and a phone on its side: the cross's stops a finger's
-   size, and the levels give it the room a desktop's has. */
+   size, EVOLVE's close beside PERFORM's and the lines between them through
+   their middles (22 px in from the cross's edge). */
 @media (pointer: coarse) and (min-width: 701px), (pointer: coarse) and (max-height: 500px) {
+  .rail { right: 6px; }
   .rail-stop, .rail-stop.aside, .rail-keys { width: 44px; height: 44px; }
-  .rail-line { height: 12px; }
+  .rail-branch { width: 6px; }
+  .rail-line { height: 12px; margin-right: calc(var(--s5) - 2.5px); }
+}
+/* With the keys' drawer up on a phone on its side the stage can be shorter
+   than the five stops and the lines between them (about 270 px; 242 at 640 × 360):
+   the lines give up the difference, so no stop stands over the menu bar's
+   buttons or the drawer's. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .rail { top: 0; bottom: 0; transform: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+  body.keys-open .rail > * { flex: none; }
+  body.keys-open .rail > .rail-line { flex: 0 1 12px; min-height: 0; }
+  body.keys-open .rail-keys { margin-top: 2px; }
+}
+/* …and on the shortest (a 667 px phone in Safari, 331 px tall with its bars;
+   568 × 320) the stage is shorter than the five stops alone: KEYS stands
+   beside PATCH, under EVOLVE's stop, in the room the levels keep for it. */
+@media (pointer: coarse) and (max-height: 348px) and (max-width: 999px) {
+  body.keys-open .rail { justify-content: flex-end; }
+  body.keys-open .rail-keys { position: absolute; right: 50px; bottom: 0; margin: 0; }
+}
+/* On a touch tablet the levels leave the cross its whole width: it stands
+   100 px in from the stage's edge (6 + 44 + 6 + 44), and they keep 104, as a
+   desktop's keep 96 for its 94. Leaving it a mouse's 76 laid EVOLVE's stop
+   over SPACE's dial and EVOLVE's B card (#529). */
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  .stage { --rail-w: 104px; }
+  /* PERFORM's controls keep the room for three dials whose two ends read
+     whole on one line: the palette's longest, steady · throbbing, is 18
+     letters. The column is measured in those letters, by an unseen line of
+     the ends' own type standing in it (6 px more a dial: its tile's 4, and
+     2 to spare), since how wide a letter is drawn is the screen's to say:
+     6.6 px on an iPad, a whole 7 at one pixel a point in Chromium on Linux.
+     The well takes the rest. At 820 px the ends had 105 px, and still ·
+     restless wrapped (#529). A finger scrolls the column by what is in it: a
+     bar 9 px wide, where the browser draws one in the column (WebKit's own
+     at 1180 x 820), came out of the dials and wrapped it again. */
+  .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(auto, 1fr); }
+  .pf-grid::before { content: ""; grid-area: 1 / 2; align-self: start; height: 0; width: calc(3 * (18ch + 6px) + 2 * var(--s2)); font: var(--t-label) var(--font-mono); }
+  .pf-left { grid-area: 1 / 1; }
+  .pf-right { grid-area: 1 / 2; }
+  .pf-right::-webkit-scrollbar { width: 0; }
 }
 
 /* Narrower than a 360 px phone (or larger text): PATCH's acts take a second
@@ -8640,14 +9066,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    scrolling on its own to the rest, three rows in sight (#134). */
 @media (pointer: coarse) {
   .pf-hood-row { min-height: 44px; }
-  .pf-hood { max-height: calc(2em + 3 * 46px); }
+  .pf-hood { height: calc(2em + 3 * 46px); max-height: calc(2em + 3 * 46px); }
 }
 /* …and never squeezed under three of them (a short screen's 3.6em floor,
    above, left one in sight at 1024 x 768): the hood keeps its height and the
    column scrolls to the pads if it must. Not on a phone held upright, whose
    controls' column scrolls already. */
 @media (pointer: coarse) and (min-width: 701px), (pointer: coarse) and (max-height: 500px) {
-  .pf-hood { flex: none; min-height: calc(2em + 3 * 46px); }
+  .pf-hood { flex: none; height: calc(2em + 3 * 46px); min-height: calc(2em + 3 * 46px); }
   .pf-right { overflow-y: auto; overscroll-behavior: contain; }
 }
 
@@ -8751,6 +9177,15 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-height: 500px) and (max-width: 999px) {
   .toast { max-width: min(360px, 62vw); }
 }
+/* One row on EVOLVE, its action beside its words: between the foot's two
+   buttons (main.js `foot`) a receipt has 46 px down… */
+@media (max-height: 500px) and (max-width: 999px) {
+  body[data-level="evolve"] .toast { flex-wrap: nowrap; }
+}
+/* …and on a small one 306 px across, its action set closer for its words. */
+@media (max-height: 500px) and (max-width: 700px) {
+  body[data-level="evolve"] .toast-undo { letter-spacing: 0.04em; }
+}
 
 /* The keys' drawer, a phone held upright: one row of its controls (the
    octave, the volume, MIDI, REC, KEYS ⋯) over a keybed the screen's width,
@@ -8768,9 +9203,22 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* Stationary from a 360 x 600 phone held upright, and one on its side 380 px
    tall, up: a smaller screen, or larger text (a 390 px phone at 125% lays
    the page out 312 px wide), keeps the level's own scroll rather than
-   cutting off what does not fit. */
+   cutting off what does not fit. PERFORM held upright is from 640 px: with
+   the first steps' pill up its parts are taller than a screen under that
+   (at 360 x 612 the well stood over the tabs under it, and with the keys up
+   the pads were cut by the pill's room). */
 @media (max-width: 700px) and (min-width: 340px) and (min-height: 600px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
-  .view.on, .view.perform .pf-right { overflow: hidden !important; }
+  .view.on:not(.perform) { overflow: hidden !important; }
+}
+@media (max-width: 700px) and (min-width: 340px) and (min-height: 640px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
+  .view.on.perform, .view.perform .pf-right { overflow: hidden !important; }
+}
+/* TASTE alone may still scroll there: its map keeps its least height
+   (`.ts`), and with the keys' drawer up that can leave the note under it a
+   few px past the screen (17 at 640 × 384). Where all of it fits, nothing
+   moves. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  #view-taste.on { overflow-y: auto !important; overscroll-behavior: contain; }
 }
 
 /* A level's panes' tabs (shell.js): drawn only on a phone, where one pane
@@ -8813,16 +9261,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-actions { gap: var(--s1); }
   #view-perform[data-pane="controls"] .pf-hood { display: none; }
   #view-perform[data-pane="hood"] :is(.pf-deck, .pf-pads, .pf-status) { display: none; }
-  #view-perform[data-pane="hood"] .pf-hood { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  #view-perform[data-pane="hood"] .pf-hood { container-name: pf-hood-pane; flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
+  #view-perform[data-pane="hood"] .pf-hood.echo { visibility: visible; }
   .view.perform .pf-right { padding-bottom: 0; }
 
   /* LEARNING: one of its three panels, the tabs under its headline. */
   #view-learning .md { display: flex; flex-direction: column; height: 100%; overflow: hidden; gap: var(--s2); }
   #view-learning .md-head { order: -2; }
   #view-learning .lv-panes { order: -1; }
+  /* Each tab its words' width and a share of what is left: in a third of the
+     row the longest, *where liking rises*, was cut at 320 px. */
+  #view-learning .lv-panes [role="tab"] { flex: 1 1 auto; }
   #view-learning .md-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #view-learning .md-right { display: contents; }
   #view-learning .md-panel { flex: 1 1 0; min-height: 0; }
+  #view-learning .md-panel.empty { align-self: stretch; }
   #view-learning:not([data-pane="weighs"]) .md-weighs,
   #view-learning:not([data-pane="map"]) .md-mapp,
   #view-learning:not([data-pane="forecasts"]) .md-fcp { display: none; }
@@ -8830,6 +9283,79 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning:not([data-pane="map"]) .md-mapp { display: none; }
   #view-learning .md-map { flex: 1 1 0; min-height: 0; height: auto; }
   #view-learning .md-weighs { overflow-y: auto; overscroll-behavior: contain; }
+  /* More below: its foot fades, as a cut menu's does (taste.js `weighsFade`). */
+  #view-learning .md-weighs.cut {
+    mask-image: linear-gradient(to bottom, var(--black) calc(100% - 26px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, var(--black) calc(100% - 26px), transparent 100%);
+  }
+  /* The panel scrolls, not what is in it: let shrink, the rows ran under *all
+     44 weights* and the scale on a short panel, and REPLAY over a style's
+     chip. */
+  #view-learning .md-weighs > * { flex-shrink: 0; }
+  #view-learning .md-bars { flex: 1 0 auto; }
+  /* The first weights and *all 44 weights*, as in a window as narrow: a
+     large phone on its side (874 px in Safari) listed all of them. */
+  #view-learning .md-bars.collapsed .md-row.extra { display: none; }
+  #view-learning .md-more { display: inline-flex; }
+}
+/* A phone too short for LEARNING and the keys' drawer both: the level
+   scrolls to its foot. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
+  #view-learning .md { overflow-y: auto; }
+  #view-learning .md-panel { flex-shrink: 0; }
+  #view-learning :is(.md-mapp, .md-weighs:not(.empty)) { min-height: 156px; }
+}
+
+/* LEARNING on a phone on its side: the headline beside the tabs, then the
+   panel shown, the level's whole width, then the foot, which goes with the
+   keys' drawer up, as EVOLVE's does. The panel keeps the height its map
+   needs to be read; where the screen has less (a small phone) the level
+   scrolls. */
+@media (max-height: 500px) and (max-width: 999px) {
+  #view-learning .md { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: auto minmax(140px, 1fr) auto; align-content: stretch; align-items: center; overflow-y: auto; }
+  #view-learning .md-body { display: contents; }
+  #view-learning .md-panel { grid-column: 1 / -1; grid-row: 2; align-self: stretch; }
+  #view-learning .md-foot { grid-column: 1 / -1; grid-row: 3; }
+  /* (With the math or the JSON open it stays, and ⌘K's copy opens the JSON,
+     so a copy is always answered on the screen.) */
+  body.keys-open #view-learning .md-foot:not(:has(:is(.md-math, .md-json):not([hidden]))) { display: none; }
+  #view-learning .lv-panes [role="tab"] { padding: 0 var(--s2); }
+}
+/* …and on the smallest, too narrow for the two side by side, the tabs under
+   the headline. */
+@media (max-height: 500px) and (max-width: 560px) {
+  #view-learning .md { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(156px, 1fr) auto; }
+  #view-learning .md-panel { grid-row: 3; }
+  #view-learning .md-foot { grid-row: 4; }
+}
+/* What it weighs, on a phone held upright. A weight's name keeps its longest
+   one's width (*sidechained inputs*, 108 px) and the bars the rest: they had
+   63 px at 390 px wide and none at 320. A style's chip ends inside the panel,
+   its name giving way. */
+@media (max-width: 480px) {
+  .md-row, .md-scale { grid-template-columns: 1.1em minmax(0, 110px) minmax(0, 1fr) 44px; gap: var(--s1); } /* token-exempt: the longest weight's name and the widest weight, measured */
+  .md-scale { font-size: var(--t-label); }
+  .md-chip { max-width: 100%; padding-right: 0; }
+  .md-chip-name { flex: 0 1 auto; min-width: 0; font-size: var(--t-value); }
+}
+
+/* LEARNING on a phone held upright, before the first fit: what it weighs
+   and its forecasts each say one line, and a panel is only as tall as what
+   it says (#531). The room under it is the map's, which LEARNING has from
+   the start, so the screen keeps no empty band (#134). On a phone on its
+   side the panel keeps the level's height, little more than its words. */
+@media (max-width: 700px) and (min-height: 501px) {
+  #view-learning .md-panel.empty { flex: none; }
+  #view-learning .md-foot { order: 5; }
+}
+/* …where the screen has the height for both: on a small phone, or a medium
+   one with the keys' drawer up, the map had 2 px or none, and pushed the foot
+   off a level that does not scroll. */
+@media (max-width: 700px) and (min-height: 600px) {
+  body:not(.keys-open) #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
+}
+@media (max-width: 700px) and (min-height: 740px) {
+  body.keys-open #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
 }
 
 /* Each level on one screen, a phone held upright, the keys' drawer open or
@@ -8846,7 +9372,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-head { position: relative; display: block; }
   .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
   .pf-cap-row .pf-moved.on { pointer-events: auto; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 172px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK), not spacing */
+  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
   .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .pf-k-line, .pf-k-sub { min-height: 0; }
   /* Whole, never cut: two lines of a length where one will not hold it. */
@@ -8869,11 +9395,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      the foot. Its cap and headline go: the bar names the level, and the
      line says the question. */
   #view-evolve .ev-cap, #view-evolve .ev-title { display: none; }
+  #view-evolve .teach-ask { display: inline; }
+  #view-evolve .teach-ask + .teach-count { display: none; }
   #view-evolve .duel-mid, #view-evolve .teach { margin: 0; }
   .duel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-body); }
   .duel-fam { display: none; }
   .duel-foot { gap: var(--s1); }
-  .duel-guess { left: var(--s1); right: var(--s1); max-width: calc(100% - 2 * var(--s1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.keys-open #view-evolve .ev-map, body.keys-open #view-evolve .ev-foot { display: none; }
   body.keys-open .duel-well { min-height: 64px; }
   .ev-foot .duel-rule { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -8982,6 +9509,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A phone on its side (#134): the same, in a short screen. */
 @media (max-height: 500px) and (max-width: 999px) {
   #view-evolve .ev-cap, #view-evolve .ev-title, :is(#view-taste, #view-learning) .lv-eyebrow { display: none; }
+  #view-evolve .teach-ask { display: inline; }
+  #view-evolve .teach-ask + .teach-count { display: none; }
   body.keys-open #view-evolve :is(.ev-map, .ev-foot) { display: none; }
   body.keys-open #view-evolve .ev-head { min-height: 0; }
   body.keys-open :is(#view-taste, #view-learning) :is(.lv-sub) { display: none; }
@@ -8999,7 +9528,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      is listening to, and an amber control is its ask. */
   .view.perform .pf-status { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
   body.keys-open .view.perform .pf-status { display: none; }
-  body.keys-open .pf-pad[data-sub]::after { display: none; }
+  body.keys-open .pf-pad-hint { display: none; }
 }
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-deck { --pf-cols: 6 !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s1); }
@@ -9020,11 +9549,15 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    its aria-valuetext. */
 @media (max-width: 700px) and (min-height: 501px) {
   .pf-pads { grid-template-columns: auto repeat(4, minmax(0, 1fr)); column-gap: var(--s1); }
-  .pf-pads .pf-wander { grid-column: auto; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; }
+  .pf-pads .pf-wander { grid-column: auto; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; }
   .pf-pads .pf-wander svg { width: 40px; height: 40px; max-width: none; }
   .pf-pads .pf-wander :is(.pf-k-line, .pf-k-ends) { display: none; }
   .pf-pads .pf-wander .pf-k-name { font-size: var(--t-label); letter-spacing: 0.06em; }
   .pf-pad { padding-left: var(--s1); padding-right: var(--s1); letter-spacing: 0.06em; }
+  /* WANDER's name stands clear of OFFER's edge (it ran into it, #520). */
+  .pf-pads .pf-wander { margin-right: var(--s1); }
+  .pf-pad-hint { grid-column: 2 / -1; }
+  body.keys-open .pf-pads .pf-wander { grid-row: auto; }
 }
 
 /* The keys' drawer on a phone held upright, one row on every phone
@@ -9243,7 +9776,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   /* EVOLVE's card corner: CIRCUIT and PATCH share the corner's width, each
      its words whole inside its box. */
-  .duel-corner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* Each at least its words' width (⇄ CIRCUIT is the longer: in half the
+     corner it ran a pixel past its box at 360 px, #520), the rest shared. */
+  .duel-corner { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); }
   .duel-corner .inspect-btn { min-width: 0; padding-left: var(--s1); padding-right: var(--s1); font-size: var(--t-label); letter-spacing: 0; justify-content: center; text-align: center; }
   /* PLAY and PICK the card's width. */
   .duel-foot { flex-direction: column; align-items: stretch; }
@@ -9266,6 +9801,23 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      corner's whole width and their words fit their boxes. */
   .duel-side { top: auto; bottom: var(--s2); }
   .duel-corner { left: var(--s2); right: var(--s2); top: var(--s2); }
+  /* The guess, under them, whole on two lines: a card is narrower than it. */
+  .duel-guess { top: calc(var(--s2) + 44px + var(--s1)); left: var(--s2); right: var(--s2); max-width: none; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r2); }
+}
+/* On a narrow phone the corner stands nearer its card's edges, and under
+   360 px wide (or with larger text) CIRCUIT's and PATCH's arrows stand over
+   their words, as the levels' glyphs do in the bar along the bottom: side
+   by side the two are 135 px in the widest renderer's letters, more than
+   such a card has, and its edge cut ⇄ (#520). */
+@media (max-width: 380px) and (min-height: 501px) {
+  .duel-corner { left: var(--s1); right: var(--s1); }
+}
+@media (max-width: 359px) and (min-height: 501px) {
+  .duel-corner .dc-arrow { display: none; }
+  .duel-corner .inspect-btn::before { content: "⇄"; display: block; line-height: 1.2; }
+  .duel-corner .inspect-btn.promote::before { content: "↓"; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
   /* Words in the foot wrap as two lines of a length, never one alone. */
   .ev-foot .duel-rule { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
   .ev-lineage-btn { text-wrap: balance; }
@@ -9321,9 +9873,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-lineage-btn { grid-area: lineage; justify-self: end; white-space: nowrap; text-wrap: nowrap; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
-  /* While the guide pill is up it stands at the foot of PERFORM's column,
-     in room kept for it there, over none of the pads. */
-  body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-right { padding-bottom: calc(var(--s7) + var(--s2)); }
+  /* While the guide pill is up PERFORM ends above it, in room kept for it at
+     the stage's foot: as padding in the column, it scrolled with the pads on
+     a phone too short for them all, and the pill stood on them. */
+  body :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); }
 }
 @media (max-width: 700px) and (min-height: 800px) {
   /* Tall enough to keep the well with the keys up: the controls take their
@@ -9387,8 +9940,605 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   /* The sound's name in PATCH's head, whole: on two lines if it must. */
   #view-patch .pt-title, #rack-subject { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
 }
+
+/* ---------- PATCH's head and well where there is little room ----------
+   What to do next is a finger's size, its words on two lines, on a phone
+   beside the sound's name in a column that keeps its width with or without
+   them, so the well under it never moves when a refit or a generation
+   changes them. */
+@media (pointer: coarse) {
+  .pt-head .nextstep { min-height: 44px; margin-top: calc(-1 * var(--s3)); }
+}
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pt-head .nextstep {
+    justify-self: stretch;
+    align-self: center;
+    margin-top: 0;
+    padding: 2px var(--s2);
+    border-radius: var(--r2);
+    white-space: normal;
+    text-wrap: balance;
+    text-overflow: clip;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .pt-cap-row { min-height: 0; }
+  /* Under the model view what adds up to the belief line reads under it, on
+     a line that scrolls sideways: the readout has no room for it here. */
+  body.model-view .pt-sub .belief-parts { display: block; order: -1; }
+  .pt-read.patch { display: none; }
+  /* The rack keeps room for a module and its name; past that the level
+     scrolls (a shorter screen, larger text) rather than cutting its foot. */
+  #view-patch .play-body { min-height: 200px; }
+  body.keys-open #view-patch .play-body { min-height: 144px; }
+  /* With the keys' drawer up the well is short: the words go, and so does
+     its foot (the camera and TEACH); two fingers still zoom the rack, and
+     the foot is back when the drawer closes. The selected module's line is
+     the foot's too, and reads on the well's top line: it stays. */
+  body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot > :not(.sel) { display: none; }
+  body.keys-open #view-patch .pt-foot { height: 0; min-height: 0; padding: 0; border: 0; }
+  body.keys-open #view-patch .rack-frame { --pt-foot: 0px; }
+  /* The foot on one row: the camera's keys as wide as a finger, and TEACH on
+     two lines beside them. */
+  .pt-foot { gap: var(--s1); padding: 0 var(--s1); }
+  .pt-foot .pt-corner { gap: 0; }
+  .pt-foot .pt-cam { padding: 0 var(--s1); letter-spacing: 0.04em; }
+  .pt-foot .pt-teach, .pt-foot .pt-aside { max-width: 76px; white-space: normal; text-align: left; line-height: 1.2; }
+}
+/* On a touch screen the top line is one row that scrolls: under the model
+   view the chips first, then the guess's line, each read whole. */
+@media (pointer: coarse), (max-width: 700px), (max-height: 500px) and (max-width: 999px) {
+  .pt-lines {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    padding: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+  }
+  .pt-lines::-webkit-scrollbar { display: none; }
+  .pt-lines::before, .pt-lines::after { content: ""; flex: none; width: 0; }
+  .pt-lines::before { order: -2; }
+  .pt-lines::after { width: var(--s2); }
+  .pt-worth { order: -1; flex: none; overflow: visible; padding: 0; -webkit-mask-image: none; mask-image: none; }
+  .guess-read, body.model-view .guess-read, .guess-read .gr-line { flex: none; max-width: none; }
+  /* A place asked about answers at the line's start, before the chips. */
+  .guess-read.here { order: -2; padding-left: var(--s2); }
+  .gr-why { overflow: visible; text-overflow: clip; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
+  .pt-head { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
+  /* Two lines, whatever they say: what it is made of and its budget, or the
+     belief line and what adds up to it. */
+  .pt-sub { min-height: 46px; align-content: center; }
+  body.model-view .pt-sub .belief { flex: 1 0 100%; max-width: 100%; }
+  .pt-sub .belief-parts { flex: 1 1 0; min-width: 80px; }
+  /* Past the camera's row, TEACH and SET ASIDE take another. */
+  .pt-foot { flex-wrap: wrap; height: auto; min-height: var(--pt-foot); }
+}
+@media (max-width: 340px) and (min-height: 501px) {
+  #view-patch .rack-frame { --pt-foot: 96px; }
+  #view-patch .play-body { min-height: 248px; }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  /* On its side: the sound's name, what to do next and the acts on one row,
+     what it is made of on one line under them, and the rest the well's. */
+  .pt-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 170px) auto;
+    grid-template-areas: "cap next acts" "title next acts" "sub sub sub";
+    column-gap: var(--s3);
+    row-gap: 0;
+  }
+  /* Its row is tall enough for the edit bar beside it, which takes the gap
+     under it too: the first edit moves nothing under it. */
+  .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-areas: "cap next acts" "title next acts" "sub sub edit"; }
+  .pt-editbar { margin-bottom: calc(-1 * var(--s1)); }
+  .pt-sub { min-height: 36px; }
+  /* …and the bar says it is edited, so the name doesn't take a second line
+     to. */
+  #view-patch .pt-title .edited { display: none; }
+  /* With the keys up it has a row of its own, and the head goes up behind the
+     menu bar by exactly the row above it (main.js `holdWell`). */
+  body.keys-open .pt-editbar { margin: var(--s2) 0 0; }
+  /* What is short of room here scrolls to the well's foot; the strips are as
+     low as what a finger presses in them lets them be, and the rack keeps
+     90 px between the two (its foot is put away with the keys up). */
+  #view-patch { padding-top: var(--s1); padding-bottom: var(--s1); gap: var(--s1); overflow-y: auto; }
+  #view-patch .rack-frame { --pt-line: 44px; --pt-foot: 45px; }
+  #view-patch .play-body { min-height: 181px; }
+  body.keys-open #view-patch .play-body { min-height: 136px; }
+  /* The line swipes, and fades where there is more of it. */
+  .pt-sub {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, var(--black) calc(100% - var(--s5)), transparent 100%);
+    mask-image: linear-gradient(90deg, var(--black) calc(100% - var(--s5)), transparent 100%);
+  }
+  /* With the gap before it, the fade's width: the last word swipes clear of
+     it. Firefox scrolls to no box that has no height. */
+  .pt-sub::after { content: ""; flex: none; width: var(--s3); height: 1px; }
+  .pt-sub .belief { line-height: 24px; }
+  .pt-sub::-webkit-scrollbar { display: none; }
+  .pt-sub > * { flex: none; }
+  #view-patch .pt-sub .subject-meta, #rack-meta { white-space: nowrap; }
+}
+@media (max-height: 500px) and (max-width: 999px) and (pointer: coarse) {
+  /* A finger swipes the level, so its scroll bar takes no room: the rack is
+     as wide once the edit bar has made it scroll. */
+  #view-patch::-webkit-scrollbar { display: none; }
+}
+@media (max-height: 500px) and (max-width: 760px) {
+  /* A smaller phone on its side: what to do next beside the line under the
+     name. */
+  .pt-head { grid-template-columns: minmax(0, 1fr) auto 170px; grid-template-areas: "cap acts acts" "title acts acts" "sub sub next"; row-gap: var(--s1); }
+  /* The edit bar takes a row of its own, and the well keeps its place
+     (main.js `holdWell`). */
+  .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-areas: "cap acts acts" "title acts acts" "sub sub next" "edit edit edit"; }
+  .pt-editbar { margin: var(--s1) 0 0; }
+}
+@media (max-height: 500px) and (min-width: 641px) and (max-width: 760px) {
+  /* With the keys up that line is put away, and what to do next with it: a
+     row of its own would push the patch off the screen. */
+  body.keys-open #view-patch .nextstep { display: none; }
+  body.keys-open .pt-head { row-gap: 0; }
+}
 @media (max-height: 500px) and (max-width: 640px) {
   /* The smallest phones on their side: PATCH's head stacked, so the
      sound's name keeps a line of its own. */
-  .pt-head { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cap next" "title title" "sub sub" "acts acts" "edit edit"; }
+  .pt-head, .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); grid-template-areas: "cap next" "title next" "sub sub" "acts acts" "edit edit"; }
+}
+
+/* The readout on a touch screen, whose foot the camera and TEACH fill: a
+   module's line reads on the well's top line instead, the width of the well.
+   One thing has that line at a time: what is in hand (`.pick-chip`), else
+   the answer for a place asked about, else the module selected (`.read-on`),
+   else the guess's line and the chips. What adds up to the patch's belief
+   line stays in the foot on a tablet (`.patch`), and is in the head on a
+   phone. */
+@media (pointer: coarse), (max-width: 999px) {
+  .pt-read.sel:not(.patch) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    height: calc(var(--pt-line) - 1px);
+    padding: 0 var(--s4);
+    background: var(--bezel);
+  }
+  .rack-frame:is(:not(.read-on), :has(.pick-chip:not(.hidden))) .pt-read.sel:not(.patch) { visibility: hidden; }
+  .rack-frame.read-on .pt-lines { opacity: 0; pointer-events: none; }
+  .rack-frame.read-on :is(.pt-worth, .gr-back) { visibility: hidden; }
+  .rack-frame.cat-open .pt-read.sel:not(.patch) { left: calc(248px + var(--s3)); }
+  .pt-read.sel:not(.patch) .pr-line { --pr-row: 17px; -webkit-line-clamp: none; display: block; max-height: calc(2 * var(--pr-row) + 4px); padding-block: 2px; line-height: var(--pr-row); overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
+  .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
+  .pt-read.patch .pr-line { -webkit-line-clamp: 3; line-height: 14px; }
+  .pt-read.patch .pr-says { font-size: var(--t-value); }
+  /* What is in hand has the whole of the line too: its ✕ stays where it is
+     as a price lands before it. */
+  .rack-frame .pick-chip { right: 0; }
+  .rack-frame:not(.cat-open) .pick-chip { left: 0; }
+}
+@media (max-width: 700px), (max-height: 500px) and (max-width: 999px) {
+  /* On a phone the line is short: the module over its price, then ▶ and what
+     it plays over what happens at the socket. The figure and ▶ stay whole;
+     the words after them are what is cut. */
+  .rack-frame .pick-chip:not(.hidden) {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    gap: 0;
+    align-content: center;
+    align-items: center;
+    padding-left: var(--s2);
+  }
+  .pick-chip .pick-armed .pv { display: contents; }
+  .pick-chip .sp-glyph { grid-area: 1 / 1 / 3 / 2; margin-right: var(--s1); }
+  .pick-chip .pick-armed b { grid-area: 1 / 2; }
+  .pick-chip .pick-armed .sd-price { grid-area: 2 / 2; padding: 0; border: 0; background: none; }
+  .pick-chip .pv-play { grid-area: 1 / 3 / 3 / 4; margin: 0 11px; } /* token-exempt: a finger's 44 px less the 22 it is drawn at, halved */
+  .pick-chip .pv-label, .pick-chip:not(.armed) .pick-chip-text { grid-area: 1 / 4; }
+  .pick-chip .pick-chip-text { grid-area: 2 / 4; }
+  .pick-chip .pick-armed .sd-hint { grid-area: 2 / 2 / 3 / -1; }
+  .pick-chip:not(.armed) .pick-armed b { margin-right: var(--s2); }
+  .pick-chip.armed :is(.sd-verb, .sd-hint, .pv-scope), .pick-chip kbd { display: none; }
+  .pick-chip .sd-price .pr-long { display: none; }
+  .pick-chip .sd-price .pr-short { display: inline; }
+}
+@media (max-width: 700px) {
+  .rack-frame.cat-open :is(.pick-chip, .pt-lines), .rack-frame.cat-open .pt-read.sel:not(.patch) { left: 0; }
+  .rack-frame.cat-open .pick-chip { max-width: 100%; }
+}
+@media (max-width: 340px) {
+  /* No room for the words after ▶: the catalog's foot says them. */
+  .pick-chip.armed :is(.pv-label, .pick-chip-text) { display: none; }
+}
+/* The catalog is the screen's there, not the well's (300 px, above). */
+@media (max-height: 500px) and (max-width: 999px) {
+  .rack-frame.cat-open :is(.pick-chip, .pt-lines), .rack-frame.cat-open .pt-read.sel:not(.patch) { left: 300px; }
+  .rack-frame.cat-open .pick-chip { max-width: calc(100% - 300px); }
+}
+/* Beside the open catalog a small phone on its side has 245 px of line. */
+@media (max-height: 500px) and (max-width: 760px) {
+  .rack-frame.cat-open .pick-chip .sp-glyph { display: none; }
+}
+
+/* A field a finger types in is 16 px, on every touch screen: under that an
+   iPhone zooms the page into it as it is tapped, and leaves it zoomed. */
+@media (pointer: coarse) {
+  body :is(.md-chip-name, .nb-q, .bank-item input.bi-rename, .perf-num) { font-size: 16px; } /* token-exempt: the size under which iOS zooms, not a step of the scale */
+}
+
+/* ---- PERFORM on a phone keeps its well (#520) and holds still (#526) ----
+   A phone held upright stacks the sound (its name and its well) over the
+   controls, and the well takes what the controls leave. So that the well
+   keeps a face to read and nothing moves under a finger: */
+@media (max-width: 700px) and (min-height: 501px) {
+  /* Each control's line keeps two lines' room, empty or not: a line landing
+     with the measurement grew the column and moved every control under it
+     (29 px at 375 x 667). Two lines hold a list of knobs at 360 px; a
+     one-way arrow takes one. In the label's own size: an arrow's line sets
+     its words at 0 (`data-short`), and an em of it is nothing. */
+  .pf-k-sub { min-height: calc(2 * 1.3 * var(--t-label)); line-height: 1.3; }
+  /* A list of knobs that takes both lines breaks between its two names, a
+     knob's name between its module and its own (words.js `captionParts`),
+     and nowhere else: broken where the words fitted, "decay · chorus" stood
+     over "rate +2". Each part fits a line at 360 px (`CAPTION_LINE`), so the
+     words take two lines at most, whatever the sound. */
+  .pf-k-part { white-space: nowrap; }
+}
+@media (max-width: 359px) and (min-height: 501px) {
+  /* With larger text (312 px wide) a cell is 96 px and a part of 14
+     characters 98 in Chromium on Linux (92 elsewhere): a caption takes 2 px
+     of the gap at each side. */
+  .pf-deck .pf-k-sub { max-width: none; margin-left: -2px; margin-right: -2px; }
+}
+/* A shorter phone (375 x 667, 390 x 664 with Safari's bars) keeps what to
+   do: the line over the controls (how many reach the patch, turn an amber
+   one to ask for it) and the line under the pads (OFFER's: then peek, take
+   or pass) stay, as the maintainer decided (#520). It gives the well the
+   room of the blurb (shown nowhere else on this phone for the sound in
+   hand: in the bank a preset's is its name's tooltip, for a mouse, and is
+   read with its row; EVOLVE's card shows a sound's on the table) and of each
+   control's two ends (How it works names them), and the column draws
+   closer: a gap of s1 between its rows and the controls', and smaller dials
+   (40 px; WANDER's 30). The well keeps what is left: with the guide pill up
+   88 px at 375 x 667 (a face 54 px tall), 85 at 390 x 664, 61 at 360 x 640;
+   56 px more once the pill has gone. With the two lines out it was 114 at
+   375 x 667. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 759px) {
+  .view.perform .pf-blurb, .view.perform .pf-k-ends { display: none; }
+  .view.perform .pf-right { gap: var(--s1); }
+  .pf-deck { row-gap: var(--s1); }
+  .pf-knob svg { width: 40px; height: 40px; }
+  .pf-pads .pf-wander svg { width: 30px; height: 30px; }
+}
+@media (max-width: 700px) and (min-height: 600px) {
+  /* …and never less than the corner's buttons, whole. (At 80 px, on a
+     360 x 640 phone with the guide pill up, where 62 are left, it stood
+     over the top of the tabs.) */
+  .pf-well { min-height: 60px; }
+}
+/* B in a short well (#520): its label stood under XY (at 33% of a box 38 px
+   tall it rose above the box, into the corner), and its words ran down
+   under BLEND. On a phone B's words are what changed, on one line (the
+   whole, with where it grew from, in B's title): the rest ran four lines in
+   a column a third of the screen wide. Where the faces stand on a phone or
+   a touch screen, whose corner buttons are a finger's size, is below. */
+.pf-offer-label, .pf-ghost-label { top: max(calc(33% - var(--s5)), 0px); }
+@media (pointer: coarse) { .pf-well { --pf-corner-h: 44px; } }
+/* B's words start under its floor (82%) and end at its box's foot, above
+   BLEND: words longer than that room rise over the floor rather than run
+   down under BLEND (they did at 1280 px, five lines in a column 165 px
+   wide). In a column under 200 px (a laptop's, a tablet's) what changed is
+   one line and where it grew from and how to hear it are set at the
+   label's size, and in a well under 486 px wide (where B's column is under
+   200) the two faces stand two of those lines higher, B's words running
+   down into that band: so all of them are said, under B's floor, above
+   BLEND (#520: at 1280 x 800 and 1024 x 768 the second line rose four and
+   five lines over B's face). Three lines higher in a well under 400 px tall
+   on a touch screen, whose corner takes 16 px more (1024 x 768, the keys on
+   two lines). */
+.pf-offer.ready .pf-offer-body, .pf-ghost-body { top: auto; bottom: 0; min-height: 18%; align-content: start; }
+.pf-offer, .pf-offer-ghost { container: pf-offer / inline-size; }
+@container pf-offer (max-width: 199px) {
+  .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
+  .pf-offer-how, .pf-ghost-how { font-size: var(--t-label); }
+}
+@media (min-width: 701px) and (min-height: 501px), (min-width: 1000px) {
+  @container pf-well (max-width: 485px) and (min-height: 160px) {
+    .pf-well.offered .pf-faces { --pf-lift: calc(2 * 1.35 * var(--t-label)); bottom: calc(var(--s7) + var(--s2) + var(--pf-lift)); }
+    .pf-offer.ready .pf-offer-body { bottom: calc(-1 * var(--pf-lift)); min-height: calc(18% + var(--pf-lift)); }
+  }
+  @media (pointer: coarse) {
+    @container pf-well (max-width: 485px) and (min-height: 160px) and (max-height: 399px) {
+      .pf-well.offered .pf-faces { --pf-lift: calc(3 * 1.35 * var(--t-label)); }
+    }
+  }
+}
+/* On a touch tablet PERFORM's controls keep their width and the well takes
+   the rest, so B's column can be 76 to 125 px, where its words ran to five
+   and seven lines and stood on its face (1024 x 768, 768 x 1024). They run to
+   the left there, under the sound's floor, ending at B's edge, as a phone's
+   do. */
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  @container pf-offer (max-width: 129px) {
+    .pf-offer.ready .pf-offer-body, .pf-ghost-body { left: calc(-100% - var(--s4)); text-align: right; }
+  }
+}
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pf-ghost-how { display: none; }
+  /* Off the screen, still in the page: a screen reader reads it with B. */
+  .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pf-offer-line, .pf-ghost-line { -webkit-line-clamp: 1; line-clamp: 1; }
+}
+/* Everything in the well is laid over it (absolute), so it is sized by the
+   layout alone and can be its children's container. */
+.pf-well { container: pf-well / size; }
+/* A tablet's corner buttons are a finger's size: the two faces stand under
+   the corner's row while B holds an offer, so B's label is never under it. */
+@media (pointer: coarse) {
+  .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); }
+}
+/* On a phone (#520, #526) the well is short, and what stands in it keeps to
+   places of its own, B there or not: the faces' height and floor, BLEND's
+   band under them, and the corner, a column at the right. So when B fills
+   or empties the sound in hand's face makes room beside it and neither
+   shrinks nor drops: the two stood under the corner's row, 36 px lower, and
+   at 375 x 667 a face was 20 px tall while B held an offer, against 46
+   without. In a well 240 px tall or more the faces stand under the corner's
+   row instead, across the well. The corner's room is its two buttons':
+   square ones a finger's size on a touch screen, XY and the stage's glyph
+   with its key for a mouse. How wide those are is measured (perform.js): the
+   key is ⇧F on a Mac and Shift F elsewhere, 101 px and 134, and at the 104
+   px written here the face ran 18 px under XY on Windows and Linux. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pf-well { --pf-corner-w: 104px; --pf-beside: calc(var(--s3) + var(--pf-corner-w) + var(--s3)); }
+  @media (pointer: coarse) {
+    .pf-well { --pf-corner-w: calc(2 * var(--pf-corner-h) + var(--s2)); }
+    .pf-corner .util-btn { width: var(--pf-corner-h); min-width: 0; min-height: var(--pf-corner-h); padding-left: 0; padding-right: 0; }
+  }
+  .pf-well .pf-faces, .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); bottom: calc(var(--s7) + var(--s2)); }
+  /* Set closer, so an aimed offer's (B · BRIGHTER) keeps to B's column. */
+  .pf-offer-label, .pf-ghost-label { letter-spacing: 0.02em; }
+  @container pf-well (max-height: 239px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s3); right: var(--pf-beside); }
+    .pf-well .pf-blend-slot { left: var(--s4); right: var(--pf-beside); width: auto; transform: none; }
+    /* The live trace under the corner: the faces stand where it was. */
+    .pf-scope { left: auto; right: var(--s3); top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); width: var(--pf-corner-w); height: 24px; }
+    /* What changed is one line (above), and may run past B's column on
+       either side, under the corner: in the column alone it was cut at two
+       words ("chorus →…"). */
+    .pf-offer.ready .pf-offer-body { left: calc(var(--pf-beside) / -2 + var(--s1)); right: calc(var(--pf-beside) / -2 + var(--s1)); }
+  }
+  /* In a well 240 px tall or more the faces stand under the corner, across
+     the well, and B's column ends at its edge: a line longer than the column
+     runs to the left, under the sound's floor (at 844 x 390 it was cut at
+     one word, "chorus →…"). A shorter one is over the column's middle. */
+  @container pf-well (min-height: 240px) {
+    .pf-offer.ready .pf-offer-body { left: calc(-100% - var(--s4)); right: 0; }
+    .pf-offer.ready .pf-offer-line { justify-self: end; min-width: calc(50% - var(--s4) / 2); max-width: 100%; }
+  }
+  /* Under 160 px (a phone upright under 760 px, a phone on its side with the
+     guide pill up in a browser's bars) BLEND
+     is one row, its value left out (the slider says it); and that an offer
+     is growing is said under B's label: centred on the box, on two or three
+     lines, it ran into it. */
+  @container pf-well (max-height: 159px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { bottom: calc(var(--s1) + var(--s5)); }
+    .pf-well .pf-blend-slot { bottom: var(--s1); }
+    .pf-well .pf-blend-v { display: none; }
+    /* …the trace at the well's foot, beside BLEND, clear of B's words. */
+    .pf-scope { top: auto; bottom: var(--s1); }
+    .pf-offer:not(.ready) .pf-offer-body { top: calc(max(33% - var(--s5), 0px) + var(--s4)); transform: none; }
+  }
+  /* Under 110 (with the guide pill up) the faces and the corner stand
+     closer to the well's top, and what changed is off the screen too, kept
+     for a screen reader: B's floor has no room under it for a line. */
+  @container pf-well (max-height: 109px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s1); }
+    .pf-well .pf-corner { top: var(--s2); }
+    .pf-offer.ready .pf-offer-body { inset: 0 auto auto 0; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  /* Under 80 (360 x 640, the pill up) B's label stands beside its face: over
+     it there is no room, and it stood on it. The trace has none at all. */
+  @container pf-well (max-height: 79px) {
+    .pf-offer-label { text-align: left; }
+    .pf-scope { display: none; }
+  }
+}
+/* On a phone on its side the guide pill is 44 px tall and stands 12 px off
+   the stage's foot: the well ends above it, BLEND with it (the pill stood
+   over the well's last 8 px, and over the edge of BLEND's row). */
+@media (max-height: 500px) and (max-width: 999px) {
+  body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: calc(var(--s7) + var(--s4)); }
+}
+/* On a phone on its side a line's room is kept, shown or not (only a
+   control's arrow is drawn, and a hidden line kept its words' height): a
+   line landing with a measurement moved the pads under it. A control's is
+   two lines, its arrow over its end's word where the six-across cell (42 px
+   at 667 x 375) is narrower than both: in one line the word was cut, and
+   only the arrow showed (#520). The word is never broken: a longer one than
+   its cell runs into the gap beside it. WANDER's, beside its name, is one. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .pf-k-sub { height: calc(1.3 * var(--t-label)); min-height: 0; overflow: hidden; }
+  .pf-deck .pf-k-sub { height: calc(2 * 1.3 * var(--t-label)); }
+  .pf-deck .pf-k-sub[data-short] { overflow: visible; overflow-wrap: normal; }
+}
+/* "listening…" (66 px) is wider than a cell six across (42 px at 667 x 375,
+   56 at 844 x 390), and each ran into the next. A control's line has two
+   lines' room there: every other control says it on the second, each over
+   its own cell's middle, the row's first and last inside the column. */
+@media (max-height: 500px) and (max-width: 999px) {
+  body:not(.keys-open) .pf-deck .pf-k-wait { left: 50%; right: auto; transform: translateX(-50%); }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(6n + 1) .pf-k-wait { left: 0; transform: none; }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(6n) .pf-k-wait { left: auto; right: 0; transform: none; }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(even) .pf-k-wait { top: calc(1.3 * var(--t-label)); }
+}
+/* Narrow phones, word by word (#520): PERFORM's two tabs each take their
+   words' width and share the rest (in two equal halves "under the hood"
+   was cut, 80 px in 78 at 375 px). */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pf-ctlhead .lv-panes [role="tab"] { flex: 1 1 auto; }
+}
+/* On a phone on its side the column is 270 to 402 px: ARRANGE and HOW IT
+   WORKS are set as close as on a phone held upright (HOW IT WORKS ran 8 px
+   past the column at 844 x 390, its last letter cut). In a column of 355 px
+   or less, where the row still ran out of it (by 2 px at 800 x 360; at
+   667 x 375 it read "HC"), the tabs keep one line each, a size smaller, and
+   HOW IT WORKS takes two of the row's height where it must, its chevron
+   beside them: 265 px, in the 270 there are at 667.
+   (Under 660 px its end is still cut, by 45 px at 568 x 320.)
+   The column's own width is asked, not the window's: a notch takes its
+   place at each side of the screen, so at 874 px with 62 px of it a side the
+   column is 311 px, as wide as at 750 with none. 355.5 px is a window 839
+   px wide with no notch. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .pf-left, .pf-right { container: pf-column / inline-size; }
+  .pf-actions .pf-disclose { letter-spacing: 0.06em; padding-left: var(--s1); padding-right: var(--s1); }
+  @container pf-column (max-width: 355.5px) {
+    .pf-ctlhead { gap: var(--s1); }
+    .pf-ctlhead .lv-panes { min-width: max-content; }
+    .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
+    .pf-actions { flex: 0 1 auto; min-width: 0; gap: 0; }
+    .pf-actions .pf-disclose { display: inline-flex; align-items: center; min-width: min-content; text-align: left; letter-spacing: 0.02em; white-space: normal; line-height: 1.2; }
+    /* Six names over 42 px cells: spaced as elsewhere they ran together
+       ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
+    .pf-deck .pf-k-name { letter-spacing: 0.02em; }
+  }
+}
+/* With the keys up on its side the pads stand s1 under the controls: a
+   control with nothing to say keeps two lines' room under its name, and
+   with s2 under that the row between them was an empty band of 49 px. */
+@media (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .view.perform .pf-right { gap: var(--s1); }
+}
+/* With the keys up a phone's dials grow to share the column (above); WANDER,
+   in the pad row, keeps its size there, so the row stays the pads' height
+   rather than a 53 to 64 px dial's. */
+@media (max-width: 700px) and (min-height: 501px) {
+  body.keys-open .pf-pads .pf-wander svg { width: 40px; height: 40px; }
+}
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 759px) {
+  body.keys-open .pf-pads .pf-wander svg { width: 30px; height: 30px; }
+}
+
+/* ---- PERFORM in what a browser's bars leave (#520) ----
+   Safari's bars take 90 to 130 px of a phone's screen: 375 x 667 is
+   375 x 547 there, 402 x 874 is 402 x 725, and on their sides 667 x 375 and
+   874 x 402 are 667 x 331 and 874 x 330. */
+/* On its side the moved bar (KEEP, BACK) rides at the name's line's end, as
+   on a phone held upright: the row it had to itself, empty until the sound
+   moved, is the well's (52 px: at 874 x 330 a face was 34 px tall). In a
+   column of 355 px or less (270 at 667 x 331; 311 at 874 x 330 with a notch)
+   its word goes and its buttons stand closer, so a name as long as Glass Pad
+   stays whole and SHARE where it was. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .pf-head { position: relative; display: block; }
+  .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
+  .pf-cap-row .pf-moved.on { pointer-events: auto; }
+  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
+  .pf-title { min-height: 0; }
+  .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  @container pf-column (max-width: 355.5px) {
+    .pf-moved-w { display: none; }
+    .pf-mv { padding-inline: var(--s2); }
+    .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
+  }
+}
+/* With the keys up on its side WANDER stands at the head of the pads' row,
+   as on a phone held upright: on a row of its own it put the pads 12 px
+   under the keys at 844 x 390, with no way to them. */
+@media (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .pf-pads { grid-template-columns: auto repeat(4, minmax(0, 1fr)); }
+  body.keys-open .pf-pads .pf-wander { grid-column: auto; grid-row: auto; margin-right: var(--s2); }
+  body.keys-open .view.perform { padding-top: var(--s1); }
+  /* The pill stands over the foot of the controls there, not of the well. */
+  body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); }
+}
+/* Where all of it still does not fit, PERFORM scrolls and its pads stay:
+   docked at the foot of what is shown, on the stage's ground, what is under
+   them scrolled to. A phone held upright under 640 px tall (or with larger
+   text, under 340 wide) scrolls whole; on its side the controls' column
+   scrolls beside the well. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 639px), (max-width: 339px) and (min-height: 501px) {
+  .view.perform { padding-bottom: 0; scroll-padding-bottom: 72px; } /* token-exempt: the docked pads' height, not spacing */
+  .view.perform .pf-grid { flex: 1 0 auto; gap: var(--s1); }
+  .view.perform .pf-left { flex: 1 0 auto; }
+  .view.perform .pf-well { flex: 1 0 auto; min-height: 80px; }
+  .view.perform .pf-right { overflow: visible; }
+  body.keys-open .view.perform .pf-right { flex: 1 0 auto; }
+  /* Under the hood the well and the rows share the screen evenly, as on a
+     taller phone, each at least its least: with the well given its own
+     height first, one row of three was left at 360 x 612 (#520). */
+  #view-perform[data-pane="hood"] .pf-left { flex: 1 1 0; min-height: auto; }
+  #view-perform[data-pane="hood"] .pf-right { min-height: auto; }
+  .pf-pads { position: sticky; bottom: 0; z-index: 2; padding-bottom: var(--s1); background: var(--rack); box-shadow: 0 calc(-1 * var(--s1)) var(--s2) var(--rack); }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  .view.perform .pf-right { padding-bottom: 0; scroll-padding-bottom: 60px; } /* token-exempt: the docked pads' height, not spacing */
+  /* Only up and down, the keys up or not. (Six dials 44 px wide stand in
+     cells of 42 at 667 px, so the column slid a pixel sideways; and in
+     WebKit at 667 x 331 one scrollbar's width brought on the other, and
+     both stayed, over 9 px of a column that fits.) */
+  body.keys-open .view.perform .pf-right { overflow: hidden auto !important; }
+  body.keys-open .pf-pads { position: sticky; bottom: 0; z-index: 2; padding-bottom: var(--s1); background: var(--rack); box-shadow: 0 calc(-1 * var(--s1)) var(--s2) var(--rack); }
+}
+/* (Under 660 px wide HOW IT WORKS runs past the column, and is slid to.) */
+@media (max-height: 500px) and (min-width: 660px) and (max-width: 999px) {
+  .view.perform .pf-right { overflow-x: hidden; }
+}
+/* A phone held upright under 600 px tall: the well keeps 80 px, a face to
+   read, and the line over the controls and the line under the pads leave the
+   screen for it, as the first does on a phone on its side; a screen reader
+   still reads both. So at 375 x 547 all of it is on the screen once the
+   first steps are done. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
+  .view.perform :is(.pf-status, .pf-pad-hint) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* From 600 to 639 px tall the two lines stay, and the well is never under
+   60 px, as at 360 x 640, from where nothing scrolls. With the first steps'
+   pill up what is left to scroll is 19 px at 360 x 612 and 2 at 375 x 629. */
+@media (max-width: 700px) and (min-width: 340px) and (min-height: 600px) and (max-height: 639px) {
+  .view.perform .pf-well { min-height: 60px; }
+}
+/* On its side under 380 px tall: the blurb goes, as it does on a short phone
+   held upright, and WANDER's dial is its size there, so the pads end on the
+   screen. */
+@media (max-height: 379px) and (max-width: 999px) {
+  .view.perform .pf-blurb { display: none; }
+  .pf-pads .pf-wander svg { width: 30px; height: 30px; }
+  .view.perform .pf-right { gap: var(--s1); }
+}
+/* With the keys and the first steps' pill up on its side the controls and
+   the pads want 219 px of column (203 at 844 x 390): under 410 px tall the
+   dials are smaller, and they take 199. Under 390 there is room for them or
+   the pill, not both: the pill waits until the keys are down. Off the
+   screen, not out of the page: its step is still a status, so a screen
+   reader hears one that comes up then (as `.under-toast` keeps it). */
+@media (max-height: 409px) and (max-width: 999px) {
+  body.keys-open .pf-deck .pf-knob { padding-top: 0; padding-bottom: 0; }
+  body.keys-open .pf-deck .pf-knob svg { width: 40px; height: 40px; }
+  body.keys-open .pf-pads .pf-wander svg { width: 30px; height: 30px; }
+}
+@media (max-height: 389px) and (max-width: 999px) {
+  body.keys-open[data-level="perform"] .guide { left: 0; right: auto; bottom: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+  body.keys-open[data-level="perform"] .guide button { visibility: hidden; }
+  body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: 0; }
+}
+/* The model view's words under six controls across ("it leans more
+   restless?", 106 px in a cell of 42 to 56): broken a word a line, they ran
+   into each other and down over WANDER. Each is one line there, at the
+   label's size over its own control's middle, on the first, second or third
+   of three lines, so the next on its line is three controls away; the row's
+   first and last stay inside the column. With the keys up the cells are 92
+   px and more, and two lines do. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .pf-deck .pf-k-leanw { left: 50%; right: auto; transform: translateX(-50%); font-size: var(--t-label); white-space: nowrap; }
+  .pf-deck .pf-knob:nth-child(6n + 1) .pf-k-leanw { left: 0; transform: none; }
+  .pf-deck .pf-knob:nth-child(6n) .pf-k-leanw { left: auto; right: 0; transform: none; }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(3n + 2) .pf-k-leanw, body.keys-open .pf-deck .pf-knob:nth-child(even) .pf-k-leanw { top: calc(1.3 * var(--t-label)); }
+  body:not(.keys-open) .pf-deck .pf-knob:nth-child(3n) .pf-k-leanw { top: calc(2 * 1.3 * var(--t-label)); }
 }

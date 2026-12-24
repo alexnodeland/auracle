@@ -603,8 +603,21 @@ class TapProcessor extends AudioWorkletProcessor {
 registerProcessor("auracle-tap", TapProcessor);
 `;
 
+// A file of the engine's, whole. Lost, on the way or part way through, the
+// error is marked `lost`, so main can tell it from a browser that has no
+// worklet (main.js `needed`).
+async function engineFile(name, build, read) {
+  try {
+    const r = await fetch(`./pkg/${name}?v=${build}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r[read]();
+  } catch (cause) {
+    throw Object.assign(new Error(`${name} did not load: ${cause.message}`), { lost: true });
+  }
+}
+
 export async function initLiveAudio(audioCtx, build, dest) {
-  const glue = await (await fetch(`./pkg/auracle_wasm.js?v=${build}`)).text();
+  const glue = await engineFile("auracle_wasm.js", build, "text");
   const inlined = glue
     .replace(/^export class /gm, "class ")
     .replace(/^export (function|const|let) /gm, "$1 ")
@@ -614,7 +627,7 @@ export async function initLiveAudio(audioCtx, build, dest) {
   await audioCtx.audioWorklet.addModule(blobUrl);
   URL.revokeObjectURL(blobUrl);
 
-  const bytes = await (await fetch(`./pkg/auracle_wasm_bg.wasm?v=${build}`)).arrayBuffer();
+  const bytes = await engineFile("auracle_wasm_bg.wasm", build, "arrayBuffer");
 
   // Two inputs, two channels each, a mono device up-mixed to both: the live
   // input the voices read (AUDIO IN's), and the one a recording reads (the

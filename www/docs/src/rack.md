@@ -119,6 +119,7 @@ leaves it where you put it; another sound opens where it starts.
 | <kbd>←</kbd> / <kbd>→</kbd> | The next module in signal order (the model's guess is one of them) |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Into a module's modulators, and back out |
 | <kbd>Home</kbd> / <kbd>End</kbd> | The first module, and the last (the amp, at OUT); from anywhere in PATCH |
+| <kbd>PageDown</kbd> / <kbd>PageUp</kbd> | The rest of its line in the readout, and back, where the line scrolls (under the model view, on a touch screen, and in a narrow window) |
 | <kbd>Enter</kbd> | Into the module's knobs (on the guess: add it) |
 | <kbd>F2</kbd>, or the menu key | Its [⋯ menu](#the--menu) |
 | <kbd>Delete</kbd> | Delete it (a two-input module asks which input survives) |
@@ -232,13 +233,40 @@ again from the signal chain instead.
      knob, or press <kbd>L</kbd> on it;
    - select a module and press <kbd>L</kbd>, or click its **▢**, to lock the
      whole module; a locked module's edge is solid amber;
-   - in **⚡ EVOLVE FROM THIS**'s **▾**, press **LOCK KNOBS** or **LOCK
-     WIRING** to lock every knob, or the whole structure.
+   - in **⚡ EVOLVE FROM THIS**'s **▾**, press **LOCK KNOBS** to keep the sound
+     you have and let ⚡ add movement to it, or **LOCK WIRING** to lock the whole
+     structure.
 2. Press **⚡ EVOLVE FROM THIS**.
 3. Play the child when it lands at the top of the bank.
 
 Breeding then changes everything except what you locked. **CLEAR LOCKS**, in
 the same ▾, releases them all.
+
+What each lock holds:
+
+- **A knob you lock** keeps its value, and its module stays, or is swapped only
+  for one that has the same knob. A filter whose cutoff is locked stays a
+  filter; many modules have a *mod depth*, so a lock on that alone lets one
+  become another.
+- **A module you lock** stays, with its knobs. **LOCK WIRING** holds every
+  module.
+- **LOCK KNOBS** holds every knob and every module, and leaves one thing free:
+  the empty modulation slots, with the *mod depth* of each. So ⚡ can only add
+  something that moves the sound, such as an LFO, and set how far it goes. When
+  it finds nothing it looks again, up to three times in all. A sound with no
+  empty slot has nowhere to add anything. The child keeps your locks, but what
+  ⚡ added to it isn’t locked: press LOCK KNOBS again to hold that too.
+
+With LOCK KNOBS and LOCK WIRING both pressed, nothing is left to change. To
+breed a few knobs and nothing else, press both, then unlock those knobs.
+PERFORM’s OFFER keeps to the same locks.
+
+When ⚡ finds nothing, or only a patch that plays exactly the same audio, it adds
+nothing to the bank and its toast says the sound *came back unchanged*. With
+everything locked on a sound that has no empty slot, it says *No empty
+modulation slot to add to. Unlock a knob or a module, then try again.* A sound
+with something random in it (NOISE, S&H RAND) can still come back as a new one
+you can’t tell from it: its noise can fall another way when the patch changes.
 
 The button reads **⚡ EVOLVING…**, and the job slot in the menu bar shows
 *⚡ evolving Soft Pad* with **STOP**, which drops the walk and adds nothing;
@@ -264,15 +292,14 @@ generation of its own. It runs on the render farm. With no render farm (a
 single-core machine, `?farm=0`, or no worker free to take it), it runs in the
 engine itself. There it can’t be stopped, and the job slot shows no STOP.
 
-A lock is a set of exact addresses in the patch. A change that would alter,
-delete, or create anything at a locked address is refused. Both directions
-matter: allowing a birth at a locked address, while refusing the death that
-would undo it, would let the search drift into locked structure and stay
-there.
+A lock is a set of exact addresses in the patch. The search treats the value
+at each one as given, as it would something it had seen, and never proposes
+another: every step it takes is on something you left free. It also rules out
+any patch without a locked address, which is what holds the module there.
 
-One limit: a structural change that grows a brand-new address inside a locked
-module isn’t caught, because that address existed in neither version. A lock
-is a promise about addresses, not about everything under them. [Locks](../reference/search/locks.html)
+One limit: a structural change can grow a brand-new address inside a locked
+module, because no lock was set on it. A lock is a promise about addresses, not
+about everything under them. [Locks](../reference/search/locks.html)
 in the reference has the rule.
 ```
 

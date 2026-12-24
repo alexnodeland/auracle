@@ -43,6 +43,7 @@ pub mod describe;
 pub mod diff;
 pub mod edit;
 pub mod genome;
+pub mod held;
 pub mod mutate;
 pub mod presets;
 pub mod prior;
@@ -60,6 +61,7 @@ pub use describe::{describe, RackDescription};
 pub use diff::{tree_diff, DiffEntry};
 pub use edit::{set_param, EditError, ParamValue};
 pub use genome::{clamp_param, in_domain, PARAM_DOMAIN, PARAM_MAX};
+pub use held::{observe_held, Held, HeldGrammar};
 pub use mutate::{
     apply_struct_op, normalize_tree, validate_tree, ModKind, NodeKind, Normalized, StructError,
     StructOp,

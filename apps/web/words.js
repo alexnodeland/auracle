@@ -40,6 +40,10 @@ export function forecastLine(pChosen) {
   return `it guessed ${hit ? "this" : "the other"} · ${guessLabel(p)}`;
 }
 
+/** The longest line it can be (set in mono): EVOLVE's foot keeps room for it
+ *  while there is none, so its arrival moves nothing. */
+export const FORECAST_LONGEST = [0, 0.4, 0.5, 0.6, 1].map(forecastLine).reduce((a, b) => (b.length > a.length ? b : a));
+
 /** The same guess before you pick, under the model view (⌥), on the card it
  *  favours: "it guesses this · 62% · leaning". `p` is the probability it
  *  gives that card (`WasmEngine::duel_pred`, or one minus it for B). */
@@ -108,7 +112,8 @@ export function resetQuestion({ picks = 0, stars = 0, cuts = 0, generations = 0,
 // What each walk of a generation that joined nothing came back as, from the
 // engine's reason for it (`RefineOutcome` in engine.rs, posted per walk by
 // worker.js `genLanded`).
-//   no_move          the walk ended where it started
+//   no_move          the walk ended where it started, or on a patch with the
+//                    same sound
 //   duplicate        it landed on a sound the pool already holds
 //   not_admitted     a new sound that did not pass the vet, or did not rate
 //                    above the sound it would replace (the lowest-rated one
@@ -173,8 +178,9 @@ export function emptyGeneration(gen, reasons, { stopped = false, replaced = "" }
 }
 
 /** Why ⚡ evolve from this added nothing, from the engine's reason. `name`
- *  is the sound it walked from. */
-export function evolveRefusal(reason, name) {
+ *  is the sound it walked from. `full`: when ⚡ was pressed everything on it
+ *  was locked, with no empty slot to fill (patch.js `nowhereToAdd`). */
+export function evolveRefusal(reason, name, { full = false } = {}) {
   const from = name ? ` from ${name}` : "";
   switch (reason) {
     case "outside_support":
@@ -188,6 +194,7 @@ export function evolveRefusal(reason, name) {
     case "not_admitted":
       return `⚡ bred a new sound${from}, but it didn’t pass the vet or rate above the sound it would replace. Try again.`;
     default:
+      if (full) return "No empty modulation slot to add to. Unlock a knob or a module, then try again.";
       return `⚡${from} came back unchanged. Try again, or loosen some locks.`;
   }
 }
@@ -423,20 +430,18 @@ export function takeReadmitted(name) {
  *  sound the pool holds, `no_move` bred nothing, `outside_support` never
  *  started. "" for a reason with nothing to say. */
 export function walkSaid(child, reason) {
-  if (child > 0) return "joined the pool";
-  switch (reason) {
-    case "not_admitted":
-      return "rated below the pool";
-    case "duplicate":
-      return "already in the pool";
-    case "no_move":
-      return "came back unchanged";
-    case "outside_support":
-      return "couldn’t start";
-    default:
-      return "";
-  }
+  return child > 0 ? WALK_JOINED : WALK_REFUSED[reason] || "";
 }
+const WALK_JOINED = "joined the pool";
+const WALK_REFUSED = Object.freeze({
+  not_admitted: "rated below the pool",
+  duplicate: "already in the pool",
+  no_move: "came back unchanged",
+  outside_support: "couldn’t start",
+});
+/** The longest of them (the bar sets them in mono, so the most letters are
+ *  the widest): EVOLVE POOL's bar keeps room for it from its first moment. */
+export const WALK_SAID_LONGEST = [WALK_JOINED, ...Object.values(WALK_REFUSED)].reduce((a, b) => (b.length > a.length ? b : a));
 
 /** EVOLVE POOL once a walk has come back: "walk 3 of 10" (the jobs are
  *  absorbed in order, so the third to come back is the third walk). */
@@ -625,6 +630,58 @@ export function capital(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+/** A line of short phrases (`◇ random pair · a fair test`) that breaks
+ *  between them, never inside a mark: a leading mark keeps to its word and
+ *  each separator to the phrase before it, so a second line never opens on
+ *  "·" (#520: EVOLVE's foot read "◇ random pair" over "· a fair test"). */
+export function keepTogether(line) {
+  return String(line).replace(/^([◇⇄↓]) /, "$1 ").replace(/ · /g, " · ");
+}
+
+/** The longest a knob's value gets anywhere on its travel, 0 to 1, as `says`
+ *  words it: the most characters, since the values are set in a face whose
+ *  characters are all as wide. PERFORM's hood keeps that much room for each
+ *  value, so nothing beside it moves as it changes (893 Hz, 1.06 kHz). A
+ *  thousand steps, since a sustain is at its longest (−108.0 dB) only in the
+ *  first few thousandths of its travel. */
+export function longestOf(says, steps = 1000) {
+  let longest = "";
+  for (let i = 0; i <= steps; i++) {
+    const text = says(i / steps);
+    if ([...text].length > [...longest].length) longest = text;
+  }
+  return longest;
+}
+
+/** A module's name wherever one of its knobs is named (PERFORM's captions,
+ *  tooltips and hood, its toasts, PATCH's knobs): its rack title, and where
+ *  the rack has more than one module of that title, its place among them,
+ *  counted as the rack lays them out, left to right from the patch's start
+ *  toward OUT (the farther from OUT, `column`, the earlier; one column, the
+ *  rack's own order): FILTER 1, FILTER 2 (#526: two hood rows read "FILTER
+ *  cutoff", and a tooltip "raises filter cutoff" for either). */
+export function placeTitle(m, modules) {
+  const same = (modules || []).filter((x) => x.title === m.title);
+  if (same.length < 2) return m.title;
+  const at = (x) => modules.indexOf(x);
+  same.sort((a, b) => b.column - a.column || at(a) - at(b));
+  return `${m.title} ${same.indexOf(m) + 1}`;
+}
+
+/** Each knob of a rack as every place names it, `[addr, module, label]` in
+ *  the rack's order: its module's title numbered where the rack has two of
+ *  it (`placeTitle`). The engine worker sends these with a tree (`names`,
+ *  #532), and PERFORM reads a preset's shipped rack through it, so a knob
+ *  is named the same before the bench's rack of its sound lands as after. */
+export function rackKnobNames(modules) {
+  const out = [];
+  for (const m of modules || []) {
+    const title = placeTitle(m, modules) || "";
+    for (const k of m.knobs || []) out.push([k.addr, title, k.label || ""]);
+  }
+  return out;
+}
+
 /** What the model makes of a module it is sure about, on the module rail's
  *  spec card: a sentence after "In 12 of 40 sounds.", where it used to
  *  run on in lowercase ("in analog sustain (60% of your pool) you lean
@@ -650,6 +707,13 @@ export function fittedFrom({ fitted = false, picks = 0, stars = 0, cuts = 0, lef
     return `From ${series(parts)}.`;
   }
   return left > 0 ? `${count(left, "more pick")} and it fits your taste.` : "Fitting your taste…";
+}
+
+/** TASTE's line before the model's first fit: under its title, *What it has
+ *  learned*, the line says it has learned nothing yet and what fits it
+ *  (`line`, `fittedFrom`'s count), so the two agree (#531). */
+export function nothingYet(line) {
+  return `Nothing yet: ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
 }
 
 /** The map's footer: how many sounds, and how much of how they differ two
@@ -751,18 +815,39 @@ const sharesWord = (a, b) => {
 /** The caption under a PERFORM control, from its knobs' names
  *  (`knobNames`): two of them, then how many more ("mod depth · lfo rate
  *  +2"), or the first and how many more where two would run past
- *  `CAPTION_CHARS` ("wavefolder mod depth +1") or say a word twice: two
- *  filters' cutoffs are "filter cutoff +1", a chorus's rate and an lfo's
- *  "chorus rate +1". The caption wraps in three lines, and three lines of
- *  the narrowest column (1000 px) hold 24 characters on any renderer; the
+ *  `CAPTION_CHARS` ("wavefolder mod depth +1"), say a word twice (two
+ *  filters' cutoffs are "filter 1 cutoff +1", a chorus's rate and an lfo's
+ *  "chorus rate +1"), or not each stand on a line of `CAPTION_LINE`
+ *  characters ("depth · flanger rate +2" is "depth +3"). The caption wraps
+ *  in three lines, and three lines of the narrowest column (1000 px) hold 24
+ *  characters on any renderer; on a phone it has two (`captionParts`). The
  *  tooltip and the under-the-hood strip list every knob. */
 export const CAPTION_CHARS = 24;
+/** The characters one line of a caption holds in the narrowest phone's cell:
+ *  98 px, at 7 px a character in Chromium on Linux (6.6 elsewhere). A caption
+ *  has 112 px on a 360 px phone, and 100 on a 390 px one with its text at
+ *  125% (312 CSS px). */
+export const CAPTION_LINE = 14;
 export function knobCaption(names) {
   if (names.length < 2) return names.join("");
   const more = (n) => (n > 0 ? ` +${n}` : "");
   const two = `${names[0]} · ${names[1]}${more(names.length - 2)}`;
-  if (two.length <= CAPTION_CHARS && !sharesWord(names[0], names[1])) return two;
+  const lines = captionParts(two).every((part) => part.length <= CAPTION_LINE);
+  if (two.length <= CAPTION_CHARS && lines && !sharesWord(names[0], names[1])) return two;
   return `${names[0]}${more(names.length - 1)}`;
+}
+
+/** Where a caption (`knobCaption`) breaks when it takes two lines, as a
+ *  phone draws it: its parts, each whole on a line. Two knobs, a line each,
+ *  the dot with the first ("decay ·", "chorus rate +2"); one knob, its
+ *  module and its own name (`label`, the knob's name without its module)
+ *  with how many more ("filter", "resonance +1"). Broken wherever the words
+ *  fitted, a name was split ("decay · chorus" over "rate +2"). */
+export function captionParts(caption, label = "") {
+  const dot = caption.indexOf(" · ");
+  if (dot > 0) return [caption.slice(0, dot + 2), caption.slice(dot + 3)];
+  const at = label ? caption.lastIndexOf(` ${label}`) : -1;
+  return at > 0 ? [caption.slice(0, at), caption.slice(at + 1)] : [caption];
 }
 
 /** A weight row's words for a screen reader: the quality, which way it
@@ -839,7 +924,6 @@ export const TASTE_LABELS = {
   trackStop: "Stop the replay",
   replay: "replay",
   replayTitle: "Replay · R",
-  noReplayTitle: "Nothing to replay yet",
 };
 
 /** The picks a moment on the track came after: "after 7 picks", or before

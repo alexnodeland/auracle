@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf, captionParts, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -289,6 +289,24 @@ export function predictedOf(first) {
   if (!p) return null;
   if (p.z && p.z.length) return p;
   return { ...p, wiring: p.wiring.map((w) => ({ ...w, position: null })) };
+}
+// What UNDER THE HOOD says where it has no rows (#526: on a phone the pane
+// was blank, without even its heading): none of the controls turns any of
+// the sound's knobs, or they are still listening to it, or the engine
+// couldn't measure it (the status line's words). `words` null: nothing to
+// say, not even the heading. `echo`: the status line over the controls says
+// it already, so the hood says it only where that line is out of sight (a
+// phone's hood pane, the stylesheet's `.pf-hood.echo`), never twice.
+export function hoodNone({ rows, cur, wire, measuring, wireError }) {
+  if (rows) return { words: "", echo: false };
+  if (!cur) return { words: null, echo: false };
+  if (wire) {
+    return wire.some((w) => w && w.pending)
+      ? { words: "listening to this sound…", echo: true }
+      : { words: "None of the controls turns a knob on this sound.", echo: false };
+  }
+  if (measuring) return { words: "listening to this sound…", echo: true };
+  return wireError ? { words: wireError, echo: true } : { words: null, echo: false };
 }
 // How far a search control has to be turned before letting go asks for
 // something (a graft or an offer). Short of it, it springs back and asks
@@ -613,6 +631,8 @@ export function createPerform(host) {
   const pads = el("div", "pf-pads");
   pads.setAttribute("role", "group");
   pads.setAttribute("aria-label", "Performance pads");
+  // The line under the pads: what OFFER's press does beyond its name.
+  const padHint = el("div", "pf-pad-hint mono", "");
   // What velocity plays: a row of the Arrange panel (`renderPalette`).
   const touchRow = el("div", "pf-touch mono");
   const offerCard = el("div", "pf-offer");
@@ -915,13 +935,9 @@ export function createPerform(host) {
         const oneWay = halfLo ? w.high : halfHi ? w.low : null;
         if (!search && oneWay) k.sub.dataset.short = `→ ${oneWay}`;
         else delete k.sub.dataset.short;
-        k.sub.textContent = search
-          ? k.asking
-            ? askWords(w, v)
-            : ""
-          : oneWay
-            ? `turns toward ${oneWay} only`
-            : knobCaption(w.knobs.map(([a]) => a));
+        if (search) k.sub.textContent = k.asking ? askWords(w, v) : "";
+        else if (oneWay) k.sub.textContent = `turns toward ${oneWay} only`;
+        else paintCaption(k.sub, w.knobs.map(([a]) => a));
         // A sentence a player can read, not the measurement: addresses,
         // purity and σ are the engineer's, and live in the docs and the
         // under-the-hood strip, not on the knob.
@@ -1671,7 +1687,11 @@ export function createPerform(host) {
   // (`shippedRack`: a preset voiced from memory at the click, before its
   // `bench_opening`), at once; else from the bench's rack once it holds this
   // sound (`host.knobInfo`); else its label alone, in the rack's words
-  // (`knobLabel`), never the site it is addressed by ("cut").
+  // (`knobLabel`), never the site it is addressed by ("cut"). Each source
+  // numbers two modules of one title (LFO 1, LFO 2: words.js `placeTitle`,
+  // #526), so a module has one number in a control's caption, its tooltip, a
+  // toast, HOW IT WORKS and the hood (a caption may leave the module out:
+  // `knobNames`).
   function knobOf(addr) {
     const json = state.cur && state.cur.json;
     const hit = (json && named.get(json)?.get(addr)) || shippedRack(json)?.get(addr);
@@ -1698,6 +1718,16 @@ export function createPerform(host) {
   // twice.
   function knobCaption(addrs) {
     return captionOf(knobNames(addrs.map(knobOf)));
+  }
+
+  // …drawn in its parts (words.js `captionParts`), which a phone keeps each
+  // whole on a line (the stylesheet's `.pf-k-part`): the words are the same
+  // text. Written only when they change.
+  function paintCaption(sub, addrs) {
+    const text = knobCaption(addrs);
+    if (sub.textContent === text && (sub.firstElementChild || !text)) return;
+    const parts = captionParts(text, addrs.length ? knobWord(addrs[0]) : "");
+    sub.replaceChildren(...parts.flatMap((p, i) => (i ? [" ", el("span", "pf-k-part", p)] : [el("span", "pf-k-part", p)])));
   }
 
   function onKnob(k, fromMidi) {
@@ -2046,8 +2076,9 @@ export function createPerform(host) {
           if (!p || typeof p.tree !== "string" || !p.data) continue;
           shipped.set(wireKey(p.tree), { data: p.data, rev: f.rev ?? 0, shipped: true, shape: p.shape, set: "" });
           shippedByName.set(p.name, p.tree);
-          const names = new Map();
-          for (const m of (p.rack && p.rack.modules) || []) for (const k of m.knobs || []) names.set(k.addr, { module: m.title || "", label: k.label || knobLabel(k.addr) });
+          // Named as the worker names a tree's knobs (`rackKnobNames`: two
+          // modules of one title numbered, LFO 1 and LFO 2, #526).
+          const names = new Map(rackKnobNames(p.rack && p.rack.modules).map(([a, module, label]) => [a, { module, label: label || knobLabel(a) }]));
           if (names.size) shippedRacks.set(wireKey(p.tree), names);
         }
       })();
@@ -2481,6 +2512,8 @@ export function createPerform(host) {
   // to the sound it grew from: a new patch discards it (the generation
   // changes), and so do hands that have carried the knobs outside the trust
   // region it was grown in, since it would no longer be a variant of *this*.
+  // So does a lock set or cleared since (`offer.locks`): one grown before LOCK
+  // KNOBS came back with the player's modules gone.
   const SPARE_STEADY_MS = 6000;
   // …and playable for a while too. A patch is not steady while it is being
   // measured, whatever the clock says since it changed: counting from the
@@ -2489,7 +2522,23 @@ export function createPerform(host) {
   // worker, in front of whatever the player did next. A preset clicked right
   // after opening a patch waited 15 s behind a spare for the patch it left.
   const SPARE_PLAYABLE_MS = 3000;
+  const lockKey = (locks) => [...locks].sort().join(" ");
+  const locksNow = () => lockKey(host.locks());
+  /** Ask for an offer from the sound in hand, under the locks on it now, which
+   *  its entry keeps (`locks`) and hands on to the offer that comes back. */
+  function askOffer(how) {
+    const locks = host.locks();
+    const req = request("perform_offer", { tree: state.cur.json, overrides: overrides(), locks, ...how });
+    const q = state.pending.get(req);
+    q.locks = lockKey(locks);
+    return { req, q };
+  }
+  function withdrawOffer(req, q) {
+    q.superseded = true;
+    host.send({ type: "retire", reqs: [req] });
+  }
   function spareFresh(sp) {
+    if (sp.offer.locks !== locksNow()) return false;
     for (const [a, v] of state.cur.knobs) {
       const at = sp.at.get(a);
       if (at == null || Math.abs(liveValue(a) - at) > TRUST) return false;
@@ -2506,16 +2555,17 @@ export function createPerform(host) {
   }
   function growSpare() {
     const now = performance.now();
-    if (state.engineDown || !state.visible || !state.cur || !state.wire || state.spare) return;
-    if (state.pending.size > 0 || state.glide) return;
+    if (state.engineDown || !state.visible || !state.cur || !state.wire) return;
+    // One grown under other locks will never be handed over: room for another.
+    if (state.spare && state.spare.offer.locks !== locksNow()) state.spare = null;
+    if (state.spare || state.pending.size > 0 || state.glide) return;
     // No spare for a patch on its way out, either (see `heldForOpen`).
     if (host.opening?.()) return;
     if (now - (state.changedAt || 0) < SPARE_STEADY_MS || now - state.playableAt < SPARE_PLAYABLE_MS) return;
     if (now - state.lastTouch < 2000) return;
     // Nobody has asked for it yet, so it waits behind anything that is asked
     // for (`bg`), and is promoted the moment Offer claims it.
-    const req = request("perform_offer", { tree: state.cur.json, overrides: overrides(), locks: host.locks(), steps: 20, bg: true });
-    state.pending.get(req).spare = { at: knobsNow() };
+    askOffer({ steps: 20, bg: true }).q.spare = { at: knobsNow() };
   }
 
   // `at`: the knobs the offer grew from (for handing it back as a spare, see
@@ -2620,6 +2670,17 @@ export function createPerform(host) {
     g.style.top = `${r.top}px`;
     g.style.width = `${r.width}px`;
     g.style.height = `${r.height}px`;
+    // B's words where B shows them, or not at all: the well's own rules (a
+    // short well leaves them out, a narrow one lowers them under B's box, a
+    // phone's runs them past its sides) do not reach a copy on the page's
+    // body (#520).
+    const words = offerCard.querySelector(".pf-offer-body");
+    const copy = g.querySelector(".pf-ghost-body");
+    if (words && copy) {
+      const w = words.getBoundingClientRect();
+      if (!w.height) copy.style.display = "none";
+      else Object.assign(copy.style, { left: `${w.left - r.left}px`, right: "auto", width: `${w.width}px`, top: `${w.top - r.top}px`, bottom: "auto", minHeight: `${w.height}px` });
+    }
     return { g, r, ms, gone: () => g.remove() };
   }
   // Played when the bench has taken the offer's tree (`patchChanged` sees
@@ -2750,10 +2811,8 @@ export function createPerform(host) {
       if (q.kind !== "perform_offer" || q.gen !== state.gen || q.superseded) continue;
       q.again = false;
       q.promote = false;
-      if (q.aim) {
-        q.superseded = true;
-        host.send({ type: "retire", reqs: [req] });
-      } else if (!q.spare) q.spare = { at: knobsNow() };
+      if (q.aim) withdrawOffer(req, q);
+      else if (!q.spare) q.spare = { at: knobsNow() };
     }
     state.offerWhy = o.why;
     presentOffer(o.src, o.at, true);
@@ -2801,6 +2860,10 @@ export function createPerform(host) {
     if (!state.cur) return;
     if (state.offer) passOffer();
     if (aim) return requestAimed(why, aim);
+    // One growing under other locks is no answer to this press.
+    for (const [req, q] of state.pending) {
+      if (q.kind === "perform_offer" && q.gen === state.gen && !q.superseded && q.locks !== locksNow()) withdrawOffer(req, q);
+    }
     const growingAt = [...state.pending.entries()].find(([, q]) => q.kind === "perform_offer" && q.gen === state.gen && !q.superseded);
     const growing = growingAt ? growingAt[1] : null;
     // A claim makes a background offer (a spare, Wander's) the player's: if it
@@ -2842,8 +2905,7 @@ export function createPerform(host) {
     // Wander's and attract's offers are nobody's request (`bg`); a pressed
     // Offer is the player's, and goes ahead of background work.
     const bg = why === "wander" || why === "attract";
-    const req = request("perform_offer", { tree: state.cur.json, overrides: overrides(), locks: host.locks(), steps, bg });
-    state.pending.get(req).from = knobsNow();
+    askOffer({ steps, bg }).q.from = knobsNow();
     renderOffer("growing an offer…");
   }
 
@@ -2859,30 +2921,21 @@ export function createPerform(host) {
     const growing = `growing a ${aim.word} offer…`;
     for (const [req, q] of state.pending) {
       if (q.kind !== "perform_offer" || q.gen !== state.gen || q.superseded) continue;
-      if (q.aim && q.aim.k === aim.k && q.aim.sign === aim.sign) {
+      if (q.aim && q.aim.k === aim.k && q.aim.sign === aim.sign && q.locks === locksNow()) {
         q.promote = true;
         renderOffer(growing);
         return;
       }
-      if (q.aim) {
-        q.superseded = true;
-        host.send({ type: "retire", reqs: [req] });
-      } else {
+      if (q.aim) withdrawOffer(req, q);
+      else {
         q.again = false;
         q.promote = false;
         if (!q.spare) q.spare = { at: new Map([...state.cur.knobs.keys()].map((a) => [a, liveValue(a)])) };
       }
     }
     const steps = wanderZone(state.wander) === "roam" ? 40 : 20;
-    const req = request("perform_offer", {
-      tree: state.cur.json,
-      overrides: overrides(),
-      locks: host.locks(),
-      steps,
-      control: aim.k,
-      sign: aim.sign,
-    });
-    state.pending.get(req).aim = aim;
+    const { req, q: asked } = askOffer({ steps, control: aim.k, sign: aim.sign });
+    asked.aim = aim;
     renderOffer(growing);
     // Progress past the first second: B counts while the walk runs, so a
     // turn that springs back is not followed by a strip that looks stuck.
@@ -3230,6 +3283,7 @@ export function createPerform(host) {
     if (m.type === "perform_offered") {
       // An aimed offer another turn has replaced is not shown.
       if (p.superseded) return true;
+      if (m.offer) m.offer.locks = p.locks;
       // A spare nobody has asked for yet is kept, not shown.
       if (p.spare && !p.promote) {
         if (m.offer && m.offer.tree) state.spare = { offer: m.offer, at: p.spare.at };
@@ -3524,6 +3578,10 @@ export function createPerform(host) {
   const HOOD_MAX = 10;
   let hoodRows = new Map(); // addr -> {fill, home, val}
   let hoodKey = "";
+  // The rows' scroller and the heading's count, while the hood has rows.
+  let hoodGrid = null;
+  let hoodCount = null;
+  const hoodSeen = new ResizeObserver(() => paintHoodScroll());
   function hoodAddrs() {
     const out = [];
     const add = (a) => {
@@ -3546,24 +3604,42 @@ export function createPerform(host) {
     // The names are part of the key: a sound with no names sent with its
     // tree reaches PERFORM before the bench's rack names its modules, so rows
     // built then read the knobs' labels alone and are rebuilt once the
-    // modules arrive (`knobOf`).
+    // modules arrive (`knobOf`: two of one title numbered, LFO 1 and LFO 2,
+    // as the controls' captions and tooltips name them, #526).
     const info = knobOf;
-    const key = addrs.map((a) => `${a}=${info(a).module} ${info(a).label}`).join("|");
+    // With no rows, what is true instead (`hoodNone`). "-": nothing to say.
+    const said = hoodNone({ rows: addrs.length, cur: state.cur, wire: state.wire, measuring: state.measuring, wireError: state.wireError });
+    const none = said.words == null ? "-" : said.words;
+    hood.classList.toggle("echo", said.echo);
+    // And how long each value can get (`knobRoom`), which only a new knob, a
+    // filter of another kind or SYNC changes: its length, not its words,
+    // which follow the tempo while SYNC is on.
+    const room = (a) => (host.knobRoom ? host.knobRoom(a) : "100%");
+    const key = addrs.length ? addrs.map((a) => `${a}=${info(a).module} ${info(a).label} ${room(a).length}`).join("|") : `none:${none}`;
     if (key === hoodKey) return paintHood();
     hoodKey = key;
     hood.innerHTML = "";
     hoodRows = new Map();
-    if (!addrs.length) return;
-    const h = el("div", "pf-hood-h", "under the hood");
+    hoodGrid = null;
+    hoodCount = null;
+    hoodSeen.disconnect();
+    hood.classList.remove("scrolls", "cut-top", "cut-bottom");
+    if (none === "-") return;
+    const h = el("div", "pf-hood-h");
+    h.append(el("span", "", "under the hood"), (hoodCount = el("span", "pf-hood-n", "")));
     h.title =
       "The patch’s own knobs these controls are turning now. Click one to open it in PATCH, which shows the kept sound until you press Keep.";
     hood.append(h);
+    if (none) return hood.append(el("div", "pf-hood-none", none));
     const grid = el("div", "pf-hood-grid");
     for (const a of addrs) {
       const { module, label } = info(a);
       const row = el("button", "pf-hood-row");
       row.type = "button";
       row.title = `${module} ${label}: open in PATCH (it shows the kept value until you Keep)`;
+      // Drawn unseen in the value's place (style.css): the column is as wide
+      // as the longest value it can show, whatever it shows now.
+      row.dataset.room = room(a);
       const name = el("span", "pf-hood-name");
       name.append(el("span", "pf-hood-mod", module), document.createTextNode(` ${label}`));
       const track = el("span", "pf-hood-track");
@@ -3573,11 +3649,40 @@ export function createPerform(host) {
       const val = el("span", "pf-hood-val mono", "");
       row.append(name, track, val);
       row.onclick = () => host.showKnob && host.showKnob(a);
+      // Pressed, from the press to the lift: a scroll that takes the finger
+      // (pointercancel) or a finger that leaves takes it off.
+      row.addEventListener("pointerdown", () => row.classList.add("down"));
+      for (const t of ["pointerup", "pointercancel", "pointerleave"]) row.addEventListener(t, () => row.classList.remove("down"));
       grid.append(row);
-      hoodRows.set(a, { fill, home, val });
+      hoodRows.set(a, { row, fill, home, val });
     }
+    grid.addEventListener("scroll", paintHoodScroll, { passive: true });
+    hoodGrid = grid;
     hood.append(grid);
+    hoodSeen.observe(grid);
     paintHood();
+    paintHoodScroll();
+  }
+  // A hood whose rows don't all fit says so: how many are in sight of how
+  // many ("3 of 7"), and a fade at each edge that cuts one (#526). Read off
+  // the rows where they are, on a scroll, a new list and a resize.
+  function paintHoodScroll() {
+    const g = hoodGrid;
+    if (!g || !g.isConnected) return;
+    const top = g.scrollTop;
+    const scrolls = g.scrollHeight > g.clientHeight + 1;
+    hood.classList.toggle("scrolls", scrolls);
+    hood.classList.toggle("cut-top", scrolls && top > 1);
+    hood.classList.toggle("cut-bottom", scrolls && top + g.clientHeight < g.scrollHeight - 1);
+    if (!hoodCount) return;
+    const box = g.getBoundingClientRect();
+    const rows = [...g.children];
+    const seen = rows.filter((r) => {
+      const b = r.getBoundingClientRect();
+      return b.top + b.height / 2 >= box.top && b.top + b.height / 2 <= box.bottom;
+    }).length;
+    const words = scrolls ? `${seen} of ${rows.length}` : "";
+    if (hoodCount.textContent !== words) hoodCount.textContent = words;
   }
   function paintHood() {
     if (!state.cur) return;
@@ -3587,7 +3692,11 @@ export function createPerform(host) {
       r.fill.style.width = `${(v * 100).toFixed(1)}%`;
       const h = state.home && state.home.knobs ? state.home.knobs.get(a) : null;
       r.home.style.left = h == null ? "-10px" : `${(h * 100).toFixed(1)}%`;
-      r.val.textContent = host.knobInfo ? host.knobInfo(a, v).text : `${Math.round(v * 100)}%`;
+      const text = host.knobInfo ? host.knobInfo(a, v).text : `${Math.round(v * 100)}%`;
+      // A value longer than its knob should show ("⚠ out of range") widens
+      // its room for good rather than being cut.
+      if (text.length > r.row.dataset.room.length) r.row.dataset.room = text;
+      r.val.textContent = text;
     }
   }
   let hoodQueued = false;
@@ -3897,7 +4006,11 @@ export function createPerform(host) {
     } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(state.wireError);
     // Written only when the words change.
     const text = parts.join(" · ");
-    if (statusEl.textContent !== text) statusEl.textContent = text;
+    if (statusEl.textContent !== text) {
+      // A hyphenated word is one word: a line breaks around it, never at its
+      // hyphen ("re-" at a line's end and "checking" on the next, #520).
+      statusEl.replaceChildren(...text.split(/(\S+-\S+)/).map((w, i) => (i % 2 ? el("span", "nobr", w) : document.createTextNode(w))));
+    }
     const said = parts.filter((x) => x !== "re-checking").join(" · ");
     if (statusSaid.textContent !== said) statusSaid.textContent = said;
   }
@@ -3953,13 +4066,14 @@ export function createPerform(host) {
       if (!padEls[k]) continue;
       padEls[k].disabled = !state.offer;
     }
-    // While B holds an offer, pressing Offer passes on it: the pad says so
-    // before it is pressed, not in a toast after. Until then it says what
-    // the dashed pads beside it wait for.
+    // While B holds an offer, pressing Offer passes on it: the line under
+    // it says so before it is pressed, not a toast after. Until then it says
+    // what the dashed pads beside it wait for. It is OFFER's description
+    // (`aria-describedby`), so a screen reader hears it with the pad.
     const op = padEls.offer;
     if (op) {
       op.textContent = state.offer ? "Next" : "Offer";
-      op.dataset.sub = state.offer ? "passes on B" : "then peek, take or pass";
+      padHint.textContent = state.offer ? "passes on B" : "then peek, take or pass";
       op.title = state.offer ? "Pass on the offer in B and hear the next one" : "Grow a variant from here into B";
     }
   }
@@ -4273,6 +4387,13 @@ export function createPerform(host) {
   // pad and stage mode.
   ctlActs.append(arrangeBtn, whyBtn);
   corner.append(xyBtn, stageBtn);
+  // The faces keep clear of the corner by its own width (style.css,
+  // `--pf-corner-w`), which its words set: stage mode's key is ⇧F on a Mac
+  // and Shift F elsewhere, 33 px wider. The observer answers before the frame
+  // is painted, so nothing is seen to move.
+  new ResizeObserver(() => {
+    if (corner.offsetWidth) well.style.setProperty("--pf-corner-w", `${corner.offsetWidth}px`);
+  }).observe(corner);
   let stageOn = null; // {root, cv, trail, name, raf, entered, back, …}
   const fullScreen = stageScreen(document, () => closeStage());
   // `liveSlots`' answer, made once.
@@ -4976,6 +5097,13 @@ export function createPerform(host) {
   // A pass on B without growing another (Next is a pass and an Offer):
   // recorded as Next's pass is, once B has been heard, with its UNDO.
   pad("pass", "Pass", "Pass on the offer in B without growing another", () => passOffer(), null, { cls: "pf-pad pf-pass" });
+  // What OFFER's press does beyond its name, on a line of its own under the
+  // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
+  // twice the height of PEEK, TAKE and PASS (#520). The line keeps its height
+  // whatever it says, so the row never moves when B fills or empties (#526).
+  padHint.id = "pf-pad-hint";
+  pads.append(padHint);
+  padEls.offer.setAttribute("aria-describedby", padHint.id);
   knobs.forEach(paintKnob);
   renderOffer();
   renderStatus();
@@ -4999,6 +5127,15 @@ export function createPerform(host) {
   }, 1000);
 
   // ---------- scope ----------
+  // Under −60 dBFS is silence, for the trace; it stays up for half a second
+  // after the last sound it heard.
+  const SCOPE_QUIET = 1e-3;
+  const SCOPE_HOLD_MS = 500;
+  let scopeHeard = -Infinity;
+  function showScope(on) {
+    if (scope.classList.contains("on") !== on) scope.classList.toggle("on", on);
+    return on;
+  }
   function drawScope() {
     requestAnimationFrame(drawScope);
     if (!state.visible) return;
@@ -5017,9 +5154,17 @@ export function createPerform(host) {
     const an = live && live.analyser;
     const g = scope.getContext("2d");
     g.clearRect(0, 0, scope.width, scope.height);
-    if (!an) return;
+    if (!an) return showScope(false);
     const buf = new Float32Array(an.fftSize);
     an.getFloatTimeDomainData(buf);
+    // At rest the trace is a flat line with nothing to say, which read as a
+    // stray rule or a progress bar (#520): it shows while something sounds,
+    // and for a moment after, so a phrase's gaps don't blink it.
+    let peak = 0;
+    for (let i = 0; i < buf.length; i += 4) peak = Math.max(peak, Math.abs(buf[i]));
+    const now = performance.now();
+    if (peak > SCOPE_QUIET) scopeHeard = now;
+    if (!showScope(now - scopeHeard < SCOPE_HOLD_MS)) return;
     g.strokeStyle = host.ink.green;
     g.lineWidth = 1.4 * dpr;
     g.beginPath();

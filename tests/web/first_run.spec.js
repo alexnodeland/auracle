@@ -11,6 +11,11 @@
 // the next: the ▶ on a warm-start card has to be the element under the
 // pointer (a card lifted over it turned "hear this" into "pick this"), and
 // PERFORM has to name the patch that is playing, not the one before it.
+//
+// And the toast a session opens with while its pool fills says what is true
+// at the level it opens on (#531): on PERFORM, where the app opens, that
+// the rest of the sounds are still arriving; on EVOLVE, to start picking
+// too. It said *Start picking.* on PERFORM, where there is nothing to pick.
 const { test, expect, goLevel, runCommand } = require("./fixtures");
 
 /** A warm-start card heard before choosing, between its ▶ and its stop: a
@@ -115,6 +120,34 @@ test("PERFORM's first steps tick off as they happen; measurements are one comman
   expect(t).toContain("purity");
 });
 
+// Skipping the warm start says where the rest is found, by its keys: a touch
+// screen has none, its pill says how to play it, and the toast covered both
+// of EVOLVE's drawings on a phone.
+test("skipping the warm start with a mouse says which keys to press", async ({ page, app }) => {
+  await firstVisit(app);
+  await page.locator("#warm-skip").click();
+  await expect(page.locator("#toasts .toast")).toHaveText(/^Press a key to hear it\. (⌘|Ctrl )K lists what you can do, with its keys\.$/);
+});
+
+test.describe("a phone, 402 × 725", () => {
+  test.use({ viewport: { width: 402, height: 725 }, hasTouch: true, isMobile: true });
+
+  test("skipping the warm start on a touch screen names no key: the pill says how to play it, and no toast shows", async ({ page, app }) => {
+    // Every toast the page has shown, however briefly.
+    await page.addInitScript(() => {
+      window.__toasts = [];
+      document.addEventListener("DOMContentLoaded", () => {
+        new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => window.__toasts.push(n.textContent)))).observe(document.getElementById("toasts"), { childList: true });
+      });
+    });
+    await firstVisit(app);
+    await page.locator("#warm-skip").tap();
+    await expect(page.locator("#guide .pf-step.now")).toHaveText(/Tap KEYS, then play the keybed/);
+    await expect(page.locator("#warmstart")).toBeHidden();
+    expect(await page.evaluate(() => window.__toasts), "toasts shown").toEqual([]);
+  });
+});
+
 // While the warm start is open, PERFORM measures its cards in the background
 // against this session's model, one at a time, once the pool has filled (so
 // the fill is not slowed), without putting any of them into the pool: the
@@ -149,4 +182,20 @@ test("the warm start measures its cards in the background while it is open", asy
   await expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/);
   const loads = await app.sentCount("load_preset");
   expect(loads, "measuring a card inserted it into the pool").toBe(0);
+});
+
+test("the toast a session opens with while its pool fills says on PERFORM only that the rest are arriving", async ({ page, app }) => {
+  await app.boot();
+  await expect(page.locator("body")).toHaveAttribute("data-level", "perform");
+  const said = await app.toast(/still arriving/);
+  expect(said).toMatch(/^\d+ more sounds? (is|are) still arriving\.$/);
+});
+
+test("the toast a session opens with while its pool fills says on EVOLVE to start picking", async ({ page, app }) => {
+  // The level a session opens on when it was last left there.
+  await page.addInitScript(() => localStorage.setItem("auracle-view", "evolve"));
+  await app.boot();
+  await expect(page.locator("body")).toHaveAttribute("data-level", "evolve");
+  const said = await app.toast(/still arriving/);
+  expect(said).toMatch(/^Start picking\. \d+ more sounds? (is|are) still arriving\.$/);
 });

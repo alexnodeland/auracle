@@ -50,7 +50,8 @@ The suite is about an hour and a half in one worker, so CI splits it
 
 - **Fast tier**: every test not tagged `@slow` or `@quarantine`, about
   seventy-five minutes in one worker. Part of the required `CI` check, in
-  two lanes. The merge queue's run, the full gate, runs all of it, dealt to
+  two lanes. The merge queue's run, the full gate, runs all of it (unless
+  these files already passed it, #581), dealt to
   twelve runners by `shard.mjs` from main's last timings, about six minutes
   each. A PR's own run, the fast lane, runs only the specs its change reaches
   (`changed.mjs`, below), on up to four runners, and the smoke pair when it
@@ -109,7 +110,10 @@ PR's own CI burns in the spec files it adds or edits (*Burn-in*, three
 times each, #456: as many as fit three runners of about six minutes by
 `main`'s times), and the queue's run has the rest. Before a push, run your
 new spec, and see it fail without the fix. The files a PR's summary lists
-*Not burned in* (too heavy beside the rest) are owed `REPEAT=3` here.
+*Not burned in* (too heavy beside the rest) are owed `REPEAT=3` here, and
+so are the files of the tests it lists *Not run every time* (their runner ran
+out of time among the repeats, with none failed or hung: green, with a
+warning).
 
 A new spec belongs to a view in `changed.mjs`'s `VIEWS` (or to `NO_VIEW`,
 with the reason), or the selection's tests in `make web-check` fail
@@ -125,7 +129,8 @@ the zips copied into one directory, then `npx playwright merge-reports
 --reporter html <that directory>` here. A runner that ran out of time is in it too: `shard.mjs`
 interrupts the run a minute before Playwright's global timeout
 (`AURACLE_GLOBAL_TIMEOUT_MIN`, which CI sets; none locally), and the test
-that was running is reported as interrupted.
+that was running is reported as interrupted. That run is red, but for the
+*Burn-in*'s when only repeats were cut (`shard.mjs --repeats-may-be-cut`).
 
 **Tagging a slow test.** A test that takes over about 40 s on CI (the list
 reporter prints each test's time) goes in the slow tier: tag it in its
@@ -402,14 +407,16 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   tagged `@slow`, above).
 - **Go to a level with `goLevel(page, level)`** (or `app.level`), which
   waits for the move to land (`landed(page)`: one section `.on`, nothing
-  flying; a move between the levels animates for `--d-zoom`), into KEYS ⋯
+  flying; a move between the levels animates for `--d-zoom`), put a phone's
+  keys' drawer up or down with `setKeys(page, "up"|"down")`, go into KEYS ⋯
   with `openKeys(page)`, to a bank with `bankTab(page,
   "pool"|"saved"|"presets")`, into the model view with `modelView(page,
   on)`, and run a command from ⌘K's list with `runCommand(page, label)`
   (⌘K's button, the label typed, its row clicked; `commandRow(page, label)`
   is the row; `listWhole(page)` waits for the list to be drawn whole, which
   a read of every row needs, as the rest comes in idle time after the rows
-  in sight, #513), from `shell.js` (re-exported by `fixtures.js`). What the ⋯
+  in sight, #513), and give the screen a phone's notch with `notch(page,
+  px)` (Chromium only), from `shell.js` (re-exported by `fixtures.js`). What the ⋯
   menu held are commands there, and the ? card is gone (Plan-008 PR D). A bank row's guess
   (`.bi-pct`, `.bi-u`) shows only under the model view, its actions
   (`.bi-acts`) only on approach, and its stars through ★ or the 1–5 keys;
@@ -417,6 +424,10 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   (Plan-008), so a spec about PATCH goes there first, and waits for the
   state it needs (the rack drawn, a pair named), not for a name or a time:
   PERFORM's first measurement runs at boot and moves when the rest lands.
+- **A generation without its minutes is `evolve_page.js`'s `generation`**: the
+  replies of a whole one put in at the tap (after `app.stall("refine")`),
+  every outcome a walk can have among them, with what EVOLVE POOL's bar says
+  after each, the box it and STOP take, and what of its words is cut.
 - **PATCH's specs share `patch_page.js`**: a preset opened with its rack
   drawn and at rest (`openPreset`, and `rackAtRest` on a page: the camera's
   fit and the plates' moves are tweens, and a size read or a press aimed
@@ -429,8 +440,18 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   than the well puts over the knobs at its end), the bench lane settled (`settled`, a state:
   every edit sent has had its last reply, and two frames later still has,
   so the rack is drawn; `laneCounts`), the model's guess as drawn and as asked (`drawnGuess`,
-  `rankedGuess`, `guessAfter`), and a pinned fit (`pinPulls`). Every helper
+  `rankedGuess`, `guessAfter`), a pinned fit (`pinPulls`), and a patch far
+  wider than any well (`LONG_CHAIN`). Every helper
   but `rackAtRest` and `knobInReach` takes the test's `app`.
+- **The sizes a browser leaves are in `screens.js`** (`SCREENS`): a phone's
+  bars take a sixth of its screen, so 390 x 844 is a size no browser shows a
+  page at. A claim about what fits takes its sizes from there.
+- **Words over words: `words_drawn.js`.** `wordsDrawn(page)` waits for the
+  screen to stand still with no toast up, then says which texts are drawn
+  through each other and which something lies over, from their lines as laid
+  out and what the browser would hit there. `words_clear.spec.js` holds it for
+  the levels in its table (`HELD`); a change that clears a level's words adds
+  its row.
 - **A spec for every fix** of user-visible behaviour, named for the behaviour
   (`a bank row's cut appears on hover and can be pressed`).
 

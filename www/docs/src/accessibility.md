@@ -12,7 +12,8 @@ included.
 Each region is one tab stop, and the arrows move inside it. Tabbing through
 several hundred rack controls would be unusable, so the bank’s list is one
 stop, the patch is one stop (its modules walked with <kbd>←</kbd> and
-<kbd>→</kbd> in signal order, <kbd>Enter</kbd> into one, <kbd>Esc</kbd> out),
+<kbd>→</kbd> in signal order, <kbd>Enter</kbd> into one, <kbd>Esc</kbd> out;
+the camera brings the one you’re on into view),
 and the catalog is one stop per group. The
 bank’s three tabs are a tab list, one stop, whose <kbd>←</kbd> and
 <kbd>→</kbd> show the next bank as they move; **Find a sound** and the
@@ -37,9 +38,10 @@ rules; **MODEL** in the menu bar is a button whose <kbd>Enter</kbd> or
 and <kbd>Esc</kbd> ends it once nothing nearer takes the press. Its
 tag, saying what the model believes and from how many picks, is a status, read
 once as the view comes up. In PATCH, the belief line in the subtitle is a
-status too, and the readout at the well's foot (a polite live region) reads
-what the model makes of the selection; each worth chip names its family and
-figure in its text, and each of the guess's runners-up is an image named for
+status too, and the readout (a polite live region) reads what the model makes
+of the selection; each worth chip names its family and figure in its text, and
+the row of them takes the focus, where <kbd>←</kbd> and <kbd>→</kbd> scroll it;
+each of the guess's runners-up is an image named for
 its rank, its module and its lower bound. In PERFORM, each control's lean is
 its description while the view is up, read with the control (*it leans
 brighter*, with a **?** while it is a guess).
@@ -67,7 +69,9 @@ modal dialog. Each named control and WANDER is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
 sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
 since a slider cannot also be a toggle. BLEND is a native slider under the
-faces while B holds an offer. **XY** in the well’s corner is a toggle button
+faces while B holds an offer. What an offer changed, where it grew from and
+how to hear it are read with B at every size, though a phone shows only the
+first of them, and in a short well none. **XY** in the well’s corner is a toggle button
 (`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
 fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
 The moved bar’s KEEP and BACK leave the tab order while the sound is home.
@@ -97,11 +101,15 @@ A setting on the rack (a wave, a filter mode) is a button: reached with the
 keyboard, <kbd>Space</kbd> or <kbd>Enter</kbd> cycles it, and with
 <kbd>Shift</kbd> it goes back. A click leaves no focus on it, so Space after a
 click plays the sound you’re playing, as it does with a knob focused. Its name
-says what it is set to (*VCO wave, sin*), and each change is read out.
+says what it is set to (*VCO wave, sin*), and each change is read out. A
+knob's or a setting's name carries its module's number where the patch has
+two of a kind (*VCO 2 wave, saw*), as PERFORM names it.
 
 PATCH's modules are announced as you walk them (*filter, module 3 of 5*);
-the selected one's name and what it does are in the readout at the well's
-foot, a live region. Every control in PATCH is a button or a knob a keyboard
+the selected one's name and what it does are in the readout, a live region (at
+the well's foot; along its top on a touch screen and in a narrow window). The
+model's guess has a live region of its own, and a new one is read whatever is
+drawn on the well's top line. Every control in PATCH is a button or a knob a keyboard
 reaches, the face at OUT included (it plays the sound), and on a touch screen
 each is 40 px or more: the head's acts, the camera's corner, the menus, and a
 module's sheet with its lane's buttons.
@@ -128,6 +136,8 @@ mouse or a finger takes the focus without a ring.
 - **A lasting condition,** such as a sound muted because it failed its check,
   or an engine that has stopped, goes to a pinned alert that stays until it’s
   resolved, rather than a toast that might vanish before it’s read.
+- **If Auracle doesn’t load,** the loading screen says so in an alert, and the
+  focus is on **RELOAD**.
 
 ## Touch
 
@@ -155,7 +165,8 @@ own zoom works everywhere.
 Small glyphs get an invisible pad for a finger, only on touch screens, so the
 desktop is unchanged. A phone prints no keys: the key beside a button and the
 letters on the keybed are left off, and the keybed keeps each C's octave. A
-tablet keeps them, since it may have a keyboard.
+tablet keeps the letters on its keybed, since it may have a keyboard, and
+prints none in EVOLVE, TASTE and LEARNING.
 
 ### Two gestures: swipe up to pick, long press to see what the model believes
 
@@ -163,9 +174,9 @@ tablet keeps them, since it may have a keyboard.
   and swipe up: the card follows. Let go past a third of its height, or
   swipe up fast, and it is picked exactly as its **PICK** would pick it,
   with the same moment to take it back. Let go short of that and it settles
-  back, picking nothing. A drag down or sideways is not the card's, and on
-  a phone nothing under it scrolls either: the level stands still. Under reduced motion the card
-  still follows the finger, and settles back without a slide.
+  back, picking nothing. A drag down or sideways is not the card's. Under
+  reduced motion the card still follows the finger, and settles back without
+  a slide.
 - **Long press to see what the model believes.** A long press (about half a
   second, without moving) on an EVOLVE card, a bank row or TASTE's map shows
   the model view for as long as the finger stays down, as holding
@@ -216,13 +227,17 @@ On a phone held upright:
   What says again what the bar says (a level's name over it) is left off,
   and with the keys up what is for looking at gives its room to what is for
   the hands: PERFORM's name and well (on a phone under 800 px tall),
-  EVOLVE's map and the row under the pair, until the keys go down. Where a level holds more than one screen, a
-  row of tabs under its head shows one part at a time: PERFORM's
-  **controls** (with the pads) or **under the hood**, and LEARNING's **where
-  liking rises**, **what it weighs** or **its forecasts**. A list scrolls,
-  as a phone's own lists do: the bank's, the catalog's, the rows under the
-  hood, and what LEARNING weighs. On a smaller phone, or with larger text, a level that cannot
-  fit scrolls rather than cutting anything off. Nothing scrolls sideways.
+  EVOLVE's map and the row under the pair, until the keys go down. Where a
+  level holds more than one screen, a row of tabs under its head shows one
+  part at a time: PERFORM's **controls** (with the pads) or **under the
+  hood**, and LEARNING's **where liking rises**, **what it weighs** or **its
+  forecasts**. A list scrolls, as a phone's own lists do: the bank's, the
+  catalog's, the rows under the hood, and what LEARNING weighs, which fades
+  at its foot while there is more below. On a phone smaller than 360 × 640,
+  or with larger text, a level that cannot fit scrolls rather than cutting
+  anything off. No level scrolls sideways; in PATCH the line along the well's
+  top does (the model's guess, and the model view's chips), and so does what
+  adds up to the belief line.
 - The menu bar holds the sound in hand as its face and **▶**: while
   <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring says so, and a
   screen reader hears the words. Held upright, the menu bar shows long work
@@ -266,29 +281,56 @@ at least 44 px. Switching **ARP** or **SYNC** on takes none of that width:
 **⇕ TALL** leaves them one row there, so PERFORM's pads above them stay in
 reach: it says *Taller keys need a taller screen*, and keeps the choice for
 one.
-Each level is one screen there too, LEARNING's map beside what it weighs and
-its forecasts. On any touch screen the levels' stops are a finger's size.
+Each level is one screen there too, PERFORM and LEARNING with the same tabs
+(LEARNING's beside its title, on all but the smallest). EVOLVE's cards,
+TASTE's map and LEARNING's panel are never squeezed too short to read or
+press: under 390 px tall (a small phone, or a large one with the browser's
+bars showing) a level scrolls to what does not fit. With the keys up,
+EVOLVE's map and the row under its pair, and LEARNING's **COPY AS JSON** and
+**THE MATH** (with neither open), give up their room until the keys go down;
+both are in ⌘K, behind the magnifying glass, meanwhile. On any touch screen
+the levels' stops are a finger's size. With the keys up on a phone under 349
+px tall the keys' button stands beside PATCH's stop rather than under it, so
+no stop covers the menu bar or the keys. On a tablet each level is laid out
+beside the stops, never under them, and PERFORM keeps its controls wide
+enough that each dial's two ends (*dark · bright*) read on one line, its well
+taking the rest.
 
-A toast keeps clear of every control and each level's heading, at every
-size but one: PERFORM with the keys up on a small phone (below). It stands
+A toast keeps clear of every control and each level's heading, but in two
+places: PERFORM on some phones, and EVOLVE on a small phone when it has no
+room (below). It stands
 nearest the stage's bottom right, in free space or over the level's picture
 (PERFORM's well, an EVOLVE card's, the rack, TASTE's map), and higher up the
 level when nothing lower is free. On a phone held upright it is a banner as
 wide as its words up to the screen's: one or two lines with its action
 beside them, one at a time, in the free band of the level nearest its foot
-(on PERFORM inside the well, over its floor under the sound's face; on
-EVOLVE under the cards' corners, away from the thumb that swipes a card up).
+(on PERFORM inside the well, over its floor under the sound's face, where
+the well is tall enough; on EVOLVE under the cards' corners, away from the
+thumb that swipes a card up).
 Over PATCH's rack, when the patch is wider than the well, it is narrowed to
 stand beside the edges (*n ›*, *‹ n*) rather than across them.
-On a phone on its side it stands where it is free, as on a wider screen.
-Where PERFORM has no other room (on a small phone, or with the XY pad or HOW
-IT WORKS filling the well), the first-steps pill steps aside while the toast
+On a phone on its side it stands where it is free, as on a wider screen, on
+EVOLVE often between **ANOTHER PAIR** and **EVOLVE POOL**. It moves there only
+off something that has come under it: once as a generation begins and **STOP**
+comes up beside **EVOLVE POOL**, and not back as it ends. EVOLVE has nowhere
+free at 568 × 320, nor, while a generation breeds, on one with under about
+740 px of width once any notch has taken its own, nor on the smallest phone
+held upright with the browser's bars showing (320 × 454): there a pick's
+receipt stands over the cards' **CIRCUIT** and **PATCH** for its moment.
+Where PERFORM has no other room (on a phone: with the XY pad or HOW IT
+WORKS filling the well, with an offer in B, with the keys up, on a small one
+or with larger text), the first-steps pill steps aside while the toast
 stands in its place: unseen, its × out of reach until the toast goes, its
 step still read as it comes up. On a phone the banner then keeps to one row
-if two would not fit, its words beside its action. With the keys up on a
-small phone PERFORM has no room left even so, and a toast stands over the
-foot of its knobs for its moment, their middles still free to turn. Swipe it
-up to put it away (taking it back is its action's, as before).
+if two would not fit, its words beside its action. While B holds an offer a
+toast keeps off B as well, but stands over B before it stands over a
+control. With the keys up on a phone with larger text, and on a phone on its
+side (with the keys up, or with HOW IT WORKS filling the well; on a small
+one, for any toast with an action, such as a pick's receipt), PERFORM has no
+room left even so, and a toast stands over its knobs for its moment (the
+foot of them, or their labels; at 667 × 375 the top edge of the well's two
+buttons too), their middles still free to press. Swipe it up to put it away
+(taking it back is its action's, as before).
 
 ## Hit targets
 
@@ -314,7 +356,8 @@ anywhere else on a module's panel, or on its name, opens its settings, and
 one on a knob or a socket is that one's. An input that is not lit keeps its drawn size:
 a tap there does nothing, and a drag from it pulls its cable out. UNDER THE
 HOOD's rows are 44 px too, the hood showing three and scrolling on its own
-to the rest.
+to the rest, its heading saying how many are in sight (*3 of 9*); a row
+under your finger shows it.
 
 ## Color and contrast
 

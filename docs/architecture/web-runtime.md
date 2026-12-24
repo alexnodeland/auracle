@@ -544,10 +544,11 @@ after it).
 
 ### Offers and drifts are jobs
 
-An offer is 20 steps (40 in *roam*), times up to four under locks, and an aimed
-one may walk up to three times: 12 renders for a drift, 20 to 60 for an offer,
-and past 120 for a roam offer that is aimed and locked. As one wasm call they kept the worker deaf for all of them, and it
-did not matter which lane they were in, because the lane decides when a call
+An offer is 20 steps (40 in *roam*), and an aimed one may walk up to three
+times, as may one after LOCK KNOBS that has found nothing to add: 12 renders
+for a drift, 20 to 60 for an offer, and up to 120 for a roam offer that is
+aimed, or that LOCK KNOBS sends round again. As one wasm call they kept the worker deaf for all of them, and it did
+not matter which lane they were in, because the lane decides when a call
 *starts*. A spare offer grown in the background (`later`) therefore stood in
 front of a pick (`perform_record`, `now`), a Keep, a ▶ and a bench open: the
 first spare took 62 s on a CI runner, and everything the player did in that
@@ -726,7 +727,9 @@ A request whose handler throws is answered with `engine_error`, carrying its
 boot's fill (`fill_progress`, `repaired`, `playable`, `filled`, a restore's
 `audition_clip` with each input's clip, `restore_failed` and `fitted`, and
 `boot_failed` once `ready` has gone: `init` itself is answered by `ready`,
-or by `boot_failed` before it), a face that was `pending` when its `faces`
+or by `boot_failed` before it, marked `lost` when a file of the engine's did
+not arrive; one after `playable` is marked `filling` when the engine still
+answers), a face that was `pending` when its `faces`
 request was answered, the sound of your own re-ranked when the presets'
 file lands (`own_sound` with `presets`), and the `engine_error` for a
 rejection nothing awaited (`request: null`).
@@ -1080,13 +1083,40 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   counts it, so every fit shows it). Its slot is the bench's face
   (`setFaceSlot(..., "out", {tree: benchTreeJson})`), so it is never an
   estimate, and its press is the rack's ▶ (`playBench`, `playWaitCancel`).
-- **Fits** keep the well's own chrome clear (`fitRoom`, which `fitBox` frames
-  in): the top line (`PT_TOP_LINE`), the foot (`PT_FOOT`) and, while open,
-  the catalog (`catalogReserve`), as they keep the scope's corner
-  (`scopeReserve`). A fit of the whole patch stops at the readable zoom
+- **The well is three strips** (`#rack-frame`): a line along its top
+  (`#pt-top`), the rack's window (`#rack-well`, holding `#rack-scroll` and
+  what stands over the rack: the edges, the scope, the map) and its foot
+  (`#pt-foot`). The shelf, TEACH and the catalog open over the rack, above
+  the foot. The line and the foot have an opaque ground, and the rack is cut between them, so their words can never be drawn
+  over a module's name (#656). Their heights (`--pt-line`, `--pt-foot`) are
+  the screen's, never what they say, so the rack holds still when a guess
+  lands, the model view comes up or a module is picked up. On a phone on its
+  side it holds still as the edit bar comes too: beside the subtitle where the
+  head has that row, and where it has none (a small phone, or the keys up)
+  `holdWell` keeps the well's height and scrolls the level by what the head
+  grew, and again when the page or the keys' drawer changes size and as PATCH
+  is shown, so the rack is where it would be without the bar. The top line holds
+  the guess's line (`#guess-read`) and the model view's chips (`#pt-worth`,
+  in support.js's order, `worthShown`: settled leans first), a row that scrolls sideways where it is wider than its
+  room (a phone's and any touch screen's scrolls whole, chips first). On a
+  touch screen and under 1000 px wide the selected module's readout reads
+  there too (`.pt-read.sel`), and one thing has the line at a time: what is
+  in hand (`#pick-chip`), else the answer for a place asked about
+  (`askWhatGoes`, until another module is selected, or its ✕), else the
+  readout (`.read-on` on the frame), else the guess's line and the chips.
+  The guess's line stands aside undrawn (`opacity`), never `visibility:
+  hidden`, so its live region still says a new guess; the chips and its ✕,
+  which take the focus, are hidden. With a phone's keys up the foot has no
+  height and none of its controls, and stays in the page for the readout,
+  which is its child.
+- **Fits** frame the patch in the rack's window (`fitRoom`, which `fitBox`
+  frames in), less a margin (`FIT_PAD_X`, `FIT_PAD_Y`), the catalog while it
+  is open (`catalogReserve`) and the scope's corner (`scopeReserve`). A fit
+  of the whole patch stops at the readable zoom
   (`fitRead`, where a name printed larger is at `--t-label`, about 0.65×;
   #519): a patch that does not fit there shows where it starts (its sources)
-  and its top, and the rest pans. After an edit to such a patch (`aimCamera`,
+  and, where it is taller too, the highest of the modules it shows, and the
+  rest pans. After an edit to such a patch (`aimCamera`,
   `fitHolds` in the same room), a camera aimed anywhere but that fit is left
   where it is, aimed by a hand (`viewUserSet`) or by the keys
   (`ensureRackVisible`'s pans and ".", `viewAimed`); another sound
@@ -1110,13 +1140,31 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   pan handler, by the focus arriving on a plate, and by `focusPlate`) marks
   both of a module's groups `.selected`; the readout (`renderSpecDock` into
   `#pt-read`) follows the plate under the pointer (`plateHover`) or the
-  selected one, and a module pointed at in the catalog (`specSubject`). The
+  selected one, and a module pointed at in the catalog (`specSubject`). Under
+  the model view what the model makes of the module (`moduleModelHTML`) is in
+  its line and stands over nothing. The line says what is true of this module
+  here (its lock, what turns it, `without`) before what is true of its kind,
+  because two rows cut the end of a long one and a pointer on a knob can't
+  hover the line for the rest. Under the model view and on a touch screen the
+  two rows scroll: by the wheel, a swipe, and
+  PageDown and PageUp on the module (`scrollModuleLine`), fading where there
+  is more (`markModuleLine`); `setDock` keeps its
+  place when the same module's words change. The
   thing in hand renders into the well's top line (`#pick-chip`'s
   `#pick-armed`), with `pickFeedback` naming the socket under the pointer.
   The selection follows the module across rebuilds (`plateSelUid`), not its
-  key. The belief line (`#belief-row`) is on the same top line, empty without
-  a guess, and yields to the module guess and the thing in hand (CSS `:has`).
+  key. The belief line (`#belief`) is in the head, in the subtitle's place;
+  what adds up to it (`beliefParts`) is the readout's with nothing selected,
+  and on a phone `#belief-parts`, a line under the belief's.
   The scope is off until asked for (`scopeState.mode` defaults to `off`).
+- **The guess's plate** (patch.js `placeOf`, and `drawRunnersUp` for the
+  model view's two more) stands over nothing the rack draws (`drawnBoxes`:
+  the modules, the face at OUT, an input's fan, the cables' words), its two
+  faces included: over the cable it would be patched into, or under it, when
+  that is clear and in view; else where it already stands; else the nearest
+  clear place in view, and past that the nearest one out of view
+  (`clearPlace`). It is asked on every frame the camera moves, so it searches
+  in one pass and writes the line only when its words change.
 - **The catalog** is `#nodebank` inside the frame: `nbSetCollapsed` is its
   open and closed, never saved (`buildNodeBank` closes it at every start);
   `openCatalog`/`closeCatalog`; closing it puts down a module in hand and a
@@ -1151,11 +1199,21 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   `#nb-aside` from one `trayItemEl`), and TEACH (`setTeach` folds or unfolds
   `#play-duel` over the well; `renderPlayDuel` shows its chip while a pair is
   dealt). The well's edges (`syncEdges`, `nudgeRack`) count the plates whose
-  middles lie past the view.
+  middles lie past the view, and the rack is cut short of a count that shows
+  (`EDGE_CUT`, `.cut-l`, `.cut-r`), so no name runs under it.
 - **First steps** are per level (guide.js `levels`, `setLevel` from
   `levelChanged`), and so is ×: `auracle-guide` keeps `closed` as the levels
   closed (an old `closed: true` reads as PERFORM's). A level's closing line
-  is said once: `ended` keeps the levels that said it, beside `closed`.
+  is said once: `ended` keeps the levels that said it, beside `closed`, from
+  when it is on the screen. `done` looks at every level the step belongs to,
+  whichever is up: a level whose last step it is has its line `owed`, kept in
+  the same record, and the pill says it once it is on the screen at that
+  level. It is not with another level up, on a short phone on its side with
+  the keys up (the pill is clipped to a pixel there and only read), under a
+  toast (`.under-toast`; one that lands on the line in its seven seconds
+  gives it seven more), or behind the boot veil (`up`), where a reload puts
+  it. × drops what is owed with the steps, and the line goes with its level
+  when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
   (`auracle-bench-tour`) counts the last three done and a sound already
@@ -1517,7 +1575,8 @@ first.
   the walk in progress, which the cards say.
 
 ⚡ evolve from this is one walk over the same path: `refine_from_job`, a farm
-walk (at the front of the queue), `refine_from_absorb`. The job is drawn
+walk (at the front of the queue), `refine_from_absorb`. Its request carries
+PATCH's locks as a list of addresses, as PERFORM's walks do. The job is drawn
 **before** the worker waits for a crew, so nothing dispatched during a cold
 crew's handshake can draw from the `refine` stream first (ADR-001). From the
 draw until absorb or stop the engine exempts the seed from eviction. Stop
@@ -1809,7 +1868,32 @@ knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
 The caption is two names, or one and how many more where two would run
-past 24 characters or say a word twice (`knobCaption`).
+past 24 characters or say a word twice (`knobCaption`), or where either
+would run past a line of a phone's cell, 14 characters (`CAPTION_LINE`:
+98 px of a 112 px cell at 360 px wide). On a phone held upright a caption
+that takes two lines breaks between its parts and nowhere else: between the
+two names (*decay ·* over *chorus rate +2*), or between a module and its
+knob (*filter* over *resonance +1*). `captionParts` cuts it there and
+`paintCaption` sets each part whole on a line (`.pf-k-part`); left to break
+where the words fitted, *decay · chorus* stood over *rate +2*, and which
+captions broke so was the dealt sound's. Where a rack has
+two modules of one title, each is numbered, left to right as the rack lays
+them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
+source above: the worker numbers the `names` it sends (`rackKnobNames`,
+imported at `init` beside the engine), PERFORM reads a preset's shipped rack
+through the same function, and main's `knobInfo` numbers the bench's. So a
+module has one number in its knob's control's caption and tooltip, a toast, HOW
+IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
+rack of the sound in hand) and PATCH's knobs (their names for a screen
+reader, a step's tooltip, the refusal of an edit to a knob the patch no
+longer has), from the click on; a plate's silkscreen is its title alone.
+The names are not all as long: a caption gives a knob's label alone unless
+two of its control's knobs share it (`knobNames`), where the tooltip, HOW IT
+WORKS and the hood always give its module too (*rate*, *lfo rate*).
+Until then the hood alone numbered them, and a tooltip said *raises lfo
+rate* for either. The lineage's line for what a generation changed has no
+rack of the sounds it describes, and still names a knob by its site
+(`SITE_NAMES`: *lfo rate*).
 
 No wiring lands under the hand (#304). A first measurement, a background
 re-check, a guess's measurement and a Take's all wait while a control or the
@@ -1959,7 +2043,13 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 
 **The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
 (the head, and the well with the held face, B, Blend, XY and How it works)
-and `.pf-right` (CONTROLS, the deck, the hood, the pad row). The well has one
+and `.pf-right` (CONTROLS, the deck, the hood, the pad row). A hood row's
+value is out of the layout (`contain: size layout`) over the longest text its
+knob can show, drawn unseen in the same cell (`data-room`, from main's
+`knobRoom`, words.js `longestOf`): so a value changing length under a turning
+control moves no bar and lays out no row but its own. The rows stand in two
+columns from 400 px of hood and three from 720, and in one in a phone's pane
+(`pf-hood-pane`). The well has one
 mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend a native range input under the
@@ -1993,6 +2083,154 @@ or velocity: the offset the last struck held note's velocity wrote on a knob
 at note-on (`noteStruck`, `velocityOffset`), dropped when the note is let go
 or a write to that knob reaches every voice. Velocity is not a move from
 home: the moved bar asks `movedOn` without it.
+
+## A start that fails
+
+A file the app cannot do without may not arrive. `main.js` cannot report its
+own loss, nor that of a module it waits for at its top level, so
+`index.html`'s head does, inline (`__aurStart`, the script `start-guard`,
+which comes before the first file it hears of):
+
+- **What reaches it.** `style.css` lost is its link's `onerror`, and the app is
+  not started on that page (`failed`). The head starts the app with
+  `import("./main.js")`, whose one promise is rejected when `main.js` is lost,
+  when one of the modules it waits for is, and when it stops part way. What
+  `main.js` hears itself it hands over in `startLost`:
+  - the engine's worker lost: `worker.onerror` with no message, before
+    `ready`. Chromium, Firefox and WebKit all send a plain event for a
+    script that did not arrive (or cannot be read), and an `ErrorEvent` with
+    a message for one that threw;
+  - the engine lost: a `boot_failed` marked `lost`, which `worker.js` puts on
+    the files it starts from (`engineFile`: the glue, the binary, and
+    `words.js`, which names a rack's knobs) when one did not arrive;
+  - the modules it waits for later and cannot do without (`needed`:
+    `live-audio.js` with the engine's two files it reads for the voices, and
+    `perform.js`).
+
+  MIDI, explain and booth mode are not needed to play, and their loss fails
+  no start: it is a warning in the console (`spare`), and PERFORM waits on
+  none of them.
+- **What does not.** A browser that will not run the engine, a worker that
+  throws, a restore or a fill that throws: no file is lost, the connection
+  has nothing to do with it, and the strip says what went wrong in words of
+  its own. An import is the one case that can't be told apart: it is rejected
+  whether its file was lost or it threw as it ran, so `main.js` stopping part
+  way is said as a loss too.
+- **One reload, then the message.** The first failure loads the page once
+  more, which asks for every file again whichever it was. Asking again in
+  place was the other way: Chromium and WebKit do ask again for a module whose
+  import failed, but a module that has already run and failed cannot be run
+  again (`main.js` itself), and the worker's failure would need a path of its
+  own. The page never reloads itself twice running: `sessionStorage` holds a
+  mark from the reload until the veil is down or the failure has been said,
+  and where it can't be kept the page doesn't reload. It asks the server for
+  itself first (a `HEAD`), because a reload with no server to answer puts the
+  browser's own error page where the veil is. The question can be lost as the
+  file was: a server too busy to take a connection drops the next one too. So
+  it is asked once more, 250 ms later (in 40 starts on `python3 -m
+  http.server` one question was lost: asked again at once it was lost too,
+  and 50 ms later it was answered). With no answer a second after the
+  first question, or with two lost, the failure is said.
+- **The veil says it.** *Auracle didn't load. Check your connection, then
+  reload.* in a live region, with RELOAD focused and everything behind the
+  veil inert. It is over everything the app may have opened by then (⌘K's
+  list is, at a level), and needs no stylesheet: the rest of the page, and
+  what the veil said while it waited (`data-wait`), are put out of sight by
+  `hidden`. No key reaches the app: the head's listeners are the first on
+  the page, and once the failure is said they stop every key there. RELOAD's
+  own keys are the browser's.
+- **It stays.** `startLost` ends the engine worker, but a `main.js` that
+  stopped part way leaves one running, and its `playable` still arrives. So
+  `dropBootVeil` asks the guard (`up`), which says no once a failure has
+  reached it, and `playable` goes no further: nothing is dealt, and no warm
+  start opens. The veil never lifts, so nothing is saved (`saveNow`).
+- **No clock.** Nothing decides that a start has failed by how long it has
+  taken; a slow file is waited for.
+- **A page being left fails nothing, except on an iPhone or iPad.** Safari
+  fails every import still on its way when the page is left or reloaded. From
+  `beforeunload` on, a failure is set aside, and heard only if the page is
+  still there 5 s later, when the page counts as staying again (the link was a
+  download); a page left while the server is being asked for it is not
+  reloaded either. What else is cut off on a page that is going, or whose
+  start has failed (`ending`), is not thrown: Safari ends the voices'
+  `addModule` that way. Safari on iOS sends no `beforeunload`, and its
+  `pagehide` comes only as the next page arrives, so nothing tells the guard
+  in time: leaving in the middle of a start shows the message until then.
+- **Once the veil is down** nothing is reloaded under the player's hands. The
+  voices or PERFORM lost then put *Part of Auracle didn't load…* in the
+  strip, with RELOAD.
+- **A `boot_failed` that is no lost file** drops the veil and names the error
+  in the strip. Before `playable` the engine may hold half of the session, so
+  autosave stops for the visit (`keepSession`: `saveBlocked` is
+  `"unrestored"`), unless it is a first visit, which has no session to write
+  half of one over. After `playable` the restore is over and saving is as it
+  was: on, or off already for a save this build could not read. One
+  after it that is not `filling` (below) took the engine with it, and is said
+  as the crash it is.
+- **A fill that stops with the app up** is `filling` on that `boot_failed`: the
+  engine answers, and what is missing is the rest of the pool. The strip says
+  *The pool stopped filling. You can still play, pick and save.*, with RELOAD
+  (`sayFillStopped`, #661); without its second sentence where a save can't
+  land, and while a save is failing the strip stays the save's until one
+  does. The pool is then done arriving as it is after `filled`
+  (`poolArrived`): the bank lists every sound that joined, and POOL's *+N*
+  goes. The error is in the console. A fill, or a restore, that throws as a
+  farm's render is folded in (`runFarm`) fails the same way as one rendered
+  here; a trap there is still a crash.
+- **While saving is off the strip says so.** `saveBlocked` holds why: a save
+  this build cannot read, a crash, a start that failed with the session on
+  its way back. The strip is one slot that other messages take, so `alarm`
+  itself adds *Your session is as it was last saved, and nothing since then
+  is being written.* to whatever goes up, unless its own words say it, and
+  puts back what stands for the visit (`stays`) when a question or a muted
+  runaway is cleared.
+- **A save that is refused says so** (`saveFailed`), once for as long as the
+  strip says anything. If something else took the strip and was cleared, the
+  next refusal says it again.
+- **Nothing deletes a saved session, or writes over it, until a restore of it
+  has finished or it has a copy.** A restore has finished at `playable`; a copy
+  is known to exist once an `idbPut` of it resolved true; or the player was
+  told plainly that there is none and chose it. A restore that finished has
+  not always brought everything back. A pick that can't be read is dropped, and
+  said (`repaired`); a sound that fails its check is dropped, and a field that
+  a later build added is passed over, with nothing said. `savedSession` holds
+  what became of the session this page booted from, apart from why saving is
+  off, which a later crash changes: `"back"` from `playable`, `"unread"`, or
+  nothing yet.
+  - One this build can't read is copied as `state-quarantine-…` before
+    anything else is written (`keepCopy`). The strip says that it is kept, and
+    offers **start fresh**, only once the copy has landed. Refused (the
+    browser's storage is full), the strip says that instead, and *try again*
+    tries the copy again.
+  - Reset over such a save tries for the copy too (`recordKept`), and with
+    none resets nothing. Booth mode's New visitor starts again and leaves the
+    save where it is.
+  - The first save of a visit copies what it booted from to `state-prev`.
+    Refused, the save goes on where the session is back or the quarantine has
+    its copy (`recordSafe`): not saving would lose what was picked and saved
+    since. What the restore mended, dropped or passed over goes then. The strip
+    says nothing of that copy, only of a save that is refused itself; and once
+    a save has landed the copy is not tried again. A record that is not back
+    (one with no session this build knows of) stays, and the strip says so.
+  - A save left under a name the app had before is taken up only where there
+    is none (`idbGet`'s null). One that could not be read (undefined) is there
+    still, though the visit starts as a first one, whose first save goes over
+    it.
+- **Reset after a restore that did not finish** asks about the session on
+  disk, not the engine's part of it: its counts, a copy of its taste, and its
+  saved sounds kept (`sessionNotRestored`). It needs no engine, so it is the
+  same after a trap, and from ⌘K while the session is still on its way. Only
+  after a crash with the session back does Reset say that the engine has
+  stopped and nothing can be kept.
+- **What a start does not stop at.** A saved setting that is not the shape it
+  was saved in is passed over, by itself, and `init` is still sent. With site
+  data blocked in the browser, where touching `localStorage` throws, a
+  preference is kept for the visit (`pref`, `setPref`).
+
+The guard's rule is unit-tested as it stands in the page
+(`apps/web/tests/start-guard.test.mjs`); which failures the worker marks
+`lost` is `tests/worker/boot_failed.test.mjs`'s; that each reaches the player
+is `tests/web/failure_flows.spec.js`.
 
 ## Timing marks
 
@@ -2687,7 +2925,7 @@ and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
 The lane keeps clear of every control and level heading (#517), but in the
-one case the last rung below describes. Each time a toast comes on screen,
+cases the last rung below describes. Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in
@@ -2695,18 +2933,38 @@ main.js measures what it must keep clear of: every control in the level
 shown and in the stage around it (the rail's stops, the guide pill), the
 level's heading and the lines read with it (PERFORM's head with KEEP/BACK's
 slot, kept while it is empty, and its status line; EVOLVE's question and
-pips, each card's foot with its name, PLAY and PICK, and the line saying
-how the pair was dealt), and the teaching strips and panels
-(`LANE_CONTROLS`, `LANE_HEADS`, `LANE_STRIPS`, `LANE_COLUMNS`). What it may
-stand over is a level's picture (`LANE_PICTURES`: PERFORM's well, an EVOLVE
-card's well, the rack, TASTE's map, LEARNING's panels), wholly inside one
-and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
+pips, each card's foot with its name, PLAY and PICK, and the lines saying
+how the pair was dealt and what the model guessed), and the teaching strips
+and panels, TASTE's track of taste over time among them, its label with it
+(on a narrow map with the height for it the label is a row of its own over
+the track) (`LANE_CONTROLS`, `LANE_HEADS`, `LANE_STRIPS`, `LANE_COLUMNS`).
+What it may stand over is a level's picture (`LANE_PICTURES`: PERFORM's
+well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels),
+wholly inside one and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
 picks the free spot nearest the stage's bottom right, lining the toast up
-against the edges of what it measured. So at 1440 × 900 a pick's receipt
-on PERFORM stands over the floor of the well, under the sound's face, and
-on EVOLVE over the foot of card B's well, above its PLAY and PICK, where it
-used to cover EVOLVE POOL and *what each generation did*; at 1280 × 720 on
-PERFORM it used to cover rows of UNDER THE HOOD and the rail's PATCH stop.
+against the edges of what it measured. B in PERFORM's well, while it holds an
+offer or grows one, is kept clear of too, its face, its label and its words
+(`LANE_FACES`), but after every control: with B up, the steps below are tried
+clear of B's whole box first, then over it. Between the two, on a wider screen
+than a phone's, they are tried clear of the two faces as they are drawn and of
+B's words (`drawn`): a face is whole in its slot at its own proportions, its
+vessel's box the same for every sound (`FACE_OPTS`), so in a slot taller than
+it needs the well over it is empty. That is a tablet held upright: at
+768 × 1024 with the keys on two lines, about 120 px between the corner's
+buttons and the sound's face, and no other band is left; there and at 810 × 1080 the toast
+stood on B's words. The well is 241 px wide there (220 in the wider letters of
+Chromium on Linux), since PERFORM's controls keep their width on a tablet
+(#529), so on a screen wider than a phone's a toast may be as narrow as
+`LANE_BESIDE` (200 px) inside a picture, once nothing wider is free of every
+control: NEXT's stands over the faces, 225 px wide (204), where it stood on
+two of UNDER THE HOOD's rows. (With the guide pill gone the well at 810 × 1080
+is taller, and the toast stands between the two floors and B's words.) In a
+wider well the faces fill their slots, and the toast stands over the well's
+floor as before. So at 1440 × 900 a pick's receipt on PERFORM stands over the
+floor of the well, under the sound's face, and on EVOLVE over the foot of card
+B's well, above its PLAY and PICK, where it used to cover EVOLVE POOL and
+*what each generation did*; at 1280 × 720 on PERFORM it used to cover rows of
+UNDER THE HOOD and the rail's PATCH stop.
 The toast's own size is watched too (a line more, its counter), and a
 change under it does not move it while the pointer rests on it or a finger
 is on it (ADR-025): it moves when the hand leaves. A mouse or a pen counts
@@ -2721,9 +2979,9 @@ between such controls (`bannerColumn` in toasts.js: a control within the
 picture's height, at least half as tall, reaching to within `LANE_INSET`
 of a side), still clear of every control and the guide pill. That is
 PATCH's rack while the patch is wider than the well (#519): its edges
-(*n ›*, *‹ n*) run down the well's sides from 48 px below its top to 48 px
-above its foot, and a banner across the screen meets them at every height
-but the well's top, 32 px of free band where one row needs 46. The banner
+(*n ›*, *‹ n*) run down the whole of the rack's sides, between the line along
+the well's top and its foot, and a banner across the screen meets them at
+every height. The banner
 stands left of *n ›*, over the rack's floor above its foot: at 21 to 325
 px across at 390 × 844 (the edge from 333) and 21 to 310 at 375 × 667
 (from 318), and between the two edges once the camera is inside the patch
@@ -2738,30 +2996,80 @@ steps down until one is:
 1. the guide pill gives way while the toast stands over it, its place
    kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
-   accessibility tree. Measured on PERFORM: at 375 × 667 in each of the
-   well's modes, where the band under the pads is the pill's; at 390 × 844
-   with the XY pad or HOW IT WORKS up; at 844 × 390 for a short toast with
-   the XY pad up; and, for some toasts, at 1280 × 720 with the XY pad up;
+   accessibility tree. Measured on PERFORM with a pick's receipt (46 px on
+   a phone, its action under its words): at 360 × 640, 375 × 547, 375 × 667
+   and 390 × 664 in each of the well's modes (a well 61 to 88 px tall has no
+   band for it under the corner's buttons), and at 312 × 675 (a 390 × 844
+   phone with its text at 125%), there and at 360 × 640 as one row (below);
+   at 390 × 844 and 430 × 932 with the XY pad up, and at 390 × 844 with HOW
+   IT WORKS; at 360 × 640, 375 × 667, 390 × 664 and 390 × 844 with the
+   keys' drawer up, in the band between the pads and the keys (55 to 64 px
+   since #520 kept WANDER's dial the pads' height); and at 844 × 390 and
+   874 × 330 with the face or the XY pad up, and at 844 × 390 with the keys
+   up. A short toast (one line, no action) with the
+   XY pad up takes this rung at 667 × 375, and stands free at 844 × 390;
 2. on a phone held upright, the banner is one row (`.toasts.tight`): its
    words (two lines at most, the phone's clamp on them) beside its action
-   rather than over it, which is what the band under PERFORM's pads holds
-   at 375 × 667;
+   rather than over it (on PERFORM at 312 × 675 and 360 × 640, in the
+   pill's band);
 3. elsewhere, the toast is narrowed to the inside of a picture, the
    nearest its corner first, down to `LANE_NARROWEST` (240 px): PERFORM's
    well on a phone on its side, a little narrower than a toast, with the
-   controls filling the rest;
+   controls filling the rest; or to EVOLVE's foot between **ANOTHER PAIR** and
+   **EVOLVE POOL**, where a phone on its side has nothing free under the foot
+   (667 × 331). The room is measured between the two buttons: the forecast
+   (`#duel-pred`) is a line of its own under **ANOTHER PAIR** there, kept
+   clear of like the level's heading, and its line is reserved while it is
+   empty, as wide as the longest forecast (`FORECAST_LONGEST`), so its words
+   move neither the buttons nor the receipt;
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
-5. then it keeps clear of the strips and panels, as it did before #517,
-   and failing that stands in its corner.
+5. on a phone held upright, the banner over B or the sound's face,
+   beside the buttons in the well's corner (`besideCorner` in toasts.js:
+   controls of any height, the first within twice `LANE_INSET` of the
+   picture's side), in 200 px or more (`LANE_BESIDE`): at 360 × 640 with the
+   guide pill gone, where 37 px are left between those buttons and BLEND and
+   a banner needs 46. It is 219 px wide there and 81 tall, its action under
+   its words. Then there as one row (46 px, its words on two lines beside
+   its action): at 375 × 547 with the pill gone, whose well is 82 px tall,
+   while BLEND is up. With HOW IT WORKS up and the pill gone it stands there
+   on every phone held upright;
+6. then it keeps clear of the strips and panels, as it did before #517,
+   and of EVOLVE POOL with its STOP (so at 568 × 320 and 320 × 454, and
+   while a generation breeds at 667 × 331 and with a notch at 812 × 375, a
+   receipt stands over **CIRCUIT** and **PATCH**), and failing that stands
+   in its corner.
 
-The last rung is reached with the keys' drawer up on a small phone: PERFORM
-then keeps no band a toast fits (at 375 × 667 the band under the pads is
-37 px, a one-row banner 46), and the toast stands above the pads, over the
-foot of the second row of knobs (their labels and the lower edge of their
-dials, their middles still pressed); on a phone on its side it stands over
-the knobs' labels. Nothing is free there to move it to.
+On EVOLVE a toast on screen moves only off something that has come under it
+(`laneStays`), never back into room that has opened. A receipt stands seven
+seconds, long enough for the next pair, its forecast and a whole generation,
+and at 740 × 360 it stood in six places in them: it went from the foot to card
+B and back as the bar's words grew and went, and a tap where **NOT WHAT I
+MEANT** had just been took B in hand. So a pair still sliding in is measured
+where it will stand (`restingRect`); EVOLVE POOL's bar and STOP take their
+whole width from the press to the generation's end, the widest the bar can say
+standing unseen in it (`renderEvolveBtn`, `.eb-room`: 252 px on a phone on its
+side, where what a walk came back as stands under its count; upright they have
+half of the foot, whatever the bar says); and the receipt moves at most once,
+as a generation begins.
+
+The last rung is reached with the keys' drawer up on a phone with larger
+text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
+stands above the pads, over the foot of the second row of knobs (their
+labels and the lower edge of their dials, their middles still pressed). A
+pick's receipt reaches it, on a phone held upright, with the XY pad up or
+the keys up once the pill has gone (at 402 × 725 with the keys up it stands
+free), and on a phone on its side with the XY pad or HOW IT WORKS up (the
+XY pad with the pill up takes the pill's band at 844 × 390 and 874 × 330)
+and with the keys up. It stands over the controls' names and lines there (at
+667 px wide over the foot of XY and stage mode too, their middles free), as
+on main before #520. With the face up it stands free of every control at
+375 × 547, 375 × 667, 390 × 664, 402 × 725, 667 × 331, 667 × 375, 844 × 390
+and 874 × 330, the pill up or gone, with an offer in B or nothing there. At 1280 × 720 with the XY pad up the
+receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
+PATCH stop, also as before; a short toast stands free. Nothing is free
+there to move it to.
 
 On a phone held upright the toast is a banner across the screen, so only
 its height is chosen: the free band nearest the foot of the level, over the
@@ -2777,8 +3085,16 @@ EVOLVE's pips and its small TASTE map. On a phone on its side a banner as
 wide as the screen finds no band clear of the controls beside the well, so
 the toast there is as wide as its words and placed as on a desk, left of
 the levels' stops.
-`toasts_keep_clear.spec.js` holds all of this at 1440 × 900, 1280 × 720,
-820 × 1180, 390 × 844, 375 × 667 and 844 × 390.
+`toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at
+1440 × 900, 1280 × 720, 820 × 1180, 390 × 844, 375 × 667 and 844 × 390, and
+on EVOLVE also at 874 × 330 and 667 × 331 (an iPhone's Safari with its bars
+showing), 740 × 360, 568 × 320, and 874 × 330 and 812 × 375 with a notch.
+NEXT's toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 547,
+375 × 667, 390 × 664, 402 × 725 and 390 × 844, and at 768 × 1024 and
+810 × 1080 (tablets held upright). On one taller for
+its width (744 × 1133, 820 × 1180, 834 × 1112) the toast stands in the band
+over the controls, clear of the well; `.pf-right`'s gaps are 12 px there, not
+16, to keep that band with the line under the pads.
 
 The controls drawn on TASTE's map and PATCH's rack are not kept clear of
 (`LANE_SURFACES`): their sounds and modules reach to every corner, and there

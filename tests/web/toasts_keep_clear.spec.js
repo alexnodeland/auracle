@@ -23,18 +23,40 @@
 // - No other control the level shows (every button, slider, tab or field in
 //   it, on the rail and in the guide pill) is reached through the toast,
 //   and no control's box meets the toast's: the toast stands clear of them,
-//   or, where nothing is free (PERFORM at 375 × 667), the guide pill gives
-//   way while it stands over it, unseen rather than covered: its × out of
-//   reach, its step still a status a screen reader hears.
+//   or, where nothing is free (PERFORM at 375 × 667, whose well is too
+//   short to hold it, asked here with the XY pad up, opened from the
+//   keyboard under the receipt), the guide pill gives way while it stands
+//   over it, unseen rather than covered: its × out of reach, its step still
+//   a status a screen reader hears.
 // - The toast covers none of the level's heading (HEADS: its title, PERFORM's
-//   share button and KEEP/BACK, EVOLVE's pips and line and its small map),
+//   share button and KEEP/BACK, EVOLVE's pips and line and its small map, and
+//   the two lines in its foot: how the pair was dealt, and the forecast),
 //   each of which must be in the level (a phone hides EVOLVE's title).
 // - On a phone held upright at PATCH, with the patch wider than the well,
 //   the toast stands clear of the edges (*n ›*, and *‹ n* once a tap on
 //   *n ›* brings it up under the toast), which are controls like any other,
 //   and on PATCH's first visit the guide pill does not give way to it.
+// - On a phone on its side (667 × 331 and 874 × 330, in Safari with its bars,
+//   and 844 × 390) the receipt covers nothing of EVOLVE after the first pick,
+//   and nothing once the model has fitted and forecasts each pair, the longest
+//   forecast it writes included, the forecast's words among what it must not
+//   cover. (The forecast widened the box beside the receipt's slot, which was
+//   then not offered, and from the seventh pick on the receipt stood over
+//   EVOLVE POOL.) The other levels are not claimed at the first two. Where
+//   nothing on EVOLVE is free it covers CIRCUIT and PATCH alone: at 568 × 320,
+//   and, while a generation breeds, at 667 × 331 and at 812 × 375 with a notch.
+// - There, and at 740 × 360 and with a notch at 874 × 330, the receipt keeps
+//   its place as the next pair slides in and as its forecast comes, and moves
+//   once at most from the pick to the end of a generation begun under it: off
+//   EVOLVE POOL's bar and STOP as it begins, and not back as it ends. The bar
+//   and STOP keep one size through every word the bar says. The keys brought
+//   up under a receipt leave it above their drawer (740 × 360, 390 × 844).
 // - On a phone, a swipe up on the banner puts it away: the swipe itself
 //   (`.swiped`, which nothing but a swipe adds), not its window running out.
+// - The toast covers none of the label of TASTE's track either (in HEADS,
+//   beside TASTE's title), which says the moment the map shows: on a phone
+//   held upright it is a row of its own over the track, and the banner
+//   stood on it, clear of the ▶ and the track under it (#529).
 // - A change under the receipt (what each generation did, opened from the
 //   keyboard where it stands) does not move it while the pointer rests on
 //   it (ADR-025); it moves clear once the pointer leaves.
@@ -46,13 +68,14 @@
 //   the page changes, so the hold would not show.
 //
 // What it does not claim: anything with the keys' drawer up on a phone,
-// where PERFORM keeps no band a toast fits and it stands over the foot of
-// the knobs (web-runtime.md § Toasts), that a finger held on the banner
+// where on some (on its side, or with larger text) PERFORM keeps no band a
+// toast fits and it stands over the knobs (web-runtime.md § Toasts), that a finger held on the banner
 // holds it as the pointer does (main.js `laneTouched`), anything of what is drawn on TASTE's
 // map or on PATCH's rack, whose sounds and modules reach to every corner (a
 // toast on TASTE lets the pointer through: taste_toast.spec.js), or where
 // exactly the toast stands (toasts.test.mjs holds `placeLane`'s choices).
-const { test, expect, goLevel, landed } = require("./fixtures");
+const { test, expect, goLevel, landed, setKeys, notch } = require("./fixtures");
+const { generation, BAR_WORDS } = require("./evolve_page");
 
 const LEVELS = ["evolve", "perform", "patch", "taste", "learning"];
 
@@ -70,10 +93,10 @@ const FOOT = {
 // edge, are among every control). On a phone the hood is a pane of its own.
 const DESK_FOOT = { perform: [".pf-hood-row"] };
 const HEADS = {
-  evolve: [".ev-title", "#teach-pips", "#teach-copy", "#ev-map"],
+  evolve: [".ev-title", "#teach-pips", "#teach-copy", "#ev-map", "#duel-rule", "#duel-pred"],
   perform: [".pf-title", ".pf-share", ".pf-moved"],
   patch: ["#rack-subject"],
-  taste: ["#view-taste .lv-title"],
+  taste: ["#view-taste .lv-title", "#taste-tlabel"],
   learning: ["#view-learning .lv-title"],
 };
 
@@ -290,9 +313,9 @@ test("a change under a toast waits while the pointer rests on it, and the toast 
 });
 
 /** The guide pill standing aside for the toast (PERFORM at 375 × 667,
- *  where nothing else is free): its × out of reach, and its step still a
- *  status in the accessibility tree, heard as each step comes up
- *  (accessibility.md). Hidden whole, it left the tree. */
+ *  where nothing else is free, with the face or the XY pad up): its × out of reach,
+ *  and its step still a status in the accessibility tree, heard as each
+ *  step comes up (accessibility.md). Hidden whole, it left the tree. */
 async function pillAside(page) {
   const pill = page.locator("#guide");
   await expect(pill).toHaveClass(/\bunder-toast\b/);
@@ -300,12 +323,27 @@ async function pillAside(page) {
   await expect(pill.getByRole("button", { name: "Stop showing these" }), "the pill's ×").toHaveCount(0);
 }
 
+/** PERFORM crowded: the pill standing aside for the receipt with the face
+ *  up; then the XY pad up under it (from the keyboard), where the well, a
+ *  picture the receipt may stand over, was: the receipt covers nothing, the
+ *  pill standing aside for it still, and Esc puts the face back. */
+async function crowdedPerform(page) {
+  await pillAside(page);
+  await page.locator(".pf-xy-btn").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".pf-xy")).toBeVisible();
+  await expect.poll(() => covered(page, "perform", false), { message: "what a pick's receipt covers at perform, the XY pad up", timeout: SETTLE_MS }).toEqual([]);
+  await pillAside(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pf-xy")).toBeHidden();
+}
+
 for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]]) {
   test.describe(`a phone, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
     // What else holds at a level, at this size: the pill standing aside on
     // a crowded PERFORM.
-    const alsoAt = Object.fromEntries(LEVELS.map((l) => [l, crowded && l === "perform" ? pillAside : async () => {}]));
+    const alsoAt = Object.fromEntries(LEVELS.map((l) => [l, crowded && l === "perform" ? crowdedPerform : async () => {}]));
 
     test(`on a phone at ${width} × ${height} a pick's receipt covers no control and no heading at any level, and a swipe up puts it away`, async ({ page, app }) => {
       await app.boot();
@@ -334,6 +372,177 @@ for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]
       for (const dy of [10, 20, 30, 40]) await finger("touchMove", dy);
       await finger("touchEnd");
       await expect.poll(() => swiped.evaluate((el) => ({ swiped: el.classList.contains("swiped"), onScreen: el.isConnected })), { message: "the receipt, swiped up", timeout: 2_000 }).toEqual({ swiped: true, onScreen: false });
+    });
+  });
+}
+
+/** The next pick forecast as a miss all but certain, whose line is the longest
+ *  the page writes: the engine's own probability for A rewritten, the words
+ *  the page's. */
+const missNext = (app) => app.amend({ type: "duel_pred", choseA: true }, { pred: 0.001 });
+const MISS = "it guessed the other · 100% · fairly sure";
+
+/** EVOLVE at its top, as a player finds it: Playwright scrolls a phone's
+ *  level to press what a receipt was over, and what the next one covers is
+ *  another matter there. */
+const atItsTop = (page) => page.locator("#view-evolve").evaluate((el) => { el.scrollTop = 0; });
+
+/** Six more picks, so the model has fitted and forecasts each pair, the lane
+ *  empty after them; then a pick it forecast wrong, its receipt and its
+ *  forecast on screen. */
+async function receiptBesideAForecast(page, app) {
+  await app.teach(6);
+  await expect(page.locator("#toasts .toast"), "the last receipt gone").toHaveCount(0, { timeout: 30_000 });
+  await missNext(app);
+  await goLevel(page, "evolve");
+  await atItsTop(page);
+  await receiptAt(page, app, "evolve");
+  await expect(page.locator("#duel-pred")).toHaveText(MISS, { timeout: 15_000 });
+}
+
+for (const [width, height] of [[667, 331], [874, 330], [844, 390]]) {
+  test.describe(`a phone on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`on a phone at ${width} × ${height} a pick's receipt covers neither EVOLVE POOL nor the forecast, before the first fit and after it`, async ({ page, app }) => {
+      await app.boot();
+      await receiptAt(page, app, "evolve");
+      await expect.poll(() => covered(page, "evolve", false), { message: "what the first pick's receipt covers", timeout: SETTLE_MS }).toEqual([]);
+      await receiptBesideAForecast(page, app);
+      await expect.poll(() => covered(page, "evolve", false), { message: "what a pick's receipt covers beside a forecast", timeout: SETTLE_MS }).toEqual([]);
+    });
+  });
+}
+
+/** What the receipt covers on EVOLVE, and what it covers there but the cards'
+ *  CIRCUIT and PATCH, over which it stands where nothing is free. */
+const coveredAll = (page) => covered(page, "evolve", false);
+/** Of those, what is the receipt's doing while a generation breeds: EVOLVE
+ *  POOL is then its bar and takes no press, which reaches the box round it. */
+const byTheReceipt = async (list) => (await list).filter((said) => !/ reaches #evolve-wrap /.test(said));
+const coveredButCircuit = async (page) => (await covered(page, "evolve", false)).filter((said) => !/#(flip|promote)-[ab]\b/.test(said));
+
+/** Every place the receipt stands from now on, a frame at a time, in
+ *  `window.__stood`: its right and lower edges, which it is placed by. (Its
+ *  left one gives as the lane's counter comes up in it.) */
+const watchReceipt = (page) => page.evaluate(() => {
+  const stood = (window.__stood = []);
+  const look = () => {
+    const holder = document.getElementById("toasts");
+    if (holder.querySelector(".toast:not(.out)")) {
+      const r = holder.getBoundingClientRect();
+      const at = `right ${Math.round(r.right)}, foot ${Math.round(r.bottom)}`;
+      if (stood.at(-1) !== at) stood.push(at);
+    }
+    requestAnimationFrame(look);
+  };
+  look();
+});
+const stood = (page) => page.evaluate(() => window.__stood);
+
+test.describe("the smallest phone on its side, 568 × 320", () => {
+  test.use({ viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true });
+
+  test("at 568 × 320, with nowhere free on EVOLVE, a pick's receipt covers CIRCUIT and PATCH and nothing else", async ({ page, app }) => {
+    await app.boot();
+    await receiptBesideAForecast(page, app);
+    await expect.poll(() => coveredButCircuit(page), { message: "what a pick's receipt covers but CIRCUIT and PATCH", timeout: SETTLE_MS }).toEqual([]);
+  });
+});
+
+// A pick's receipt stands seven seconds, and in them the next pair slides in,
+// the forecast comes, and a generation can begin and end. It went to a card
+// and back as the pair slid in, up 12 to 18 px as the forecast came, and at
+// 740 × 360 from the foot to B's card and back as the bar's words grew and
+// went, B's PATCH under the finger where NOT WHAT I MEANT had just been.
+const BREEDING = [
+  { width: 874, height: 330, over: coveredAll },
+  { width: 740, height: 360, over: coveredAll },
+  { width: 667, height: 331, over: coveredButCircuit },
+];
+const BREEDING_WITH_A_NOTCH = [
+  { width: 874, height: 330, px: 62, over: coveredAll },
+  { width: 812, height: 375, px: 50, over: coveredButCircuit },
+];
+
+/** A pick, the next pair, its forecast and a whole generation, with what must
+ *  hold on the way; the places the receipt stood, from the first. */
+async function throughAGeneration(page, app, over) {
+  await app.filled();
+  await app.teach(6);
+  await expect(page.locator("#toasts .toast"), "the last receipt gone").toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator("#duel-pred"), "no forecast yet").toHaveText("");
+  await missNext(app);
+  await app.stall("refine");
+  const facts = await app.facts();
+  await atItsTop(page);
+  await watchReceipt(page);
+  // The forecast kept back until the receipt stands, the pair slid in.
+  await app.hold({ type: "duel_pred", choseA: true });
+  await pick(page, app);
+  await app.quiet(500);
+  await app.release();
+  await expect(page.locator("#duel-pred")).toHaveText(MISS, { timeout: 15_000 });
+  await app.quiet(200);
+  expect(await stood(page), "where the receipt stood as the pair slid in and the forecast came").toHaveLength(1);
+
+  await page.locator("#evolve-btn").evaluate((el) => el.click());
+  const bar = await generation(page, app, facts);
+  expect(await byTheReceipt(over(page)), "what the receipt covers while a generation breeds").toEqual([]);
+  bar.push(...(await generation(page, app, facts, { end: true })));
+  const rest = bar.pop();
+  expect(rest.says, "the generation ended").toBe("evolve pool");
+  expect(bar.map((b) => b.says)).toEqual([...BAR_WORDS, BAR_WORDS.at(-1)]);
+  expect(new Set(bar.map((b) => b.box)).size, `the bar and STOP keep one size: ${bar.map((b) => b.box).join(", ")}`).toBe(1);
+  await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ }), "the receipt still up").toBeVisible();
+  return stood(page);
+}
+
+for (const { width, height, over } of BREEDING) {
+  test.describe(`breeding on a phone on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`at ${width} × ${height} a pick's receipt moves once at most, off EVOLVE POOL's bar and STOP as a generation begins, and not as it ends`, async ({ page, app }) => {
+      await app.boot();
+      const places = await throughAGeneration(page, app, over);
+      expect(places.length, `where it stood: ${places.join("; ")}`).toBeLessThanOrEqual(2);
+    });
+  });
+}
+for (const { width, height, px, over } of BREEDING_WITH_A_NOTCH) {
+  test.describe(`breeding on a phone with a notch on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`with a ${px} px notch at ${width} × ${height} a pick's receipt moves once at most as a generation begins and ends`, async ({ page, app, browserName }) => {
+      // eslint-disable-next-line playwright/no-skipped-test -- a notch is Chromium's safe-area override (CDP), and no other browser has one
+      test.skip(browserName !== "chromium", "a notch is Chromium's safe-area override (CDP)");
+      await app.boot();
+      await notch(page, px);
+      const places = await throughAGeneration(page, app, over);
+      expect(places.length, `where it stood: ${places.join("; ")}`).toBeLessThanOrEqual(2);
+    });
+  });
+}
+
+// The keys' drawer takes the foot a receipt stands on, and is not one of the
+// level's controls: it is the end of the room.
+for (const { width, height } of [{ width: 740, height: 360 }, { width: 390, height: 844 }]) {
+  test.describe(`the keys brought up under a receipt, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`at ${width} × ${height} the keys brought up as a pick's receipt stands leave it over neither the drawer nor the menu bar`, async ({ page, app }) => {
+      await app.boot();
+      await app.filled();
+      await expect(page.locator("#toasts .toast"), "the last toast gone").toHaveCount(0, { timeout: 30_000 });
+      await pick(page, app);
+      await setKeys(page, "up");
+      const between = () => page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect();
+        const t = box("#toasts");
+        return { overTheKeys: box(".keybar").top - t.bottom >= 0, underTheMenuBar: t.top - box(".menubar").bottom >= 0 };
+      });
+      await expect.poll(between, { timeout: SETTLE_MS }).toEqual({ overTheKeys: true, underTheMenuBar: true });
+      await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ }), "the receipt still up").toBeVisible();
     });
   });
 }

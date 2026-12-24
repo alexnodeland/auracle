@@ -128,3 +128,21 @@ pub(crate) fn reload(e: &Engine) -> Engine {
     let json = serde_json::to_string(&e.export_state()).unwrap();
     restore(e, serde_json::from_str(&json).unwrap())
 }
+
+/// What LOCK KNOBS locks on `tree`'s rack (`lockKnobsAddrs` in
+/// `apps/web/patch.js`): every module and every knob, but an empty modulation
+/// slot and its depth. `tests/worker/locks.test.mjs` holds the page's own
+/// rule to what the tests here say of this one.
+pub(crate) fn lock_knobs(tree: &auracle_grammar::PatchTree) -> Vec<String> {
+    let rack = auracle_grammar::describe(tree);
+    let of = |m: &auracle_grammar::describe::RackModule| -> Vec<String> {
+        let slot = format!("{}/m#mod", m.key);
+        let depth = format!("{}#mdepth", m.key);
+        let open = m.structural_addrs.contains(&slot);
+        let knobs = m.knobs.iter().map(|k| k.addr.clone());
+        let all = m.structural_addrs.iter().cloned().chain(knobs);
+        all.filter(|a| !open || (*a != slot && *a != depth))
+            .collect()
+    };
+    rack.modules.iter().flat_map(of).collect()
+}

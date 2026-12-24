@@ -17,6 +17,7 @@ import {
   onApple,
   platformKeys,
   fittedFrom,
+  nothingYet,
   modelTag,
   modelTagParts,
   pairGuess,
@@ -50,6 +51,8 @@ import {
   panelCount,
   walkSaid,
   walkLabel,
+  WALK_SAID_LONGEST,
+  FORECAST_LONGEST,
   belowNote,
   fromLine,
   bredLine,
@@ -109,6 +112,12 @@ import {
   knobNames,
   knobCaption,
   CAPTION_CHARS,
+  CAPTION_LINE,
+  captionParts,
+  keepTogether,
+  placeTitle,
+  longestOf,
+  rackKnobNames,
 } from "../words.js";
 import { readFileSync } from "node:fs";
 
@@ -141,6 +150,9 @@ test("the forecast names the side it guessed, at the probability it gave it", ()
   assert.equal(forecastLine(0.38), "it guessed the other · 62% · leaning");
   assert.equal(forecastLine(0.52), "it guessed this · 52% · a hunch");
   for (const p of [0.1, 0.38, 0.5, 0.72, 0.99]) voiced(forecastLine(p));
+  // The line keeps this one's room while it is empty (`#duel-pred`).
+  assert.equal(forecastLine(0), FORECAST_LONGEST);
+  for (let p = 0; p <= 1; p += 0.01) assert.ok(forecastLine(p).length <= FORECAST_LONGEST.length, forecastLine(p));
 });
 
 test("TAUGHT's tooltip breaks the count down by kind", () => {
@@ -249,7 +261,14 @@ test("⚡'s refusals name the sound and the true bar", () => {
   assert.match(evolveRefusal("duplicate", "Glass Pad"), /already holds/);
   assert.match(evolveRefusal("no_move", "Glass Pad"), /came back unchanged/);
   assert.match(evolveRefusal("unknown_seed", "Glass Pad"), /^Glass Pad isn’t in the pool any more/);
+  // With everything locked and no empty slot, going again can't help: only a
+  // walk that found nothing says so, and every other reason keeps its words.
+  assert.equal(evolveRefusal("no_move", "Glass Pad", { full: true }), "No empty modulation slot to add to. Unlock a knob or a module, then try again.");
+  for (const r of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted"]) {
+    assert.equal(evolveRefusal(r, "Glass Pad", { full: true }), evolveRefusal(r, "Glass Pad"));
+  }
   for (const r of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted", "no_move", undefined]) {
+    voiced(evolveRefusal(r, "Glass Pad", { full: true }));
     voiced(evolveRefusal(r, "Glass Pad"));
     voiced(evolveRefusal(r, null));
   }
@@ -273,6 +292,7 @@ test("EVOLVE POOL narrates each walk from the engine's reason, and only a refuse
     // "keep" is PERFORM's Keep pad, and nothing else (voice.md's word table).
     assert.ok(!/\b(keep|kept)\b/.test(walkSaid(0, r)), walkSaid(0, r));
     voiced(walkSaid(0, r));
+    assert.ok(walkSaid(0, r).length <= WALK_SAID_LONGEST.length, `the bar keeps no room for "${walkSaid(0, r)}"`);
   }
 });
 
@@ -351,12 +371,15 @@ test("TASTE and LEARNING say what the model was fitted from, or how far it is", 
   assert.equal(fittedFrom({ fitted: false, left: 3 }), "3 more picks and it fits your taste.");
   assert.equal(fittedFrom({ fitted: false, left: 1 }), "1 more pick and it fits your taste.");
   assert.equal(fittedFrom({ fitted: false, left: 0 }), "Fitting your taste…");
+  // TASTE's, under *What it has learned*, before the first fit.
+  assert.equal(nothingYet(fittedFrom({ fitted: false, left: 6 })), "Nothing yet: 6 more picks and it fits your taste.");
+  assert.equal(nothingYet(fittedFrom({ fitted: false, left: 0 })), "Nothing yet: fitting your taste…");
 });
 
 test("TASTE's and LEARNING's sentences are in the voice", () => {
   const facts = { audio: 18, structural: 26, draws: 500, styles: 2, styles_max: 5, obs_per_style: 20 };
   const all = [
-    fittedFrom({ fitted: true, picks: 18 }), mapFoot(40, 0.312), haloLegend(true), haloLegend(false),
+    fittedFrom({ fitted: true, picks: 18 }), nothingYet(fittedFrom({ fitted: false, left: 3 })), mapFoot(40, 0.312), haloLegend(true), haloLegend(false),
     pickSaid("Glass Pad", "Soft Wash"), pickSaid(null, null), refitSaid(), weightSaid("grit", -0.12, 0.3, true),
     weightsMore(true, 44, 6), weightsMore(false, 44, 6), directionLegend({ r2: 0.16 }), directionLegend(null),
     forecastNote({ expected: 0.64, was: 0.58 }), noForecasts(true), noForecasts(false), stripSaid(1),
@@ -914,6 +937,19 @@ function describedLabels() {
   return out;
 }
 
+/** The title of every module the rack draws, from describe.rs and, for the
+ *  modulation's shapers and pairs, their labels in term.rs. */
+function rackTitles() {
+  const src = rust("describe.rs");
+  const labels = (kind) => [...rust("term.rs").match(new RegExp(`impl ${kind} \\{[\\s\\S]*?fn label\\(self\\)[^{]*\\{([\\s\\S]*?)\\n    \\}`))[1].matchAll(/=> "([^"]+)"/g)].map((m) => m[1]);
+  return new Set([
+    ...[...src.matchAll(/"\w+",\s*"([^"]+)",\s*(?:vec!\[|knobs\b|Vec::new)/g)].map((m) => m[1]),
+    ...[...src.matchAll(/title: "([^"]+)"/g)].map((m) => m[1]),
+    ...labels("ModOp"),
+    ...labels("PairOp"),
+  ]);
+}
+
 test("every knob is named in the rack's words, as describe.rs draws it", () => {
   const drawn = describedLabels();
   for (const [site, label] of drawn) assert.equal(KNOB_LABELS[site], label, `#${site}`);
@@ -972,10 +1008,108 @@ test("a control's caption names two knobs, or one and how many more, and never s
   // A word shared, not the whole name: "chorus rate · lfo rate" says rate twice.
   assert.equal(knobCaption(["chorus rate", "lfo rate"]), "chorus rate +1");
   assert.equal(knobCaption(["mod depth", "depth"]), "mod depth +1");
-  // A module's name is no word of its own ("env / out": the slash).
-  assert.equal(knobCaption(["env / out attack", "decay"]), "env / out attack · decay");
+  // A module's name is no word of its own ("env / out": the slash is not
+  // shared).
+  assert.equal(knobCaption(["a / b", "c / d", "e"]), "a / b · c / d +1");
   // Every caption from a long name fits the line.
   for (const names of [["pitch shift mod depth", "x", "y", "z"], ["compressor threshold", "a", "b", "c"]]) {
     assert.ok(knobCaption(names).length <= CAPTION_CHARS, knobCaption(names));
   }
+});
+
+test("a caption that takes two lines on a phone breaks between its knobs, or between a knob's module and its name, and every part fits a line", () => {
+  assert.deepEqual(captionParts("decay · chorus rate +2", "decay"), ["decay ·", "chorus rate +2"]);
+  assert.deepEqual(captionParts("filter resonance +1", "resonance"), ["filter", "resonance +1"]);
+  assert.deepEqual(captionParts("env / out attack +3", "attack"), ["env / out", "attack +3"]);
+  assert.deepEqual(captionParts("filter 1 cutoff +1", "cutoff"), ["filter 1", "cutoff +1"]);
+  // One knob by its own name, or by a name with no label known: one part.
+  assert.deepEqual(captionParts("mod depth +2", "mod depth"), ["mod depth +2"]);
+  assert.deepEqual(captionParts("cutoff"), ["cutoff"]);
+  assert.deepEqual(captionParts(""), [""]);
+  // Two knobs that would not each stand on a line: the first, and how many more.
+  assert.equal(knobCaption(["depth", "flanger rate", "a", "b"]), "depth +3");
+  assert.equal(knobCaption(["filter 1 cutoff", "mix", "a"]), "filter 1 cutoff +2");
+  // Every caption a rack can give, from the grammar's own words: any one or
+  // two knobs, bare or with any module, numbered or not, and up to two more
+  // (a control turns at most four knobs). Its text is its parts in a line.
+  const labels = [...new Set(Object.values(KNOB_LABELS))];
+  const titles = [...rackTitles()];
+  assert.ok(titles.length > 30 && titles.includes("pitch shift"), `the rack's titles read: ${titles.join(", ")}`);
+  const names = labels.flatMap((label) => [{ module: "", label }, ...titles.flatMap((t) => [t, `${t} 2`]).map((module) => ({ module, label }))]);
+  const long = new Set();
+  const held = (caption, label) => {
+    const parts = captionParts(caption, label);
+    assert.equal(parts.join(" "), caption);
+    for (const part of parts) if (part.length > CAPTION_LINE) long.add(`${part} (${caption})`);
+  };
+  for (const a of names) {
+    const first = knobName(a, true);
+    for (const more of [[], ["x"], ["x", "x"], ["x", "x", "x"]]) held(knobCaption([first, ...more.map((_, i) => `${first}${i}`)]), knobName(a));
+    for (const label of labels) held(knobCaption([first, label, "x", "y"]), knobName(a));
+  }
+  assert.deepEqual([...long], [], "parts longer than a line");
+});
+
+test("a line of phrases breaks between them: its mark keeps to its word, each separator to the phrase before it", () => {
+  assert.equal(keepTogether(DEAL_RULE.random.text), "◇\u00a0random pair\u00a0· a fair test");
+  assert.equal(keepTogether(DEAL_RULE.check.text), "◇\u00a0fair test\u00a0· dealt at random");
+  // Nothing to keep together: the words as they were.
+  assert.equal(keepTogether(DEAL_RULE.bald.text), DEAL_RULE.bald.text);
+  // Read as text, the line is the words it was.
+  for (const { text } of Object.values(DEAL_RULE)) assert.equal(keepTogether(text).replace(/\u00a0/g, " "), text);
+});
+
+test("two modules of one title say which is which, counted left to right as the rack lays them out", () => {
+  // Root-first, depth-first, as the rack describes a patch: the farther
+  // from OUT (`column`), the earlier in the sound's path.
+  const out = { key: "node", title: "filter", column: 0 };
+  const first = { key: "node/0/0", title: "filter", column: 2 };
+  const vco = { key: "node/0/0/0", title: "vco", column: 3 };
+  const amp = { key: "amp", title: "env / out", column: 0 };
+  const rack = [amp, out, first, vco];
+  assert.equal(placeTitle(first, rack), "filter 1");
+  assert.equal(placeTitle(out, rack), "filter 2");
+  // One of its title: its title alone.
+  assert.equal(placeTitle(vco, rack), "vco");
+  assert.equal(placeTitle(amp, rack), "env / out");
+  // One column (two LFOs on one slot's chain): the rack's own order.
+  const a = { key: "node/m/0", title: "lfo", column: 1 };
+  const b = { key: "node/m/1", title: "lfo", column: 1 };
+  assert.deepEqual([placeTitle(a, [out, a, b]), placeTitle(b, [out, a, b])], ["lfo 1", "lfo 2"]);
+});
+
+test("the longest a knob's value gets is found anywhere on its travel, its last thousandths included", () => {
+  // A cutoff: "893 Hz", then "1.06 kHz", then "20.0 kHz".
+  const hz = (x) => { const f = 20 * 1000 ** x; return f < 1000 ? `${f.toFixed(0)} Hz` : `${(f / 1000).toFixed(f < 10000 ? 2 : 1)} kHz`; };
+  assert.equal(longestOf(hz).length, "1.06 kHz".length);
+  // A sustain is nine characters only under a hundredth of its travel
+  // (−119.5 dB to −100.0 dB), just over silence.
+  const sustain = (x) => (x <= 0.001 ? "−∞ dB" : `${(40 * Math.log10(x)).toFixed(1)} dB`.replace("-", "−"));
+  assert.equal(longestOf(sustain).length, "−119.5 dB".length);
+  // One value all along is its own longest.
+  assert.equal(longestOf(() => "50%"), "50%");
+});
+
+test("a rack's knobs are named with their module numbered where it has two of a title, the same names every place reads", () => {
+  const lfo = (key, column, addrs) => ({ key, title: "lfo", column, knobs: addrs.map((a) => ({ addr: a, label: a.split("#")[1] })) });
+  const rack = [
+    { key: "amp", title: "env / out", column: 0, knobs: [{ addr: "amp#attack", label: "attack" }] },
+    { key: "node", title: "filter", column: 1, knobs: [{ addr: "node#cut", label: "cutoff" }] },
+    lfo("node/m/0", 3, ["node/m/0#rate"]),
+    lfo("node/m/1", 3, ["node/m/1#rate"]),
+  ];
+  assert.deepEqual(rackKnobNames(rack), [
+    ["amp#attack", "env / out", "attack"],
+    ["node#cut", "filter", "cutoff"],
+    ["node/m/0#rate", "lfo 1", "rate"],
+    ["node/m/1#rate", "lfo 2", "rate"],
+  ]);
+  // Two LFOs' rates on one control: each said with its number, never "lfo
+  // rate" twice, and the caption the first and how many more.
+  const names = knobNames(rackKnobNames(rack).slice(2).map(([, module, label]) => ({ module, label })));
+  assert.deepEqual(names, ["lfo 1 rate", "lfo 2 rate"]);
+  assert.equal(knobCaption(names), "lfo 1 rate +1");
+  // No rack: no names; a module with no title or label is named "".
+  assert.deepEqual(rackKnobNames(null), []);
+  assert.deepEqual(rackKnobNames([{ key: "x", column: 0, knobs: [{ addr: "x#k" }] }]), [["x#k", "", ""]]);
 });

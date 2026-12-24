@@ -18,7 +18,8 @@ So:
   they don’t share a session.
 - Clearing the site’s data clears your session. So does a browser cleanup that
   includes site storage.
-- A private window gets a session that ends with the window.
+- A private window gets a session that ends with the window. So does a browser
+  set to block the site’s storage.
 
 ## What is kept
 

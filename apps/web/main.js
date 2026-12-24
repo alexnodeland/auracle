@@ -168,13 +168,15 @@ const BUILD = window.__aurBuild || await (async () => {
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
 // and the worker, so each is in the module map when its turn comes. A miss
-// here is not one: the import there asks again and says what went wrong.
+// here is not one: the import there asks again. PERFORM and the voices are
+// needed (`needed`, #629): lost there too, the start has failed. The rest are
+// not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
-  { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
-  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
+  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
+  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
@@ -195,9 +197,9 @@ const { directionsScale, pullMark } = geom;
 const {
   count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal,
   leanSentence, platformKeys, pairGuess,
-  walkSaid, walkLabel, belowNote, fromLine, grownFrom, bredRatings, markWord,
+  walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel,
+  dealRule, jobEta, knobLabel, knobName, keepTogether, longestOf, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -333,6 +335,7 @@ const guide = createGuide({
     perform: "That is the loop. Every offer you hear, then take or pass, teaches it what you like.",
     patch: "That is the patch: turn it, lock what you love, and ⚡ breeds around what you kept.",
   },
+  up: () => $("boot").classList.contains("done"),
 });
 // PATCH's first steps (Plan-008 C2a; they were the bench's one-line tour):
 // play it, turn a knob, lock what you love, ⚡. Each ticks off when it
@@ -1679,7 +1682,8 @@ function setLiveMuted(on) {
 // Two more keys keep this honest:
 //
 // - `state-prev` — the record this page *booted from*, written once per
-//   session on its first save, before `state` is overwritten. Every restore
+//   session on its first save, before `state` is overwritten, where the
+//   browser has room for it (`persistState`). Every restore
 //   migrates and repairs (schema-1 rows converted, out-of-range cells clamped,
 //   unreadable votes dropped) and then the first autosave made that the only
 //   copy. If a conversion is later found wrong, this is where the bytes it
@@ -1696,63 +1700,74 @@ const STATE_VERSION = 2;
 // (`QuotaExceededError`) failed in silence, with the app still reading
 // "saved" to itself. Dropped and reopened if the browser closes it under us.
 let idbConn = null;
+// The connection is open: a save can land. (`idbConn` is a promise, there from
+// the moment one is asked for.)
+let idbUp = false;
 function idbOpen() {
   if (idbConn) return idbConn;
+  let req;
+  try {
+    req = indexedDB.open("auracle", 1);
+  } catch (_) {
+    return Promise.resolve(null); // no IndexedDB at all: run without saves
+  }
   idbConn = new Promise((resolve) => {
-    let req;
-    try {
-      req = indexedDB.open("auracle", 1);
-    } catch (_) {
-      idbConn = null;
-      return resolve(null); // no IndexedDB at all: run without saves
-    }
+    const gone = () => { idbConn = null; idbUp = false; };
     req.onupgradeneeded = () => req.result.createObjectStore("kv");
     req.onsuccess = () => {
       const db = req.result;
       // Another tab upgrading the schema, or the browser reclaiming the
       // connection: let go, and the next call opens a fresh one.
-      db.onversionchange = () => { db.close(); idbConn = null; };
-      db.onclose = () => { idbConn = null; };
+      db.onversionchange = () => { db.close(); gone(); };
+      db.onclose = gone;
+      idbUp = true;
       resolve(db);
     };
-    req.onerror = () => { idbConn = null; resolve(null); }; // private mode etc.
+    req.onerror = () => { gone(); resolve(null); }; // private mode etc.
   });
   return idbConn;
 }
+/** Read one key: null where there is nothing under it, undefined where the
+ *  read failed, which says nothing of what is there. */
 async function idbGet(key) {
   const db = await idbOpen();
-  if (!db) return null;
+  if (!db) return undefined;
   return new Promise((resolve) => {
     let tx;
     try {
       tx = db.transaction("kv", "readonly").objectStore("kv").get(key);
     } catch (_) {
-      return resolve(null);
+      return resolve(undefined);
     }
     tx.onsuccess = () => resolve(tx.result || null);
-    tx.onerror = () => resolve(null);
+    tx.onerror = () => resolve(undefined);
   });
 }
 /** Write one key. Resolves `true` when the transaction *completed* — not when
  *  the request was queued — and reports a refused write instead of dropping
  *  it: a quota the browser has run out of is a condition the player has to be
  *  told about, because every autosave from then on is a save that did not
- *  happen. */
-async function idbPut(key, value) {
+ *  happen. `spare`: a write the session is saved without, refused in the
+ *  console alone. */
+async function idbPut(key, value, { spare = false } = {}) {
   const db = await idbOpen();
   if (!db) return false;
+  const refused = (err) => {
+    if (spare) console.warn(`[auracle] IndexedDB write of "${key}" failed:`, err);
+    else saveFailed(err, key);
+  };
   return new Promise((resolve) => {
     let tx;
     try {
       tx = db.transaction("kv", "readwrite");
       tx.objectStore("kv").put(value, key);
     } catch (err) {
-      saveFailed(err, key);
+      refused(err);
       return resolve(false);
     }
     tx.oncomplete = () => resolve(true);
-    tx.onerror = () => { saveFailed(tx.error, key); resolve(false); };
-    tx.onabort = () => { saveFailed(tx.error, key); resolve(false); };
+    tx.onerror = () => { refused(tx.error); resolve(false); };
+    tx.onabort = () => { refused(tx.error); resolve(false); };
   });
 }
 async function idbDel(key) {
@@ -1773,55 +1788,153 @@ async function idbDel(key) {
 // Why a write was refused, said once and cleared by the next write that
 // lands. The alarm strip is one slot, so this owns it only while the tag is
 // its own — a crash or a quarantine alert must not be wiped by a later save.
+// Once is for as long as there is something in the strip: what took its place
+// and has been cleared since (Reset's question, a muted runaway) left the
+// player with no word of it, and the next refusal says it again.
 let saveAlarmUp = false;
 function saveFailed(err, key) {
   const name = (err && err.name) || "unknown error";
   console.error(`[auracle] IndexedDB write of "${key}" failed:`, err);
-  if (saveAlarmUp) return;
+  if (saveAlarmUp && !$("alarm").classList.contains("hidden")) return;
   saveAlarmUp = true;
   const why =
     name === "QuotaExceededError"
-      ? "This browser’s storage is full, so the session can’t be saved. It keeps running, but nothing since the last save will survive a reload: clear some site data, then"
+      ? "This browser’s storage is full, so the session can’t be saved. It keeps running, but nothing since the last save will survive a reload: clear some other sites’ data, then"
       : `The session couldn’t be saved (${name}). It keeps running, but nothing since the last save will survive a reload:`;
   alarm(`${why} try again.`, {
     label: "try again",
-    run: () => { alarm(null); saveAlarmUp = false; saveNow(); },
+    run: () => {
+      alarm(null);
+      saveAlarmUp = false;
+      // What was refused may be the copy of a save this build can't read, with
+      // saving off until there is one.
+      if (savedSession === "unread" && !copyKey) keepCopy();
+      else saveNow();
+    },
   });
   $("alarm").dataset.tag = "save";
 }
 function saveLanded() {
-  if (!saveAlarmUp) return;
-  saveAlarmUp = false;
-  if ($("alarm").dataset.tag === "save") alarm(null);
+  if (saveAlarmUp) {
+    saveAlarmUp = false;
+    if ($("alarm").dataset.tag === "save") alarm(null);
+  }
+  if (fillUnsaid) sayFillStopped();
 }
 
+// Nothing writes over a saved session, or deletes it, until a restore of it has
+// finished or a copy of it is known to exist, unless the player was told
+// plainly that there is none and chose it. An `idbPut` that resolved true is
+// what makes a copy known. A restore that finished has not always brought all of
+// it back (`savedSession`): with no room for `state-prev`, the rest goes with
+// the first save.
+
 // The record this page booted from, verbatim — what `state-prev` and a
-// quarantine are copies of. Null for a first run.
-let bootRecord = null;
-let bootRecordKept = false;
+// quarantine are copies of. Undefined until it has been read, and null for a
+// first run.
+let bootRecord;
+// `state-prev` holds it, or a save has gone over it without (`persistState`).
+let bootRecordPassed = false;
+// What became of the session in that record, whatever happened to saving
+// since: `"back"` once its restore has finished (`playable`), `"unread"` for one
+// this build cannot read (`restore_failed`), and null until one of those is
+// known. Back is what this build could bring back: a pick it can't read is
+// dropped, and said (`repaired`); a sound that fails its check is dropped, and
+// a field that a later build added is passed over, with nothing said. After a restore that threw or trapped it stays null:
+// the session is on disk and in `bootRecord`, and nowhere else.
+let savedSession = null;
 // Why autosave is off, or null. `"unparseable"`: the save on disk is one this
 // build cannot read, and writing would destroy it (see `restore_failed`).
 // `"crashed"`: the engine is gone, and whatever it would export now is not a
-// session anyone should reload into.
+// session anyone should reload into. `"unrestored"`: the start failed with the
+// session still on its way back (`keepSession`), so the engine runs, and holds
+// part of it at most. `"resetting"`: the record a reset wrote stands until the
+// reload.
 let saveBlocked = null;
-let quarantineKey = null;
+// What the strip says for as long as saving is off, whatever else is on it
+// (`alarm`): it is one slot, and other messages take it.
+const SAVING_OFF = "Your session is as it was last saved, and nothing since then is being written";
+// The key a copy of the record is under, once it is known to exist, and the
+// write on its way.
+let copyKey = null;
+let copying = null;
 
-/** The one place the `state` key is written. */
+/** Where a session is saved as you play. (A reset writes its own record,
+ *  `finishReset`, and a start adopts an older name's where there is none.) */
 async function persistState(record) {
   if (saveBlocked) return;
-  if (bootRecord && !bootRecordKept) {
-    // Before, not after: this must exist by the time `state` is overwritten.
-    bootRecordKept = await idbPut("state-prev", bootRecord);
+  if (bootRecord && !bootRecordPassed) {
+    // Before, not after: a copy must exist by the time `state` is overwritten.
+    // Refused, the save goes on where the session is back or has a copy
+    // (`recordSafe`): not saving would lose what was picked and saved since.
+    // Anywhere else nothing is written, and the strip says so (`saveFailed`).
+    const spare = recordSafe();
+    bootRecordPassed = await idbPut("state-prev", bootRecord, { spare });
+    if (!bootRecordPassed && !spare) return;
   }
-  if (await idbPut("state", record)) saveLanded();
+  if (await idbPut("state", record)) {
+    bootRecordPassed = true;
+    saveLanded();
+  }
+}
+
+/** Copy the record this page booted from under a key of its own: true once
+ *  the copy is known to exist. Refused, the strip says why (`saveFailed`), and
+ *  its *try again* comes back here. */
+function keepCopy() {
+  if (copyKey) return Promise.resolve(true);
+  if (!bootRecord) return Promise.resolve(false); // not read yet
+  if (copying) return copying;
+  saveAlarmUp = false; // a refusal here is said, though one was before
+  const key = `state-quarantine-${Date.now()}`;
+  copying = idbPut(key, bootRecord).then((landed) => {
+    copying = null;
+    if (landed) copyKey = key;
+    // Said where the strip is still this save's; otherwise once it is again.
+    if (alarmStands?.tag === "quarantine") {
+      alarmStands = unreadStrip();
+      if ($("alarm").dataset.tag === "quarantine") alarm(null);
+    }
+    return landed;
+  });
+  return copying;
+}
+
+/** May the record this page booted from be written over, or deleted, as things
+ *  are? Where there was none, its session is back (`savedSession`), or a copy
+ *  of it is known to exist. */
+const recordSafe = () => bootRecord === null || savedSession === "back" || !!copyKey;
+/** The same, with the copy tried for where that is what is missing. */
+function recordKept() {
+  return recordSafe() ? Promise.resolve(true) : keepCopy();
+}
+
+/** What the strip says of a save this build can't read (`restore_failed`).
+ *  That it is kept, and **start fresh**, only once its copy exists; with the
+ *  copy refused, *try again*, and nothing to press while it is on its way. */
+let unreadWhy = "";
+function unreadStrip() {
+  const fresh = { label: "start fresh", run: startFresh };
+  const again = { label: "try again", run: keepCopy };
+  const says = `This build couldn’t read your saved session (${unreadWhy}), so nothing is being saved over it.`;
+  return {
+    text: copyKey
+      ? `${says} It is kept untouched in this browser’s storage as “${copyKey}” (IndexedDB › auracle › kv). ` +
+        `Reload once a newer build is available to try again, or start fresh and keep the copy.`
+      : says,
+    action: copyKey ? fresh : copying ? null : again,
+    own: true,
+    tag: "quarantine",
+  };
 }
 
 /** Autosave is off, and stays off until the player says otherwise. */
 function startFresh() {
+  if (!copyKey || saveBlocked !== "unparseable") return;
   saveBlocked = null;
   alarm(null);
   note(
-    `Starting fresh. The unreadable session is still in this browser under “${quarantineKey}”, where a newer build may be able to read it.`,
+    `Starting fresh. The unreadable session is still in this browser under “${copyKey}”, where a newer build may be able to read it.`,
   );
   saveNow();
 }
@@ -1890,6 +2003,18 @@ function adoptLegacyPrefs() {
       }
     }
   } catch (_) {} // private mode, or a quota that is already full: not fatal
+}
+
+// A preference, read and written. With site data blocked in the browser,
+// touching `localStorage` at all throws, and one read of it at the top of this
+// module stopped the app from starting: a preference is then kept for the
+// visit.
+const prefsHere = new Map();
+function pref(key) {
+  try { return localStorage.getItem(key); } catch (_) { return prefsHere.get(key) ?? null; }
+}
+function setPref(key, value) {
+  try { localStorage.setItem(key, value); } catch (_) { prefsHere.set(key, value); }
 }
 
 // Here, at import time, and not in the boot IIFE at the foot of this file:
@@ -2598,6 +2723,8 @@ const patchView = createPatch({
   guessFace,
   // The model view is up (hold ⌥, or MODEL): the guess's runners-up show.
   modelOn: () => modelOn,
+  // The guess went to a place asked about, or back to the output's.
+  placeAsked: () => renderSpecDock(),
   words: PATCH_WORDS,
   send: (msg) => send(msg),
   visible: () => currentView === "patch",
@@ -2613,6 +2740,9 @@ const patchView = createPatch({
   rackSvg: () => $("rack-svg"),
   rackFrame: () => rackFrame,
   rackBoxes: () => rackBoxes,
+  // Everything the rack draws a box around: the modules, the face at OUT,
+  // an input's fan.
+  rackDrawn: () => [...rackBoxes.values(), ...(rackOut ? [rackOut] : []), ...rackExtras],
   flowing: () => !!$("rack-svg")?.classList.contains("flowing"),
   paintWireDb: (elx, db) => paintWireDb(elx, db),
   renderRack: () => renderRack(),
@@ -2735,7 +2865,11 @@ worker.onmessage = (e) => {
       // The bank is duel-able — not full. Hand the app over now and let the
       // remaining patches land behind it; the fill loop yields to the worker's
       // message queue, so everything below is serviced while it runs.
+      if (bootRecord?.session && !savedSession) savedSession = "back"; // the restore is over
       dropBootVeil();
+      // The start has failed (`dropBootVeil`), and the veil says so: nothing is
+      // dealt, said or opened behind it. The warm start came up over it.
+      if (!booted) break;
       applyStatus(m.status);
       // Sounds kept safe for a recording are listed in the pool's tab.
       if (pendingRepair && pendingRepair.held) send({ type: "held_sounds" });
@@ -2769,14 +2903,18 @@ worker.onmessage = (e) => {
       if (m.restored > 0 && taughtBefore > 0) {
         note(`Welcome back: ${m.restored} sounds and your taste are where you left them.`);
       } else if (
-        !localStorage.getItem("auracle-warmed") &&
-        !localStorage.getItem("auracle-warm-deferred")
+        !pref("auracle-warmed") &&
+        !pref("auracle-warm-deferred")
       ) {
         setTimeout(openWarmStart, 500);
       } else if (m.restored > 0) {
         note(`Welcome back: ${plural(m.restored, "sound")} restored.`);
       } else if (fillTarget > fillPool) {
-        note(`Start picking. ${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`);
+        // What is true at the level it is said at (#531): on EVOLVE there is
+        // a pair to pick; anywhere else (PERFORM, where the app opens) only
+        // that the pool is still filling.
+        const arriving = `${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`;
+        note(currentView === "evolve" ? `Start picking. ${arriving}` : arriving);
       }
       break;
     }
@@ -2805,17 +2943,38 @@ worker.onmessage = (e) => {
       raiseCrew(m.crew);
       break;
     }
-    // Boot threw inside the engine worker, so neither `playable` nor `filled`
-    // is coming. There may be no pool and no engine — but a veil left up
-    // forever tells the user nothing at all, so drop it and say what happened.
+    // Boot threw inside the engine worker, so `filled` is not coming, nor
+    // `playable` if it has not been. With one of the engine's files lost
+    // (`lost`), the start has failed (`startLost`). With the app up and the
+    // engine answering (`filling`), only the rest of the pool is missing; with
+    // the app up and no answer, the fill took the engine with it, a crash, as
+    // it is on the farm (`worker.onerror`). Otherwise (a browser that will not
+    // run it, a restore that threw, a fill that did with too few sounds to
+    // play) there may be no pool, but a veil left up forever tells the user
+    // nothing at all, so drop it and say what happened. Before the veil is down
+    // the engine may hold half a restored session, and must not save it over
+    // the whole one (`keepSession`). Once it is, the restore was over
+    // (`playable` comes after it): what the player does from there is saved, as
+    // ever, for as long as there is an engine.
     case "boot_failed": {
+      if (m.lost) {
+        startLost(m.error);
+        break;
+      }
+      if (m.filling) {
+        if (!booted) break; // as `playable`: the start has failed
+        console.error("[auracle] the pool stopped filling:", m.error);
+        poolArrived(fillPool, fillPool);
+        sayFillStopped();
+        break;
+      }
+      if (booted) {
+        engineCrashed(m.error);
+        break;
+      }
+      keepSession();
       dropBootVeil();
-      // A condition, not a remark: this stays until it is resolved. A 4.2s
-      // toast for a dead engine left a blank instrument with no explanation.
-      alarm(`The audio engine failed to start: ${m.error}`, {
-        label: "reload",
-        run: () => location.reload(),
-      });
+      startFailed(m.error);
       break;
     }
     case "filled": {
@@ -2826,21 +2985,10 @@ worker.onmessage = (e) => {
       bootPct = 100;
       $("boot-fill").style.width = "100%";
       dropBootVeil();
+      if (!booted) break; // as `playable`: the start has failed
       mark("pool-full", { pool: m.status && m.status.pool }, { once: true });
       applyStatus(m.status);
-      fillPool = m.status.pool;
-      fillTarget = m.status.pool_target;
-      poolSettled = true;
-      // A deal still out no longer waits on the fill.
-      sayDealing();
-      // The bank grew behind the app: re-read the instruments over the full
-      // pool. Deliberately *not* a new `duel` unless the table is empty —
-      // re-dealing here would throw away the pair the user is listening to.
-      // Nor after a deal failed: ANOTHER PAIR is its retry (`dealFailed`).
-      send({ type: "taste_views" });
-      if (!currentDuel && !dealing && !dealer.out && !dealer.stuck) dealer.deal();
-      renderFillHint();
-      warmPrewarmPump();
+      poolArrived(m.status.pool, m.status.pool_target);
       break;
     }
     case "saved": {
@@ -2861,22 +3009,19 @@ worker.onmessage = (e) => {
     // was enough to trigger it.
     //
     // Order matters here: the copy lands *before* anything else can write,
-    // and autosave stays off until the player says "start fresh" or reloads
+    // and autosave stays off until the player says "start fresh", which is
+    // offered only once it has landed (full storage refuses it), or reloads
     // (with a newer build, the next boot reads the record where it is).
     case "restore_failed": {
       // Nothing was restored: the engine fills a fresh pool instead.
       if (!booted) $("boot-sub").textContent = bootSubLine(false);
+      savedSession = "unread";
       saveBlocked = "unparseable";
       clearTimeout(saveTimer);
-      quarantineKey = `state-quarantine-${Date.now()}`;
-      if (bootRecord) idbPut(quarantineKey, bootRecord);
-      alarm(
-        `This build couldn’t read your saved session (${m.status}), so nothing is being saved over it. ` +
-          `It is kept untouched in this browser’s storage as “${quarantineKey}” (IndexedDB › auracle › kv). ` +
-          `Reload once a newer build is available to try again, or start fresh and keep the copy.`,
-        { label: "start fresh", run: startFresh },
-      );
-      $("alarm").dataset.tag = "quarantine";
+      unreadWhy = m.status;
+      keepCopy();
+      alarmStands = unreadStrip();
+      alarm(null); // puts up what stands
       break;
     }
     // Which clip each input's sounds with an AUDIO IN are measured with
@@ -3708,6 +3853,7 @@ worker.onmessage = (e) => {
     // The engine is up. It says what the structural ceilings are so the
     // budget readout cannot restate a number the grammar has since moved.
     case "ready": {
+      engineUp = true;
       renderNs = typeof m.ns === "string" && m.ns ? m.ns : null;
       if (m.clip || m.clips) audioIn.clip({ clip: m.clip, clips: m.clips });
       takes.setLimit(m.takeSeconds);
@@ -3984,8 +4130,8 @@ worker.onmessage = (e) => {
       if (m.reason === "stopped") {
         note("⚡ stopped. Nothing was added to the pool.", { replace: "evolve-from" });
       } else if (m.childId > 0) {
-        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine; more
-        // with many locks). It runs on the farm, and the player goes on
+        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine, and
+        // about twice that when LOCK KNOBS sends it round again). It runs on the farm, and the player goes on
         // playing and editing meanwhile — knobs, bypass, place, unplug. If
         // they did edit, the child used to be opened over those edits
         // regardless — gone without a word, and every write still in the
@@ -4026,7 +4172,7 @@ worker.onmessage = (e) => {
         }
         scheduleSave();
       } else {
-        note(evolveRefusal(m.reason, seedName), { replace: "evolve-from" });
+        note(evolveRefusal(m.reason, seedName, { full: pressed?.full }), { replace: "evolve-from" });
       }
       break;
     }
@@ -4181,18 +4327,7 @@ worker.onmessage = (e) => {
       break;
     }
     case "exported": {
-      const blob = new Blob([m.json], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      // The safety copies taken before an import or a reset are named for
-      // what they are, so neither can be mistaken for one the player asked for.
-      a.download = m.reason === "before-import"
-        ? "auracle-profile-before-import.json"
-        : m.reason === "before-reset"
-          ? "auracle-profile-before-reset.json"
-          : "auracle-profile.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const file = downloadProfile(m.json, m.reason);
       if (m.reason === "before-reset" && resetting === "exporting") resetting = "saving";
       // A save the player asked for said nothing: the file landed in the
       // downloads bar, and the app itself was silent. Counted from the file,
@@ -4201,7 +4336,7 @@ worker.onmessage = (e) => {
         fileWaitEnd("download");
         let k = null;
         try { k = kindsInLog(JSON.parse(m.json).log.observations); } catch (_) { /* counted below */ }
-        note(`Downloaded your taste (${a.download}): ${taughtSentence(k || taughtKinds())}.`, { replace: "profile" });
+        note(`Downloaded your taste (${file}): ${taughtSentence(k || taughtKinds())}.`, { replace: "profile" });
       }
       break;
     }
@@ -4433,29 +4568,113 @@ function releaseEverything(message) {
 // `fatal`). Nothing it would export now is a session anyone should reload
 // into, so autosave stops here; the record on disk is the last good one.
 let engineDown = false;
+// The engine has answered `init` (`ready`): its worker and its binary arrived.
+let engineUp = false;
 function engineCrashed(message) {
   releaseEverything(message);
   saveBlocked = "crashed";
   clearTimeout(saveTimer);
   if (engineDown) return; // said once; the strip is already up
   engineDown = true;
+  const kept = noSessionYet() ? "" : `. ${SAVING_OFF}`;
   dropBootVeil(); // a crash behind the veil must not leave a blank screen up
   alarm(
-    `The engine crashed: reload to continue. Your session is as it was last saved, and ` +
-      `nothing since then is being written (${message}).`,
+    `The engine crashed: reload to continue${kept} (${message}).`,
     { label: "reload", run: () => location.reload() },
+    { stays: true, own: true, tag: "crash" },
   );
-  $("alarm").dataset.tag = "crash";
 }
+/** A first visit that is not up yet: there is no session, on disk or here. */
+const noSessionYet = () => !booted && bootRecord === null;
 worker.onerror = (e) => {
-  engineCrashed(String((e && e.message) || e || "unknown error"));
+  // A script the browser could not load is a plain event with no message, in
+  // Chromium, Firefox and WebKit: nothing has run, so nothing crashed, and
+  // the start has lost a file. One that threw carries its error's message.
+  if (!engineUp && !(e && e.message)) return startLost("worker.js did not load");
+  engineCrashed(String((e && e.message) || "unknown error"));
 };
 worker.onmessageerror = () => {
   engineCrashed("a message from the engine could not be read");
 };
 
+// ---------- a start that fails ----------
+// A file the app cannot do without was lost (#629). index.html's head has the
+// failure from here (`__aurStart`): it reloads the page once, and says so on
+// the veil if that fails too, as it does for a lost main.js or module, which
+// this file never lives to report. The engine is let go first: with the voices
+// or PERFORM lost it may be running, and its `playable` would lift the veil
+// off what it says. The veil never lifts, so nothing is saved (`saveNow`).
+// With the veil already down (a slow file lost while you play) nothing is
+// reloaded under your hands: the strip says what is missing.
+function startLost(reason) {
+  const start = window.__aurStart; // absent under a page cached from before it
+  if (start && !booted) {
+    worker.terminate();
+    for (const f of [...farmWorkers]) farmReap(f);
+    start.lost(reason);
+    return;
+  }
+  console.error("[auracle] a file did not load:", reason);
+  keepSession(); // a restore may still be on its way
+  dropBootVeil();
+  startFailed(reason, $("boot-lost")?.dataset.part);
+}
+/** Saving goes off for the visit when a start fails before the app is up: the
+ *  engine may hold part of the session it was bringing back, and that must not
+ *  go over the whole one. Not on a first visit, which has none; and a save
+ *  that is off already keeps its own reason. */
+function keepSession() {
+  if (booted || saveBlocked || noSessionYet()) return;
+  saveBlocked = "unrestored";
+  clearTimeout(saveTimer);
+}
+/** Said in the strip, a condition and not a remark: a 4.2 s toast for a dead
+ *  engine left a blank instrument with no explanation. */
+function startFailed(reason, said = `The audio engine failed to start: ${String(reason).replace(/[.\s]+$/, "")}.`) {
+  alarm(said, { label: "reload", run: () => location.reload() }, { stays: true });
+}
+// The fill's word waits for the strip (`sayFillStopped`).
+let fillUnsaid = false;
+/** The fill stopped (`boot_failed`, `filling`): the app is up and the
+ *  engine answers, so what is missing is the rest of the pool. The error is in
+ *  the console. *Save* is said only where a save can land: not with saving
+ *  off (`alarm` says that), nor in a browser that keeps nothing. While a save
+ *  is failing the strip stays the save's, which is worse news and which RELOAD
+ *  would lose; this is said once one lands. */
+function sayFillStopped() {
+  fillUnsaid = saveAlarmUp;
+  if (fillUnsaid) return;
+  alarm(
+    `The pool stopped filling.${saveBlocked || !idbUp ? "" : " You can still play, pick and save."}`,
+    { label: "reload", run: () => location.reload() },
+    { stays: true },
+  );
+}
+/** Something the app cannot do without, on its way (`loading`). Lost, the start
+ *  has failed, and what waits on it waits for good: there is nothing for it to
+ *  go on with. `lost` says whether an error is that (an import's is taken to
+ *  be: a module that throws as it runs is rejected the same way); any other
+ *  is thrown as it was, unless the page is done with (`ending`): Safari cuts
+ *  the voices' worklet off as a failed start reloads the page. */
+function needed(loading, lost = () => true) {
+  return loading.catch((err) => {
+    if (lost(err)) startLost(err);
+    else if (!window.__aurStart?.ending()) throw err;
+    return new Promise(() => {});
+  });
+}
+/** A module the app plays without (MIDI, explain, booth mode), on its way.
+ *  Lost, it is missing and nothing else is: the console says so, and what
+ *  waits on it waits for good. */
+function spare(loading) {
+  return loading.catch((err) => {
+    console.warn("[auracle] going on without a module:", err);
+    return new Promise(() => {});
+  });
+}
+
 let status = { observations: 0, generation: 0 };
-let hasPlayed = !!localStorage.getItem("auracle-played");
+let hasPlayed = !!pref("auracle-played");
 
 // ---------- what TAUGHT counts ----------
 // What you have taught it, from the moment you teach it: picks, stars and
@@ -4553,11 +4772,11 @@ function applyStatus(st) {
   // vote at all — after that it lives in ⋯ only.
   if (
     st.observations >= 3 &&
-    localStorage.getItem("auracle-warm-deferred") &&
-    !localStorage.getItem("auracle-warmed") &&
-    !localStorage.getItem("auracle-warm-reoffered")
+    pref("auracle-warm-deferred") &&
+    !pref("auracle-warmed") &&
+    !pref("auracle-warm-reoffered")
   ) {
-    localStorage.setItem("auracle-warm-reoffered", "1");
+    setPref("auracle-warm-reoffered", "1");
     note("Picking 3 sounds you’d reach for teaches it 18 picks at once.", {
       undo: openWarmStart,
       undoLabel: "pick 3",
@@ -4626,13 +4845,18 @@ function renderTeach() {
   // TAUGHT that pairs are), so the line and the menubar move on the same
   // click, and stars and cuts never read as picks.
   const n = picksMade();
+  const left = FIT_EVERY - into;
+  const toRedraw = `${left} more pick${left > 1 ? "s" : ""} and it redraws your taste map.`;
   if (n === 0) {
-    copy.innerHTML = "Play both. Pick the one you’d reach for.";
+    // The question is the headline's, said once (#531): under it the line
+    // counts to the redraw, as it does after a pick. Where the headline is
+    // not drawn (a phone: the bar along the bottom names the level), the
+    // line asks it instead (style.css, `.teach-ask`).
+    copy.innerHTML = `<span class="teach-ask">Play both. Pick the one you’d reach for.</span><span class="teach-count">${toRedraw}</span>`;
   } else {
-    const left = FIT_EVERY - into;
     copy.innerHTML = left === FIT_EVERY
       ? `<b>${n}</b> ${n === 1 ? "pick" : "picks"} in. Every ${FIT_EVERY} it redraws your taste map.`
-      : `${left} more pick${left > 1 ? "s" : ""} and it redraws your taste map.`;
+      : toRedraw;
   }
 }
 
@@ -5071,7 +5295,7 @@ function firstNotePlayed() {
   guide.done("patch-play");
   if (hasPlayed) return;
   hasPlayed = true;
-  localStorage.setItem("auracle-played", "1");
+  setPref("auracle-played", "1");
   renderNextStep();
 }
 
@@ -5203,21 +5427,34 @@ function dropToast(el) {
 //    there after a turn, and its status line; EVOLVE's question with its
 //    pips, each card's foot (its name, PLAY and PICK: a row, however short
 //    the name) and the line saying how the pair was dealt; PATCH's, TASTE's
-//    and LEARNING's heads; the guide pill;
+//    and LEARNING's heads, with the line along the top of PATCH's well; the
+//    guide pill;
 //  - the teaching strips and the panels that open over the stage or beside
 //    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
 //    over by hand (#517: EVOLVE's footer was not among them, and the receipt
-//    of every pick covered EVOLVE POOL).
+//    of every pick covered EVOLVE POOL), and TASTE's track of taste over
+//    time along the map's foot, its label with it: on a narrow map with the
+//    height for it the label is a row of its own over the track, neither a
+//    control nor a head, and a phone's banner stood on it (#529).
+//  - B in PERFORM's well while it holds an offer or grows one (LANE_FACES):
+//    its face, its label and its words are what the player is deciding on,
+//    so a toast stands over them only where nowhere else is free of every
+//    control (it takes no press, and a control comes first).
 // What it may stand over is a level's picture (LANE_PICTURES): PERFORM's
 // well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels;
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
+const LANE_FACES = [".pf-offer", ".pf-offer-body"];
+// The two faces and B's words, as they are drawn (`drawn`).
+const LANE_DRAWN = [".pf-faces .pf-face > img.face"];
+const LANE_WORDS = [".pf-offer-label", ".pf-offer-body"];
 const LANE_SURFACES = "#taste-crt, #rack-svg";
-const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", ".duel-deal", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
+const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", "#pt-top", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
 // Every `.duel-controls`, not the first: B's buttons are the ones at the
-// lane's edge.
-const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", ".pf-pads", "#taste-foot", ".lineage-strip", "#pt-foot", "#tray"];
+// lane's edge. EVOLVE POOL among them: with nowhere free at all (EVOLVE on a
+// 568 x 320 phone) a receipt stands over CIRCUIT and PATCH, not over it.
+const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", "#evolve-wrap", ".pf-pads", "#taste-foot", "#taste-time", ".lineage-strip", "#pt-foot", "#tray"];
 const LANE_COLUMNS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
 // On a phone held upright (#134) the toast is a banner as wide as the
 // screen, so only its height is chosen: the free band nearest the bottom of
@@ -5235,6 +5472,10 @@ const PHONE_FROM_TOP = new Set(["evolve"]);
 // The narrowest a toast is made to stand inside a picture, in px: a few
 // words to a line and its action beside them.
 const LANE_NARROWEST = 240;
+// …and beside a picture's corner, or inside a tablet's narrow well, where its
+// words may take a line more: only where every other place would cover a
+// control.
+const LANE_BESIDE = 200;
 // A finger on the banner (a swipe under way): the lane is not moved under it.
 let laneTouched = false;
 // A mouse or a pen resting on the lane, from its own pointerenter and
@@ -5309,14 +5550,14 @@ function positionToastLane({ fresh = false } = {}) {
     : { left: (stage ? stage.left : 0) + 8, right, top: ceiling, bottom: floor };
   const level = document.body.dataset.level;
   const prefer = phone ? (PHONE_FROM_TOP.has(level) ? "top" : "bottom") : "corner";
-  const { reserved, pictures, strips, guide } = laneObstacles();
+  const { reserved, faces, drawn, pictures, strips, guide } = laneObstacles();
   // On a phone, a banner across the screen that meets a control standing
   // along a picture's side is first narrowed to the picture's inside
   // between such controls (toasts.js `bannerColumn`), the picture nearest
   // the level's foot first, still clear of every control and the guide
   // pill: PATCH's edges (*n ›*, *‹ n*), shown while the patch is wider than
-  // the well, run down the well's sides from 48 px below its top to 48 px
-  // above its foot, and a banner across the screen met the right one at
+  // the well, run down the whole of the rack's sides, between the well's top
+  // line and its foot, and a banner across the screen met the right one at
   // every height (#519). Only a picture with such a control has a column,
   // so PERFORM's, EVOLVE's and the rest's steps below are as they were.
   // Nowhere free of every control (a level crowded at this size: PERFORM on
@@ -5330,11 +5571,29 @@ function positionToastLane({ fresh = false } = {}) {
   //    row, not two);
   //  - elsewhere, the toast is narrowed to the inside of a picture, the
   //    nearest its corner first (PERFORM's well on a phone on its side is a
-  //    little narrower than a toast, and the controls fill the rest);
+  //    little narrower than a toast, and the controls fill the rest), or to
+  //    EVOLVE's foot between its two buttons (`foot`);
   //  - on a phone, the banner in a column again, over the guide pill now,
   //    at its own shape and then, where the column is LANE_NARROWEST or
   //    wider, one row (at its own shape the action goes under the words
   //    when they need the room);
+  //  - while B holds an offer, on a wider screen, all of these again in the
+  //    well's empty part, clear of the two faces as they are drawn and B's
+  //    words: a slot in a tall well is taller than its picture (a tablet
+  //    held upright, 768 x 1024 with the keys on two lines: 120 px are empty
+  //    over the faces, and no other band is left);
+  //  - on a screen wider than a phone's, inside a picture narrower than
+  //    LANE_NARROWEST too (`slim`): on a tablet held upright PERFORM's
+  //    controls keep their width and the well is 241 px (768 x 1024), and
+  //    NEXT's toast stood on UNDER THE HOOD's rows;
+  //  - then all of these again over B: a control is never
+  //    covered to keep B clear (on a phone at 375 × 667 with the guide pill
+  //    gone, the well is the one band free of every control);
+  //  - then over B in the part of the well beside its corner's buttons
+  //    (toasts.js `besideCorner`): at 360 × 640 with the pill gone, 37 px are
+  //    left between those buttons and BLEND, and a banner needs 46; and
+  //    there as one row: at 375 × 547 (an iPhone SE in Safari) with the pill
+  //    gone the well is 82 px tall, and every other band is a control's;
   //  - then clear of the teaching strips and the panels at least, as the
   //    lane always was, and failing that, its corner.
   const yielding = guide ? reserved.filter((r) => r !== guide) : reserved;
@@ -5342,10 +5601,21 @@ function positionToastLane({ fresh = false } = {}) {
     const t = holder.getBoundingClientRect();
     return { w: t.width, h: t.height };
   };
-  const narrower = phone ? [] : pictures
+  // Inside a picture, or on EVOLVE's foot between ANOTHER PAIR and EVOLVE
+  // POOL: a small phone on its side in Safari (667 x 331) shows the pair whole
+  // and has no band left under the foot. Measured from the button itself: the
+  // box round it and the forecast grew with the forecast's words, and from
+  // the first fit on the slot was under LANE_NARROWEST.
+  const deal = $("skip-duel")?.getBoundingClientRect();
+  const pool = $("evolve-btn")?.getBoundingClientRect();
+  const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
+  const inside = phone ? [] : [...pictures, ...foot]
     .map((p) => ({ p, w: Math.floor(p.right - p.left - 2 * LANE_INSET) }))
-    .filter(({ w }) => w < size.w && w >= LANE_NARROWEST)
+    .filter(({ w }) => w < size.w)
     .sort((a, b) => (bounds.right - a.p.right) + (bounds.bottom - a.p.bottom) - ((bounds.right - b.p.right) + (bounds.bottom - b.p.bottom)));
+  const narrower = inside.filter(({ w }) => w >= LANE_NARROWEST);
+  const slim = SHORT_SCREEN.matches ? [] : inside.filter(({ w }) => w < LANE_NARROWEST && w >= LANE_BESIDE);
+  const within = (alsoClear) => slim.map(({ w }) => ({ keep: [...yielding, ...alsoClear], shape: () => { holder.style.maxWidth = `${w}px`; } }));
   const columns = phone ? pictures
     .map((p) => ({ p, c: bannerColumn(p, yielding) }))
     .filter(({ c }) => c)
@@ -5356,16 +5626,35 @@ function positionToastLane({ fresh = false } = {}) {
     holder.style.left = `${Math.round(c.left)}px`;
     holder.style.right = `${Math.round(window.innerWidth - c.right)}px`;
   };
+  const ownShape = () => {
+    holder.classList.remove("tight");
+    holder.style.maxWidth = "";
+  };
+  const ladder = (alsoClear) => {
+    const all = [...reserved, ...alsoClear];
+    const less = [...yielding, ...alsoClear];
+    return [
+      { keep: all, shape: ownShape },
+      ...columns.map((c) => ({ keep: all, column: true, shape: inColumn(c, false) })),
+      ...(guide ? [{ keep: less }] : []),
+      ...(phone ? [{ keep: less, shape: () => holder.classList.add("tight") }] : []),
+      ...narrower.map(({ w }) => ({ keep: less, shape: () => { holder.style.maxWidth = `${w}px`; } })),
+      ...columns.flatMap((c) => [
+        ...(guide ? [{ keep: less, column: true, shape: inColumn(c, false) }] : []),
+        ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: less, column: true, shape: inColumn(c, true) }] : []),
+      ]),
+    ];
+  };
+  const beside = phone ? pictures
+    .map((p) => besideCorner(p, yielding))
+    .filter((c) => c && c.right - c.left >= LANE_BESIDE) : [];
   const rungs = [
-    { keep: reserved },
-    ...columns.map((c) => ({ keep: reserved, column: true, shape: inColumn(c, false) })),
-    ...(guide ? [{ keep: yielding }] : []),
-    ...(phone ? [{ keep: yielding, shape: () => holder.classList.add("tight") }] : []),
-    ...narrower.map(({ w }) => ({ keep: yielding, shape: () => { holder.style.maxWidth = `${w}px`; } })),
-    ...columns.flatMap((c) => [
-      ...(guide ? [{ keep: yielding, column: true, shape: inColumn(c, false) }] : []),
-      ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: yielding, column: true, shape: inColumn(c, true) }] : []),
-    ]),
+    ...(faces.length ? ladder(faces) : []),
+    ...(faces.length && !phone ? [...ladder(drawn), ...within(drawn)] : []),
+    ...ladder([]),
+    ...within([]),
+    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, false) })),
+    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, true) })),
   ];
   let kept = reserved;
   let at = null;
@@ -5390,7 +5679,7 @@ function positionToastLane({ fresh = false } = {}) {
     kept = rung.keep;
     if (at) break;
   }
-  if (!at && narrower.length) {
+  if (!at && inside.length) {
     holder.style.maxWidth = "";
     size = measured();
   }
@@ -5401,6 +5690,7 @@ function positionToastLane({ fresh = false } = {}) {
     size = measured();
     inAColumn = false;
   }
+  laneForced = !at;
   if (!at) {
     at = placeLane({ size, bounds, reserved: strips, prefer })
       || { left: bounds.right - size.w, top: phone && prefer === "top" ? bounds.top : bounds.bottom - size.h };
@@ -5455,6 +5745,21 @@ function insetBanner(holder, at, size, pictures, reserved, prefer) {
   holder.style.top = `${Math.round(top)}px`;
 }
 
+/** An element's box, or for a part of a pair just dealt, still sliding in
+ *  (`.deal`), the one it is on its way to. Measured on the way, PLAY and PICK
+ *  reached 10 px down into EVOLVE's foot: a pick's receipt left its place
+ *  there for a card or the map, and was back 0.3 s later. */
+function restingRect(el) {
+  const r = el.getBoundingClientRect();
+  const card = el.closest(".duel-card.deal");
+  if (!card) return r;
+  const { a: scale, e: dx, f: dy } = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+  const c = card.getBoundingClientRect();
+  const x = c.left + c.width / 2;
+  const y = c.top + c.height / 2;
+  return new DOMRect(x - dx + (r.left - x) / scale, y - dy + (r.top - y) / scale, r.width / scale, r.height / scale);
+}
+
 /** What the lane must keep clear of and what it may stand over, measured
  *  now (see LANE_CONTROLS and the lists beside it). A level being left
  *  (shell.js, `.leaving` while it fades) is no longer the player's: what is
@@ -5469,14 +5774,27 @@ function laneObstacles() {
     if (!(r.width > 0 && r.height > 0)) return false;
     return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true;
   };
-  const rect = (el) => el.getBoundingClientRect();
+  const rect = (el) => restingRect(el);
+  // A large face as it is drawn: its vessel's box (`FACE_OPTS`, the same for
+  // every sound) in its picture, which is whole in its slot at its own
+  // proportions (`object-fit: contain`): in a slot taller than it needs, the
+  // well over it is empty.
+  const vessel = (img) => {
+    const r = rect(img);
+    const kind = img.parentElement.dataset.kind;
+    if (!FACE_FLUID.has(kind)) return r;
+    const [w, h] = FACE_SIZE[kind];
+    const { box } = FACE_OPTS[kind]();
+    const k = Math.min(r.width / w, r.height / h);
+    return new DOMRect(r.left + (r.width - w * k) / 2 + box.x * k, r.top + (r.height - h * k) / 2 + box.y * k, box.w * k, box.h * k);
+  };
   const all = (sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown);
   const strips = [...all(LANE_STRIPS), ...all(LANE_COLUMNS)].map(rect);
   const html = document.documentElement;
-  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], pictures: [], strips: [], guide: null };
+  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], faces: [], drawn: [], pictures: [], strips: [], guide: null };
   const bank = $("bank");
   if (document.body.classList.contains("bank-open") && bank && getComputedStyle(bank).position === "fixed") {
-    return { reserved: [rect(bank)], pictures: [], strips: [rect(bank)], guide: null };
+    return { reserved: [rect(bank)], faces: [], drawn: [], pictures: [], strips: [rect(bank)], guide: null };
   }
   const stage = document.querySelector(".stage");
   // The guide pill's controls are its own: it is kept clear of whole, and
@@ -5485,9 +5803,13 @@ function laneObstacles() {
   const controls = stage ? [...stage.querySelectorAll(LANE_CONTROLS)].filter((el) => !el.closest(LANE_SURFACES) && !(pill && pill.contains(el)) && shown(el)) : [];
   // Measured as the pill is, standing aside for a toast or not: one hidden
   // under the toast is still the pill, back once the toast moves off it.
-  const guide = pill && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") && rect(pill).width > 0 : shown(pill)) ? rect(pill) : null;
+  // Clipped to a pixel (PERFORM on a short phone on its side with the keys
+  // up, where it is only read), it is in nothing's way.
+  const guide = pill && rect(pill).width > 1 && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") : shown(pill)) ? rect(pill) : null;
   return {
     reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips],
+    faces: all(LANE_FACES).map(rect),
+    drawn: [...all(LANE_DRAWN).map(vessel), ...all(LANE_WORDS).map(rect)],
     pictures: all(LANE_PICTURES).map(rect),
     strips,
     guide,
@@ -5498,26 +5820,51 @@ function laneObstacles() {
 // panel, the lineage opening, a rail collapsed or expanded (their class), or
 // a part of a level growing or going (BLEND coming up in PERFORM's well
 // under an offer, the XY pad or HOW IT WORKS filling the well, the guide
-// pill, the line under EVOLVE's cards: their size, which is none while they
-// are hidden). The lane is placed again then, not only when the next toast
-// arrives, a frame later and once for any number of changes, and never
-// under the hand (`laneUnderHand`). PATCH's edges come and go as the camera
+// pill, the line under EVOLVE's cards, EVOLVE POOL becoming its bar with
+// STOP beside it: their size, which is none while they are hidden). The lane
+// is placed again then, not only when the next toast arrives, a frame later
+// and once for any number of changes, and never under the hand
+// (`laneUnderHand`); on EVOLVE only when it must be (`laneStays`). PATCH's edges come and go as the camera
 // moves past the patch's ends (a banner over the rack on a phone is narrowed
 // beside them). PERFORM builds its parts after boot, so what is watched is
 // gathered each time the lane is placed.
-const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", ".duel-deal", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
+const LANE_WATCH = [...LANE_FACES, ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
 let laneFrame = 0;
 function laneLater() {
   if (laneFrame || !$("toasts")?.firstChild) return;
   laneFrame = requestAnimationFrame(() => {
     laneFrame = 0;
-    positionToastLane();
+    if (!laneStays()) positionToastLane();
   });
 }
+/** On EVOLVE a toast on screen moves only off something that has come under
+ *  it, never back into room that has opened: a generation begins and ends
+ *  within a receipt's seven seconds, and one that returned to the foot at
+ *  its end moved twice, with a card's button where NOT WHAT I MEANT had just
+ *  been. Kept clear of what it was placed clear of: with nowhere free
+ *  (`laneForced`) that is the strips, EVOLVE POOL and STOP among them, and
+ *  it stands on over CIRCUIT and PATCH. The room itself giving way (the
+ *  window, the keys coming up) is a `resize`, which places it afresh. */
+let laneForced = false;
+function laneStays() {
+  if (document.body.dataset.level !== "evolve") return false;
+  const t = $("toasts").getBoundingClientRect();
+  const { reserved, strips, guide } = laneObstacles();
+  const under = guide && $("guide").classList.contains("under-toast") ? guide : null;
+  return !(laneForced ? strips : reserved).some((r) => r !== under
+    && t.left < r.right - 0.5 && t.right > r.left + 0.5 && t.top < r.bottom - 0.5 && t.bottom > r.top + 0.5);
+}
 const laneSized = typeof ResizeObserver === "function" ? new ResizeObserver(laneLater) : null;
-const laneWatched = new WeakSet();
+const laneWatched = new Set();
 function watchLane() {
   if (!laneSized) return;
+  // B's words are a new element with each offer: the last one's is let go,
+  // or the observer would hold every offer's of the session.
+  for (const el of laneWatched) {
+    if (el.isConnected) continue;
+    laneSized.unobserve(el);
+    laneWatched.delete(el);
+  }
   // …and the toast's own: a line more, its counter, its button retired.
   for (const el of [$("toasts"), ...LANE_WATCH.flatMap((s) => [...document.querySelectorAll(s)])]) {
     if (laneWatched.has(el)) continue;
@@ -5531,6 +5878,9 @@ window.addEventListener("resize", () => positionToastLane());
   for (const s of [...LANE_STRIPS, ...LANE_COLUMNS]) {
     for (const el of document.querySelectorAll(s)) watch.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
   }
+  // A pair just dealt slides in with nothing changing size: once it stands
+  // (`restingRect` says where), whatever it came to stand under is cleared.
+  document.querySelector(".duel-row")?.addEventListener("animationend", laneLater);
   // A mouse or a pen on the lane (`laneHovered`); the hand gone, a move it
   // held back is made.
   $("toasts")?.addEventListener("pointerenter", (e) => {
@@ -5823,11 +6173,23 @@ function renderSkill() {
   }
 }
 
-function alarm(text, action) {
+// What stands in the strip for the rest of the visit (`stays`): the last word
+// on an engine or a session that will not come back without a reload.
+let alarmStands = null;
+/** The pinned strip: `text` and its button, or none (`alarm(null)`). One slot,
+ *  so while saving is off (`saveBlocked`) it never stops saying so: whatever
+ *  goes up says it too, unless its own words do (`own`), and what stands
+ *  (`stays`) comes back when a question, or a runaway that was muted, is
+ *  cleared. */
+function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
   const el = $("alarm");
-  // One slot. Whoever wants to clear only their own condition tags it *after*
-  // this call (`dataset.tag`) and checks the tag before calling `alarm(null)`.
+  if (stays) alarmStands = { text, action, own, tag };
+  if (!text && saveBlocked && alarmStands) ({ text, action, own, tag } = alarmStands);
+  // Whoever wants to clear only their own condition tags it (here, or
+  // `dataset.tag` *after* this call) and checks the tag before calling
+  // `alarm(null)`.
   delete el.dataset.tag;
+  if (tag) el.dataset.tag = tag;
   if (!text) {
     el.classList.add("hidden");
     el.innerHTML = "";
@@ -5835,7 +6197,7 @@ function alarm(text, action) {
   }
   el.classList.remove("hidden");
   el.innerHTML = `<span class="al-icon">⚠</span><span class="al-msg"></span>`;
-  el.querySelector(".al-msg").textContent = text;
+  el.querySelector(".al-msg").textContent = saveBlocked && !own ? `${text} ${SAVING_OFF}.` : text;
   if (action) {
     const b = document.createElement("button");
     b.className = "toast-undo";
@@ -6113,6 +6475,7 @@ function levelChanged(prev, name, { chosen = false } = {}) {
     if (name === "perform") perform.show();
     else perform.hide();
   }
+  if (name === "patch") holdWellAgain();
   if (name === "patch") refitRack();
   if (name === "patch") patchView.shown();
   else patchView.hidden();
@@ -6533,7 +6896,7 @@ function outAnalyser() {
   return outTap;
 }
 async function bootPerform() {
-  const { createPerform } = await import(`./perform.js?v=${BUILD}`);
+  const { createPerform } = await needed(import(`./perform.js?v=${BUILD}`));
   perform = createPerform({
     root: $("view-perform"),
     ink: INK,
@@ -6620,7 +6983,10 @@ async function bootPerform() {
     // each input's it reads, named as the engine's render key names them.
     clipTag: (json) => audioIn.clipTag(json),
     // The offer strip names what B changed, in the lineage's words.
-    describeDiff: (diff) => humanizeDiff(diff),
+    // What an offer changed from the sound in hand, its knobs named from the
+    // bench's rack of it (not while the voices play a sound on its way there:
+    // `voicesAheadOfRack`, as `knobInfo` reads it).
+    describeDiff: (diff) => humanizeDiff(diff, voicesAheadOfRack() ? null : wb.rack?.modules),
     engineer: () => engineerMode,
     // The model view is up (shell.js): PERFORM draws each control's lean.
     modelOn: () => modelOn,
@@ -6654,23 +7020,22 @@ async function bootPerform() {
     // Not while the voices play a sound on its way to the bench
     // (`voicesAheadOfRack`): the rack is still the last sound's, and an
     // address both share can be another module there. The knob is then its
-    // label in the rack's words, with no module (`knobLabel`).
+    // label in the rack's words, with no module (`knobLabel`). The module is
+    // numbered where the rack has two of its title (words.js `placeTitle`:
+    // LFO 1, LFO 2), as everywhere a knob is named (#526).
     knobInfo: (addr, v) => {
-      for (const m of (voicesAheadOfRack() ? null : wb.rack?.modules) || []) {
-        const k = (m.knobs || []).find((x) => x.addr === addr);
-        if (!k) continue;
-        const fk = m.knobs.find((x) => x.addr.endsWith("#fkind"));
-        const variant = fk && fk.kind.t === "enum"
-          ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
-          : null;
-        // With sync on, a sequencer plays the division its rate snaps to, not
-        // the rate on the knob: say what is heard — the same words the rack
-        // uses (`heardUnit`), with the room the strip has.
-        let text = knobUnit(addr, v, m.kind, variant);
-        if (perf.sync && addr.endsWith("#srate")) text = `${fmtHz(syncedStepHz(v, perf.bpm))} · sync`;
-        return { module: m.title, label: k.label, text };
-      }
-      return { module: "", label: knobLabel(addr), text: knobUnit(addr, v) };
+      const at = hoodKnob(addr);
+      const text = at.says(v);
+      if (!at.module) return { module: "", label: knobLabel(addr), text };
+      return { module: placeTitle(at.module, at.mods), label: at.knob.label, text };
+    },
+    // The longest value that knob can show, anywhere on its travel: the room
+    // the strip keeps for it, so no value coming or going moves a bar
+    // (words.js `longestOf`). Read once for each kind of knob.
+    knobRoom: (addr) => {
+      const at = hoodKnob(addr);
+      if (!hoodRooms.has(at.key)) hoodRooms.set(at.key, longestOf(at.says));
+      return hoodRooms.get(at.key);
     },
     // Opening PATCH re-renders the rack, which can replace the node found on
     // the first frame, so the pulse re-finds its knob until the rack settles.
@@ -6730,10 +7095,20 @@ async function bootPerform() {
     id: "model",
     text: () => (COARSE ? "Hold MODEL to see what the model believes" : platformKeys("Hold ⌥ to see what the model believes")),
   });
-  // Explain anything (Plan-005 task 10): each control's figure, measured on
-  // the sound in hand, and the lesson on filters. It draws and asks; the
-  // worker renders, and PERFORM says what to render (`explainOf`).
-  const { createExplain } = await import(`./explain.js?v=${BUILD}`);
+  bootExplain(); // on its own: PERFORM shows whether or not it comes
+  // Booth attract's band lives in PERFORM's marquee row, over the first steps.
+  if (perform.marquee) perform.marquee.append($("booth-attract"));
+  if (liveTreeJson) perform.patchChanged(liveTreeJson, liveMakeup);
+  // The shell opened at PERFORM before PERFORM was built (the level at rest,
+  // RFC-006): it shows now.
+  if (currentView === "perform") perform.show();
+}
+
+// Explain anything (Plan-005 task 10): each control's figure, measured on the
+// sound in hand, and the lesson on filters. It draws and asks; the worker
+// renders, and PERFORM says what to render (`explainOf`).
+async function bootExplain() {
+  const { createExplain } = await spare(import(`./explain.js?v=${BUILD}`));
   explain = createExplain({
     words,
     tok,
@@ -6755,12 +7130,6 @@ async function bootPerform() {
     chrome: () => !new URLSearchParams(location.search).has("film") && !booth?.on,
   });
   for (const c of explain.cmds()) shell.cmd(c);
-  // Booth attract's band lives in PERFORM's marquee row, over the first steps.
-  if (perform.marquee) perform.marquee.append($("booth-attract"));
-  if (liveTreeJson) perform.patchChanged(liveTreeJson, liveMakeup);
-  // The shell opened at PERFORM before PERFORM was built (the level at rest,
-  // RFC-006): it shows now.
-  if (currentView === "perform") perform.show();
 }
 
 // ---------- measurements, for those who want them ----------
@@ -6924,18 +7293,20 @@ function boothPrewarmLanded(m) {
  *  downloaded: the next visitor must not inherit the last one's bank. */
 async function boothResetVisitor() {
   clearTimeout(saveTimer);
-  await idbDel("state");
+  // A save this build can't read was nobody's at the booth today, and with
+  // saving off since, nothing of theirs is in it: with no copy it stays.
+  if (savedSession !== "unread" || await keepCopy()) await idbDel("state");
   // The guide pill's steps (`auracle-guide`), and the key they had before it.
   // A model view the last visitor left up by a tap (`auracle-model-view`) goes too.
   for (const k of ["auracle-warmed", "auracle-warm-deferred", "auracle-warm-reoffered", "auracle-played", "auracle-bench-tour", "auracle-view", "auracle-guide", "auracle-perform-steps", "auracle-model-view", "auracle-belief"])
-    localStorage.removeItem(k);
+    try { localStorage.removeItem(k); } catch (_) { /* storage blocked: nothing was kept */ }
   // The next visitor starts at PERFORM, not at the level the address names,
   // and on a new pool.
   reloadAfresh({ keepHash: false });
 }
 
 async function bootBooth() {
-  const { createBooth } = await import(`./booth.js?v=${BUILD}`);
+  const { createBooth } = await spare(import(`./booth.js?v=${BUILD}`));
   booth = createBooth({
     overlay: $("booth-attract"),
     caption: $("ba-cap"),
@@ -7016,8 +7387,8 @@ async function bootBooth() {
 
 // ---------- live instrument ----------
 async function bootLiveAudio() {
-  const { initLiveAudio } = await import(`./live-audio.js?v=${BUILD}`);
-  live = await initLiveAudio(audioCtx, BUILD, master);
+  const { initLiveAudio } = await needed(import(`./live-audio.js?v=${BUILD}`));
+  live = await needed(initLiveAudio(audioCtx, BUILD, master), (err) => err.lost);
   // The faces hear the voices from now on.
   bootLiveFaces();
   // An input opened before the voices existed is connected to them now.
@@ -8125,7 +8496,7 @@ function midiSustain(on) {
 }
 
 async function bootMidi() {
-  const { createMidi } = await import(`./midi.js?v=${BUILD}`);
+  const { createMidi } = await spare(import(`./midi.js?v=${BUILD}`));
   midi = createMidi({
     noteOn: (n, v) => {
       booth?.poke();
@@ -8472,6 +8843,9 @@ function onRenderArrived(id) {
 // ~15 ms later. Hold it long enough to be read.
 let predHoldUntil = 0;
 const PRED_HOLD_MS = 3200;
+// Room for the longest one, kept while the line is empty (style.css, a phone
+// on its side): it came 0.3 s after a pick and moved the receipt over it.
+$("duel-pred").dataset.room = FORECAST_LONGEST;
 
 // Lead with the information, not the probability. A surprise is the valuable
 // event — it is where the model was wrong and just learned.
@@ -8515,7 +8889,7 @@ function renderDealRule() {
   const line = dealRule(duelMeta.method, dealRuleRead);
   dealRuleRead = line.rule;
   if (!line.said) return;
-  el.textContent = line.said.text;
+  el.textContent = keepTogether(line.said.text);
   el.title = line.said.title;
   el.classList.toggle("check", line.check);
 }
@@ -9497,12 +9871,18 @@ function paintEvolveTaught() {
     ? "Breed a generation from the seeds it marks"
     : "Breed a generation from the seeds it marks. Until your picks have taught it (its first refit), it breeds from the grammar alone";
 }
+const PLACING = "placing in the pool…";
+// The walks a generation takes, or fewer: the bar keeps room for as many
+// before the engine has said how many.
+const GENERATION_WALKS = 10;
 function renderEvolveBtn() {
   const btn = $("evolve-btn");
   const stop = $("evolve-stop");
   const b = breeding;
   btn.classList.toggle("breeding", !!b);
   btn.disabled = !!b || !!evolvingFrom;
+  // While it breeds its place is kept even so (style.css): the bar and STOP
+  // are one size from the press to the generation's end.
   stop.classList.toggle("hidden", !b || !b.total || b.stopping);
   // A disabled button shows no title, so why it waits is on its wrapper.
   $("evolve-wrap").title = !b && evolvingFrom ? EVOLVE_WAITS_FOR_ZAP : "";
@@ -9520,15 +9900,22 @@ function renderEvolveBtn() {
     : b.stopping
       ? "stopping…"
       : b.done >= b.total
-        ? "placing in the pool…"
+        ? PLACING
         : b.done > 0
           ? walkLabel(b.done, b.total)
           : `breeding ${b.done}/${b.total}`;
   // What the last walk came back as, while the next is awaited.
   const said = b.total && !b.stopping && b.done > 0 && b.done < b.total ? b.said : "";
   const pct = b.total ? Math.round((100 * b.done) / b.total) : 0;
-  btn.innerHTML = `<span class="eb-fill" style="width:${pct}%"></span><span class="eb-text">${label}</span>` +
-    (said ? `<span class="eb-said">${esc(said)}</span>` : "");
+  // Unseen, in the same cell and the same type: the widest it can say, which
+  // the bar is sized by. It grew and shrank with each walk's words, and a
+  // pick's receipt beside it on a phone on its side went over a card and
+  // back, NOT WHAT I MEANT from under the finger.
+  const room = (text, after) => `<span class="eb-room" data-text="${esc(text)}" data-said="${esc(after)}" aria-hidden="true"></span>`;
+  const walks = Math.max(b.total, GENERATION_WALKS);
+  btn.innerHTML = `<span class="eb-fill" style="width:${pct}%"></span>` +
+    `<span class="eb-line"><span class="eb-text">${label}</span>${said ? `<span class="eb-said">${esc(said)}</span>` : ""}</span>` +
+    room(walkLabel(walks, walks), WALK_SAID_LONGEST) + room(PLACING, "");
   btn.setAttribute("aria-label", `EVOLVE POOL: ${label}${said ? `, ${said}` : ""}`);
 }
 
@@ -11312,7 +11699,7 @@ function endBankTour() {
   tourAt = -1;
   $("bank-tour").classList.add("hidden");
   document.querySelectorAll(".bank-tabs .btab").forEach((b) => b.classList.remove("tour-lit"));
-  localStorage.setItem("auracle-bank-toured", "1");
+  setPref("auracle-bank-toured", "1");
 }
 
 $("bank-tour-btn").onclick = () => (tourAt >= 0 ? endBankTour() : startBankTour(tourStepFor(bankFilter)));
@@ -11329,8 +11716,8 @@ $("tour-skip").onclick = endBankTour;
 // window, so the result of the press arrived seven seconds after it happened.
 // Returns the toast options to add, or nothing after the first time.
 function bankTourOffer() {
-  if (localStorage.getItem("auracle-bank-toured")) return {};
-  localStorage.setItem("auracle-bank-toured", "1");
+  if (pref("auracle-bank-toured")) return {};
+  setPref("auracle-bank-toured", "1");
   // `note` takes `undo`/`undoLabel`, not `label`/`run` — that is `alarm`'s
   // shape. Passing the wrong one rendered a bare toast with no button, so the
   // single designed entry point to the walkthrough was consumed silently and
@@ -12252,7 +12639,7 @@ function paintLaneLength(kg, value) {
 }
 
 /** Draw a module's step lane into its control group `g`. */
-function drawStepLane(g, m, box, interactive, locks) {
+function drawStepLane(g, m, box, interactive, locks, title = m.title) {
   const L = laneGeom(m, box);
   const lane = svgEl("g", { transform: `translate(0,${L.top})` }, "step-lane");
   lane.appendChild(svgEl("line", {
@@ -12287,13 +12674,13 @@ function drawStepLane(g, m, box, interactive, locks) {
         x: -2, y: -2, width: L.barW + 4, height: STEP_BAR_H + 4,
       }, "step-hit");
       const tt = svgEl("title", {});
-      tt.dataset.label = `${m.title} ${k.label}`;
+      tt.dataset.label = `${title} ${k.label}`;
       hit.appendChild(tt);
       kg.appendChild(hit);
       attachStepDrag(hit, kg, k);
       kg.setAttribute("tabindex", "-1");
       kg.setAttribute("role", "slider");
-      kg.setAttribute("aria-label", `${m.title} ${k.label}${latent ? " (not playing)" : ""}`);
+      kg.setAttribute("aria-label", `${title} ${k.label}${latent ? " (not playing)" : ""}`);
       kg.setAttribute("aria-valuemin", "0");
       kg.setAttribute("aria-valuemax", "1");
       kg.dataset.addr = k.addr;
@@ -12373,8 +12760,8 @@ function knobPos(mod, i, box) {
 // now; it gets its proper home beside the level-of-detail selector when that
 // lands, and `compact` becomes the export default after that.
 const LAYOUT_MODES = ["chain", "compact", "freeform"];
-let layoutMode = LAYOUT_MODES.includes(localStorage.getItem("auracle-layout"))
-  ? localStorage.getItem("auracle-layout")
+let layoutMode = LAYOUT_MODES.includes(pref("auracle-layout"))
+  ? pref("auracle-layout")
   : "chain";
 
 // The freeform grid, and the fixed inset `buildRack` lays content out at.
@@ -13824,7 +14211,14 @@ function renderSubject() {
     laneWaitingText(),
   ].filter(Boolean);
   // "(edited)", the same words the keybar and PERFORM use for the same fact.
-  nameEl.textContent = `${benchName(wb.subjectId)}${wb.dirty ? dirtySuffix() : ""}`;
+  // In a span: on a phone on its side the edit bar alone says it's edited.
+  nameEl.textContent = benchName(wb.subjectId);
+  if (wb.dirty) {
+    const why = document.createElement("span");
+    why.className = benchDirtyWhy && benchDirtyWhy !== "edited" ? "" : "edited"; // a taken offer is still named
+    why.textContent = dirtySuffix();
+    nameEl.append(why);
+  }
   nameEl.title = nameEl.textContent;
   // The family only where the engine has one: a preset's category, and only
   // as it was made (a bred or edited sound has none, plan §6).
@@ -13851,6 +14245,36 @@ function metaSpans(metaEl, parts) {
     .join("");
 }
 
+/** On a phone on its side the edit bar can want a row the head has no room
+ *  for (a small one, or the keys up), and it comes with the first turn of a
+ *  knob: the well keeps its height and its place under the finger, and the
+ *  head goes up past the menu bar instead (`change` shows the bar or puts it
+ *  away; the level scrolls to the rest of the head). */
+const LOW_SCREEN = matchMedia("(max-height: 500px) and (max-width: 999px)");
+function holdWell(change, grows) {
+  const level = $("view-patch");
+  const well = level.querySelector(".play-body");
+  const { top, height } = well.getBoundingClientRect();
+  if (!LOW_SCREEN.matches || !height) return change();
+  if (grows) well.style.minHeight = `${height}px`;
+  change();
+  if (!grows) well.style.minHeight = "";
+  level.scrollTop += well.getBoundingClientRect().top - top;
+}
+/** With the bar up the well has the height and the place it has without it:
+ *  laid out without the bar, then with it. Taken again as the page changes
+ *  size or the keys' drawer goes up or down (shell.js `resized` says so),
+ *  and as PATCH is shown (the bar may have come at another level, with an
+ *  offer taken in PERFORM). */
+function holdWellAgain() {
+  const bar = $("pt-editbar");
+  $("view-patch").querySelector(".play-body").style.minHeight = "";
+  if (bar.hidden || !LOW_SCREEN.matches) return;
+  bar.hidden = true;
+  holdWell(() => { bar.hidden = false; }, true);
+}
+window.addEventListener("resize", holdWellAgain);
+
 /** The edit bar (`#pt-editbar`): shown once the bench has been edited, as
  *  KEEP AS NEW is lit. "N changes" is the undo steps since the sound was
  *  opened (the stack starts empty at every open), so it is the number ⌘Z
@@ -13860,7 +14284,7 @@ function syncEditBar() {
   if (!bar) return;
   const hasRack = !!(wb.rack && wb.rack.modules && wb.rack.modules.length > 0);
   const edited = hasRack && (wb.dirty || editPending);
-  bar.hidden = !edited;
+  if (bar.hidden === edited) holdWell(() => { bar.hidden = !edited; }, edited);
   // ↺'s state is kept whether or not the bar is up, so it is never stale
   // the moment the bar shows. Not `disabled`: a press it cannot serve says
   // why (`revertToOpened`), and a disabled button takes no press at all.
@@ -14106,6 +14530,10 @@ function buildRack(svg, rack, opts) {
   for (const m of rack.modules) {
     const p = pos.get(m.key);
     const box = { w: p.w, h: p.h, perRow: p.perRow };
+    // The module as its knobs' names say it: numbered where the rack has two
+    // of its title (LFO 1 rate), as everywhere a knob is named (#526). The
+    // plate's silkscreen is its title alone.
+    const knobModule = placeTitle(m, rack.modules);
     // `plateG` is the faceplate — panel, bevel, screws, silkscreen — and lives
     // under the cables. `g` is everything you can put a hand on, and lives
     // over them. Same transform, same `data-kind`, so every existing selector
@@ -14677,7 +15105,7 @@ function buildRack(svg, rack, opts) {
         kg.setAttribute("role", k.kind.t === "continuous" ? "slider" : "button");
         // Space and Enter cycle a setting, as for any button; with ⇧, back.
         if (k.kind.t !== "continuous") kg.setAttribute("aria-keyshortcuts", "Shift+Enter Shift+Space");
-        kg.dataset.name = `${m.title} ${k.label}`;
+        kg.dataset.name = `${knobModule} ${k.label}`;
         // A setting's name carries its value ("VCO wave, sin"), so cycling
         // it says what it is now (`nameSetting`).
         if (k.kind.t === "continuous") kg.setAttribute("aria-label", kg.dataset.name);
@@ -14745,7 +15173,7 @@ function buildRack(svg, rack, opts) {
         g.appendChild(cg);
       });
     }
-    if (!compact && !isEmpty && m.lane) drawStepLane(g, m, box, interactive, locks);
+    if (!compact && !isEmpty && m.lane) drawStepLane(g, m, box, interactive, locks, knobModule);
     // AUDIO IN's lane belongs to the player's inputs, so only the bench draws
     // it; a picture of another patch leaves the space plain. Drawn in compact
     // too: its buttons (MONITOR, NEW CLIP, RECORD) are the ones a touch
@@ -15437,7 +15865,7 @@ function frameSize() {
  *  outside its box and would otherwise be shaved by an exact fit. */
 function contentBox() {
   if (!rackBoxes.size) return { x: 0, y: 0, w: rackContent.w, h: rackContent.h };
-  const PAD = 18;
+  const PAD = CONTENT_PAD;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const b of [...rackBoxes.values(), ...(rackOut ? [rackOut] : []), ...rackExtras]) {
     if (b.x < x0) x0 = b.x;
@@ -15475,9 +15903,12 @@ function applyView() {
   const vh = h / view.zoom;
   // A soft leash, not a cage: you can push the patch to the frame edge but
   // not past it, so "where did my patch go" needs a bug rather than a flick.
-  const slack = 90 / view.zoom;
-  view.x = clamp(view.x, -vw + slack, rackContent.w - slack);
-  view.y = clamp(view.y, -vh + slack, rackContent.h - slack);
+  // In a well shorter than two leashes (a phone on its side) it is half the
+  // well, or it would hold the patch higher than a fit puts it.
+  const slackX = Math.min(90, w / 2) / view.zoom;
+  const slackY = Math.min(90, h / 2) / view.zoom;
+  view.x = clamp(view.x, -vw + slackX, rackContent.w - slackX);
+  view.y = clamp(view.y, -vh + slackY, rackContent.h - slackY);
   $("rack-svg").setAttribute(
     "viewBox",
     `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`,
@@ -15518,7 +15949,7 @@ function placeOutFace() {
   const has = !!(rackOut && wb.rack && wb.rack.modules && wb.rack.modules.length);
   slot.classList.toggle("hidden", !has);
   if (!has) return;
-  const fr = $("rack-frame").getBoundingClientRect();
+  const fr = $("rack-well").getBoundingClientRect();
   const sv = $("rack-svg").getBoundingClientRect();
   const x = sv.left - fr.left + (rackOut.x - view.x) * view.zoom;
   const y = sv.top - fr.top + (rackOut.y - view.y) * view.zoom;
@@ -15642,13 +16073,18 @@ function paintWithout() {
   if (!was) renderSpecDock();
 }
 
+// How much of the rack's window an edge's count takes, in px: the rack stops
+// short of it (style.css `.rack-scroll.cut-r`), so no name is drawn through
+// the count.
+const EDGE_CUT = 32;
 /** The well's edges, when the patch is wider than the view (the specimen's
- *  ‹ 2 and 3 ›): how many modules' middles lie past each side, and a press
- *  that brings the nearest of them to the middle of the view. */
+ *  ‹ 2 and 3 ›): how many modules' middles lie past each side (or under its
+ *  count), and a press that brings the nearest of them to the middle of the
+ *  view. */
 function rackBeyond() {
   const { w } = frameSize();
-  const l = view.x;
-  const r = view.x + w / view.zoom;
+  const l = view.x + EDGE_CUT / view.zoom;
+  const r = view.x + (w - EDGE_CUT) / view.zoom;
   // The amp and OUT past it are one place: the amp counts as in view once
   // the middle of both is, so a press on the edge brings the face at OUT in
   // with it (a fit that shows where the patch starts can leave it past the
@@ -15667,6 +16103,8 @@ function syncEdges() {
   const R = $("pt-edge-r");
   if (!L || !R) return;
   const b = wb.rack ? rackBeyond() : { left: [], right: [] };
+  $("rack-scroll").classList.toggle("cut-l", b.left.length > 0);
+  $("rack-scroll").classList.toggle("cut-r", b.right.length > 0);
   for (const [el, list, side] of [[L, b.left, "left"], [R, b.right, "right"]]) {
     el.hidden = !list.length;
     if (!list.length) continue;
@@ -15684,15 +16122,16 @@ function nudgeRack(dir) {
   tweenView({ zoom: view.zoom, y: view.y, x: n.cx - w / view.zoom / 2 }, motionMs("--d-move"));
 }
 
-/** 48px of fade on whichever horizontal edge actually has patch beyond it.
+/** 28px of fade on whichever horizontal edge actually has patch beyond it
+ *  (from where an edge's count stops the rack, `syncEdges`).
  *  A hard cut mid-plate says "the window ends here"; a fade says "there is
  *  more this way", and the fitted case keeps its full contrast either side. */
 function updateEdgeFade(vw) {
   const el = $("rack-scroll");
   const l = view.x > 4;
   const r = view.x + vw < rackContent.w - 4;
-  el.style.setProperty("--fade-l", l ? "48px" : "0px");
-  el.style.setProperty("--fade-r", r ? "48px" : "0px");
+  el.style.setProperty("--fade-l", l ? "28px" : "0px");
+  el.style.setProperty("--fade-r", r ? "28px" : "0px");
   el.classList.toggle("faded", l || r);
 }
 
@@ -15701,7 +16140,7 @@ function updateEdgeFade(vw) {
 // override users always end up wanting). `auto` is a threshold on zoom rather
 // than on module count, because the thing that makes a knob unreadable is how
 // many pixels it got, not how many friends it has.
-let lodMode = localStorage.getItem("auracle-lod") || "auto";
+let lodMode = pref("auracle-lod") || "auto";
 let lodApplied = "full";
 let relodRaf = null;
 
@@ -16016,7 +16455,9 @@ function paintLineage(svg) {
  *  shared by 2"), and it is the same wherever one sits ("prices what, not
  *  where"). A settled lean is drawn solid; one still crossing zero dashed
  *  and called a guess; a family too thin to price, or before the first fit,
- *  gets no chip (the belief line says why). In the well's top right. */
+ *  gets no chip (the belief line says why). Along the well's top line, a
+ *  row that scrolls sideways past what the well's width shows: which, and in
+ *  what order, is support.js's (`worthShown`). */
 function paintWorth(leans = null) {
   const box = $("pt-worth");
   if (!box) return;
@@ -16031,18 +16472,13 @@ function paintWorth(leans = null) {
       fams.set(phi, f);
     }
   }
-  const chips = [];
-  for (const [phi, f] of fams) {
-    const p = socketPrice(f.kind, "insert", null);
-    if (!p || (p.state !== "resolved" && p.state !== "flat")) continue;
-    chips.push({ phi, n: f.n, p });
-  }
-  chips.sort((a, b) => Math.abs(b.p.du) - Math.abs(a.p.du));
-  // No edge drawn because nothing here is settled: said, not left to look
-  // like nothing happened (what the LEANS switch said when it found none).
+  const chips = worthShown([...fams].map(([phi, f]) => ({ phi, n: f.n, p: socketPrice(f.kind, "insert", null) })));
+  // No edge drawn because nothing here is settled: said, and said first, not
+  // left to look like nothing happened (what the LEANS switch said when it
+  // found none).
   const unsettled = leans === 0 && modelOn && !!wb.rack;
   box.hidden = chips.length === 0 && !unsettled;
-  box.innerHTML = chips
+  box.innerHTML = (unsettled ? `<span class="pt-worth-none">no settled lean on anything in this patch yet</span>` : "") + chips
     .map(({ phi, n, p }) => {
       const guess = p.state === "flat";
       const fig = guess ? `${PRICE_SIGN(p.du)} ± ${p.sd.toFixed(2)}` : PRICE_SIGN(p.du);
@@ -16053,9 +16489,31 @@ function paintWorth(leans = null) {
         (n > 1 ? ` <span class="pw-note">· shared by ${n}</span>` : "") +
         `</span>`;
     })
-    .join("") +
-    (unsettled ? `<span class="pt-worth-none">no settled lean on anything in this patch yet</span>` : "");
+    .join("");
 }
+
+// The well's top line where it is wider than its room (style.css `.pt-worth`,
+// and on a touch screen `.pt-lines`, the whole line): a finger swipes it as
+// the browser does; a mouse's wheel, which only turns up and down, moves it
+// sideways too, and so do ← and → on the chips (WebKit scrolls nothing for
+// them there). ⌥ and the wheel are the levels' (shell.js), and ctrl's the
+// page's own.
+const topLineRow = () => [$("pt-worth"), $("pt-top").querySelector(".pt-lines")]
+  .find((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === "auto");
+$("pt-top").addEventListener("wheel", (ev) => {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+  const row = topLineRow();
+  if (!row) return;
+  ev.preventDefault();
+  row.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+}, { passive: false });
+$("pt-worth").addEventListener("keydown", (ev) => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
+  const row = way && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && topLineRow();
+  if (!row) return;
+  ev.preventDefault();
+  row.scrollLeft += way * 80;
+});
 
 /** The family lean on each plate, under the model view only. How many it
  *  drew, or null where it draws none at all (no view, no rack, compact). */
@@ -16172,7 +16630,7 @@ function scopeCapBezel(shell, fr) {
 function scopeReserve(box) {
   const z = { l: 0, r: 0, t: 0, b: 0 };
   const shell = $("scope-shell");
-  const frame = $("rack-frame");
+  const frame = $("rack-well");
   if (!shell || !frame || shell.classList.contains("hidden")) return z;
   const fr = frame.getBoundingClientRect();
   if (!fr.width) return z;
@@ -16196,7 +16654,7 @@ function scopeReserve(box) {
   // legible rack is worth more than an unobstructed corner.
   let sideW = overW <= overH;
   if (box && box.w > 0 && box.h > 0) {
-    const zAt = (dw, dh) => Math.min((fr.width - 40 - dw) / box.w, (fr.height - 40 - dh) / box.h);
+    const zAt = (dw, dh) => Math.min((fr.width - 2 * FIT_PAD_X - dw) / box.w, (fr.height - 2 * FIT_PAD_Y - dh) / box.h);
     const free = zAt(0, 0);
     const byW = zAt(overW, 0);
     const byH = zAt(0, overH);
@@ -16271,9 +16729,13 @@ function scheduleScopeDuck() {
   }, 110);
 }
 
-// What the well's top line and foot take, in px (style.css `.pt-foot`).
-const PT_TOP_LINE = 30;
-const PT_FOOT = 40;
+// A fit's margins inside the rack's window, in px. The well's top line and
+// its foot are strips outside that window (style.css `.pt-top`, `.pt-foot`),
+// so a fit keeps no room for them; `contentBox` has a margin of its own.
+const FIT_PAD_X = 20;
+const FIT_PAD_Y = 8;
+// `contentBox`'s own, in rack units.
+const CONTENT_PAD = 18;
 
 // ---- the readable fit (#519) ----
 // A fit used to hold the whole patch whatever that cost, and on a phone held
@@ -16295,24 +16757,26 @@ function fitRead() {
   }
   return fitReadZoom;
 }
-/** The room a fit of `box` has: the frame, less a margin and the well's
- *  own chrome (the line along its top, the guess and the thing in hand; the
- *  foot, the camera and the readout; the catalog while open), and the
- *  scope's corner where the box would sit under it. `fitBox` frames in it,
- *  and `fitHolds` asks of it. */
+/** The room a fit of `box` has: the rack's window, less a margin, the
+ *  catalog while it is open, and the scope's corner where the box would sit
+ *  under it. `fitBox` frames in it, and `fitHolds` asks of it. */
 function fitRoom(box) {
   const { w, h } = frameSize();
-  const pad = 20;
   const ins = scopeReserve(box);
-  ins.t = Math.max(ins.t, PT_TOP_LINE);
-  ins.b = Math.max(ins.b, PT_FOOT);
   ins.l = Math.max(ins.l, catalogReserve());
-  const availW = Math.max(80, w - pad * 2 - ins.l - ins.r);
-  const availH = Math.max(80, h - pad * 2 - ins.t - ins.b);
-  return { w, h, pad, ins, availW, availH };
+  const availW = Math.max(80, w - FIT_PAD_X * 2 - ins.l - ins.r);
+  const availH = Math.max(60, h - FIT_PAD_Y * 2 - ins.t - ins.b);
+  return { w, h, ins, availW, availH };
+}
+/** The top of the modules a view from `x0` to `x1` (rack units) shows whole
+ *  across, with `contentBox`'s margin over it; `box`'s own when it shows
+ *  none. */
+function topShown(box, x0, x1) {
+  const tops = [...rackBoxes.values()].filter((b) => b.x >= x0 && b.x + b.w <= x1).map((b) => b.y);
+  return tops.length ? Math.max(box.y, Math.min(...tops) - CONTENT_PAD) : box.y;
 }
 function fitBox(box, animate, coMotion, whole = true) {
-  const { w, h, pad, ins, availW, availH } = fitRoom(box);
+  const { w, h, ins, availW, availH } = fitRoom(box);
   // What it takes to hold the box, and no less than the readable fit: past
   // that the patch pans rather than shrinking out of reading.
   const contain = clamp(
@@ -16328,17 +16792,18 @@ function fitBox(box, animate, coMotion, whole = true) {
   allowZoomBelow(Math.min(z, view.zoom));
   // Centre in what is left, not in the whole frame: the reserve is only a
   // reserve if the content is actually placed beside it.
-  const cx = pad + ins.l + availW / 2;
-  const cy = pad + ins.t + availH / 2;
+  const cx = FIT_PAD_X + ins.l + availW / 2;
+  const cy = FIT_PAD_Y + ins.t + availH / 2;
   const t = { zoom: z, x: box.x + box.w / 2 - cx / z, y: box.y + box.h / 2 - cy / z };
   // A patch wider than the well at the readable fit shows where it starts,
   // its sources and what they feed first, as anything read from left to
   // right opens at its beginning: its end is the amp and OUT, the same on
   // every patch, and the face there is the sound in hand's in the menu bar.
   // A taller one shows its top, where the signal path runs (modulators hang
-  // below it).
-  if (box.w * z > availW + 1) t.x = box.x - (pad + ins.l) / z;
-  if (box.h * z > availH + 1) t.y = box.y - (pad + ins.t) / z;
+  // below it): the top of what is shown, or a branch that starts further
+  // along would open a small well on bare panel, its first modules under it.
+  if (box.w * z > availW + 1) t.x = box.x - (FIT_PAD_X + ins.l) / z;
+  if (box.h * z > availH + 1) t.y = (whole ? topShown(box, t.x + ins.l / z, t.x + (w - EDGE_CUT) / z) : box.y) - (FIT_PAD_Y + ins.t) / z;
   // …but the reserve is the weaker of the two promises. At the floor the patch
   // can be bigger than what the reserve leaves, and centring it in a box it
   // overflows spills it equally both ways — half of that spill going straight
@@ -16347,8 +16812,8 @@ function fitBox(box, animate, coMotion, whole = true) {
   // held inside the frame, and the reserve gets whatever is left. A plate under
   // the glass is a nuisance; a plate off the edge is gone.
   const fit = (lo, hi, v) => (lo <= hi ? clamp(v, lo, hi) : v);
-  t.x = fit(box.x + box.w - (w - pad) / z, box.x - pad / z, t.x);
-  t.y = fit(box.y + box.h - (h - pad) / z, box.y - pad / z, t.y);
+  t.x = fit(box.x + box.w - (w - FIT_PAD_X) / z, box.x - FIT_PAD_X / z, t.x);
+  t.y = fit(box.y + box.h - (h - FIT_PAD_Y) / z, box.y - FIT_PAD_Y / z, t.y);
   viewUserSet = false;
   // "Fit what you're on" is the player aiming the camera at a module; the
   // whole patch's fit is the camera back at the patch.
@@ -16498,12 +16963,15 @@ function ensureRackVisible(el) {
   if (!el || !wb.rack) return;
   const r = el.getBoundingClientRect();
   const f = $("rack-svg").getBoundingClientRect();
-  const m = 36;
+  // Clear of the edges by 36 px, or by what a small phone's well has over it.
+  const mx = Math.max(0, Math.min(36, (f.width - r.width) / 2));
+  const my = Math.max(0, Math.min(36, (f.height - r.height) / 2));
   let dx = 0, dy = 0;
-  if (r.left < f.left + m) dx = r.left - (f.left + m);
-  else if (r.right > f.right - m) dx = r.right - (f.right - m);
-  if (r.top < f.top + m) dy = r.top - (f.top + m);
-  else if (r.bottom > f.bottom - m) dy = r.bottom - (f.bottom - m);
+  if (r.left < f.left + mx) dx = r.left - (f.left + mx);
+  else if (r.right > f.right - mx) dx = r.right - (f.right - mx);
+  // One taller than a small phone's well shows its top, where its name is.
+  if (r.top < f.top + my || r.height > f.height) dy = r.top - (f.top + my);
+  else if (r.bottom > f.bottom - my) dy = r.bottom - (f.bottom - my);
   if (dx === 0 && dy === 0) return;
   // The keys moving the camera are the player aiming it (`aimCamera`).
   viewAimed = true;
@@ -16523,7 +16991,7 @@ const MM_PIP_R = 8;
 let mmT = null;        // {s, ox, oy} — rack units → map units
 let mmBuiltFor = null; // which rackBoxes the node rects were drawn from
 let mmMarkSig = "";    // …and which bookmarks the pips were drawn from
-let mapOn = localStorage.getItem("auracle-map") === "1";
+let mapOn = pref("auracle-map") === "1";
 
 // ---- bookmarks (WS-9) ----
 // Nine places you can be, per patch. `shift+click` on the map stores the spot
@@ -17733,7 +18201,7 @@ function openStructMenu(mod, x, y, above) {
       {
         label: "what goes here?",
         sub: `the model’s guess for the ${kindName(owner)}’s ${port} slot · Q`,
-        run: () => patchView.askHere(parentKey),
+        run: () => askWhatGoes(parentKey),
       },
       {
         label: "unplug this modulator",
@@ -17817,7 +18285,7 @@ function openStructMenu(mod, x, y, above) {
   rows.push({
     label: "what goes here?",
     sub: isPlaceholderKey(key) ? "the model’s guess for this empty socket · Q" : "the model’s guess for after it, or its modulation · Q",
-    run: () => patchView.askHere(key),
+    run: () => askWhatGoes(key),
   });
   if (ins === 2) {
     rows.push({
@@ -18371,7 +18839,8 @@ function setFlip(side, on) {
   // the s-expression says, in a form a player can read.
   $(`readout-${side}`).classList.toggle("hidden", !(on && engineerMode));
   $(`mini-${side}`).classList.toggle("hidden", !on);
-  $(`flip-${side}`).textContent = on ? "⇄ face" : "⇄ circuit";
+  // (Its arrow is a span of its own, which a narrow phone leaves out.)
+  $(`flip-${side}`).lastChild.textContent = on ? "face" : "circuit";
   if (on && currentDuel) {
     const id = side === "a" ? currentDuel[0] : currentDuel[1];
     send({ type: "describe", id });
@@ -18641,8 +19110,9 @@ function eqBand(x) {
  *  anyone has been shown, so the plate's own silkscreen answers where it can
  *  and the port name is the fallback. */
 function addrLabel(addr) {
-  for (const m of wb.rack?.modules || []) {
-    for (const k of m.knobs || []) if (k.addr === addr) return `${m.title} ${k.label}`;
+  const mods = wb.rack?.modules || [];
+  for (const m of mods) {
+    for (const k of m.knobs || []) if (k.addr === addr) return `${placeTitle(m, mods)} ${k.label}`;
   }
   const port = String(addr || "").split("#").pop();
   return port ? `the ${port} control` : "that control";
@@ -18671,6 +19141,31 @@ function knobUnit(addr, value, kind, variant) {
     KNOB_UNITS[site];
   return f ? f(value) : pct(value);
 }
+
+/** A knob under PERFORM's hood, on the bench's rack while it is the sound
+ *  playing (`knobInfo`): its module and the rack's modules, none while the
+ *  voices are ahead of it; `says`, its value in its own units; and `key`,
+ *  the same for two knobs that say theirs alike (`hoodRooms`). With SYNC on,
+ *  a sequencer plays the division its rate snaps to, not the rate on the
+ *  knob: it says what is heard, in the words the rack uses (`heardUnit`),
+ *  with the room the strip has. */
+function hoodKnob(addr) {
+  const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
+  const module = mods.find((m) => (m.knobs || []).some((x) => x.addr === addr));
+  const knob = module && module.knobs.find((x) => x.addr === addr);
+  const fk = module && module.knobs.find((x) => x.addr.endsWith("#fkind"));
+  const variant = fk && fk.kind.t === "enum"
+    ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
+    : null;
+  const synced = !!module && perf.sync && addr.endsWith("#srate");
+  return {
+    module, mods, knob,
+    says: synced ? (v) => `${fmtHz(syncedStepHz(v, perf.bpm))} · sync` : (v) => knobUnit(addr, v, module?.kind, variant),
+    key: [module?.kind, variant, addr.split("#").pop(), synced && perf.bpm].join("|"),
+  };
+}
+// Each kind of knob's longest value (`knobRoom`), by `hoodKnob`'s key.
+const hoodRooms = new Map();
 
 /** A bench knob's readout: what the voices do with the value, which is the
  *  knob's own unit everywhere but one place. With SYNC on, a step sequencer
@@ -19014,7 +19509,12 @@ function focusPlate(el, say) {
 // rack's pan handler, which sees every press first).
 $("rack-svg").addEventListener("focusin", (e) => {
   const g = e.target.closest?.("g.mod-group");
-  if (g) selectPlate(g.getAttribute("data-key"));
+  if (!g) return;
+  selectPlate(g.getAttribute("data-key"));
+  // Tabbed to while it is out of the well: the camera brings it in, as it
+  // does for the arrows (nothing here scrolls, so the browser can't). Not for
+  // a press's focus, nor for one a rebuild gives back.
+  if (e.target === g && !restoringFocus && g.matches(":focus-visible")) ensureRackVisible(g);
 });
 
 // The keyboard's knob gesture: presses on one knob less than this far apart
@@ -19042,7 +19542,8 @@ $("rack-svg").addEventListener("keydown", (e) => {
   const plate = e.target.closest?.("g.mod-group");
   // On a plate (the specimen's keys, Plan-008 C2a): ←/→ the next module in
   // signal order, ↑/↓ into its modulators and back out, Home/End the first
-  // module and the last (the amp, at OUT), Enter into its controls, F2 (or
+  // module and the last (the amp, at OUT), PageDown/PageUp the rest of its
+  // line in the readout, Enter into its controls, F2 (or
   // the context-menu key) its structure menu, Delete removes it through the
   // survivor choice, L locks it, / puts a module after it, Q asks what goes
   // here (C2b), Esc leaves it.
@@ -19066,6 +19567,8 @@ $("rack-svg").addEventListener("keydown", (e) => {
     } else if ((e.key === "Home" || e.key === "End") && !e.shiftKey) {
       e.preventDefault();
       focusPlate(e.key === "Home" ? plates[0] : plates[plates.length - 1]);
+    } else if (e.key === "PageDown" || e.key === "PageUp") {
+      if (scrollModuleLine(e.key === "PageDown" ? 1 : -1)) e.preventDefault();
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (knobs.length === 0) return nbAnnounce("This module has no knobs.");
@@ -19102,7 +19605,7 @@ $("rack-svg").addEventListener("keydown", (e) => {
       if (mod.kind === "amp") nbAnnounce("The model’s guess already looks at the amp’s input.");
       else {
         const at = mod.is_mod ? key.replace(/\/m$/, "") : key;
-        patchView.askHere(at, { focus: true });
+        askWhatGoes(at, { focus: true });
         nbAnnounce(`Asking what goes at the ${mod.title || kindName(mod.kind)}.`);
       }
     } else if (e.key.toLowerCase() === "l" && mod && mod.kind !== "amp") {
@@ -19203,16 +19706,18 @@ function startEvolveFrom(id) {
   // the result of a gesture, and this one's result comes when the walk lands.
   // `opens`: the opens made so far (`benchSeq`), so its child can tell
   // whether another sound was opened since the press (`evolved_from`).
-  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq };
+  // `full`: nothing on it is free, so a refusal says what would help.
+  const full = wb.subjectId === id && !!wb.rack && nowhereToAdd(wb.rack.modules, isLockedAddr);
+  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq, full };
   if (mayGoShown) markMayGo(true); // its seed, and what its child would replace
   lampOn("refine_from");
   renderEvolveFrom();
   renderEvolveBtn(); // EVOLVE POOL waits for ⚡
   renderNextStep();
   renderTeach();
-  // Identity is the panel's business; the engine's refinement kernel rejects
-  // proposals at *trace addresses*, so the set is projected back onto the rack
-  // that is on screen on the way out.
+  // Identity is the panel's business; the engine's walk holds *trace
+  // addresses*, so the set is projected back onto the rack that is on screen
+  // on the way out.
   const locks = [...lockedAddrs()];
   logImplicit("evolve_from", { locks: locks.length }, { id });
   send({ type: "refine_from", id, locks });
@@ -19461,12 +19966,12 @@ $("rack-evolve").onclick = () => {
 };
 $("lock-knobs").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const k of m.knobs) setLock(k.addr, true);
+  for (const a of lockKnobsAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-structure").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const a of m.structural_addrs) setLock(a, true);
+  for (const a of lockWiringAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-clear").onclick = () => {
@@ -21429,7 +21934,9 @@ function nbSpecPaint(kind, chip) {
   card.style.left = `${Math.max(8, Math.min(window.innerWidth - cw - 8, (cat.width ? cat.right : r.right) + 8))}px`;
 }
 
-/** The well's readout (`#pt-read`, at its foot). Four states:
+/** The well's readout (`#pt-read`, at its foot; on a touch screen, whose
+ *  foot the camera and TEACH fill, a selected module's reads on the well's
+ *  top line: style.css `.pt-read.sel`). Four states:
  *  - something in your hand: what it is, its price and ▶ preview (the armed
  *    line, until it moves to the well's top line);
  *  - a socket chosen from the rack, waiting for a module;
@@ -21469,7 +21976,6 @@ function renderSpecDock() {
     }
     $("pick-chip").classList.remove("hidden");
     $("pick-chip").classList.add("armed");
-    $("guess-read").classList.add("held");
     paintPreviewScope(target);
   } else if (pendingTarget) {
     const line = $("pick-armed");
@@ -21478,21 +21984,25 @@ function renderSpecDock() {
       `<b>${esc(pendingTarget.prompt || "pick a module")}</b>` +
       `<span class="sd-hint mono">the socket is chosen; anything dimmed can’t go in it</span>`;
     $("pick-chip").classList.remove("hidden", "armed");
-    $("guess-read").classList.add("held");
   } else {
     const line = $("pick-armed");
     delete line.dataset.armedHtml;
     line.innerHTML = "";
     if (!connectPick) $("pick-chip").classList.add("hidden");
     $("pick-chip").classList.remove("armed");
-    $("guess-read").classList.remove("held");
   }
+  // Under the model view, what adds up to the belief line in the subtitle
+  // (`beliefParts`): the readout's with nothing selected, and on a phone a
+  // line of the head's (`#belief-parts`, shown there only). At rest, nothing.
+  const parts = modelOn && wb.rack ? beliefParts() : null;
+  const head = $("belief-parts");
+  if (head.dataset.html !== (parts || "")) head.innerHTML = head.dataset.html = parts || "";
   const m = specSubject ? MOD_BY_KIND[specSubject] : null;
   if (m) {
     const p = specParts(m);
     setDock(dock, "pt-read open",
-      `<div class="pr-line"><span class="pr-name">${esc(m.name)}</span>` +
-      `<span class="pr-says">${esc(m.blurb)}</span></div>` +
+      `<div class="pr-line"><span class="pr-words"><span class="pr-name">${esc(m.name)}</span> ` +
+      `<span class="pr-says">${esc(m.blurb)}</span></span></div>` +
       `<div class="pr-more">` +
       `<div class="sd-id">${specGlyph(m)}<div class="sd-idtext"><div class="panel-label sd-name">${esc(m.name)}</div>` +
       `<div class="sd-ports mono">${esc(p.ports)}</div></div></div>` +
@@ -21505,11 +22015,8 @@ function renderSpecDock() {
   const key = plateHover ?? plateSel;
   const mod = key != null ? wb.rack?.modules.find((x) => x.key === key) : null;
   if (!mod) {
-    // Under the model view, with nothing selected: what adds up to the
-    // belief line in the subtitle (`beliefParts`). At rest, nothing.
-    const parts = modelOn && wb.rack ? beliefParts() : null;
-    setDock(dock, parts ? "pt-read sel model" : "pt-read rest", parts
-      ? `<div class="pr-line"><span class="pr-name">the patch</span><span class="pr-says pr-belief">${parts}</span></div>`
+    setDock(dock, parts ? "pt-read sel model patch" : "pt-read rest", parts
+      ? `<div class="pr-line"><span class="pr-words"><span class="pr-name">the patch</span> <span class="pr-says pr-belief">${parts}</span></span></div>`
       : "");
     return;
   }
@@ -21521,27 +22028,80 @@ function renderSpecDock() {
     : MOD_BY_KIND[mod.kind]?.blurb || "";
   const model = modelOn && !empty ? moduleModelHTML(mod) : "";
   const wired = empty ? "" : wiredSentence(mod);
+  // What is true of this one, here (its lock, what turns it, the sound
+  // without it), before what is true of every module of its kind: two rows
+  // cut the end of a long line, and pointing at a knob to read which control
+  // turns it leaves no pointer to hover the line with.
   setDock(dock, `pt-read sel${model ? " model" : ""}`,
-    `<div class="pr-line"><span class="pr-name">${esc(name)}</span>` +
-    (which && !empty ? `<span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
-    (says ? `<span class="pr-says">${esc(says)}</span>` : "") +
-    (isModuleLocked(mod) ? `<span class="pr-lock mono">locked</span>` : "") +
-    (wired ? `<span class="pr-wired">${esc(wired)}</span>` : "") +
-    (without.why && without.key === mod.key ? `<span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    `<div class="pr-line" data-of="${esc(String(mod.uid))}"><span class="pr-words"><span class="pr-name">${esc(name)}</span>` +
+    (which && !empty ? ` <span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
+    (isModuleLocked(mod) ? ` <span class="pr-lock mono">locked</span>` : "") +
+    (wired ? ` <span class="pr-wired">${esc(wired)}</span>` : "") +
+    (without.why && without.key === mod.key ? ` <span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    model +
+    (says ? ` <span class="pr-says">${esc(says)}</span>` : "") +
+    `</span>` +
     (!$("out-without").hidden && without.key === mod.key ? `<span class="sr-only">Dashed at OUT: the sound without it, measured.</span>` : "") +
-    `</div>` +
-    model);
+    `</div>`);
+}
+
+/** "What goes here?" at the module `key`. Its line has the well's top line
+ *  until another module is selected, or its ✕. */
+let askedFrom = null; // the module selected as the place was asked about
+function askWhatGoes(key, opts) {
+  askedFrom = plateSel;
+  $("rack-frame").querySelector(".pt-lines").scrollLeft = 0;
+  patchView.askHere(key, opts);
+  renderSpecDock();
 }
 
 /** Write the readout only when what it says changed: it is a live region,
  *  and a knob turn redraws it several times with the same words, each of
  *  them otherwise announced again. */
 function setDock(dock, cls, html) {
-  if (dock.className !== cls) dock.className = cls;
+  const as = dock.className !== cls;
+  if (as) dock.className = cls;
+  // A module's line to read: where it reads along the well's top, the
+  // guess's line steps aside for it (style.css `.read-on`), unless that line
+  // answers a place asked about since the module was selected.
+  const asked = patchView.asking() && plateSel === askedFrom;
+  $("rack-frame").classList.toggle("read-on", cls.includes("sel") && !cls.includes("patch") && !asked);
   if (dock.dataset.html !== html) {
+    // The same module's line, said again (a fit moved its figures): what is
+    // being read in it stays where it is.
+    const [was, down] = [dock.querySelector(".pr-line")?.dataset.of, dock.querySelector(".pr-line")?.scrollTop];
     dock.innerHTML = html;
     dock.dataset.html = html;
-  }
+    const line = dock.querySelector(".pr-line");
+    if (down && was && line?.dataset.of === was) line.scrollTop = down;
+    // The whole of it on hover, where two lines cannot hold it.
+    const said = dock.querySelector(".pr-words");
+    if (said) said.title = said.textContent;
+    markModuleLine();
+  } else if (as) markModuleLine();
+}
+
+/** Which way a module's line goes on past the two rows it shows, where it
+ *  scrolls: the row it goes on from fades (style.css `.more-on`,
+ *  `.more-back`), as the ends of the chips' row do. */
+function markModuleLine() {
+  const line = $("pt-read").querySelector(".pr-line[data-of]");
+  if (!line) return;
+  const rest = getComputedStyle(line).overflowY === "auto" ? line.scrollHeight - line.clientHeight : 0;
+  line.classList.toggle("more-on", rest - line.scrollTop > 2);
+  line.classList.toggle("more-back", rest > 2 && line.scrollTop > 2);
+}
+$("pt-read").addEventListener("scroll", markModuleLine, { capture: true, passive: true });
+new ResizeObserver(markModuleLine).observe($("pt-read"));
+
+/** The rest of a module's line, where it is longer than the two rows it
+ *  shows (style.css `.pr-line`): two rows on (`by` 1) or back. Whether it
+ *  has a rest to show. */
+function scrollModuleLine(by) {
+  const line = $("pt-read").querySelector(".pr-line[data-of]");
+  if (!line || line.scrollHeight - line.clientHeight < 2 || getComputedStyle(line).overflowY !== "auto") return false;
+  line.scrollTop += by * 2 * parseFloat(getComputedStyle(line).lineHeight);
+  return true;
 }
 
 // ---------- which PERFORM controls turn a knob (Plan-008 C2b, the fourth engine fact) ----------
@@ -21605,17 +22165,18 @@ $("rack-svg").addEventListener("focusout", (e) => {
  *  its family's part of this patch's utility, from the exact decomposition
  *  the belief line is (`edit_explain`; a structural coordinate such as
  *  `n_filter`, counted per family), then which way your taste leans on the
- *  family and how much evidence that rests on (`specParts`). Opened over the
- *  well's bottom edge, above the line, as the catalog's description is. */
+ *  family and how much evidence that rests on (`specParts`). In the line,
+ *  before what the module does, so that it stands over no module. */
 function moduleModelHTML(mod) {
   const spec = MOD_BY_KIND[mod.kind];
   if (!spec) return "";
   const c = spec.phi && belief.has ? belief.all.find((x) => x.name === spec.phi) : null;
   const part = c
     ? `<span class="pr-part"><b class="${c.contribution >= 0 ? "up" : "down"}">${esc(niceName(c.name))}</b> ` +
-      `${PRICE_SIGN(c.contribution)} of this patch’s utility.</span><br>`
+      `${PRICE_SIGN(c.contribution)} of this patch’s utility.</span> `
     : "";
-  return `<div class="pr-model sd-model mono">${part}${specParts(spec, benchTheta).belief}</div>`;
+  const said = specParts(spec, benchTheta).belief.replace("<br>", " ");
+  return ` <span class="pr-model">${part}${said}</span>`;
 }
 
 // ---- the selection: plates on the canvas ----
@@ -24788,8 +25349,22 @@ const SITE_NAMES = {
 
 // STRUCT_SITES and SKIP_SITES come from words.js, with `changeParts`.
 
-function humanizeDiff(diff) {
+// `modules`: the rack the diff's addresses are of, when it is on hand (B's
+// offer, a change to the sound in hand: the bench's rack of it). A knob of
+// one of two modules of a title is then named as everywhere else, with its
+// module's number ("lfo 2 rate", words.js `placeTitle`, #526), where its
+// site's name alone ("lfo rate") would say either.
+function humanizeDiff(diff, modules = null) {
   if (!diff || diff.length === 0) return "no visible change";
+  const placed = (addr) => {
+    for (const m of modules || []) {
+      const k = (m.knobs || []).find((x) => x.addr === addr);
+      if (!k) continue;
+      const title = placeTitle(m, modules);
+      return title !== m.title ? `${title} ${knobName(k)}` : null;
+    }
+    return null;
+  };
   const parts = [];
   const added = diff.filter((d) => d.before == null);
   const removed = diff.filter((d) => d.after == null);
@@ -24802,7 +25377,7 @@ function humanizeDiff(diff) {
   for (const d of shown.slice(0, 3)) {
     const site = d.addr.split("#").pop();
     if (STRUCT_SITES.has(site)) { parts.push(`${d.before} → ${d.after}`); continue; }
-    const name = SITE_NAMES[site] || site;
+    const name = placed(d.addr) || SITE_NAMES[site] || site;
     // A continuous site's display value is its latent position, two decimals
     // in [0, 1] (grammar `display_value`); anything else (an octave "+1", an
     // enum name) is already in words.
@@ -24859,6 +25434,22 @@ function lineageChanges(diff) {
 }
 
 // ---------- profile ----------
+/** `json`, a profile, as a file, and what the file is called. The safety copies
+ *  taken before an import or a reset are named for what they are, so neither
+ *  can be mistaken for one the player asked for. */
+function downloadProfile(json, reason) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  a.download = reason === "before-import"
+    ? "auracle-profile-before-import.json"
+    : reason === "before-reset"
+      ? "auracle-profile-before-reset.json"
+      : "auracle-profile.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  return a.download;
+}
+
 // A taste file on its way, either way, says so from the press until the
 // engine has answered (#305), in the job slot with the lamp (`fileWait`): it
 // used to say nothing until the file had landed or been read. The answer
@@ -24930,38 +25521,61 @@ $("import-input").onchange = async (e) => {
 let resetting = null; // null | "exporting" | "saving"
 /** Reset's question, with the counts (words.js `resetQuestion`,
  *  tests/words.test.mjs): TAUGHT's kinds, the generations bred and the saved
- *  sounds that stay. */
-function resetQuestion() {
-  const { picks, stars, cuts } = taughtKinds();
+ *  sounds that stay, as the engine has them, or as `session` does. */
+function resetQuestion(session) {
+  const { picks, stars, cuts } = session ? kindsInLog(session.profile.log.observations) : taughtKinds();
   return words.resetQuestion({
     picks,
     stars,
     cuts,
-    generations: status.generation || 0,
-    saved: ((views && views.ranked) || []).filter((r) => r.pinned).length,
+    generations: (session || status).generation || 0,
+    saved: (session ? session.bank : (views && views.ranked) || []).filter((r) => r.pinned).length,
   });
 }
+/** The session this page was bringing back when its start failed, as it was
+ *  saved, or null. An engine that still runs holds part of it: asked for a copy
+ *  and a save, it reset the saved sounds that had not come back with the rest.
+ *  One that has stopped is not needed: the record is here, whole. */
+function sessionNotRestored() {
+  if (savedSession) return null;
+  try {
+    const s = JSON.parse(bootRecord.session);
+    return Array.isArray(s.profile.log.observations) && Array.isArray(s.bank) ? s : null;
+  } catch (_) { return null; }
+}
 /** Reset your taste… (⌘K): the question, with the counts (or what a crashed
- *  engine costs), and its answers. */
+ *  engine costs), and its answers. A save this build couldn't read goes only
+ *  with its copy known to exist (`recordKept`); with none, nothing is reset. */
 function askReset() {
-  if (saveBlocked === "crashed") {
+  const session = sessionNotRestored();
+  if (saveBlocked === "crashed" && !session) {
     // No engine to export from or to ask for the bank: say what that costs.
     alarm("Reset your taste? The engine has stopped, so no copy can be downloaded and nothing can " +
       "be kept: every pick, star, saved sound, and generation is forgotten.", {
       label: "reset everything",
       run: async () => {
         clearTimeout(saveTimer);
+        if (!(await recordKept())) return;
         await idbDel("state");
         clearFirstRunMarks();
         reloadAfresh();
       },
     });
   } else {
-    alarm(resetQuestion(), {
+    alarm(resetQuestion(session), {
       label: "download & reset",
-      run: () => {
+      run: async () => {
         alarm(null);
         clearTimeout(saveTimer); // a pending autosave would rewrite the record
+        // As it is now: the question may have been up since before the session
+        // was back, and what was saved since is the engine's to say.
+        const asSaved = sessionNotRestored();
+        if (asSaved) {
+          downloadProfile(JSON.stringify(asSaved.profile), "before-reset");
+          finishReset(bootRecord.session);
+          return;
+        }
+        if (!(await recordKept())) return;
         // A pick still inside its undo window is one of the picks the question
         // counted: it goes into the log, so the copy holds it too.
         commitPendingVote();
@@ -26205,19 +26819,41 @@ const bootDots = [];
 let booted = false;
 let fillPool = 0;
 let fillTarget = 0;
-// `filled` has landed: the pool is done arriving, so the engine's thread is
-// no longer shared with the boot fill (booth mode's pre-warm waits for it).
+// The pool is done arriving (`poolArrived`), so the engine's thread is no
+// longer shared with the boot fill (booth mode's pre-warm waits for it).
 let poolSettled = false;
+
+/** The pool is done arriving: full (`filled`), or as far as it got, with no
+ *  more on their way (`boot_failed`, `filling`). */
+function poolArrived(pool, target) {
+  fillPool = pool;
+  fillTarget = target;
+  poolSettled = true;
+  // A deal still out no longer waits on the fill.
+  sayDealing();
+  // The bank grew behind the app: re-read the instruments over the whole
+  // pool. Deliberately *not* a new `duel` unless the table is empty —
+  // re-dealing here would throw away the pair the user is listening to.
+  // Nor after a deal failed: ANOTHER PAIR is its retry (`dealFailed`).
+  send({ type: "taste_views" });
+  if (!currentDuel && !dealing && !dealer.out && !dealer.stuck) dealer.deal();
+  renderFillHint();
+  warmPrewarmPump();
+}
 
 // Fade, don't cut — this is the surface the user has been staring at.
 // Idempotent: `playable` normally lifts it and `filled` re-asserts, and a
 // second fade would re-run the transition on an already-hidden element.
 function dropBootVeil() {
   if (booted) return;
+  // The start got through, and index.html's head watches no more; or it has
+  // failed, and the veil stays over an app that is not all there.
+  if (window.__aurStart?.up() === false) return;
   booted = true;
   mark("veil-down");
   $("boot").classList.add("done");
   setTimeout(() => $("boot").classList.add("hidden"), 460);
+  guide.refresh(); // a closing line kept from the last visit waited for this
 }
 
 // The bank keeps growing after the veil lifts. The count in the bank header is
@@ -26514,7 +27150,7 @@ function closeWarmStart(mark = true) {
   warmPrewarm = null;
   $("warmstart").classList.add("hidden");
   warmCardsSend(); // none left to measure: "teach it" or SKIP
-  if (mark) localStorage.setItem("auracle-warmed", "1");
+  if (mark) setPref("auracle-warmed", "1");
   // The film note waited for the warm start; now it can speak.
   pointFilmChip();
 }
@@ -26526,9 +27162,11 @@ $("warm-skip").onclick = () => {
   // do. A skip DEFERS the warm start rather than destroying it — it is the
   // highest-value-per-second elicitation in the product, so it is re-offered
   // once after a few duels and stays reachable from ⌘K.
-  localStorage.setItem("auracle-warm-deferred", "1");
+  setPref("auracle-warm-deferred", "1");
   closeWarmStart(false);
-  note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
+  // A touch screen has no keys to name, and the guide's pill already says
+  // how to play it there.
+  if (!COARSE) note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
 };
 
 $("warm-go").onclick = () => {
@@ -26818,7 +27456,7 @@ function farmWidth() {
 /** `?farm=N` (or the `auracle-renderers` setting), 0–8, or null
  *  (params.js, tests/params.test.mjs). */
 function farmOverride() {
-  return bootParams.farmOverride(location.search, () => localStorage.getItem("auracle-renderers"));
+  return bootParams.farmOverride(location.search, () => pref("auracle-renderers"));
 }
 
 /** `?seed=N`: the session's random seed, or null; anything else is said in
@@ -26899,6 +27537,9 @@ async function spawnFarm() {
   const n = farmWidth();
   if (n === 0) return { ports: [], module: null };
   const mod = await sharedModule();
+  // A start that failed meanwhile, or a page on its way out, has no use for
+  // a crew.
+  if (window.__aurStart?.ending()) return { ports: [], module: null };
   const ports = spawnCrew(n, mod, 0);
   return { ports, module: ports.length ? mod : null };
 }
@@ -27017,21 +27658,27 @@ function bootSubLine(returning) {
   // name.
   const savedRead = (async () => {
     let s = await idbGet("state");
-    if (!s) {
+    if (s === null) {
       // One-time migration: this app has been called EVOSYNTH and RICERCAR
       // before it was called AURACLE — adopt any save left behind under an
       // older name so nobody loses their bank. Newest legacy name first: a
-      // player who has both should be handed the one they used last.
+      // player who has both should be handed the one they used last. Only
+      // where there is no save: one that could not be read is there still, and
+      // this would go over it.
       for (const legacy of LEGACY_DB_NAMES) {
         s = await legacyIdbState(legacy);
         if (s) { idbPut("state", s); break; }
       }
     }
+    // What this page is booting from, byte for byte. `persistState` keeps it
+    // as `state-prev` before the first overwrite; `restore_failed` quarantines
+    // it.
+    bootRecord = s || null;
     // index.html's head may have said it already, from the same read.
     const line = bootSubLine(!!(s && s.session));
     $("boot-sub").dataset.said = "1";
     if ($("boot-sub").textContent !== line) $("boot-sub").textContent = line;
-    return s;
+    return bootRecord;
   })();
   // Belt to `spawnFarm`'s braces: `send({type:"init"})` below must be reached
   // on every path, or the app sits on the boot veil forever with no engine.
@@ -27042,39 +27689,46 @@ function bootSubLine(returning) {
     console.warn("[auracle] farm unavailable; filling serially:", err);
   }
   const saved = await savedRead;
-  // What this page is booting from, byte for byte. `persistState` keeps it as
-  // `state-prev` before the first overwrite; `restore_failed` quarantines it.
-  bootRecord = saved;
   if (saved && saved.ui) {
-    // Restore UI prefs before the engine finishes booting.
-    for (const [id, s] of saved.ui.stars || []) starsById.set(id, s);
-    for (const id of saved.ui.cut || []) cutIds.add(id);
-    if (saved.ui.vol != null) {
-      volume = saved.ui.vol;
-      $("vol").value = volume;
-      master.gain.value = volume;
-      renderVolVal();
+    // Restore UI prefs before the engine finishes booting. Each by itself: one
+    // that is not the shape it was saved in is passed over. It threw here,
+    // `init` was never sent, and the veil stayed up for good.
+    const ui = saved.ui;
+    for (const put of [
+      () => { for (const [id, s] of ui.stars || []) starsById.set(id, s); },
+      () => { for (const id of ui.cut || []) cutIds.add(id); },
+      () => {
+        if (ui.vol == null) return;
+        master.gain.value = ui.vol; // first: it throws on what is no number
+        volume = ui.vol;
+        $("vol").value = volume;
+        renderVolVal();
+      },
+      () => { if (ui.oct != null) { octShift = Math.max(SHIFT_MIN, ui.oct | 0); buildPiano(); } },
+      () => { if (ui.perf) Object.assign(perf, ui.perf); },
+      () => { for (const id of ui.born || []) lastBorn.add(id); },
+      () => { bornGen = ui.bornGen | 0; },
+      () => { for (const id of ui.unheard || []) if (Number.isFinite(id)) unheard.add(id); },
+      () => { if (ui.below && Number.isFinite(ui.below.n)) bredBelow = { gen: ui.below.gen | 0, n: ui.below.n | 0 }; },
+      () => {
+        const rep = ui.replaced;
+        if (rep && Array.isArray(rep.names)) replacedLast = { gen: rep.gen | 0, names: rep.names.filter((s) => typeof s === "string") };
+      },
+      () => restoreTray(ui.held),
+      () => restorePositions(ui.positions),
+      () => restoreBookmarks(ui.marks),
+      () => restoreLocks(ui.locks),
+      () => restoreHoles(ui.holes),
+      () => { if (taste) taste.restore(ui.taste); },
+      // `selectBank` re-applies `aria-selected`, which the markup hard-codes
+      // onto the first tab — restoring the variable alone would leave the
+      // highlight and the list disagreeing. Saved before Plan-008 PR B, the
+      // banks were "mine" and "preset".
+      () => { if (ui.bank) selectBank({ mine: "saved", preset: "presets" }[ui.bank] || ui.bank); },
+      () => applyPerfUi(),
+    ]) {
+      try { put(); } catch (err) { console.warn("[auracle] a saved setting could not be read:", err); }
     }
-    if (saved.ui.oct != null) { octShift = Math.max(SHIFT_MIN, saved.ui.oct | 0); buildPiano(); }
-    if (saved.ui.perf) Object.assign(perf, saved.ui.perf);
-    for (const id of saved.ui.born || []) lastBorn.add(id);
-    bornGen = saved.ui.bornGen | 0;
-    for (const id of saved.ui.unheard || []) if (Number.isFinite(id)) unheard.add(id);
-    if (saved.ui.below && Number.isFinite(saved.ui.below.n)) bredBelow = { gen: saved.ui.below.gen | 0, n: saved.ui.below.n | 0 };
-    const rep = saved.ui.replaced;
-    if (rep && Array.isArray(rep.names)) replacedLast = { gen: rep.gen | 0, names: rep.names.filter((s) => typeof s === "string") };
-    restoreTray(saved.ui.held);
-    restorePositions(saved.ui.positions);
-    restoreBookmarks(saved.ui.marks);
-    restoreLocks(saved.ui.locks);
-    restoreHoles(saved.ui.holes);
-    if (taste) taste.restore(saved.ui.taste);
-    // `selectBank` re-applies `aria-selected`, which the markup hard-codes
-    // onto the first tab — restoring the variable alone would leave the
-    // highlight and the list disagreeing. Saved before Plan-008 PR B, the
-    // banks were "mine" and "preset".
-    if (saved.ui.bank) selectBank({ mine: "saved", preset: "presets" }[saved.ui.bank] || saved.ui.bank);
-    applyPerfUi();
   }
   send(
     {

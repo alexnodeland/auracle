@@ -12,6 +12,11 @@ const V = new URL(self.location.href).searchParams.get("v") || Date.now();
 let engine = null;
 let WasmEngine = null;
 let glue = null; // the wasm-bindgen module: its free functions (`farm_walk`)
+// words.js's rule for naming a rack's knobs (`rackKnobNames`: two modules of
+// one title numbered, LFO 1 and LFO 2), so the names a tree carries to
+// PERFORM (`names`) are the ones every place says (#526). Imported at
+// `init`, beside the engine, before anything can be named.
+let rackKnobNames = null;
 
 // ---------- replies ----------
 //
@@ -814,8 +819,9 @@ function fitAnswer(m, extra) {
 // outstanding). `absorb(i, result)` folds one result in — and is only ever
 // called with `i` equal to the next index in order. `stop()` reports whether
 // the caller's goal is already met, so speculative work past it is dropped.
+// What one of these throws ends the wave, and the promise with it.
 function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const results = new Map();  // index -> {ok, cached, samples}
     const queue = [];           // issued by `take`, not yet handed to a worker
     const inflight = new Map(); // index -> {tree, tries, timer, worker}
@@ -827,7 +833,7 @@ function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }
     let served = 0;
     let rendered = 0;
 
-    const finish = () => {
+    const finish = (failed) => {
       if (finished) return;
       finished = true;
       for (const s of inflight.values()) clearTimeout(s.timer);
@@ -843,7 +849,8 @@ function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }
           { kind: "render_cache", served, rendered }
         );
       }
-      resolve();
+      if (failed) reject(failed.err);
+      else resolve();
     };
 
     const issue = (f, job) => {
@@ -899,7 +906,19 @@ function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }
       pump();
     };
 
+    // Called from a port's messages and from timers, where a throw is
+    // nobody's: main heard a fill that stopped as an engine that crashed. A
+    // trap is one, and still goes that way (`worker.onerror`).
     const pump = () => {
+      try {
+        turn();
+      } catch (err) {
+        if (isFatal(err, String((err && err.message) || err))) throw err;
+        finish({ err });
+      }
+    };
+
+    const turn = () => {
       if (finished) return;
       for (;;) {
         // Absorb everything contiguous. This — and only this — is what makes
@@ -1938,13 +1957,13 @@ async function measure(m) {
 
 // ---------- PERFORM's walks, in pieces ----------
 //
-// An offer is a walk of twenty steps (forty in Roam, up to four times that
-// with locks, and an aimed one may walk up to three times), each step a phrase
-// render, and it was one synchronous call: about 18 renders for the Offer
-// button's, 25 for a search control's. A pick (`perform_record`, in `now`)
-// asked for while a *spare* was growing in the background waited for all of
-// them. On a CI runner that was 62 s for the first spare, and a keep, a pick
-// and a re-centre all stood behind it. Wander's drift (12 renders) did the
+// An offer is a walk of twenty steps (forty in Roam; an aimed one may walk up to
+// three times, and so may one after LOCK KNOBS that has found nothing to add),
+// each step a phrase render, and it was one synchronous call: about 18 renders
+// for the Offer button's, 25 for a search control's. A pick (`perform_record`,
+// in `now`) asked for while a *spare* was growing in the background waited for
+// all of them. On a CI runner that was 62 s for the first spare, and a keep, a
+// pick and a re-centre all stood behind it. Wander's drift (12 renders) did the
 // same.
 //
 // The engine now begins an offer or a drift as a job (`perform_offer_begin`,
@@ -2482,14 +2501,16 @@ function performFirst(json) {
 // `[[addr, module, label], …]`, riding with the tree to the voices beside
 // `first`, so PERFORM's controls name their knobs as PATCH's rack will from
 // the moment the sound opens, where they read the last sound's rack until
-// the bench's of this one came back (#532). Undefined from a binary
-// without it, or when the rack can't be read: PERFORM then names a knob by
-// its label until the bench's rack lands.
+// the bench's of this one came back (#532). `module` is the module as every
+// place names it: its title, numbered where the rack has two of it, left
+// to right as the rack lays them out ("lfo 1", "lfo 2": words.js
+// `rackKnobNames`, #526). Undefined from a binary without it, or when the
+// rack can't be read: PERFORM then names a knob by its label until the
+// bench's rack lands.
 function knobNamesOf(describe) {
   try {
     const rack = JSON.parse(describe());
-    const out = [];
-    for (const mod of rack.modules) for (const k of mod.knobs || []) out.push([k.addr, mod.title || "", k.label || ""]);
+    const out = rackKnobNames(rack.modules);
     return out.length ? out : undefined;
   } catch (_) {
     return undefined;
@@ -2743,9 +2764,8 @@ function breedStop() {
 //
 // One walk from the patch on the bench, with its locks: `refine_from_job`
 // makes the job, a farm worker walks it, `refine_from_absorb` folds it in. For
-// the walk's whole length (about 20 s, up to four times that with many locks)
-// this worker answers everything; it used to be one call that answered
-// nothing.
+// the walk's whole length (about 20 s) this worker answers everything; it used
+// to be one call that answered nothing.
 //
 // The job is drawn **first**, before this worker waits for anything. It is
 // one draw of the `refine` stream, and so is a generation's; drawn after the
@@ -3593,6 +3613,38 @@ async function drainNow() {
   }
 }
 
+// A file the engine starts from (its glue, its binary, words.js for the names
+// of knobs), on its way (`loading`). Lost, the error says which and is marked
+// `lost`, so main can tell a file that did not arrive from an engine that did
+// and would not run (`boot_failed`, #629).
+async function engineFile(name, loading) {
+  try {
+    return await loading;
+  } catch (cause) {
+    throw Object.assign(new Error(`${name} did not load: ${(cause && cause.message) || cause}`), { lost: true });
+  }
+}
+
+// The glue's own start, over the module main compiled once and shares with
+// every worker: instantiating from it skips a second compile of ~2 MB. Absent
+// (or unsupported), the glue fetches the binary and compiles it as it comes.
+// That failing does not say why, so the file is then asked for by itself: it
+// is lost, or it is here and the engine is started from it, and what stops
+// that is the browser's own reason.
+async function startEngine(mod, module) {
+  const url = new URL(`./pkg/auracle_wasm_bg.wasm?v=${V}`, self.location.href);
+  if (module) return mod.default({ module_or_path: module });
+  try {
+    return await mod.default({ module_or_path: url });
+  } catch (_) {
+    const bytes = await engineFile("auracle_wasm_bg.wasm", fetch(url).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.arrayBuffer();
+    }));
+    return mod.default({ module_or_path: bytes });
+  }
+}
+
 async function dispatch(m) {
   switch (m.type) {
     case "init": {
@@ -3605,15 +3657,14 @@ async function dispatch(m) {
       // a degraded state rather than hanging on it.
       let readied = false;
       try {
-        const mod = await import(`./pkg/auracle_wasm.js?v=${V}`);
-        await mod.default({
-          // Main compiled the binary once and shares the `WebAssembly.Module`
-          // with every worker; instantiating from it skips a second compile of
-          // ~2 MB. Absent (or unsupported), fetch it as before.
-          module_or_path:
-            m.module || new URL(`./pkg/auracle_wasm_bg.wasm?v=${V}`, self.location.href),
-        });
+        // Asked for while the engine compiles: words.js imports nothing. Lost,
+        // it is a lost file as the engine's own two are.
+        const words = engineFile("words.js", import(`./words.js?v=${V}`));
+        words.catch(() => {}); // awaited below
+        const mod = await engineFile("auracle_wasm.js", import(`./pkg/auracle_wasm.js?v=${V}`));
+        await startEngine(mod, m.module);
         glue = mod;
+        ({ rackKnobNames } = await words);
         WasmEngine = mod.WasmEngine;
         engine = new WasmEngine(BigInt(m.seed >>> 0), m.poolSize);
         knobTableFetch();
@@ -3907,7 +3958,12 @@ async function dispatch(m) {
         }
       } catch (err) {
         console.error("[auracle] boot failed:", err);
-        const failed = { type: "boot_failed", error: String((err && err.message) || err) };
+        const error = String((err && err.message) || err);
+        // `filling`: it was the fill that stopped, with the app up
+        // (`playable`) and the engine still answering (`isFatal`: a trap ends
+        // it). What it had left to do is all that is lost, and all main says.
+        const filling = playableSaid && !isFatal(err, error);
+        const failed = { type: "boot_failed", error, lost: !!(err && err.lost), filling };
         if (readied) news(failed);
         else answer(m, failed);
       } finally {

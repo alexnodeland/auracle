@@ -16,15 +16,14 @@
 //! information about θ (BALD). See its docs for why the obvious alternative —
 //! dueling Thompson sampling — is the wrong objective for this product.
 //!
-//! **Locks** (partial evolution): any set of trace addresses can be frozen
-//! during refinement. The MH kernel still proposes over all sites; a proposal
-//! that touches a locked address is rejected outside the kernel. Because the
-//! underlying kernel satisfies detailed balance on the full space, rejecting
-//! locked-coordinate moves yields a valid Metropolis-within-Gibbs sampler on
-//! the *conditional* posterior given the locked values — locking is exact,
-//! not a heuristic. That exactness depends on the rejection region being
-//! *symmetric*: [`Engine::violates_locks`] therefore checks births as well as
-//! deaths and edits. Wasted proposals are compensated by scaling step counts.
+//! **Locks** (partial evolution): any set of trace addresses can be held
+//! during refinement. The grammar is a probabilistic program, so a held site
+//! is *observed* at its value there instead of sampled
+//! ([`auracle_grammar::HeldGrammar`]): the kernel never proposes one, spends
+//! no step or render on one, and samples the *conditional* posterior given the
+//! held values. Locking is exact, not a heuristic. A lock also stays: a patch
+//! that lost one, because its module went, is outside the target, refused
+//! before its render.
 //!
 //! All UI modes are emitters into the same observation stream: the engine
 //! does not know which surface produced an event. Candidates carry stable
@@ -46,7 +45,6 @@ use auracle_grammar::{
 use auracle_taste::{
     Feedback, Observation, ObservationLog, Provenance, Standardizer, TastePosterior,
 };
-use fugue::Trace;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use serde::{Deserialize, Serialize};
@@ -296,7 +294,7 @@ pub struct SessionConfig {
     /// Maximum prior draws attempted per `fill_pool` (vet failures burn
     /// attempts).
     pub max_draws: usize,
-    /// MH refinement steps per seed (scaled up when locks waste proposals).
+    /// MH refinement steps per seed, whatever is locked.
     ///
     /// The default scales with [`N_OPS`]: a structural proposal picks a new
     /// operator from a categorical that the v2 palette widened from six to
@@ -422,6 +420,13 @@ pub struct SessionConfig {
     /// thinner: the trees walked hold no more sites (41.0 against 42.5, 6
     /// seeds). "Twenty steps is not enough" does not show on the even side,
     /// and leans that way on the shaped one.
+    ///
+    /// Locks as observations (#668, [`crate::WalkJob::locked`]) took away the
+    /// steps a locked walk spent on locked sites and the extra steps it was
+    /// given for them (about half as many again at a third locked). On the
+    /// shaped side's 16 seeds the rates then read 60.9%, **69.5%**, 72.7% and,
+    /// at 160 steps, 74.2%: inside the noise of the row above, on fewer
+    /// renders. They are main's baseline since.
     ///
     /// The shipped 40 steps passed under each change, measured one at a time
     /// (not worse beyond noise). Longer walks lean negative inside the noise
@@ -1309,7 +1314,9 @@ pub enum RefineOutcome {
     /// old ceilings), or a modulation fragment the grammar cannot score.
     OutsideSupport,
     /// The walk ran and ended where it started: no accepted move improved on
-    /// the seed (or, under `RefineKeep::Last`, none was accepted at all).
+    /// the seed (or, under `RefineKeep::Last`, none was accepted at all). Or
+    /// it ended on a patch that sounds the same to the last digit
+    /// ([`run_walk`]).
     NoMove,
     /// The walk landed on a patch the pool already holds.
     Duplicate,
@@ -2175,32 +2182,6 @@ impl Engine {
             Some(p) if !phi_std.is_empty() => p.utility_mix(phi_std).0,
             _ => 0.0,
         }
-    }
-
-    /// Did the step from `prev` to `next` touch any locked address?
-    /// "Touch" = change its value, delete it, **or create it** (structure
-    /// moves that would rewrite a locked module's path are rejected too —
-    /// locked means *don't touch*).
-    ///
-    /// Both directions are checked, and that is not pedantry. Scanning only
-    /// `prev` lets a *birth* at a locked address through while rejecting the
-    /// death that would undo it. The constraint region is then asymmetric —
-    /// x → x′ allowed, x′ → x rejected — which breaks detailed balance and
-    /// makes the Metropolis-within-Gibbs argument for locking being exact
-    /// simply false. The chain would drift into locked structure it can never
-    /// leave.
-    ///
-    /// **What this does and does not guarantee.** `locked` is a set of exact
-    /// address strings, typically snapshotted from the UI. Every address in
-    /// it is frozen, in both directions, and *that* is exact. It is not the
-    /// same as freezing a module: a structural move that grows a brand-new
-    /// address inside a locked module — one that was in neither trace when
-    /// the set was taken, so it cannot be in the set — is not caught. That
-    /// case is symmetric (unmatched by construction in both directions), so
-    /// it costs nothing in detailed balance; it just means "locked" is a
-    /// guarantee about *addresses*, not about subtrees.
-    pub fn violates_locks(prev: &Trace, next: &Trace, locked: &HashSet<String>) -> bool {
-        crate::walk::violates_locks(prev, next, locked)
     }
 
     /// Grammar prior with kind-weights tilted toward the fitted taste: each
@@ -3150,8 +3131,9 @@ impl Engine {
     }
 
     /// Locked refinement from one explicit seed candidate: evolve everything
-    /// *except* the locked addresses. Returns the injected child id, or `None`
-    /// with the reason in [`Engine::last_refine`].
+    /// *except* the locked addresses, which stay ([`WalkJob::locked`]).
+    /// Returns the injected child id, or `None` with the reason in
+    /// [`Engine::last_refine`].
     ///
     /// One job over the generation's path: [`Engine::refine_from_job`], then
     /// [`Engine::refine_from_walk`] (the pure walk here with this engine's

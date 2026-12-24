@@ -40,36 +40,63 @@ down*), never one it can’t reach. On a sound none of the controls reach
 (every one amber), the pill leaves that step out, pip and all, and asks for
 it again on a sound one of them turns. When the steps it shows are done, it
 says what the loop was (*That is the loop. Every offer you hear, then take or
-pass, teaches it what you like.*) and goes. It says that only once, so a turn
+pass, teaches it what you like.*) and goes; where you did the last one on
+another level, it says so when you are back. It says that only once, so a turn
 it comes back for later just ticks off. Its **×** stops it showing. When
-PERFORM has no other room for a toast (on a small phone, or with the XY pad or
-HOW IT WORKS filling the well), the pill steps aside while the toast stands in
-its place, and comes back, **×** and all, when the toast goes. It does the same
+PERFORM has no other room for a toast (on a phone: with the XY pad or HOW IT
+WORKS filling the well, with an offer in B, with the keys up, on a small one
+or with larger text), the pill steps aside while the toast stands in its
+place, and comes back, **×** and all, when the toast goes. It does the same
 for the model view’s tag, with a small phone’s keys up or scrolled past
 PERFORM’s lines in a low window, while the tag says what the model believes,
 unless a toast is up, the pill is saying its last line, or it stands over a
-control.
+control. On a phone on its side with less than 390 pixels of height (a
+browser's bars leave about 330) there is no room for it and the controls with
+the keys up: it waits until the keys are down.
 
 ## What you see
 
-On a phone PERFORM is one screen that stands still: the sound's name and its
-well on top, then two tabs, **controls** and **under the hood**, beside
-**ARRANGE** and **HOW IT WORKS**. Under **controls** are the controls and the
+On a phone PERFORM is one screen that stands still (but on the smallest,
+below): the sound's name and its well on top, then two tabs, **controls** and
+**under the hood**, beside **ARRANGE** and **HOW IT WORKS**. Under **controls** are the controls and the
 pad row, Wander at its head (its dial and its name); under **under the hood**
 the hood's rows, a list that scrolls. A control that turns only one way says
 so as an arrow and its end's word (*→ bright*); the sentence is its name for
-a screen reader and in its tooltip.
+a screen reader and in its tooltip. The line under each control keeps two
+lines' room whether it says anything or not, so nothing moves when a
+measurement lands; where it names two knobs and one line won't hold them,
+each has a line of its own (*decay ·* over *chorus rate +2*). On a phone on
+its side the arrow stands over its word where the two don't fit side by
+side.
 
-On a phone held upright with the keys down, the line over the controls says
-how many reach the patch, what it is listening to, and to turn an amber one
-to ask for it. With the keys up, and on a phone on its side, that line goes:
-each control's own line says what it is listening to, and an amber control is
-still the one to turn to ask.
+On a phone held upright with the keys down, the line over the controls
+says how many reach the patch, what it is listening to, and to turn an
+amber one to ask for it, and the line under the pads says what OFFER's
+press does beyond its name. On one from 600 to 759 pixels tall (an iPhone
+SE's 667, or a larger phone with Safari's bars) both stay, and the sound's
+blurb and each control's two ends give the well their room (**HOW IT
+WORKS** names the two ends of one control at a time, a scroll down in a well
+this short); the dials are a little smaller,
+and the well keeps what is left: at 375 × 667, 88 pixels with the first
+steps' pill up (a face 54 pixels tall) and 144 once it has gone (102).
+
+A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
+On a phone held upright under 600 pixels tall the well keeps 80, and the line
+over the controls and the line under the pads are for a screen reader only.
+All of PERFORM is on the screen once the first steps' pill has gone. While the
+pill is up, or with the keys up, it scrolls, and the pads stay at its foot. On
+one from 600 to 639 pixels tall it scrolls only while the pill is up.
+
+With the keys up, and on a phone on its side, the line over the controls
+goes: each control's own line says what it is listening to, and an amber
+control is still the one to turn to ask.
 
 On a phone on its side the well is on the left and the controls one row of
-six on the right; with the keys up the well gives its room to them. Six across, a control's line shows only its one-way arrow; the knobs it
-turns are under **under the hood** and in its tooltip. The keys come up with **KEYS** at the end of the bar along the
-bottom; held upright, while they are up, a phone shorter than 800 px gives the
+six on the right; with the keys up the well gives its room to them, and
+**WANDER** stands at the head of the pads' row. Six across, a control's line
+shows only its one-way arrow; the knobs it turns are under **under the hood**
+and in its tooltip. The keys come up with **KEYS** at the end of the bar along
+the bottom; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps them), and they
 come back when the keys go.
 
@@ -96,7 +123,8 @@ On the left, the sound:
   sound; a click on B’s face plays nothing, since B is heard with **PEEK**
   or by holding <kbd>B</kbd>. In its corner: **XY** (see
   [the XY pad](#the-xy-pad)) and **⇧F** for [stage mode](#stage-mode); in
-  the top left, a small trace of what is sounding now.
+  the top left (on a phone, under those two buttons where the well is short),
+  while something sounds, a small trace of it.
 
 On the right, what you turn:
 
@@ -125,10 +153,18 @@ On the right, what you turn:
   small *vel* on one says your velocity plays it (see [what velocity
   plays](#what-velocity-plays)).
 - **UNDER THE HOOD.** The patch’s own knobs the controls and Wander are
-  turning right now, each a bar with its value in its own units.
+  turning right now, each a bar with its value, whole, in its own units. Each
+  value has the room of the longest its knob can show, so no bar moves as
+  you turn a control. Each knob is named with its module, numbered where the
+  patch has two of a kind (*LFO 1 rate*, *LFO 2 rate*). When there are more rows than its room shows, its heading
+  says how many are in sight (*3 of 9*) and the edge that cuts them fades;
+  scroll it for the rest. Its room stays the same whatever it lists, so the
+  pads never move when it fills. On a sound whose controls turn none of its
+  knobs, it says so: *None of the controls turns a knob on this sound.*
 - **The pads:** **WANDER**, ringed in amber, then **OFFER**, **PEEK**,
-  **TAKE** and **PASS**, each with its key. On a window under about 1360
-  pixels wide, WANDER takes a line of its own above the four.
+  **TAKE** and **PASS**, each with its key, all one height, and under them
+  a line saying what OFFER's press does beyond its name. On a window under
+  about 1360 pixels wide, WANDER takes a line of its own above the four.
 
 **Show measurements**, in [⌘K](../levels.md#k-find-anything), adds the
 numbers behind each control to its tooltip: purity, reach in σ, the measured
@@ -165,7 +201,13 @@ at most four of this patch’s knobs: the ones that move the sound most purely
 in its direction. A full turn moves any one knob at most half its range. Hover
 a control to see which knobs it moves, how purely, and how far it measured.
 The knobs are named as PATCH’s rack names them, from the moment a sound
-opens, with the module beside a name two of them share.
+opens, with the module beside a name two of them share. Where the patch has
+two modules of a kind, they are numbered in the order the rack lays them
+out, left to right (*LFO 1 rate*, *LFO 2 rate*), and a module has the same
+number wherever it is named: under a control, in its tooltip, in a toast, in
+B's line, under the hood and on PATCH's knobs. The line under a control
+leaves the module out where the knob's own name is enough: *rate* there is
+*LFO rate* in the tooltip and under the hood.
 
 A small amber dot on a control’s outer ring shows where the sound measures on
 that axis, compared with the sounds in your session. A sound that is already
@@ -175,7 +217,7 @@ A named control is in one of five states, each with its own look:
 
 | Look | Line under it | What it means |
 |---|---|---|
-| A solid ring both ways | the knobs it turns (*mod depth · lfo rate +2*), or one and how many more when two names would run long or say a word twice (two filters’ cutoffs are *filter cutoff +1*) | It turns both ways on this sound |
+| A solid ring both ways | the knobs it turns (*mod depth · lfo rate +2*), or one and how many more when two names would run long or say a word twice (two filters’ cutoffs are *filter 1 cutoff +1*) | It turns both ways on this sound |
 | Solid on one side, dotted on the other, a stop at the top | *turns toward restless only* | It turns one way only (see [half-closed controls](#half-closed-controls)) |
 | Amber, a dashed ring | nothing; the line over the controls says once, for all of them, *turn an amber one to ask for it* | This patch’s knobs can’t do it (see [search controls](#amber-dashed-search-controls)) |
 | Dim, a thin ring | *listening…* | Not measured on this sound yet. It does nothing, and springs back |
@@ -535,7 +577,8 @@ Hold <kbd>⌥</kbd> (Alt off Apple platforms), or press and hold **MODEL** in
 the menu bar, and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in
-the model’s words:
+the model’s words (on a phone on its side, under six controls in a row, on
+one of two or three lines, so that none runs into the next):
 
 ```text
 it leans brighter
@@ -631,7 +674,29 @@ for an [aimed offer](#amber-dashed-search-controls)), its face in amber, and
 under its floor what changed, then where it grew from and how to hear it
 (*grown toward your taste · offered · hold B to peek*). While an offer grows,
 B says so where its face will be (*growing an offer…*). With nothing in B,
-your sound stands alone.
+your sound stands alone. Where B's column is narrower than 200 pixels (on a
+laptop or a tablet), what changed is one line, where it grew from and how
+to hear it are set a size smaller, and the two faces stand a little higher
+while B holds an offer, to leave them room under B's floor.
+On a touch tablet where it is narrower than 130 (one held upright, or a small
+one on its side), they run to the left, under your sound's floor. On a phone B
+shows only what changed, on one line: where it grew from and how to hear it
+are in its tooltip, with a mouse, and are read by a screen reader. B's words
+end above **BLEND**.
+
+On a phone your sound's face keeps its height and its floor when an offer
+lands: it is drawn no larger alone than it can be beside B, and makes room
+for it. The two stand left of the well's
+corner, or under it where the well is 240 pixels tall or more, so B's label
+is never under **XY**, and **BLEND** has the well's foot to itself. In a
+well under 110 pixels tall (a phone held upright shorter than 760 pixels,
+with the first steps' pill up) B's face and its label stand alone, and what
+changed is read by a screen reader only. In a well under 160 pixels tall
+BLEND's value (*0% offer*) isn't shown under it. On a tablet the two faces stand under the corner
+while B holds an offer.
+
+A toast keeps off B wherever another place is free of controls, and stands
+over B for its moment before it stands over a control.
 
 - **BLEND**, the slider under the two faces while B holds an offer, sets the
   mix, from *home* at the left to *B* at the right.
@@ -723,20 +788,24 @@ focused, <kbd>Enter</kbd> does the same. Freeze has no key of its own.
 |---|---|---|
 | **WANDER** | | How alive the sound is (see [Wander](#wander)); a tap freezes it. Not **HOLD** in the keys bar’s **KEYS ⋯**, which latches notes |
 | **OFFER** | <kbd>N</kbd> | Grows a variant from here into B. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
-| **NEXT** | <kbd>N</kbd> | What OFFER reads while B holds an offer, with *passes on B* under it. It passes on B (B empties, BLEND glides home) and brings the next, which has been growing meanwhile |
+| **NEXT** | <kbd>N</kbd> | What OFFER reads while B holds an offer, with *passes on B* on the line under the pads. It passes on B (B empties, BLEND glides home) and brings the next, which has been growing meanwhile |
 | **PEEK** | hold <kbd>B</kbd> | Hold to hear the offer alone |
 | **TAKE** | <kbd>⇧↵</kbd> | Makes the offer in B your sound. It becomes home, with *(taken offer)* after its name, and BLEND returns home. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
 | **PASS** | | Passes on B without growing another: B empties and BLEND glides home. A pass as NEXT’s is, with the same UNDO |
 
 PEEK, TAKE and PASS wait, dashed, until B holds one, and OFFER says so once,
-*then peek, take or pass* under its name. Their keys pressed while an offer
-grows say it is still growing, until it lands, and <kbd>B</kbd> held until
-then plays it as it lands.
+*then peek, take or pass* on the line under the pads (where NEXT says
+*passes on B*). Their keys pressed while an offer grows say it is still
+growing, until it lands, and <kbd>B</kbd> held until then plays it as it
+lands.
 
 **Moved · KEEP · BACK.** When the sound has left home (a control turned, a
 drift not kept, a glide under way), *moved · KEEP · BACK* shows at the end of
 the head’s first line, in a place it always keeps, so nothing moves when it
-comes or goes.
+comes or goes. On a phone that is the name’s line, and a name too long for
+the room left is shortened while it shows, **share** beside it; on one on its
+side narrower than 840 pixels, not counting the room a notch takes at each
+end, it is **KEEP** and **BACK** alone.
 
 | | Key | What it does |
 |---|---|---|

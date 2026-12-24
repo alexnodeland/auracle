@@ -76,6 +76,19 @@ const outlines = (page) =>
     return out;
   });
 
+/** `outlines`, once the bank's redraws are done: when its mean moves, a row
+ *  out of sight keeps its old drawing until the page is idle, for a second at
+ *  most (main.js `faceIdle`). Two readings further apart than that agree. */
+async function settledOutlines(page) {
+  let last = {};
+  await expect(async () => {
+    const before = last;
+    last = await outlines(page);
+    expect(last).toEqual(before);
+  }).toPass({ intervals: [1_200], timeout: 30_000 });
+  return last;
+}
+
 test("a face appears on every row, card and chip once its render lands", async ({ page, app }) => {
   await boot(page, app);
   await booted(app);
@@ -224,12 +237,12 @@ test("a face is the same drawing for the same render after a reload", async ({ p
   await boot(page, app);
   await booted(app);
   await bankDrawn(page, app);
-  const first = await outlines(page);
+  const first = await settledOutlines(page);
   // Saved on leaving, restored on the reload: the same pool, its faces now
   // from the worker's store rather than the featurization.
   await app.reload();
   await bankDrawn(page, app);
-  const again = await outlines(page);
+  const again = await settledOutlines(page);
   const ids = Object.keys(first).filter((id) => again[id]);
   expect(ids.length).toBeGreaterThan(30);
   for (const id of ids) expect(again[id], `row ${id}`).toBe(first[id]);

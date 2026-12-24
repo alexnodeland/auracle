@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Auracle: a new shell, to try</title>
+<meta name="claude:search" content="A playable mock-up of Auracle's new navigation and look, for approval. Three places, Perform, Evolve and Taste, in one floating glass bar; Perform holds the controls and the patch, Evolve a pair and the pool, Taste the map and what it learned. Real sounds, dials and patches, with a taste learned from made-up picks.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shell.css"></head>
+<body class="up side">
+<header>
+  <button id="side" class="glass round" aria-label="Sounds" aria-pressed="true"><svg class="i s" viewBox="0 0 16 12"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2.5"/><path d="M5.5 1v10"/></svg></button>
+  <button id="chip" class="glass" aria-haspopup="dialog"><span class="fig" id="cfig"></span><b id="hname">…</b><svg class="i" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+  <nav id="ways" class="glass" aria-label="Places"></nav>
+  <div id="depth" class="glass seg2" role="group" aria-label="How deep"></div>
+  <button id="find" class="glass"><svg class="i s" viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.7"/><path d="m8 8 3 3"/></svg><span>Find or do anything</span><kbd>⌘K</kbd></button>
+  <button id="opt" class="glass round" aria-haspopup="dialog" aria-label="More"><svg class="i" viewBox="0 0 16 4"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg></button>
+</header>
+<div id="room"><aside id="aside" aria-label="Sounds"></aside>
+<main><section id="stage"></section><div id="float"><p id="say" role="status">Loading the instrument…</p><div id="bar" role="group" aria-label="Actions"></div><div id="dock"><button id="kbd" class="glass round" aria-label="Keys" aria-pressed="true"><svg class="i s" viewBox="0 0 16 12"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2"/><path d="M5.5 11V6.5M10.5 11V6.5M4.4 1v5.4h2.2V1M9.4 1v5.4h2.2V1"/></svg></button></div></div></main></div>
+<footer><div id="strip" role="slider" tabindex="0" aria-label="Where the keys sit" aria-valuemin="24" aria-valuemax="84"></div><div id="keys" role="group" aria-label="Keys"></div></footer>
+<dialog id="pick" class="sheet"><i class="grab"></i><h2>Your sound</h2><div class="mine"><div class="fig" id="hfig"></div><p id="hcap"></p><button id="back" class="soft" disabled>Back</button></div><div id="plist" hidden></div><div id="sheetbank"></div></dialog>
+<dialog id="menu" class="sheet"><i class="grab"></i><div id="mlist"></div><label class="line">Learning<input type="checkbox" role="switch" id="teach" checked></label><p class="note">Taught <span id="cnt">0</span> here, on top of 42 made-up picks by someone who likes warm, slow sounds.</p><ol id="log"></ol><p class="note" id="rest"></p><p id="err" hidden></p></dialog>
+<dialog id="cmd" class="sheet"><input id="q" type="text" placeholder="Find or do anything" aria-label="Find or do anything" autocomplete="off" spellcheck="false"><div id="hits"></div></dialog>
+<script type="module" src="app.js"></script></body></html>

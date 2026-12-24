@@ -10,6 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { workerFor } from "./harness.mjs";
+import { placeTitle } from "../../apps/web/words.js";
 
 const SEED = 1;
 // A test that hangs fails here, well inside the CI job's limit.
@@ -42,6 +43,14 @@ test("a patch file opened twice lands once, and the second time is the sound it 
   await w.close();
 });
 
+// Each knob of a rack as the names that ride with a tree have it:
+// `[addr, module, label]`, the module's title numbered where the rack has
+// two of it, left to right as the rack lays them out (words.js
+// `placeTitle`: "lfo 1", "lfo 2"), as PERFORM's captions, tooltips, toasts
+// and hood name it (#526; until then the title alone, numbered by the hood
+// only).
+const namesOf = (rack) => rack.modules.flatMap((m) => m.knobs.map((k) => [k.addr, placeTitle(m, rack.modules), k.label]));
+
 // A tree on its way to the voices ahead of its bench rack carries its knobs'
 // names as that rack will have them (#532): an open's `bench_opening` (the
 // member's described rack) and an edit's `tree_json` (the rack its `bench`
@@ -50,7 +59,7 @@ test("an open's tree and an edit's carry their knobs' names, as the bench's rack
   const w = await workerFor(t, { seed: SEED });
   const [views] = await w.send({ type: "taste_views" });
   const id = (views.views || views).ranked[0].id;
-  const names = (rack) => rack.modules.flatMap((m) => m.knobs.map((k) => [k.addr, m.title, k.label]));
+  const names = namesOf;
   const opened = await w.send({ type: "edit_begin", id });
   const early = opened.find((r) => r.type === "bench_opening");
   const bench = opened.find((r) => r.type === "bench");
@@ -62,6 +71,33 @@ test("an open's tree and an edit's carry their knobs' names, as the bench's rack
   const after = set.find((r) => r.type === "bench");
   assert.ok(live && after, "the edit spoke early, then landed");
   assert.deepEqual(live.names, names(after.rack), "the edit's names are its rack's");
+  await w.close();
+});
+
+// Two modules of one title are numbered in the names a tree carries, as
+// everywhere a knob is named (#526): Two Minds' two LFOs are "lfo 1" and
+// "lfo 2", left to right as the rack lays them out, where both were "lfo".
+test("an open's names number two modules of one title, as the rack lays them out", { timeout: TIMEOUT }, async (t) => {
+  const w = await workerFor(t, { seed: SEED });
+  const [list] = await w.send({ type: "presets" });
+  const row = list.rows.find((r) => r.name === "Two Minds");
+  assert.ok(row, "Two Minds is a preset");
+  const loaded = await w.send({ type: "load_preset", index: row.index });
+  const { id } = loaded.find((x) => x.type === "preset_loaded");
+  const opened = await w.send({ type: "edit_begin", id });
+  const early = opened.find((r) => r.type === "bench_opening");
+  const bench = opened.find((r) => r.type === "bench");
+  const lfos = bench.rack.modules.filter((m) => m.title === "lfo");
+  assert.equal(lfos.length, 2, "fixture: Two Minds has two LFOs");
+  const modules = [...new Set(early.names.map(([, module]) => module))];
+  assert.ok(modules.includes("lfo 1") && modules.includes("lfo 2"), `the names number the two LFOs: ${modules.join(", ")}`);
+  assert.ok(!modules.includes("lfo"), "no knob is named by an LFO unnumbered");
+  // Each LFO's knobs carry its own number: the farther from OUT is the first.
+  const [first, second] = [...lfos].sort((a, b) => b.column - a.column || bench.rack.modules.indexOf(a) - bench.rack.modules.indexOf(b));
+  const moduleOf = new Map(early.names.map(([a, module]) => [a, module]));
+  assert.ok(first.knobs.every((k) => moduleOf.get(k.addr) === "lfo 1"), "the first LFO's knobs are lfo 1's");
+  assert.ok(second.knobs.every((k) => moduleOf.get(k.addr) === "lfo 2"), "the second LFO's knobs are lfo 2's");
+  assert.deepEqual(early.names, namesOf(bench.rack), "the open's names are its rack's");
   await w.close();
 });
 
@@ -95,8 +131,7 @@ test("each pool member's tree, makeup and knobs' names reach main once, beside t
     // Its knobs as its rack names them: every knob of the rack the engine
     // describes for it, with its module's title.
     const [described] = await w.send({ type: "describe", id });
-    const rack = described.rack.modules.flatMap((m) => m.knobs.map((k) => [k.addr, m.title, k.label]));
-    assert.deepEqual(x.names, rack, `member ${id}'s knobs' names are its rack's`);
+    assert.deepEqual(x.names, namesOf(described.rack), `member ${id}'s knobs' names are its rack's`);
   }
   const bytes = JSON.stringify(Object.fromEntries(held)).length;
   console.log(`${ids.length} members' trees: ${(bytes / 1024).toFixed(1)} KB, ${(bytes / ids.length / 1024).toFixed(1)} KB each`);

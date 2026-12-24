@@ -17,6 +17,9 @@
 // The same file is both ends: imported by a test it is the client
 // (`startWorker`); run as the thread's entry it hosts the worker.
 //
+// Its files can be lost on the way, or refused by the browser (`fault`), for
+// a boot that fails (boot_failed.test.mjs).
+//
 // It adds the engine's own timeline. Every call the worker makes into
 // `WasmEngine` is noted in order with the messages it took and posted
 // (`trace`), with the featurizations it rendered (`misses`: the memo's misses
@@ -35,9 +38,15 @@ const WEB = new URL("../../apps/web/", import.meta.url);
 const WORKER_URL = new URL("worker.js", WEB).href;
 const WASM = new URL("pkg/auracle_wasm_bg.wasm", WEB);
 const GLUE = new URL("pkg/auracle_wasm.js", WEB).href;
+const WORDS = new URL("words.js", WEB).href;
 // The worker's `?v=`, which it imports its glue with: the harness imports the
 // same URL, so both hold one module and one `WasmEngine`.
 const V = "harness";
+// The stamp the worker is given when its glue is to be lost: a URL of its own,
+// since the harness has the real one loaded already.
+const V_LOST = "lost";
+const V_NO_WORDS = "lost-words"; // …and when its words.js is
+const LOST = [`${GLUE}?v=${V_LOST}`, `${WORDS}?v=${V_NO_WORDS}`];
 
 /** How long a wait on the engine may take before the test fails: renders on
  *  a loaded runner, never a claim about speed. The slowest whole test seen
@@ -57,12 +66,14 @@ async function host() {
   if (typeof nodeModule.registerHooks === "function") {
     nodeModule.registerHooks({
       load(url, context, next) {
+        if (LOST.includes(url)) throw new TypeError("Failed to fetch dynamically imported module");
         if (url.split("?")[0] !== WORKER_URL) return next(url, context);
         return { format: "module", source: readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
       },
     });
   } else {
     const hook = `export async function load(url, context, next) {
+      if (${JSON.stringify(LOST)}.includes(url)) throw new TypeError("Failed to fetch dynamically imported module");
       if (url.split("?")[0] !== ${JSON.stringify(WORKER_URL)}) return next(url, context);
       return { ...(await next(url, { ...context, format: "module" })), format: "module", shortCircuit: true };
     }`;
@@ -79,8 +90,16 @@ async function host() {
   const armed = []; // {call, left, msg, tag}
   const say = (h) => parentPort.postMessage({ __harness: h });
 
+  // What goes wrong with the engine's files, when the test asks for it:
+  // `{ glue: true }` loses the glue and `{ words: true }` words.js;
+  // `{ wasm: n }` loses the first `n`
+  // requests for the wasm (`status`: answered with that status instead);
+  // `{ refused: true }` is a browser that will not run it.
+  const fault = workerData.fault || {};
+  let wasmAsked = 0;
+
   globalThis.self = globalThis;
-  self.location = { href: `${WORKER_URL}?v=${V}` };
+  self.location = { href: `${WORKER_URL}?v=${fault.glue ? V_LOST : fault.words ? V_NO_WORDS : V}` };
   // The stand-in IndexedDB, when the test asked for one (`idb`), starting
   // from what it handed over.
   const idb = workerData.idb ? fakeIndexedDB({ dbs: workerData.idb }) : null;
@@ -100,6 +119,10 @@ async function host() {
     const url = new URL(input instanceof Request ? input.url : String(input));
     if (url.protocol !== "file:") throw new TypeError(`the worker harness fetches the app's own files only, not ${url.href}`);
     const path = fileURLToPath(url);
+    if (path === fileURLToPath(WASM) && ++wasmAsked <= (fault.wasm || 0)) {
+      if (fault.status) return new Response("busy", { status: fault.status });
+      throw new TypeError("Failed to fetch");
+    }
     if (!existsSync(path)) return new Response(null, { status: 404 });
     const type = path.endsWith(".wasm") ? "application/wasm" : path.endsWith(".json") ? "application/json" : "text/plain";
     return new Response(readFileSync(path), { headers: { "content-type": type } });
@@ -111,6 +134,11 @@ async function host() {
   // main.js compiles the binary once and hands the Module to the worker in
   // `init`; so does this.
   const module = new WebAssembly.Module(readFileSync(WASM));
+  if (fault.refused) {
+    WebAssembly.instantiate = WebAssembly.instantiateStreaming = async () => {
+      throw new WebAssembly.CompileError("code generation disallowed");
+    };
+  }
 
   const glue = await import(`${GLUE}?v=${V}`);
   const proto = glue.WasmEngine.prototype;
@@ -161,7 +189,8 @@ async function host() {
   }
 
   const deliver = (data) => {
-    if (data && data.type === "init" && !data.module) data = { ...data, module };
+    // `module: null` is main's `init` where it had none to share.
+    if (data && data.type === "init" && data.module === undefined) data = { ...data, module };
     trace.push({ ev: "in", type: data && data.type, key: data && (data.req ?? data.token ?? data.id ?? null), t: performance.now() });
     self.onmessage({ data });
   };
@@ -414,10 +443,11 @@ class EngineWorker {
  *  (`boot: false` leaves that to the test). `crew(want)` answers a
  *  `farm_want` with ports (`fakeCrew`). `idb` gives the thread a stand-in
  *  IndexedDB: `{}` for an empty one, or what another thread's held
- *  (`w.idb()`), as a later visit finds what an earlier one left. */
-export async function startWorker({ boot = true, errors = false, crew, idb = null, ...init } = {}) {
+ *  (`w.idb()`), as a later visit finds what an earlier one left. `fault`
+ *  loses the engine's files, or has the browser refuse them (see `host`). */
+export async function startWorker({ boot = true, errors = false, crew, idb = null, fault = null, ...init } = {}) {
   if (!existsSync(WASM)) throw new Error("apps/web/pkg has no built engine: run `make wasm` first");
-  const thread = new Worker(new URL(import.meta.url), { workerData: { auracleWorker: true, idb } });
+  const thread = new Worker(new URL(import.meta.url), { workerData: { auracleWorker: true, idb, fault } });
   const w = new EngineWorker(thread, { errors, crew });
   await w.ready;
   if (boot) await w.boot(init);

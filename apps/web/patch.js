@@ -189,6 +189,39 @@ export function pulsePeriod(hz) {
   return Number.isFinite(hz) && hz > 0 && hz <= PULSE_MAX_HZ ? 1 / hz : null;
 }
 
+/** What LOCK KNOBS locks on a rack (its `modules`, as the engine describes
+ *  them), as addresses: every module and every knob, but an empty modulation
+ *  slot and its depth. Those stay free so that ⚡ can plug something in there
+ *  and set how far it goes; at a preset's depth of 0 it would not be heard.
+ *  A slot that is locked already (`isLocked`: its module's ▢, LOCK WIRING)
+ *  can't be filled, so its depth is locked with the rest (#668). */
+export function lockKnobsAddrs(modules, isLocked) {
+  return modules.flatMap((m) => {
+    const all = [...m.structural_addrs, ...m.knobs.map((k) => k.addr)];
+    // An empty slot is its module's own; a filled one is the modulator's.
+    const slot = `${m.key}/m#mod`;
+    const open = m.structural_addrs.includes(slot) && !isLocked(slot);
+    return open ? all.filter((a) => a !== slot && a !== `${m.key}#mdepth`) : all;
+  });
+}
+
+/** Is there nowhere for ⚡ to add anything: everything on the rack is locked,
+ *  and no module has an empty modulation slot? Going again can't help then;
+ *  only unlocking something can. */
+export function nowhereToAdd(modules, isLocked) {
+  return modules.length > 0 && modules.every((m) =>
+    !m.structural_addrs.includes(`${m.key}/m#mod`) && m.structural_addrs.every(isLocked) && m.knobs.every((k) => isLocked(k.addr)));
+}
+
+/** What LOCK WIRING locks: every module's own addresses. After LOCK KNOBS that
+ *  closes the empty slots, so their depths go with them: the two buttons lock
+ *  everything, in either order, and a knob unlocked after is all that is free. */
+export function lockWiringAddrs(modules, isLocked) {
+  const wiring = modules.flatMap((m) => m.structural_addrs);
+  const knobsLocked = lockKnobsAddrs(modules, isLocked).every(isLocked);
+  return knobsLocked ? [...wiring, ...lockKnobsAddrs(modules, () => true)] : wiring;
+}
+
 export function createPatch(host) {
   const $ = (id) => document.getElementById(id);
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -536,21 +569,29 @@ export function createPatch(host) {
 
   // Where a guess goes, in rack units (`rackBoxes`): over the empty socket
   // it would fill (`replace`), above the wire it would be patched into
-  // (`insert`), or under the module whose slot it would plug (`set_mod`).
+  // (`insert`), or under the module whose slot it would plug (`set_mod`);
+  // where that is taken or out of sight, the nearest place that is not
+  // (`clearPlace`).
   const GW = 150;
   const GH = 92;
-  function placeOf(g) {
+  // The two faces beside the plate, as `guessFace` lays them out: its patch
+  // as it is, and with the guess in.
+  const FACES_W = 162;
+  const GAP = 10;
+
+  /** The socket a guess names (`at`) and where it would stand first, in
+   *  order: `[x, y]` of a plate `w` wide and `h` high. `over`, a box, when it
+   *  fills an empty socket. Null when the rack does not draw it. */
+  function socketOf(g, w = GW, h = GH) {
     const boxes = host.rackBoxes();
     const frame = host.rackFrame();
     const key = g.op && g.op.key;
     const box = boxes.get(key);
     if (!box) return null;
-    if (g.op.op === "replace") {
-      return { x: box.x, y: box.y, w: box.w, h: box.h, over: true };
-    }
+    if (g.op.op === "replace") return { over: box, at: [box.x + box.w / 2, box.y + box.h], want: [] };
     if (g.op.op === "set_mod") {
-      const jack = [box.x + 13 + Math.max(0, (box.w - Math.min(96, box.w - 8)) / 2), box.y + box.h + 7];
-      return inView(box.x + Math.max(0, (box.w - GW) / 2), box.y + box.h + 44, jack, null, box.y + box.h + 44);
+      const at = [box.x + 13 + Math.max(0, (box.w - Math.min(96, box.w - 8)) / 2), box.y + box.h + 7];
+      return { at, want: [[box.x + Math.max(0, (box.w - w) / 2), box.y + box.h + 44]] };
     }
     // insert: the wire out of `key`, into whatever consumes it.
     const it = frame && frame.wires.find((x) => x.w.kind !== "mod" && x.w.from === key);
@@ -562,7 +603,7 @@ export function createPatch(host) {
     const to = boxes.get(it.w.to);
     const top = Math.min(box.y, to ? to.y : box.y);
     const bottom = Math.max(box.y + box.h, to ? to.y + to.h : box.y + box.h);
-    return inView(p.x - GW / 2, top - GH - 30, [p.x, p.y], top - GH - 30, bottom + 36);
+    return { at: [p.x, p.y], want: [[p.x - w / 2, top - h - 30], [p.x - w / 2, bottom + 36]] };
   }
 
   // Where the camera is looking, in rack units, and how many pixels a unit
@@ -576,25 +617,90 @@ export function createPatch(host) {
     return { x, y, w, h, s: svg.clientWidth / w || 1 };
   }
 
-  /** A guess plate kept in sight: above its socket where there is room in
-   *  the camera's view (`above`), else below the chain (`below`), else at
-   *  the view's top; its dashed lead always ends at the socket (`at`). The
-   *  camera is the player's, so the plate moves into it rather than the
-   *  view moving to the plate, and the line above the rack names it
-   *  whatever the camera shows. */
-  function inView(x, y, at, above, below) {
-    const cam = cameraBox();
-    if (cam) {
-      const top = cam.y + 44 / cam.s; // clear of the GUESS · line over the rack
-      const foot = cam.y + cam.h - 12 / cam.s;
-      if (above != null && above >= top) y = above;
-      else if (below != null && below + GH <= foot) y = below;
-      else y = Math.max(top, Math.min(y, foot - GH));
-      x = Math.max(cam.x + 8 / cam.s, Math.min(x, cam.x + cam.w - GW - 8 / cam.s));
+  // What the rack draws that a guess may not lie over, in rack units: the
+  // modules, the face at OUT, an input's fan, and the words beside the
+  // modulation cables. Read once a build (a new rack is a new frame).
+  let drawn = { frame: null, boxes: [] };
+  function drawnBoxes() {
+    const frame = host.rackFrame();
+    if (!frame || drawn.frame !== frame) {
+      const words = [];
+      for (const t of host.rackSvg().querySelectorAll(".mod-cable-label")) {
+        try { const b = t.getBBox(); if (b.width) words.push({ x: b.x, y: b.y, w: b.width, h: b.height }); } catch (_) { /* not laid out */ }
+      }
+      drawn = { frame, boxes: [...host.rackDrawn(), ...words] };
     }
-    const fromTop = y > at[1];
-    return { x, y, w: GW, h: GH, lead: [x + GW / 2, fromTop ? y : y + GH, at[0], at[1]] };
+    return drawn.boxes;
   }
+  const overlap = (a, b, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+
+  /** A place for a plate `w` wide and `h` high that lies over nothing the
+   *  rack draws and nothing in `taken`: one of `want`, the first that is in
+   *  the camera's view; else where it stands (`last`), while that is; else
+   *  the one in view nearest the socket `at`. `beside`: what stands at its
+   *  right with it (the faces), in view too where there is room. With no
+   *  room in view (a small screen full of modules) it is the nearest one out
+   *  of it: a guess never covers a module, and the line over the rack names
+   *  it whatever the camera shows. */
+  function clearPlace({ w, h, beside = 0, at, want, last, taken = [] }) {
+    const cam = cameraBox();
+    const boxes = [...drawnBoxes(), ...taken];
+    const m = cam ? 8 / cam.s : 0;
+    const clear = ([x, y]) => {
+      const p = { x, y, w: w + beside, h };
+      return !boxes.some((o) => overlap(p, o, 4));
+    };
+    const inView = ([x, y], width) => !cam || (x >= cam.x + m && y >= cam.y + m && x + width <= cam.x + cam.w - m && y + h <= cam.y + cam.h - m);
+    // A wanted place slides sideways into the view, as far as it must.
+    const slid = cam ? want.map(([x, y]) => [Math.max(cam.x + m, Math.min(x, cam.x + cam.w - w - m)), y]) : want;
+    const good = (p) => p && clear(p) && inView(p, w);
+    const first = slid.find(good) || (good(last) ? last : null);
+    if (first) return first;
+    const xs = [at[0] - w / 2, ...slid.map((p) => p[0]), ...boxes.flatMap((b) => [b.x - w - beside - GAP, b.x, b.x + b.w + GAP])];
+    const ys = [...slid.map((p) => p[1]), ...boxes.flatMap((b) => [b.y - h - GAP, b.y, b.y + b.h + GAP])];
+    if (cam) {
+      xs.push(cam.x + m, cam.x + cam.w - w - m, cam.x + cam.w - w - beside - m);
+      ys.push(cam.y + m, cam.y + cam.h - h - m);
+    }
+    // How far the plate's nearest edge is from the socket, across and down,
+    // nearest first: this runs on the frames of a pan, so a search stops as
+    // soon as nothing left can be nearer.
+    const near = (vs, to, size) => [...new Set(vs)].map((v) => [Math.max(v - to, 0, to - v - size), v]).sort((a, b) => a[0] - b[0]);
+    const X = near(xs, at[0], w);
+    const Y = near(ys, at[1], h);
+    const nearest = (across, down) => {
+      let best = Infinity;
+      let found = null;
+      for (const [dx, x] of across) {
+        if (dx >= best) break;
+        for (const [dy, y] of down) {
+          const far = Math.hypot(dx, dy);
+          if (far >= best) break;
+          if (clear([x, y])) { best = far; found = [x, y]; }
+        }
+      }
+      return found;
+    };
+    if (!cam) return nearest(X, Y);
+    // Whole in view with what stands beside it, in view itself, anywhere.
+    const down = Y.filter(([, y]) => y >= cam.y + m && y + h <= cam.y + cam.h - m);
+    const across = (width) => X.filter(([, x]) => x >= cam.x + m && x + width <= cam.x + cam.w - m);
+    return nearest(across(w + beside), down) || nearest(across(w), down) || nearest(X, Y);
+  }
+
+  // Where the guess's plate stands, for as long as it is that guess.
+  let stands = { of: null, at: null };
+  function placeOf(g) {
+    const to = socketOf(g);
+    if (!to) return null;
+    if (to.over) return { x: to.over.x, y: to.over.y, w: to.over.w, h: to.over.h, over: true };
+    const of = `${guess.tree}|${g.socket}|${g.kind}`;
+    const [x, y] = clearPlace({ w: GW, h: GH, beside: FACES_W, at: to.at, want: to.want, last: stands.of === of ? stands.at : null });
+    stands = { of, at: [x, y] };
+    return { x, y, w: GW, h: GH, lead: leadTo(x, y, GW, GH, to.at) };
+  }
+  /** The dashed lead from a plate's near edge to the socket it names. */
+  const leadTo = (x, y, w, h, at) => [x + w / 2, y > at[1] ? y : y + h, at[0], at[1]];
 
   /** The camera moved: the plate follows, to stay in sight. */
   function cameraMoved() {
@@ -629,17 +735,23 @@ export function createPatch(host) {
     // The line above the rack: GUESS · FILTER and the model's reason, in
     // its live region (`.gr-line`, kept), and the ✕ beside it, outside.
     const line = read && read.querySelector(".gr-line");
-    if (read && line) {
+    const why = g ? W.guessLine(g, guess.data.against, host.niceName) : say;
+    const says = JSON.stringify([g && nameOfKind(g.kind), here && g && placeWords(g), why, !!here]);
+    // Written when it changes: this runs on every frame the camera moves.
+    if (read && line && read.dataset.says !== says) {
+      read.dataset.says = says;
+      const moved = read.classList.contains("here") !== !!here;
       read.classList.toggle("here", !!here);
+      if (moved && host.placeAsked) host.placeAsked();
       if (g) {
         line.replaceChildren(
           el("span", { class: "gr-chip", text: `guess · ${nameOfKind(g.kind)}` }),
           ...(here ? [el("span", { class: "gr-at", text: placeWords(g) })] : []),
-          el("span", { class: "gr-why", text: W.guessLine(g, guess.data.against, host.niceName) }),
+          el("span", { class: "gr-why", text: why, title: why }),
         );
         read.hidden = false;
       } else if (say) {
-        line.replaceChildren(el("span", { class: "gr-why", text: say }));
+        line.replaceChildren(el("span", { class: "gr-why", text: say, title: say }));
         read.hidden = false;
       } else {
         line.replaceChildren();
@@ -647,8 +759,11 @@ export function createPatch(host) {
       }
       // The live region itself stays in place (one moved is a new region,
       // which a screen reader may not read): only the ✕ comes and goes.
-      read.querySelector(":scope > .gr-back")?.remove();
-      if (here && (g || say)) read.append(back());
+      // While a place is asked about it is one button: an answer landing
+      // between a press and its release would take it from under the finger.
+      const x = read.querySelector(":scope > .gr-back");
+      if (!here || read.hidden) x?.remove();
+      else if (!x) read.append(back());
     }
     drawRailMark(g);
     if (!svg) return;
@@ -756,39 +871,22 @@ export function createPatch(host) {
   const RH = 44;
   function drawRunnersUp(layer, top) {
     const list = (guess.data && guess.data.guesses) || [];
-    const taken = [{ x: top.x, y: top.y, w: top.w, h: top.h }];
-    // The faces beside the top guess, as `guessFace` lays them out.
-    taken.push({ x: top.x + top.w, y: top.y, w: 150, h: top.h });
-    const plates = [...host.rackBoxes().values()].map((b) => ({ x: b.x - 6, y: b.y - 6, w: b.w + 12, h: b.h + 12 }));
-    const cam = cameraBox();
-    const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    const inCam = (b) => !cam || (b.x >= cam.x && b.y >= cam.y + 44 / cam.s && b.x + b.w <= cam.x + cam.w && b.y + b.h <= cam.y + cam.h - 12 / cam.s);
-    const clear = (b) => inCam(b) && !plates.some((q) => overlaps(b, q)) && !taken.some((q) => overlaps(b, q));
+    // The top guess, and the faces beside it (`guessFace`).
+    const taken = [{ x: top.x, y: top.y, w: top.w + FACES_W, h: top.h }];
     list.slice(1, 3).forEach((g, i) => {
-      const spot = placeOf(g);
-      if (!spot) return;
-      // Near its own socket (where the top guess would go for it, at the
-      // runner's size), else beside the top guess, above it, or under the
-      // patch: the first place that covers no module, no other guess and
-      // stays in the camera's view. A modulation guess hangs under its plate.
-      const own = { x: spot.x + Math.max(0, (spot.w - RW) / 2), y: spot.over ? spot.y + spot.h + 10 : spot.y, w: RW, h: RH };
-      const prev = taken[taken.length - 1];
-      const bottom = Math.max(...plates.map((q) => q.y + q.h), top.y + top.h);
-      const tries = [
-        own,
-        { ...own, x: top.x - RW - 10, y: top.y },
-        { ...own, x: top.x - RW - 10, y: top.y + RH + 8 },
-        { ...own, x: top.x, y: top.y - RH - 8 },
-        { ...own, x: prev.x, y: prev.y - RH - 8 },
-        { ...own, x: top.x, y: bottom + 8 + i * (RH + 8) },
-      ];
-      const box = tries.find(clear) || own;
+      const to = socketOf(g, RW, RH);
+      if (!to) return;
+      // Near its own socket (under it, when it would fill an empty one), or
+      // under the first where the two share a socket.
+      const under = [taken[taken.length - 1].x, taken[taken.length - 1].y + taken[taken.length - 1].h + GAP];
+      const want = to.over ? [[to.over.x + (to.over.w - RW) / 2, to.over.y + to.over.h + GAP]] : g.socket === list[0].socket ? [under] : to.want;
+      const [x, y] = clearPlace({ w: RW, h: RH, at: to.at, want, taken });
+      const box = { x, y, w: RW, h: RH };
       taken.push(box);
       // A socket other than the top guess's gets a faint lead to it.
-      const at = spot.lead ? [spot.lead[2], spot.lead[3]] : spot.over ? [spot.x + spot.w / 2, spot.y + spot.h] : null;
-      if (at && g.socket !== list[0].socket) {
-        const fromTop = box.y > at[1];
-        layer.appendChild(svgEl("path", { d: `M ${box.x + RW / 2} ${fromTop ? box.y : box.y + RH} L ${at[0]} ${at[1]}` }, "runner-lead"));
+      if (g.socket !== list[0].socket) {
+        const [x1, y1, x2, y2] = leadTo(x, y, RW, RH, to.at);
+        layer.appendChild(svgEl("path", { d: `M ${x1} ${y1} L ${x2} ${y2}` }, "runner-lead"));
       }
       const name = nameOfKind(g.kind);
       const lcb = `lower bound ${g.lcb >= 0 ? "+" : "−"}${Math.abs(g.lcb).toFixed(2)}`;
