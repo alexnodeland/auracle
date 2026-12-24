@@ -60,7 +60,8 @@
 //   its map 75 px or more tall with the keys up or down; what it weighs reads *likes less* and *likes
 //   more* each on its own side of the bars, on one line, under the rows, and
 //   its controls are a finger's size (320 × 568, 375 × 547, 360 × 740,
-//   844 × 390, 874 × 330).
+//   844 × 390, 874 × 330), and with the keys up at 375 × 547 its panel keeps
+//   156 px.
 //   Before the first fit the map stands under an empty panel only where it
 //   can be read (360 × 640 and 320 × 568, the keys up or
 //   down).
@@ -469,6 +470,23 @@ for (const [width, height] of [[320, 568], [375, 547], [360, 740], [844, 390], [
     });
   });
 }
+
+test.describe("what LEARNING weighs, on a small phone in Safari with its bars, 375 × 547", () => {
+  test.use({ ...PHONE, viewport: { width: 375, height: 547 } });
+
+  test("with the keys up at 375 × 547 what it weighs keeps the room the map keeps, and the level scrolls", async ({ page, app }) => {
+    await app.boot();
+    await app.teach(6);
+    await goLevel(page, "learning");
+    await landed(page);
+    await setKeys(page, "up");
+    await page.locator('#view-learning .lv-panes [data-pane="weighs"]').tap();
+    await expect(page.locator("#md-bars .md-row").first()).toBeVisible();
+    // Squeezed into what the keys left, the panel was 96 px: its title and
+    // half a chip.
+    await expect.poll(async () => Math.round((await page.locator(".md-weighs").boundingBox()).height), "the panel's height").toBe(156);
+  });
+});
 
 test.describe("TASTE on the narrowest phone, 320 × 568", () => {
   test.use({ ...PHONE, viewport: { width: 320, height: 568 } });
