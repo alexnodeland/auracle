@@ -2578,9 +2578,14 @@ come before what the level is (*the sound, under your hands*): where the bar
 is short, that line goes (`.where.named`, clipped and taking no room but still
 in the row, so the name keeps its place, a screen reader keeps the line and
 the live region does not say it again), whole or not at all, and is back with
-the job over. Where the bar has no room for the words beside the level's name
-either, the slot shows a word (`short`: *⚡ 3/10*, *⚡ evolving*, *refitting…*,
-*keeping…*, *Opening…*, *Downloading…*, the words voice.md's table holds),
+the job over. It goes once and comes back once: the words grow and shrink as
+the estimate counts down, and what they have taken they keep (`slotHeld`), the
+line until no job runs or the bar changes width, and a shorter form of theirs
+until another job has the slot or another part of the bar changes size (a
+sound with a shorter name gives them their room back). Where the bar has no
+room for the words beside the level's name either, the slot shows a word
+(`short`: *⚡ 3/10*, *⚡ evolving*, *refitting…*, *keeping…*, *Opening…*,
+*Downloading…*, the words voice.md's table holds),
 then ⚡ alone for ⚡'s and a generation's jobs (`icon`), and with no room for
 that either, or for a job with no mark, it stands aside (`none`) and the lamp
 is the sign: never words cut short (#521). Neither of the last two has STOP,
@@ -2590,9 +2595,13 @@ would name its own (`stopHere`). `fitJobSlot` tries each form longest first,
 with the level's line and then without, in one task, and keeps the first that
 cuts nothing and leaves ⌘K at the bar's end; it measures, so it holds for
 whatever a font or a platform's key names make of the widths (Alt and Ctrl K
-are 35 px more than ⌥ and ⌘K). It fits again whenever the bar's other parts
-change size and on a resize; the words stay the slot's text, for a screen
-reader, and its title.
+are 35 px more than ⌥ and ⌘K). It measures the level's name by its layout
+(`offsetWidth`), not by what its box could scroll: as EVOLVE is left the name
+slides in from 14 px to its right (`WHERE_SLIDE`), which a scroll width
+counts, and nothing measured it again once it stood, so a refit's words were
+gone until it was over, and ⚡'s with its STOP. It fits again whenever the
+bar's other parts change size and on a resize; the words stay the slot's text,
+for a screen reader, and its title.
 
 With either of the last two, the lit lamp is a button (`#lamp-btn`,
 `lampAsks`; the maintainer's call of 2026-11-01: state stays in sight, and

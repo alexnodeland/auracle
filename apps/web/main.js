@@ -4751,6 +4751,15 @@ function slotJob() {
   return null;
 }
 
+// What the job in the slot has taken of the bar, which its own words never
+// give back. They grow and shrink as its estimate counts down, and with them
+// the level's line came and went and the words turned short and long. The
+// line, once gone (`line`), is gone until no job runs or the bar's width
+// (`bar`) changes; a shorter form of the words (`form`) stands until another
+// job has the slot (`kind`) or another part of the bar changes size
+// (`parts`: a sound with a shorter name gives them their room back). Null
+// with no job.
+let slotHeld = null;
 let slotTicker = null;
 function renderJobSlot() {
   const job = slotJob();
@@ -4766,6 +4775,7 @@ function renderJobSlot() {
     // the level is has its place back.
     lampAsks(null);
     $("where").classList.remove("named");
+    slotHeld = null;
     return;
   }
   slot.dataset.job = job.kind;
@@ -4797,37 +4807,49 @@ function renderJobSlot() {
  *  first that cuts nothing short and leaves the bar's end where it is, in
  *  one task, so only that one is drawn. So a job's words come before the
  *  level's line, whatever a font or a platform's key names make of the
- *  widths. With no room even for
- *  ⚡ (or for a job with no mark: a refit, a keep, a file), the slot stands
- *  aside (`none`) and the lamp, lit while it runs, is the sign. Whole, the
- *  words are its text; otherwise they stay its text for a screen reader,
- *  and its title (the lamp's too) says them. Again whenever the bar's other
- *  parts change size (`jobRoom`) and on a resize. */
+ *  widths; what they have taken, they keep (`slotHeld`). With no room even
+ *  for ⚡ (or for a job with no mark: a refit, a keep, a file), the slot
+ *  stands aside (`none`) and the lamp, lit while it runs, is the sign.
+ *  Whole, the words are its text; otherwise they stay its text for a screen
+ *  reader, and its title (the lamp's too) says them. Again whenever the
+ *  bar's other parts change size (`jobRoom`) and on a resize. */
 function fitJobSlot(job = slotJob()) {
   const slot = $("job-slot");
   if (!slot || !job || slot.classList.contains("hidden")) return;
   const short = $("job-short");
   const cut = (el) => el.scrollWidth > el.clientWidth + 0.5;
   const where = $("where");
+  const name = where.querySelector(".where-n");
   const line = where.querySelector(".where-d");
+  // Whether the level's name has less room than its width, by their layout
+  // and not by what `where` could scroll: a move between the levels slides
+  // the name in from 14 px to its right (shell.js `paintWhere`), which a
+  // scroll width counts and nothing would measure again once it stood, so a
+  // refit's words went as EVOLVE was left. A pixel of leave: both round. On
+  // a phone the name is not shown, and has no width.
+  const nameCut = () => name.offsetWidth > 0 && name.offsetWidth > where.clientWidth - parseFloat(getComputedStyle(where).paddingLeft) + 1;
   // The bar's last part, ⌘K, stands at the bar's end while all has room.
   const bar = slot.parentElement;
   const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
   const fits = (words, named) => {
     where.classList.toggle("named", named);
-    return !cut(words) && !cut(where) && (named || !cut(line)) && $("cmdk-btn").getBoundingClientRect().right <= end + 0.5;
+    return !cut(words) && !nameCut() && (named || !cut(line)) && $("cmdk-btn").getBoundingClientRect().right <= end + 0.5;
   };
+  const now = { kind: job.kind, bar: bar.clientWidth, parts: [name, ...bar.children].filter((el) => el !== slot && el !== where).map((el) => el.offsetWidth).join(" ") };
+  const was = slotHeld && slotHeld.bar === now.bar ? slotHeld : null;
   const forms = [["", job.text], ["short", job.short], ["icon", job.icon], ["none", ""]].filter(([, words]) => words != null);
+  const from = was && was.kind === now.kind && was.parts === now.parts ? Math.max(0, forms.findIndex(([f]) => f === was.form)) : 0;
   let form = "";
-  for (const [f, words] of forms) {
+  for (const [f, words] of forms.slice(from)) {
     form = f;
     slot.dataset.form = f;
     short.textContent = f ? words : "";
     const shown = f ? short : $("job-text");
-    if (f !== "none" && (fits(shown, false) || fits(shown, true))) break;
+    if (f !== "none" && ((!was?.line && fits(shown, false)) || fits(shown, true))) break;
   }
   // Nothing in the slot: the bar as it is with no job.
   if (form === "none") where.classList.remove("named");
+  slotHeld = { ...now, form, line: where.classList.contains("named") };
   // STOP is in the slot with its words or its word; with ⚡ alone, or none,
   // the title names the STOP the job keeps elsewhere, and the lit lamp
   // opens the job's words and its STOP (`lampAsks`).

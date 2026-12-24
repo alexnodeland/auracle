@@ -766,15 +766,15 @@ body.model-view .model-tag.aside { opacity: 0; }
 .job-slot > .job-text, .job-slot > .job-stop { position: relative; }
 .job-slot .job-text, .job-slot .job-short { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Where the bar has no room for the job's words, a word (`short`) or ⚡'s
-   mark (`icon`), never a word cut short (#521, main.js `fitJobSlot`; the
-   slot is always as wide as what it holds); with
-   room for neither (a phone, a refit), the slot stands aside (`none`) and
-   the lamp after the wordmark, lit while the job runs, is its sign. The
-   whole words stay the slot's text for a screen reader, and its title says
-   them. ⚡ alone, or none, takes no STOP (nor a tab stop for one unseen):
-   the lit lamp's job sheet has it (`.lamp-btn`, `.job-sheet`), and so do
-   EVOLVE POOL's own STOP and PATCH's ⚡ menu, which the slot's title
-   names. */
+   mark (`icon`), never a word cut short (#521, main.js `fitJobSlot`). The
+   slot is as wide as what it holds, up to its `max-width`; words longer than
+   that have no room either. With room for neither (a phone, a refit), the
+   slot stands aside (`none`) and the lamp after the wordmark, lit while the
+   job runs, is its sign. The whole words stay the slot's text for a screen
+   reader, and its title says them. ⚡ alone, or none, takes no STOP (nor a
+   tab stop for one unseen): the lit lamp's job sheet has it (`.lamp-btn`,
+   `.job-sheet`), and so do EVOLVE POOL's own STOP and PATCH's ⚡ menu, which
+   the slot's title names. */
 .job-slot .job-short { display: none; position: relative; }
 .job-slot[data-form="short"] .job-short, .job-slot[data-form="icon"] .job-short { display: block; }
 .job-slot[data-form="short"] .job-text, .job-slot[data-form="icon"] .job-text, .job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

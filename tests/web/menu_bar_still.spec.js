@@ -45,10 +45,21 @@
 //   the level is, beside its name, makes way for them where the bar is
 //   short, whole or not at all, and at 1241 × 720 is back once the refit is
 //   over), and on a phone nothing but the lamp (the words stay the slot's
-//   text, for a screen reader); never words cut short. Where the slot has no room for the words, the lit lamp is a
-//   44 px button over it, named by the job's words, and its sheet says the
-//   job's words and what it is, with no STOP for a refit; at a desk the
-//   lamp is no button and the keyboard does not reach one.
+//   text, for a screen reader); never words cut short. Where the slot has no
+//   room for the words, the lit lamp is a 44 px button over it, named by the
+//   job's words, and its sheet says the job's words and what it is, with no
+//   STOP for a refit; at a desk the lamp is no button and the keyboard does
+//   not reach one.
+// - Leaving EVOLVE with a job up, for PERFORM and for TASTE, at 1440 × 900
+//   and 1100 × 720, the slot keeps its words at every frame of the move and
+//   after it, a refit's and ⚡'s with its STOP, and so does a job that starts
+//   60 ms into the move: the level's name slides in from 14 px to its right,
+//   and the slot took that for a name with no room and dropped to the lamp.
+// - Through a generation, at every width from 1400 down to 720 in steps of
+//   40, the level's line goes at most once and does not come back while the
+//   words grow and shrink with the count and the estimate, nor do the words
+//   turn from short to long again; and it is back once the generation is
+//   over.
 // - The lamp opens the job (the maintainer's call of 2026-11-01), at
 //   390 × 844, 375 × 667, 320 × 640, 412 × 915 and 1440 × 900, with ⚡
 //   evolve from this held from the engine and said stoppable: on a phone ⚡
@@ -582,6 +593,149 @@ for (const { width, height, form } of ZAP_SIZES) {
     });
   });
 }
+
+/** What the slot shows at each frame from now on, kept on the page: each
+ *  state of the bar (BAR_WITH_A_JOB) as it differs from the one before. */
+const watchTheSlot = (page) => page.evaluate(`(() => {
+  const read = ${BAR_WITH_A_JOB};
+  const seen = window.__slotSeen = [];
+  const each = () => {
+    if (window.__slotSeen !== seen) return;
+    const now = read();
+    if (JSON.stringify(now) !== JSON.stringify(seen.at(-1))) seen.push(now);
+    requestAnimationFrame(each);
+  };
+  each();
+})()`);
+/** Those states, the watch over. */
+const slotSeen = (page) => page.evaluate(() => {
+  const seen = window.__slotSeen;
+  window.__slotSeen = null;
+  return seen;
+});
+
+/** From EVOLVE to PERFORM and to TASTE with a job up: the slot is `whole` at
+ *  every frame of each move and after it. */
+async function leaveEvolve(page, app, whole, job) {
+  for (const to of ["perform", "taste"]) {
+    await goLevel(page, "evolve");
+    await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), `the bar at EVOLVE with ${job} up`).toEqual(whole);
+    await watchTheSlot(page);
+    await goLevel(page, to);
+    await app.quiet();
+    expect(await slotSeen(page), `the bar from EVOLVE to ${to} with ${job} up, frame by frame`).toEqual([whole]);
+  }
+}
+
+for (const { width, height } of [{ width: 1440, height: 900 }, { width: 1100, height: 720 }]) {
+  test.describe(`a desk, ${width} × ${height}, EVOLVE left with a job up`, () => {
+    test.use({ viewport: { width, height }, hasTouch: false, isMobile: false });
+
+    test(`at ${width} × ${height} a refit's words, and ⚡'s with its STOP, stay in the menu bar as EVOLVE is left`, async ({ page, app }) => {
+      await page.addInitScript(OFF_APPLE);
+      await app.holdRequests("fit");
+      await app.boot({ warmed: false });
+      await refitHeld(page, app);
+      await leaveEvolve(page, app, { form: "", shown: REFIT, words: REFIT, lamp: true, stop: false, clash: [] }, "a refit");
+      await app.releaseRequests();
+      await app.engine((timeout) => expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout }));
+
+      await app.holdRequests("refine_from");
+      await goLevel(page, "patch");
+      const words = `⚡ evolving ${(await page.locator("#rack-subject").textContent()).trim()}`;
+      await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
+      await page.locator("#rack-evolve").click();
+      await expect(page.locator("#job-text")).toHaveText(words);
+      const [asked] = await app.sent({ type: "refine_from" });
+      await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: true });
+      await leaveEvolve(page, app, { form: "", shown: words, words, lamp: true, stop: true, clash: [] }, "⚡");
+    });
+
+    test(`at ${width} × ${height} a job that starts as the level's name slides in has its words`, async ({ page, app }) => {
+      await page.addInitScript(OFF_APPLE);
+      await app.holdRequests("refine");
+      await app.boot();
+      const words = "⚡ breeding…";
+      const whole = { form: "", shown: words, words, lamp: true, stop: false, clash: [] };
+      for (const to of ["perform", "taste"]) {
+        await goLevel(page, "evolve");
+        // The move stopped 60 ms in, and the job started there, in one task:
+        // a slow runner is as far into the slide as a fast one.
+        const slides = await page.evaluate((level) => {
+          document.querySelector(`.rail-stop[data-level="${level}"]`).click();
+          const of = [...document.querySelectorAll("#where *")].flatMap((e) => e.getAnimations());
+          for (const a of of) { a.pause(); a.currentTime = 60; }
+          window.__slides = of;
+          const at = document.querySelector("#where .where-n").getBoundingClientRect().left - document.querySelector("#where").getBoundingClientRect().left;
+          document.getElementById("evolve-btn").click();
+          return { n: of.length, at };
+        }, to);
+        expect(slides.n, "the level's name and its line, sliding in").toBe(2);
+        await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), `a job started 60 ms into the move to ${to}`).toEqual(whole);
+        await watchTheSlot(page);
+        await page.evaluate(() => window.__slides.forEach((a) => a.play()));
+        await app.quiet();
+        expect(await slotSeen(page), `the bar as the name lands at ${to}`).toEqual([whole]);
+        expect(await page.evaluate(() => document.querySelector("#where .where-n").getBoundingClientRect().left - document.querySelector("#where").getBoundingClientRect().left), "the name, which was right of its place as the job started").toBeLessThan(slides.at - 1);
+        await endTheGeneration(page, app);
+      }
+    });
+  });
+}
+
+/** The generation held from the engine is over, as the worker says it of one
+ *  with nothing to breed toward. */
+async function endTheGeneration(page, app) {
+  const asked = (await app.sent({ type: "refine" })).at(-1);
+  const { views, status } = await app.facts();
+  await app.inject({ type: "refined", untaught: true, views, status, re: asked.rid });
+  await expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/);
+}
+
+test.describe("a desk, a generation's words", () => {
+  test.use({ viewport: { width: 1400, height: 800 }, hasTouch: false, isMobile: false });
+
+  test("through a generation the level's line goes at most once, and is back once it is over, and its words never turn short and long again", async ({ page, app }) => {
+    await page.addInitScript(OFF_APPLE);
+    await app.holdRequests("refine");
+    await app.boot();
+    await goLevel(page, "evolve");
+    await page.locator("#evolve-btn").click();
+    await expect(page.locator("#job-text")).toHaveText("⚡ breeding…");
+    // What the worker says of a generation of ten walks: the children in, and
+    // its estimate in ms, which the slot says as about 1 min, about 55 s …
+    // about 5 s, almost done, and nothing with the last one in.
+    const SAYS = [[0, null], [0, 70_000], [1, 63_000], [2, 54_000], [3, 47_000], [4, 40_000], [5, 33_000], [6, 26_000], [7, 19_000], [8, 12_000], [9, 5_500], [9, 1_500], [10, 0]];
+    const LONG = ["", "short", "icon", "none"];
+    const went = [];
+    const lengths = new Set();
+    for (let width = 1400; width >= 720; width -= 40) {
+      await page.setViewportSize({ width, height: 800 });
+      const seen = [];
+      for (const [done, eta] of SAYS) {
+        await app.inject({ type: "refine_progress", generation: 1, done, total: 10, eta, farm: true });
+        const { form, words, clash } = await page.evaluate(BAR_WITH_A_JOB);
+        expect(clash, `the bar at ${width} px, "${words}"`).toEqual([]);
+        lengths.add(words.length);
+        seen.push({ form, line: (await page.evaluate(LEVEL_LINE)).shows, words });
+      }
+      const back = seen.filter((s, i) => i && s.line && !seen[i - 1].line);
+      expect(back, `the level's line at ${width} px, back with the generation still running`).toEqual([]);
+      const longer = seen.filter((s, i) => i && LONG.indexOf(s.form) < LONG.indexOf(seen[i - 1].form));
+      expect(longer, `the words at ${width} px, long again after a short one`).toEqual([]);
+      went.push(`${width}: ${seen[0].line ? "shown" : "gone"} to ${seen.at(-1).line ? "shown" : "gone"}, ${seen.at(-1).form || "whole"}`);
+    }
+    // The widths are ones where something gives way, and the words do change.
+    expect(lengths.size, "the lengths the words took").toBeGreaterThan(3);
+    expect(went.join("\n"), "the line has its room at the widest").toMatch(/^1400: shown to shown, whole$/m);
+    expect(went.join("\n"), "the line makes way somewhere").toMatch(/ to gone, whole$/m);
+    expect(went.join("\n"), "a short word stands in somewhere").toMatch(/, short$/m);
+
+    await endTheGeneration(page, app);
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await expect.poll(() => page.evaluate(LEVEL_LINE), "what the level is, the generation over").toEqual({ shows: true, cut: false });
+  });
+});
 
 test.describe("a desk, 1241 × 720", () => {
   // The narrowest window with *Find or do anything* in the bar.
