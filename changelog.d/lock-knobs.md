@@ -6,8 +6,9 @@
   something to add that moves the sound, such as an LFO in an empty modulation
   slot. On a sound with an empty slot it finds one about nine times in ten.
 - **When it finds nothing, it looks again, twice more, and then says so:** the
-  toast says the sound came back unchanged. A sound with no empty modulation
-  slot always comes back unchanged.
+  toast says the sound came back unchanged. On a sound with no empty modulation
+  slot there is nowhere to add anything, so the toast says to unlock a knob or a
+  module first.
 - **PERFORM’s OFFER does the same** with LOCK KNOBS on. Whatever is locked, it no
   longer offers you a patch that plays exactly the same audio as yours.
 - **A lock you set yourself means what it did.** The dot on a knob, a module’s

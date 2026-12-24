@@ -4,7 +4,7 @@
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lockKnobsAddrs, lockWiringAddrs } from "../patch.js";
+import { lockKnobsAddrs, lockWiringAddrs, nowhereToAdd } from "../patch.js";
 
 const module = (key, structural_addrs, ...knobs) => ({ key, structural_addrs, knobs: knobs.map((k) => ({ addr: `${key}#${k}` })) });
 // A filter with nothing in its slot, over a VCO with an LFO in its own, as the
@@ -43,4 +43,15 @@ test("LOCK WIRING leaves every knob, and with LOCK KNOBS nothing, in either orde
   // One knob short of LOCK KNOBS is locks by hand: the wiring alone is added.
   const but = every.filter((a) => a !== "amp#attack" && !a.startsWith("node/m") && a !== "node#mdepth");
   assert.deepEqual(left([WIRING], but), ["amp#attack", "node#mdepth"]);
+});
+
+test("there is nowhere to add once everything is locked on a sound with no empty slot", () => {
+  const FULL = [RACK[0], RACK[2], module("node/0/m", ["node/0/m#mod"], "rate")];
+  const all = new Set(FULL.flatMap((m) => [...m.structural_addrs, ...m.knobs.map((k) => k.addr)]));
+  assert.equal(nowhereToAdd(FULL, (a) => all.has(a)), true);
+  // One address free, a knob's or a module's, and there is something to move.
+  for (const free of all) assert.equal(nowhereToAdd(FULL, (a) => all.has(a) && a !== free), false, free);
+  // An empty slot is a place to add, though it is locked now.
+  assert.equal(nowhereToAdd(RACK, () => true), false);
+  assert.equal(nowhereToAdd([], () => true), false);
 });

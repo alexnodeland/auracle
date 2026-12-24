@@ -261,7 +261,9 @@ breed a few knobs and nothing else, press both, then unlock those knobs.
 PERFORM’s OFFER keeps to the same locks.
 
 When ⚡ finds nothing, or only a patch that plays exactly the same audio, it adds
-nothing to the bank and its toast says the sound *came back unchanged*. A sound
+nothing to the bank and its toast says the sound *came back unchanged*. With
+everything locked on a sound that has no empty slot, it says *No empty
+modulation slot to add to. Unlock a knob or a module, then try again.* A sound
 with something random in it (NOISE, S&H RAND) can still come back as a new one
 you can’t tell from it: its noise can fall another way when the patch changes.
 

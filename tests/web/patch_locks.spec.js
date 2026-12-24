@@ -119,6 +119,23 @@ test("LOCK KNOBS holds all but the empty slots, and undo, a reload and a lock by
   expect((await evolve(page, app)).locks).toEqual(new Set(filter));
 });
 
+test("after LOCK KNOBS on a sound with no empty slot, ⚡ says what would help", async ({ page, app }) => {
+  await app.boot();
+  await openPreset(app, "Flint");
+  await pick(page, "#lock-knobs");
+  await expect(page.locator("#rack-meta")).toContainText("locked");
+  // An untaught engine answers at once, that there is no taste yet: the
+  // answer a taught one gives with nothing to move takes its place.
+  await app.amend("evolved_from", { reason: "no_move" });
+  await evolve(page, app);
+  await expect.poll(async () => (await app.toasts()).join("\n")).toContain("No empty modulation slot to add to. Unlock a knob or a module, then try again.");
+
+  // With something let go, going again is worth trying.
+  await pick(page, "#lock-clear");
+  await evolve(page, app);
+  await expect.poll(async () => (await app.toasts()).join("\n")).toContain("⚡ from Flint came back unchanged. Try again, or loosen some locks.");
+});
+
 test("PERFORM's offers are told of LOCK KNOBS as ⚡ is", async ({ page, app }) => {
   await app.boot();
   await openPreset(app, "Glass Pad");

@@ -205,6 +205,14 @@ export function lockKnobsAddrs(modules, isLocked) {
   });
 }
 
+/** Is there nowhere for ⚡ to add anything: everything on the rack is locked,
+ *  and no module has an empty modulation slot? Going again can't help then;
+ *  only unlocking something can. */
+export function nowhereToAdd(modules, isLocked) {
+  return modules.length > 0 && modules.every((m) =>
+    !m.structural_addrs.includes(`${m.key}/m#mod`) && m.structural_addrs.every(isLocked) && m.knobs.every((k) => isLocked(k.addr)));
+}
+
 /** What LOCK WIRING locks: every module's own addresses. After LOCK KNOBS that
  *  closes the empty slots, so their depths go with them: the two buttons lock
  *  everything, in either order, and a knob unlocked after is all that is free. */

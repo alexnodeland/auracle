@@ -171,7 +171,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // here is not one: the import there asks again and says what went wrong.
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, lockWiringAddrs }, { createTaste },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
@@ -4021,7 +4021,7 @@ worker.onmessage = (e) => {
         }
         scheduleSave();
       } else {
-        note(evolveRefusal(m.reason, seedName), { replace: "evolve-from" });
+        note(evolveRefusal(m.reason, seedName, { full: pressed?.full }), { replace: "evolve-from" });
       }
       break;
     }
@@ -18752,7 +18752,9 @@ function startEvolveFrom(id) {
   // the result of a gesture, and this one's result comes when the walk lands.
   // `opens`: the opens made so far (`benchSeq`), so its child can tell
   // whether another sound was opened since the press (`evolved_from`).
-  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq };
+  // `full`: nothing on it is free, so a refusal says what would help.
+  const full = wb.subjectId === id && !!wb.rack && nowhereToAdd(wb.rack.modules, isLockedAddr);
+  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq, full };
   if (mayGoShown) markMayGo(true); // its seed, and what its child would replace
   lampOn("refine_from");
   renderEvolveFrom();
