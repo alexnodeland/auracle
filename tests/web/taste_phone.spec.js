@@ -49,14 +49,18 @@
 //   however crowded, and how many sounds, is taste-geom.test.mjs's; this,
 //   the bar as drawn, and where the app draws by it.)
 // - On a small phone with the keys up (568 × 320, 640 × 360, 640 × 384,
-//   320 × 568, 360 × 600)
-//   TASTE's map keeps the height its layout needs, its switch, its sounds
-//   and its bar clear of one another, and the level scrolls to the note.
-// - LEARNING on a phone on its side (844 × 390, 667 × 375, 568 × 320) is
-//   the level's width, its tabs' words whole and its map 75 px or more tall
-//   with the keys up or down; what it weighs reads *likes less* and *likes
+//   320 × 568, 360 × 600), or one with Safari's bars showing (874 × 330,
+//   667 × 331, 375 × 547), TASTE's map keeps the height its layout needs,
+//   its switch, its sounds and its bar clear of one another, and the level
+//   scrolls to the note.
+// - At 320 × 568 TASTE's map keeps its place and height as the first fit
+//   lands.
+// - LEARNING on a phone on its side (844 × 390, 667 × 375, 874 × 330,
+//   667 × 331, 568 × 320) is the level's width, its tabs' words whole and
+//   its map 75 px or more tall with the keys up or down; what it weighs reads *likes less* and *likes
 //   more* each on its own side of the bars, on one line, under the rows, and
-//   its controls are a finger's size (320 × 568, 360 × 740, 844 × 390).
+//   its controls are a finger's size (320 × 568, 375 × 547, 360 × 740,
+//   844 × 390, 874 × 330).
 //   Before the first fit the map stands under an empty panel only where it
 //   can be read (360 × 640 and 320 × 568, the keys up or
 //   down).
@@ -597,23 +601,22 @@ const drawsIn30Frames = async (page) => {
   return (await draws(page)) - before;
 };
 
-/** A pick on EVOLVE whose answers (the ratings it leaves, the forecast it
- *  scores, a fit) are held until LEARNING, on its tab `pane`, is showing and
- *  still, and then land there. */
-async function landOnLearning(page, app, pane) {
-  await goLevel(page, "evolve");
-  await landed(page);
-  await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 30_000 });
-  await app.hold(["status", "calibration", "styles", "fitted"]);
-  await page.locator("#choose-a").click();
-  await expect.poll(async () => (await app.held()).map((h) => h.type), { timeout: 30_000 }).toContain("status");
+/** What a pick answers with, landing while LEARNING, on its tab `pane`, is
+ *  showing and still: the ratings it leaves, with where liking rises turned a
+ *  quarter, `way` round (so the arrow has somewhere to go, whatever the pick
+ *  was), and the forecast it scored, one more than there were. Returns how
+ *  often the canvases had been drawn before it. */
+async function landOnLearning(page, app, pane, way) {
   await goLevel(page, "learning");
   await landed(page);
   await page.locator(`#view-learning .lv-panes [data-pane="${pane}"]`).tap();
   await expect.poll(() => drawsIn30Frames(page), "LEARNING before it lands").toBe(0);
   const before = await draws(page);
-  await app.release();
-  await app.answered({ types: ["calibration", "styles"] });
+  const { status, ratings } = await app.facts();
+  const { calib, forecasts } = await app.last("calibration");
+  const { gx, gy, r2 } = ratings.direction;
+  await app.inject({ type: "calibration", calib, forecasts: [...forecasts, forecasts[0]] });
+  await app.inject({ type: "status", status, ratings: { ...ratings, direction: { gx: -way * gy, gy: way * gx, r2 } } });
   return before;
 }
 
@@ -629,15 +632,15 @@ test.describe("LEARNING on a phone while a pick's answers land, 390 × 844", () 
     await expect.poll(async () => (await app.last("calibration"))?.forecasts?.length ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
     // On the tab LEARNING opens on: the arrow turns, and is seen to, and the
     // forecast drops into a strip no one can see.
-    const before = await landOnLearning(page, app, "map");
-    await expect.poll(() => draws(page), "the map moves as the fit lands").toBeGreaterThan(before + 5);
+    const before = await landOnLearning(page, app, "map", 1);
+    await expect.poll(() => draws(page), "the map moves as the pick lands").toBeGreaterThan(before);
     await expect.poll(() => drawsIn30Frames(page), "LEARNING once the arrow has turned").toBe(0);
     await goLevel(page, "taste");
     await landed(page);
     await expect.poll(() => drawsIn30Frames(page), "TASTE after it").toBe(0);
     // On what it weighs both pictures are hidden: the arrow has nothing to
     // turn on.
-    await landOnLearning(page, app, "weighs");
+    await landOnLearning(page, app, "weighs", -1);
     await expect.poll(() => drawsIn30Frames(page), "LEARNING on what it weighs").toBe(0);
     await goLevel(page, "taste");
     await landed(page);

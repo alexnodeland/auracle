@@ -29,9 +29,15 @@
 //   left behind BANK. It keeps the keybed's letters, which a phone leaves off.
 // - On a touch tablet (820 × 1180, 1024 × 1366, 1180 × 820), whose cross
 //   has a finger's stops, each level is laid out beside the cross, its edge
-//   left of the cross's and nothing in it under a stop; and each of
-//   PERFORM's dials' two ends reads on one line, the palette's longest
-//   (steady · throbbing) included (#529).
+//   left of the cross's and nothing that is seen of it under a stop; and
+//   each of PERFORM's dials' two ends reads on one line, the palette's
+//   longest (steady · throbbing) included (#529). EVOLVE, TASTE and LEARNING
+//   print no key on one (820 × 1106).
+// - With the keys up on a small phone on its side, or one with Safari's bars
+//   showing (667 × 375, 640 × 360, 874 × 330, 667 × 331, 568 × 320), every
+//   stop of the cross is 44 px, between the menu bar and the drawer, over no
+//   other and clear of the level, and KEYS there still puts the keys away;
+//   and EVOLVE's PLAY and PICK are never under their wells.
 // - A phone on its side (844 × 390): KEYS sits under the cross and opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
@@ -296,7 +302,7 @@ test.describe("a tablet held upright, 900 × 1180", () => {
 const UNDER_THE_CROSS = () => {
   const rail = document.getElementById("rail").getBoundingClientRect();
   const view = document.querySelector("section.view.on");
-  const stops = [...document.querySelectorAll("#rail .rail-stop")].map((s) => [s.dataset.level, s.getBoundingClientRect()]);
+  const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].filter((s) => s.getClientRects().length).map((s) => [s.dataset.level || "keys", s.getBoundingClientRect()]);
   const under = [];
   const seen = (el) => {
     let { left, top, right, bottom } = el.getBoundingClientRect();
@@ -398,7 +404,7 @@ for (const [width, height] of [[667, 375], [640, 360], [874, 330], [667, 331], [
       const at = await page.evaluate(() => {
         const box = (el) => el.getBoundingClientRect();
         const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].map((el) => ({ name: el.dataset.level || "keys", ...box(el).toJSON() }));
-        return { bar: box(document.querySelector(".menubar")).bottom, drawer: box(document.getElementById("keybar")).top, level: box(document.querySelector("section.view.on")).right, stops };
+        return { bar: box(document.querySelector(".menubar")).bottom, drawer: box(document.getElementById("keybar")).top, stops };
       });
       for (const s of at.stops) {
         expect(s.top, `${s.name}, under the menu bar`).toBeGreaterThanOrEqual(at.bar - 0.5);
@@ -409,9 +415,13 @@ for (const [width, height] of [[667, 375], [640, 360], [874, 330], [667, 331], [
         .filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)
         .map((b) => `${a.name} over ${b.name}`));
       expect(over, "one stop over another").toEqual([]);
-      // The room the level leaves the cross is KEYS' too, wherever it stands.
-      expect(Math.min(...at.stops.map((s) => s.left)), "the level ends before the cross").toBeGreaterThanOrEqual(at.level);
-      // And the one that moved still puts the keys away.
+      // Nothing of a level is under a stop, KEYS included, wherever it
+      // stands, and KEYS there still puts the keys away.
+      for (const level of LEVELS) {
+        await goLevel(page, level);
+        await landed(page);
+        await expect.poll(async () => (await page.evaluate(UNDER_THE_CROSS)).under, `${level}, under the cross`).toEqual([]);
+      }
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeHidden();
     });
