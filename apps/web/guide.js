@@ -9,7 +9,10 @@
 // is left out while it is in hand (its `skip`: PERFORM's turn on a sound none
 // of the controls reach, #480), pip and all, and comes back with a sound that
 // has one. A level's closing line is said once: when the steps it shows are
-// done, and not again when a step left out comes back and is done.
+// done, and not again when a step left out comes back and is done. It counts
+// as said from when it is on the screen: done while the pill is off it (on
+// another level, or with the keys up on a short phone on its side), the line
+// waits for the pill to be back.
 //
 // What has been done is the player's, kept in localStorage as
 // `auracle-guide` ({done: [ids], closed: [levels], ended: [levels]}),
@@ -88,6 +91,7 @@ export function createGuide({ el, ends = {} }) {
   const steps = [];
   let level = "perform";
   let ending = 0; // the closing line's timer
+  const owed = new Set(); // the levels whose closing line has not been on screen yet
   const st = readGuide((k) => localStorage.getItem(k));
   const done = new Set(st.done);
   const closed = new Set(st.closed); // the levels whose × was pressed
@@ -117,10 +121,44 @@ export function createGuide({ el, ends = {} }) {
     const { here, now } = stepsShown(steps, l, done);
     return here.length > 0 && !now;
   };
+  // On the screen: drawn, and not clipped to a pixel (style.css, the pill
+  // waiting for the keys to go down).
+  const inSight = () => el.getBoundingClientRect().width > 1;
+  // The closing line: every pip filled and one line saying what the loop was.
+  // From when it is in sight it is said, and in a few seconds the pill goes.
+  function close() {
+    if (el.dataset.level !== level || !el.querySelector(".all")) {
+      el.innerHTML = "";
+      el.dataset.level = level;
+      el.classList.remove("hidden");
+      const pill = make("div", "next pf-steps");
+      pill.setAttribute("role", "status");
+      const pips = make("span", "pips");
+      pips.setAttribute("aria-hidden", "true");
+      for (const s of stepsShown(steps, level, done).here) pips.append(make("i", "done"));
+      pill.append(pips, make("span", "pf-step done all", ends[level]));
+      el.append(pill);
+    }
+    if (!inSight()) return;
+    owed.delete(level);
+    ended.add(level);
+    save();
+    ending = setTimeout(() => {
+      ending = 0;
+      render();
+    }, 7000);
+  }
+  // The pill back on the screen (its level's again, the keys down).
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      if (owed.has(level)) render();
+    }).observe(el);
+  }
   // The pill: pips, the step, ×. A status, so a screen reader hears each new
   // step once.
   function render() {
     if (ending) return;
+    if (owed.has(level) && allDoneOn(level)) return close();
     el.innerHTML = "";
     const { here, now } = stepsShown(steps, level, done);
     el.dataset.level = level;
@@ -177,25 +215,9 @@ export function createGuide({ el, ends = {} }) {
       done.add(id);
       // The level's last step, and its line not said yet (a step left out
       // that came back after it, the turn, ends with no second line).
-      const closing = allDoneOn(level) && wasOpen && ends[level] && !ended.has(level);
-      if (closing) ended.add(level);
+      if (allDoneOn(level) && wasOpen && ends[level] && !ended.has(level)) owed.add(level);
       save();
-      if (!closing) return render();
-      // Its pip fills and one line says what the loop was, for a few
-      // seconds, then the pill goes.
-      el.innerHTML = "";
-      el.classList.remove("hidden");
-      const pill = make("div", "next pf-steps");
-      pill.setAttribute("role", "status");
-      const pips = make("span", "pips");
-      pips.setAttribute("aria-hidden", "true");
-      for (const s of stepsShown(steps, level, done).here) pips.append(make("i", "done"));
-      pill.append(pips, make("span", "pf-step done all", ends[level]));
-      el.append(pill);
-      ending = setTimeout(() => {
-        ending = 0;
-        render();
-      }, 7000);
+      render();
     },
     // A step's words follow the sound (PERFORM's "Turn BRIGHT…").
     refresh() {

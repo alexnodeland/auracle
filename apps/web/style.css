@@ -9681,14 +9681,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* With the keys and the first steps' pill up on its side the controls and
    the pads want 219 px of column (203 at 844 x 390): under 410 px tall the
    dials are smaller, and they take 199. Under 390 there is room for them or
-   the pill, not both: the pill waits until the keys are down. */
+   the pill, not both: the pill waits until the keys are down. Off the
+   screen, not out of the page: its step is still a status, so a screen
+   reader hears one that comes up then (as `.under-toast` keeps it). */
 @media (max-height: 409px) and (max-width: 999px) {
   body.keys-open .pf-deck .pf-knob { padding-top: 0; padding-bottom: 0; }
   body.keys-open .pf-deck .pf-knob svg { width: 40px; height: 40px; }
   body.keys-open .pf-pads .pf-wander svg { width: 30px; height: 30px; }
 }
 @media (max-height: 389px) and (max-width: 999px) {
-  body.keys-open[data-level="perform"] .guide { display: none; }
+  body.keys-open[data-level="perform"] .guide { left: 0; right: auto; bottom: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+  body.keys-open[data-level="perform"] .guide button { visibility: hidden; }
   body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: 0; }
 }
 /* The model view's words under six controls across ("it leans more
