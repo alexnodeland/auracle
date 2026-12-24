@@ -157,7 +157,8 @@ own zoom works everywhere.
 Small glyphs get an invisible pad for a finger, only on touch screens, so the
 desktop is unchanged. A phone prints no keys: the key beside a button and the
 letters on the keybed are left off, and the keybed keeps each C's octave. A
-tablet keeps them, since it may have a keyboard.
+tablet keeps the letters on its keybed, since it may have a keyboard, and
+prints none in EVOLVE, TASTE and LEARNING.
 
 ### Two gestures: swipe up to pick, long press to see what the model believes
 
@@ -263,8 +264,7 @@ px tall the keys' button stands beside PATCH's stop rather than under it, so
 no stop covers the menu bar or the keys. On a tablet each level is laid out
 beside the stops, never under them, and PERFORM keeps its controls wide
 enough that each dial's two ends (*dark · bright*) read on one line, its well
-taking the rest. EVOLVE, TASTE and LEARNING print no keys on a touch screen;
-each still works on a keyboard you connect.
+taking the rest.
 
 A toast keeps clear of every control and each level's heading, at every
 size but one: PERFORM with the keys up on a small phone (below). It stands

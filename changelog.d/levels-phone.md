@@ -34,6 +34,10 @@
   568 × 320 each card's picture lay over its own buttons, and a tap on
   **PICK A** pressed *↓ patch*. The cards keep their height and the level
   scrolls (`shell_phone.spec.js`, #529).
+- **EVOLVE's guess reads whole on a touch screen.** With the model view up,
+  *it guesses this · 62% · leaning* stood half behind **CIRCUIT** and **PATCH**,
+  and a phone held upright cut it off before the number. It stands under them
+  now, on two lines where the card is narrow (`model_view.spec.js`, #529).
 - **A pick's receipt no longer covers EVOLVE POOL on a small phone on its
   side.** At 667 × 331 (in Safari with its bars) it now stands between
   **ANOTHER PAIR** and **EVOLVE POOL** (`toasts_keep_clear.spec.js`, #529).

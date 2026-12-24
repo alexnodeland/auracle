@@ -4191,6 +4191,15 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
   z-index: 2;
 }
 .duel-guess:empty, body:not(.model-view) .duel-guess { display: none; }
+/* …which a finger's CIRCUIT and PATCH make taller. */
+@media (pointer: coarse) { .duel-guess { top: calc(var(--s3) + 44px + 2px); } }
+/* A small phone on its side: the card is narrower than the guess, and its
+   well, 80 px tall, has room for two small lines under the buttons, which
+   stand 4 px higher for them. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 700px) {
+  .duel-corner { top: var(--s2); }
+  .duel-guess { top: calc(var(--s2) + 44px + 1px); left: var(--s2); right: var(--s2); padding: 0 var(--s1); font-size: var(--t-label); line-height: 1; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r1); }
+}
 .duel-pred { font-size: var(--t-value); color: var(--silk-dim); text-align: center; min-height: 12px; }
 .duel-pred.hit { color: var(--phos-a); }
 .duel-pred.miss { color: var(--phos-b); }
@@ -8964,7 +8973,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-body); }
   .duel-fam { display: none; }
   .duel-foot { gap: var(--s1); }
-  .duel-guess { left: var(--s1); right: var(--s1); max-width: calc(100% - 2 * var(--s1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.keys-open #view-evolve .ev-map, body.keys-open #view-evolve .ev-foot { display: none; }
   body.keys-open .duel-well { min-height: 64px; }
   .ev-foot .duel-rule { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -9359,6 +9367,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      corner's whole width and their words fit their boxes. */
   .duel-side { top: auto; bottom: var(--s2); }
   .duel-corner { left: var(--s2); right: var(--s2); top: var(--s2); }
+  /* The guess, under them, whole on two lines: a card is narrower than it. */
+  .duel-guess { top: calc(var(--s2) + 44px + var(--s1)); left: var(--s2); right: var(--s2); max-width: none; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r2); }
   /* Words in the foot wrap as two lines of a length, never one alone. */
   .ev-foot .duel-rule { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
   .ev-lineage-btn { text-wrap: balance; }

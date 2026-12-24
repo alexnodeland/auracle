@@ -3,7 +3,9 @@
 // while held; tapped it stays until a tap or Esc. It shows engine facts only:
 // each bank row's guess and, once fitted, the pool in the order the model
 // rates it (letting go puts the order back); TASTE's side of its toggle;
-// EVOLVE's guess for the pair before you pick, on the card it favours.
+// EVOLVE's guess for the pair before you pick, on the card it favours; under
+// a finger, whose CIRCUIT and PATCH are taller, it reads whole under them, in
+// the well that would cut it off (820 × 1106, 390 × 844, 844 × 390, 667 × 331, 568 × 320).
 // ⌥'s keydown lights MODEL's LED halfway at once (#305), full with the view.
 // Another key during the hold cancels it, so ⌥↑ never flashes it; a text
 // field and a modal dialog keep ⌥; the window's blur ends it, and Esc does
@@ -258,6 +260,37 @@ test("under the model view TASTE shows its side of the toggle, and EVOLVE its gu
   await modelView(page, false);
   await expect(page.locator(".duel-guess:visible")).toHaveCount(0);
 });
+
+/** The guess on EVOLVE's card, against the buttons over it and the well it
+ *  stands in, which hides what passes its edges. A line's own box may be 2 px
+ *  taller than its row: its letters are not. */
+const GUESS_BOX = () => {
+  const guess = [...document.querySelectorAll(".duel-guess")].find((el) => el.textContent);
+  const well = guess.closest(".duel-well");
+  const box = (el) => el.getBoundingClientRect();
+  const g = box(guess), w = box(well);
+  return {
+    underTheButtons: g.top >= box(well.querySelector(".duel-corner")).bottom,
+    inItsWell: g.left >= w.left && g.right <= w.right && g.bottom <= w.bottom,
+    whole: guess.scrollWidth <= guess.clientWidth && guess.scrollHeight <= guess.clientHeight + 2,
+  };
+};
+
+for (const [width, height] of [[820, 1106], [390, 844], [844, 390], [667, 331], [568, 320]]) {
+  test.describe(`a touch screen, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`at ${width} × ${height} EVOLVE's guess reads whole on its card, under CIRCUIT and PATCH`, async ({ page, app }) => {
+      await app.boot();
+      await app.teach(6);
+      await goLevel(page, "evolve");
+      await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 60_000 });
+      await modelView(page, true);
+      await app.engine((timeout) => expect(page.locator(".duel-guess:visible")).toHaveCount(1, { timeout }), { ms: 30_000 });
+      expect(await page.evaluate(GUESS_BOX)).toEqual({ underTheButtons: true, inItsWell: true, whole: true });
+    });
+  });
+}
 
 test("the model view's words say what it is, never a lens", async ({ page, app }) => {
   await boot(page, app);
