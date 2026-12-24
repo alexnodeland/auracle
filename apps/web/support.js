@@ -4,7 +4,8 @@
 // needs before the catalog, the price and the plate's edge will draw it
 // (main.js `NB_SUPPORT_MIN`). Read off the s-expression each ranked row
 // already carries (`WasmEngine::ranked`'s `sexpr`), so it costs no engine
-// call and is current from the first fill. Pure, and unit-tested
+// call and is current from the first fill. And which families' worth the model
+// view's chips say, in what order (`worthShown`). Pure, and unit-tested
 // (tests/support.test.mjs) against the grammar's own table
 // (tests/fixtures/sexpr-heads.json, written by auracle-grammar's
 // term::tests::the_sexpr_heads_fixture_is_current).
@@ -62,4 +63,18 @@ export function poolSupport(rows, modules, cut = new Set()) {
     for (const phi of phis) byPhi[phi] += 1;
   }
   return { counts, byPhi, total: kept.length };
+}
+
+/** The families whose worth PATCH's model view says, in the order its chips
+ *  stand in, of `priced` (`{phi, p}`, `p` a main.js `socketPrice` or null).
+ *  Only one with a figure: a lean that has settled (`resolved`) or one that
+ *  still crosses zero (`flat`, a guess). The settled ones first, then the
+ *  guesses, each group from what moves the model most either way: the row can
+ *  be longer than the well is wide, and what stands at its start is what is
+ *  read. */
+export function worthShown(priced) {
+  const settled = (c) => c.p.state === "resolved";
+  return priced
+    .filter((c) => c.p && (settled(c) || c.p.state === "flat"))
+    .sort((a, b) => settled(b) - settled(a) || Math.abs(b.p.du) - Math.abs(a.p.du));
 }
