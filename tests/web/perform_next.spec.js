@@ -79,8 +79,9 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   const first = await pressOffer(page);
   expectHandedOver(app, first, "the first offer");
   await expect(page.locator(".pf-pad.primary")).toHaveText("Next");
-  const sub = await page.locator(".pf-pad.primary").evaluate((e) => getComputedStyle(e, "::after").content);
-  expect(sub).toContain("passes on B");
+  // What NEXT does beyond its name, on the line under the pads that is its
+  // description.
+  await expect(page.locator(".pf-pad.primary")).toHaveAccessibleDescription("passes on B");
   const bFirst = await page.locator(".pf-offer-body").textContent();
 
   // Heard, and a second spare grows while B holds the first.

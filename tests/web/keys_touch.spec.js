@@ -105,7 +105,7 @@
 // It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
 // enough for `pointer: coarse`.
-const { test, expect, openKeys, commandRow } = require("./fixtures");
+const { test, expect, openKeys, commandRow, notch } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
 
 /** A phone's screen: a touch screen, in Chromium's mobile mode too. */
@@ -519,16 +519,6 @@ for (const [width, height, keys, says] of [
       await expect.poll(played, "a finger on the B").toEqual([72, 72, 71]);
     });
   });
-}
-
-/** A phone's notch: `px` each side of the screen, as it is on its side, and
- *  the home indicator's 21 under it (CDP, so Chromium only). What the app
- *  pads itself by says it took. */
-async function notch(page, px) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { left: px, right: px, top: 0, bottom: 21 } });
-  await expect(page.locator(".app")).toHaveCSS("padding-left", `${px}px`);
-  await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
 /** The keys' row on a phone on its side, once drawn: the keybed's width,
