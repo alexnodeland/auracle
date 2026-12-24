@@ -17,10 +17,13 @@ The line under the title says what the model was fitted from (*From 18
 picks.*), or how far its first fit is (*3 more picks and it fits your
 taste.*).
 
-On a phone LEARNING is one screen that stands still: three tabs under the
-title (beside it, on a phone on its side) show one of its panels at a time, **where liking rises** (the map,
-first), **what it weighs** (a list that scrolls) and **its forecasts**, with
-**COPY AS JSON** and **THE MATH** under them. Before the first fit, on a
+On a phone LEARNING is one screen: three tabs under the title (beside it, on
+a phone on its side) show one of its panels at a time, **where liking rises**
+(the map, first), **what it weighs** (a list that scrolls, its foot fading
+while there is more below) and **its forecasts**, with **COPY AS JSON** and
+**THE MATH** under them. The panel keeps room to be read, and on a small
+phone, or one on its side with the browser's bars showing, the level scrolls
+to the rest. Before the first fit, on a
 phone held upright, what it weighs and its forecasts each have one line to
 say, and the map fills the room under it where the screen has the height for
 both.

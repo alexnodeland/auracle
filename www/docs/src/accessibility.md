@@ -165,9 +165,9 @@ tablet keeps them, since it may have a keyboard.
   and swipe up: the card follows. Let go past a third of its height, or
   swipe up fast, and it is picked exactly as its **PICK** would pick it,
   with the same moment to take it back. Let go short of that and it settles
-  back, picking nothing. A drag down or sideways is not the card's, and on
-  a phone nothing under it scrolls either: the level stands still. Under reduced motion the card
-  still follows the finger, and settles back without a slide.
+  back, picking nothing. A drag down or sideways is not the card's. Under
+  reduced motion the card still follows the finger, and settles back without
+  a slide.
 - **Long press to see what the model believes.** A long press (about half a
   second, without moving) on an EVOLVE card, a bank row or TASTE's map shows
   the model view for as long as the finger stays down, as holding
@@ -218,13 +218,15 @@ On a phone held upright:
   What says again what the bar says (a level's name over it) is left off,
   and with the keys up what is for looking at gives its room to what is for
   the hands: PERFORM's name and well (on a phone under 800 px tall),
-  EVOLVE's map and the row under the pair, until the keys go down. Where a level holds more than one screen, a
-  row of tabs under its head shows one part at a time: PERFORM's
-  **controls** (with the pads) or **under the hood**, and LEARNING's **where
-  liking rises**, **what it weighs** or **its forecasts**. A list scrolls,
-  as a phone's own lists do: the bank's, the catalog's, the rows under the
-  hood, and what LEARNING weighs. On a smaller phone, or with larger text, a level that cannot
-  fit scrolls rather than cutting anything off. Nothing scrolls sideways.
+  EVOLVE's map and the row under the pair, until the keys go down. Where a
+  level holds more than one screen, a row of tabs under its head shows one
+  part at a time: PERFORM's **controls** (with the pads) or **under the
+  hood**, and LEARNING's **where liking rises**, **what it weighs** or **its
+  forecasts**. A list scrolls, as a phone's own lists do: the bank's, the
+  catalog's, the rows under the hood, and what LEARNING weighs, which fades
+  at its foot while there is more below. On a phone smaller than 360 × 640,
+  or with larger text, a level that cannot fit scrolls rather than cutting
+  anything off. Nothing scrolls sideways.
 - In the levels, the bank and the keys, every button, tab and field is at
   least 44 px each way, a finger's size. Two things are the exception: what is
   drawn on the rack at its zoom (a tapped module opens its settings in a
@@ -249,14 +251,20 @@ at least 44 px. Switching **ARP** or **SYNC** on takes none of that width:
 reach: it says *Taller keys need a taller screen*, and keeps the choice for
 one.
 Each level is one screen there too, PERFORM and LEARNING with the same tabs
-(LEARNING's beside its title, on all but the smallest). TASTE's map and
-LEARNING's panel are never squeezed too short to read: on a small phone the
-level scrolls. With the keys up, EVOLVE's map and the row under its pair, and
-LEARNING's **COPY AS JSON** and **THE MATH** (with neither open), give up
-their room until the keys go down. On any touch screen the levels' stops are
-a finger's size. On a tablet each level is laid out beside them, never under them, and PERFORM
-keeps its controls wide enough that each dial's two ends (*dark · bright*)
-read on one line.
+(LEARNING's beside its title, on all but the smallest). EVOLVE's cards,
+TASTE's map and LEARNING's panel are never squeezed too short to read or
+press: under 390 px tall (a small phone, or a large one with the browser's
+bars showing) a level scrolls to what does not fit. With the keys up,
+EVOLVE's map and the row under its pair, and LEARNING's **COPY AS JSON** and
+**THE MATH** (with neither open), give up their room until the keys go down;
+both are in ⌘K, behind the magnifying glass, meanwhile. On any touch screen
+the levels' stops are a finger's size. With the keys up on a phone under 349
+px tall the keys' button stands beside PATCH's stop rather than under it, so
+no stop covers the menu bar or the keys. On a tablet each level is laid out
+beside the stops, never under them, and PERFORM keeps its controls wide
+enough that each dial's two ends (*dark · bright*) read on one line, its well
+taking the rest. EVOLVE, TASTE and LEARNING print no keys on a touch screen;
+each still works on a keyboard you connect.
 
 A toast keeps clear of every control and each level's heading, at every
 size but one: PERFORM with the keys up on a small phone (below). It stands

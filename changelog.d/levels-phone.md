@@ -25,37 +25,57 @@
   map was squeezed until its track stood over **SOUND / TASTE** and over the
   sounds. The map now keeps the height it needs and the level scrolls to the
   note under it (`taste_phone.spec.js`, #529).
-- **Every sound on TASTE's map can be opened.** On a small map a crowd of
-  sounds could leave two on the very same point, and a tap there only ever
-  opened one of them. No two share a point now
+- **No two sounds on TASTE's map share a point.** On a small map a crowd of
+  sounds could leave two on the very same one, and a tap there only ever
+  opened the upper. The closest two are at least 2 px apart now, so each can
+  be pointed at; in a crowd that close a finger may need a second try
   (`apps/web/tests/taste-geom.test.mjs`, #529).
-- **EVOLVE's PLAY and PICK can be pressed on the smallest phone on its
-  side.** At 568 × 320 each card's picture lay over its own buttons, and a
-  tap on **PICK A** pressed *↓ patch*. The cards keep their height and the
-  level scrolls (`shell_phone.spec.js`, #529).
+- **EVOLVE's PLAY and PICK can be pressed on a short phone on its side.** At
+  568 × 320 each card's picture lay over its own buttons, and a tap on
+  **PICK A** pressed *↓ patch*. The cards keep their height and the level
+  scrolls (`shell_phone.spec.js`, #529).
+- **A pick's receipt no longer covers EVOLVE POOL on a small phone on its
+  side.** At 667 × 331 (in Safari with its bars) it now stands between
+  **ANOTHER PAIR** and **EVOLVE POOL** (`toasts_keep_clear.spec.js`, #529).
 - **With the keys up on a phone on its side, the levels' stops no longer
-  cover the menu bar.** The top one stood over the search button; the stops
-  now draw closer together where the screen is short
+  cover the menu bar or the keys.** The top one stood over the search button.
+  The stops now draw closer together where the screen is short, and on one
+  under 349 px tall (an iPhone in Safari with its bars showing, or a 568 × 320
+  phone) the keys' button stands beside PATCH's stop instead of under it
   (`shell_phone.spec.js`, #529).
+- **TASTE's map keeps its height as the first fit lands on a 320 px phone,**
+  where the line above it went from two lines to one and the map grew 20 px
+  by itself (`taste_phone.spec.js`, #529).
 - **On a tablet each level is laid out beside the levels' stops, not under
   them.** The stops were made finger-sized there, but the levels left them a
   mouse's room: EVOLVE's stop stood over PERFORM's SPACE dial and over
   EVOLVE's second card. PERFORM's dials now also keep the room for their two
-  ends to read on one line, where *still · restless* broke in two
+  ends to read on one line, where *still · restless* broke in two. The room
+  comes from the sound's drawing beside them, which is narrower there: 244 px
+  from 330 on a 768 px wide tablet, 296 from 356 on an 820 px one
+  (`shell_phone.spec.js`, #529).
+- **EVOLVE, TASTE and LEARNING print no keys on a touch screen.** A tablet's
+  small taste map said *⌥4* among its sounds, and EVOLVE's buttons said *1*,
+  *←* and *N*. A keyboard you connect still works them
   (`shell_phone.spec.js`, #529).
 
 ### Fixed: LEARNING fits a phone on its side, and takes a finger
 
 - **LEARNING's panel is as wide as the screen on a phone on its side.** It
   took less than half of it, with the map in it about 70 px tall, and 13 with
-  the keys up. Its tabs now sit beside its title, and the map has the rest
-  (`taste_phone.spec.js`, #531).
+  the keys up. Its tabs now sit beside its title, and the map has the rest.
+  With the keys up **COPY AS JSON** and **THE MATH** give their row to the
+  panel, and are in ⌘K until the keys go down (`taste_phone.spec.js`, #531).
 - **What it weighs reads clearly on a phone.** Its bars were 63 px long on a
   390 px phone and had no length at all on a 320 px one, and *likes less* and
   *likes more* were drawn one over the other under them. The bars now have
   the room the names don't need, and each word is on one line on its own side
   of them. A style's chip, its name, its **▶** and *all
-  44 weights* are a finger's height (`taste_phone.spec.js`, #531).
+  44 weights* are a finger's height, and the list fades at its foot while
+  there is more below (`taste_phone.spec.js`, #531).
+- **The scale under what it weighs reads clearly on a laptop too.** In a
+  window 1280 px wide *likes less* and *likes more* were drawn over each other
+  and over the 0 (`taste_learning.spec.js`, #531).
 
 ### Changed: EVOLVE, TASTE and LEARNING say each thing once
 
