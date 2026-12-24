@@ -62,8 +62,8 @@ pub const TABLE_MIN: usize = 3;
 /// gate is judged on) and accepted it, and its Motion (42% by ear, 62% on
 /// the Jacobians) and did not (#290). 0.70 is between the two in the gate's
 /// own units: more than two turns in three go the named way, after the bound
-/// has paid for how few turns it saw. On the shipped table, Bright's 82% of
-/// 139 turns reads 0.746 and Snap's 83% of 231 reads 0.776.
+/// has paid for how few turns it saw. On the shipped table, Bright's 83% of
+/// 145 turns reads 0.764 and Snap's 84% of 233 reads 0.783.
 pub const PREDICT_GATE: f64 = 0.70;
 
 /// The bound's width, in standard errors: z of the Wilson score interval

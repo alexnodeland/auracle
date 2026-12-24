@@ -531,6 +531,46 @@ fn a_walk_starts_from_a_preset_at_either_edge_octave() {
     );
 }
 
+/// **A slow, detuned or bent sound is still bred, and so is every preset.**
+/// The grammar draws a long attack, a wide detune and a deep pitch modulation
+/// rarely (`KnobBands`, #637), but not never: a walk starts from each preset
+/// as it is, and with the envelope's attack and every oscillator's detune and
+/// pitch depth turned to either end of the knob, rather than being refused as
+/// outside the prior's support, as it would be at density zero.
+#[test]
+fn a_walk_starts_from_every_preset_and_from_its_shaped_knobs_ends() {
+    let shaped =
+        |addr: &str| addr == "amp#attack" || addr.ends_with("#det") || addr.ends_with("#mdepth");
+    let mut turned = 0usize;
+    for (name, tree) in auracle_grammar::presets() {
+        let mut starts = vec![(name.to_string(), tree.clone())];
+        for end in [0.0, auracle_grammar::PARAM_MAX] {
+            let mut t = tree.clone();
+            for addr in tree.to_trace().choices.keys() {
+                if shaped(addr.as_str()) {
+                    let to = auracle_grammar::ParamValue::Continuous(end);
+                    t = auracle_grammar::set_param(&t, addr.as_str(), to).unwrap();
+                    turned += 1;
+                }
+            }
+            starts.push((format!("{name}, its shaped knobs at {end}"), t));
+        }
+        for (what, start) in starts {
+            let begun = WalkRun::begin(
+                PatchGrammarPrior::default(),
+                1.0,
+                RefineKeep::Last,
+                Flat,
+                &start,
+                &HashSet::new(),
+                4,
+            );
+            assert!(begun.is_ok(), "{what}: {:?}", begun.err());
+        }
+    }
+    assert!(turned > 200, "only {turned} knobs were turned");
+}
+
 /// A fitness that counts how often the model asks it for a score.
 #[derive(Clone)]
 struct Counting(std::sync::Arc<std::sync::atomic::AtomicUsize>);

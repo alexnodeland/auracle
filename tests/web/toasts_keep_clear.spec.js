@@ -168,9 +168,11 @@ async function openFromBank(page, app, name, press) {
  *  left anywhere), clicks without.
  *
  *  Not the sound boot deals: nothing promises it a control that turns up
- *  (#574). At 375 × 667 seed 39 deals one no control reaches (0 of 6), and
- *  seeds 7, 22, 27 and 40 ones whose controls turn down only, so the knob
- *  this waited for never came, for the whole of the test's time.
+ *  (#574). When that was found, seed 39 dealt one no control reached (0 of
+ *  6) at 375 × 667, and seeds 7, 22, 27 and 40 ones whose controls turned
+ *  down only, so the knob this waited for never came, for the whole of the
+ *  test's time. The seeds that deal such sounds have changed since
+ *  (ADR-028); that some do has not.
  *
  *  Opened at PATCH, through the bank's sheet where a phone has one (as
  *  phone_fits.spec.js `presetByTouch` opens it), Glass Pad plays at once on

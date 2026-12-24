@@ -27,7 +27,10 @@ Two loops share one pool of patches.
 
 1. **Draw.** `auracle-grammar/src/prior.rs` samples a `PatchTree` from a typed
    PCFG. The tree is the genome; its trace addresses (`node/0#cut`) name every
-   knob.
+   knob. Most knobs are drawn evenly over their travel. An oscillator's detune
+   and pitch depth and the attack are drawn mostly where a sound plays in tune
+   and starts quickly, and keep all of it
+   ([ADR-028](../decisions/028-the-grammar-draws-near-the-note.md)).
 2. **Compile.** `compile.rs` turns the tree into a quiver `Patch` (a voice),
    with the output stage and limiter every patch shares.
 3. **Render and vet.** `auracle-features` plays the voice through the standard

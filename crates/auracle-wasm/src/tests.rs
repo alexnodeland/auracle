@@ -2254,12 +2254,22 @@ fn a_members_face_is_its_stored_auditions_from_the_memo_or_a_render() {
 #[test]
 fn render_of_plays_the_audition_at_its_level_and_stores_it_untouched() {
     use auracle_features::{integrated_lufs, TARGET_LUFS};
-    // A seed whose eight-patch pool holds at least two auditions more than
-    // 3 dB short of the target: the fixture is chosen for them. (Seed 1
-    // held two until the engine's randomness was split into one stream
-    // per consumer, which moved every seeded pool.)
-    let mut engine = WasmEngine::new(3, 8);
-    farm_fill(&mut engine, true);
+    // The first seed whose eight-patch pool holds at least two auditions
+    // more than 3 dB short of the target. Looked for, not named: which seed
+    // it is moves with everything that moves a seeded pool (it has been 1 and
+    // 3).
+    let shortfall = |f: &auracle_features::Features| TARGET_LUFS - f.lufs_before - f.gain_db;
+    let mut engine = (1..=16)
+        .map(|seed| {
+            let mut engine = WasmEngine::new(seed, 8);
+            farm_fill(&mut engine, true);
+            engine
+        })
+        .find(|e| {
+            let pool = &e.engine.pool;
+            pool.iter().filter(|c| shortfall(&c.features) > 3.0).count() >= 2
+        })
+        .expect("no seed of sixteen deals two short auditions");
     let lufs = |x: &[f32]| {
         let x: Vec<f64> = x.iter().map(|s| f64::from(*s)).collect();
         integrated_lufs(&x, 44_100.0).expect("vetted, so not silent")
@@ -2276,7 +2286,7 @@ fn render_of_plays_the_audition_at_its_level_and_stores_it_untouched() {
             played.iter().all(|s| s.abs() <= 1.0),
             "id {id} over full scale"
         );
-        let shortfall = TARGET_LUFS - f.lufs_before - f.gain_db;
+        let shortfall = shortfall(&f);
         if shortfall > 3.0 {
             short += 1;
             let (was, now) = (lufs(&stored.samples), lufs(&played));

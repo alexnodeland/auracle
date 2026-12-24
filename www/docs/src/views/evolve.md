@@ -87,8 +87,10 @@ modules (and back, **⇄ FACE**), and **↓ PATCH** opens the sound in
 sound in hand in the menu bar as you go. Hold <kbd>⌥</kbd> for [the model
 view](../reading-the-model.md#the-model-view) and each card also shows the
 style that rates it highest, and the card the model favours says so before
-you pick: *it guesses this · 62% · leaning*. The names come from what the
-sound is, so *Round Wash* and *Gritty Swell* mean something.
+you pick: *it guesses this · 62% · leaning*. The names come from how a
+sound compares with the rest of your bank, so *Round Wash* and *Gritty Swell*
+mean something: Auracle calls a sound a Swell, a Pad or a Wash when it is one of
+your slower ones, never when it starts at once.
 
 **The teaching line.** Under the question, six pips count down to the next
 refit, and the line says how far it is:

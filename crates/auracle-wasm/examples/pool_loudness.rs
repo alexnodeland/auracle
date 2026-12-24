@@ -95,23 +95,24 @@
 //! inaudible on a laptop at any level: that is register, not loudness.
 //!
 //! The register (#62): the grammar's octave weights (`OCTAVE_WEIGHTS`, 5 %,
-//! 15 %, 40 %, 25 % and 15 % for −2 … +2) in place of a uniform draw. The
-//! same five loads, which a new prior fills with other patches, and the
+//! 15 %, 40 %, 25 % and 15 % for −2 … +2) in place of a uniform draw, and then
+//! the detune, pitch depth, attack and root shaped as well (#637, 2026-12-23).
+//! The same five loads, which a new prior fills with other patches, and the
 //! table the run ends with, by the octave of each patch's lowest oscillator:
 //!
 //! ```text
-//!                                   uniform        weighted
-//! spk < 20 %                       35 (17.5 %)     17 (8.5 %)
-//! mostly < 200 Hz at C4            61 (30.5 %)     43 (21.5 %)
-//! live notes ≥ 10 LU under         13 (6.5 %)      10 (5.0 %)
+//!                             uniform       weighted      weighted, shaped
+//! spk < 20 %                 35 (17.5 %)   17 (8.5 %)    15 (7.5 %)
+//! mostly < 200 Hz at C4      61 (30.5 %)   43 (21.5 %)   43 (21.5 %)
+//! live notes ≥ 10 LU under   13 (6.5 %)    10 (5.0 %)    10 (5.0 %)
 //!
 //! lowest octave        patches, of them mostly < 200 Hz, spk < 20 %
-//!   −2                 37: 23, 15                 15: 11, 7
-//!   −1                 43: 29, 14                 41: 26, 6
-//!    0                 49:  1,  2                 71:  2, 2
-//!   +1                 25:  1,  1                 37:  1, 2
-//!   +2                 32:  5,  3                 22:  1, 0
-//!   no oscillator      14:  2,  0                 14:  2, 0
+//!   −2                       37: 23, 15    15: 11, 7     16: 11, 6
+//!   −1                       43: 29, 14    41: 26, 6     42: 26, 5
+//!    0                       49:  1,  2    71:  2, 2     70:  2, 2
+//!   +1                       25:  1,  1    37:  1, 2     36:  1, 2
+//!   +2                       32:  5,  3    22:  1, 0     21:  1, 0
+//!   no oscillator            14:  2,  0    14:  2, 0     15:  2, 0
 //! ```
 //!
 //! The issue estimated about 15 % mostly sub and 7 % under the speaker

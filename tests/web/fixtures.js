@@ -187,9 +187,10 @@ const DEFAULT_SEED = (() => {
  *  median in both, and three repeats of each dealt the same offer.
  *
  *  Measured while the grammar drew every oscillator's octave uniformly.
- *  Its octave weights (#62) deal another pool, and so another first offer,
- *  from each seed. The specs on this seed pass under them, but this table
- *  and the choice it argues for have not been measured again. */
+ *  Its octave weights (#62) and its shaped knobs (ADR-028) deal another
+ *  pool, and so another first offer, from each seed. The specs on this seed
+ *  pass under both, but this table and the choice it argues for have not
+ *  been measured again. */
 const PERFORM_SEED = (() => {
   const v = process.env.AURACLE_SEED;
   if (v === "random") return null;

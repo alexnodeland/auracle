@@ -1916,14 +1916,16 @@ impl TraceGenome for PatchTree {
 
 /// The declared range of **every** continuous site in this grammar.
 ///
-/// Not a convention: [`crate::prior`] samples every one of them from `u01()`,
-/// so a value outside this interval has zero prior mass by construction and is
-/// a corruption rather than an unusual patch. Stated once, here, so the check
+/// Not a convention: [`crate::prior`] samples every one of them from `u01()` or
+/// from a [`KnobBands`](crate::prior::KnobBands) shaped on the same interval, so
+/// a value outside it has zero prior mass by construction and is a corruption
+/// rather than an unusual patch. Stated once, here, so the check
 /// and the repair below cannot drift from the generative model — and so that
 /// the day a site wants a different range, this is the line that has to change.
 ///
 /// **Half-open, and the right end is the point.** `u01()` is fugue's
-/// `Uniform(0, 1)`, whose `log_prob` is `−∞` at `x >= 1.0`. This constant used
+/// `Uniform(0, 1)`, whose `log_prob` is `−∞` at `x >= 1.0`, as a
+/// `KnobBands`' is. This constant used
 /// to be `0.0..=1.0`, which made exactly `1.0` legal here and impossible there:
 /// a knob dragged to its stop, two shipped presets and the default vibrato
 /// insert all scored `log p = −∞` under the grammar, `EvolutionChain::init_from`

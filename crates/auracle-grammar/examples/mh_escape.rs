@@ -13,7 +13,8 @@
 //! ## The argument
 //!
 //! Every continuous site in [`PatchGrammarPrior`] is sampled from `Uniform(0,1)`,
-//! whose `log_prob` is `−∞` outside the unit interval. fugue's single-site
+//! or from a [`KnobBands`](auracle_grammar::prior::KnobBands) shaped on the same
+//! interval, whose `log_prob` is `−∞` outside it. fugue's single-site
 //! kernel scores each proposal through the *whole* target program, so a
 //! proposal that leaves the domain contributes `−∞` to `log_prior`, giving
 //! `log α = −∞`, and `accept = log_alpha >= 0.0 || rng < log_alpha.exp()` is
@@ -22,12 +23,12 @@
 //!
 //! Since fugue-ppl 0.2.3 the proposal itself stays inside, and that guard has
 //! one value left to catch. fugue picks a continuous site's proposal from its
-//! distribution's declared support, and `Uniform(0,1)` declares
+//! distribution's declared support, and both declare
 //! `Support::Bounded { lower: 0, upper: 1 }`, so every knob in this grammar
 //! takes a Gaussian step reflected back off 0 and 1
 //! (`ReflectionWalkProposal`): no proposal leaves `[0, 1]`. The value left is
 //! `1.0` exactly: the reflection keeps a step in the closed interval, while
-//! the knob domain (`PARAM_DOMAIN`) and `Uniform`'s `log_prob` are half-open,
+//! the knob domain (`PARAM_DOMAIN`) and both `log_prob`s are half-open,
 //! so a step that lands on it scores `−∞` and is rejected by the argument
 //! above.
 //!

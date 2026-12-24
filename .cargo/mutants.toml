@@ -100,4 +100,10 @@ exclude_re = [
     # (`a_job_allows_a_lens_for_every_twenty_picks_begun_and_fuses_brightness`
     # reads them); the `==` and `<` beside it are caught there.
     'crates/auracle-session/src/engine/fit\.rs:\d+:\d+: replace > with >= in Engine::fit_job$',
+    # `KnobBands::knob`'s step to the next band, `left < share`, as `<=`: a
+    # change no draw can show (#637). The two differ only when what is left of
+    # `u` is a band's share exactly, and there the bands meet: the end of the
+    # one and the start of the next are the same knob value, to the bit at
+    # every edge the three tables have. The `==` and `>` beside it are caught.
+    'crates/auracle-grammar/src/prior\.rs:\d+:\d+: replace < with <= in KnobBands::knob$',
 ]

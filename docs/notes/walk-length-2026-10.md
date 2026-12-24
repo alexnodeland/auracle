@@ -101,8 +101,12 @@ flat (71, 68, 72% at 20, 40 and 80), so its rise from 20 to 80 steps is about
 rather than a lower 80-step one. A six-seed sample read −25 pp at 160 steps on
 the after side, but those six were the before side's best, so it says little.
 
-**Fugue-ppl 0.2.3 with the weighted octaves, the walk main has had since
-#363 merged, has no hit-rate reading at any walk length.** #355 measured 0.2.3
+**When this was written, fugue-ppl 0.2.3 with the weighted octaves, the walk
+main had from #363 on, had no hit-rate reading at any walk length.** (It has one
+since 2026-12-23, taken for #637: 65.6%, 68.0% and 71.1% at 20, 40 and 80 steps
+on 16 seeds, and 56.3%, 63.3% and 73.4% for the walk after it, whose target
+holds the [shaped draws](../decisions/028-the-grammar-draws-near-the-note.md).)
+#355 measured 0.2.3
 with octaves uniform, #357 measured weighted octaves on 0.2.2, and nothing
 measured them together. That includes the 20-step row: "twenty steps is not
 enough" read 60.9% against 71.1% at 20 and 40 steps with octaves uniform on
