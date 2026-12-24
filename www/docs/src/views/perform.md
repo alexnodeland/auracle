@@ -45,13 +45,16 @@ it comes back for later just ticks off. Its **×** stops it showing. When
 PERFORM has no other room for a toast (on a phone: with the XY pad or HOW
 IT WORKS filling the well, with an offer in B, with the keys up, on a small
 one or with larger text), the pill steps aside while the toast stands in its
-place, and comes back, **×** and all, when the toast goes.
+place, and comes back, **×** and all, when the toast goes. On a phone on its
+side with less than 380 pixels of height (a browser's bars leave about 330)
+there is no room for it and the controls with the keys up: it waits until the
+keys are down.
 
 ## What you see
 
-On a phone PERFORM is one screen that stands still: the sound's name and its
-well on top, then two tabs, **controls** and **under the hood**, beside
-**ARRANGE** and **HOW IT WORKS**. Under **controls** are the controls and the
+On a phone PERFORM is one screen that stands still (but on the smallest,
+below): the sound's name and its well on top, then two tabs, **controls** and
+**under the hood**, beside **ARRANGE** and **HOW IT WORKS**. Under **controls** are the controls and the
 pad row, Wander at its head (its dial and its name); under **under the hood**
 the hood's rows, a list that scrolls. A control that turns only one way says
 so as an arrow and its end's word (*→ bright*); the sentence is its name for
@@ -71,15 +74,24 @@ blurb and each control's two ends give the well their room (**HOW IT
 WORKS** names the two ends of one control at a time, a scroll down in a well
 this short); the dials are a little smaller,
 and the well keeps what is left: at 375 × 667, 88 pixels with the first
-steps' pill up (a face 54 pixels tall) and 144 once it has gone (102). With the keys up, and on a phone
-on its side, the line over the controls goes: each control's own line says
-what it is listening to, and an amber control is still the one to turn to
-ask.
+steps' pill up (a face 54 pixels tall) and 144 once it has gone (102).
+
+A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
+On a phone held upright under 600 pixels tall the well keeps 80, and the line
+over the controls and the line under the pads are for a screen reader only.
+All of PERFORM is on the screen once the first steps' pill has gone. While the
+pill is up, or with the keys up, it scrolls, and the pads stay at its foot.
+
+With the keys up, and on a phone on its side, the line over the controls
+goes: each control's own line says what it is listening to, and an amber
+control is still the one to turn to ask.
 
 On a phone on its side the well is on the left and the controls one row of
-six on the right; with the keys up the well gives its room to them. Six across, a control's line shows only its one-way arrow; the knobs it
-turns are under **under the hood** and in its tooltip. The keys come up with **KEYS** at the end of the bar along the
-bottom; held upright, while they are up, a phone shorter than 800 px gives the
+six on the right; with the keys up the well gives its room to them, and
+**WANDER** stands at the head of the pads' row. Six across, a control's line
+shows only its one-way arrow; the knobs it turns are under **under the hood**
+and in its tooltip. The keys come up with **KEYS** at the end of the bar along
+the bottom; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps them), and they
 come back when the keys go.
 
@@ -560,7 +572,8 @@ Hold <kbd>⌥</kbd> (Alt off Apple platforms), or press and hold **MODEL** in
 the menu bar, and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in
-the model’s words:
+the model’s words (on a phone on its side, under six controls in a row, on
+one of two or three lines, so that none runs into the next):
 
 ```text
 it leans brighter

@@ -2650,15 +2650,16 @@ steps down until one is:
    kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
    accessibility tree. Measured on PERFORM with a pick's receipt (46 px on
-   a phone, its action under its words): at 360 × 640, 375 × 667 and
-   390 × 664 in each of the well's modes (a well 61 to 88 px tall has no
+   a phone, its action under its words): at 360 × 640, 375 × 547, 375 × 667
+   and 390 × 664 in each of the well's modes (a well 61 to 88 px tall has no
    band for it under the corner's buttons), and at 312 × 675 (a 390 × 844
    phone with its text at 125%), there and at 360 × 640 as one row (below);
    at 390 × 844 and 430 × 932 with the XY pad up, and at 390 × 844 with HOW
    IT WORKS; at 360 × 640, 375 × 667, 390 × 664 and 390 × 844 with the
    keys' drawer up, in the band between the pads and the keys (55 to 64 px
-   since #520 kept WANDER's dial the pads' height); and at 844 × 390 with
-   the face or the XY pad up. A short toast (one line, no action) with the
+   since #520 kept WANDER's dial the pads' height); and at 844 × 390 and
+   874 × 330 with the face or the XY pad up, and at 844 × 390 with the keys
+   up. A short toast (one line, no action) with the
    XY pad up takes this rung at 667 × 375, and stands free at 844 × 390;
 2. on a phone held upright, the banner is one row (`.toasts.tight`): its
    words (two lines at most, the phone's clamp on them) beside its action
@@ -2671,26 +2672,32 @@ steps down until one is:
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
-5. on a phone held upright, while B holds an offer, the banner over B
+5. on a phone held upright, the banner over B or the sound's face,
    beside the buttons in the well's corner (`besideCorner` in toasts.js:
    controls of any height, the first within twice `LANE_INSET` of the
    picture's side), in 200 px or more (`LANE_BESIDE`): at 360 × 640 with the
    guide pill gone, where 37 px are left between those buttons and BLEND and
    a banner needs 46. It is 219 px wide there and 81 tall, its action under
-   its words;
+   its words. Then there as one row (46 px, its words on two lines beside
+   its action): at 375 × 547 with the pill gone, whose well is 82 px tall,
+   while BLEND is up. With HOW IT WORKS up and the pill gone it stands there
+   on every phone held upright;
 6. then it keeps clear of the strips and panels, as it did before #517,
    and failing that stands in its corner.
 
 The last rung is reached with the keys' drawer up on a phone with larger
 text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
 stands above the pads, over the foot of the second row of knobs (their
-labels and the lower edge of their dials, their middles still pressed). On
-a phone on its side it is reached with the keys up by any toast, and with
-them down by a pick's receipt: at 844 × 390 with HOW IT WORKS up, and at
-667 × 375 in each of the well's modes, it stands over the knobs' labels
-and their one-way lines (at 667 × 375 over the top 11 px of the well's XY
-and stage buttons too, their middles free), as on main before #520 (the
-same places, a few pixels apart). At 1280 × 720 with the XY pad up the
+labels and the lower edge of their dials, their middles still pressed). A
+pick's receipt reaches it, on a phone held upright, with the XY pad up or
+the keys up once the pill has gone (at 402 × 725 with the keys up it stands
+free), and on a phone on its side with the XY pad or HOW IT WORKS up (the
+XY pad with the pill up takes the pill's band at 844 × 390 and 874 × 330)
+and with the keys up. It stands over the controls' names and lines there (at
+667 px wide over the foot of XY and stage mode too, their middles free), as
+on main before #520. With the face up it stands free of every control at
+375 × 547, 375 × 667, 390 × 664, 402 × 725, 667 × 331, 667 × 375, 844 × 390
+and 874 × 330, the pill up or gone. At 1280 × 720 with the XY pad up the
 receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
 PATCH stop, also as before; a short toast stands free. Nothing is free
 there to move it to.

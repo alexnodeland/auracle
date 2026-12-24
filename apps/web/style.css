@@ -8823,7 +8823,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-head { position: relative; display: block; }
   .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
   .pf-cap-row .pf-moved.on { pointer-events: auto; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 172px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK), not spacing */
+  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
   .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .pf-k-line, .pf-k-sub { min-height: 0; }
   /* Whole, never cut: two lines of a length where one will not hold it. */
@@ -9504,7 +9504,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
        words ("chorus →…"). */
     .pf-offer.ready .pf-offer-body { left: calc(var(--pf-beside) / -2 + var(--s1)); right: calc(var(--pf-beside) / -2 + var(--s1)); }
   }
-  /* Under 160 px (a phone upright under 760 px, a phone on its side) BLEND
+  /* Under 160 px (a phone upright under 760 px, a phone on its side with the
+     guide pill up in a browser's bars) BLEND
      is one row, its value left out (the slider says it); and that an offer
      is growing is said under B's label: centred on the box, on two or three
      lines, it ran into it. */
@@ -9614,13 +9615,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-head { position: relative; display: block; }
   .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
   .pf-cap-row .pf-moved.on { pointer-events: auto; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 172px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK), not spacing */
+  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
   .pf-title { min-height: 0; }
   .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 }
 @media (max-height: 500px) and (max-width: 839px) {
   .pf-moved-w { display: none; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 124px; } /* token-exempt: KEEP and BACK, not spacing */
+  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 150px; } /* token-exempt: KEEP and BACK's width (146 px) and 4 more, not spacing */
 }
 /* With the keys up on its side WANDER stands at the head of the pads' row,
    as on a phone held upright: on a row of its own it put the pads 12 px
@@ -9667,6 +9668,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .view.perform .pf-blurb { display: none; }
   .pf-pads .pf-wander svg { width: 30px; height: 30px; }
   .view.perform .pf-right { gap: var(--s1); }
+  body.keys-open .pf-deck .pf-knob { padding-top: 0; padding-bottom: 0; }
+  body.keys-open .pf-deck .pf-knob svg { width: 40px; height: 40px; }
   body.keys-open[data-level="perform"] .guide { display: none; }
   body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: 0; }
 }
