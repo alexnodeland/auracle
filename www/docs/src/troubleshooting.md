@@ -199,8 +199,12 @@ That happens now and then. When it keeps happening:
 
 - **The patch is at its ceilings** (*24/24 modules*), with no room to grow.
   Check the budget beside the guess in PATCH.
-- **Everything is locked.** Locks are exact, and locking every place in the
-  patch leaves breeding nothing to change.
+- **Everything is locked** on the sound you pressed ⚡ on. Locks are exact, and
+  **LOCK KNOBS** with **LOCK WIRING** leaves breeding nothing to change. LOCK
+  KNOBS alone leaves it the empty modulation slots, so on a sound with none it
+  has nothing to change either, and the toast says *No empty modulation slot to
+  add to*
+  ([what each lock holds](./rack.md#locks-and-evolving-from-here)).
 - **The pool is nearly all saved.** Saves are capped at a quarter of the pool,
   but it’s worth checking if you have been saving a lot.
 

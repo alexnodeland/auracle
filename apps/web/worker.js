@@ -1957,13 +1957,13 @@ async function measure(m) {
 
 // ---------- PERFORM's walks, in pieces ----------
 //
-// An offer is a walk of twenty steps (forty in Roam, up to four times that
-// with locks, and an aimed one may walk up to three times), each step a phrase
-// render, and it was one synchronous call: about 18 renders for the Offer
-// button's, 25 for a search control's. A pick (`perform_record`, in `now`)
-// asked for while a *spare* was growing in the background waited for all of
-// them. On a CI runner that was 62 s for the first spare, and a keep, a pick
-// and a re-centre all stood behind it. Wander's drift (12 renders) did the
+// An offer is a walk of twenty steps (forty in Roam; an aimed one may walk up to
+// three times, and so may one after LOCK KNOBS that has found nothing to add),
+// each step a phrase render, and it was one synchronous call: about 18 renders
+// for the Offer button's, 25 for a search control's. A pick (`perform_record`,
+// in `now`) asked for while a *spare* was growing in the background waited for
+// all of them. On a CI runner that was 62 s for the first spare, and a keep, a
+// pick and a re-centre all stood behind it. Wander's drift (12 renders) did the
 // same.
 //
 // The engine now begins an offer or a drift as a job (`perform_offer_begin`,
@@ -2764,9 +2764,8 @@ function breedStop() {
 //
 // One walk from the patch on the bench, with its locks: `refine_from_job`
 // makes the job, a farm worker walks it, `refine_from_absorb` folds it in. For
-// the walk's whole length (about 20 s, up to four times that with many locks)
-// this worker answers everything; it used to be one call that answered
-// nothing.
+// the walk's whole length (about 20 s) this worker answers everything; it used
+// to be one call that answered nothing.
 //
 // The job is drawn **first**, before this worker waits for anything. It is
 // one draw of the `refine` stream, and so is a generation's; drawn after the

@@ -26,6 +26,16 @@ inputs:
     description: "Spec files to narrow the tier to (anchored, `/name.spec.js`), space-separated; empty for all"
     required: false
     default: ""
+  repeats-may-be-cut:
+    description: >-
+      'true' for a run that asks for each test more than once and may be
+      stopped for time among the repeats (ci.yml's Burn-in): stopped once
+      every test has passed and with none failed or hung, the runner is
+      green, with a warning and the tests not run every time in the run's
+      summary (shard.mjs `--repeats-may-be-cut`). Empty, a run stopped for
+      time is red
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -52,7 +62,7 @@ runs:
       env:
         AURACLE_TEST_PORT: "8690"
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ inputs.name }}-${{ inputs.index }}.zip
-      run: cd tests/web && node shard.mjs run --shard "${{ inputs.shard }}" --timings "timings-${{ inputs.tier }}.json" --files "${{ inputs.files }}" -- ${{ inputs.args }}
+      run: cd tests/web && node shard.mjs run --shard "${{ inputs.shard }}" --timings "timings-${{ inputs.tier }}.json" --files "${{ inputs.files }}" ${{ inputs.repeats-may-be-cut == 'true' && '--repeats-may-be-cut' || '' }} -- ${{ inputs.args }}
 
     # Always, a cancelled or timed-out job's too: whatever the run wrote is
     # what the merged report can say about this shard.

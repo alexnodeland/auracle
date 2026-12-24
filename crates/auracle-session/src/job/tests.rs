@@ -87,6 +87,49 @@ fn an_aimed_offer_that_has_not_moved_walks_again_up_to_its_walks() {
     assert_eq!(job.finish(), Err(RefineOutcome::NoMove));
 }
 
+/// **An aimed offer stops once it has gone the asked way**, by
+/// [`REACH_FLOOR`], and until then it walks again: one that stopped short of
+/// its last walk went that far, and one still short of it took them all.
+#[test]
+fn an_aimed_offer_stops_once_it_has_gone_the_asked_way() {
+    let engine = taught(0xA1C);
+    let (mut early, mut late) = (0, 0);
+    for seed in 0..24 {
+        let mut job = engine
+            .offer_aimed_job(&folded_lead(), &[], 4, 0, 1.0, AIM_GAMMA, 3)
+            .unwrap();
+        let mut rng = StdRng::seed_from_u64(seed);
+        while job.step(&mut rng, 4) {}
+        let walks = job.walks();
+        let went = job.finish_moved().1.is_some_and(|m| m >= REACH_FLOOR);
+        assert!(went || walks == 3, "stopped short after {walks} walks");
+        early += usize::from(walks < 3);
+        late += usize::from(walks > 1);
+        if early > 1 && late > 1 {
+            return;
+        }
+    }
+    panic!("{early} stopped early, {late} walked again");
+}
+
+/// **An offer after LOCK KNOBS that finds nothing walks again**, up to
+/// [`crate::FILL_WALKS`] times, and any other takes its one walk. Walks of no
+/// steps find nothing.
+#[test]
+fn an_offer_that_finds_nothing_after_lock_knobs_takes_all_its_walks() {
+    let engine = taught(0xA1A);
+    let lead = folded_lead();
+    let walks = |locked: &[String]| {
+        let mut job = engine.offer_job(&lead, locked, 0).unwrap();
+        while job.step(&mut StdRng::seed_from_u64(2), 1) {}
+        (job.walks(), job.finish())
+    };
+    let none = Err(RefineOutcome::NoMove);
+    let locked = crate::testkit::lock_knobs(&lead);
+    assert_eq!(walks(&locked), (crate::FILL_WALKS, none.clone()));
+    assert_eq!(walks(&[]), (1, none));
+}
+
 /// **An aimed offer from a sound that does not vet reports no movement.**
 /// The walk can still find a sound that vets, but its home has no place on
 /// the control's axis, so there is nothing to measure the move from.
