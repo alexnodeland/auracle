@@ -648,6 +648,7 @@ test.describe("LEARNING on a phone while a pick's answers land, 390 × 844", () 
   });
 
   test("the arrow where liking rises is the same when its tab is shown again as when LEARNING opened on it", async ({ page, app }) => {
+    await page.addInitScript(COUNT_DRAWS);
     await app.boot();
     await app.filled();
     await app.teach(6);
@@ -662,6 +663,9 @@ test.describe("LEARNING on a phone while a pick's answers land, 390 × 844", () 
     await goLevel(page, "learning");
     await landed(page);
     await page.locator('#view-learning .lv-panes [data-pane="map"]').tap();
-    await expect.poll(() => page.evaluate(ARROW_BOX), "the arrow's box, in CSS px").toEqual(opened);
+    // Read once it is still: the canvas shows its last drawing until its
+    // first frame here.
+    await expect.poll(() => drawsIn30Frames(page), "LEARNING on its map again").toBe(0);
+    expect(await page.evaluate(ARROW_BOX), "the arrow's box, in CSS px").toEqual(opened);
   });
 });
