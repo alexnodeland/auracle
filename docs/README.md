@@ -80,6 +80,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [027](decisions/027-a-sound-is-two-lines.md) | A sound is drawn as two lines, pitch and loudness over time, at three depths (replaces the vessel of RFC-006 §2) |
 | [028](decisions/028-the-grammar-draws-near-the-note.md) | The grammar draws most sounds near the note and quick, by shaping the draw and not the knobs, and keeps every range |
 | [029](decisions/029-only-a-real-fault-holds-a-branch.md) | Only a real fault holds a branch, checks match the risk, a branch is tested on GitHub from its first commit, and at most two are in progress (supersedes ADR-024) |
+| [030](decisions/030-a-module-owns-its-state.md) | In the web app a module owns its state and is handed what it reads, imports point one way, and `main.js` only gets smaller |
 
 ## Proposals
 
@@ -111,6 +112,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [009](plans/009-the-sonic-floor.md) | active | RFC-005, ADR-026 (the floor's reading, the floored fill and its revalidation, and the films cast by it) |
 | [010](plans/010-two-lines.md) | active | ADR-027 (the face measured on one scale, the two lines in every view, and looking closer) |
 | [011](plans/011-three-places.md) | active | RFC-012 (the shared controls, the bar, then each screen) |
+| [012](plans/012-main-js-taken-apart.md) | active | ADR-030: `main.js` taken apart into helpers, rules, parts and stores (#690) |
 
 ## Notes
 
