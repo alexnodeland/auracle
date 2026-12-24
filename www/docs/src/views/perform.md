@@ -46,7 +46,7 @@ PERFORM has no other room for a toast (on a small phone, or with the XY pad or
 HOW IT WORKS filling the well), the pill steps aside while the toast stands in
 its place, and comes back, **×** and all, when the toast goes. It does the same
 for the model view’s tag with a small phone’s keys up, while the tag says what
-the model believes, unless a toast is up.
+the model believes, unless a toast is up or the pill stands over a control.
 
 ## What you see
 

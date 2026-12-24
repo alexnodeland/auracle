@@ -37,6 +37,7 @@
   It stands in the menu bar where there's room, and otherwise takes the place
   of the level's own line, which is back once the tag has said its words. On
   PERFORM with a small phone's keys up, the first steps' pill makes way for
-  it. PATCH's belief line, which only this view shows, says what the model
-  makes of the sound, so where the menu bar has no room there the tag isn't
-  shown.
+  it. Where there's no line to take, the tag isn't shown and MODEL's light
+  says the view is up: on PATCH while the belief line, which only this view
+  shows, says what the model makes of the sound, and on some phones on
+  PERFORM with the keys up.

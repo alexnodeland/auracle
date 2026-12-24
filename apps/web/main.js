@@ -5527,11 +5527,16 @@ const TAG_LINES = {
 const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", ".menubar > *", "#model-tag"];
 let tagLine = null;
 
-/** Give the tag `line`'s place, or (null) its line back. */
+/** Give the tag `line`'s place, or (null) its line back, once the tag has
+ *  faded (`.tag-line`'s delay, taken off then: the line's own again). */
 function tagTakes(line) {
   if (line === tagLine) return;
-  tagLine?.classList.remove("under-tag");
+  const was = tagLine;
   tagLine = line;
+  if (was) {
+    was.classList.remove("under-tag");
+    setTimeout(() => { if (was !== tagLine) was.classList.remove("tag-line"); }, motionMs("--d-state"));
+  }
   line?.classList.add("tag-line", "under-tag");
 }
 

@@ -211,8 +211,8 @@ once it has (the view down, or a tapped view's words settled away:
 shell.js's `host.modelTagSettled`). It is unseen by opacity, not
 `visibility`, so nothing moves and it stays in the accessibility tree; a
 link or a button in it is hidden, so nothing unseen can be tabbed to. It
-returns only as the tag's fade ends, so the two are never read through each
-other. On PERFORM with a small phone's keys up no line is left, and the
+returns only as the tag's fade ends (`.tag-line`), so the two are never read
+through each other. On PERFORM with a small phone's keys up no line is left, and the
 guide pill makes way instead; not while a toast is up, which may need the
 pill's place itself (Toasts, below).
 
