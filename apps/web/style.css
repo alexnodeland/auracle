@@ -7765,21 +7765,19 @@ body.model-view .guess-read { max-width: 42%; }
   box-shadow: var(--shadow-pop);
 }
 /* Under the model view, what the model makes of the selected module (its
-   family's part of the utility, the lean): over the well's bottom edge,
-   above the line, as the catalog's description is. */
-.pr-model {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--s2));
-  max-width: min(100%, 560px);
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r2);
-  background: var(--panel-94);
-  box-shadow: var(--shadow-pop);
-  font-size: var(--t-value);
-  line-height: 1.5;
-  color: var(--silk-dim);
+   family's part of the utility, the lean): in its line, after its name. The
+   line is then longer than the two whole rows it shows, so it scrolls, as it
+   does on a touch screen (below). */
+.pr-model { font-family: var(--font-silk); font-size: var(--t-value); color: var(--silk-dim); }
+.pt-read.model:not(.patch) .pr-line {
+  --pr-row: 17px;
+  -webkit-line-clamp: none;
+  display: block;
+  max-height: calc(2 * var(--pr-row) + 4px);
+  padding-block: 2px;
+  line-height: var(--pr-row);
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 .pr-model b.up { color: var(--phos-b); font-weight: 400; }
 .pr-model b.down { color: var(--silk-dim); font-weight: 400; }
@@ -9430,9 +9428,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .rack-frame:is(:not(.read-on), :has(.pick-chip:not(.hidden))) .pt-read.sel:not(.patch) { visibility: hidden; }
   .rack-frame.read-on .pt-lines { visibility: hidden; }
   .rack-frame.cat-open .pt-read.sel:not(.patch) { left: calc(248px + var(--s3)); }
-  .pt-read.sel:not(.patch) .pr-line { -webkit-line-clamp: none; display: block; max-height: 100%; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
+  .pt-read.sel:not(.patch) .pr-line { --pr-row: 17px; -webkit-line-clamp: none; display: block; max-height: calc(2 * var(--pr-row) + 4px); padding-block: 2px; line-height: var(--pr-row); overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
   .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
-  .pt-read.sel:not(.patch) .pr-model { top: calc(100% + var(--s2)); bottom: auto; left: var(--s3); }
   .pt-read.patch .pr-line { -webkit-line-clamp: 3; line-height: 14px; }
   .pt-read.patch .pr-says { font-size: var(--t-value); }
 }

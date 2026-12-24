@@ -342,12 +342,14 @@ THE PATCH   even branches +0.39 · plucked strings +0.18 · mod chaining +0.17
             in your analog sustain style   utility 1.43 ± 0.31
 ```
 
-With a module selected (or under the pointer), a note opens beside the
-readout (above it, or under it where it reads along the well's top): its family's part of that utility (*filtering +0.12 of this patch’s
-utility*), then which way your taste leans on that family, from how many of
-your sounds. The model counts how many of a family a patch has, not which one
-is where, so the note is about the family (a filter, an EQ and a vocoder share
-one), and says so.
+With a module selected (or under the pointer), its line says what the model
+makes of it, after its name and before what it does: its family's part of that
+utility (*filtering +0.12 of this patch’s utility*), then which way your taste
+leans on that family, from how many of your sounds. The line shows two rows;
+scroll it for the rest, by the wheel, a swipe, or <kbd>PageDown</kbd> on the
+module. The model counts how many of a family a patch has, not which one is
+where, so what it says is about the family (a filter, an EQ and a vocoder
+share one), and it says so.
 
 **Each module's edge** is tinted by which way your taste leans on its family:
 amber toward, red away, stronger where the model is surer. A family it has

@@ -10,7 +10,9 @@
 //
 // - at rest and under the model view, and on a phone with the keys up in
 //   each, no two texts share a place with nothing between that hides the one
-//   under, and no text has anything painted over it (words_drawn.js);
+//   under, and no text has anything painted over it (words_drawn.js); at
+//   PATCH also with a module selected, whose line says more in the model
+//   view;
 // - PATCH shows modules by name there: the rack keeps at least WELL px, and
 //   at least one module's whole name (on a screen so small that the level
 //   scrolls, at its top or its end);
@@ -79,9 +81,19 @@ async function looks(page, { level, except }, phone) {
   await goLevel(page, level);
   await look("at rest");
   await keysUp("at rest");
+  if (level === "patch") {
+    await select(page, 0);
+    await look("a module selected");
+    await letGo(page);
+  }
   await modelView(page, true);
   await look("the model view");
   await keysUp("the model view");
+  if (level === "patch") {
+    await select(page, 1);
+    await look("the model view, a module selected");
+    await letGo(page);
+  }
   for (const [i, [x, y]] of (level === "patch" ? PANS : []).entries()) {
     await moveRack(page, x, y);
     await look(`the model view, moved ${i + 1}`, true);
@@ -89,6 +101,20 @@ async function looks(page, { level, except }, phone) {
   if (level === "patch") await page.locator("#pt-fit").click();
   await modelView(page, false);
   return seen;
+}
+
+/** The patch's first module selected, by the keys, with `notes` notes from
+ *  the model in its line; and let go again, with the patch fitted. */
+async function select(page, notes) {
+  await page.locator("#rack-svg g.mod-group").first().focus();
+  await page.keyboard.press("Home");
+  await expect(page.locator("#pt-read .pr-name")).toBeAttached();
+  await expect(page.locator("#pt-read .pr-model")).toHaveCount(notes);
+}
+async function letGo(page) {
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#rack-svg .rack-plates g.selected")).toHaveCount(0);
+  await page.keyboard.press("Shift+Home");
 }
 
 /** Where a level is looked at: its top, and on a screen too small for it,

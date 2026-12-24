@@ -1088,7 +1088,12 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   pan handler, by the focus arriving on a plate, and by `focusPlate`) marks
   both of a module's groups `.selected`; the readout (`renderSpecDock` into
   `#pt-read`) follows the plate under the pointer (`plateHover`) or the
-  selected one, and a module pointed at in the catalog (`specSubject`). The
+  selected one, and a module pointed at in the catalog (`specSubject`). Under
+  the model view what the model makes of the module (`moduleModelHTML`) is in
+  its line, after its name, and stands over nothing. The line shows two whole
+  rows and scrolls, there and on a touch screen: by the wheel, a swipe, and
+  PageDown and PageUp on the module (`scrollModuleLine`); `setDock` keeps its
+  place when the same module's words change. The
   thing in hand renders into the well's top line (`#pick-chip`'s
   `#pick-armed`), with `pickFeedback` naming the socket under the pointer.
   The selection follows the module across rebuilds (`plateSelUid`), not its

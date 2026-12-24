@@ -119,6 +119,7 @@ leaves it where you put it; another sound opens where it starts.
 | <kbd>←</kbd> / <kbd>→</kbd> | The next module in signal order (the model's guess is one of them) |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Into a module's modulators, and back out |
 | <kbd>Home</kbd> / <kbd>End</kbd> | The first module, and the last (the amp, at OUT); from anywhere in PATCH |
+| <kbd>PageDown</kbd> / <kbd>PageUp</kbd> | The rest of its line in the readout, and back, where the line scrolls (under the model view, on a touch screen, and in a narrow window) |
 | <kbd>Enter</kbd> | Into the module's knobs (on the guess: add it) |
 | <kbd>F2</kbd>, or the menu key | Its [⋯ menu](#the--menu) |
 | <kbd>Delete</kbd> | Delete it (a two-input module asks which input survives) |

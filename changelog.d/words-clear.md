@@ -22,6 +22,10 @@
 - **On a tablet and a phone, a module's line can be read whole.** What the
   selected module does, and which of PERFORM's controls turn it, was cut short
   beside the camera's buttons. It reads along the well's top now.
+- **What the model makes of a module is in the module's own line** under the
+  model view, after its name. It was a note over the well that covered the
+  names of modules, on a laptop too. The line scrolls: by the wheel, a swipe,
+  or <kbd>PageDown</kbd> with the module in focus.
 - **The ✕ back from *what goes here?* stays where it is** while the model's
   answer arrives. It starts the line now; it stood at the end, moved as the
   words changed, and a press it moved from under was lost.

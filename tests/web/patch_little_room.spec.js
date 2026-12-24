@@ -14,6 +14,9 @@
 // - One thing at a time has the well's top line there, whole at its start and
 //   in reach of its ✕: what is in hand, else the answer for a place asked
 //   about, else the selected module, else the model's guess.
+// - Under the model view that line says more, and reads to its end by the
+//   keys, from the module itself, and by the wheel; a fit that lands leaves
+//   what is being read where it is.
 // - Turning the model view on or off moves neither the rack nor the well, and
 //   resizes neither: its chips read along the well's top.
 // - A module past the well's edge that takes the focus, by the arrows or by
@@ -107,6 +110,16 @@ async function walkTo(page, kind) {
 const selectedInWell = (page) => page.evaluate(() => {
   const [w, t] = ["#rack-scroll", "#rack-svg .rack-plates g.selected .mod-title"].map((q) => document.querySelector(q)?.getBoundingClientRect());
   return !!t && t.left >= w.left && t.right <= w.right && t.top >= w.top && t.bottom <= w.bottom;
+});
+
+/** Whether a module's line shows its name, and its last words. */
+const lineShows = (page) => page.evaluate(() => {
+  const line = document.querySelector("#pt-read .pr-line");
+  const box = line.getBoundingClientRect();
+  const within = (r) => r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+  const words = document.createRange();
+  words.selectNodeContents(line.querySelector(".pr-words"));
+  return { name: within(line.querySelector(".pr-name").getBoundingClientRect()), end: within([...words.getClientRects()].pop()) };
 });
 
 /** What of the first claims fails with the page at `width` x `height`: each
@@ -238,6 +251,38 @@ test.describe("on a laptop", () => {
     await page.locator("#pt-worth").focus();
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => along(page), "the row after an arrow key").toBeGreaterThan(0);
+  });
+
+  test("what the model makes of a module reads to the end of its line, by the keys and by the wheel, and stays put as a fit lands", async ({ page, app }) => {
+    await taught(app);
+    await modelView(page, true);
+    await walkTo(page, "filter");
+    await expect(page.locator("#pt-read .pr-line .pr-model")).toHaveCount(1);
+    expect(await lineShows(page), "at rest").toEqual({ name: true, end: false });
+    await page.keyboard.press("PageDown");
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => lineShows(page), "after PageDown").toEqual({ name: false, end: true });
+    await expect(page.locator('#rack-svg g.mod-group[data-kind="filter"]:focus'), "the filter keeps the focus").toHaveCount(1);
+    await page.keyboard.press("PageUp");
+    await page.keyboard.press("PageUp");
+    await expect.poll(() => lineShows(page), "after PageUp").toEqual({ name: true, end: false });
+    await page.locator("#pt-read .pr-line").hover();
+    // Firefox scrolls a box this small by its own height a turn, at most.
+    await expect(async () => {
+      await page.mouse.wheel(0, 40);
+      expect(await lineShows(page), "after the wheel").toEqual({ name: false, end: true });
+    }).toPass({ timeout: 10_000 });
+
+    // A fit that moves every lean: other figures in the line, and the same
+    // part of it in view.
+    const words = await page.locator("#pt-read .pr-model").textContent();
+    await app.inject(await page.evaluate(() => {
+      const fit = structuredClone(window.__tap.last.fitted);
+      for (const s of fit.views.styles) for (const t of s.theta) t.mean += 0.01;
+      return { type: "fitted", views: fit.views, status: fit.status };
+    }));
+    await expect(page.locator("#pt-read .pr-model"), "the new fit's figures").not.toHaveText(words);
+    expect(await lineShows(page), "after the fit").toEqual({ name: false, end: true });
   });
 
   test("a module reached with Tab while it is out of the well is brought in by the camera, and the well stays put", async ({ page, app }) => {

@@ -18648,7 +18648,8 @@ $("rack-svg").addEventListener("keydown", (e) => {
   const plate = e.target.closest?.("g.mod-group");
   // On a plate (the specimen's keys, Plan-008 C2a): ←/→ the next module in
   // signal order, ↑/↓ into its modulators and back out, Home/End the first
-  // module and the last (the amp, at OUT), Enter into its controls, F2 (or
+  // module and the last (the amp, at OUT), PageDown/PageUp the rest of its
+  // line in the readout, Enter into its controls, F2 (or
   // the context-menu key) its structure menu, Delete removes it through the
   // survivor choice, L locks it, / puts a module after it, Q asks what goes
   // here (C2b), Esc leaves it.
@@ -18672,6 +18673,8 @@ $("rack-svg").addEventListener("keydown", (e) => {
     } else if ((e.key === "Home" || e.key === "End") && !e.shiftKey) {
       e.preventDefault();
       focusPlate(e.key === "Home" ? plates[0] : plates[plates.length - 1]);
+    } else if (e.key === "PageDown" || e.key === "PageUp") {
+      if (scrollModuleLine(e.key === "PageDown" ? 1 : -1)) e.preventDefault();
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (knobs.length === 0) return nbAnnounce("This module has no knobs.");
@@ -21130,16 +21133,16 @@ function renderSpecDock() {
   const model = modelOn && !empty ? moduleModelHTML(mod) : "";
   const wired = empty ? "" : wiredSentence(mod);
   setDock(dock, `pt-read sel${model ? " model" : ""}`,
-    `<div class="pr-line"><span class="pr-words"><span class="pr-name">${esc(name)}</span>` +
+    `<div class="pr-line" data-of="${esc(String(mod.uid))}"><span class="pr-words"><span class="pr-name">${esc(name)}</span>` +
     (which && !empty ? ` <span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
+    model +
     (says ? ` <span class="pr-says">${esc(says)}</span>` : "") +
     (isModuleLocked(mod) ? ` <span class="pr-lock mono">locked</span>` : "") +
     (wired ? ` <span class="pr-wired">${esc(wired)}</span>` : "") +
     (without.why && without.key === mod.key ? ` <span class="pr-without mono">${esc(without.why)}</span>` : "") +
     `</span>` +
     (!$("out-without").hidden && without.key === mod.key ? `<span class="sr-only">Dashed at OUT: the sound without it, measured.</span>` : "") +
-    `</div>` +
-    model);
+    `</div>`);
 }
 
 /** "What goes here?" at the module `key`. Its line has the well's top line
@@ -21163,12 +21166,27 @@ function setDock(dock, cls, html) {
   const asked = patchView.asking() && plateSel === askedFrom;
   $("rack-frame").classList.toggle("read-on", cls.includes("sel") && !cls.includes("patch") && !asked);
   if (dock.dataset.html !== html) {
+    // The same module's line, said again (a fit moved its figures): what is
+    // being read in it stays where it is.
+    const [was, down] = [dock.querySelector(".pr-line")?.dataset.of, dock.querySelector(".pr-line")?.scrollTop];
     dock.innerHTML = html;
     dock.dataset.html = html;
+    const line = dock.querySelector(".pr-line");
+    if (down && was && line?.dataset.of === was) line.scrollTop = down;
     // The whole of it on hover, where two lines cannot hold it.
     const said = dock.querySelector(".pr-words");
     if (said) said.title = said.textContent;
   }
+}
+
+/** The rest of a module's line, where it is longer than the two rows it
+ *  shows (style.css `.pr-line`): two rows on (`by` 1) or back. Whether it
+ *  has a rest to show. */
+function scrollModuleLine(by) {
+  const line = $("pt-read").querySelector(".pr-line[data-of]");
+  if (!line || line.scrollHeight - line.clientHeight < 2 || getComputedStyle(line).overflowY !== "auto") return false;
+  line.scrollTop += by * 2 * parseFloat(getComputedStyle(line).lineHeight);
+  return true;
 }
 
 // ---------- which PERFORM controls turn a knob (Plan-008 C2b, the fourth engine fact) ----------
@@ -21232,17 +21250,18 @@ $("rack-svg").addEventListener("focusout", (e) => {
  *  its family's part of this patch's utility, from the exact decomposition
  *  the belief line is (`edit_explain`; a structural coordinate such as
  *  `n_filter`, counted per family), then which way your taste leans on the
- *  family and how much evidence that rests on (`specParts`). Opened over the
- *  well's bottom edge, above the line, as the catalog's description is. */
+ *  family and how much evidence that rests on (`specParts`). In the line,
+ *  before what the module does, so that it stands over no module. */
 function moduleModelHTML(mod) {
   const spec = MOD_BY_KIND[mod.kind];
   if (!spec) return "";
   const c = spec.phi && belief.has ? belief.all.find((x) => x.name === spec.phi) : null;
   const part = c
     ? `<span class="pr-part"><b class="${c.contribution >= 0 ? "up" : "down"}">${esc(niceName(c.name))}</b> ` +
-      `${PRICE_SIGN(c.contribution)} of this patch’s utility.</span><br>`
+      `${PRICE_SIGN(c.contribution)} of this patch’s utility.</span> `
     : "";
-  return `<div class="pr-model sd-model mono">${part}${specParts(spec, benchTheta).belief}</div>`;
+  const said = specParts(spec, benchTheta).belief.replace("<br>", " ");
+  return ` <span class="pr-model">${part}${said}</span>`;
 }
 
 // ---- the selection: plates on the canvas ----
