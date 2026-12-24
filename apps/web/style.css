@@ -683,7 +683,7 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
    tag stands aside, unseen, its words still a status. */
 body.model-view .model-tag.aside { opacity: 0; }
 .model-tag.brief .mt-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.stage .tag-line { transition-property: opacity; transition-delay: var(--d-state); }
+.stage .tag-line:not(.under-toast) { transition-property: opacity; transition-delay: var(--d-state); }
 .stage .tag-line.under-tag { opacity: 0; pointer-events: none; transition: none; }
 .stage .tag-line.under-tag :is(a, button, [tabindex]) { visibility: hidden; }
 

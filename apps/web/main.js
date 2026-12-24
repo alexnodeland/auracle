@@ -5550,8 +5550,11 @@ function placeModelTag() {
   tag.classList.toggle("aside", !at);
   tagTakes(at?.line || null);
   if (!at) return;
-  tag.style.left = `${Math.round(at.left + at.w / 2)}px`;
-  tag.style.top = `${Math.round(at.top)}px`;
+  // Whole pixels, a half always down: a middle at half a pixel would come out
+  // either side of it from one placing to the next (Safari).
+  const px = (v) => `${Math.floor(v + 0.49)}px`;
+  tag.style.left = px(at.left + at.w / 2);
+  tag.style.top = px(at.top);
 }
 
 /** The tag's place (`{left, top, w, line}`; `line`: what makes way), or null
@@ -5566,7 +5569,8 @@ function tagPlace(tag) {
     const { width: w, height: h } = tag.getBoundingClientRect();
     if (!brief && voice.scrollWidth > voice.clientWidth + 1) continue;
     const bar = tagInBar(w, h);
-    if (bar || !lines.length) return bar;
+    if (bar) return bar;
+    if (!lines.length) continue;
     under ||= underTheTag();
     const at = lines.map((line) => tagOnLine(line, w, h, under)).find(Boolean);
     if (at) return at;
@@ -5574,10 +5578,11 @@ function tagPlace(tag) {
   return null;
 }
 
-/** The lines the tag may take now, the one the player needs least first. */
+/** The lines the tag may take now, the one the player needs least first:
+ *  none where PATCH's belief line speaks. */
 function tagLines() {
   const shown = (el) => !!el && el.getClientRects().length > 0;
-  if (currentView === "patch" && shown($("belief"))) return [];
+  if (currentView === "patch" && shown($("belief")) && $("belief").textContent.trim()) return [];
   return (TAG_LINES[currentView] || [])
     .map((s) => document.querySelector(s))
     .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && $("toasts")?.firstChild));
