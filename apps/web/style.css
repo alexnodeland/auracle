@@ -103,6 +103,9 @@
   --well: #0a0c0e;                /* a recessed SVG well: an enum's body, a step's track */
   --tray-jack: #0a0c0a;           /* a jack's face in the rack */
   --scrim: #0a0c0f;               /* the veil under an overlay; only at an opacity */
+  --glass-hi: #2b3039;            /* what floats over a screen, as glass (RFC-012, the approved mock-up's): its lit top; only at an opacity */
+  --glass-lo: #171b21;            /*   …its foot */
+  --glass-mark: #545962;          /*   …what is lit on it: a pressed half, the current row, a sheet's button. No lighter than the glass is over white, so it takes no contrast from the words */
   --rack-map-glass: rgba(6, 8, 10, 0.82); /* the rack's minimap */
   --mod-tab-fill: rgba(10, 7, 3, 0.55); /* a module's modulation tab */
   --mod-tab-filled: rgba(24, 16, 5, 0.75); /*   …with a source in it */
@@ -186,12 +189,15 @@
   --white-06: rgba(255, 255, 255, 0.06);
   --white-08: rgba(255, 255, 255, 0.08);
   --white-09: rgba(255, 255, 255, 0.09);
+  --white-10: rgba(255, 255, 255, 0.1);
+  --white-12: rgba(255, 255, 255, 0.12);
   --white-13: rgba(255, 255, 255, 0.13);
   --white-18: rgba(255, 255, 255, 0.18);
   --white-35: rgba(255, 255, 255, 0.35);
   --black-25: rgba(0, 0, 0, 0.25);
   --black-30: rgba(0, 0, 0, 0.3);
   --black-35: rgba(0, 0, 0, 0.35);
+  --black-40: rgba(0, 0, 0, 0.4);
   --black-45: rgba(0, 0, 0, 0.45);
   --black-50: rgba(0, 0, 0, 0.5);
   --black-55: rgba(0, 0, 0, 0.55);
@@ -258,8 +264,13 @@
   --scrim-90: rgba(10, 12, 15, 0.9);
   --scrim-94: rgba(10, 12, 15, 0.94);
   --bezel-72: rgba(7, 8, 10, 0.72);
-  --panel-82: rgba(23, 26, 31, 0.82);
   --panel-94: rgba(23, 26, 31, 0.94);
+  --glass-hi-79: rgba(43, 48, 57, 0.79);
+  --glass-lo-75: rgba(23, 27, 33, 0.75);
+  --glass-mark-25: rgba(84, 89, 98, 0.25);
+  --glass-mark-38: rgba(84, 89, 98, 0.38);
+  --glass-mark-55: rgba(84, 89, 98, 0.55);
+  --silk-70: rgba(217, 212, 200, 0.7);
 
   /* families */
   --font-silk: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;

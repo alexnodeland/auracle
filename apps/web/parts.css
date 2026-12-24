@@ -2,35 +2,73 @@
 
    A control is painted small and reached large: at most --ctl tall, and under
    a finger its neighbors' centers are at least --reach apart. A menu's row and
-   a field are the exceptions, --reach tall themselves under a finger. Under a
-   mouse the target is what is painted, so it takes no press from the rack or
-   the map beside it.
+   a field are the exceptions, --reach tall themselves under a finger, and a
+   sheet's handle, 24 px tall and as wide as the sheet. Under a mouse the
+   target is what is painted, so it takes no press from the rack or the map
+   beside it.
 
-   Plain is the default and complete. `html.glass` changes the fill of what
-   floats, and its words' color to suit, and nothing else: no size, no place,
-   no word.
+   Plain is the default and complete. `html.glass` changes how what floats is
+   painted (its fill, edge, light and shadow, and its words' color to suit)
+   and nothing else: no size, no place, no word.
 
    Contrast is held over the brightest thing that can pass behind: white, and
-   both phosphors solid. That is why the glass is no clearer than 82%, and why
-   its words are silk and not silk-dim, which would fall to 3.3:1.
+   both phosphors solid. Glass is lit from the top, 79% there and 75% at its
+   foot, which leaves silk 4.6:1 over white, so its words are all silk. A white
+   veil on it, as plain has for a pressed half, would take that to 3.4:1; a
+   gray no lighter than the glass itself over white takes nothing.
 
    State is never color alone. The current place, the pressed half, a button
    that is on and a lit switch each have a line or a mark as well, and what is
    refused has a dashed edge, all drawn with borders so forced colors keep
    them. */
 
+/* The last four: the edge of what is refused; a pressed half and the place you
+   are at; the current row; a button on a sheet, and what a mouse is over. */
 :root {
   --float-fill: var(--panel-hi);
-  --float-ink: var(--silk-dim);
   --float-blur: none;
+  --float-edge: var(--white-13);
+  --float-cast: var(--lift), var(--cast);
+  --float-sheet: var(--shadow-pop);
+  --float-ink: var(--silk-dim);
+  --float-yours: var(--phos-a);
+  --float-offer: var(--phos-b);
+  --float-no: var(--silk-mute);
+  --float-on: var(--white-13);
+  --float-row: var(--white-09);
+  --float-flat: var(--white-06);
 }
 html.glass {
-  --float-fill: var(--panel-82);
-  --float-ink: var(--silk);
+  --float-fill: linear-gradient(var(--glass-hi-79), var(--glass-lo-75));
   --float-blur: blur(16px) saturate(170%);
+  --float-edge: var(--white-10);
+  --float-cast: inset 0 1px 0 var(--white-12), 0 6px 20px var(--black-40);
+  --float-sheet: var(--float-cast);
+  --float-ink: var(--silk);
+  --float-yours: var(--silk);
+  --float-offer: var(--silk);
+  --float-no: var(--silk-70);
+  --float-on: var(--glass-mark-55);
+  --float-row: var(--glass-mark-38);
+  --float-flat: var(--glass-mark-25);
 }
+/* Plain again, said in full: `not` can't say this, since a browser that
+   doesn't know one of the three takes neither side of it. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  html.glass { --float-fill: var(--panel-hi); --float-blur: none; }
+  html.glass {
+    --float-fill: var(--panel-hi);
+    --float-blur: none;
+    --float-edge: var(--white-13);
+    --float-cast: var(--lift), var(--cast);
+    --float-sheet: var(--shadow-pop);
+    --float-ink: var(--silk-dim);
+    --float-yours: var(--phos-a);
+    --float-offer: var(--phos-b);
+    --float-no: var(--silk-mute);
+    --float-on: var(--white-13);
+    --float-row: var(--white-09);
+    --float-flat: var(--white-06);
+  }
 }
 @media (prefers-contrast: more) {
   :root, html.glass { --float-ink: var(--silk); }
@@ -38,11 +76,11 @@ html.glass {
 
 /* What floats: a button, the bar, a sheet. Never one inside another. */
 .btn, .segment, .places, .capsule, .running, .sheet {
-  background: var(--float-fill);
+  background: var(--float-fill) border-box; /* or a gradient starts again under the edge */
   -webkit-backdrop-filter: var(--float-blur);
   backdrop-filter: var(--float-blur);
-  border: 1px solid var(--white-13);
-  box-shadow: var(--lift), var(--cast);
+  border: 1px solid var(--float-edge);
+  box-shadow: var(--float-cast);
   color: var(--silk);
 }
 
@@ -95,8 +133,7 @@ html.glass {
 /* Refused, but it says why when it is pressed: so it stays, and stays a
    button (`aria-disabled`, never `disabled`). */
 .btn[aria-disabled="true"] {
-  background: var(--float-fill);
-  border: 1px dashed var(--silk-mute);
+  border: 1px dashed var(--float-no);
   box-shadow: none;
   color: var(--float-ink);
 }
@@ -135,17 +172,16 @@ html.glass {
   transition: background-color var(--d-state), color var(--d-state);
 }
 .segment button[aria-pressed="true"], .places button[aria-current="true"] {
-  background: var(--white-13);
+  background: var(--float-on);
   color: var(--silk);
 }
-/* Yours is a sound, green; Offer is the model's, amber. The word says which. */
-.segment button[aria-pressed="true"].is-yours { color: var(--phos-a); }
-.segment button[aria-pressed="true"].is-offer { color: var(--phos-b); }
-/* Amber words on glass would fall to 3.8:1 over white, so there the line
-   alone carries the color. */
-html.glass .segment button[aria-pressed="true"]:is(.is-yours, .is-offer) { color: var(--float-ink); }
-html.glass .segment button[aria-pressed="true"].is-yours::before { border-top-color: var(--phos-a); }
-html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-color: var(--phos-b); }
+/* Yours is a sound, green; Offer is the model's, amber. The word says which.
+   Amber words on glass would fall to 3.7:1 over white, so there the line alone
+   carries the color. */
+.segment button[aria-pressed="true"].is-yours { color: var(--float-yours); }
+.segment button[aria-pressed="true"].is-offer { color: var(--float-offer); }
+.segment button[aria-pressed="true"].is-yours::before { border-top-color: var(--phos-a); }
+.segment button[aria-pressed="true"].is-offer::before { border-top-color: var(--phos-b); }
 
 /* ── the sound in hand, and what is running ── */
 .capsule { max-width: 230px; padding: 0 var(--s3); }
@@ -168,7 +204,7 @@ html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-co
   overscroll-behavior: contain;
   padding: var(--s3);
   border-radius: var(--r-sheet);
-  box-shadow: var(--shadow-pop);
+  box-shadow: var(--float-sheet);
   scrollbar-width: thin;
 }
 .sheet:not([open]) { display: none; }
@@ -177,7 +213,7 @@ html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-co
 .sheet .head h2 { font: 500 var(--t-control) / 1.2 var(--font-silk); }
 .sheet .grab { display: none; }
 /* Inside a sheet a button is a mark on it, not a second thing floating. */
-.sheet .btn:not(.go) { background: var(--white-06); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.sheet .btn:not(.go) { background: var(--float-flat); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 .row {
   position: relative;
   display: flex;
@@ -195,7 +231,7 @@ html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-co
 }
 .row .end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); color: var(--float-ink); }
 .row kbd { font: var(--t-value) var(--font-mono); }
-.row[aria-current="true"] { background: var(--white-09); }
+.row[aria-current="true"] { background: var(--float-row); }
 .row[aria-current="true"]::before {
   content: "";
   position: absolute;
@@ -203,7 +239,7 @@ html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-co
   height: 14px;
   border-left: 2px solid var(--phos-a);
 }
-.row[aria-disabled="true"] { color: var(--float-ink); border: 1px dashed var(--silk-mute); }
+.row[aria-disabled="true"] { color: var(--float-ink); border: 1px dashed var(--float-no); }
 .rule { height: 0; margin: var(--s2) var(--s3); border: 0; border-top: 1px solid var(--white-09); }
 
 /* On or off. The mark in it is a ring at the left when off, and a full disc at
@@ -252,9 +288,9 @@ html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-co
 @media (hover: hover) {
   .btn:not(.go):hover, .capsule:hover, .running:hover { border-color: var(--white-35); }
   .btn.go:hover { background: var(--evolve-hi); }
-  .btn[aria-disabled="true"]:hover { background: var(--float-fill); border-color: var(--silk-dim); }
-  .segment button:not([aria-pressed="true"]):hover, .places button:not([aria-current="true"]):hover { background: var(--white-06); color: var(--silk); }
-  .row:not([aria-current="true"]):hover { background: var(--white-06); }
+  .btn[aria-disabled="true"]:hover { border-color: var(--float-ink); }
+  .segment button:not([aria-pressed="true"]):hover, .places button:not([aria-current="true"]):hover { background: var(--float-flat); color: var(--silk); }
+  .row:not([aria-current="true"]):hover { background: var(--float-flat); }
 }
 
 /* Under a finger. A group's gap is what is left of --reach once a control is
