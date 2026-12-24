@@ -1480,6 +1480,16 @@ fn evolve_from_this_on_the_farm_is_evolve_from_this() {
         engine.refine_from_job(0xDEAD, "[]"),
         r#"{"reason":"unknown_seed"}"#
     );
+
+    // The locks reach the job, and a list that does not read locks nothing.
+    let locked = |reply: String| {
+        let v: serde_json::Value = serde_json::from_str(&reply).unwrap();
+        v["job"]["locked"].to_string()
+    };
+    let two = r#"["amp#attack","node#leaf"]"#;
+    assert_eq!(locked(engine.refine_from_job(id, two)), two);
+    assert_eq!(locked(engine.refine_from_job(id, "{")), "[]");
+
     let mut cold = WasmEngine::new(0x1F7, 4);
     while cold.fill_step(4) > 0 {}
     assert_eq!(
@@ -3723,8 +3733,8 @@ fn a_wiring_file_row_that_does_not_fit_is_skipped() {
 /// it; with no standardizer there is nothing to wire against. A tree past
 /// the prior's support (a knob out of its range) cannot begin a walk
 /// (`outside_support`); a drift with every live knob locked has nothing to
-/// move, and neither, said when its walk ends, has a one-step offer that
-/// may not touch a knob (`no_move`). The live knobs are the session's
+/// move, and neither, said when its walk ends, has an offer with every knob
+/// and every module locked (`no_move`). The live knobs are the session's
 /// list; a graft is the tree with the one module that gives its control
 /// something to turn, or `no_graft`.
 #[test]
@@ -3770,8 +3780,14 @@ fn perform_answers_what_it_cannot_read_or_move() {
         engine.perform_drift(&tree, "[]", &locks, 4, 0.1),
         r#"{"reason":"no_move"}"#
     );
+    let rack = auracle_grammar::describe(&base);
+    let sites = rack.modules.iter().flat_map(|m| {
+        let knobs = m.knobs.iter().map(|k| &k.addr);
+        knobs.chain(&m.structural_addrs)
+    });
+    let all = serde_json::to_string(&sites.collect::<Vec<_>>()).unwrap();
     let begun: serde_json::Value =
-        serde_json::from_str(&engine.perform_offer_begin(&tree, "[]", &locks, 1, None, None))
+        serde_json::from_str(&engine.perform_offer_begin(&tree, "[]", &all, 4, None, None))
             .unwrap();
     let job = begun["job"].as_u64().expect("the offer begins") as u32;
     while engine.perform_job_step(job, 1) {}

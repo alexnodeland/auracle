@@ -2481,6 +2481,8 @@ export function createPerform(host) {
   // to the sound it grew from: a new patch discards it (the generation
   // changes), and so do hands that have carried the knobs outside the trust
   // region it was grown in, since it would no longer be a variant of *this*.
+  // So does a lock set or cleared since (`offer.locks`): one grown before LOCK
+  // KNOBS came back with the player's modules gone.
   const SPARE_STEADY_MS = 6000;
   // …and playable for a while too. A patch is not steady while it is being
   // measured, whatever the clock says since it changed: counting from the
@@ -2489,7 +2491,23 @@ export function createPerform(host) {
   // worker, in front of whatever the player did next. A preset clicked right
   // after opening a patch waited 15 s behind a spare for the patch it left.
   const SPARE_PLAYABLE_MS = 3000;
+  const lockKey = (locks) => [...locks].sort().join(" ");
+  const locksNow = () => lockKey(host.locks());
+  /** Ask for an offer from the sound in hand, under the locks on it now, which
+   *  its entry keeps (`locks`) and hands on to the offer that comes back. */
+  function askOffer(how) {
+    const locks = host.locks();
+    const req = request("perform_offer", { tree: state.cur.json, overrides: overrides(), locks, ...how });
+    const q = state.pending.get(req);
+    q.locks = lockKey(locks);
+    return { req, q };
+  }
+  function withdrawOffer(req, q) {
+    q.superseded = true;
+    host.send({ type: "retire", reqs: [req] });
+  }
   function spareFresh(sp) {
+    if (sp.offer.locks !== locksNow()) return false;
     for (const [a, v] of state.cur.knobs) {
       const at = sp.at.get(a);
       if (at == null || Math.abs(liveValue(a) - at) > TRUST) return false;
@@ -2506,16 +2524,17 @@ export function createPerform(host) {
   }
   function growSpare() {
     const now = performance.now();
-    if (state.engineDown || !state.visible || !state.cur || !state.wire || state.spare) return;
-    if (state.pending.size > 0 || state.glide) return;
+    if (state.engineDown || !state.visible || !state.cur || !state.wire) return;
+    // One grown under other locks will never be handed over: room for another.
+    if (state.spare && state.spare.offer.locks !== locksNow()) state.spare = null;
+    if (state.spare || state.pending.size > 0 || state.glide) return;
     // No spare for a patch on its way out, either (see `heldForOpen`).
     if (host.opening?.()) return;
     if (now - (state.changedAt || 0) < SPARE_STEADY_MS || now - state.playableAt < SPARE_PLAYABLE_MS) return;
     if (now - state.lastTouch < 2000) return;
     // Nobody has asked for it yet, so it waits behind anything that is asked
     // for (`bg`), and is promoted the moment Offer claims it.
-    const req = request("perform_offer", { tree: state.cur.json, overrides: overrides(), locks: host.locks(), steps: 20, bg: true });
-    state.pending.get(req).spare = { at: knobsNow() };
+    askOffer({ steps: 20, bg: true }).q.spare = { at: knobsNow() };
   }
 
   // `at`: the knobs the offer grew from (for handing it back as a spare, see
@@ -2750,10 +2769,8 @@ export function createPerform(host) {
       if (q.kind !== "perform_offer" || q.gen !== state.gen || q.superseded) continue;
       q.again = false;
       q.promote = false;
-      if (q.aim) {
-        q.superseded = true;
-        host.send({ type: "retire", reqs: [req] });
-      } else if (!q.spare) q.spare = { at: knobsNow() };
+      if (q.aim) withdrawOffer(req, q);
+      else if (!q.spare) q.spare = { at: knobsNow() };
     }
     state.offerWhy = o.why;
     presentOffer(o.src, o.at, true);
@@ -2801,6 +2818,10 @@ export function createPerform(host) {
     if (!state.cur) return;
     if (state.offer) passOffer();
     if (aim) return requestAimed(why, aim);
+    // One growing under other locks is no answer to this press.
+    for (const [req, q] of state.pending) {
+      if (q.kind === "perform_offer" && q.gen === state.gen && !q.superseded && q.locks !== locksNow()) withdrawOffer(req, q);
+    }
     const growingAt = [...state.pending.entries()].find(([, q]) => q.kind === "perform_offer" && q.gen === state.gen && !q.superseded);
     const growing = growingAt ? growingAt[1] : null;
     // A claim makes a background offer (a spare, Wander's) the player's: if it
@@ -2842,8 +2863,7 @@ export function createPerform(host) {
     // Wander's and attract's offers are nobody's request (`bg`); a pressed
     // Offer is the player's, and goes ahead of background work.
     const bg = why === "wander" || why === "attract";
-    const req = request("perform_offer", { tree: state.cur.json, overrides: overrides(), locks: host.locks(), steps, bg });
-    state.pending.get(req).from = knobsNow();
+    askOffer({ steps, bg }).q.from = knobsNow();
     renderOffer("growing an offer…");
   }
 
@@ -2859,30 +2879,21 @@ export function createPerform(host) {
     const growing = `growing a ${aim.word} offer…`;
     for (const [req, q] of state.pending) {
       if (q.kind !== "perform_offer" || q.gen !== state.gen || q.superseded) continue;
-      if (q.aim && q.aim.k === aim.k && q.aim.sign === aim.sign) {
+      if (q.aim && q.aim.k === aim.k && q.aim.sign === aim.sign && q.locks === locksNow()) {
         q.promote = true;
         renderOffer(growing);
         return;
       }
-      if (q.aim) {
-        q.superseded = true;
-        host.send({ type: "retire", reqs: [req] });
-      } else {
+      if (q.aim) withdrawOffer(req, q);
+      else {
         q.again = false;
         q.promote = false;
         if (!q.spare) q.spare = { at: new Map([...state.cur.knobs.keys()].map((a) => [a, liveValue(a)])) };
       }
     }
     const steps = wanderZone(state.wander) === "roam" ? 40 : 20;
-    const req = request("perform_offer", {
-      tree: state.cur.json,
-      overrides: overrides(),
-      locks: host.locks(),
-      steps,
-      control: aim.k,
-      sign: aim.sign,
-    });
-    state.pending.get(req).aim = aim;
+    const { req, q: asked } = askOffer({ steps, control: aim.k, sign: aim.sign });
+    asked.aim = aim;
     renderOffer(growing);
     // Progress past the first second: B counts while the walk runs, so a
     // turn that springs back is not followed by a strip that looks stuck.
@@ -3230,6 +3241,7 @@ export function createPerform(host) {
     if (m.type === "perform_offered") {
       // An aimed offer another turn has replaced is not shown.
       if (p.superseded) return true;
+      if (m.offer) m.offer.locks = p.locks;
       // A spare nobody has asked for yet is kept, not shown.
       if (p.spare && !p.promote) {
         if (m.offer && m.offer.tree) state.spare = { offer: m.offer, at: p.spare.at };

@@ -505,10 +505,11 @@ after it).
 
 ### Offers and drifts are jobs
 
-An offer is 20 steps (40 in *roam*), times up to four under locks, and an aimed
-one may walk up to three times: 12 renders for a drift, 20 to 60 for an offer,
-and past 120 for a roam offer that is aimed and locked. As one wasm call they kept the worker deaf for all of them, and it
-did not matter which lane they were in, because the lane decides when a call
+An offer is 20 steps (40 in *roam*), and an aimed one may walk up to three
+times, as may one after LOCK KNOBS that has found nothing to add: 12 renders
+for a drift, 20 to 60 for an offer, and up to 120 for a roam offer that is
+aimed, or that LOCK KNOBS sends round again. As one wasm call they kept the worker deaf for all of them, and it did
+not matter which lane they were in, because the lane decides when a call
 *starts*. A spare offer grown in the background (`later`) therefore stood in
 front of a pick (`perform_record`, `now`), a Keep, a ▶ and a bench open: the
 first spare took 62 s on a CI runner, and everything the player did in that
@@ -1526,7 +1527,8 @@ first.
   the walk in progress, which the cards say.
 
 ⚡ evolve from this is one walk over the same path: `refine_from_job`, a farm
-walk (at the front of the queue), `refine_from_absorb`. The job is drawn
+walk (at the front of the queue), `refine_from_absorb`. Its request carries
+PATCH's locks as a list of addresses, as PERFORM's walks do. The job is drawn
 **before** the worker waits for a crew, so nothing dispatched during a cold
 crew's handshake can draw from the `refine` stream first (ADR-001). From the
 draw until absorb or stop the engine exempts the seed from eviction. Stop

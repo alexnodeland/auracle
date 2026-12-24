@@ -189,6 +189,39 @@ export function pulsePeriod(hz) {
   return Number.isFinite(hz) && hz > 0 && hz <= PULSE_MAX_HZ ? 1 / hz : null;
 }
 
+/** What LOCK KNOBS locks on a rack (its `modules`, as the engine describes
+ *  them), as addresses: every module and every knob, but an empty modulation
+ *  slot and its depth. Those stay free so that ⚡ can plug something in there
+ *  and set how far it goes; at a preset's depth of 0 it would not be heard.
+ *  A slot that is locked already (`isLocked`: its module's ▢, LOCK WIRING)
+ *  can't be filled, so its depth is locked with the rest (#668). */
+export function lockKnobsAddrs(modules, isLocked) {
+  return modules.flatMap((m) => {
+    const all = [...m.structural_addrs, ...m.knobs.map((k) => k.addr)];
+    // An empty slot is its module's own; a filled one is the modulator's.
+    const slot = `${m.key}/m#mod`;
+    const open = m.structural_addrs.includes(slot) && !isLocked(slot);
+    return open ? all.filter((a) => a !== slot && a !== `${m.key}#mdepth`) : all;
+  });
+}
+
+/** Is there nowhere for ⚡ to add anything: everything on the rack is locked,
+ *  and no module has an empty modulation slot? Going again can't help then;
+ *  only unlocking something can. */
+export function nowhereToAdd(modules, isLocked) {
+  return modules.length > 0 && modules.every((m) =>
+    !m.structural_addrs.includes(`${m.key}/m#mod`) && m.structural_addrs.every(isLocked) && m.knobs.every((k) => isLocked(k.addr)));
+}
+
+/** What LOCK WIRING locks: every module's own addresses. After LOCK KNOBS that
+ *  closes the empty slots, so their depths go with them: the two buttons lock
+ *  everything, in either order, and a knob unlocked after is all that is free. */
+export function lockWiringAddrs(modules, isLocked) {
+  const wiring = modules.flatMap((m) => m.structural_addrs);
+  const knobsLocked = lockKnobsAddrs(modules, isLocked).every(isLocked);
+  return knobsLocked ? [...wiring, ...lockKnobsAddrs(modules, () => true)] : wiring;
+}
+
 export function createPatch(host) {
   const $ = (id) => document.getElementById(id);
   const SVG_NS = "http://www.w3.org/2000/svg";

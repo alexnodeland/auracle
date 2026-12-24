@@ -173,7 +173,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
@@ -4124,8 +4124,8 @@ worker.onmessage = (e) => {
       if (m.reason === "stopped") {
         note("⚡ stopped. Nothing was added to the pool.", { replace: "evolve-from" });
       } else if (m.childId > 0) {
-        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine; more
-        // with many locks). It runs on the farm, and the player goes on
+        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine, and
+        // about twice that when LOCK KNOBS sends it round again). It runs on the farm, and the player goes on
         // playing and editing meanwhile — knobs, bypass, place, unplug. If
         // they did edit, the child used to be opened over those edits
         // regardless — gone without a word, and every write still in the
@@ -4166,7 +4166,7 @@ worker.onmessage = (e) => {
         }
         scheduleSave();
       } else {
-        note(evolveRefusal(m.reason, seedName), { replace: "evolve-from" });
+        note(evolveRefusal(m.reason, seedName, { full: pressed?.full }), { replace: "evolve-from" });
       }
       break;
     }
@@ -19146,16 +19146,18 @@ function startEvolveFrom(id) {
   // the result of a gesture, and this one's result comes when the walk lands.
   // `opens`: the opens made so far (`benchSeq`), so its child can tell
   // whether another sound was opened since the press (`evolved_from`).
-  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq };
+  // `full`: nothing on it is free, so a refusal says what would help.
+  const full = wb.subjectId === id && !!wb.rack && nowhereToAdd(wb.rack.modules, isLockedAddr);
+  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq, full };
   if (mayGoShown) markMayGo(true); // its seed, and what its child would replace
   lampOn("refine_from");
   renderEvolveFrom();
   renderEvolveBtn(); // EVOLVE POOL waits for ⚡
   renderNextStep();
   renderTeach();
-  // Identity is the panel's business; the engine's refinement kernel rejects
-  // proposals at *trace addresses*, so the set is projected back onto the rack
-  // that is on screen on the way out.
+  // Identity is the panel's business; the engine's walk holds *trace
+  // addresses*, so the set is projected back onto the rack that is on screen
+  // on the way out.
   const locks = [...lockedAddrs()];
   logImplicit("evolve_from", { locks: locks.length }, { id });
   send({ type: "refine_from", id, locks });
@@ -19404,12 +19406,12 @@ $("rack-evolve").onclick = () => {
 };
 $("lock-knobs").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const k of m.knobs) setLock(k.addr, true);
+  for (const a of lockKnobsAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-structure").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const a of m.structural_addrs) setLock(a, true);
+  for (const a of lockWiringAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-clear").onclick = () => {

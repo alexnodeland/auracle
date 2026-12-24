@@ -168,8 +168,10 @@ from one level to the next.
 
 ### Lock
 
-Holding a knob, a module, or the whole wiring, so breeding can’t touch it. A
-locked place in the patch can’t be changed, deleted, or created.
+Holding a knob, a module, or the whole wiring, so breeding can’t touch it.
+**LOCK KNOBS** holds every knob and every module, and leaves only the empty
+modulation slots free, so ⚡ keeps your sound and adds movement
+([what each lock holds](./rack.md#locks-and-evolving-from-here)).
 
 ### LUFS
 

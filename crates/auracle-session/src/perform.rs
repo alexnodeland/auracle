@@ -77,8 +77,9 @@ use rand::Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::engine::{Engine, RefineOutcome};
-use crate::job::{drifter, starter, PerformJob};
+use crate::job::{drifter, starter, Check, PerformJob};
 use crate::surrogate::QUARANTINE_FITNESS;
+use crate::walk::{another_sound, Locks};
 
 /// The fitness of a taste model that has seen nothing: zero for every patch
 /// that vets, quarantine for one that does not. Under it the Boltzmann target
@@ -1636,7 +1637,7 @@ impl Engine {
                 sigma,
             ),
         };
-        PerformJob::single(tree.clone(), start)
+        PerformJob::plain(tree.clone(), start, Box::new(Ok), 1)
     }
 
     /// A structural offer: the locked walk with only the player's locks. Like
@@ -1663,7 +1664,8 @@ impl Engine {
         player_locks: &[String],
         steps: usize,
     ) -> Result<PerformJob, RefineOutcome> {
-        let locked: HashSet<String> = player_locks.iter().cloned().collect();
+        let locks = Locks::of(tree, player_locks);
+        let walks = locks.walks();
         let (prior, beta, keep) = (self.biased_prior(), self.cfg.beta, self.cfg.refine_keep);
         let start = match (&self.posterior, &self.standardizer) {
             (Some(p), Some(std)) => starter(
@@ -1676,7 +1678,7 @@ impl Engine {
                     phrase: self.cfg.phrase.clone(),
                     memo: self.memo().clone(),
                 },
-                locked,
+                locks,
                 steps,
             ),
             _ => starter(
@@ -1687,11 +1689,11 @@ impl Engine {
                     phrase: self.cfg.phrase.clone(),
                     memo: self.memo().clone(),
                 },
-                locked,
+                locks,
                 steps,
             ),
         };
-        PerformJob::single(tree.clone(), start)
+        PerformJob::plain(tree.clone(), start, self.offers_from(tree), walks)
     }
 
     /// A search control's offer: [`Self::offer`]'s walk on the target tilted
@@ -1769,7 +1771,7 @@ impl Engine {
             return self.offer_job(tree, player_locks, steps);
         };
         let names: Vec<String> = AudioFeatures::NAMES.iter().map(|s| s.to_string()).collect();
-        let locked: HashSet<String> = player_locks.iter().cloned().collect();
+        let locks = Locks::of(tree, player_locks);
         let tilt = TiltedFitness {
             inner: (),
             standardizer: Arc::clone(std),
@@ -1790,17 +1792,24 @@ impl Engine {
                     phrase: self.cfg.phrase.clone(),
                     memo: self.memo().clone(),
                 };
-                starter(prior, beta, keep, tilt.clone().around(inner), locked, steps)
+                starter(prior, beta, keep, tilt.clone().around(inner), locks, steps)
             }
             _ => {
                 let inner = VetOnlyFitness {
                     phrase: self.cfg.phrase.clone(),
                     memo: self.memo().clone(),
                 };
-                starter(prior, beta, keep, tilt.clone().around(inner), locked, steps)
+                starter(prior, beta, keep, tilt.clone().around(inner), locks, steps)
             }
         };
-        PerformJob::aimed(tree.clone(), start, tilt, walks)
+        PerformJob::aimed(tree.clone(), start, self.offers_from(tree), tilt, walks)
+    }
+
+    /// An offer is another sound than the one in hand, as ⚡'s child is
+    /// ([`another_sound`]).
+    fn offers_from(&self, tree: &PatchTree) -> Check {
+        let (tree, phrase, memo) = (tree.clone(), self.cfg.phrase.clone(), self.memo().clone());
+        Box::new(move |end| another_sound(&tree, end, &phrase, &memo))
     }
 
     /// How far `to` moved from `from` along named control `control`'s

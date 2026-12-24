@@ -121,6 +121,7 @@ engine that traps on demand.
 | `tests/worker/fit.test.mjs` | A refit goes to a crew worker (`fit`, fitted as farm.js fits it), and a pick and a sound asked for while it is out are answered before it lands; a second refit waits for the first; the engine never calls `fit` on its thread; the farm's fit is the one the engine makes with no crew; a crew that declines it leaves it to the engine, in its lane; a restore of a session saved with its fit fits nothing, and one saved without fits once after `filled`, on the farm, to the model the save was fitted to; a refit with nothing to fit answers at once; one whose crew worker dies, or whose export does not parse (an engine call the harness answers, `stub`), is fitted here; one asked while the bank arrives on boot's crew is fitted here and the crew is handed none; a generation asked while a refit is out walks only after it lands ([The refit runs on the farm](web-runtime.md#the-refit-runs-on-the-farm)) |
 | `tests/worker/warm_start.test.mjs` | The warm start's cards are measured while the player chooses, a pick's card next; *teach it* is handed to the worker when the card being measured ends, inserts its first pick and the other cards measured with no render (the rest rendered once each), and measures no card after; with every card measured ahead, *teach it*'s replies, the saved session and the first fit are the ones a worker that measured nothing makes |
 | `tests/worker/faces.test.mjs` | A pool member's face asked for during PERFORM's measurement is answered from the engine's memo, with nothing left pending, before the measurement's next render |
+| `tests/worker/locks.test.mjs` | ⚡ under PATCH's locks (#668), from a picked sound on a taught session: after LOCK KNOBS (the page's own rule, `lockKnobsAddrs`) a child comes back with every module and every locked knob as they were, something added, and other samples; with every address locked it answers `no_move`; with every knob locked and no module, as a session saved before #668 asks, a child is never the seed's own sound |
 
 ## The local loop
 
@@ -312,7 +313,28 @@ scripts/ops/rows_resolve.py keeps both. -->
   lists them *Not burned in*, owed `make browser-changed REPEAT=3` on a
   workstation; more than twenty edited files get none, and the selection's
   own rule applies (more than twenty reached files run Browser smoke
-  instead). It is in the required `CI`, so a new spec that fails one
+  instead).
+  A runner stopped for time (*One report*, below) once every test it was
+  dealt has passed, with none failed or hung, is green: the run warns, and its
+  summary lists the tests *Not run every time* with how often each passed,
+  their files owed the same as those *Not burned in*
+  (`shard.mjs --repeats-may-be-cut`). How slow a runner is says nothing
+  about the PR
+  ([ADR-022](../decisions/022-a-slow-runner-makes-a-test-slower-never-wrong.md)),
+  and a test that is both new and slow has no time to be planned by. A test
+  that failed is red whenever it failed. So is the test the stop caught, if
+  its page had thrown an uncaught error by then (one thrown on purpose
+  included), or if it hung: it had gone on for more than three times its own
+  slowest pass on that runner, and for more than 30 s. Short of that the
+  summary says how long it had run and what it had passed in. A runner
+  stopped before every test had passed once is red too, and says that time
+  ran out; a test that skipped itself has not passed, and one that only ever
+  does is not waited for. Playwright runs
+  every test once before any a second time, so a stop costs repeats first;
+  `shard.test.mjs` holds that. (A spec with worker options of its own,
+  `launchOptions` say, would run all its passes before or after the others',
+  and a stop could then leave tests that never ran: red. None has any.)
+  It is in the required `CI`, so a new spec that fails one
   run in three keeps its own PR out of the queue, where it would turn a
   batch red and hold up the PRs beside it. The queue's run and `main`'s have
   no burn-in.
@@ -456,7 +478,8 @@ directory>` in `tests/web`. A runner that would
 outlast its job ends first: Playwright's global timeout
 (`AURACLE_GLOBAL_TIMEOUT_MIN`) sits five minutes under the job's limit, and
 a minute before it `shard.mjs` interrupts the run, so the test that was
-running is reported as interrupted, with its trace.
+running is reported as interrupted, with its trace. Such a run is red, but
+for a burn-in's that had only repeats left (*The burn-in*, above).
 
 **In Playwright's image.** Every job that runs a browser (the fast tier's
 runners, Browser smoke, the *Slow suite*'s, the flake hunt's and the speed
@@ -1140,6 +1163,7 @@ from it ([Rules](#rules)).
 | `patch_sheet.spec.js` | On a coarse pointer, a tapped module opens a sheet with a row for every knob the engine describes (a slider with − and + of at least 44 px, or the setting's choices); + edits the knob through the lane, a choice sets a named setting and the arrows move between choices, focus goes into the sheet and leaves it with ×, a tap on another module opens that one; an AUDIO IN in the patch is drawn with its three settings, and its sheet has them; a tap on a plate button (CAPTURE's RECORD) presses it and opens no sheet; on a phone a finger on NOISE's or LFO's name (the narrowest plates) opens its sheet and locks nothing, at 1440 px a click there locks nothing, and the lock dot beside each one's setting still locks it, by finger, by mouse and by <kbd>L</kbd> |
 | `patch_model_view.spec.js` | PATCH's model view (Plan-008 C2b), with a pinned fit: nothing of it at rest; held ⌥ and a tapped MODEL show the belief line in place of the subtitle, a lean edge only on the settled family's plate, one worth chip per family (two VCOs, one chip, *shared by 2*, a guess dashed), the ranking's runners-up with their lower bounds, the patch's parts in the readout and a selected module's lean in its line; letting go rebuilds no plate; no "lens" in what it shows (`@slow`); under the view a new patch's subtitle and sound A's in TEACH keep their states after the belief line, after a "·"; with the bank's largest style and the bench's apart, the leans, the worth chips and a module's note read the bench's (`@slow`) |
 | `patch_facts.spec.js` | PATCH's four engine facts: the face without the selected module is the worker's face for the patch with it bypassed, and the only source says *silent without it*; What goes here? sends `at` from the ⋯ and from Q, draws the ghost at that place with its place words, Esc returns to the output's guess, the line's ✕ sits outside its live region and takes a press the answer lands under, and Enter takes exactly the ranked edit (`@slow`); a ⚡ child shows *from Reese · N changes*, its ticked modules and seed pointers as its `LineageEvent` says, gone after an edit and back after undo to as opened (`@slow`); the readout names the PERFORM controls PERFORM's measurement says turn a knob, and a module's, every word of it drawn at a laptop's size |
+| `patch_locks.spec.js` | What ⚡ is told of PATCH's locks (#668): after LOCK KNOBS every address but each empty modulation slot and its depth, the same after a turn, CLEAR LOCKS and ⌘Z, and after a reload; L lets a module go, and locks that module alone; PERFORM's spare offer is told the same, and one ready, or still growing, when the knobs are locked is dropped and asked for again under the locks; on Flint, which has no empty slot, ⚡ after LOCK KNOBS says to unlock something, and after CLEAR LOCKS to try again; and on a taught session, after LOCK KNOBS on Glass Pad, ⚡ breeds a child with the same modules, more of them, and a render that differs (`@slow`) |
 | `patch_keys.spec.js` | PATCH's keys (Plan-008 C2a): ←/→ walk the modules in signal order and Home/End reach the first and the amp, from a module or with nothing in focus; ↓ goes into a filter's LFO and ↑ back out; Enter goes into a module's knobs, ↑/↓ turn one, the arrows stay inside the module, Esc goes back to it and again leaves it, and ⇧Home fits what ⌘= zoomed into; F2 opens the structure menu, and Esc closes it with the focus back on the module, still selected, until the next press; Delete on a two-input module asks which input survives and deletes nothing yet; Esc walks out of a new patch one thing a press (the module, the catalog, then back to the sound), and the scope panel or KEYS ⋯ open over it goes first, that press sending no `edit_begin`; a module in hand takes the arrows to choose a socket and Enter places it; the keys yield to the catalog's search, and the note keys still play on a module; Home and End stay VOL's slider's, and under KEEP AS NEW's comparison Home and Delete reach nothing behind it; the layout menu takes the first Esc, the selection the next and the catalog the last; the selection follows the module when an insert before it moves its key |
 | `words_clear.spec.js` | No words are drawn through or over others at PATCH and LEARNING (on a phone, the part LEARNING opens on), at the sizes a browser leaves (`screens.js`: four phones held upright, two on their side, two tablets, two laptops), at rest and under the model view, and on a phone with the keys up; at PATCH also with a module selected in each, whose line still reads along the well's top with the keys up, and with the player's hand moving the rack; once on a first visit, before anything is taught, and once with a long patch and the model's guess drawn. The words are measured as drawn (`words_drawn.js`), any sound will do, and the rack keeps at least 90 px and a module's whole name at every size. The other levels are rows its table gains as their words are cleared |
 | `patch_little_room.spec.js` | PATCH's lines where the screen is a phone's or a tablet's (`screens.js`), after a warm start and with the model's guess drawn: what to do next is 44 px or more each way for a finger, a selected module's line reads whole and fades where it goes on, and turning the model view on moves neither the rack nor what it shows, its worth chips all in reach of the row's scrolling; the well's top line says one thing at a time there and in a narrow window (what is in hand, a place asked about, the selected module, the guess), with 44 px each way around both ✕ and ▶ where they are drawn (hit-tested, nothing scrolled in), the price beside them whole, and the guess a live region throughout; the first edit on a phone on its side moves neither the rack nor what it shows, and with the edit bar up the rack is back in its place after the keys come and go and after PERFORM; the line under the name swipes clear of its fade; a module reached with Tab or the arrows is brought into the well by the camera, a tall one by its name; with the keys up on a phone on its side the level ends on the screen; on a laptop the wheel and the arrow keys scroll the row, a module's line under the model view reads to its end by the wheel and by PageDown and keeps its place as a fit lands, and the guess, its two faces and its runners-up lie over no module wherever the rack is moved |

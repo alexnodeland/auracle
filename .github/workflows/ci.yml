@@ -1165,6 +1165,15 @@ jobs:
   # times (the changes job, tests/web/burnin.mjs: about six minutes each, up
   # to three), and dealt by time as the tier is; in the `CI` check, like the Browser shards,
   # and a failure is fixed, never retried (testing.md § Flakes).
+  #
+  # A runner that reaches its limit among the repeats, with every test it was
+  # dealt passed at least once and none failed or hung, is green, with a
+  # warning and the tests not run three times in the run's summary
+  # (`repeats-may-be-cut`, shard.mjs): how slow a runner is says nothing about
+  # the PR (ADR-022), and no plan can size a test that is new and slow. Only
+  # here: the Browser shards run each test once, so one stopped for time has
+  # tests that never ran, and the nightly Flake hunt and Touch in WebKit
+  # repeat theirs because the repeats are what they are for.
   burnin:
     name: Burn-in (${{ matrix.shard }})
     needs: changes
@@ -1201,10 +1210,13 @@ jobs:
           index: ${{ strategy.job-index }}
           args: --grep-invert "@slow|@quarantine" --repeat-each=3
           files: ${{ needs.changes.outputs.burnin_specs }}
+          repeats-may-be-cut: "true"
 
   # The burn-in's runners as one report, as `CI`'s report step does for the
   # tier's; it folds no times (three runs of a few files say nothing about
-  # the deal). Not part of the `CI` check.
+  # the deal). Not part of the `CI` check. A runner stopped among its repeats
+  # is green, so it asks for no HTML report by itself: its warning and the
+  # run's summary say what is owed, and its blob artifact has the rest.
   burnin-report:
     name: Burn-in report
     needs: [changes, burnin]
