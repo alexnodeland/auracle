@@ -326,6 +326,9 @@ to a pinned `role="alert"` strip that stays until resolved.
   requests still out with `perform.failAll`), autosave stops (the
   record on disk is the last good session), and the pinned `role="alert"`
   says to reload. Non-fatal errors release their request and toast.
+  An engine whose files never arrived has not crashed: that is a start that
+  failed (`startLost`; `docs/architecture/web-runtime.md` § A start that
+  fails).
 
 - **A vote the engine did not take is reported, not counted.** `record_duel`,
   `record_keep` and `record_stars` answer `false` when an id has left the pool

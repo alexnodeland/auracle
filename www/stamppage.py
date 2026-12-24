@@ -23,7 +23,7 @@ import sys
 # What the page says in the repo, and the file each one names.
 REFS = (
     ('href="style.css"', "style.css"),
-    ('s.src = "main.js"', "main.js"),
+    ('main = "main.js"', "main.js"),
 )
 
 
