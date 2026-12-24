@@ -92,6 +92,7 @@ class CheckBranch(unittest.TestCase):
         self.env["ORIGIN"] = self.origin
         self.git("init", "-q", "--bare", "-b", "main", self.origin, cwd=d)
         self.git("init", "-q", "-b", "claude/thing", self.wt, cwd=d)
+        self.git("config", "user.useConfigOnly", "true")  # as on a runner: git guesses no name
         self.git("remote", "add", "origin", self.origin)
         self.write("one")
         self.git("add", ".")

@@ -52,7 +52,7 @@ case "$branch" in claude/*) ;; *) echo "check_branch.sh: $branch is not a claude
 [ -z "$(git -C "$wt" status --porcelain --untracked-files=no)" ] || { echo "check_branch.sh: $wt has uncommitted changes, which GitHub would not see" >&2; exit 2; }
 sha="$(git -C "$wt" rev-parse HEAD)"
 topic="${branch#claude/}"
-copy="$(git -C "$wt" commit-tree "$sha^{tree}" -p "$sha" -m "check: $branch at $sha")"
+copy="$(git -C "$wt" -c user.name=check_branch -c user.email=check_branch@localhost commit-tree "$sha^{tree}" -p "$sha" -m "check: $branch at $sha")"
 ref="check/$topic-${copy:0:8}"
 until="$(python3 -c 'import sys, time; print(int(time.time() + float(sys.argv[1]) * 3600))' "$hours")"
 late() { [ "$(date +%s)" -ge "$until" ]; }

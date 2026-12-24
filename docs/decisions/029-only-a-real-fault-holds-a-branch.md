@@ -14,9 +14,10 @@ superseded_by: null
 
 Accepted by the maintainer on 2026-12-24 (#177), who chose what holds a
 branch, that checks match the risk, testing on GitHub early, two branches at a
-time and about 400 lines. The rest is the operator's working detail, and can
-change without them: what counts as a fault in a tool or a test, the table's
-third row, one issue per area, and a size counted without tests.
+time and about 400 lines. The rest is the operator's working detail, which
+the maintainer has not been asked about: what counts as a fault in a tool or a
+test, the table's third row, one issue per area, and a size counted without
+tests.
 
 It supersedes
 [ADR-024](024-in-area-findings-are-fixed-in-the-pr-and-waves-run-wider.md),
