@@ -39,6 +39,11 @@
 //   stop of the cross is 44 px, between the menu bar and the drawer, over no
 //   other and clear of the level, and KEYS there still puts the keys away;
 //   and EVOLVE's PLAY and PICK are never under their wells.
+// - On a phone on its side the forecast after a pick (*it guessed …*) is whole
+//   on the screen with EVOLVE at its top, the receipt up, and its words move
+//   neither ANOTHER PAIR nor PICK (667 × 331, 874 × 330, 844 × 390, 568 × 320:
+//   it was the foot's third line, under a 330 px tall screen's edge, and a
+//   finger on a card picks rather than scrolls).
 // - A phone on its side (844 × 390): KEYS sits under the cross and opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
@@ -377,7 +382,8 @@ test.describe("a touch tablet in Safari, 820 × 1106", () => {
 });
 
 test.describe("a window with a mouse, 1440 × 900", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
+  // Said in full: the WebKit project's own page is a phone's.
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false });
 
   test("with a mouse EVOLVE, TASTE and LEARNING print their keys", async ({ page, app }) => {
     await app.boot();
@@ -490,6 +496,53 @@ for (const [width, height] of [[640, 384], [640, 360], [874, 330], [667, 331], [
         await setKeys(page, keys);
         expect(await page.evaluate(OVER_THE_PAIR), `what stands over them, the keys ${keys}`).toEqual([]);
       }
+    });
+  });
+}
+
+/** The forecast after a pick, as a player sees it with EVOLVE at its top:
+ *  what of it the screen or a pane round it cuts, and what stands over its
+ *  middle. Empty when it reads whole. */
+const FORECAST_CUT = () => {
+  const out = [];
+  const el = document.getElementById("duel-pred");
+  const r = el.getBoundingClientRect();
+  if (document.getElementById("view-evolve").scrollTop) out.push("the level is scrolled");
+  if (el.scrollWidth > el.clientWidth + 1) out.push(`its words are ${el.scrollWidth} px wide in ${el.clientWidth}`);
+  const panes = [{ name: "the screen", left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }];
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    if (getComputedStyle(p).overflowY !== "visible") panes.push({ name: p.id || p.className || p.tagName, ...p.getBoundingClientRect().toJSON() });
+  }
+  for (const p of panes) if (r.left < p.left - 0.5 || r.right > p.right + 0.5 || r.top < p.top - 0.5 || r.bottom > p.bottom + 0.5) out.push(`${p.name} cuts it: ${Math.round(r.top)} to ${Math.round(r.bottom)} in ${Math.round(p.top)} to ${Math.round(p.bottom)}`);
+  const at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+  if (at !== el) out.push(`${at ? at.id || at.className : "nothing"} stands over it`);
+  return out;
+};
+
+for (const [width, height] of [[667, 331], [874, 330], [844, 390], [568, 320]]) {
+  test.describe(`the forecast on a phone on its side, ${width} × ${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+
+    test(`at ${width} × ${height} what the model guessed is on the screen after a pick with no scroll, and moves neither ANOTHER PAIR nor PICK`, async ({ page, app }) => {
+      await app.boot();
+      await app.teach(6);
+      const pick = page.locator("#choose-a");
+      await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }), { ms: 60_000 });
+      await expect(page.locator("#toasts .toast"), "the last receipt gone").toHaveCount(0, { timeout: 30_000 });
+      await expect(page.locator("#duel-pred"), "no forecast yet").toHaveText("");
+      // Where a player finds the level: at its top.
+      await page.locator("#view-evolve").evaluate((el) => { el.scrollTop = 0; });
+      const places = () => page.evaluate(() => ["skip-duel", "choose-a", "choose-b", "evolve-btn"].map((id) => {
+        const r = document.getElementById(id).getBoundingClientRect();
+        return [id, Math.round(r.left), Math.round(r.top)].join(" ");
+      }));
+      const before = await places();
+      await pick.tap();
+      await expect(page.locator("#duel-pred")).toHaveText(/^it guessed (this|the other) · \d+% · (a hunch|leaning|fairly sure)$/, { timeout: 15_000 });
+      expect(await page.evaluate(FORECAST_CUT)).toEqual([]);
+      // The next pair in its place, its slide in (`.deal`) played out.
+      await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }), { ms: 30_000 });
+      await expect.poll(places, "the controls where they were").toEqual(before);
     });
   });
 }

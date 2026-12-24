@@ -27,15 +27,22 @@
 //   way while it stands over it, unseen rather than covered: its × out of
 //   reach, its step still a status a screen reader hears.
 // - The toast covers none of the level's heading (HEADS: its title, PERFORM's
-//   share button and KEEP/BACK, EVOLVE's pips and line and its small map),
+//   share button and KEEP/BACK, EVOLVE's pips and line and its small map, and
+//   the two lines in its foot: how the pair was dealt, and the forecast),
 //   each of which must be in the level (a phone hides EVOLVE's title).
 // - On a phone held upright at PATCH, with the patch wider than the well,
 //   the toast stands clear of the edges (*n ›*, and *‹ n* once a tap on
 //   *n ›* brings it up under the toast), which are controls like any other,
 //   and on PATCH's first visit the guide pill does not give way to it.
-// - At 667 × 331 (a phone on its side in Safari with its bars) the receipt
-//   covers nothing of EVOLVE: it stands between ANOTHER PAIR and EVOLVE POOL,
-//   where it stood over EVOLVE POOL. The other levels are not claimed there.
+// - On a phone on its side (667 × 331 and 874 × 330, in Safari with its bars,
+//   and 844 × 390) the receipt covers nothing of EVOLVE after the first pick,
+//   and nothing once the model has fitted and forecasts each pair, the longest
+//   forecast it writes included, the forecast's words among what it must not
+//   cover. (The forecast widened the box beside the receipt's slot, which was
+//   then not offered, and from the seventh pick on the receipt stood over
+//   EVOLVE POOL.) The other levels are not claimed at the first two. At
+//   568 × 320 nothing on EVOLVE is free, and it covers CIRCUIT and PATCH
+//   alone.
 // - On a phone, a swipe up on the banner puts it away: the swipe itself
 //   (`.swiped`, which nothing but a swipe adds), not its window running out.
 // - The toast covers none of the label of TASTE's track either (in HEADS,
@@ -77,7 +84,7 @@ const FOOT = {
 // edge, are among every control). On a phone the hood is a pane of its own.
 const DESK_FOOT = { perform: [".pf-hood-row"] };
 const HEADS = {
-  evolve: [".ev-title", "#teach-pips", "#teach-copy", "#ev-map"],
+  evolve: [".ev-title", "#teach-pips", "#teach-copy", "#ev-map", "#duel-rule", "#duel-pred"],
   perform: [".pf-title", ".pf-share", ".pf-moved"],
   patch: ["#rack-subject"],
   taste: ["#view-taste .lv-title", "#taste-tlabel"],
@@ -345,13 +352,52 @@ for (const [width, height, crowded] of [[390, 844], [375, 667, true], [844, 390]
   });
 }
 
-test.describe("a phone on its side in Safari with its bars, 667 × 331", () => {
-  test.use({ viewport: { width: 667, height: 331 }, hasTouch: true, isMobile: true });
+/** The next pick forecast as a miss at 88%, the longest line the page writes
+ *  for one ("it guessed the other · 88% · fairly sure"): the engine's own
+ *  probability for A rewritten, the words the page's. */
+const missNext = (app) => app.amend({ type: "duel_pred", choseA: true }, { pred: 0.12 });
+const MISS = "it guessed the other · 88% · fairly sure";
 
-  test("on a phone at 667 × 331 a pick's receipt stands between ANOTHER PAIR and EVOLVE POOL, over neither", async ({ page, app }) => {
+/** EVOLVE at its top, as a player finds it: Playwright scrolls a phone's
+ *  level to press what a receipt was over, and what the next one covers is
+ *  another matter there. */
+const atItsTop = (page) => page.locator("#view-evolve").evaluate((el) => { el.scrollTop = 0; });
+
+/** Six more picks, so the model has fitted and forecasts each pair, the lane
+ *  empty after them; then a pick it forecast wrong, its receipt and its
+ *  forecast on screen. */
+async function receiptBesideAForecast(page, app) {
+  await app.teach(6);
+  await expect(page.locator("#toasts .toast"), "the last receipt gone").toHaveCount(0, { timeout: 30_000 });
+  await missNext(app);
+  await goLevel(page, "evolve");
+  await atItsTop(page);
+  await receiptAt(page, app, "evolve");
+  await expect(page.locator("#duel-pred")).toHaveText(MISS, { timeout: 15_000 });
+}
+
+for (const [width, height] of [[667, 331], [874, 330], [844, 390]]) {
+  test.describe(`a phone on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`on a phone at ${width} × ${height} a pick's receipt covers neither EVOLVE POOL nor the forecast, before the first fit and after it`, async ({ page, app }) => {
+      await app.boot();
+      await receiptAt(page, app, "evolve");
+      await expect.poll(() => covered(page, "evolve", false), { message: "what the first pick's receipt covers", timeout: SETTLE_MS }).toEqual([]);
+      await receiptBesideAForecast(page, app);
+      await expect.poll(() => covered(page, "evolve", false), { message: "what a pick's receipt covers beside a forecast", timeout: SETTLE_MS }).toEqual([]);
+    });
+  });
+}
+
+test.describe("the smallest phone on its side, 568 × 320", () => {
+  test.use({ viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true });
+
+  test("at 568 × 320, with nowhere free on EVOLVE, a pick's receipt covers CIRCUIT and PATCH and nothing else", async ({ page, app }) => {
     await app.boot();
-    await receiptAt(page, app, "evolve");
-    await expect.poll(() => covered(page, "evolve", false), { message: "what a pick's receipt covers at evolve", timeout: SETTLE_MS }).toEqual([]);
+    await receiptBesideAForecast(page, app);
+    const rest = async () => (await covered(page, "evolve", false)).filter((said) => !/#(flip|promote)-[ab]\b/.test(said));
+    await expect.poll(rest, { message: "what a pick's receipt covers but CIRCUIT and PATCH", timeout: SETTLE_MS }).toEqual([]);
   });
 });
 

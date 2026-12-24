@@ -56,11 +56,14 @@ under its name. The level is one screen that stands still, and the two faces
 take what the words, the map and the foot leave, so **PLAY** and **PICK** are
 in sight. On a phone on its side under about 370 px tall (a small one, or a
 large one with the browser's bars showing) the faces keep a height of their
-own instead, and the level scrolls to the foot. **CIRCUIT** and **PATCH** are a
-row of their own at the top of each card's well, over the face rather than
-on it, and the foot reads one line each: **ANOTHER PAIR** beside
-**EVOLVE POOL**, how the pair was dealt, then what each generation did. With
-the keys up the map and the foot (**ANOTHER PAIR**, **EVOLVE POOL**, what
+own instead, and on one under about 330 px the level scrolls to the foot's
+last line. **CIRCUIT** and **PATCH** are a row of their own at the top of each
+card's well, over the face rather than on it, and the foot reads one line
+each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
+what each generation did. On a phone on its side what the model guessed comes
+first under **ANOTHER PAIR**, on the screen without a scroll, with how the
+pair was dealt under it, and a pick's receipt stands between the two buttons.
+With the keys up the map and the foot (**ANOTHER PAIR**, **EVOLVE POOL**, what
 each generation did) give their room to the pair, and come back when the keys
 go.
 
@@ -110,12 +113,12 @@ the line says how far it is:
 During a generation or a ⚡ walk the line reads *● it will learn from these 6
 when breeding finishes* instead, because a refit waits for them.
 
-**The forecast.** After each pick, the line beside **ANOTHER PAIR** says what
-the model guessed before you picked, and how sure it was: *it guessed this ·
-72% · fairly sure*, or *it guessed the other · 62% · leaning*. The words come
-from one scale: *a hunch*, *leaning*, and *fairly sure*. It is the same guess
-the model view shows on a card before the pick; if the model refits while the
-pair is up, the card’s guess is asked again.
+**The forecast.** After each pick, the line beside **ANOTHER PAIR** (under it
+on a phone) says what the model guessed before you picked, and how sure it
+was: *it guessed this · 72% · fairly sure*, or *it guessed the other · 62% ·
+leaning*. The words come from one scale: *a hunch*, *leaning*, and *fairly
+sure*. It is the same guess the model view shows on a card before the pick; if
+the model refits while the pair is up, the card’s guess is asked again.
 
 **How the pair was dealt.** Beside **ANOTHER PAIR**, *◇ random pair · a fair
 test* says that every pair is dealt at random from the pool. The model

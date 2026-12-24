@@ -2711,14 +2711,14 @@ main.js measures what it must keep clear of: every control in the level
 shown and in the stage around it (the rail's stops, the guide pill), the
 level's heading and the lines read with it (PERFORM's head with KEEP/BACK's
 slot, kept while it is empty, and its status line; EVOLVE's question and
-pips, each card's foot with its name, PLAY and PICK, and the line saying
-how the pair was dealt), and the teaching strips and panels, TASTE's track
-of taste over time among them, its label with it (on a narrow map with the
-height for it the label is a row of its own over the track)
-(`LANE_CONTROLS`, `LANE_HEADS`, `LANE_STRIPS`, `LANE_COLUMNS`). What it may
-stand over is a level's picture (`LANE_PICTURES`: PERFORM's well, an EVOLVE
-card's well, the rack, TASTE's map, LEARNING's panels), wholly inside one
-and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
+pips, each card's foot with its name, PLAY and PICK, and the lines saying
+how the pair was dealt and what the model guessed), and the teaching strips
+and panels, TASTE's track of taste over time among them, its label with it
+(on a narrow map with the height for it the label is a row of its own over
+the track) (`LANE_CONTROLS`, `LANE_HEADS`, `LANE_STRIPS`, `LANE_COLUMNS`).
+What it may stand over is a level's picture (`LANE_PICTURES`: PERFORM's
+well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels),
+wholly inside one and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
 picks the free spot nearest the stage's bottom right, lining the toast up
 against the edges of what it measured. So at 1440 × 900 a pick's receipt
 on PERFORM stands over the floor of the well, under the sound's face, and
@@ -2769,12 +2769,16 @@ steps down until one is:
    well on a phone on its side, a little narrower than a toast, with the
    controls filling the rest; or to EVOLVE's foot between **ANOTHER PAIR** and
    **EVOLVE POOL**, where a phone on its side has nothing free under the foot
-   (667 × 331);
+   (667 × 331). The room is measured between the two buttons: the forecast
+   (`#duel-pred`) is a line of its own under **ANOTHER PAIR** there, kept
+   clear of like the level's heading, and its line is reserved while it is
+   empty, so its words move neither the buttons nor the receipt;
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
 5. then it keeps clear of the strips and panels, as it did before #517,
-   and failing that stands in its corner.
+   and of EVOLVE POOL (at 568 × 320 a receipt so stands over **CIRCUIT** and
+   **PATCH**), and failing that stands in its corner.
 
 The last rung is reached with the keys' drawer up on a small phone: PERFORM
 then keeps no band a toast fits (at 375 × 667 the band under the pads is

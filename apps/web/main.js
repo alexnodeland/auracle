@@ -5204,11 +5204,12 @@ function dropToast(el) {
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
 const LANE_SURFACES = "#taste-crt, #rack-svg";
-const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", ".duel-deal", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
+const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
 // Every `.duel-controls`, not the first: B's buttons are the ones at the
-// lane's edge.
-const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", ".pf-pads", "#taste-foot", "#taste-time", ".lineage-strip", "#pt-foot", "#tray"];
+// lane's edge. EVOLVE POOL among them: with nowhere free at all (EVOLVE on a
+// 568 x 320 phone) a receipt stands over CIRCUIT and PATCH, not over it.
+const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", "#evolve-wrap", ".pf-pads", "#taste-foot", "#taste-time", ".lineage-strip", "#pt-foot", "#tray"];
 const LANE_COLUMNS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
 // On a phone held upright (#134) the toast is a banner as wide as the
 // screen, so only its height is chosen: the free band nearest the bottom of
@@ -5336,8 +5337,10 @@ function positionToastLane({ fresh = false } = {}) {
   };
   // Inside a picture, or on EVOLVE's foot between ANOTHER PAIR and EVOLVE
   // POOL: a small phone on its side in Safari (667 x 331) shows the pair whole
-  // and has no band left under the foot.
-  const deal = $("skip-duel")?.parentElement.getBoundingClientRect();
+  // and has no band left under the foot. Measured from the button itself: the
+  // box round it and the forecast grew with the forecast's words, and from
+  // the first fit on the slot was under LANE_NARROWEST.
+  const deal = $("skip-duel")?.getBoundingClientRect();
   const pool = $("evolve-btn")?.getBoundingClientRect();
   const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
   const narrower = phone ? [] : [...pictures, ...foot]
@@ -5503,7 +5506,7 @@ function laneObstacles() {
 // moves past the patch's ends (a banner over the rack on a phone is narrowed
 // beside them). PERFORM builds its parts after boot, so what is watched is
 // gathered each time the lane is placed.
-const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", ".duel-deal", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
+const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
 let laneFrame = 0;
 function laneLater() {
   if (laneFrame || !$("toasts")?.firstChild) return;
