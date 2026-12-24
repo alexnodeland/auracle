@@ -31,7 +31,7 @@ test("a sound under a toast on TASTE's map opens its card", async ({ page, app }
     // The track's room along the map's foot is kept from the start, and the
     // switch's corner, its box as taste.js measures it.
     const tog = document.getElementById("taste-tog");
-    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
+    const f = geom.mapFrame(W, H, pts.length, { track: true, coarse: matchMedia("(pointer: coarse)").matches, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     return Object.fromEntries([...geom.mapLayout(pts, f.box, f.minD)].map(([id, q]) => [id, q]));
   }, facts.views.map.points);
   const box = await page.locator("#taste-crt").boundingBox();

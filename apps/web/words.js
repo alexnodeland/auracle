@@ -40,6 +40,10 @@ export function forecastLine(pChosen) {
   return `it guessed ${hit ? "this" : "the other"} · ${guessLabel(p)}`;
 }
 
+/** The longest line it can be (set in mono): EVOLVE's foot keeps room for it
+ *  while there is none, so its arrival moves nothing. */
+export const FORECAST_LONGEST = [0, 0.4, 0.5, 0.6, 1].map(forecastLine).reduce((a, b) => (b.length > a.length ? b : a));
+
 /** The same guess before you pick, under the model view (⌥), on the card it
  *  favours: "it guesses this · 62% · leaning". `p` is the probability it
  *  gives that card (`WasmEngine::duel_pred`, or one minus it for B). */
@@ -414,20 +418,18 @@ export function takeReadmitted(name) {
  *  sound the pool holds, `no_move` bred nothing, `outside_support` never
  *  started. "" for a reason with nothing to say. */
 export function walkSaid(child, reason) {
-  if (child > 0) return "joined the pool";
-  switch (reason) {
-    case "not_admitted":
-      return "rated below the pool";
-    case "duplicate":
-      return "already in the pool";
-    case "no_move":
-      return "came back unchanged";
-    case "outside_support":
-      return "couldn’t start";
-    default:
-      return "";
-  }
+  return child > 0 ? WALK_JOINED : WALK_REFUSED[reason] || "";
 }
+const WALK_JOINED = "joined the pool";
+const WALK_REFUSED = Object.freeze({
+  not_admitted: "rated below the pool",
+  duplicate: "already in the pool",
+  no_move: "came back unchanged",
+  outside_support: "couldn’t start",
+});
+/** The longest of them (the bar sets them in mono, so the most letters are
+ *  the widest): EVOLVE POOL's bar keeps room for it from its first moment. */
+export const WALK_SAID_LONGEST = [WALK_JOINED, ...Object.values(WALK_REFUSED)].reduce((a, b) => (b.length > a.length ? b : a));
 
 /** EVOLVE POOL once a walk has come back: "walk 3 of 10" (the jobs are
  *  absorbed in order, so the third to come back is the third walk). */
@@ -643,6 +645,13 @@ export function fittedFrom({ fitted = false, picks = 0, stars = 0, cuts = 0, lef
   return left > 0 ? `${count(left, "more pick")} and it fits your taste.` : "Fitting your taste…";
 }
 
+/** TASTE's line before the model's first fit: under its title, *What it has
+ *  learned*, the line says it has learned nothing yet and what fits it
+ *  (`line`, `fittedFrom`'s count), so the two agree (#531). */
+export function nothingYet(line) {
+  return `Nothing yet: ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
+}
+
 /** The map's footer: how many sounds, and how much of how they differ two
  *  axes can hold (`TasteMap::explained`). */
 export function mapFoot(n, share) {
@@ -830,7 +839,6 @@ export const TASTE_LABELS = {
   trackStop: "Stop the replay",
   replay: "replay",
   replayTitle: "Replay · R",
-  noReplayTitle: "Nothing to replay yet",
 };
 
 /** The picks a moment on the track came after: "after 7 picks", or before

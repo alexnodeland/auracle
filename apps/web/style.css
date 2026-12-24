@@ -2042,6 +2042,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ev-map:hover { border-color: var(--silk-mute); }
 .ev-map:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 .ev-map-cap { position: absolute; left: var(--s2); bottom: var(--s1); font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--silk-dim); }
+/* These levels print no key under a finger, as the menu bar and ⌘K print
+   none: there is no keyboard to press it on, and on the small map the hint
+   stood among the sounds. */
+@media (pointer: coarse) { :is(#view-evolve, #view-taste, #view-learning) kbd { display: none; } }
 .ev-map-cap kbd { font-family: var(--font-mono); letter-spacing: 0; text-transform: none; padding: 0 var(--s1); border: 1px solid var(--hairline); border-radius: 3px; }
 .duel-row {
   flex: 1;
@@ -2396,7 +2400,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-tog:disabled { cursor: default; opacity: 0.7; }
 /* Taste over time: a slim track along the map's foot, once there are two
    moments to move between. Its inset and height are taste-geom.js's
-   MAP_TRACK_ROOM: the map draws no sound below that. */
+   MAP_TRACK_ROOM (on a narrow map tall enough for its label to stand over
+   the track, below, MAP_TRACK_ROOM_NARROW under a finger and _MOUSE with
+   a mouse): the map draws no sound, a mark's room included, below its top
+   edge. */
 .ts-time {
   position: absolute;
   left: var(--s3);
@@ -2430,6 +2437,64 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ts-track { flex: 1; min-width: 0; height: 36px; cursor: pointer; touch-action: none; border-radius: var(--r1); }
 .ts-track canvas { display: block; width: 100%; height: 100%; }
 .ts-tlabel { flex: none; min-width: 13ch; text-align: right; white-space: nowrap; font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
+/* Under a finger the track and its ▶ are a finger's height, the bar's
+   whole inside (taste.js draws the thumb larger there too). */
+@media (pointer: coarse) {
+  .ts-tplay { width: 44px; height: 44px; }
+  .ts-track { height: 44px; }
+}
+/* A narrow map that is tall enough (under 520 px wide, taste-geom
+   `mapFrame`'s `small`, and 216 px or more tall, its
+   MAP_TRACK_OVER_MIN_H: a phone held upright): the label over the track,
+   so the track has the bar's width beside ▶. The bar is then 65 px tall
+   under a finger and 57 with a mouse, and the map draws no sound under it
+   or its label (taste-geom's MAP_TRACK_ROOM_NARROW and _MOUSE,
+   `mapTrackRoom`). Beside it, the label took about 60% of the bar and left
+   the track 72 px at 390 × 844 and 57 px at 375 × 667 (#529). A shorter
+   narrow map (a small phone on its side) keeps the label beside the
+   track: the taller bar would take the sounds' room below the switch.
+   The well's children all stand over it (position: absolute), so
+   its size is its grid row's, and size containment changes no box. */
+.ts-well { container-type: size; }
+@container (width < 520px) and (height >= 216px) {
+  .ts-time.on {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "play label" "play track";
+    align-items: center;
+    height: auto;
+    gap: 0 var(--s2);
+    padding: var(--s1) var(--s1) 0;
+  }
+  .ts-tplay { grid-area: play; }
+  .ts-track { grid-area: track; }
+  .ts-tlabel { grid-area: label; min-width: 0; line-height: 1.25; padding-right: var(--s3); }
+}
+/* On a phone the map is never shorter than its layout: 216 px held upright,
+   where its label stands over the track, and on its side the 160 px taste.js
+   lays its sounds out in at least (each with the well's border, 2 px). Where
+   the keys' drawer leaves less, on a small phone, the level scrolls to the
+   note under the map: squeezed to what was left, 79 px at 568 × 320, the
+   track's bar stood over the switch and over every sound. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .ts { flex: 1 0 auto; grid-template-rows: auto minmax(218px, 1fr) auto; }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  .ts { flex: 1 0 auto; grid-template-rows: auto minmax(162px, 1fr) auto; }
+}
+/* On the narrowest phones the line before the first fit (*Nothing yet: 6 more
+   picks and it fits your taste.*, 277 px) takes two lines, and what it says
+   after takes one: the line keeps two, so the map under it does not grow as
+   the fit lands. */
+@media (max-width: 330px) { #taste-sub { min-height: 2.9em; } }
+/* On the narrowest maps (a phone's up to 375 px wide held upright: 270 px at
+   320, 310 at 360, 325 at 375) the glow's key has no room beside the switch,
+   and stood over it: its glows over its words there, the words on two
+   lines. */
+@container (width < 330px) {
+  .ts-legend { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; line-height: 1.15; }
+  .tl-words { max-width: 8ch; }
+}
 
 /* ---- LEARNING: the model room ---- */
 .md {
@@ -2463,6 +2528,15 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   color: var(--silk-dim);
 }
 .md-none { margin: 0; font-family: var(--font-silk); font-size: var(--t-body); color: var(--silk-dim); }
+/* A panel with nothing in it yet (taste.js: no weights before the first
+   fit, no forecast to score) is only as tall as what it says, not the
+   height of the room (#531). */
+.md-panel.empty { align-self: start; }
+.md-panel.empty .md-bars { display: none; }
+/* REPLAY keeps its place in the panel's head while there is nothing to
+   replay, unseen and out of reach, so the rows under it never move when it
+   comes (a finger's 44 px on a touch screen). */
+.md-replay.away { visibility: hidden; }
 /* The styles: pick one to see its weights, name it, hear what it rates
    highest. */
 .md-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -2577,10 +2651,20 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .md-val { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .md-more { display: none; align-self: flex-start; }
 .md-scale { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
-.md-scale span { grid-column: 3; grid-row: 1; }
+.md-scale span { grid-column: 3; grid-row: 1; white-space: nowrap; }
 .md-scale span:nth-child(1) { justify-self: start; }
 .md-scale span:nth-child(2) { justify-self: center; }
 .md-scale span:nth-child(3) { justify-self: end; }
+/* The scale's two ends stand under the bars, 0 between them, where the bars
+   have the room (about 170 px). In a panel narrower than this they have not
+   (119 px in a window 1280 px wide, 63 on a 390 px phone), and the words were
+   drawn over each other and over the 0: each has its own side of the bars
+   there, *likes less* under the names, *likes more* out to the weights. */
+.md-weighs { container-type: inline-size; }
+@container (width < 460px) {
+  .md-scale span:nth-child(1) { grid-column: 1 / span 2; justify-self: end; }
+  .md-scale span:nth-child(3) { grid-column: 3 / -1; }
+}
 /* The map keeps room to be read, and the forecasts their own height: with
    the math open, the room scrolls rather than one panel drawing over the
    next (a panel's `min-height: 0` let its row shrink under its content). */
@@ -2640,6 +2724,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   .md { grid-template-rows: auto auto; align-content: start; }
   .md-body { display: flex; flex-direction: column; }
   .md-body > *, .md-right > * { flex: none; }
+  .md-body .md-panel.empty { align-self: stretch; }
   .md-right { display: contents; }
   .md-mapp { order: 1; }
   .md-weighs { order: 2; }
@@ -4111,11 +4196,28 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
   background: var(--rack);
   font-size: var(--t-value);
   color: var(--phos-b);
-  white-space: nowrap;
+  /* Whole in its card: on two lines where the card is narrower than it. */
+  max-width: calc(100% - 2 * var(--s3));
+  text-align: center;
+  text-wrap: balance;
   pointer-events: none;
   z-index: 2;
 }
 .duel-guess:empty, body:not(.model-view) .duel-guess { display: none; }
+/* …which a finger's CIRCUIT and PATCH make taller. */
+@media (pointer: coarse) { .duel-guess { top: calc(var(--s3) + 44px + 2px); } }
+/* A phone on its side: the well can be 80 px tall (330 px of screen in
+   Safari), and the guess passed its lower edge. The buttons stand 4 px
+   higher, and it stands closer under them, in small type: one line where
+   the card holds it, else two. By the card, not the screen: a notch takes
+   50 px a side of it, and at 812 px wide the guess lost its first letters. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .duel-guess { display: grid; align-content: center; min-height: 21px; right: var(--s2); max-width: calc(100% - 2 * var(--s2)); padding: 0 var(--s1); font-size: var(--t-label); line-height: 1; border-radius: var(--r1); }
+}
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  .duel-corner { top: var(--s2); }
+  .duel-guess { top: calc(var(--s2) + 44px + 1px); }
+}
 .duel-pred { font-size: var(--t-value); color: var(--silk-dim); text-align: center; min-height: 12px; }
 .duel-pred.hit { color: var(--phos-a); }
 .duel-pred.miss { color: var(--phos-b); }
@@ -4726,11 +4828,14 @@ html:not(.engineer) .dn-sig { display: none; }
    The first six votes used to produce no pixel change anywhere. */
 .teach { display: flex; align-items: center; gap: var(--s3); }
 .teach-pips { display: flex; gap: var(--s1); }
+/* An unlit pip is an empty one, its ring drawn: filled with an unlit amber
+   cell it was near-black on the black stage, and unseen until a pick lit
+   it (#531). */
 .teach-pips i {
   width: 9px; height: 9px;
   border-radius: 50%;
-  background: var(--amber-off);
-  box-shadow: inset 0 0 2px var(--black);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--phos-b-dim);
   transition: background var(--d-state) ease, box-shadow var(--d-state) ease;
 }
 .teach-pips i.lit {
@@ -4744,6 +4849,10 @@ html:not(.engineer) .dn-sig { display: none; }
   color: var(--silk-dim);
   text-align: left;
 }
+/* Before the first pick the line counts to the redraw under the headline's
+   question, and asks the question only where the headline is not drawn
+   (a phone, below). */
+.teach-ask { display: none; }
 /* The sentence that teaches the whole product lands whole, not as three
    ragged lines beside 900px of empty bar. */
 @media (min-width: 1200px) {
@@ -4751,16 +4860,23 @@ html:not(.engineer) .dn-sig { display: none; }
 }
 /* EVOLVE POOL and, while it breeds, its stop. */
 .evolve-wrap { justify-self: end; display: inline-flex; align-items: center; gap: var(--s2); }
+/* While it breeds its place is kept with nothing to stop yet, or no longer
+   (`.hidden` is important, so this is too). */
 .evolve-wrap .evolve-stop.hidden { display: none; }
+.evolve-wrap #evolve-btn.breeding + .evolve-stop.hidden { display: block !important; visibility: hidden; }
 /* While it breeds the button is its own progress bar: an amber fill for the
    share of the generation absorbed, the count over it, full strength rather
    than the dimmed look of a disabled button — it is working, not unavailable.
-   The wrapper hears the pointer (the "may be replaced" marks). */
+   The wrapper hears the pointer (the "may be replaced" marks). One size from
+   its first word to its last: the widest it can say stands unseen in the
+   same cell (`.eb-room`, main.js `renderEvolveBtn`). */
 #evolve-btn.breeding {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
   position: relative;
   overflow: hidden;
   opacity: 1;
-  min-width: 150px;
   pointer-events: none;
   color: var(--phos-b);
   background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
@@ -4772,16 +4888,40 @@ html:not(.engineer) .dn-sig { display: none; }
   box-shadow: inset -1px 0 0 var(--phos-b);
   transition: width var(--d-move) ease;
 }
-#evolve-btn.breeding .eb-text { position: relative; }
+#evolve-btn.breeding :is(.eb-line, .eb-room) { grid-area: 1 / 1; position: relative; white-space: nowrap; }
+#evolve-btn.breeding .eb-room { visibility: hidden; }
+#evolve-btn.breeding .eb-room::before { content: attr(data-text); }
+#evolve-btn.breeding .eb-room:not([data-said=""])::after { content: attr(data-said); }
 /* What the last walk came back as, beside its count: plain, not a label. */
-#evolve-btn.breeding .eb-said {
-  position: relative;
+#evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after {
   margin-left: var(--s2);
   font-family: var(--font-mono);
   font-size: var(--t-value);
   letter-spacing: 0;
   text-transform: none;
   color: var(--silk);
+}
+/* On a phone on its side what came back stands under the count, inside the
+   button's 44 px: on one line the bar and STOP took 343 px of the foot, and
+   left a pick's receipt no room between the buttons on an iPhone with a
+   notch (630 px between its insets and the levels' stops). */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  #evolve-btn.breeding { padding: 0 var(--s2); line-height: 1.2; }
+  #evolve-btn.breeding :is(.eb-line, .eb-room) { display: grid; justify-items: center; }
+  #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after { margin-left: 0; }
+}
+/* Upright the bar has its half of the foot beside STOP, whatever it says: 91
+   to 132 px. On one line it was cut off a word after the count, and STOP
+   stood half past the screen's edge. What came back stands under the count
+   there too, over two small lines, in the same 44 px, and
+   STOP is no wider than a finger needs: on a 320 px screen the longest line
+   (rated below) is 73 to 77 px, and beside a wider STOP the bar was 75. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .evolve-wrap .evolve-stop { min-width: 44px; padding-left: var(--s1); padding-right: var(--s1); }
+  #evolve-btn.breeding { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; line-height: 1.1; letter-spacing: 0.02em; }
+  #evolve-btn.breeding .eb-line { display: grid; justify-items: center; white-space: normal; text-align: center; text-wrap: balance; }
+  #evolve-btn.breeding .eb-said { margin-left: 0; font-size: var(--t-label); letter-spacing: 0; text-wrap: balance; }
+  #evolve-btn.breeding .eb-room { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #evolve-btn.breeding .eb-fill { transition: none; } }
 
@@ -5391,6 +5531,12 @@ body.model-view #view-patch #rack-meta .pm:first-child:not(.pt-made)::before { c
 @media (max-width: 900px) {
   .duel-deal { flex-direction: column; gap: 3px; }
   .duel-rule { white-space: normal; max-width: 16ch; text-align: center; line-height: 1.3; }
+}
+/* Under EVOLVE's pair on a tablet, ANOTHER PAIR without its key, they start
+   at the cards' own left edge. */
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 900px) and (min-height: 501px) {
+  .ev-foot .duel-deal { align-items: flex-start; }
+  .ev-foot .duel-rule { text-align: left; }
 }
 
 /* ---------- round-2 corrections ---------- */
@@ -8387,7 +8533,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* A phone has no keys to print: the hints go, and the keybed keeps only its
-   C's octave. A touch tablet keeps them, since it may have a keyboard. */
+   C's octave. A touch tablet keeps its keybed's letters, since it may have a
+   keyboard; EVOLVE, TASTE and LEARNING print no key on any touch screen
+   (above). */
 @media (hover: none) and (pointer: coarse) and (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   kbd { display: none !important; }
   /* The octave's keys, named Z and X for a keyboard there is none of: an
@@ -8435,11 +8583,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn, .pf-disclose, .md-disclose,
   .ev-lineage-btn, .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
   .pt-act, .pt-cam, .pt-evolve-more, .pt-evolve #rack-evolve, .guide .x,
-  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand {
+  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
+  .md-chip-pick, .md-chip-name, .md-chip-play, .md-more {
     min-height: 44px;
   }
   .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-act, .pt-cam, .pt-evolve-more, .guide .x,
-  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand { min-width: 44px; }
+  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
   .inspect-btn, .hw-btn, .pt-cam, .pf-disclose { white-space: nowrap; }
@@ -8525,8 +8674,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
   #view-evolve { overflow-y: auto; padding-bottom: var(--s2); gap: var(--s2); }
   .ev-map { height: 56px; }
-  .duel-row { flex: 1 1 0; min-height: 0; }
-  .duel-card { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  /* Never shorter than a well and its PLAY and PICK: squeezed to what a
+     320 px tall screen had left, the well stood over both. The level scrolls
+     (above) where they don't fit. */
+  .duel-row { flex: 1 0 auto; }
+  .duel-card { grid-template-rows: minmax(80px, 1fr) auto; }
   .duel-well { height: auto; min-height: 80px; }
   .duel-foot { flex-direction: row; align-items: center; }
 
@@ -8536,19 +8688,102 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-hood-row { min-height: 44px; }
   /* The catalog the screen's height, not the short well's. */
   .nodebank { position: fixed; top: calc(var(--menubar-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
+}
 
-  /* LEARNING: the map beside what it weighs and its forecasts. */
-  .md-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; align-items: start; }
-  .md-mapp { grid-column: 1; grid-row: 1 / span 3; }
-  .md-weighs, .md-fcp, .md-foot { grid-column: 2; min-height: auto; }
-  .md-map { height: clamp(120px, 40dvh, 240px); }
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
+  /* The foot: ANOTHER PAIR and EVOLVE POOL at its two ends, the row between
+     them left for a pick's receipt (main.js `foot`). Under them what the
+     model guessed, then how the pair was dealt, set close: a screen 330 px
+     tall holds the two lines and no more. Beside them, what each generation
+     did. The guess's line is kept while it is empty, at its longest
+     (`data-room`), so its words push neither the pair nor ANOTHER PAIR from
+     under a finger, nor a receipt from over it. With larger text what each
+     generation did gives up its width first, to its longest word, then the
+     guess wraps. The two ends
+     share one row across, so EVOLVE POOL is free to grow as it breeds (its
+     bar, then STOP) beside a guess of any length. Not under 501 px
+     wide (a small phone upright with the browser's bars, 320 × 454): the
+     guess alone would push EVOLVE POOL past the screen's edge. */
+  .ev-foot { display: grid; grid-template-columns: fit-content(100%) minmax(min-content, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "ends ends" "pred lineage" "rule lineage"; gap: var(--s1) var(--s2); align-items: start; }
+  .ev-foot .duel-deal, .ev-evolve { display: contents; }
+  .ev-foot #skip-duel { grid-area: ends; justify-self: start; }
+  .ev-foot .duel-pred { grid-area: pred; justify-self: start; min-height: 1.2em; line-height: 1.2; text-align: left; }
+  .ev-foot .duel-pred::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
+  .ev-foot .duel-rule { grid-area: rule; justify-self: start; max-width: none; line-height: 1.2; text-align: left; }
+  .ev-evolve .evolve-wrap { grid-area: ends; }
+  .ev-lineage-btn { grid-area: lineage; justify-self: end; padding-top: 0; line-height: 1.3; text-align: right; text-wrap: balance; }
+}
+
+/* The shortest (an iPhone in Safari with its bars, 330 px tall; 568 × 320):
+   EVOLVE's small map gives 12 px, a finger's 44 left, and the band over it
+   4, so what the model guessed stands whole above the screen's edge, and on
+   an iPhone how the pair was dealt with it… */
+@media (max-height: 348px) and (max-width: 999px) {
+  #view-evolve { padding-top: var(--s2); }
+  .ev-map { height: 44px; }
+}
+/* …and on a narrow one some of its width, so the line beside it keeps to two
+   lines, no taller than the map. */
+@media (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
+  .ev-map { width: 160px; }
+}
+/* What each generation did stands at the top of its 44 px, on the guess's
+   line: at their middle the screen's edge cut its words. On a narrow one it
+   goes on two lines, beside the guess at its longest. */
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
+  .ev-lineage-btn { padding-bottom: calc(44px - 1.3em); } /* token-exempt: a finger's 44 px, less its line */
+}
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 659px) {
+  .ev-lineage-btn { padding-bottom: calc(44px - 2.6em); } /* token-exempt: the same, less its two lines */
 }
 
 /* A touch tablet, and a phone on its side: the cross's stops a finger's
-   size, and the levels give it the room a desktop's has. */
+   size, EVOLVE's close beside PERFORM's and the lines between them through
+   their middles (22 px in from the cross's edge). */
 @media (pointer: coarse) and (min-width: 701px), (pointer: coarse) and (max-height: 500px) {
+  .rail { right: 6px; }
   .rail-stop, .rail-stop.aside, .rail-keys { width: 44px; height: 44px; }
-  .rail-line { height: 12px; }
+  .rail-branch { width: 6px; }
+  .rail-line { height: 12px; margin-right: calc(var(--s5) - 2.5px); }
+}
+/* With the keys' drawer up on a phone on its side the stage can be shorter
+   than the five stops and the lines between them (about 270 px; 242 at 640 × 360):
+   the lines give up the difference, so no stop stands over the menu bar's
+   buttons or the drawer's. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .rail { top: 0; bottom: 0; transform: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+  body.keys-open .rail > * { flex: none; }
+  body.keys-open .rail > .rail-line { flex: 0 1 12px; min-height: 0; }
+  body.keys-open .rail-keys { margin-top: 2px; }
+}
+/* …and on the shortest (a 667 px phone in Safari, 331 px tall with its bars;
+   568 × 320) the stage is shorter than the five stops alone: KEYS stands
+   beside PATCH, under EVOLVE's stop, in the room the levels keep for it. */
+@media (pointer: coarse) and (max-height: 348px) and (max-width: 999px) {
+  body.keys-open .rail { justify-content: flex-end; }
+  body.keys-open .rail-keys { position: absolute; right: 50px; bottom: 0; margin: 0; }
+}
+/* On a touch tablet the levels leave the cross its whole width: it stands
+   100 px in from the stage's edge (6 + 44 + 6 + 44), and they keep 104, as a
+   desktop's keep 96 for its 94. Leaving it a mouse's 76 laid EVOLVE's stop
+   over SPACE's dial and EVOLVE's B card (#529). */
+@media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
+  .stage { --rail-w: 104px; }
+  /* PERFORM's controls keep the room for three dials whose two ends read
+     whole on one line: the palette's longest, steady · throbbing, is 18
+     letters. The column is measured in those letters, by an unseen line of
+     the ends' own type standing in it (6 px more a dial: its tile's 4, and
+     2 to spare), since how wide a letter is drawn is the screen's to say:
+     6.6 px on an iPad, a whole 7 at one pixel a point in Chromium on Linux.
+     The well takes the rest. At 820 px the ends had 105 px, and still ·
+     restless wrapped (#529). A finger scrolls the column by what is in it: a
+     bar 9 px wide, where the browser draws one in the column (WebKit's own
+     at 1180 x 820), came out of the dials and wrapped it again. */
+  .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(auto, 1fr); }
+  .pf-grid::before { content: ""; grid-area: 1 / 2; align-self: start; height: 0; width: calc(3 * (18ch + 6px) + 2 * var(--s2)); font: var(--t-label) var(--font-mono); }
+  .pf-left { grid-area: 1 / 1; }
+  .pf-right { grid-area: 1 / 2; }
+  .pf-right::-webkit-scrollbar { width: 0; }
 }
 
 /* Narrower than a 360 px phone (or larger text): PATCH's acts take a second
@@ -8696,6 +8931,15 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-height: 500px) and (max-width: 999px) {
   .toast { max-width: min(360px, 62vw); }
 }
+/* One row on EVOLVE, its action beside its words: between the foot's two
+   buttons (main.js `foot`) a receipt has 46 px down… */
+@media (max-height: 500px) and (max-width: 999px) {
+  body[data-level="evolve"] .toast { flex-wrap: nowrap; }
+}
+/* …and on a small one 306 px across, its action set closer for its words. */
+@media (max-height: 500px) and (max-width: 700px) {
+  body[data-level="evolve"] .toast-undo { letter-spacing: 0.04em; }
+}
 
 /* The keys' drawer, a phone held upright: one row of its controls (the
    octave, the volume, MIDI, REC, KEYS ⋯) over a keybed the screen's width,
@@ -8716,6 +8960,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    cutting off what does not fit. */
 @media (max-width: 700px) and (min-width: 340px) and (min-height: 600px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
   .view.on, .view.perform .pf-right { overflow: hidden !important; }
+}
+/* TASTE alone may still scroll there: its map keeps its least height
+   (`.ts`), and with the keys' drawer up that can leave the note under it a
+   few px past the screen (17 at 640 × 384). Where all of it fits, nothing
+   moves. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  #view-taste.on { overflow-y: auto !important; overscroll-behavior: contain; }
 }
 
 /* A level's panes' tabs (shell.js): drawn only on a phone, where one pane
@@ -8765,9 +9016,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning .md { display: flex; flex-direction: column; height: 100%; overflow: hidden; gap: var(--s2); }
   #view-learning .md-head { order: -2; }
   #view-learning .lv-panes { order: -1; }
+  /* Each tab its words' width and a share of what is left: in a third of the
+     row the longest, *where liking rises*, was cut at 320 px. */
+  #view-learning .lv-panes [role="tab"] { flex: 1 1 auto; }
   #view-learning .md-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #view-learning .md-right { display: contents; }
   #view-learning .md-panel { flex: 1 1 0; min-height: 0; }
+  #view-learning .md-panel.empty { align-self: stretch; }
   #view-learning:not([data-pane="weighs"]) .md-weighs,
   #view-learning:not([data-pane="map"]) .md-mapp,
   #view-learning:not([data-pane="forecasts"]) .md-fcp { display: none; }
@@ -8775,6 +9030,79 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-learning:not([data-pane="map"]) .md-mapp { display: none; }
   #view-learning .md-map { flex: 1 1 0; min-height: 0; height: auto; }
   #view-learning .md-weighs { overflow-y: auto; overscroll-behavior: contain; }
+  /* More below: its foot fades, as a cut menu's does (taste.js `weighsFade`). */
+  #view-learning .md-weighs.cut {
+    mask-image: linear-gradient(to bottom, var(--black) calc(100% - 26px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, var(--black) calc(100% - 26px), transparent 100%);
+  }
+  /* The panel scrolls, not what is in it: let shrink, the rows ran under *all
+     44 weights* and the scale on a short panel, and REPLAY over a style's
+     chip. */
+  #view-learning .md-weighs > * { flex-shrink: 0; }
+  #view-learning .md-bars { flex: 1 0 auto; }
+  /* The first weights and *all 44 weights*, as in a window as narrow: a
+     large phone on its side (874 px in Safari) listed all of them. */
+  #view-learning .md-bars.collapsed .md-row.extra { display: none; }
+  #view-learning .md-more { display: inline-flex; }
+}
+/* A phone too short for LEARNING and the keys' drawer both: the level
+   scrolls to its foot. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
+  #view-learning .md { overflow-y: auto; }
+  #view-learning .md-panel { flex-shrink: 0; }
+  #view-learning :is(.md-mapp, .md-weighs:not(.empty)) { min-height: 156px; }
+}
+
+/* LEARNING on a phone on its side: the headline beside the tabs, then the
+   panel shown, the level's whole width, then the foot, which goes with the
+   keys' drawer up, as EVOLVE's does. The panel keeps the height its map
+   needs to be read; where the screen has less (a small phone) the level
+   scrolls. */
+@media (max-height: 500px) and (max-width: 999px) {
+  #view-learning .md { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: auto minmax(140px, 1fr) auto; align-content: stretch; align-items: center; overflow-y: auto; }
+  #view-learning .md-body { display: contents; }
+  #view-learning .md-panel { grid-column: 1 / -1; grid-row: 2; align-self: stretch; }
+  #view-learning .md-foot { grid-column: 1 / -1; grid-row: 3; }
+  /* (With the math or the JSON open it stays, and ⌘K's copy opens the JSON,
+     so a copy is always answered on the screen.) */
+  body.keys-open #view-learning .md-foot:not(:has(:is(.md-math, .md-json):not([hidden]))) { display: none; }
+  #view-learning .lv-panes [role="tab"] { padding: 0 var(--s2); }
+}
+/* …and on the smallest, too narrow for the two side by side, the tabs under
+   the headline. */
+@media (max-height: 500px) and (max-width: 560px) {
+  #view-learning .md { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(156px, 1fr) auto; }
+  #view-learning .md-panel { grid-row: 3; }
+  #view-learning .md-foot { grid-row: 4; }
+}
+/* What it weighs, on a phone held upright. A weight's name keeps its longest
+   one's width (*sidechained inputs*, 108 px) and the bars the rest: they had
+   63 px at 390 px wide and none at 320. A style's chip ends inside the panel,
+   its name giving way. */
+@media (max-width: 480px) {
+  .md-row, .md-scale { grid-template-columns: 1.1em minmax(0, 110px) minmax(0, 1fr) 44px; gap: var(--s1); } /* token-exempt: the longest weight's name and the widest weight, measured */
+  .md-scale { font-size: var(--t-label); }
+  .md-chip { max-width: 100%; padding-right: 0; }
+  .md-chip-name { flex: 0 1 auto; min-width: 0; font-size: var(--t-value); }
+}
+
+/* LEARNING on a phone held upright, before the first fit: what it weighs
+   and its forecasts each say one line, and a panel is only as tall as what
+   it says (#531). The room under it is the map's, which LEARNING has from
+   the start, so the screen keeps no empty band (#134). On a phone on its
+   side the panel keeps the level's height, little more than its words. */
+@media (max-width: 700px) and (min-height: 501px) {
+  #view-learning .md-panel.empty { flex: none; }
+  #view-learning .md-foot { order: 5; }
+}
+/* …where the screen has the height for both: on a small phone, or a medium
+   one with the keys' drawer up, the map had 2 px or none, and pushed the foot
+   off a level that does not scroll. */
+@media (max-width: 700px) and (min-height: 600px) {
+  body:not(.keys-open) #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
+}
+@media (max-width: 700px) and (min-height: 740px) {
+  body.keys-open #view-learning:is([data-pane="weighs"]:has(.md-weighs.empty), [data-pane="forecasts"]:has(.md-fcp.empty)) .md-mapp { display: flex; order: 4; }
 }
 
 /* Each level on one screen, a phone held upright, the keys' drawer open or
@@ -8814,11 +9142,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      the foot. Its cap and headline go: the bar names the level, and the
      line says the question. */
   #view-evolve .ev-cap, #view-evolve .ev-title { display: none; }
+  #view-evolve .teach-ask { display: inline; }
+  #view-evolve .teach-ask + .teach-count { display: none; }
   #view-evolve .duel-mid, #view-evolve .teach { margin: 0; }
   .duel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-body); }
   .duel-fam { display: none; }
   .duel-foot { gap: var(--s1); }
-  .duel-guess { left: var(--s1); right: var(--s1); max-width: calc(100% - 2 * var(--s1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.keys-open #view-evolve .ev-map, body.keys-open #view-evolve .ev-foot { display: none; }
   body.keys-open .duel-well { min-height: 64px; }
   .ev-foot .duel-rule { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -8927,6 +9256,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A phone on its side (#134): the same, in a short screen. */
 @media (max-height: 500px) and (max-width: 999px) {
   #view-evolve .ev-cap, #view-evolve .ev-title, :is(#view-taste, #view-learning) .lv-eyebrow { display: none; }
+  #view-evolve .teach-ask { display: inline; }
+  #view-evolve .teach-ask + .teach-count { display: none; }
   body.keys-open #view-evolve :is(.ev-map, .ev-foot) { display: none; }
   body.keys-open #view-evolve .ev-head { min-height: 0; }
   body.keys-open :is(#view-taste, #view-learning) :is(.lv-sub) { display: none; }
@@ -9211,6 +9542,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      corner's whole width and their words fit their boxes. */
   .duel-side { top: auto; bottom: var(--s2); }
   .duel-corner { left: var(--s2); right: var(--s2); top: var(--s2); }
+  /* The guess, under them, whole on two lines: a card is narrower than it. */
+  .duel-guess { top: calc(var(--s2) + 44px + var(--s1)); left: var(--s2); right: var(--s2); max-width: none; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r2); }
   /* Words in the foot wrap as two lines of a length, never one alone. */
   .ev-foot .duel-rule { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
   .ev-lineage-btn { text-wrap: balance; }
