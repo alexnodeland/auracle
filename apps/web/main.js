@@ -4913,12 +4913,22 @@ function setJobSheet(open, { keys = false } = {}) {
     (btn.classList.contains("hidden") ? document.querySelector(".brand") : btn).focus();
   }
 }
-$("lamp-btn").onclick = (e) => setJobSheet(!jobSheetOpen(), { keys: e.detail === 0 });
+/** Whether the press under way has just closed the sheet. */
+let pressShutJobSheet = false;
+// Safari hands a tap that lands beside a button to that button: the press is
+// the bar's and closes the sheet, the click is the lamp's and opened it
+// again, so no tap on the bar near the lamp could close it. Enter and Space
+// (`detail` 0) are no part of a press.
+$("lamp-btn").onclick = (e) => {
+  const keys = e.detail === 0;
+  if (keys || !pressShutJobSheet) setJobSheet(!jobSheetOpen(), { keys });
+};
 $("job-sheet-stop").onclick = stopSlotJob;
 // A press anywhere but the sheet and the lamp closes it, and goes on to
 // what it pressed.
 document.addEventListener("pointerdown", (e) => {
-  if (jobSheetOpen() && !$("job-sheet").contains(e.target) && !$("lamp-btn").contains(e.target)) setJobSheet(false);
+  pressShutJobSheet = jobSheetOpen() && !$("job-sheet").contains(e.target) && !$("lamp-btn").contains(e.target);
+  if (pressShutJobSheet) setJobSheet(false);
 }, true);
 // Tab past its last stop (STOP, or the sheet itself for a job with none)
 // closes it and goes on from the lamp, to what follows the lamp in the bar,

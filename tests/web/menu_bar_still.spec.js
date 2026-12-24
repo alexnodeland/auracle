@@ -453,12 +453,15 @@ for (const { width, height, form } of ZAP_SIZES) {
       // A second tap on the lamp closes it.
       await page.locator("#lamp-btn").tap();
       await expect.poll(() => page.evaluate(LAMP), "the sheet, the lamp tapped again").toEqual({ button: { ...button, expanded: "false" }, sheet: null, focus: "" });
-      // A tap on the bar where nothing is closes it.
+      // A tap on the bar where nothing is closes it, and it stays closed:
+      // Safari gives the click of a tap that near to the lamp.
       await page.locator("#lamp-btn").tap();
       await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, tapped open again").toEqual(sheet);
       const bare = await page.evaluate(BARE_BAR);
       await page.touchscreen.tap(bare.x, bare.y);
       await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, a tap elsewhere").toBeNull();
+      await app.quiet();
+      expect((await page.evaluate(LAMP)).sheet, "the sheet, once the tap is over").toBeNull();
 
       // From the keyboard: Enter on the lamp opens it, the focus on STOP, and
       // Esc closes it, the focus back on the lamp and the model view not
@@ -497,12 +500,13 @@ for (const { width, height, form } of ZAP_SIZES) {
       // The engine's answer to a stopped ⚡, as the worker gives it
       // (worker.js `evolveStop`; the walk itself was held from the engine,
       // and is never let through): the job over, the button and the sheet
-      // gone (the focus nowhere, as a tap on STOP leaves it), and the bar
-      // where it stood.
+      // gone, and the bar where it stood. The focus is nowhere, as a tap on
+      // STOP leaves it, or on the wordmark in Safari, where a tap leaves it
+      // on the sheet rather than on STOP.
       const facts = await app.facts();
       await app.inject({ type: "evolved_from", seedId: asked.id, childId: 0, reason: "stopped", views: facts.views, status: facts.status, re: asked.rid });
       await expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/);
-      await expect.poll(() => page.evaluate(LAMP), "the lamp, the job over").toEqual({ button: null, sheet: null, focus: "" });
+      await expect.poll(() => page.evaluate(LAMP), "the lamp, the job over").toEqual({ button: null, sheet: null, focus: expect.stringMatching(/^(brand)?$/) });
       expect(await page.evaluate(BAR_BOXES), "the bar, the job over").toEqual(before);
     });
   });
