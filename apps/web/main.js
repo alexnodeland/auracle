@@ -1889,6 +1889,18 @@ function adoptLegacyPrefs() {
   } catch (_) {} // private mode, or a quota that is already full: not fatal
 }
 
+// A preference, read and written. With site data blocked in the browser,
+// touching `localStorage` at all throws, and one read of it at the top of this
+// module stopped the app from starting: a preference is then kept for the
+// visit.
+const prefsHere = new Map();
+function pref(key) {
+  try { return localStorage.getItem(key); } catch (_) { return prefsHere.get(key) ?? null; }
+}
+function setPref(key, value) {
+  try { localStorage.setItem(key, value); } catch (_) { prefsHere.set(key, value); }
+}
+
 // Here, at import time, and not in the boot IIFE at the foot of this file:
 // module-level state below reads these preferences directly (`hasPlayed`,
 // `layoutMode`, `lodMode`, `mapOn`, the node-bank blob…), and all of that runs
@@ -2769,8 +2781,8 @@ worker.onmessage = (e) => {
       if (m.restored > 0 && taughtBefore > 0) {
         note(`Welcome back: ${m.restored} sounds and your taste are where you left them.`);
       } else if (
-        !localStorage.getItem("auracle-warmed") &&
-        !localStorage.getItem("auracle-warm-deferred")
+        !pref("auracle-warmed") &&
+        !pref("auracle-warm-deferred")
       ) {
         setTimeout(openWarmStart, 500);
       } else if (m.restored > 0) {
@@ -4526,7 +4538,7 @@ function spare(loading) {
 }
 
 let status = { observations: 0, generation: 0 };
-let hasPlayed = !!localStorage.getItem("auracle-played");
+let hasPlayed = !!pref("auracle-played");
 
 // ---------- what TAUGHT counts ----------
 // What you have taught it, from the moment you teach it: picks, stars and
@@ -4624,11 +4636,11 @@ function applyStatus(st) {
   // vote at all — after that it lives in ⋯ only.
   if (
     st.observations >= 3 &&
-    localStorage.getItem("auracle-warm-deferred") &&
-    !localStorage.getItem("auracle-warmed") &&
-    !localStorage.getItem("auracle-warm-reoffered")
+    pref("auracle-warm-deferred") &&
+    !pref("auracle-warmed") &&
+    !pref("auracle-warm-reoffered")
   ) {
-    localStorage.setItem("auracle-warm-reoffered", "1");
+    setPref("auracle-warm-reoffered", "1");
     note("Picking 3 sounds you’d reach for teaches it 18 picks at once.", {
       undo: openWarmStart,
       undoLabel: "pick 3",
@@ -4917,7 +4929,7 @@ function firstNotePlayed() {
   guide.done("patch-play");
   if (hasPlayed) return;
   hasPlayed = true;
-  localStorage.setItem("auracle-played", "1");
+  setPref("auracle-played", "1");
   renderNextStep();
 }
 
@@ -6566,7 +6578,7 @@ async function boothResetVisitor() {
   // The guide pill's steps (`auracle-guide`), and the key they had before it.
   // A model view the last visitor left up by a tap (`auracle-model-view`) goes too.
   for (const k of ["auracle-warmed", "auracle-warm-deferred", "auracle-warm-reoffered", "auracle-played", "auracle-bench-tour", "auracle-view", "auracle-guide", "auracle-perform-steps", "auracle-model-view", "auracle-belief"])
-    localStorage.removeItem(k);
+    try { localStorage.removeItem(k); } catch (_) { /* storage blocked: nothing was kept */ }
   // The next visitor starts at PERFORM, not at the level the address names,
   // and on a new pool.
   reloadAfresh({ keepHash: false });
@@ -10941,7 +10953,7 @@ function endBankTour() {
   tourAt = -1;
   $("bank-tour").classList.add("hidden");
   document.querySelectorAll(".bank-tabs .btab").forEach((b) => b.classList.remove("tour-lit"));
-  localStorage.setItem("auracle-bank-toured", "1");
+  setPref("auracle-bank-toured", "1");
 }
 
 $("bank-tour-btn").onclick = () => (tourAt >= 0 ? endBankTour() : startBankTour(tourStepFor(bankFilter)));
@@ -10958,8 +10970,8 @@ $("tour-skip").onclick = endBankTour;
 // window, so the result of the press arrived seven seconds after it happened.
 // Returns the toast options to add, or nothing after the first time.
 function bankTourOffer() {
-  if (localStorage.getItem("auracle-bank-toured")) return {};
-  localStorage.setItem("auracle-bank-toured", "1");
+  if (pref("auracle-bank-toured")) return {};
+  setPref("auracle-bank-toured", "1");
   // `note` takes `undo`/`undoLabel`, not `label`/`run` — that is `alarm`'s
   // shape. Passing the wrong one rendered a bare toast with no button, so the
   // single designed entry point to the walkthrough was consumed silently and
@@ -12002,8 +12014,8 @@ function knobPos(mod, i, box) {
 // now; it gets its proper home beside the level-of-detail selector when that
 // lands, and `compact` becomes the export default after that.
 const LAYOUT_MODES = ["chain", "compact", "freeform"];
-let layoutMode = LAYOUT_MODES.includes(localStorage.getItem("auracle-layout"))
-  ? localStorage.getItem("auracle-layout")
+let layoutMode = LAYOUT_MODES.includes(pref("auracle-layout"))
+  ? pref("auracle-layout")
   : "chain";
 
 // The freeform grid, and the fixed inset `buildRack` lays content out at.
@@ -15330,7 +15342,7 @@ function updateEdgeFade(vw) {
 // override users always end up wanting). `auto` is a threshold on zoom rather
 // than on module count, because the thing that makes a knob unreadable is how
 // many pixels it got, not how many friends it has.
-let lodMode = localStorage.getItem("auracle-lod") || "auto";
+let lodMode = pref("auracle-lod") || "auto";
 let lodApplied = "full";
 let relodRaf = null;
 
@@ -16152,7 +16164,7 @@ const MM_PIP_R = 8;
 let mmT = null;        // {s, ox, oy} — rack units → map units
 let mmBuiltFor = null; // which rackBoxes the node rects were drawn from
 let mmMarkSig = "";    // …and which bookmarks the pips were drawn from
-let mapOn = localStorage.getItem("auracle-map") === "1";
+let mapOn = pref("auracle-map") === "1";
 
 // ---- bookmarks (WS-9) ----
 // Nine places you can be, per patch. `shift+click` on the map stores the spot
@@ -26115,7 +26127,7 @@ function closeWarmStart(mark = true) {
   warmPrewarm = null;
   $("warmstart").classList.add("hidden");
   warmCardsSend(); // none left to measure: "teach it" or SKIP
-  if (mark) localStorage.setItem("auracle-warmed", "1");
+  if (mark) setPref("auracle-warmed", "1");
   // The film note waited for the warm start; now it can speak.
   pointFilmChip();
 }
@@ -26127,7 +26139,7 @@ $("warm-skip").onclick = () => {
   // do. A skip DEFERS the warm start rather than destroying it — it is the
   // highest-value-per-second elicitation in the product, so it is re-offered
   // once after a few duels and stays reachable from ⌘K.
-  localStorage.setItem("auracle-warm-deferred", "1");
+  setPref("auracle-warm-deferred", "1");
   closeWarmStart(false);
   note(platformKeys("Press a key to hear it. ⌘K lists what you can do, with its keys."));
 };
@@ -26419,7 +26431,7 @@ function farmWidth() {
 /** `?farm=N` (or the `auracle-renderers` setting), 0–8, or null
  *  (params.js, tests/params.test.mjs). */
 function farmOverride() {
-  return bootParams.farmOverride(location.search, () => localStorage.getItem("auracle-renderers"));
+  return bootParams.farmOverride(location.search, () => pref("auracle-renderers"));
 }
 
 /** `?seed=N`: the session's random seed, or null; anything else is said in
@@ -26650,35 +26662,45 @@ function bootSubLine(returning) {
   // `state-prev` before the first overwrite; `restore_failed` quarantines it.
   bootRecord = saved;
   if (saved && saved.ui) {
-    // Restore UI prefs before the engine finishes booting.
-    for (const [id, s] of saved.ui.stars || []) starsById.set(id, s);
-    for (const id of saved.ui.cut || []) cutIds.add(id);
-    if (saved.ui.vol != null) {
-      volume = saved.ui.vol;
-      $("vol").value = volume;
-      master.gain.value = volume;
-      renderVolVal();
+    // Restore UI prefs before the engine finishes booting. Each by itself: one
+    // that is not the shape it was saved in is passed over. It threw here,
+    // `init` was never sent, and the veil stayed up for good.
+    const ui = saved.ui;
+    for (const put of [
+      () => { for (const [id, s] of ui.stars || []) starsById.set(id, s); },
+      () => { for (const id of ui.cut || []) cutIds.add(id); },
+      () => {
+        if (ui.vol == null) return;
+        master.gain.value = ui.vol; // first: it throws on what is no number
+        volume = ui.vol;
+        $("vol").value = volume;
+        renderVolVal();
+      },
+      () => { if (ui.oct != null) { octShift = Math.max(SHIFT_MIN, ui.oct | 0); buildPiano(); } },
+      () => { if (ui.perf) Object.assign(perf, ui.perf); },
+      () => { for (const id of ui.born || []) lastBorn.add(id); },
+      () => { bornGen = ui.bornGen | 0; },
+      () => { for (const id of ui.unheard || []) if (Number.isFinite(id)) unheard.add(id); },
+      () => { if (ui.below && Number.isFinite(ui.below.n)) bredBelow = { gen: ui.below.gen | 0, n: ui.below.n | 0 }; },
+      () => {
+        const rep = ui.replaced;
+        if (rep && Array.isArray(rep.names)) replacedLast = { gen: rep.gen | 0, names: rep.names.filter((s) => typeof s === "string") };
+      },
+      () => restoreTray(ui.held),
+      () => restorePositions(ui.positions),
+      () => restoreBookmarks(ui.marks),
+      () => restoreLocks(ui.locks),
+      () => restoreHoles(ui.holes),
+      () => { if (taste) taste.restore(ui.taste); },
+      // `selectBank` re-applies `aria-selected`, which the markup hard-codes
+      // onto the first tab — restoring the variable alone would leave the
+      // highlight and the list disagreeing. Saved before Plan-008 PR B, the
+      // banks were "mine" and "preset".
+      () => { if (ui.bank) selectBank({ mine: "saved", preset: "presets" }[ui.bank] || ui.bank); },
+      () => applyPerfUi(),
+    ]) {
+      try { put(); } catch (err) { console.warn("[auracle] a saved setting could not be read:", err); }
     }
-    if (saved.ui.oct != null) { octShift = Math.max(SHIFT_MIN, saved.ui.oct | 0); buildPiano(); }
-    if (saved.ui.perf) Object.assign(perf, saved.ui.perf);
-    for (const id of saved.ui.born || []) lastBorn.add(id);
-    bornGen = saved.ui.bornGen | 0;
-    for (const id of saved.ui.unheard || []) if (Number.isFinite(id)) unheard.add(id);
-    if (saved.ui.below && Number.isFinite(saved.ui.below.n)) bredBelow = { gen: saved.ui.below.gen | 0, n: saved.ui.below.n | 0 };
-    const rep = saved.ui.replaced;
-    if (rep && Array.isArray(rep.names)) replacedLast = { gen: rep.gen | 0, names: rep.names.filter((s) => typeof s === "string") };
-    restoreTray(saved.ui.held);
-    restorePositions(saved.ui.positions);
-    restoreBookmarks(saved.ui.marks);
-    restoreLocks(saved.ui.locks);
-    restoreHoles(saved.ui.holes);
-    if (taste) taste.restore(saved.ui.taste);
-    // `selectBank` re-applies `aria-selected`, which the markup hard-codes
-    // onto the first tab — restoring the variable alone would leave the
-    // highlight and the list disagreeing. Saved before Plan-008 PR B, the
-    // banks were "mine" and "preset".
-    if (saved.ui.bank) selectBank({ mine: "saved", preset: "presets" }[saved.ui.bank] || saved.ui.bank);
-    applyPerfUi();
   }
   send(
     {
