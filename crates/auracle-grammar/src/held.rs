@@ -52,12 +52,6 @@ impl HeldGrammar {
         }
     }
 
-    /// `prior` conditioned on `seed`'s own value at every address `on` names
-    /// that `seed` has.
-    pub fn at(prior: PatchGrammarPrior, seed: &PatchTree, on: impl Fn(&str) -> bool) -> Self {
-        Self::from(prior).and_at(seed, on)
-    }
-
     /// This, conditioned further on `seed`'s own value at every address `on`
     /// names that `seed` has.
     pub fn and_at(mut self, seed: &PatchTree, on: impl Fn(&str) -> bool) -> Self {
@@ -76,13 +70,6 @@ impl HeldGrammar {
     /// The held sites.
     pub fn held(&self) -> &Held {
         &self.held
-    }
-}
-
-/// The grammar with nothing held: the prior itself.
-impl From<PatchGrammarPrior> for HeldGrammar {
-    fn from(prior: PatchGrammarPrior) -> Self {
-        Self::new(prior, Held::new())
     }
 }
 

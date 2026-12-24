@@ -55,7 +55,7 @@ use auracle_features::{featurize_memo, AudioFeatures, Features, PhraseSpec, Rend
 use auracle_grammar::{preset_bank, Held, HeldGrammar, PatchGrammarPrior, PatchTree};
 use auracle_session::perform::live_knobs;
 use auracle_session::{
-    run_walk, Candidate, Engine, SessionConfig, WalkContext, WalkJob, WalkResult, LOCK_SCALE_CAP,
+    run_walk, Candidate, Engine, SessionConfig, WalkContext, WalkJob, WalkResult,
     QUARANTINE_FITNESS,
 };
 use auracle_taste::{MixtureSyntheticUser, Standardizer, SyntheticUser, TastePosterior};
@@ -69,6 +69,12 @@ use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 
 const N_AUDIO: usize = AudioFeatures::NAMES.len();
+
+/// The most a locked walk's steps were stretched while a lock was a refusal
+/// (`walk.rs` before #668): a proposal on a locked site was made, rendered and
+/// dropped, so a walk took up to this many times its steps to move as far.
+/// Only the arms that rebuild that walk read it.
+const LOCK_SCALE_CAP: f64 = 4.0;
 
 /// `own::OWN_FLOOR`, which the crate does not re-export.
 const OWN_FLOOR: f64 = 25.0;
@@ -1050,7 +1056,7 @@ fn walk(g: &Ground, arm: &Arm, seed: &PatchTree, rng: &mut StdRng) -> Walked {
     out
 }
 
-/// `walk::violates_locks`.
+/// The refusal outside the step that a lock was before #668.
 fn violates(prev: &Trace, next: &Trace, locked: &HashSet<String>) -> bool {
     if locked.is_empty() {
         return false;

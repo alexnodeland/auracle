@@ -35,9 +35,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use auracle_features::{featurize_memo, CachedFeatures, PhraseSpec, RenderMemo};
-use auracle_grammar::{HeldGrammar, PatchGrammarPrior, PatchTree};
+use auracle_grammar::{set_param, Held, HeldGrammar, ParamValue, PatchGrammarPrior, PatchTree};
 use auracle_taste::{Standardizer, TastePosterior};
-use fugue::{Address, Trace};
+use fugue::{Address, ChoiceValue, Trace};
 use fugue_evo::genome::trace_genome::TraceGenome;
 use fugue_evo::inference::likelihood::FactorFitness;
 use fugue_evo::inference::mh::EvolutionChain;
@@ -49,14 +49,6 @@ use serde::{Deserialize, Serialize};
 use crate::engine::{RefineKeep, RefineOutcome};
 use crate::farm::draw_seed;
 use crate::surrogate::SurrogateFitness;
-
-/// The most a locked walk's steps were stretched when a lock was a refusal: a
-/// proposal on a locked site was made, rendered and dropped, so a walk took up
-/// to this many times its steps to move as far. A lock is now an observation
-/// ([`HeldGrammar`]) and no step is spent on one, so **no walk reads this**.
-/// It stays for the harness that compares the two
-/// (`examples/steering.rs`) and goes with it.
-pub const LOCK_SCALE_CAP: f64 = 4.0;
 
 /// The largest integer a JavaScript number holds exactly, `2⁵³ − 1`.
 const JS_SAFE: u64 = (1 << 53) - 1;
@@ -115,14 +107,17 @@ pub struct WalkJob {
     pub parent_id: u64,
     /// That parent's term, as it stood when the job was made.
     pub seed: PatchTree,
-    /// Trace addresses the walk may not touch (empty for a pool generation).
+    /// Trace addresses that stay, at the seed's value (empty for a pool
+    /// generation): the module each is on can't go, nor be swapped for one
+    /// without it. What a hand's lock means: a knob's dot, a module's ▢, LOCK
+    /// WIRING.
     pub locked: Vec<String>,
     /// Trace addresses that keep the seed's value **while their module is
     /// there**: the module may be swapped or go, and if it comes back they
-    /// are as they were. What LOCK KNOBS means, where `locked` is what one
-    /// lock dot means ([`HeldGrammar`]). The depth of a slot the seed leaves
-    /// empty is not kept, whatever this says: it sets nothing yet, and held
-    /// at 0 it would silence whatever the walk plugs in.
+    /// are as they were. What LOCK KNOBS means. An address also in `locked`
+    /// stays. One exception: a modulator the walk plugs into a slot the seed
+    /// leaves empty brings its own depth, for the slot's sets nothing yet,
+    /// and at 0 it would silence whatever is plugged in.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub kept: Vec<String>,
     /// The step budget.
@@ -145,7 +140,7 @@ pub struct WalkResult {
     pub index: usize,
     /// Echo of [`WalkJob::parent_id`].
     pub parent_id: u64,
-    /// The walk's end state, when it differs from the seed.
+    /// The walk's end state, when it sounds other than the seed.
     pub child: Option<PatchTree>,
     /// Why there is no child (`None` exactly when there is one).
     pub reason: Option<RefineOutcome>,
@@ -175,28 +170,21 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
         phrase: ctx.phrase.clone(),
         memo: memo.clone(),
     };
-    let locked: HashSet<String> = job.locked.iter().cloned().collect();
-    let prior = {
-        let mut kept: HashSet<String> = job.kept.iter().cloned().collect();
-        for a in empty_slot_depths(&job.seed) {
-            kept.remove(&a);
-        }
-        HeldGrammar::at(ctx.prior.clone(), &job.seed, |a| kept.contains(a))
-    };
+    let locks = Locks::of(&job.seed, &job.locked, &job.kept);
     let mut rng = StdRng::seed_from_u64(job.rng_seed);
     let walk = match &ctx.toward {
         None => walk_on(
-            prior,
+            ctx.prior.clone(),
             ctx.beta,
             ctx.refine_keep,
             fitness,
             &mut rng,
             &job.seed,
-            &locked,
+            &locks,
             job.steps,
         ),
         Some(toward) => walk_on(
-            prior,
+            ctx.prior.clone(),
             ctx.beta,
             ctx.refine_keep,
             crate::own::TowardFitness {
@@ -208,17 +196,33 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
             },
             &mut rng,
             &job.seed,
-            &locked,
+            &locks,
             job.steps,
         ),
     };
+    // Memo hits, both: the walk scored the state it began on and the one it
+    // ended on. (One it put a kept depth back in is rendered again.)
+    let heard = |t: &PatchTree| {
+        featurize_memo(t, &ctx.phrase, memo, false)
+            .ok()
+            .map(|(c, _)| c)
+    };
     let (child, reason, cached) = match walk {
         Ok(tree) => {
-            // A memo hit: the walk scored the state it ended on.
-            let cached = featurize_memo(&tree, &ctx.phrase, memo, false)
-                .ok()
-                .map(|(c, _)| c);
-            (Some(tree), None, cached)
+            let cached = heard(&tree);
+            let same = |c: &CachedFeatures| {
+                heard(&job.seed).is_some_and(|s| s.features.audio == c.features.audio)
+            };
+            // A patch that measures the same to the last digit is the same
+            // sound: what changed in it is not heard, such as a modulator in
+            // a slot whose depth is locked at 0. φ counts modules, so the
+            // taste can prefer it all the same, and the player would be
+            // handed the sound they pressed ⚡ on (#668).
+            if cached.as_ref().is_some_and(same) {
+                (None, Some(RefineOutcome::NoMove), None)
+            } else {
+                (Some(tree), None, cached)
+            }
         }
         Err(reason) => (None, Some(reason), None),
     };
@@ -232,41 +236,74 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
     }
 }
 
-/// The `#mdepth` of every modulation slot `tree` leaves empty.
-fn empty_slot_depths(tree: &PatchTree) -> Vec<String> {
-    let trace = tree.to_trace();
-    trace
-        .choices
-        .keys()
-        .filter(|a| {
-            a.as_str().strip_suffix("#mdepth").is_some_and(|node| {
-                trace.get_usize(&Address::new(format!("{node}/m#mod"))) == Some(0)
-            })
-        })
-        .map(|a| a.to_string())
-        .collect()
+/// The `#mod` of the slot whose depth is `addr`: `node/0#mdepth` is the depth
+/// of `node/0/m#mod`. `None` for an address that is not a depth.
+fn slot_of(addr: &str) -> Option<Address> {
+    let node = addr.strip_suffix("#mdepth")?;
+    Some(Address::new(format!("{node}/m#mod")))
 }
 
-/// Did the step from `prev` to `next` touch any locked address? See
-/// `Engine::violates_locks`, which is this function.
-pub(crate) fn violates_locks(prev: &Trace, next: &Trace, locked: &HashSet<String>) -> bool {
-    if locked.is_empty() {
-        return false;
-    }
-    for (addr, c) in &prev.choices {
-        if locked.contains(&**addr) {
-            match next.choices.get(addr) {
-                Some(n) if n.value == c.value => {}
-                _ => return true,
+/// Whether nothing is plugged into the slot whose depth is `addr`.
+fn is_empty_slot(trace: &Trace, addr: &str) -> bool {
+    slot_of(addr).is_some_and(|slot| trace.get_usize(&slot) == Some(0))
+}
+
+/// What a walk holds: the player's locks, read off the patch they are set on.
+/// One for the whole of a job, so a walk that goes on from where another
+/// stopped still keeps the values of the patch the player locked.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Locks {
+    /// These stay, at their value ([`WalkJob::locked`]).
+    stay: HashSet<String>,
+    /// These keep their value while they are there ([`WalkJob::kept`]).
+    keep: Held,
+    /// The kept depths of empty slots, which the walk may move. A modulator it
+    /// plugs in brings its own, and a slot still empty at the end gets this
+    /// one back ([`Locks::put_back`]). A slot that is locked itself can't be
+    /// filled, so its depth is kept like any other: free, it would be the one
+    /// thing left to move, and nobody hears it.
+    loose: Vec<(String, f64)>,
+}
+
+impl Locks {
+    /// `locked` and `kept`, at the values `home` has there. An address `home`
+    /// does not have holds nothing.
+    pub(crate) fn of(home: &PatchTree, locked: &[String], kept: &[String]) -> Self {
+        let trace = home.to_trace();
+        let mut locks = Locks {
+            stay: locked.iter().cloned().collect(),
+            ..Locks::default()
+        };
+        for a in kept {
+            let Some(at) = trace.choices.get(&Address::new(a.clone())) else {
+                continue;
+            };
+            let closed = slot_of(a).is_some_and(|slot| locks.stay.contains(slot.as_str()));
+            match at.value {
+                ChoiceValue::F64(depth) if is_empty_slot(&trace, a) && !closed => {
+                    locks.loose.push((a.clone(), depth));
+                }
+                ref value => {
+                    locks.keep.insert(at.addr.clone(), value.clone());
+                }
             }
         }
+        locks
     }
-    for addr in next.choices.keys() {
-        if locked.contains(&**addr) && !prev.choices.contains_key(addr) {
-            return true;
+
+    /// `end` with the depth of every slot it leaves empty where the player
+    /// kept it. It sounds the same: a depth with no modulator moves nothing.
+    fn put_back(&self, mut end: PatchTree) -> PatchTree {
+        let trace = end.to_trace();
+        for (a, depth) in &self.loose {
+            if is_empty_slot(&trace, a) {
+                if let Ok(t) = set_param(&end, a, ParamValue::Continuous(*depth)) {
+                    end = t;
+                }
+            }
         }
+        end
     }
-    false
 }
 
 /// The locked walk itself, over any scalar fitness, on the target
@@ -285,13 +322,13 @@ pub(crate) fn violates_locks(prev: &Trace, next: &Trace, locked: &HashSet<String
 /// because this *is* that walk.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn walk_on<R, F>(
-    prior: impl Into<HeldGrammar>,
+    prior: PatchGrammarPrior,
     beta: f64,
     keep: RefineKeep,
     fitness: F,
     rng: &mut R,
     seed: &PatchTree,
-    locked: &HashSet<String>,
+    locks: &Locks,
     steps: usize,
 ) -> Result<PatchTree, RefineOutcome>
 where
@@ -302,7 +339,7 @@ where
         + Sync
         + 'static,
 {
-    let mut run = WalkRun::begin(prior, beta, keep, fitness, seed, locked, steps)?;
+    let mut run = WalkRun::begin(prior, beta, keep, fitness, seed, locks, steps)?;
     while run.left() > 0 {
         run.step(rng);
     }
@@ -328,6 +365,7 @@ where
     current: PatchTree,
     best: Option<(f64, PatchTree)>,
     seed: PatchTree,
+    locks: Locks,
     carries: bool,
     left: usize,
 }
@@ -345,12 +383,12 @@ where
     /// no mass: the walk never starts.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn begin(
-        prior: impl Into<HeldGrammar>,
+        prior: PatchGrammarPrior,
         beta: f64,
         keep: RefineKeep,
         fitness: F,
         seed: &PatchTree,
-        locked: &HashSet<String>,
+        locks: &Locks,
         steps: usize,
     ) -> Result<Self, RefineOutcome> {
         // The input a node reads belongs to the player (ADR-015), so every AUDIO
@@ -363,14 +401,8 @@ where
         // way (`PatchTree::player_sites`): the prior never draws either, so a step
         // that regrew one away could never grow it back, and a capture's take
         // would go with it. Their knobs, and everything around them, stay free.
-        let held = seed.player_sites();
-        let with_held: HashSet<String>;
-        let locked = if held.is_empty() {
-            locked
-        } else {
-            with_held = locked.iter().cloned().chain(held).collect();
-            &with_held
-        };
+        let mut locks = locks.clone();
+        locks.stay.extend(seed.player_sites());
         // A take is not a trace site, so every term the kernel decodes comes back
         // with empty captures. The fitness hears each one with the seed's takes
         // carried back (a walk holds every capture where it was, so the match is
@@ -391,12 +423,13 @@ where
                 seed.to_trace()
                     .choices
                     .keys()
-                    .filter(|a| locked.contains(a.as_str()))
+                    .filter(|a| locks.stay.contains(a.as_str()))
                     .cloned()
                     .collect(),
             ),
         };
-        let prior = prior.into().and_at(seed, |a| locked.contains(a));
+        let prior =
+            HeldGrammar::new(prior, locks.keep.clone()).and_at(seed, |a| locks.stay.contains(a));
         let model = EvolutionModel::new(prior, fitness).with_beta(beta);
         let chain = EvolutionChain::new(model);
         // `init_from` is `None` exactly when the seed's total log-weight is not
@@ -439,6 +472,7 @@ where
             current,
             best,
             seed: seed.clone(),
+            locks,
             carries,
             left: steps,
         })
@@ -481,12 +515,14 @@ where
             mut current,
             best,
             seed,
+            locks,
             carries,
             ..
         } = self;
         if let Some((_, best_tree)) = best {
             current = best_tree;
         }
+        current = locks.put_back(current);
         // Before the fixed-point test: a decoded term without its takes would
         // never equal a seed that has them, and a walk that moved nothing would
         // come back as a change.

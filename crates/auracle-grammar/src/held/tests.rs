@@ -36,6 +36,11 @@ fn structural(a: &str) -> bool {
         .any(|s| a.ends_with(s))
 }
 
+/// `prior` with `seed`'s own value held at every address `on` names.
+fn at(prior: PatchGrammarPrior, seed: &PatchTree, on: impl Fn(&str) -> bool) -> HeldGrammar {
+    HeldGrammar::new(prior, Held::new()).and_at(seed, on)
+}
+
 #[test]
 fn with_nothing_held_it_is_the_grammar_draw_for_draw() {
     let prior = PatchGrammarPrior::default();
@@ -62,7 +67,7 @@ fn with_nothing_held_it_is_the_grammar_draw_for_draw() {
 fn a_held_value_comes_back_with_its_module() {
     let (mut back, mut moved) = (0, 0);
     for (i, seed) in seeds(6).iter().enumerate() {
-        let prior = HeldGrammar::at(PatchGrammarPrior::default(), seed, |a| !structural(a));
+        let prior = at(PatchGrammarPrior::default(), seed, |a| !structural(a));
         let held = prior.held().clone();
         let mut chain = EvolutionChain::new(EvolutionModel::new(prior, Roomy));
         let mut trace = chain.init_from(seed).expect("a drawn seed scores");
@@ -103,7 +108,7 @@ fn a_held_patch_scores_as_the_grammar_scores_it() {
             |a: &str| !structural(a),
             |_: &str| true,
         ] {
-            let held = HeldGrammar::at(prior.clone(), &seed, on);
+            let held = at(prior.clone(), &seed, on);
             let t = EvolutionChain::new(EvolutionModel::new(held.clone(), Roomy))
                 .init_from(&seed)
                 .unwrap();
@@ -111,7 +116,7 @@ fn a_held_patch_scores_as_the_grammar_scores_it() {
             assert!((t.total_log_weight() - free.total_log_weight()).abs() < 1e-9);
         }
         let mut chain = EvolutionChain::new(EvolutionModel::new(
-            HeldGrammar::at(prior.clone(), &seed, |_| true),
+            at(prior.clone(), &seed, |_| true),
             Roomy,
         ));
         let t = chain.init_from(&seed).unwrap();
@@ -124,7 +129,7 @@ fn a_held_patch_scores_as_the_grammar_scores_it() {
 #[test]
 fn a_patch_at_another_value_is_refused() {
     let mut seed = seeds(1).remove(0);
-    let held = HeldGrammar::at(PatchGrammarPrior::default(), &seed, |a| a == "amp#decay");
+    let held = at(PatchGrammarPrior::default(), &seed, |a| a == "amp#decay");
     assert!(held.validate(&seed).is_ok());
     seed.amp.decay = 0.5 * seed.amp.decay + 0.25;
     let said = held.validate(&seed).unwrap_err().to_string();

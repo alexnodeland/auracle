@@ -5,8 +5,7 @@
 //! render is the unit the web worker can be interrupted at. (Starting the next
 //! walk of an aimed offer scores where the last one ended, which the memo
 //! holds, so the pause between walks costs a lookup, not a render.) An offer is
-//! twenty steps, or up to eighty with locks, or up to three such walks when it
-//! is aimed, and
+//! twenty steps, or up to three such walks when it is aimed, and
 //! as one call it kept the worker deaf to the player for the whole of it
 //! (`docs/architecture/web-runtime.md`). As a [`PerformJob`] the worker
 //! advances it one step per turn and answers the player between steps, the way
@@ -38,8 +37,6 @@
 //! [`Engine::offer_aimed`]: crate::Engine::offer_aimed
 //! [`Engine::drift`]: crate::Engine::drift
 
-use std::collections::HashSet;
-
 use auracle_grammar::{PatchGrammarPrior, PatchTree};
 use fugue_evo::inference::likelihood::FactorFitness;
 use fugue_evo::inference::model::EvolutionModel;
@@ -47,7 +44,7 @@ use rand::{Rng, RngCore};
 
 use crate::engine::RefineOutcome;
 use crate::perform::{TiltedFitness, REACH_FLOOR};
-use crate::walk::WalkRun;
+use crate::walk::{Locks, WalkRun};
 
 /// A walk the job can start from any tree: how a fresh walk is set up on the
 /// target the job was made with (the same prior, fitness, locks and budget).
@@ -60,7 +57,7 @@ pub(crate) fn starter<F>(
     beta: f64,
     keep: crate::engine::RefineKeep,
     fitness: F,
-    locked: HashSet<String>,
+    locks: Locks,
     steps: usize,
 ) -> Start
 where
@@ -77,7 +74,7 @@ where
             keep,
             fitness.clone(),
             from,
-            &locked,
+            &locks,
             steps,
         )
         .map(|w| Box::new(w) as Box<dyn Stepper>)

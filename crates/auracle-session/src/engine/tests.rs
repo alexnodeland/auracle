@@ -1811,6 +1811,49 @@ fn locked_refinement_respects_locks() {
     assert!(ev.diff.iter().all(|d| !d.addr.starts_with("amp#")));
 }
 
+/// **LOCK KNOBS, then ⚡, breeds another sound (#668).** From a preset on
+/// PATCH with every knob kept, the child lands in the pool, sounds different,
+/// and every knob the two share is where the player had it, but the depth of
+/// a slot that was empty. Its job carries the two lists apart, as they were
+/// asked for.
+#[test]
+fn a_preset_with_every_knob_kept_evolves_into_another_sound() {
+    use fugue_evo::genome::trace_genome::TraceGenome;
+    let mut engine = taught(0x668);
+    let mut rng = StdRng::seed_from_u64(0x668);
+    let bank = auracle_grammar::preset_bank();
+    let glass = bank.iter().find(|p| p.name == "Glass Pad").unwrap();
+    let id = engine
+        .insert_preset(glass.tree.clone(), glass.name)
+        .expect("a preset is admitted");
+    let rack = auracle_grammar::describe(&glass.tree);
+    let knobs = rack.modules.iter().flat_map(|m| &m.knobs);
+    let kept: Vec<String> = knobs.map(|k| k.addr.clone()).collect();
+    let locked = vec!["amp#sustain".to_string()];
+    // The pool may refuse a child it has no room for, so a few tries.
+    let child = (0..4).find_map(|_| {
+        let (_, job) = engine
+            .refine_from_keeping_job(&mut rng, id, &locked, &kept)
+            .expect("taught");
+        assert_eq!((&job.locked, &job.kept), (&locked, &kept));
+        engine.refine_from_walk(id)
+    });
+    let child = child.unwrap_or_else(|| panic!("{:?}", engine.last_refine()));
+    let of = |id| &engine.pool[engine.find(id).expect("in the pool")];
+    assert_ne!(
+        of(child).features.audio,
+        of(id).features.audio,
+        "the child is the preset's own sound"
+    );
+    let (was, now) = (of(id).tree.to_trace(), of(child).tree.to_trace());
+    for k in kept.iter().filter(|k| !k.ends_with("#mdepth")) {
+        let k = fugue::Address::new(k.clone());
+        if let Some(c) = now.choices.get(&k) {
+            assert_eq!(c.value, was.choices[&k].value, "{k} moved");
+        }
+    }
+}
+
 /// A seed the grammar prior cannot score is reported as such, not as a
 /// walk that happened not to move.
 ///
@@ -2953,55 +2996,6 @@ fn profile_roundtrip_carries_standardizer() {
     for c in &fresh.pool {
         assert_eq!(c.phi_std, sz.transform(&c.features.phi()));
     }
-}
-
-/// The lock rejection region must be **symmetric**, or the
-/// Metropolis-within-Gibbs argument that makes locking exact does not
-/// hold. Scanning only the *previous* trace lets a birth at a locked
-/// address through while rejecting the death that would undo it, so the
-/// chain can wander into locked structure it can never leave.
-#[test]
-fn locks_are_symmetric_over_births() {
-    use fugue::runtime::trace::{Choice, ChoiceValue};
-    use fugue::{Address, Trace};
-
-    let trace_with = |addrs: &[(&str, f64)]| {
-        let mut t = Trace::default();
-        for (a, v) in addrs {
-            let addr = Address::from(a.to_string());
-            t.choices.insert(
-                addr.clone(),
-                Choice {
-                    addr,
-                    value: ChoiceValue::F64(*v),
-                    logp: 0.0,
-                },
-            );
-        }
-        t
-    };
-    let locked: std::collections::HashSet<String> = ["amp#attack".to_string()].into();
-
-    let absent = trace_with(&[("osc#wave", 1.0)]);
-    let present = trace_with(&[("osc#wave", 1.0), ("amp#attack", 0.3)]);
-    let changed = trace_with(&[("osc#wave", 1.0), ("amp#attack", 0.9)]);
-    let untouched = trace_with(&[("osc#wave", 2.0), ("amp#attack", 0.3)]);
-
-    // Birth and death of a locked address are both violations.
-    assert!(Engine::violates_locks(&absent, &present, &locked), "birth");
-    assert!(Engine::violates_locks(&present, &absent, &locked), "death");
-    // …and edits, in both directions.
-    assert!(Engine::violates_locks(&present, &changed, &locked));
-    assert!(Engine::violates_locks(&changed, &present, &locked));
-    // Moving an *unlocked* site is always fine.
-    assert!(!Engine::violates_locks(&present, &untouched, &locked));
-    assert!(!Engine::violates_locks(&untouched, &present, &locked));
-    // No locks, no rejections.
-    assert!(!Engine::violates_locks(
-        &absent,
-        &present,
-        &std::collections::HashSet::new()
-    ));
 }
 
 /// The local explanation is *exact*: utility is linear within a lens, so
