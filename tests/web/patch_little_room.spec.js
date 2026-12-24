@@ -1,0 +1,183 @@
+// PATCH where there is little room: what each of its lines keeps when the
+// screen is a phone's or a tablet's, and what the model view does to the
+// well. words_clear.spec.js holds that no words lie over others at these
+// sizes; this holds that they are there, whole and in reach.
+//
+// What this claims:
+//
+// - What to do next is a finger's size, 44 px tall or more, on every touch
+//   screen (#656: 250 x 24 px).
+// - What the well's foot holds (the camera's buttons and TEACH) is on the
+//   screen and answers a finger, or is once the level is scrolled to it.
+// - The selected module's line can be read whole on a tablet held upright and
+//   on a phone (#656: it was cut in the well's foot).
+// - Turning the model view on or off moves neither the rack nor the well, and
+//   resizes neither: its chips read along the well's top.
+// - A module past the well's edge that takes the focus is brought in by the
+//   camera, and the well stays where it is (the browser scrolled it aside).
+// - A row of chips wider than the well can be read to its end: by a swipe's
+//   own scrolling, with the arrow keys, and with a mouse's wheel.
+// - The model's guess, its two faces and its runners-up stand over no module,
+//   wherever the player moves the rack.
+const { test, expect, modelView } = require("./fixtures");
+const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess } = require("./patch_page");
+const { SCREENS, TOUCH } = require("./screens");
+
+/** A session that has learned something, with a patch far wider than the
+ *  well on the bench and the model's guess drawn. */
+async function taught(app) {
+  await app.boot({ warmed: false });
+  await app.warmStart();
+  await openPatchFile(app, LONG_CHAIN);
+  await drawnGuess(app);
+}
+
+/** Where the rack's window is on the screen and what it shows. */
+const rackShown = (page) => page.evaluate(() => {
+  const r = document.getElementById("rack-scroll").getBoundingClientRect();
+  return { at: [r.left, r.top, r.width, r.height].map(Math.round), shows: document.getElementById("rack-svg").getAttribute("viewBox") };
+});
+
+/** The model view's chips: how many, and which can't be read to both ends by
+ *  scrolling the row that shows them (a chip can be wider than a small
+ *  phone). */
+const outOfReach = (page) => page.evaluate(() => {
+  const chips = [...document.querySelectorAll("#pt-worth > *")];
+  const row = [document.querySelector(".pt-lines"), document.getElementById("pt-worth")].find((e) => e && /auto|scroll/.test(getComputedStyle(e).overflowX));
+  const cut = row ? chips.filter((c) => {
+    const q = row.getBoundingClientRect();
+    // The row's own scrolling, and nothing else's: scrollIntoView would move
+    // every box around it too.
+    row.scrollLeft += c.getBoundingClientRect().left - q.left - 12;
+    const start = c.getBoundingClientRect();
+    row.scrollLeft += start.right - q.right + 12;
+    const end = c.getBoundingClientRect();
+    return start.left < q.left - 1 || start.left > q.right || end.right > q.right + 1 || end.right < q.left || start.top < q.top - 1 || start.bottom > q.bottom + 1;
+  }) : chips;
+  if (row) row.scrollLeft = 0;
+  return { chips: chips.length, cut: cut.map((c) => c.textContent) };
+});
+
+/** How far along the row of chips is scrolled. */
+const along = (page) => page.evaluate(() => Math.max(...[".pt-lines", "#pt-worth"].map((q) => document.querySelector(q)?.scrollLeft ?? 0)));
+
+/** What the guess draws over a module: its plate, its faces and the model
+ *  view's runners-up, against every module's plate. */
+const overModules = (page) => page.evaluate(() => {
+  const box = (e) => e.getBoundingClientRect();
+  const drawn = [...document.querySelectorAll("#rack-svg :is(.guess-plate, .guess-runner, .gp-faces)")];
+  const plates = [...document.querySelectorAll("#rack-svg .rack-plates .mod-plate")];
+  return {
+    drawn: drawn.length,
+    over: drawn.flatMap((g) => plates.filter((p) => {
+      const [a, b] = [box(g), box(p)];
+      return a.width > 0 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    }).map((p) => `${g.getAttribute("class")} over ${p.closest("[data-kind]").dataset.kind}`)),
+  };
+});
+
+/** What of the well's foot a finger can't press, the level scrolled to it. */
+const lostAtFoot = (page) => page.evaluate(() => {
+  const all = [...document.querySelectorAll("#pt-foot button")].filter((b) => b.getClientRects().length);
+  const level = document.querySelector(".view.on");
+  level.scrollTop = level.scrollHeight; // its foot is the level's
+  const lost = all.filter((b) => {
+    const r = b.getBoundingClientRect();
+    return !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  });
+  level.scrollTop = 0;
+  return { buttons: all.length, lost: lost.map((b) => b.id) };
+});
+
+/** What of the first claims fails with the page at `width` x `height`: each
+ *  under the size and what it is. */
+async function atSize(page, [width, height]) {
+  const wrong = {};
+  const claim = (what, good, got) => { if (!good) wrong[`${width}x${height} ${what}`] = got; };
+  await page.setViewportSize({ width, height });
+  await rackAtRest(page);
+  const next = await page.locator("#nextstep").boundingBox();
+  claim("what to do next, in px", Math.min(next.width, next.height) >= 44, `${Math.round(next.width)} x ${Math.round(next.height)}`);
+
+  const foot = await lostAtFoot(page);
+  claim("the foot's buttons", foot.buttons >= 6 && !foot.lost.length, foot);
+
+  const rest = await rackShown(page);
+  await modelView(page, true);
+  await expect(page.locator("#pt-worth .pt-worth-chip").first()).toBeAttached();
+  await rackAtRest(page);
+  const model = await rackShown(page);
+  claim("the rack at rest and under the model view", JSON.stringify(model) === JSON.stringify(rest), [rest, model]);
+  const chips = await outOfReach(page);
+  claim("chips no scrolling shows whole", chips.chips > 0 && !chips.cut.length, chips);
+  await modelView(page, false);
+
+  await page.locator('#rack-svg g.mod-group[data-kind="filter"]').first().focus();
+  await expect(page.locator("#pt-read .pr-name")).toHaveText(/filter/i);
+  await rackAtRest(page);
+  const [left, , ...size] = (await rackShown(page)).at;
+  claim("the well's place, a module in focus", left === rest.at[0] && `${size}` === `${rest.at.slice(2)}`, [rest.at, left, ...size]);
+  const line = await page.locator("#pt-read .pr-line").evaluate((e) => {
+    const says = e.querySelector(".pr-says");
+    const [l, s] = [e.getBoundingClientRect(), says.getBoundingClientRect()];
+    const scrolls = /auto|scroll/.test(getComputedStyle(e).overflowY);
+    const across = Math.max(e.scrollWidth - e.clientWidth, says.scrollWidth - says.clientWidth, s.right - l.right);
+    return { says: says.textContent, seen: Math.round(l.height), cut: Math.round(Math.max(across, scrolls ? 0 : e.scrollHeight - e.clientHeight)) };
+  });
+  claim("the module's line", !!line.says && line.seen >= 12 && line.cut <= 1, line);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Shift+Home"); // the patch fitted again
+  return wrong;
+}
+
+test.describe("on a touch screen", () => {
+  const sizes = [...SCREENS["a tablet"].sizes, ...SCREENS["a phone held upright"].sizes, ...SCREENS["a phone on its side"].sizes];
+  test.use({ ...TOUCH, viewport: { width: sizes[0][0], height: sizes[0][1] } });
+
+  test("what to do next is a finger's size, a selected module's line reads whole, and the model view moves nothing", async ({ page, app }) => {
+    await taught(app);
+    const wrong = {};
+    for (const size of sizes) Object.assign(wrong, await atSize(page, size));
+    expect(wrong).toEqual({});
+  });
+});
+
+test.describe("on a laptop", () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  test("the model view moves nothing, and its chips read to the last by the wheel and the arrow keys", async ({ page, app }) => {
+    await taught(app);
+    await rackAtRest(page);
+    const rest = await rackShown(page);
+    await modelView(page, true);
+    await expect(page.locator("#pt-worth .pt-worth-chip").first()).toBeAttached();
+    await rackAtRest(page);
+    expect(await rackShown(page), "the rack under the model view").toEqual(rest);
+    expect(await outOfReach(page), "chips no scrolling shows whole").toEqual({ chips: expect.any(Number), cut: [] });
+
+    const row = await page.locator("#pt-worth").boundingBox();
+    await page.mouse.move(row.x + row.width - 60, row.y + row.height / 2);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => along(page), "the row after the wheel").toBeGreaterThan(100);
+    expect(await rackShown(page), "the rack after the wheel").toEqual(rest);
+    await page.mouse.wheel(0, -400);
+    await expect.poll(() => along(page), "the row wheeled back").toBe(0);
+    await page.locator("#pt-worth").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => along(page), "the row after an arrow key").toBeGreaterThan(0);
+  });
+
+  test("no guess stands over a module, wherever the rack is moved", async ({ page, app }) => {
+    await taught(app);
+    await modelView(page, true);
+    // Across, up, down and back, as a trackpad's two fingers take it.
+    for (const [dx, dy] of [[0, 0], [260, 0], [260, 60], [260, -120], [-500, 0]]) {
+      const well = await page.locator("#rack-scroll").boundingBox();
+      await page.mouse.move(well.x + well.width / 2, well.y + well.height / 2);
+      await page.mouse.wheel(dx, dy);
+      await rackAtRest(page);
+      expect(await overModules(page), `after a turn of ${dx}, ${dy}`).toEqual({ drawn: expect.any(Number), over: [] });
+    }
+    expect((await overModules(page)).drawn, "the guess and its runners-up are drawn").toBeGreaterThanOrEqual(3);
+  });
+});

@@ -11,6 +11,29 @@
 const { expect } = require("@playwright/test");
 const { goLevel, bankTab } = require("./shell");
 
+/** A patch too big to fit whole at any size a spec opens it at, six deep
+ *  (the ceiling), with a HOLD low and to the right: what the seeded boot's
+ *  sound was when patch_fit.spec.js was written, which says why it is a file
+ *  and not a sound the pool deals. */
+const LONG_CHAIN = {
+  name: "Long Chain",
+  tree: {
+    amp: { attack: 0.15, decay: 0.12, sustain: 0.56, release: 0.13 },
+    root: { Filter: { kind: "SvfHp", cutoff: 0.36, resonance: 0.36, mod_depth: 0.68, modulation: { Op: { kind: "hold", p0: 0.59, p1: 0, input: { Follow: { sens: 0.71, release: 0.83 } } } },
+      input: { Filter: { kind: "Ladder", cutoff: 0.63, resonance: 0.18, mod_depth: 0.82, modulation: { Lfo: { wave: "Saw", rate: 0.92 } },
+        input: { Delay: { time: 0.92, feedback: 0.39, mix: 0.38, mod_depth: 0.66, modulation: { Steps: { rate: 0.84, length: 0.39, slew: 0.43, values: [0.35, 0.37, 0.32, 0, 0.52, 0.73, 0.7, 0.32] } },
+          input: { RingMod: { mix: 0.7,
+            a: { Filter: { kind: "SvfBp", cutoff: 0.13, resonance: 0.47, mod_depth: 0.08, modulation: "None",
+              input: { Vco: { wave: "Saw", octave: 0, detune: 0.69, mod_depth: 0.89, modulation: { Rand: { rate: 0.57, glide: 0.85 } } } },
+            } },
+            b: { Supersaw: { octave: -1, detune: 0.92, mix: 0.89, mod_depth: 0.04, modulation: { Env: { attack: 0.02, decay: 0.78 } } } },
+          } },
+        } },
+      } },
+    } },
+  },
+};
+
 /** PATCH, with the preset `name` opened from PRESETS and its rack drawn and
  *  at rest (`rackAtRest`): the camera travels from the last sound's fit to
  *  this one's, and the seeded boot's sound has fourteen modules, so a press
@@ -295,5 +318,5 @@ const landLateLevels = (page, db) => page.evaluate((levels) => new Promise((done
 }), db);
 
 module.exports = {
-  openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLateLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  LONG_CHAIN, openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLateLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };

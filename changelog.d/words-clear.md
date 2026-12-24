@@ -1,8 +1,30 @@
 ### Fixed: at PATCH, no words are drawn over other words
 
+- **Every word at PATCH has a place of its own, on every screen.** On a phone
+  the model view's figures, the model's guess, a module's line, the camera's
+  buttons and **TEACH** were drawn over the patch and over each other, so that
+  neither could be read. The patch now has the middle of the well to itself,
+  between a line along its top (the model's guess, and what each kind of
+  module is worth) and its foot (**FIT**, **−**, **+**, **MAP**, **TEACH**):
+  a module you drag past either is hidden there, and **FIT** frames the patch
+  between the two (`words_clear.spec.js`, #656).
+- **What each kind is worth is one row you can read to its end.** Under the
+  model view the figures ran down the well over the modules they were about.
+  They stand in a row along the well's top now, the ones the model is sure of
+  first, and the row scrolls: turn the wheel over it, swipe it, or use the
+  arrow keys. Turning the model view on no longer moves the patch.
 - **The model's guess never stands over a module.** Its dashed module, the two
   faces beside it and the next two guesses take the nearest clear place, where
   they used to cover a module's name when the well was full.
+- **On a phone, what to do next is a button the size of a finger**, beside the
+  sound's name. *It's learned something. Breed a generation* was a line 24 px
+  tall that lay over the level's name on the smallest phones.
+- **On a tablet and a phone, a module's line can be read whole.** What the
+  selected module does, and which of PERFORM's controls turn it, was cut short
+  beside the camera's buttons. It reads along the well's top now.
+- **A small phone opens a patch on its first modules.** With the keys up, or
+  in Safari on a small iPhone, the well could open on an empty corner of the
+  patch.
 
 ### Fixed: skipping the first picks on a phone no longer talks about keys
 

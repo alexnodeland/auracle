@@ -4976,7 +4976,8 @@ function dropToast(el) {
 //    there after a turn, and its status line; EVOLVE's question with its
 //    pips, each card's foot (its name, PLAY and PICK: a row, however short
 //    the name) and the line saying how the pair was dealt; PATCH's, TASTE's
-//    and LEARNING's heads; the guide pill;
+//    and LEARNING's heads, with the line along the top of PATCH's well; the
+//    guide pill;
 //  - the teaching strips and the panels that open over the stage or beside
 //    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
 //    over by hand (#517: EVOLVE's footer was not among them, and the receipt
@@ -4986,7 +4987,7 @@ function dropToast(el) {
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
 const LANE_SURFACES = "#taste-crt, #rack-svg";
-const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", ".duel-deal", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
+const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", ".duel-deal", ".pt-head", "#pt-top", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
 // Every `.duel-controls`, not the first: B's buttons are the ones at the
 // lane's edge.
@@ -5088,8 +5089,8 @@ function positionToastLane({ fresh = false } = {}) {
   // between such controls (toasts.js `bannerColumn`), the picture nearest
   // the level's foot first, still clear of every control and the guide
   // pill: PATCH's edges (*n ›*, *‹ n*), shown while the patch is wider than
-  // the well, run down the well's sides from 48 px below its top to 48 px
-  // above its foot, and a banner across the screen met the right one at
+  // the well, run down the whole of the rack's sides, between the well's top
+  // line and its foot, and a banner across the screen met the right one at
   // every height (#519). Only a picture with such a control has a column,
   // so PERFORM's, EVOLVE's and the rest's steps below are as they were.
   // Nowhere free of every control (a level crowded at this size: PERFORM on
@@ -14989,7 +14990,7 @@ function frameSize() {
  *  outside its box and would otherwise be shaved by an exact fit. */
 function contentBox() {
   if (!rackBoxes.size) return { x: 0, y: 0, w: rackContent.w, h: rackContent.h };
-  const PAD = 18;
+  const PAD = CONTENT_PAD;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const b of [...rackBoxes.values(), ...(rackOut ? [rackOut] : []), ...rackExtras]) {
     if (b.x < x0) x0 = b.x;
@@ -15027,9 +15028,12 @@ function applyView() {
   const vh = h / view.zoom;
   // A soft leash, not a cage: you can push the patch to the frame edge but
   // not past it, so "where did my patch go" needs a bug rather than a flick.
-  const slack = 90 / view.zoom;
-  view.x = clamp(view.x, -vw + slack, rackContent.w - slack);
-  view.y = clamp(view.y, -vh + slack, rackContent.h - slack);
+  // In a well shorter than two leashes (a phone on its side) it is half the
+  // well, or it would hold the patch higher than a fit puts it.
+  const slackX = Math.min(90, w / 2) / view.zoom;
+  const slackY = Math.min(90, h / 2) / view.zoom;
+  view.x = clamp(view.x, -vw + slackX, rackContent.w - slackX);
+  view.y = clamp(view.y, -vh + slackY, rackContent.h - slackY);
   $("rack-svg").setAttribute(
     "viewBox",
     `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`,
@@ -15070,7 +15074,7 @@ function placeOutFace() {
   const has = !!(rackOut && wb.rack && wb.rack.modules && wb.rack.modules.length);
   slot.classList.toggle("hidden", !has);
   if (!has) return;
-  const fr = $("rack-frame").getBoundingClientRect();
+  const fr = $("rack-well").getBoundingClientRect();
   const sv = $("rack-svg").getBoundingClientRect();
   const x = sv.left - fr.left + (rackOut.x - view.x) * view.zoom;
   const y = sv.top - fr.top + (rackOut.y - view.y) * view.zoom;
@@ -15194,13 +15198,18 @@ function paintWithout() {
   if (!was) renderSpecDock();
 }
 
+// How much of the rack's window an edge's count takes, in px: the rack stops
+// short of it (style.css `.rack-scroll.cut-r`), so no name is drawn through
+// the count.
+const EDGE_CUT = 32;
 /** The well's edges, when the patch is wider than the view (the specimen's
- *  ‹ 2 and 3 ›): how many modules' middles lie past each side, and a press
- *  that brings the nearest of them to the middle of the view. */
+ *  ‹ 2 and 3 ›): how many modules' middles lie past each side (or under its
+ *  count), and a press that brings the nearest of them to the middle of the
+ *  view. */
 function rackBeyond() {
   const { w } = frameSize();
-  const l = view.x;
-  const r = view.x + w / view.zoom;
+  const l = view.x + EDGE_CUT / view.zoom;
+  const r = view.x + (w - EDGE_CUT) / view.zoom;
   // The amp and OUT past it are one place: the amp counts as in view once
   // the middle of both is, so a press on the edge brings the face at OUT in
   // with it (a fit that shows where the patch starts can leave it past the
@@ -15219,6 +15228,8 @@ function syncEdges() {
   const R = $("pt-edge-r");
   if (!L || !R) return;
   const b = wb.rack ? rackBeyond() : { left: [], right: [] };
+  $("rack-scroll").classList.toggle("cut-l", b.left.length > 0);
+  $("rack-scroll").classList.toggle("cut-r", b.right.length > 0);
   for (const [el, list, side] of [[L, b.left, "left"], [R, b.right, "right"]]) {
     el.hidden = !list.length;
     if (!list.length) continue;
@@ -15236,15 +15247,16 @@ function nudgeRack(dir) {
   tweenView({ zoom: view.zoom, y: view.y, x: n.cx - w / view.zoom / 2 }, motionMs("--d-move"));
 }
 
-/** 48px of fade on whichever horizontal edge actually has patch beyond it.
+/** 28px of fade on whichever horizontal edge actually has patch beyond it
+ *  (from where an edge's count stops the rack, `syncEdges`).
  *  A hard cut mid-plate says "the window ends here"; a fade says "there is
  *  more this way", and the fitted case keeps its full contrast either side. */
 function updateEdgeFade(vw) {
   const el = $("rack-scroll");
   const l = view.x > 4;
   const r = view.x + vw < rackContent.w - 4;
-  el.style.setProperty("--fade-l", l ? "48px" : "0px");
-  el.style.setProperty("--fade-r", r ? "48px" : "0px");
+  el.style.setProperty("--fade-l", l ? "28px" : "0px");
+  el.style.setProperty("--fade-r", r ? "28px" : "0px");
   el.classList.toggle("faded", l || r);
 }
 
@@ -15568,7 +15580,9 @@ function paintLineage(svg) {
  *  shared by 2"), and it is the same wherever one sits ("prices what, not
  *  where"). A settled lean is drawn solid; one still crossing zero dashed
  *  and called a guess; a family too thin to price, or before the first fit,
- *  gets no chip (the belief line says why). In the well's top right. */
+ *  gets no chip (the belief line says why). Along the well's top line, a
+ *  row that scrolls sideways past what the well's width shows: the settled
+ *  ones first, each by how much it is worth. */
 function paintWorth(leans = null) {
   const box = $("pt-worth");
   if (!box) return;
@@ -15589,12 +15603,14 @@ function paintWorth(leans = null) {
     if (!p || (p.state !== "resolved" && p.state !== "flat")) continue;
     chips.push({ phi, n: f.n, p });
   }
-  chips.sort((a, b) => Math.abs(b.p.du) - Math.abs(a.p.du));
-  // No edge drawn because nothing here is settled: said, not left to look
-  // like nothing happened (what the LEANS switch said when it found none).
+  const settled = (c) => c.p.state === "resolved";
+  chips.sort((a, b) => settled(b) - settled(a) || Math.abs(b.p.du) - Math.abs(a.p.du));
+  // No edge drawn because nothing here is settled: said, and said first, not
+  // left to look like nothing happened (what the LEANS switch said when it
+  // found none).
   const unsettled = leans === 0 && modelOn && !!wb.rack;
   box.hidden = chips.length === 0 && !unsettled;
-  box.innerHTML = chips
+  box.innerHTML = (unsettled ? `<span class="pt-worth-none">no settled lean on anything in this patch yet</span>` : "") + chips
     .map(({ phi, n, p }) => {
       const guess = p.state === "flat";
       const fig = guess ? `${PRICE_SIGN(p.du)} ± ${p.sd.toFixed(2)}` : PRICE_SIGN(p.du);
@@ -15605,9 +15621,21 @@ function paintWorth(leans = null) {
         (n > 1 ? ` <span class="pw-note">· shared by ${n}</span>` : "") +
         `</span>`;
     })
-    .join("") +
-    (unsettled ? `<span class="pt-worth-none">no settled lean on anything in this patch yet</span>` : "");
+    .join("");
 }
+
+// The well's top line where it is wider than its room (style.css `.pt-worth`,
+// and on a phone `.pt-lines`, the whole line): a finger swipes it and the
+// arrow keys move it as the browser does; a mouse's wheel, which only turns
+// up and down, moves it sideways too. ⌥ and the wheel are the levels'
+// (shell.js), and ctrl's the page's own.
+$("pt-top").addEventListener("wheel", (ev) => {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+  const row = [$("pt-worth"), $("pt-top").querySelector(".pt-lines")].find((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === "auto");
+  if (!row) return;
+  ev.preventDefault();
+  row.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+}, { passive: false });
 
 /** The family lean on each plate, under the model view only. How many it
  *  drew, or null where it draws none at all (no view, no rack, compact). */
@@ -15724,7 +15752,7 @@ function scopeCapBezel(shell, fr) {
 function scopeReserve(box) {
   const z = { l: 0, r: 0, t: 0, b: 0 };
   const shell = $("scope-shell");
-  const frame = $("rack-frame");
+  const frame = $("rack-well");
   if (!shell || !frame || shell.classList.contains("hidden")) return z;
   const fr = frame.getBoundingClientRect();
   if (!fr.width) return z;
@@ -15748,7 +15776,7 @@ function scopeReserve(box) {
   // legible rack is worth more than an unobstructed corner.
   let sideW = overW <= overH;
   if (box && box.w > 0 && box.h > 0) {
-    const zAt = (dw, dh) => Math.min((fr.width - 40 - dw) / box.w, (fr.height - 40 - dh) / box.h);
+    const zAt = (dw, dh) => Math.min((fr.width - 2 * FIT_PAD_X - dw) / box.w, (fr.height - 2 * FIT_PAD_Y - dh) / box.h);
     const free = zAt(0, 0);
     const byW = zAt(overW, 0);
     const byH = zAt(0, overH);
@@ -15823,9 +15851,13 @@ function scheduleScopeDuck() {
   }, 110);
 }
 
-// What the well's top line and foot take, in px (style.css `.pt-foot`).
-const PT_TOP_LINE = 30;
-const PT_FOOT = 40;
+// A fit's margins inside the rack's window, in px. The well's top line and
+// its foot are strips outside that window (style.css `.pt-top`, `.pt-foot`),
+// so a fit keeps no room for them; `contentBox` has a margin of its own.
+const FIT_PAD_X = 20;
+const FIT_PAD_Y = 8;
+// `contentBox`'s own, in rack units.
+const CONTENT_PAD = 18;
 
 // ---- the readable fit (#519) ----
 // A fit used to hold the whole patch whatever that cost, and on a phone held
@@ -15847,24 +15879,26 @@ function fitRead() {
   }
   return fitReadZoom;
 }
-/** The room a fit of `box` has: the frame, less a margin and the well's
- *  own chrome (the line along its top, the guess and the thing in hand; the
- *  foot, the camera and the readout; the catalog while open), and the
- *  scope's corner where the box would sit under it. `fitBox` frames in it,
- *  and `fitHolds` asks of it. */
+/** The room a fit of `box` has: the rack's window, less a margin, the
+ *  catalog while it is open, and the scope's corner where the box would sit
+ *  under it. `fitBox` frames in it, and `fitHolds` asks of it. */
 function fitRoom(box) {
   const { w, h } = frameSize();
-  const pad = 20;
   const ins = scopeReserve(box);
-  ins.t = Math.max(ins.t, PT_TOP_LINE);
-  ins.b = Math.max(ins.b, PT_FOOT);
   ins.l = Math.max(ins.l, catalogReserve());
-  const availW = Math.max(80, w - pad * 2 - ins.l - ins.r);
-  const availH = Math.max(80, h - pad * 2 - ins.t - ins.b);
-  return { w, h, pad, ins, availW, availH };
+  const availW = Math.max(80, w - FIT_PAD_X * 2 - ins.l - ins.r);
+  const availH = Math.max(60, h - FIT_PAD_Y * 2 - ins.t - ins.b);
+  return { w, h, ins, availW, availH };
+}
+/** The top of the modules a view from `x0` to `x1` (rack units) shows whole
+ *  across, with `contentBox`'s margin over it; `box`'s own when it shows
+ *  none. */
+function topShown(box, x0, x1) {
+  const tops = [...rackBoxes.values()].filter((b) => b.x >= x0 && b.x + b.w <= x1).map((b) => b.y);
+  return tops.length ? Math.max(box.y, Math.min(...tops) - CONTENT_PAD) : box.y;
 }
 function fitBox(box, animate, coMotion, whole = true) {
-  const { w, h, pad, ins, availW, availH } = fitRoom(box);
+  const { w, h, ins, availW, availH } = fitRoom(box);
   // What it takes to hold the box, and no less than the readable fit: past
   // that the patch pans rather than shrinking out of reading.
   const contain = clamp(
@@ -15880,17 +15914,18 @@ function fitBox(box, animate, coMotion, whole = true) {
   allowZoomBelow(Math.min(z, view.zoom));
   // Centre in what is left, not in the whole frame: the reserve is only a
   // reserve if the content is actually placed beside it.
-  const cx = pad + ins.l + availW / 2;
-  const cy = pad + ins.t + availH / 2;
+  const cx = FIT_PAD_X + ins.l + availW / 2;
+  const cy = FIT_PAD_Y + ins.t + availH / 2;
   const t = { zoom: z, x: box.x + box.w / 2 - cx / z, y: box.y + box.h / 2 - cy / z };
   // A patch wider than the well at the readable fit shows where it starts,
   // its sources and what they feed first, as anything read from left to
   // right opens at its beginning: its end is the amp and OUT, the same on
   // every patch, and the face there is the sound in hand's in the menu bar.
   // A taller one shows its top, where the signal path runs (modulators hang
-  // below it).
-  if (box.w * z > availW + 1) t.x = box.x - (pad + ins.l) / z;
-  if (box.h * z > availH + 1) t.y = box.y - (pad + ins.t) / z;
+  // below it): the top of what is shown, or a branch that starts further
+  // along would open a small well on bare panel, its first modules under it.
+  if (box.w * z > availW + 1) t.x = box.x - (FIT_PAD_X + ins.l) / z;
+  if (box.h * z > availH + 1) t.y = (whole ? topShown(box, t.x + ins.l / z, t.x + (w - EDGE_CUT) / z) : box.y) - (FIT_PAD_Y + ins.t) / z;
   // …but the reserve is the weaker of the two promises. At the floor the patch
   // can be bigger than what the reserve leaves, and centring it in a box it
   // overflows spills it equally both ways — half of that spill going straight
@@ -15899,8 +15934,8 @@ function fitBox(box, animate, coMotion, whole = true) {
   // held inside the frame, and the reserve gets whatever is left. A plate under
   // the glass is a nuisance; a plate off the edge is gone.
   const fit = (lo, hi, v) => (lo <= hi ? clamp(v, lo, hi) : v);
-  t.x = fit(box.x + box.w - (w - pad) / z, box.x - pad / z, t.x);
-  t.y = fit(box.y + box.h - (h - pad) / z, box.y - pad / z, t.y);
+  t.x = fit(box.x + box.w - (w - FIT_PAD_X) / z, box.x - FIT_PAD_X / z, t.x);
+  t.y = fit(box.y + box.h - (h - FIT_PAD_Y) / z, box.y - FIT_PAD_Y / z, t.y);
   viewUserSet = false;
   // "Fit what you're on" is the player aiming the camera at a module; the
   // whole patch's fit is the camera back at the patch.
@@ -20981,7 +21016,9 @@ function nbSpecPaint(kind, chip) {
   card.style.left = `${Math.max(8, Math.min(window.innerWidth - cw - 8, (cat.width ? cat.right : r.right) + 8))}px`;
 }
 
-/** The well's readout (`#pt-read`, at its foot). Four states:
+/** The well's readout (`#pt-read`, at its foot; on a touch screen, whose
+ *  foot the camera and TEACH fill, a selected module's reads on the well's
+ *  top line: style.css `.pt-read.sel`). Four states:
  *  - something in your hand: what it is, its price and ▶ preview (the armed
  *    line, until it moves to the well's top line);
  *  - a socket chosen from the rack, waiting for a module;
@@ -21039,12 +21076,18 @@ function renderSpecDock() {
     $("pick-chip").classList.remove("armed");
     $("guess-read").classList.remove("held");
   }
+  // Under the model view, what adds up to the belief line in the subtitle
+  // (`beliefParts`): the readout's with nothing selected, and on a phone a
+  // line of the head's (`#belief-parts`, shown there only). At rest, nothing.
+  const parts = modelOn && wb.rack ? beliefParts() : null;
+  const head = $("belief-parts");
+  if (head.dataset.html !== (parts || "")) head.innerHTML = head.dataset.html = parts || "";
   const m = specSubject ? MOD_BY_KIND[specSubject] : null;
   if (m) {
     const p = specParts(m);
     setDock(dock, "pt-read open",
-      `<div class="pr-line"><span class="pr-name">${esc(m.name)}</span>` +
-      `<span class="pr-says">${esc(m.blurb)}</span></div>` +
+      `<div class="pr-line"><span class="pr-words"><span class="pr-name">${esc(m.name)}</span> ` +
+      `<span class="pr-says">${esc(m.blurb)}</span></span></div>` +
       `<div class="pr-more">` +
       `<div class="sd-id">${specGlyph(m)}<div class="sd-idtext"><div class="panel-label sd-name">${esc(m.name)}</div>` +
       `<div class="sd-ports mono">${esc(p.ports)}</div></div></div>` +
@@ -21057,11 +21100,8 @@ function renderSpecDock() {
   const key = plateHover ?? plateSel;
   const mod = key != null ? wb.rack?.modules.find((x) => x.key === key) : null;
   if (!mod) {
-    // Under the model view, with nothing selected: what adds up to the
-    // belief line in the subtitle (`beliefParts`). At rest, nothing.
-    const parts = modelOn && wb.rack ? beliefParts() : null;
-    setDock(dock, parts ? "pt-read sel model" : "pt-read rest", parts
-      ? `<div class="pr-line"><span class="pr-name">the patch</span><span class="pr-says pr-belief">${parts}</span></div>`
+    setDock(dock, parts ? "pt-read sel model patch" : "pt-read rest", parts
+      ? `<div class="pr-line"><span class="pr-words"><span class="pr-name">the patch</span> <span class="pr-says pr-belief">${parts}</span></span></div>`
       : "");
     return;
   }
@@ -21074,12 +21114,13 @@ function renderSpecDock() {
   const model = modelOn && !empty ? moduleModelHTML(mod) : "";
   const wired = empty ? "" : wiredSentence(mod);
   setDock(dock, `pt-read sel${model ? " model" : ""}`,
-    `<div class="pr-line"><span class="pr-name">${esc(name)}</span>` +
-    (which && !empty ? `<span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
-    (says ? `<span class="pr-says">${esc(says)}</span>` : "") +
-    (isModuleLocked(mod) ? `<span class="pr-lock mono">locked</span>` : "") +
-    (wired ? `<span class="pr-wired">${esc(wired)}</span>` : "") +
-    (without.why && without.key === mod.key ? `<span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    `<div class="pr-line"><span class="pr-words"><span class="pr-name">${esc(name)}</span>` +
+    (which && !empty ? ` <span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
+    (says ? ` <span class="pr-says">${esc(says)}</span>` : "") +
+    (isModuleLocked(mod) ? ` <span class="pr-lock mono">locked</span>` : "") +
+    (wired ? ` <span class="pr-wired">${esc(wired)}</span>` : "") +
+    (without.why && without.key === mod.key ? ` <span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    `</span>` +
     (!$("out-without").hidden && without.key === mod.key ? `<span class="sr-only">Dashed at OUT: the sound without it, measured.</span>` : "") +
     `</div>` +
     model);
@@ -21090,9 +21131,15 @@ function renderSpecDock() {
  *  them otherwise announced again. */
 function setDock(dock, cls, html) {
   if (dock.className !== cls) dock.className = cls;
+  // A module selected: where its line reads along the well's top, the
+  // guess's line steps aside for it (style.css `.read-on`).
+  $("rack-frame").classList.toggle("read-on", cls.includes("sel") && !cls.includes("patch"));
   if (dock.dataset.html !== html) {
     dock.innerHTML = html;
     dock.dataset.html = html;
+    // The whole of it on hover, where two lines cannot hold it.
+    const said = dock.querySelector(".pr-words");
+    if (said) said.title = said.textContent;
   }
 }
 

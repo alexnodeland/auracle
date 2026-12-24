@@ -66,8 +66,9 @@ engine's record of that breeding, so it shows at rest. Edit the sound and it
 goes, since the patch is no longer the one that was bred; **undo to as
 opened** brings it back.
 
-**What to do next,** a small amber line at the head's top right, and pressing
-it does the step it names:
+**What to do next,** a small amber line at the head's top right (a button 44 px
+tall on a touch screen, beside the name on a phone), and pressing it does the
+step it names:
 
 - *Teach it your taste: 6 quick picks ▸* before your first pick, and *3 more
   picks and it refits ▸* until the first refit, both taking you to EVOLVE.
@@ -186,7 +187,8 @@ modules lie past it (*‹ 2*, *3 ›*); a press brings the nearest one in (the
 amp with OUT and its face, as one). A patch
 too big for the well at the size its names read (a big patch, a phone) opens
 at that size showing where it starts, and the rest past the right edge: drag
-to it, press *n ›*, or press **MAP** for the whole patch.
+to it, press *n ›*, or press **MAP** for the whole patch. The rack stops short
+of a count, so no module's name runs under it.
 
 **The model's guess,** along the well's top once the model has fitted your
 taste: *GUESS · REVERB*, then its reason in the model's italic, then how
@@ -195,6 +197,9 @@ likely it guesses you'd pick the patch with it over the patch as it is:
 ```text
 GUESS · REVERB   it moves toward still, as your picks lean · 67% · leaning
 ```
+
+Hover the line to read the whole of it where the well is too narrow; on a
+phone swipe it sideways.
 
 The module itself is drawn dashed amber at its place in the patch: above the
 cable it would be patched into, over the empty socket it would fill, or under
@@ -257,7 +262,9 @@ socket's scope), how many sockets are lit, and what happens at the socket
 under the pointer (*insert after filter*). **✕** or <kbd>Esc</kbd> puts it
 down. [Adding a module](../wiring.md).
 
-**The foot.** Along the well's bottom:
+**The foot.** Along the well's bottom, a strip of its own under the rack, as
+the line along the top is one over it: a module you drag past either is hidden
+there, and **FIT** frames the patch between the two.
 
 - **The camera,** bottom left: **FIT**, **−**, **+**, **MAP**, and the
   layout's **▾** (chain, compact, by hand; snap to the grid and reset positions
@@ -278,8 +285,10 @@ down. [Adding a module](../wiring.md).
   says nothing of it. Pointed at in the
   catalog, a module's longer description opens over the well's bottom edge:
   its ports, what it arrives set to, and what is heard, and, while you hold
-  <kbd>⌥</kbd>, how your taste leans on it. Where the foot is narrow (beside
-  the catalog, or in a narrow window) its parts stack and it scrolls.
+  <kbd>⌥</kbd>, how your taste leans on it. It takes two lines at most; hover
+  it for the whole of a longer one. In a window under 1000 px wide, and on a
+  touch screen, the selected module's line is along the well's top instead,
+  over the guess's, and scrolls when it is longer.
 - **TEACH · 6 PICKS ▸,** bottom right, while a pair is dealt: see
   [TEACH](#teach).
 
@@ -341,17 +350,21 @@ one), and says so.
 **Each module's edge** is tinted by which way your taste leans on its family:
 amber toward, red away, stronger where the model is surer. A family it has
 only a guess about, or too little evidence for, gets no tint, and when no
-module's family is settled the model says so in the well's top right: *no
+module's family is settled the model says so along the well's top: *no
 settled lean on anything in this patch yet*.
 
-**What each kind is worth,** in the well's top right: one chip for each family
-of module the patch holds, with what one more of that family is worth to the
+**What each kind is worth,** along the well's top, after the guess's line (on
+a phone, before it): one chip for each family of module the patch holds, with what one more of that family is worth to the
 model, in the same units as the readout's parts (*filtering +0.12*). It is a
 chip per family, never per module: the model counts how many filters a patch
 has, not which is which, so two filters share one figure (*VCOs −0.07 · shared
 by 2*), the same wherever they sit. A figure the model isn't sure of is dashed
 and says *a guess*; a family too thin to price gets no chip. It is the price
-the catalog quotes for a module in your hand.
+the catalog quotes for a module in your hand. The settled ones come first, and
+in each kind the ones worth most, for or against. A row wider than the well
+fades at its edge and scrolls sideways: turn the wheel over it, swipe it, or
+reach it with <kbd>Tab</kbd> and press <kbd>←</kbd> <kbd>→</kbd>. While a
+module is in your hand the well's top line is about that instead.
 
 The edges, the chips and a selected module's note all read one style: the
 one that rates the patch highest, which the readout names.
@@ -397,10 +410,14 @@ the other way round).
 
 ## On a touch screen
 
-On a phone held upright the head is stacked over the well (the name, what the
-patch is made of, then the acts on one line), and the readout takes its own
-line over the camera at the well's foot. With the keys up the well is short,
-and keeps only the rack: the words and the well's foot come back when the keys
+On a phone held upright the head is stacked over the well (the name with what
+to do next beside it, what the patch is made of, then the acts); on its side
+they share a row. The foot holds the camera and **TEACH**, and the selected
+module's line reads along the well's top. Under
+[the model view](#the-model-view-in-patch) what adds up to the belief line is
+under it in the head, on a line you can swipe, and the chips lead the well's
+top line. With the keys up the well is short, and keeps only the rack and that
+line: the words under the name and the well's foot come back when the keys
 go. The patch opens at the size its names read, showing where it starts:
 swipe across the well for the rest. Two fingers on the patch zoom it. On a phone on
 its side the catalog (**ADD MODULE**) is the screen's height.
