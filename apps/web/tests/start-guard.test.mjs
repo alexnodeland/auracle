@@ -27,15 +27,17 @@ function tab({ keeps = "yes" } = {}) {
 }
 
 /** One load of the page in `t`. `server` is what a HEAD of the page comes to:
- *  "answers", "refuses", an HTTP status, or "hangs". `parsed` false is a body
- *  still on its way. */
+ *  "answers", "refuses", an HTTP status, or "hangs", or a list of them, one
+ *  for each time it is asked. `parsed` false is a body still on its way. */
 function page(t, { server = "answers", parsed = true } = {}) {
-  const el = (id) => ({ id, dataset: {}, textContent: "", inert: false, classes: [], focused: 0, classList: { add(c) { this.of.push(c); }, of: null }, focus() { this.focused++; } });
-  const [boot, app, line, button] = ["boot", "app", "boot-lost", "boot-reload"].map(el);
+  const el = (id) => ({ id, dataset: {}, textContent: "", inert: false, hidden: false, classes: [], focused: 0, classList: { add(c) { this.of.push(c); }, of: null }, focus() { this.focused++; } });
+  const [boot, app, line, button, status] = ["boot", "app", "boot-lost", "boot-reload", "boot-status"].map(el);
   boot.classList.of = boot.classes;
+  boot.querySelectorAll = (of) => (of === "[data-wait]" ? [status] : assert.fail(of));
+  button.hidden = true; // as the page has it
   line.dataset.lost = "it did not load";
   const ready = [];
-  const p = { reloads: 0, asked: [], timers: [], hears: [], boot, app, line, button, parsed };
+  const p = { reloads: 0, asked: [], timers: [], hears: [], boot, app, line, button, status, parsed };
   const window = {
     addEventListener: (type, fn, capture = false) => { p.hears.push({ type, fn, capture }); },
     removeEventListener: (type, fn, capture = false) => { p.hears = p.hears.filter((h) => !(h.type === type && h.fn === fn && h.capture === capture)); },
@@ -47,9 +49,10 @@ function page(t, { server = "answers", parsed = true } = {}) {
   };
   const fetch = (url, how) => {
     p.asked.push([url, how.method, how.cache]);
-    if (server === "refuses") return Promise.reject(new TypeError("Failed to fetch"));
-    if (server === "hangs") return new Promise(() => {});
-    return Promise.resolve({ ok: server === "answers" });
+    const says = Array.isArray(server) ? server[p.asked.length - 1] : server;
+    if (says === "refuses") return Promise.reject(new TypeError("Failed to fetch"));
+    if (says === "hangs") return new Promise(() => {});
+    return Promise.resolve({ ok: says === "answers" });
   };
   new Function("window", "document", "sessionStorage", "fetch", "location", "setTimeout", "console", guard)(
     window, document, t.storage, fetch,
@@ -58,6 +61,8 @@ function page(t, { server = "answers", parsed = true } = {}) {
     { error() {} },
   );
   p.start = window.__aurStart;
+  /** The timers of `ms` set so far come due. */
+  p.pass = (ms) => p.timers.filter((x) => x.ms === ms).forEach((x) => { p.timers.splice(p.timers.indexOf(x), 1); x.fn(); });
   p.parse = () => { p.parsed = true; ready.splice(0).forEach((fn) => fn()); };
   p.said = () => line.textContent !== "";
   p.leave = () => p.hears.filter((h) => h.type === "beforeunload").forEach((h) => h.fn());
@@ -71,6 +76,8 @@ function page(t, { server = "answers", parsed = true } = {}) {
   return p;
 }
 const settle = () => new Promise((r) => setImmediate(r));
+// The pause before the server is asked a second time.
+const AGAIN_MS = Number(guard.match(/AGAIN_MS = (\d+)/)[1]);
 
 test("the first failure reloads the page, once, and says nothing", async () => {
   const p = page(tab());
@@ -131,11 +138,27 @@ test("a page being left or reloaded fails nothing, unless it is still here five 
   p.start.lost("canceled too");
   await settle();
   assert.deepEqual([p.reloads, p.said(), t.kept.size, p.asked.length], [0, false, 0, 0]);
-  assert.deepEqual(p.timers.map((x) => x.ms), [5000, 5000]);
+  assert.deepEqual(p.timers.map((x) => x.ms), [5000]);
   // The link was a download: the page stays, without what was canceled.
-  for (const x of p.timers.splice(0)) x.fn();
+  p.pass(5000);
   await settle();
   assert.equal(p.reloads, 1);
+});
+
+test("a page that began to go and stayed is a page like any other, five seconds on", async () => {
+  // The link was a download, with nothing lost: main.js was told for the rest
+  // of the visit that the page was on its way out, and raised no renderers.
+  const p = page(tab());
+  p.leave();
+  assert.equal(p.start.ending(), true);
+  p.leave(); // a second link, before the first is settled
+  p.timers.shift().fn();
+  assert.equal(p.start.ending(), true, "the second is still going");
+  p.pass(5000);
+  assert.equal(p.start.ending(), false);
+  p.start.lost("gone");
+  await settle();
+  assert.equal(p.reloads, 1, "what is lost now is heard at once");
 });
 
 test("a page left while the server is being asked for it is not pulled back, and keeps its retry", async () => {
@@ -149,7 +172,7 @@ test("a page left while the server is being asked for it is not pulled back, and
   // Still here after all, the link was a download: the server is asked again,
   // and the page has its reload.
   assert.deepEqual(p.timers.map((x) => x.ms), [1000, 5000]);
-  p.timers[1].fn();
+  p.pass(5000);
   await settle();
   assert.equal(p.asked.length, 2);
   assert.equal(p.reloads, 1);
@@ -159,6 +182,8 @@ test("a page left while the server does not answer says nothing on its way out",
   const p = page(tab(), { server: "refuses" }); // the browser drops the question as the page goes
   p.start.lost("gone");
   p.leave();
+  await settle();
+  p.pass(AGAIN_MS);
   await settle();
   assert.deepEqual([p.reloads, p.said()], [0, false]);
 });
@@ -186,6 +211,17 @@ test("a file lost as the page is left keeps the veil too: the page may still be 
   assert.equal(p.start.up(), false);
 });
 
+test("a start has failed from the first loss heard, and not because the page is left: the app is not started behind the message", () => {
+  // The head's other script asks, before it starts main.js: with the
+  // stylesheet lost the engine came up behind the message, and set a save it
+  // could not read aside again.
+  const p = page(tab());
+  p.leave();
+  assert.equal(p.start.failed(), false);
+  p.start.lost("style.css");
+  assert.equal(p.start.failed(), true);
+});
+
 test("a page is done with once its start has failed, or once it is being left, and not before", async () => {
   // What the browser cuts off then (the voices' worklet, in Safari) is no
   // failure of its own: main.js asks before it throws one.
@@ -208,12 +244,39 @@ test("once the veil is down the guard listens for nothing", () => {
   assert.deepEqual(p.hears, []);
 });
 
-for (const server of ["refuses", 503]) {
-  test(`a server that ${server === 503 ? "answers with an error" : "cannot be reached"} is not reloaded into: the failure is said at once`, async () => {
+test("the question lost on its way, as the file was, is asked once more, and the page has its reload", async () => {
+  const p = page(tab(), { server: ["refuses", "answers"] });
+  p.start.lost("gone");
+  await settle();
+  assert.deepEqual([p.asked.length, p.reloads, p.said()], [1, 0, false]);
+  p.pass(AGAIN_MS);
+  await settle();
+  assert.deepEqual(p.asked, Array(2).fill(["http://here/?seed=1", "HEAD", "no-store"]));
+  assert.deepEqual([p.reloads, p.said()], [1, false]);
+});
+
+test("both questions are within the one second: a second that is not answered is not waited on past it", async () => {
+  const p = page(tab(), { server: ["refuses", "hangs"] });
+  p.start.lost("gone");
+  await settle();
+  p.pass(AGAIN_MS);
+  await settle();
+  assert.equal(p.said(), false);
+  assert.deepEqual(p.timers.map((x) => x.ms), [1000], "one clock, from the first question");
+  p.pass(1000);
+  await settle();
+  assert.deepEqual([p.reloads, p.said()], [0, true]);
+});
+
+for (const [server, asked] of [["refuses", 2], [503, 1]]) {
+  test(`a server that ${server === 503 ? "answers with an error" : "cannot be reached, asked twice,"} is not reloaded into: the failure is said`, async () => {
     const t = tab();
     const p = page(t, { server });
     p.start.lost("gone");
     await settle();
+    p.pass(AGAIN_MS);
+    await settle();
+    assert.equal(p.asked.length, asked);
     assert.equal(p.reloads, 0);
     assert.equal(p.said(), true);
     assert.equal(t.kept.size, 0, "RELOAD keeps its retry");
@@ -226,7 +289,7 @@ test("a server that never answers is waited on for a second, not for good", asyn
   await settle();
   assert.equal(p.said(), false);
   assert.deepEqual(p.timers.map((t) => t.ms), [1000]);
-  p.timers[0].fn();
+  p.pass(1000);
   await settle();
   assert.equal(p.said(), true);
   assert.equal(p.reloads, 0);
@@ -249,7 +312,7 @@ for (const keeps of ["throws", "drops"]) {
 }
 
 test("what it says: the line in the live region, RELOAD focused, and nothing behind the veil to reach", async () => {
-  const p = page(tab(), { server: "refuses", parsed: false });
+  const p = page(tab(), { server: 503, parsed: false });
   p.start.lost("main.js");
   await settle();
   assert.equal(p.said(), false, "the body is still on its way");
@@ -259,13 +322,16 @@ test("what it says: the line in the live region, RELOAD focused, and nothing beh
   assert.equal(p.button.focused, 1);
   assert.equal(p.app.inert, true);
   assert.equal(p.boot.inert, false);
+  // Out of sight with no stylesheet to put it there, which may be what was
+  // lost: the rest of the page, and what the veil said while it waited.
+  assert.deepEqual([p.app, p.status, p.boot, p.line, p.button].map((e) => e.hidden), [true, true, false, false, false]);
 });
 
 test("no key reaches the app once the failure is said, whoever else listens where the guard does; before that every key does", async () => {
   // main.js and shell.js listen on the window too, in the capture phase:
   // stopping the event there stops only the listeners further in. The guard
   // is asked first because it listens first, as the head runs.
-  const p = page(tab(), { server: "refuses" });
+  const p = page(tab(), { server: 503 });
   for (const type of ["keydown", "keyup"]) assert.equal(p.key(type), true);
   p.start.lost("worker.js");
   for (const type of ["keydown", "keyup"]) assert.equal(p.key(type), true, "nothing is said yet");

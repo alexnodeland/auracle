@@ -21,15 +21,15 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAllBMVEUAAAANDRENDRAMDRAODhENDRANDRALDRAMDRAKDhEMDRAQFBVEb1VzwI+J56pyv45EblUbJiF2xpOO8LF1xZMaJSF6zJg0U0ISGBg1VEN6zZgPExQUGxoUHBt7zplDbVQTEhJ+XDB9WzA1VUNyvo6I5qr/tFQTGRmI5al8WjATGhk2V0V7z5lDbVM2VkR0xJEZJCBxvY2YHAK6AAAACnRSTlMATMr5S1DLyfhKeVT+GQAAAKhJREFUGNNVj9kSgjAMRcOiSFhEUnZZLLuC6P//nKUyo9yHTOekaU8AFFXDLZqqAyi4ywGOolq247pnzxJHA8T9i08yLEA8gej7FEZxnKTEMkQBbAqv63heUCmBQxFWN15hTY0ELcXIu45jT8M/GPG+AYcSrPhY4WMb8SjN5aMTzRJYjIq6758TLeu3QixgX7HltYqt6lnZtMN7zqS6vl/OBNCN3/qGCR969BD9CTRaTAAAAABJRU5ErkJggg==">
 <link rel="preload" href="fonts/jost-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plexmono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<!-- A start that fails: a file the app cannot do without did not arrive (one
-     of main.js's modules or main.js itself, heard below; the engine's worker
-     or the engine, which main.js hears, `startLost`). Inline, because it must
-     work when every other script is lost. The first failure reloads the page,
-     once, if the server still answers: a new page asks for every file again,
-     whichever it was. One that fails again, or with no server to ask, says so
-     on the boot veil, with RELOAD. No clock decides that a start has failed:
-     a slow file is waited for, however long it takes.
+<!-- A start that fails: a file the app cannot do without did not arrive (the
+     stylesheet, one of main.js's modules or main.js itself, heard below; the
+     engine's worker or the engine, which main.js hears, `startLost`). Inline,
+     because it must work when every other script is lost, and before the first
+     file it hears of. The first failure reloads the page, once, if the server
+     still answers: a new page asks for every file again, whichever it was. One
+     that fails again, or with no server to ask, says so on the boot veil, with
+     RELOAD. No clock decides that a start has failed: a slow file is waited
+     for, however long it takes.
      Unit-tested as it stands here: tests/start-guard.test.mjs. -->
 <script id="start-guard">
 window.__aurStart = (function () {
@@ -39,8 +39,12 @@ window.__aurStart = (function () {
   // reloads itself with the mark up, nor where the mark cannot be kept, so it
   // cannot go round.
   var MARK = "auracle-start-retried";
-  // How long the server has to answer before the failure is said instead.
+  // How long the server has to answer before the failure is said instead, and
+  // the pause before it is asked again, inside that second, when the question
+  // is lost as the file was: a server too busy to take one drops the other,
+  // and one asked again at once.
   var ANSWER_MS = 1000;
+  var AGAIN_MS = 250;
   // How long a page being left has to go before a failure on it is believed.
   var LEAVE_MS = 5000;
   var over = false; // the veil is down, or this page's failure is seen to
@@ -50,13 +54,22 @@ window.__aurStart = (function () {
   // on its way, which is no file lost: unheeded, it said so on the veil until
   // the next page came. It still does on an iPhone or iPad, where Safari
   // sends no `beforeunload` and `pagehide` only as the next page comes: too
-  // late, and nothing else says the page is going.
-  var leaving = false;
-  function onLeave() { leaving = true; }
+  // late, and nothing else says the page is going. A page still here LEAVE_MS
+  // after it began to go is staying (the link was a download), and what waited
+  // on that goes on. How many times it has begun to go, of late:
+  var leaving = 0;
+  var waiting = [];
+  function onLeave() {
+    leaving++;
+    setTimeout(function () {
+      leaving--;
+      if (!leaving) waiting.splice(0).forEach(function (then) { then(); });
+    }, LEAVE_MS);
+  }
   window.addEventListener("beforeunload", onLeave);
-  // Once the failure is said no key reaches the app (⌘K's list opens over the
-  // veil). Listened for here, before any script of the app's runs, and
-  // stopped for every listener after: the app's own are on the window too.
+  // Once the failure is said no key reaches the app (⌘K's list would open
+  // behind the veil). Listened for here, before any script of the app's runs,
+  // and stopped for every listener after: the app's own are on the window too.
   // What the browser does with a key is left alone, so Enter and Space still
   // press RELOAD.
   function onKey(e) { if (said) e.stopImmediatePropagation(); }
@@ -75,12 +88,16 @@ window.__aurStart = (function () {
   function unmark() {
     try { sessionStorage.removeItem(MARK); } catch (e) {}
   }
+  function after(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
   // Asked before the reload: with no server to answer, the reload would put
   // the browser's own error page where the veil is.
+  function ask() {
+    return fetch(location.href, { method: "HEAD", cache: "no-store" }).then(function (r) { return r.ok; });
+  }
   function answers() {
     return Promise.race([
-      fetch(location.href, { method: "HEAD", cache: "no-store" }).then(function (r) { return r.ok; }, function () { return false; }),
-      new Promise(function (done) { setTimeout(function () { done(false); }, ANSWER_MS); }),
+      ask().catch(function () { return after(AGAIN_MS).then(ask); }).catch(function () { return false; }),
+      after(ANSWER_MS).then(function () { return false; }),
     ]);
   }
   function say() {
@@ -95,14 +112,17 @@ window.__aurStart = (function () {
     line.textContent = line.dataset.lost;
     button.onclick = function () { location.reload(); };
     // Nothing behind the veil works, so the button is all there is to reach.
-    Array.prototype.forEach.call(document.body.children, function (el) { if (el !== veil) el.inert = true; });
+    // Out of sight as well (`hidden`), and so is what the veil said while it
+    // waited: the stylesheet may be what was lost, and with none the whole
+    // page is laid out above the message.
+    Array.prototype.forEach.call(document.body.children, function (el) { if (el !== veil) el.inert = el.hidden = true; });
+    Array.prototype.forEach.call(veil.querySelectorAll("[data-wait]"), function (el) { el.hidden = true; });
+    button.hidden = false;
     button.focus();
   }
-  // `then`, once it is sure the page is not on its way out: it is still here
-  // LEAVE_MS after it began to go (the link was a download).
+  // `then`, once it is sure the page is not on its way out.
   function ifStaying(then) {
-    if (!leaving) return then();
-    setTimeout(function () { leaving = false; then(); }, LEAVE_MS);
+    if (leaving) waiting.push(then); else then();
   }
   function retry() {
     answers().then(function (ok) {
@@ -136,12 +156,15 @@ window.__aurStart = (function () {
       window.removeEventListener("keyup", onKey, true);
       return true;
     },
+    // Has this page's start failed? The app is not started behind the message.
+    failed: function () { return failed; },
     // Is this page done with, its start failed or the page on its way out?
     // What the browser cuts off then is no failure of its own.
-    ending: function () { return failed || leaving; },
+    ending: function () { return failed || leaving > 0; },
   };
 })();
 </script>
+<link rel="stylesheet" href="style.css" onerror="window.__aurStart.lost('style.css did not load')">
 <!-- Boot. There was a gate here that refused to start the engine on a
      phone, and a notice for a window under 1000 px; a phone and a narrow
      window have layouts of their own now (#134), and every size boots. -->
@@ -155,6 +178,7 @@ window.__aurStart = (function () {
   // own hash (www/stamppage.py), and the dev server sends no-store.
   var main = "main.js";
   var start = function (build) {
+    if (window.__aurStart.failed()) return; // the stylesheet was lost
     window.__aurBuild = build;
     // faces.js and vessel.js are imported by vessel.js and live-face.js by
     // their bare names, and a bare name carries no stamp: it would be a
@@ -1223,15 +1247,15 @@ window.__aurStart = (function () {
     <!-- Written once the save says whether this is a first visit or a
          return: by the head's script from these two, then by main.js from
          the init's own pool size (BOOT_POOL) if they differ. -->
-    <div class="boot-sub" id="boot-sub" data-first="listening to 40 sounds: you start as soon as the first 8 land" data-return="restoring your bank &amp; taste…">&nbsp;</div>
-    <canvas class="boot-field" id="boot-field"></canvas>
-    <div class="boot-meter"><div id="boot-fill" class="boot-fill"></div></div>
-    <div id="boot-status" class="boot-status mono">warming up the engine…</div>
-    <!-- A start that failed: the line and RELOAD take the place of the wait
-         (the head's `__aurStart`). The second line is main.js's, for a file
-         lost once the veil is down (`startLost`). -->
+    <div class="boot-sub" id="boot-sub" data-wait data-first="listening to 40 sounds: you start as soon as the first 8 land" data-return="restoring your bank &amp; taste…">&nbsp;</div>
+    <canvas class="boot-field" id="boot-field" data-wait></canvas>
+    <div class="boot-meter" data-wait><div id="boot-fill" class="boot-fill"></div></div>
+    <div id="boot-status" class="boot-status mono" data-wait>warming up the engine…</div>
+    <!-- A start that failed: the line and RELOAD take the place of the wait,
+         what is marked `data-wait` (the head's `__aurStart`). The second line
+         is main.js's, for a file lost once the veil is down (`startLost`). -->
     <p class="boot-lost" id="boot-lost" role="alert" data-lost="Auracle didn’t load. Check your connection, then reload." data-part="Part of Auracle didn’t load. Check your connection, then reload."></p>
-    <button class="hw-btn small boot-reload" id="boot-reload" type="button" aria-describedby="boot-lost">reload</button>
+    <button class="hw-btn small boot-reload" id="boot-reload" type="button" aria-describedby="boot-lost" hidden>reload</button>
   </div>
 </section>
 

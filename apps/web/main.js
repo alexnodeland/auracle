@@ -2733,6 +2733,9 @@ worker.onmessage = (e) => {
       // remaining patches land behind it; the fill loop yields to the worker's
       // message queue, so everything below is serviced while it runs.
       dropBootVeil();
+      // The start has failed (`dropBootVeil`), and the veil says so: nothing is
+      // dealt, said or opened behind it. The warm start came up over it.
+      if (!booted) break;
       applyStatus(m.status);
       // Sounds kept safe for a recording are listed in the pool's tab.
       if (pendingRepair && pendingRepair.held) send({ type: "held_sounds" });
@@ -2838,6 +2841,7 @@ worker.onmessage = (e) => {
       bootPct = 100;
       $("boot-fill").style.width = "100%";
       dropBootVeil();
+      if (!booted) break; // as `playable`: the start has failed
       mark("pool-full", { pool: m.status && m.status.pool }, { once: true });
       applyStatus(m.status);
       fillPool = m.status.pool;
