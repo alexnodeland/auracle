@@ -513,6 +513,9 @@ for (const { width, height, form } of ZAP_SIZES) {
 }
 
 test.describe("a desk, 1440 × 900", () => {
+  // Said, not left to the project: WebKit's is an iPhone's.
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false });
+
   test("at 1440 × 900 ⚡ in the menu bar has its words and STOP, nothing in the bar moves for it, and the lamp is no button", async ({ page, app }) => {
     await app.holdRequests("refine_from");
     await app.boot({ warmed: false });
