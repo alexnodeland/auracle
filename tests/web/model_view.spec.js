@@ -5,8 +5,9 @@
 // rates it (letting go puts the order back); TASTE's side of its toggle;
 // EVOLVE's guess for the pair before you pick, on the card it favours; under
 // a finger, whose CIRCUIT and PATCH are taller, it reads whole under them, in
-// the well that would cut it off (820 × 1106, 390 × 844, 844 × 390, 874 × 330,
-// 740 × 360, 667 × 331, 568 × 320).
+// the well that would cut it off, at the longest guess the page writes (820 ×
+// 1106, 390 × 844, 844 × 390, 874 × 330, 740 × 360, 720 × 360, 667 × 331, 568 ×
+// 320, and with a notch 874 × 330 and 812 × 375).
 // ⌥'s keydown lights MODEL's LED halfway at once (#305), full with the view.
 // Another key during the hold cancels it, so ⌥↑ never flashes it; a text
 // field and a modal dialog keep ⌥; the window's blur ends it, and Esc does
@@ -14,7 +15,7 @@
 // first). A tapped view is remembered across a reload, and PATCH's old LEANS
 // switch, left on, comes back as one. Its words say "the model view", never
 // "lens" (www/brand/voice.md).
-const { test, expect, goLevel, bankTab, modelView } = require("./fixtures");
+const { test, expect, goLevel, bankTab, modelView, notch } = require("./fixtures");
 const { rackAtRest } = require("./patch_page");
 const fs = require("fs");
 const path = require("path");
@@ -264,33 +265,63 @@ test("under the model view TASTE shows its side of the toggle, and EVOLVE its gu
 
 /** The guess on EVOLVE's card, against the buttons over it and the well it
  *  stands in, which hides what passes the inside of its border (at 874 × 330
- *  the guess lost its own lower edge there). It is as tall as its lines, so
- *  what can be cut of its words is their width. */
+ *  the guess lost its own lower edge there); and its words against its own
+ *  sides. It is as tall as its lines, and how tall a line's words are said to
+ *  be is the browser's (Firefox's stand past a line set close). */
 const GUESS_BOX = () => {
   const guess = [...document.querySelectorAll(".duel-guess")].find((el) => el.textContent);
   const well = guess.closest(".duel-well");
   const box = (el) => el.getBoundingClientRect();
   const g = box(guess);
+  const range = document.createRange();
+  range.selectNodeContents(guess);
+  const words = range.getBoundingClientRect();
   const left = box(well).left + well.clientLeft;
   const top = box(well).top + well.clientTop;
   return {
     underTheButtons: g.top >= box(well.querySelector(".duel-corner")).bottom,
     inItsWell: g.left >= left && g.right <= left + well.clientWidth && g.bottom <= top + well.clientHeight,
-    whole: guess.scrollWidth <= guess.clientWidth,
+    whole: words.left >= g.left && words.right <= g.right,
   };
 };
 
-for (const [width, height] of [[820, 1106], [390, 844], [844, 390], [874, 330], [740, 360], [667, 331], [568, 320]]) {
+/** EVOLVE's guess, all but certain, up on its card: the engine's own answer
+ *  for the pair rewritten, the words the page's, the longest it writes. (The
+ *  seed's own guess was three letters shorter, and at 740 × 360 a sure one
+ *  lost its first two.) */
+async function surestGuess(page, app) {
+  await app.teach(6);
+  await app.amend({ type: "duel_pred", pre: true }, { pred: 0.999 });
+  await goLevel(page, "evolve");
+  await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 60_000 });
+  await modelView(page, true);
+  await app.engine((timeout) => expect(page.locator(".duel-guess:visible")).toHaveText("it guesses this · 100% · fairly sure", { timeout }), { ms: 30_000 });
+}
+
+for (const [width, height] of [[820, 1106], [390, 844], [844, 390], [874, 330], [740, 360], [720, 360], [667, 331], [568, 320]]) {
   test.describe(`a touch screen, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
-    test(`at ${width} × ${height} EVOLVE's guess reads whole on its card, under CIRCUIT and PATCH`, async ({ page, app }) => {
+    test(`at ${width} × ${height} EVOLVE's guess reads whole on its card at its longest, under CIRCUIT and PATCH`, async ({ page, app }) => {
       await app.boot();
-      await app.teach(6);
-      await goLevel(page, "evolve");
-      await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 60_000 });
-      await modelView(page, true);
-      await app.engine((timeout) => expect(page.locator(".duel-guess:visible")).toHaveCount(1, { timeout }), { ms: 30_000 });
+      await surestGuess(page, app);
+      expect(await page.evaluate(GUESS_BOX)).toEqual({ underTheButtons: true, inItsWell: true, whole: true });
+    });
+  });
+}
+
+// A notch narrows the cards and not the screen: at 812 px wide, 50 a side of
+// it, the guess lost 16 px of its first words.
+for (const [width, height, px] of [[812, 375, 50], [874, 330, 62]]) {
+  test.describe(`a phone with a notch on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`with a ${px} px notch at ${width} × ${height} EVOLVE's guess reads whole on its card at its longest`, async ({ page, app, browserName }) => {
+      // eslint-disable-next-line playwright/no-skipped-test -- a notch is Chromium's safe-area override (CDP), and no other browser has one
+      test.skip(browserName !== "chromium", "a notch is Chromium's safe-area override (CDP)");
+      await app.boot();
+      await notch(page, px);
+      await surestGuess(page, app);
       expect(await page.evaluate(GUESS_BOX)).toEqual({ underTheButtons: true, inItsWell: true, whole: true });
     });
   });
