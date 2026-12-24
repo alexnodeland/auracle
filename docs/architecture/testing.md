@@ -1349,7 +1349,7 @@ them.
 | The browser fast tier in total: the first shard's start to the last one's end | 19 min | measured: 12.4 / 15.7 / 19.0 min | 19 runs |
 | The browser fast tier in total: runner-minutes a run | 108 | measured: 86.4 / 89.9 / 94.0 | 19 runs |
 | The *Slow suite*: a green run, created to its last job done | 67 min | measured: 33.2 / 55.2 / 77.8 min | 7 runs |
-| The nightly *Flake hunt* workflow, its *Speed budgets* with it: created to its last job done | 182 min | the design: about 151 min on 2026-11-01's job times, its stages one after another three runners at a time: the hunt's twelve runners (about 70 min), its report and filing (about 2), the budgets' thirteen (about 70), then *Touch in WebKit* beside their report (about 8) | not run yet |
+| The nightly *Flake hunt* workflow, its *Speed budgets* with it: created to its last job done | 182 min | the design: about 168 min on 2026-11-01's job times, its stages one after another three runners at a time: the hunt's twelve runners (about 70 min), its report and filing (about 2), the budgets' thirteen (about 70), then *Touch in WebKit* beside their report (about 25) | not run yet |
 | The nightly *Speed budgets*, a runner: each `Speed budgets (<browser> k/N)` | 38 min | the design: about 28 min of tests and 3 of setup, against a cut at 39 min of tests | not run yet |
 
 Measured figures are median / p90 / max. The kinds of PR are ci.yml's
