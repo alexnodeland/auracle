@@ -29,7 +29,7 @@ export function createSlot({ now = () => performance.now(), hold = HOLD_MS } = {
     down() {
       meant = null;
       if (!cur) return "none";
-      if (now() - since < hold) return "held";
+      if (now() - since < hold) return "held"; // voice: name
       meant = cur;
       return "ok";
     },
@@ -43,19 +43,25 @@ export function createSlot({ now = () => performance.now(), hold = HOLD_MS } = {
  *  press that came too soon. */
 export function wireSlot(button, slot, { act, held = () => {} }) {
   let pointer = false;
+  const end = () => { pointer = false; const a = slot.up(); if (a) act(a); };
   button.addEventListener("pointerdown", (e) => {
     if (e.button) return;
     pointer = true;
     if (slot.down() === "held") held();
   });
   button.addEventListener("pointercancel", () => { pointer = false; slot.cancel(); });
+  // A mouse's click comes in the same task as its release, but Safari sends
+  // none when the words it was pressed on were replaced meanwhile, which is
+  // just when the press must keep its meaning. (A finger's comes later, and
+  // comes.)
+  button.addEventListener("pointerup", (e) => {
+    if (pointer && e.pointerType === "mouse") setTimeout(() => { if (pointer) end(); });
+  });
   button.addEventListener("click", (e) => {
     // `detail` 0 is a key or a screen reader; a click with no press of ours
     // before it is one too.
     if (e.detail === 0 || !pointer) { if (slot.down() === "held") held(); }
-    pointer = false;
-    const a = slot.up();
-    if (a) act(a);
+    end();
   });
 }
 
@@ -102,12 +108,17 @@ export function closeSheet() {
 
 /** Open a sheet (a <dialog>) from a button. On a wide page it stands beside
  *  the button; on a phone it comes up from the bottom (parts.css). Only one is
- *  up at a time. Esc, its Close, a press outside it and a pull down on its
- *  handle put it away, and the button has the keyboard again. */
+ *  up at a time. The keyboard is on the sheet itself as it opens, or on what
+ *  asks for it (`autofocus`), so a tap draws no ring on its first control and
+ *  the arrows walk its rows from the first. Esc, its Close, a press outside it
+ *  and a pull down on its handle put it away, and the button has the keyboard
+ *  again. */
 export function openSheet(dialog, from) {
   if (open && open !== dialog) open.close();
   open = dialog;
+  dialog.tabIndex = -1;
   dialog.showModal();
+  (dialog.querySelector("[autofocus]") ?? dialog).focus({ preventScroll: true });
   from?.setAttribute("aria-expanded", "true");
   const place = () => {
     const b = (from || dialog).getBoundingClientRect();
@@ -129,9 +140,12 @@ export function openSheet(dialog, from) {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
   on(dialog, "keydown", (e) => {
-    const rows = [...dialog.querySelectorAll(".row")];
+    // A row with a switch in it is a label, which can't have the keyboard: its
+    // switch has it.
+    const rows = [...dialog.querySelectorAll(".row")].map((r) => r.control ?? r);
     const i = rows.indexOf(document.activeElement);
-    const to = i < 0 ? null : arrow(e.key, i, rows.length);
+    if (i < 0 && document.activeElement !== dialog) return; // a field's arrows are its own
+    const to = arrow(e.key, i < 0 && e.key === "ArrowUp" ? 0 : i, rows.length);
     if (to === null) return;
     e.preventDefault();
     rows[to].focus();

@@ -1,9 +1,10 @@
 /* The parts every screen's controls are made of (RFC-012, Plan-011 step 1).
 
    A control is painted small and reached large: at most --ctl tall, and under
-   a finger its neighbors' centers are at least --reach apart. Under a mouse
-   the target is what is painted, so it takes no press from the rack or the
-   map beside it.
+   a finger its neighbors' centers are at least --reach apart. A menu's row and
+   a field are the exceptions, --reach tall themselves under a finger. Under a
+   mouse the target is what is painted, so it takes no press from the rack or
+   the map beside it.
 
    Plain is the default and complete. `html.glass` changes the fill of what
    floats and nothing else: no size, no place, no word.
@@ -12,9 +13,10 @@
    both phosphors solid. That is why the glass is no clearer than 82%, and why
    its words are silk and not silk-dim, which would fall to 3.3:1.
 
-   State is never color alone. The current place, the pressed half and a lit
-   switch each have a line or a mark as well, drawn with borders so forced
-   colors keep them. */
+   State is never color alone. The current place, the pressed half, a button
+   that is on and a lit switch each have a line or a mark as well, and what is
+   refused has a dashed edge, all drawn with borders so forced colors keep
+   them. */
 
 :root {
   --float-fill: var(--panel-hi);
@@ -54,10 +56,11 @@ html.glass {
   white-space: nowrap;
 }
 .btn:focus-visible, .capsule:focus-visible, .running:focus-visible,
-.segment button:focus-visible, .places button:focus-visible, .row:focus-visible, .toggle-in:focus-visible, .field:focus-visible {
+.segment button:focus-visible, .places button:focus-visible, .row:focus-visible, .toggle-in:focus-visible, .field:focus-visible, .grab:focus-visible {
   outline: 2px solid var(--silk);
   outline-offset: 2px;
 }
+.sheet:focus-visible { outline: none; } /* it opens with the keyboard on itself (parts.js) */
 
 /* ── a button, a round one, and the one filled one ── */
 .btn, .capsule, .running {
@@ -97,6 +100,19 @@ html.glass {
   color: var(--float-ink);
 }
 .btn[aria-pressed="true"] { color: var(--phos-a); border-color: var(--phos-a-dim); }
+/* The line under a button that is on, a half that is pressed and the place
+   you are at: 3:1 against everything behind it. */
+.btn[aria-pressed="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 14px;
+  margin-left: -7px; /* token-exempt: half its own width */
+  border-top: 2px solid currentColor;
+  border-radius: 1px;
+}
+.btn[aria-pressed="true"]::before { bottom: 4px; }
 
 /* ── a switch between two halves, and the bar of places ── */
 .segment, .places {
@@ -121,20 +137,14 @@ html.glass {
   background: var(--white-13);
   color: var(--silk);
 }
-/* The line under the current one: 3:1 against everything behind it. */
-.segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 14px;
-  margin-left: -7px; /* token-exempt: half its own width */
-  border-top: 2px solid currentColor;
-  border-radius: 1px;
-}
 /* Yours is a sound, green; Offer is the model's, amber. The word says which. */
 .segment button[aria-pressed="true"].is-yours { color: var(--phos-a); }
 .segment button[aria-pressed="true"].is-offer { color: var(--phos-b); }
+/* Amber words on glass would fall to 3.8:1 over white, so there the line
+   alone carries the color. */
+html.glass .segment button[aria-pressed="true"]:is(.is-yours, .is-offer) { color: var(--float-ink); }
+html.glass .segment button[aria-pressed="true"].is-yours::before { border-top-color: var(--phos-a); }
+html.glass .segment button[aria-pressed="true"].is-offer::before { border-top-color: var(--phos-b); }
 
 /* ── the sound in hand, and what is running ── */
 .capsule { max-width: 230px; padding: 0 var(--s3); }
@@ -168,6 +178,7 @@ html.glass {
 /* Inside a sheet a button is a mark on it, not a second thing floating. */
 .sheet .btn:not(.go) { background: var(--white-06); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 .row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--s3);
@@ -181,20 +192,21 @@ html.glass {
   font-weight: 400;
   text-align: left;
 }
-.row .end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); color: var(--silk-dim); }
+.row .end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); color: var(--float-ink); }
 .row kbd { font: var(--t-value) var(--font-mono); }
 .row[aria-current="true"] { background: var(--white-09); }
 .row[aria-current="true"]::before {
   content: "";
+  position: absolute;
+  left: var(--s1);
   height: 14px;
-  margin-left: calc(-1 * var(--s2));
-  margin-right: calc(-1 * var(--s2));
   border-left: 2px solid var(--phos-a);
 }
-.row[aria-disabled="true"] { color: var(--silk-dim); }
+.row[aria-disabled="true"] { color: var(--float-ink); border: 1px dashed var(--silk-mute); }
 .rule { height: 0; margin: var(--s2) var(--s3); border: 0; border-top: 1px solid var(--white-09); }
 
-/* On or off. The mark in it is a line when on and a ring when off. */
+/* On or off. The mark in it is a ring at the left when off, and a full disc at
+   the right when on. */
 .toggle-in {
   appearance: none;
   position: relative;
@@ -212,6 +224,7 @@ html.glass {
   position: absolute;
   top: 3px;
   left: 3px;
+  box-sizing: border-box; /* style.css's `*` doesn't reach a pseudo-element */
   width: 16px;
   height: 16px;
   border: 2px solid var(--silk-dim);
@@ -245,21 +258,29 @@ html.glass {
 
 /* Under a finger. A group's gap is what is left of --reach once a control is
    painted, and each control's touch area grows by half of it, so areas meet
-   and never overlap. Rows grow themselves: an area drawn outside a box is
-   clipped inside anything that scrolls. */
+   and never overlap. The area is measured from inside the control's own 1 px
+   border, so each inset takes that back. Rows and a field grow themselves: an
+   area drawn outside a box is clipped inside anything that scrolls, and a
+   field can have none. */
 .group { display: flex; align-items: center; gap: var(--s2); }
 @media (pointer: coarse) {
   .btn::after, .capsule::after, .running::after {
     content: "";
     position: absolute;
-    inset: calc((var(--ctl) - var(--reach)) / 2);
+    inset: calc((var(--ctl) - var(--reach)) / 2 - 1px);
   }
-  .btn.small::after { inset: calc((var(--ctl-s) - var(--reach)) / 2); }
+  .btn.small::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
   .group:has(> .btn.small) { gap: calc(var(--reach) - var(--ctl-s)); }
   .segment button::after, .places button::after {
     content: "";
     position: absolute;
-    inset: calc((var(--ctl) - var(--reach)) / 2 - 4px) 0; /* the bar's own border and padding */
+    inset: calc((var(--ctl) - var(--reach)) / 2 - 5px) -1px; /* past the bar's own border and padding too */
+  }
+  /* Its knob is the ::after. */
+  .toggle-in::before {
+    content: "";
+    position: absolute;
+    inset: calc((24px - var(--reach)) / 2 - 1px) calc((42px - var(--reach)) / 2 - 1px);
   }
   .row { min-height: var(--reach); }
   .field { height: var(--reach); }
