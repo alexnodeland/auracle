@@ -1478,7 +1478,11 @@ first.
   the walk in progress, which the cards say.
 
 ⚡ evolve from this is one walk over the same path: `refine_from_job`, a farm
-walk (at the front of the queue), `refine_from_absorb`. The job is drawn
+walk (at the front of the queue), `refine_from_absorb`. Its request carries
+PATCH's locks as two lists of addresses, one for each promise a lock makes
+(`locks.js`): `locks` stay, and hold their modules there; `kept` (LOCK KNOBS)
+keep their values while they are there. PERFORM's walks take one, every lock in
+it. The job is drawn
 **before** the worker waits for a crew, so nothing dispatched during a cold
 crew's handshake can draw from the `refine` stream first (ADR-001). From the
 draw until absorb or stop the engine exempts the seed from eviction. Stop

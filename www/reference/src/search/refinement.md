@@ -101,6 +101,11 @@ its own child, nor by anything else while its walk is out: from
 `refine_from_job` until `refine_from_absorb` (or `refine_from_cancel`, a stop)
 the seed is exempt from eviction like a pinned patch.
 
+A walk returns no child (`NoMove`) when it ends where it began, and also when it
+ends on a patch that measures as its seed does to the last digit of φ_audio: a
+different patch, and the same sound
+([another sound, or none](./locks.md#another-sound-or-none)).
+
 ### Who leaves, and when
 
 A child is admitted only if it beats the member it would displace: the

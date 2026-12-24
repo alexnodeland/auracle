@@ -252,6 +252,7 @@ The two kinds of lock differ in what they leave free:
 
 To keep the modules too, press LOCK WIRING as well, then unlock the knobs you
 want bred. With every knob and the wiring locked, nothing is left to change.
+PERFORM’s OFFER holds the module of every lock, LOCK KNOBS’s included.
 
 ⚡ never hands you the sound you pressed it on. When a walk ends on that same
 sound, its toast says it *came back unchanged*.

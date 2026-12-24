@@ -9,6 +9,8 @@
   they were. To keep the modules too, press **LOCK WIRING** as well.
 - **A lock you set yourself is as firm as before.** The dot on a knob, a
   module’s ▢, and LOCK WIRING all hold the module in place.
+- **If you pressed LOCK KNOBS on a sound before this update,** its locks still
+  hold the modules too. Press **CLEAR LOCKS**, then LOCK KNOBS again.
 - **⚡ never hands you the sound you pressed it on.** If a walk ends there, its
   toast says the sound came back unchanged.
 - **⚡ takes no longer with locks set than without.** With most of a sound locked

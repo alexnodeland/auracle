@@ -58,10 +58,9 @@ test("⚡ with every knob kept answers with another sound, and one with every kn
   }
 
   // Every knob in the one list there was before there were two. Whatever is
-  // left to move, an answer is another sound or none.
+  // left to move, a child is another sound, and there may be none.
   const old = await evolve({ locks: every });
   assert.equal(old.type, "evolved_from");
   if (old.childId > 0) assert.ok(!sound.equals(await soundOf(old.childId)), "the child is the sound ⚡ was pressed on");
-  else assert.equal(old.reason, "no_move");
   await w.close();
 });

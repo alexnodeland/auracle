@@ -135,7 +135,9 @@ harness's walk and `run_walk` with `kept` returned the same child 20 times of
 - **A walk that ends on its seed's own audio is `no_move`**, whatever was locked.
   With every knob locked by hand, 18 of 22 children of a preset were that.
 - `run_walk` changes for every locked walk, so a seed with locks deals other
-  children than it did. Without locks nothing moves.
+  children than it did. An unlocked walk takes the same steps to the same end.
+  One that ends on its seed's own audio is `no_move` now, a generation's too:
+  none of 57 unlocked walks did, and `boot_agrees` passes.
 - `LOCK_SCALE_CAP` and `violates_locks` are gone from the engine. The harness
   keeps both, for the arms that rebuild the old walk.
 

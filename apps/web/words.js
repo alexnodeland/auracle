@@ -99,7 +99,8 @@ export function resetQuestion({ picks = 0, stars = 0, cuts = 0, generations = 0,
 // What each walk of a generation that joined nothing came back as, from the
 // engine's reason for it (`RefineOutcome` in engine.rs, posted per walk by
 // worker.js `genLanded`).
-//   no_move          the walk ended where it started
+//   no_move          the walk ended where it started, or on a patch with the
+//                    same sound
 //   duplicate        it landed on a sound the pool already holds
 //   not_admitted     a new sound that did not pass the vet, or did not rate
 //                    above the sound it would replace (the lowest-rated one
