@@ -1,7 +1,7 @@
 ---
 title: "Three places: small controls, one floating bar, and what each screen is for"
 number: 12
-status: in-review
+status: accepted
 author: Claude Code
 created: 2026-12-24
 updated: 2026-12-24
@@ -14,7 +14,8 @@ superseded_by: null
 ## Audience
 
 - **The maintainer**, who approved the mock-up and its words on 2026-12-24.
-  *Decided* below is theirs; *Proposed* is not yet.
+  *Decided* below is
+  theirs, from two rounds of questions that day.
 - **Anyone building it** under [Plan-011](../plans/011-three-places.md).
 
 ## Context
@@ -56,6 +57,26 @@ read from the code at `12219baf`) says why it looks that way:
 5. **The order:** the small controls, then the bar, then each screen. The
    glass is measured on a 2018 MacBook Air's budget in Firefox, with a plain
    version if it is too slow.
+6. **Keys.** ⌥1, ⌥2 and ⌥3 go to Perform, Evolve and Taste, in the bar's
+   order. Pressing the one you are at opens its deeper half, and again comes
+   back. ⌥4 and ⌥5 go. ⌥ and the arrows keep today's zoom. This amends
+   [ADR-017](../decisions/017-the-levels-keys.md), whose ⌥1–5 follow an order
+   nothing on screen would show any more.
+7. **The four ways are settings of what is there, not new screens.** None is
+   on until asked for, so no screen gets busier.
+
+   | Way | Where | What it is |
+   | --- | --- | --- |
+   | Answer | Perform's … menu | An offer grows by itself when you stop playing, instead of on a press |
+   | Song | Perform's and Evolve's … menus | Every sound is heard over your loop instead of the app's phrase |
+   | Run | Evolve, beside Pair and Pool | Sounds follow one another; you react, or don't |
+   | Between | Taste's Map | Pick a second sound and walk toward it |
+
+8. **Names in prose follow the buttons:** Perform, not PERFORM, and the
+   screens are *places*, not *levels*. The guide, the reference, the landing
+   page and the app switch together when the bar ships, and the voice guide's
+   rule ("always in capitals, in prose too") changes with them. Films keep
+   their capitals until they are re-recorded.
 
 The approved mock-up is the design reference. Its source is in
 [`docs/notes/shell-2026-12/mockup/`](../notes/shell-2026-12/mockup/).
@@ -119,30 +140,6 @@ The five levels stay as the app's own model: `show(level)`, `body[data-level]`,
 zoom axis in `levels.js`. The bar and the two switches are a new surface over
 them. That keeps links, films' scripts and saved sessions working, and lets
 each screen be rebuilt alone.
-
-## Proposed, for the maintainer
-
-1. **Keys.** ⌥1, ⌥2 and ⌥3 go to Perform, Evolve and Taste, in the bar's
-   order. Pressing the one you are at goes to its deeper half and back. ⌥ and
-   the arrows keep today's zoom. This amends
-   [ADR-017](../decisions/017-the-levels-keys.md), whose ⌥1–5 follow an order
-   nothing on screen would show any more.
-2. **The four ways are settings of what is there, not new screens.**
-
-   | Way | Where | What it is |
-   | --- | --- | --- |
-   | Answer | Perform's … menu | An offer grows by itself when you stop playing, instead of on a press |
-   | Song | Perform and Evolve's … menus | Every sound is heard over your loop instead of the app's phrase |
-   | Run | Evolve, beside Pair and Pool | Sounds follow one another; you react, or don't |
-   | Between | Taste's Map | Pick a second sound and walk toward it |
-
-   None is on until asked for, so nobody sees four more buttons.
-3. **"Places".** The app and guide say *levels* today. With three in a bar,
-   *places* is the plainer word, and Patch and Learning are "deeper in".
-4. **View names in prose** follow the buttons: Perform, not PERFORM. The voice
-   guide says "always in capitals, in prose too", so this changes a rule. All
-   five names change in one step with the bar, in the app, guide, reference
-   and landing page. Films keep theirs until they are re-recorded.
 
 ## What the mock-up doesn't settle
 

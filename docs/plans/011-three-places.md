@@ -1,7 +1,7 @@
 ---
 title: "Three places: the shared controls, the bar, then each screen"
 number: 11
-status: draft
+status: active
 author: Claude Code
 created: 2026-12-24
 updated: 2026-12-24
@@ -25,7 +25,7 @@ the phone branches it would collide with are merged.
 | --- | --- | --- |
 | 0 | Specs, film scripts and screenshots change level through one helper; toast lanes are read from one list | No spec outside the navigation ones names `.rail-stop`; nothing a player sees changes |
 | 1 | The shared parts, plain, then glass as a switch; every button in the app drawn from them, in place | The roughly 70 rules are the parts plus the rack's own; each control paints at most 36 px and takes a 44 px touch; the frame-time page exists |
-| 2 | The bar, the two depth switches, the keys button, the ⌘K field, the five names in sentence case | The rail and the phone's tab bar are gone; hashes, zoom, saved view and ⌘K behave as before |
+| 2 | The bar, the two depth switches, the keys button, the ⌘K field, ⌥1 to ⌥3; the names in sentence case and *places* for *levels*, in the app, the guide, the reference and the landing page | The rail and the phone's tab bar are gone; hashes, zoom, saved view and ⌘K behave as before |
 | 3 | Perform | One slot for the main action; … holds the rest |
 | 4 | Evolve | One question on screen; Pair and Pool behind a switch |
 | 5 | Taste, then Learning | Map and Learning behind a switch |

@@ -93,7 +93,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [007](proposals/007-the-sound-of-the-films.md) | accepted | The sound of the films: one key, one room, the instrument on top |
 | [008](proposals/008-audio-in.md) | accepted | Audio in: your own signal in the patch, measured and bred like any other |
 | [009](proposals/009-how-work-flows.md) | accepted | How work flows: from an issue to main, written down once |
-| [012](proposals/012-three-places.md) | in-review | Three places: small controls, one floating bar, and what each screen is for |
+| [012](proposals/012-three-places.md) | accepted | Three places: small controls, one floating bar, and what each screen is for |
 
 ## Plans
 
@@ -109,7 +109,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [008](plans/008-the-shell.md) | accepted | RFC-006, ADR-017 (Plan-005 task 2: the shell, the levels and ⌘K, in four PRs) |
 | [009](plans/009-the-sonic-floor.md) | active | RFC-005, ADR-026 (the floor's reading, the floored fill and its revalidation, and the films cast by it) |
 | [010](plans/010-two-lines.md) | active | ADR-027 (the face measured on one scale, the two lines in every view, and looking closer) |
-| [011](plans/011-three-places.md) | draft | RFC-012 (the shared controls, the bar, then each screen) |
+| [011](plans/011-three-places.md) | active | RFC-012 (the shared controls, the bar, then each screen) |
 
 ## Notes
 
