@@ -1,0 +1,290 @@
+/* The parts every screen's controls are made of (RFC-012, Plan-011 step 1).
+
+   A control is painted small and reached large: at most --ctl tall, and under
+   a finger its neighbors' centers are at least --reach apart. Under a mouse
+   the target is what is painted, so it takes no press from the rack or the
+   map beside it.
+
+   Plain is the default and complete. `html.glass` changes the fill of what
+   floats and nothing else: no size, no place, no word.
+
+   Contrast is held over the brightest thing that can pass behind: white, and
+   both phosphors solid. That is why the glass is no clearer than 82%, and why
+   its words are silk and not silk-dim, which would fall to 3.3:1.
+
+   State is never color alone. The current place, the pressed half and a lit
+   switch each have a line or a mark as well, drawn with borders so forced
+   colors keep them. */
+
+:root {
+  --float-fill: var(--panel-hi);
+  --float-ink: var(--silk-dim);
+  --float-blur: none;
+}
+html.glass {
+  --float-fill: var(--panel-82);
+  --float-ink: var(--silk);
+  --float-blur: blur(16px) saturate(170%);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html.glass { --float-fill: var(--panel-hi); --float-blur: none; }
+}
+@media (prefers-contrast: more) {
+  :root, html.glass { --float-ink: var(--silk); }
+}
+
+/* What floats: a button, the bar, a sheet. Never one inside another. */
+.btn, .segment, .places, .capsule, .running, .sheet {
+  background: var(--float-fill);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+  border: 1px solid var(--white-13);
+  box-shadow: var(--lift), var(--cast);
+  color: var(--silk);
+}
+
+.btn, .capsule, .running, .segment button, .places button, .row {
+  font: 500 var(--t-control) / 1.2 var(--font-silk);
+  letter-spacing: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  white-space: nowrap;
+}
+.btn:focus-visible, .capsule:focus-visible, .running:focus-visible,
+.segment button:focus-visible, .places button:focus-visible, .row:focus-visible, .toggle-in:focus-visible, .field:focus-visible {
+  outline: 2px solid var(--silk);
+  outline-offset: 2px;
+}
+
+/* ── a button, a round one, and the one filled one ── */
+.btn, .capsule, .running {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  height: var(--ctl);
+  padding: 0 var(--s4);
+  border-radius: 999px;
+  transition: transform var(--d-press) var(--e-settle), background-color var(--d-state);
+}
+.btn:active, .capsule:active, .running:active { transform: scale(0.97); }
+.btn.round { width: var(--ctl); padding: 0; }
+.btn.small { height: var(--ctl-s); padding: 0 var(--s3); }
+.btn.small.round { width: var(--ctl-s); padding: 0; }
+.btn svg, .capsule svg, .running svg { flex: none; }
+
+/* Amber is the model's: the filled one is always something it acts on or
+   learns from, and there is one on screen at a time. */
+.btn.go {
+  background: var(--phos-b);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--phos-b);
+  color: var(--evolve-ink);
+  box-shadow: inset 0 1px 0 var(--white-35), var(--cast);
+}
+/* Refused, but it says why when it is pressed: so it stays, and stays a
+   button (`aria-disabled`, never `disabled`). */
+.btn[aria-disabled="true"] {
+  background: var(--float-fill);
+  border: 1px dashed var(--silk-mute);
+  box-shadow: none;
+  color: var(--float-ink);
+}
+.btn[aria-pressed="true"] { color: var(--phos-a); border-color: var(--phos-a-dim); }
+
+/* ── a switch between two halves, and the bar of places ── */
+.segment, .places {
+  display: inline-flex;
+  flex: none;
+  height: var(--ctl);
+  padding: 3px;
+  border-radius: 999px;
+}
+.segment button, .places button {
+  position: relative;
+  min-width: var(--reach);
+  height: 100%;
+  padding: 0 14px; /* token-exempt: with 3 px of the bar's own, three places and Keys fit a 375 px phone */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--float-ink);
+  transition: background-color var(--d-state), color var(--d-state);
+}
+.segment button[aria-pressed="true"], .places button[aria-current="true"] {
+  background: var(--white-13);
+  color: var(--silk);
+}
+/* The line under the current one: 3:1 against everything behind it. */
+.segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 14px;
+  margin-left: -7px; /* token-exempt: half its own width */
+  border-top: 2px solid currentColor;
+  border-radius: 1px;
+}
+/* Yours is a sound, green; Offer is the model's, amber. The word says which. */
+.segment button[aria-pressed="true"].is-yours { color: var(--phos-a); }
+.segment button[aria-pressed="true"].is-offer { color: var(--phos-b); }
+
+/* ── the sound in hand, and what is running ── */
+.capsule { max-width: 230px; padding: 0 var(--s3); }
+.capsule .name { overflow: hidden; text-overflow: ellipsis; }
+.capsule .pic { width: 38px; height: 20px; flex: none; }
+/* One target: pressing it anywhere stops what it names. */
+.running { gap: var(--s2); padding: 0 var(--s3); font-weight: 400; }
+.running .stop { font-weight: 500; padding-left: var(--s2); border-left: 1px solid var(--white-18); }
+.running .mark { width: 8px; height: 8px; border: 4px solid currentColor; border-radius: 1px; }
+.running .time { font: var(--t-value) var(--font-mono); }
+
+/* ── a menu, or a sheet: rows, one control each ── */
+.sheet {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(380px, calc(100vw - 2 * var(--s3)));
+  max-height: min(640px, 78dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--s3);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--shadow-pop);
+  scrollbar-width: thin;
+}
+.sheet:not([open]) { display: none; }
+.sheet::backdrop { background: var(--black-25); }
+.sheet .head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s1) var(--s2) var(--s3); }
+.sheet .head h2 { font: 500 var(--t-control) / 1.2 var(--font-silk); }
+.sheet .grab { display: none; }
+/* Inside a sheet a button is a mark on it, not a second thing floating. */
+.sheet .btn:not(.go) { background: var(--white-06); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: var(--ctl);
+  padding: var(--s1) var(--s3);
+  border: 1px solid transparent;
+  border-radius: var(--r2);
+  background: none;
+  color: var(--silk);
+  font-weight: 400;
+  text-align: left;
+}
+.row .end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); color: var(--silk-dim); }
+.row kbd { font: var(--t-value) var(--font-mono); }
+.row[aria-current="true"] { background: var(--white-09); }
+.row[aria-current="true"]::before {
+  content: "";
+  height: 14px;
+  margin-left: calc(-1 * var(--s2));
+  margin-right: calc(-1 * var(--s2));
+  border-left: 2px solid var(--phos-a);
+}
+.row[aria-disabled="true"] { color: var(--silk-dim); }
+.rule { height: 0; margin: var(--s2) var(--s3); border: 0; border-top: 1px solid var(--white-09); }
+
+/* On or off. The mark in it is a line when on and a ring when off. */
+.toggle-in {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border: 1px solid var(--silk-mute);
+  border-radius: 999px;
+  background: var(--rack);
+  cursor: pointer;
+  transition: background-color var(--d-state);
+}
+.toggle-in::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--silk-dim);
+  border-radius: 50%;
+  transition: transform var(--d-state) var(--e-settle);
+}
+.toggle-in:checked { background: var(--phos-a-deep); border-color: var(--phos-a-dim); }
+.toggle-in:checked::after { transform: translateX(18px); border-color: var(--silk); background: var(--silk); }
+.toggle-in.model:checked { background: var(--phos-b-deep); border-color: var(--phos-b-dim); }
+
+.field {
+  width: 100%;
+  height: var(--ctl);
+  padding: 0 var(--s3);
+  border: 1px solid var(--silk-mute);
+  border-radius: var(--r2);
+  background: var(--rack);
+  color: var(--silk);
+  /* Under 16 px, Safari on a phone zooms the page to a field you tap. */
+  font: 400 16px / 1.2 var(--font-silk); /* token-exempt: Safari's own threshold */
+}
+.field::placeholder { color: var(--silk-dim); opacity: 1; }
+
+@media (hover: hover) {
+  .btn:not(.go):hover, .capsule:hover, .running:hover { border-color: var(--white-35); }
+  .btn.go:hover { background: var(--evolve-hi); }
+  .btn[aria-disabled="true"]:hover { background: var(--float-fill); border-color: var(--silk-dim); }
+  .segment button:not([aria-pressed="true"]):hover, .places button:not([aria-current="true"]):hover { background: var(--white-06); color: var(--silk); }
+  .row:not([aria-current="true"]):hover { background: var(--white-06); }
+}
+
+/* Under a finger. A group's gap is what is left of --reach once a control is
+   painted, and each control's touch area grows by half of it, so areas meet
+   and never overlap. Rows grow themselves: an area drawn outside a box is
+   clipped inside anything that scrolls. */
+.group { display: flex; align-items: center; gap: var(--s2); }
+@media (pointer: coarse) {
+  .btn::after, .capsule::after, .running::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--ctl) - var(--reach)) / 2);
+  }
+  .btn.small::after { inset: calc((var(--ctl-s) - var(--reach)) / 2); }
+  .group:has(> .btn.small) { gap: calc(var(--reach) - var(--ctl-s)); }
+  .segment button::after, .places button::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--ctl) - var(--reach)) / 2 - 4px) 0; /* the bar's own border and padding */
+  }
+  .row { min-height: var(--reach); }
+  .field { height: var(--reach); }
+}
+
+/* On a phone every sheet comes up from the bottom. */
+@media (max-width: 700px) {
+  .sheet {
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100%;
+    max-width: none;
+    /* What iOS's own keyboard leaves (parts.js keeps --seen). */
+    max-height: calc(var(--seen, 100dvh) * 0.78);
+    padding: 0 var(--s3) calc(var(--s4) + env(safe-area-inset-bottom));
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  }
+  .sheet[open] { animation: sheet-up var(--d-move) var(--e-settle); }
+  .sheet .grab { display: block; width: 100%; height: 24px; border: 0; background: none; touch-action: none; }
+  .sheet .grab::before { content: ""; display: block; width: 36px; margin: 0 auto; border-top: 4px solid var(--silk-mute); border-radius: 2px; }
+}
+@keyframes sheet-up { from { transform: translateY(40%); opacity: 0; } }
+@media (forced-colors: active) {
+  .btn.go { border-width: 3px; }
+  .segment button[aria-pressed="true"], .places button[aria-current="true"] { border-color: Highlight; }
+}

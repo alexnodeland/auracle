@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auracle: the parts</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<!-- The parts every screen's controls are made of (RFC-012), in every state,
+     over the background and over the brightest things that can pass behind
+     them; and the page that times glass against plain. Nothing links here and
+     the instrument loads none of it: it is for looking, for
+     tests/web/parts.spec.js, and for a machine we want a reading from. -->
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="parts.css">
+<style>
+  html, body { height: auto; overflow: visible; }
+  body { padding: var(--s4) max(var(--s4), env(safe-area-inset-left)) var(--s7); }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1 { font: 500 var(--t-title) / 1.2 var(--font-silk); }
+  h2 { font: 500 var(--t-title) / 1.2 var(--font-silk); margin: var(--s7) 0 var(--s2); }
+  p { max-width: 62ch; line-height: 1.5; color: var(--silk-dim); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); position: sticky; top: var(--s3); z-index: 5; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--s4); margin-top: var(--s4); }
+  /* What is behind the parts. The dark one is every screen; the others are the
+     worst there can be, solid. */
+  .on { position: relative; border-radius: var(--r3); padding: var(--s5) var(--s4); display: grid; gap: var(--s4); justify-items: start; border: 1px solid var(--hairline); }
+  .on.green { background: var(--phos-a); } .on.amber { background: var(--phos-b); } .on.white { background: var(--white); }
+  .on > small { font: var(--t-value) var(--font-mono); color: var(--silk-dim); }
+  .on:not(.dark) > small { color: var(--rack); }
+  .states { display: grid; grid-template-columns: max-content 1fr; gap: var(--s4) var(--s5); align-items: center; margin-top: var(--s4); }
+  .states dt { font: var(--t-value) var(--font-mono); color: var(--silk-dim); }
+  .states dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); min-width: 0; }
+  @media (max-width: 700px) { .states { grid-template-columns: 1fr; gap: var(--s2); } .states dd { margin-bottom: var(--s4); } }
+  /* The screen the timing draws: what a player has up while a note sounds. */
+  #screen { position: relative; height: min(520px, 74dvh); margin-top: var(--s4); border: 1px solid var(--hairline); border-radius: var(--r3); overflow: hidden; }
+  #screen .behind { position: absolute; inset: 0; overflow: hidden; }
+  #screen svg.fig { position: absolute; left: 5%; width: 90%; top: 8%; height: 84%; overflow: visible; }
+  .fig path { fill: none; stroke: var(--phos-a); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .fig .glow { stroke-width: 7; stroke-linejoin: round; }
+  #screen .list { position: absolute; inset: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s4) var(--s3); padding: var(--s6) var(--s4) 100px; /* token-exempt: clears the two rows of floating controls */ scrollbar-width: none; }
+  #screen .list svg { display: block; width: 100%; height: 44px; overflow: visible; }
+  #screen .list span { font-size: var(--t-body); }
+  #screen .up { position: absolute; left: var(--s4); right: var(--s4); top: var(--s3); display: flex; justify-content: space-between; gap: var(--s2); }
+  #screen .down { position: absolute; left: 0; right: 0; bottom: var(--s3); display: grid; justify-items: center; gap: var(--s3); }
+  pre { font: var(--t-value) / 1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--s4) 0; padding: var(--s3); border: 1px solid var(--hairline); border-radius: var(--r2); -webkit-user-select: text; user-select: text; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>The parts</h1>
+    <div class="segment" id="look" role="group" aria-label="Look">
+      <button type="button" aria-pressed="true" data-look="plain">Plain</button>
+      <button type="button" aria-pressed="false" data-look="glass">Glass</button>
+    </div>
+  </div>
+  <p>Every control is at most 36 px tall. Under a finger, each has 44 px to itself. Plain is complete, and glass changes only what shows through.</p>
+
+  <h2>Over what can be behind them</h2>
+  <p>The background, then solid green, amber and white: brighter than any drawing gets.</p>
+  <div class="grid" id="grounds"></div>
+
+  <h2>Each state</h2>
+  <dl class="states" id="states"></dl>
+
+  <h2>Glass against plain, timed</h2>
+  <p>This draws a held note, a turning dial and a scrolling pool under the floating controls, with glass and without, in turn. It takes about 40 seconds. Keep this page in front until it ends. Nothing is sent anywhere: copy the result yourself.</p>
+  <div class="group" style="margin-top: var(--s4)">
+    <button class="btn" id="time" type="button">Time it</button>
+    <button class="btn" id="copy" type="button" hidden>Copy the result</button>
+  </div>
+  <pre id="result" role="status" hidden></pre>
+  <div id="screen">
+    <div class="behind">
+      <svg class="fig" id="fig" viewBox="0 0 400 100" preserveAspectRatio="none" role="img" aria-label="Soft Pad's energy by pitch"><path class="glow" opacity="0"/><path/></svg>
+      <div class="list" id="list" tabindex="-1" hidden></div>
+    </div>
+    <div class="up" id="up"></div>
+    <div class="down" id="down"></div>
+  </div>
+</main>
+
+<dialog class="sheet" id="more" aria-labelledby="more-h">
+  <button class="grab" type="button" data-close aria-label="Close"></button>
+  <div class="head"><h2 id="more-h" style="margin:0">Perform</h2><button class="btn small" type="button" data-close>Close</button></div>
+  <button class="row" type="button">Find <span class="end"><kbd>⌘K</kbd></span></button>
+  <button class="row" type="button">Share</button>
+  <button class="row" type="button" aria-current="true">Arrange</button>
+  <hr class="rule">
+  <label class="row">Learning <span class="end"><input class="toggle-in model" type="checkbox" role="switch" checked></span></label>
+  <button class="row" type="button">Record</button>
+</dialog>
+
+<script type="module">
+import { decodeFace, FACE_BANDS } from "./faces.js";
+import { openSheet, refuse, canGlass } from "./parts.js";
+
+const $ = (id) => document.getElementById(id);
+const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+const I = {
+  keys: `<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2"/><path d="M5.5 11V6.5M10.5 11V6.5M4.4 1v5.4h2.2V1M9.4 1v5.4h2.2V1"/></svg>`,
+  sounds: `<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2.5"/><path d="M5.5 1v10"/></svg>`,
+  more: `<svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg>`,
+  down: `<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg>`,
+  gem: `<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M5 0l5 5-5 5-5-5z"/></svg>`,
+};
+const btn = (words, cls = "", attrs = "") => `<button type="button" class="btn ${cls}" ${attrs}>${words}</button>`;
+const seg = (label, a, b, on = 0, cls = ["", ""]) => `<div class="segment" role="group" aria-label="${label}">${[a, b].map((w, i) => `<button type="button" class="${cls[i]}" aria-pressed="${i === on}">${w}</button>`).join("")}</div>`;
+const places = (on = 0) => `<nav class="places" aria-label="Places">${["Perform", "Evolve", "Taste"].map((w, i) => `<button type="button" aria-current="${i === on}">${w}</button>`).join("")}</nav>`;
+const capsule = (name = "Soft Pad") => `<button type="button" class="capsule" aria-haspopup="dialog"><svg class="pic fig" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="name">${name}</span>${I.down}</button>`;
+const running = (what, time) => `<button type="button" class="running" aria-label="Stop ${what.toLowerCase()}"><i class="mark" aria-hidden="true"></i><span>${what}</span><span class="time">${time}</span><span class="stop">Stop</span></button>`;
+
+// The words are the approved ones (www/brand/voice.md); no screen uses these yet.
+for (const [k, name] of [["dark", "the background"], ["green", "solid green"], ["amber", "solid amber"], ["white", "white"]])
+  $("grounds").append(el(`<section class="on ${k}"><small>${name}</small>
+    <div class="group">${capsule()}${btn(I.more, "round", 'aria-label="More"')}</div>
+    ${seg("How deep", "Controls", "Patch")}
+    <div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}</div>
+    <div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys" aria-pressed="false"')}</div>
+  </section>`));
+
+const states = [
+  ["button", btn("Play it") + btn("Undo") + btn("Close", "small")],
+  ["the one filled", btn(`${I.gem}Offer`, "go") + btn("Take it", "go") + btn("Evolve from this", "go")],
+  ["refused, says why", btn("Evolve pool", "", 'id="refused"') + '<span id="why" role="status" class="silk-dim"></span>'],
+  ["round", btn(I.sounds, "round", 'aria-label="Sounds" aria-pressed="false"') + btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"') + btn(I.more, "round", 'aria-label="More" aria-haspopup="dialog" id="dots"')],
+  ["two halves", seg("How deep", "Controls", "Patch") + seg("How deep", "Pair", "Pool", 1) + seg("How deep", "Map", "Learning")],
+  ["whose sound", seg("Hear", "Yours", "Offer", 0, ["is-yours", "is-offer"]) + seg("Hear", "Yours", "Offer", 1, ["is-yours", "is-offer"])],
+  ["places", places(0) + places(1)],
+  ["the sound in hand", capsule() + capsule("Soft Bell 2, brighter and longer")],
+  ["running", running("Recording", "0:12") + running("Evolving", "3 of 8")],
+  ["on, off", '<input class="toggle-in" type="checkbox" role="switch" aria-label="Hold" checked><input class="toggle-in" type="checkbox" role="switch" aria-label="Hold"><input class="toggle-in model" type="checkbox" role="switch" aria-label="Learning" checked>'],
+  ["a field", '<input class="field" type="text" placeholder="Find" aria-label="Find" style="max-width: 260px">'],
+];
+for (const [name, html] of states) $("states").append(el(`<dt>${name}</dt>`), el(`<dd>${html}</dd>`));
+refuse($("refused"), "Nothing to breed toward yet. Make a few picks first, then evolve.");
+$("refused").onclick = () => { $("why").textContent = $("refused").dataset.why; };
+$("dots").onclick = () => openSheet($("more"), $("dots"));
+
+$("up").innerHTML = `<div class="group">${btn(I.sounds, "round", 'aria-label="Sounds"')}${capsule()}</div><div class="group">${seg("How deep", "Controls", "Patch")}${btn(I.more, "round", 'aria-label="More"')}</div>`;
+$("down").innerHTML = `<div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}</div><div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys"')}</div>`;
+
+const root = document.documentElement;
+const look = (glass) => {
+  root.classList.toggle("glass", glass);
+  for (const b of $("look").children) b.setAttribute("aria-pressed", String((b.dataset.look === "glass") === glass));
+};
+$("look").onclick = (e) => { const b = e.target.closest("[data-look]"); if (b) look(b.dataset.look === "glass"); };
+if (new URLSearchParams(location.search).get("look") === "glass" && canGlass()) look(true);
+
+// ── the drawings: shipped sounds' own energy by pitch, 60 dB from top to foot
+const path = (db, lift = 0) => { let p = ""; for (let b = 0; b < FACE_BANDS; b++) { const y = Math.min(100, Math.max(0, (-db[b] - lift) / 60 * 100)).toFixed(1); p += `${b ? "V" : "M0,"}${y}H${((b + 1) * 400) / FACE_BANDS}`; } return p; };
+const file = await (await fetch("preset-faces.json")).json();
+const sounds = file.presets.map((p) => ({ name: p.name, db: decodeFace(Uint8Array.from(atob(p.face), (c) => c.charCodeAt(0))).ltas }));
+const pad = sounds.find((s) => s.name === "Soft Pad") || sounds[0];
+for (const p of document.querySelectorAll(".pic path")) p.setAttribute("d", path(pad.db));
+const [glow, line] = $("fig").children;
+const draw = (lift, level) => { const d = path(pad.db, lift); line.setAttribute("d", d); glow.setAttribute("d", d); glow.setAttribute("opacity", level.toFixed(3)); };
+draw(0, 0);
+$("list").innerHTML = [...sounds, ...sounds].map((s) => `<div><svg class="fig" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path(s.db)}"/></svg><span></span></div>`).join("");
+[...$("list").querySelectorAll("span")].forEach((s, i) => { s.textContent = sounds[i % sounds.length].name; });
+
+// ── the timing: each scene, glass and plain in turn, and which goes first
+// swaps every round, so neither has the warmer machine
+const SCENES = {
+  "note held": (i) => draw(0, 0.12 + 0.1 * Math.sin(i / 5)),
+  "dial turning": (i) => draw(8 * Math.sin(i / 14), 0.15),
+  "pool scrolling": (i) => { $("list").scrollTop = 260 * (1 + Math.sin(i / 16)); },
+};
+const WARM = 20, FRAMES = 90, ROUNDS = 4;
+const frame = () => new Promise(requestAnimationFrame);
+async function take(scene) {
+  const gaps = [];
+  let t0 = await frame();
+  for (let i = 0; i < WARM + FRAMES; i++) {
+    SCENES[scene](i);
+    const t = await frame();
+    if (i >= WARM) gaps.push(t - t0);
+    t0 = t;
+  }
+  return gaps;
+}
+const at = (a, q) => a[Math.floor(q * (a.length - 1))];
+export async function timeAll(tell = () => {}) {
+  const was = root.classList.contains("glass");
+  const all = {};
+  let hidden = false;
+  const saw = () => { if (document.hidden) hidden = true; };
+  document.addEventListener("visibilitychange", saw);
+  $("screen").scrollIntoView({ block: "center" });
+  for (const scene of Object.keys(SCENES)) {
+    const pool = scene === "pool scrolling";
+    $("list").hidden = !pool;
+    $("fig").style.display = pool ? "none" : "";
+    for (let r = 0; r < ROUNDS; r++) for (const glass of r % 2 ? [false, true] : [true, false]) {
+      tell(`${scene}, ${r + 1} of ${ROUNDS}`);
+      look(glass);
+      await frame();
+      ((all[scene] ||= {})[glass ? "glass" : "plain"] ||= []).push(...(await take(scene)));
+    }
+  }
+  document.removeEventListener("visibilitychange", saw);
+  $("list").hidden = true;
+  $("fig").style.display = "";
+  draw(0, 0);
+  look(was);
+  const rows = Object.entries(all).flatMap(([scene, by]) => Object.entries(by).map(([k, a]) => {
+    a.sort((x, y) => x - y);
+    return { scene, look: k, frames: a.length, median: at(a, 0.5), p95: at(a, 0.95), over20: a.filter((x) => x > 20).length };
+  }));
+  return { rows, hidden };
+}
+const report = ({ rows, hidden }) => [
+  "Auracle, glass against plain",
+  `page ${innerWidth} × ${innerHeight} at ${devicePixelRatio}×, ${navigator.hardwareConcurrency || "?"} threads${canGlass() ? "" : ", no backdrop blur in this browser"}`,
+  navigator.userAgent,
+  ...(hidden ? ["The page was out of sight for part of this, so it doesn't count. Run it again."] : []),
+  "",
+  ...rows.map((r) => `${r.scene.padEnd(15)}${r.look}  median ${r.median.toFixed(1)} ms  95th ${r.p95.toFixed(1)} ms  over 20 ms: ${r.over20} of ${r.frames}`),
+].join("\n");
+$("time").onclick = async () => {
+  if ($("time").dataset.why) return;
+  refuse($("time"), "It's timing.");
+  $("result").hidden = false;
+  $("copy").hidden = true;
+  const out = await timeAll((t) => { $("result").textContent = `Timing: ${t}`; });
+  $("result").textContent = report(out);
+  $("copy").hidden = false;
+  refuse($("time"), null);
+};
+$("copy").onclick = async () => { await navigator.clipboard.writeText($("result").textContent); $("copy").textContent = "Copied"; };
+window.__parts = { timeAll, report, ready: true };
+</script>
+</body>
+</html>

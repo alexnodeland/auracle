@@ -258,6 +258,7 @@
   --scrim-90: rgba(10, 12, 15, 0.9);
   --scrim-94: rgba(10, 12, 15, 0.94);
   --bezel-72: rgba(7, 8, 10, 0.72);
+  --panel-82: rgba(23, 26, 31, 0.82);
   --panel-94: rgba(23, 26, 31, 0.94);
 
   /* families */
@@ -308,6 +309,11 @@
   --t-rack-value: 11px; /*   …readouts, enum chips, a narrow plate's title */
   --t-rack-title: 13px; /*   …plate titles */
   --t-wordmark: 17px;   /* the header's wordmark, spaced wide beside its lamp (Plan-008, the prototype's) */
+  --t-control: 15px;    /* a control's words in sentence case: a button, a place, a menu's row (RFC-012, the approved mock-up's) */
+  --ctl: 36px;          /* a control as it is painted, the tallest there is (RFC-012) */
+  --ctl-s: 28px;        /*   …a control inside another: a segment, a sheet's Close */
+  --reach: 44px;        /*   …and what a finger gets: neighbors' centers are at least this far apart */
+  --r-sheet: 22px;      /* a floating sheet's corner, round enough for the pills in it */
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --d-press: 0ms; --d-state: 0ms; --d-move: 0ms; --d-zoom: 0ms; }
