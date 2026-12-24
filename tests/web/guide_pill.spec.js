@@ -18,10 +18,11 @@
 const { test, expect, goLevel, modelView, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
-// reach (Noisy Key, "0 of 6 controls reach this patch", when it was chosen
-// from seeds 1 to 40; most open on a sound one to five reach). A seed of its
-// own, which AURACLE_SEED does not move.
-const NONE_REACH_SEED = 39;
+// reach ("0 of 6 controls reach this patch"). They are rare: since the draws
+// were shaped (ADR-028), no seed from 1 to 40 opens on one, and 68 and 98 do.
+// A seed of its own, which AURACLE_SEED does not move. A change to what the
+// grammar draws deals another sound here, and owes another seed.
+const NONE_REACH_SEED = 68;
 
 /** A first visit. `stored`: keys in localStorage before the page's first
  *  load. `seed`: the engine's seed and the page's Math.random, when the
