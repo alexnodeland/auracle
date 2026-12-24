@@ -613,7 +613,7 @@ async function landOnLearning(page, app, pane, way) {
   await expect.poll(() => drawsIn30Frames(page), "LEARNING before it lands").toBe(0);
   const before = await draws(page);
   const { status, ratings } = await app.facts();
-  const { calib, forecasts } = await app.last("calibration");
+  const [{ calib, forecasts }] = (await app.replies("calibration")).slice(-1);
   const { gx, gy, r2 } = ratings.direction;
   await app.inject({ type: "calibration", calib, forecasts: [...forecasts, forecasts[0]] });
   await app.inject({ type: "status", status, ratings: { ...ratings, direction: { gx: -way * gy, gy: way * gx, r2 } } });
@@ -629,11 +629,11 @@ test.describe("LEARNING on a phone while a pick's answers land, 390 × 844", () 
     // The seventh pick is the first the model forecasts, and a forecast
     // drops into the strip once there was one before it.
     await app.teach(7);
-    await expect.poll(async () => (await app.last("calibration"))?.forecasts?.length ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
+    await expect.poll(async () => (await app.replies("calibration")).slice(-1)[0]?.forecasts?.length ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
     // On the tab LEARNING opens on: the arrow turns, and is seen to, and the
     // forecast drops into a strip no one can see.
     const before = await landOnLearning(page, app, "map", 1);
-    await expect.poll(() => draws(page), "the map moves as the pick lands").toBeGreaterThan(before);
+    await expect.poll(() => draws(page), "the arrow turns as the pick lands").toBeGreaterThan(before + 5);
     await expect.poll(() => drawsIn30Frames(page), "LEARNING once the arrow has turned").toBe(0);
     await goLevel(page, "taste");
     await landed(page);
