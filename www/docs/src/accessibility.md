@@ -103,7 +103,9 @@ says what it is set to (*VCO wave, sin*), and each change is read out.
 
 PATCH's modules are announced as you walk them (*filter, module 3 of 5*);
 the selected one's name and what it does are in the readout, a live region (at
-the well's foot; along its top on a touch screen and in a narrow window). Every control in PATCH is a button or a knob a keyboard
+the well's foot; along its top on a touch screen and in a narrow window). The
+model's guess has a live region of its own, and a new one is read whatever is
+drawn on the well's top line. Every control in PATCH is a button or a knob a keyboard
 reaches, the face at OUT included (it plays the sound), and on a touch screen
 each is 40 px or more: the head's acts, the camera's corner, the menus, and a
 module's sheet with its lane's buttons.

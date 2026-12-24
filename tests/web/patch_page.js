@@ -152,6 +152,23 @@ async function walkRightEdge(app) {
   }
 }
 
+/** What reads on the well's top line on a touch screen or in a narrow
+ *  window: each of the things that take turns there whose words start on it
+ *  with nothing over them. None is a blank line. */
+const onTopLine = (page) => page.evaluate(() => {
+  const line = document.getElementById("pt-top").getBoundingClientRect();
+  return Object.entries({
+    "what is in hand": "#pick-chip :is(.pick-armed b, .pick-chip-text)", "a place asked about": "#guess-read.here .gr-line",
+    "the module": "#pt-read .pr-name", "the guess": "#guess-read:not(.here) .gr-line",
+  }).filter(([, q]) => [...document.querySelectorAll(q)].some((e) => {
+    const r = e.getClientRects()[0];
+    const y = r && r.top + r.height / 2;
+    if (!r?.width || getComputedStyle(e).visibility !== "visible" || y < line.top || y > line.bottom) return false;
+    const hit = document.elementFromPoint(r.left + Math.min(12, r.width / 2), y);
+    return e.contains(hit);
+  })).map(([what]) => what);
+});
+
 /** The tree on the bench, as the engine last described it (its `bench`). */
 const benchTree = (app) => app.page.evaluate(() => (window.__tap.last.bench ? window.__tap.last.bench.treeJson : null));
 
@@ -318,5 +335,5 @@ const landLateLevels = (page, db) => page.evaluate((levels) => new Promise((done
 }), db);
 
 module.exports = {
-  LONG_CHAIN, openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, tapsHeard, landLateLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
+  LONG_CHAIN, openPreset, openPatchFile, rackAtRest, knobInReach, walkRightEdge, onTopLine, tapsHeard, landLateLevels, benchTree, laneCounts, settled, rankedGuess, guessAfter, drawnGuess, pinPulls,
 };

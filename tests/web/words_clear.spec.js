@@ -13,6 +13,8 @@
 //   under, and no text has anything painted over it (words_drawn.js); at
 //   PATCH also with a module selected, whose line says more in the model
 //   view;
+// - on a phone with the keys up the selected module's line still reads along
+//   the well's top, at rest and under the model view;
 // - PATCH shows modules by name there: the rack keeps at least WELL px, and
 //   at least one module's whole name (on a screen so small that the level
 //   scrolls, at its top or its end);
@@ -29,7 +31,7 @@
 // the catalog while it is open, or that a line is not cut short
 // (phone_fits.spec.js and text_fits.spec.js hold that).
 const { test, expect, goLevel, modelView } = require("./fixtures");
-const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess } = require("./patch_page");
+const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess, onTopLine } = require("./patch_page");
 const { SCREENS } = require("./screens");
 const { wordsDrawn } = require("./words_drawn");
 
@@ -70,11 +72,13 @@ async function looks(page, { level, except }, phone) {
       ...(level === "patch" && !panned && most((r) => r.names) < 1 ? ["no module's whole name is in the well"] : []),
     ];
   };
-  const keysUp = async (state) => {
+  const keysUp = async (state, reads = null) => {
     if (!phone) return;
     await page.locator("#keys-toggle").click();
     await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
     await look(`${state}, the keys up`);
+    const top = `${await onTopLine(page)}`;
+    if (reads && top !== reads) seen[`${level}, ${state}, the keys up`].push(`the top line reads ${top || "nothing"}, not ${reads}`);
     await page.locator("#keys-toggle").click();
     await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
   };
@@ -84,6 +88,7 @@ async function looks(page, { level, except }, phone) {
   if (level === "patch") {
     await select(page, 0);
     await look("a module selected");
+    await keysUp("a module selected", "the module");
     await letGo(page);
   }
   await modelView(page, true);
@@ -92,6 +97,7 @@ async function looks(page, { level, except }, phone) {
   if (level === "patch") {
     await select(page, 1);
     await look("the model view, a module selected");
+    await keysUp("the model view, a module selected", "the module");
     await letGo(page);
   }
   for (const [i, [x, y]] of (level === "patch" ? PANS : []).entries()) {

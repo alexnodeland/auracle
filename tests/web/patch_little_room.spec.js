@@ -32,7 +32,7 @@
 // - The model's guess, its two faces and its runners-up stand over no module,
 //   wherever the player moves the rack.
 const { test, expect, modelView } = require("./fixtures");
-const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess } = require("./patch_page");
+const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess, onTopLine } = require("./patch_page");
 const { SCREENS, TOUCH, MOUSE } = require("./screens");
 
 /** A session that has learned something, with a patch far wider than the
@@ -206,22 +206,6 @@ async function withKeys(page, [width, height]) {
   return { ...up, next: !!next && next.height >= 44 };
 }
 
-/** What reads on the well's top line: each of the things that take turns
- *  there whose words start on it with nothing over them. */
-const onTopLine = (page) => page.evaluate(() => {
-  const line = document.getElementById("pt-top").getBoundingClientRect();
-  return Object.entries({
-    "what is in hand": "#pick-chip :is(.pick-armed b, .pick-chip-text)", "a place asked about": "#guess-read.here .gr-line",
-    "the module": "#pt-read .pr-name", "the guess": "#guess-read:not(.here) .gr-line",
-  }).filter(([, q]) => [...document.querySelectorAll(q)].some((e) => {
-    const r = e.getClientRects()[0];
-    const y = r && r.top + r.height / 2;
-    if (!r?.width || getComputedStyle(e).visibility !== "visible" || y < line.top || y > line.bottom) return false;
-    const hit = document.elementFromPoint(r.left + Math.min(12, r.width / 2), y);
-    return e.contains(hit);
-  })).map(([what]) => what);
-});
-
 /** The top line's takers in turn: what reads there after each step. */
 const TURNS = [
   ["nothing selected", "the guess", async (page) => {
@@ -274,6 +258,19 @@ test.describe("on a touch screen", () => {
         await expect.poll(() => onTopLine(page), `${width}x${height}, ${when}`).toEqual([what]);
       }
     }
+  });
+
+  test("the model's guess is read out whatever has the well's top line, and what is not drawn there takes no focus", async ({ page, app }) => {
+    await taught(app);
+    await modelView(page, true);
+    const said = page.locator("#guess-read").getByRole("status");
+    const chips = page.getByRole("group", { name: "What each kind of module is worth to the model" });
+    await expect(chips, "the chips, with nothing selected").toHaveCount(1);
+    await walkTo(page, "vco");
+    await expect.poll(() => onTopLine(page)).toEqual(["the module"]);
+    await expect(said, "a live region while a module is selected").toHaveCount(1);
+    await expect(said).toHaveText(/^guess · /);
+    await expect(chips, "the chips, while a module is selected").toHaveCount(0);
   });
 });
 

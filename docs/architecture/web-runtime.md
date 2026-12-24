@@ -1057,6 +1057,11 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   in hand (`#pick-chip`), else the answer for a place asked about
   (`askWhatGoes`, until another module is selected, or its ✕), else the
   readout (`.read-on` on the frame), else the guess's line and the chips.
+  The guess's line stands aside undrawn (`opacity`), never `visibility:
+  hidden`, so its live region still says a new guess; the chips and its ✕,
+  which take the focus, are hidden. With a phone's keys up the foot has no
+  height and none of its controls, and stays in the page for the readout,
+  which is its child.
 - **Fits** frame the patch in the rack's window (`fitRoom`, which `fitBox`
   frames in), less a margin (`FIT_PAD_X`, `FIT_PAD_Y`), the catalog while it
   is open (`catalogReserve`) and the scope's corner (`scopeReserve`). A fit

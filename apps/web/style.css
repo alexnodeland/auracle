@@ -7844,7 +7844,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pick-armed b { font-family: var(--font-silk); font-size: var(--t-body); color: var(--phos-a); letter-spacing: 0.02em; text-transform: none; }
 .pick-chip .pick-chip-text { color: var(--silk-dim); }
 .pick-chip .pick-chip-text:empty { display: none; }
-.rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { visibility: hidden; }
+/* Aside, the guess's line is not drawn and takes no press, and is still a
+   live region: a new guess is read out whatever has the line. */
+.rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { opacity: 0; pointer-events: none; }
+.rack-frame:has(.pick-chip:not(.hidden)) :is(.pt-worth, .gr-back) { visibility: hidden; }
 #view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
 @media (pointer: coarse) { .pick-chip-x { width: 40px; height: 40px; } #view-patch .pick-chip { padding-top: 0; padding-bottom: 0; } }
 /* With the catalog open, the well's top line starts past it. */
@@ -9334,8 +9337,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open #view-patch .play-body { min-height: 144px; }
   /* With the keys' drawer up the well is short: the words go, and so does
      its foot (the camera and TEACH); two fingers still zoom the rack, and
-     the foot is back when the drawer closes. */
-  body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot { display: none; }
+     the foot is back when the drawer closes. The selected module's line is
+     the foot's too, and reads on the well's top line: it stays. */
+  body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot > :not(.sel) { display: none; }
+  body.keys-open #view-patch .pt-foot { height: 0; min-height: 0; padding: 0; border: 0; }
   body.keys-open #view-patch .rack-frame { --pt-foot: 0px; }
   /* The foot on one row: the camera's keys as wide as a finger, and TEACH on
      two lines beside them. */
@@ -9440,7 +9445,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     background: var(--bezel);
   }
   .rack-frame:is(:not(.read-on), :has(.pick-chip:not(.hidden))) .pt-read.sel:not(.patch) { visibility: hidden; }
-  .rack-frame.read-on .pt-lines { visibility: hidden; }
+  .rack-frame.read-on .pt-lines { opacity: 0; pointer-events: none; }
+  .rack-frame.read-on :is(.pt-worth, .gr-back) { visibility: hidden; }
   .rack-frame.cat-open .pt-read.sel:not(.patch) { left: calc(248px + var(--s3)); }
   .pt-read.sel:not(.patch) .pr-line { --pr-row: 17px; -webkit-line-clamp: none; display: block; max-height: calc(2 * var(--pr-row) + 4px); padding-block: 2px; line-height: var(--pr-row); overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
   .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
