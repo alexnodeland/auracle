@@ -145,11 +145,16 @@ pads and bare sources for it, which were to thin and not to go.
   | 3 | 2.16 | 2.17 | +0.01 ± 0.08 |
   | 6 | 3.45 | 3.23 | −0.21 ± 0.14 |
 
+  The other readings after six generations lean the same way: the median
+  −0.32 ± 0.15, the best five −0.28 ± 0.28, the best −0.45 ± 0.31, each behind
+  in 9 to 12 of the 16 seeds.
+
   What it loses after the third generation leans on the root and not on the
   knobs: with the knobs shaped and the root left at 0.4 the same seeds end at
   3.53, level with the even side (+0.08 ± 0.23), and the root's own share is
   −0.30 ± 0.25, too small to be sure of on 16 seeds. It is kept because a bare
-  source is what leaves a player little to shape. If the climb is ever found
+  source is what leaves a player little to shape. (That setting was read on the
+  climb alone, not on the sounds it deals.) If the climb is ever found
   wanting, `ROOT_SOURCE_PROB` is the number to try first.
 
   That listener dislikes a slow attack, which is part of its head start. **One

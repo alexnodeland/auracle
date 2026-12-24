@@ -442,9 +442,10 @@ draw [three knobs](../genome/parameters.md#three-shaped-knobs) by their shapes,
 Warmth crossed the line upward (0.668 to 0.727) and Haze fell just under it
 (0.732 to 0.696). `shipped_wirings.rs` pins the
 list. By ear, rendering each gated control turned fully up and fully down on a
-fresh session's 40 sounds (`wire_predict --shipped`), 81% moved the named way
-turned up and 66% both ways (ungated, 66% and 55%), and the prediction wires
-58% of the controls the measurement reaches. "The named way" is the sign of
+fresh session's 40 sounds (`wire_predict --shipped`), 78% moved the named way
+turned up and 71% both ways, and the prediction wires 60% of the controls the
+measurement reaches. (On the sounds dealt when the gate was chosen, it raised
+the two from 66% and 55% to 81% and 66%.) "The named way" is the sign of
 the movement along the control's own direction, not how much else moves with
 it, so a purity row like the one above would read lower.
 

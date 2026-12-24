@@ -625,7 +625,7 @@ const MOTION_R_SEED_FLOOR: f64 = 0.15;
 ///
 /// The surviving per-seed asserts are deliberately loose floors — "this
 /// seed learned *something*" — set below the worst of the 13 (min r 0.474,
-/// min cos 0.215; 0.458 and 0.242 with the even draws). They catch a loop
+/// min cos 0.215; 0.532 and 0.278 with the even draws). They catch a loop
 /// that stopped working; they are not the gate.
 #[test]
 fn closed_loop_learns_synthetic_taste() {
