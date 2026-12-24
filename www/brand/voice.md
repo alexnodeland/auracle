@@ -599,7 +599,8 @@ banned-words check in `make dev-check` reads the list after it.
 | **Record again: ‹name›** | ⌘K's command for a kept-safe sound: RECORD AGAIN makes it a new take | Re-record, Retake, Redo take |
 | **Undo an edit**, **Redo an edit** | PATCH's commands in ⌘K: the last edit taken back, and brought back; *Undo to as opened* takes back every edit at once | Undo, Step back, Revert one |
 | **Take back your last pick or cut** | Anywhere's ⌘Z in ⌘K: the pick or cut taken back within its seven seconds; with **Play the sound in hand** (Space), **Save the sound you’re on** (M) and **Cut the sound you’re on** | Undo last action, Play/pause, Bookmark, Delete |
-| **Press a key to hear it. ⌘K lists what you can do, with its keys.** | The toast after skipping the warm start: the keybed plays, and ⌘K is where the rest is found | Tip, Hint, Did you know |
+| **Press a key to hear it. ⌘K lists what you can do, with its keys.** | The toast after skipping the warm start, with a mouse or trackpad: the keybed plays, and ⌘K is where the rest is found. A touch screen shows no toast there: the first steps already say to tap KEYS | Tip, Hint, Did you know |
+| **No empty modulation slot to add to. Unlock a knob or a module, then try again.** | The toast after ⚡ with everything locked on a sound that has no empty slot: it names what is missing and the one thing that helps | Try again (alone), Nothing left to add |
 | **One space** | The guide page that says how PERFORM, PATCH, EVOLVE, TASTE and LEARNING fit together, how to move between them, the model view and ⌘K | Navigation, Views overview, Modes |
 | **Watch ‹LEVEL› in depth** | The film of the level you're at, opened in the guide, only once the film is published; the film chip's words as a ⌘K label | Tutorial, Learn ‹LEVEL›, Watch the tour |
 
