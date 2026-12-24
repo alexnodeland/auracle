@@ -9,12 +9,17 @@
 //   answers only where it is painted;
 // - contrast, read off the painted pixels: a word 4.5:1 and a mark of state
 //   3:1, over the background and over solid green, amber and white, in plain
-//   and in glass;
+//   and in glass; that glass is asked for, put away with everything it changes
+//   when a system wants plain, and in Chromium that its blur is painted
+//   (Playwright's WebKit and its Firefox without a window paint none on any
+//   page, whatever the computed style says);
 // - that each state has a shape and not only a color, with forced colors too;
 // - that text 25% larger is not cut;
 // - what the keyboard does on each part, and that Tab never lands under the
 //   page's header;
-// - that a press means what the button said as the press began.
+// - that a press means what the button said as the press began, by a mouse, a
+//   finger, a second finger and a key, and that what is left of it goes nowhere;
+// - that the page's timing says so when there is no glass to time.
 //
 // What it does not claim: how glass feels on a slow machine (the page's own
 // timing is for that), nor anything of a screen that uses the parts.
@@ -37,21 +42,23 @@ const PAINTED = {
   "segmented switch": [36], half: [28], "bar of places": [36], place: [28], "on/off switch": [24], field: [36], row: [36],
 };
 const PAINTED_TOUCH = { ...PAINTED, field: [44], row: [44] };
+// A sheet has a handle where it comes up from the bottom.
+const PAINTED_UPRIGHT = { ...PAINTED_TOUCH, handle: [24] };
 
 /** What the tests read, put in the page before it loads. */
 const READERS = () => {
   const KINDS = [
     ["half", ".segment button"], ["place", ".places button"], ["segmented switch", ".segment"], ["bar of places", ".places"],
     ["capsule", ".capsule"], ["running", ".running"], ["small button", ".btn.small"], ["round button", ".btn.round"],
-    ["filled button", ".btn.go"], ["button", ".btn"], ["on/off switch", ".toggle-in"], ["field", ".field"], ["row", ".row"],
+    ["filled button", ".btn.go"], ["button", ".btn"], ["on/off switch", ".toggle-in"], ["field", ".field"], ["row", ".row"], ["handle", ".grab"],
   ];
   const kind = (e) => KINDS.find(([, q]) => e.matches(q))[0];
   const name = (e) => `${kind(e)} ${(e.ariaLabel || e.placeholder || e.textContent).trim().replace(/\s+/g, " ").slice(0, 24)}`;
   const shown = (e) => e.getClientRects().length > 0;
   const all = () => [...document.querySelectorAll(KINDS.map(([, q]) => q).join())].filter(shown);
   // What a press lands on: not the bar round its halves, nor a switch in a
-  // row, whose row is pressed.
-  const targets = () => all().filter((e) => !e.matches(".segment, .places, .row .toggle-in"));
+  // row, whose row is pressed. A sheet's handle is pulled: its height is held.
+  const targets = () => all().filter((e) => !e.matches(".segment, .places, .row .toggle-in, .grab"));
   const owns = (e, x, y) => { const t = document.elementFromPoint(x, y); return !!t && e.contains(t); };
   const center = (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r }; };
   const round = (x) => Math.round(x * 10) / 10;
@@ -119,13 +126,18 @@ const READERS = () => {
         const line = css(e, "::before"), { x, y, r } = center(e);
         add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
       }
+      for (const e of [...on.querySelectorAll('[aria-disabled="true"]')].filter(shown)) {
+        // A row of pixels from its top edge and one from its foot: glass is lit.
+        const { r } = center(e), top = Math.round(r.top), foot = Math.round(r.bottom) - 1;
+        for (const y of [top, foot]) add(e, `the edge of ${name(e)}`, 3, css(e).borderTopColor, { x: r.x + r.width / 4, y, width: r.width / 2, height: 1 });
+      }
       for (const e of [...on.querySelectorAll(".toggle-in")].filter(shown)) {
         const { x, y } = center(e);
         add(e, `the knob of ${name(e)}`, 3, css(e, "::after").borderTopColor, { x: x - 16, y: y - 7, width: 32, height: 14 });
       }
     }
     document.head.append(Object.assign(document.createElement("style"), {
-      textContent: "#grounds * { color: transparent !important; } #grounds .field::placeholder { color: transparent !important; } #grounds svg { visibility: hidden; } #grounds :is(button, .toggle-in)::before, #grounds .toggle-in::after { visibility: hidden; }",
+      textContent: "#grounds * { color: transparent !important; } #grounds .field::placeholder { color: transparent !important; } #grounds svg { visibility: hidden; } #grounds :is(button, .toggle-in)::before, #grounds .toggle-in::after { visibility: hidden; } #grounds [aria-disabled=\"true\"] { border-color: transparent !important; }",
     }));
   };
   const lum = ([r, g, b]) => { const f = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -136,9 +148,12 @@ const READERS = () => {
     g.drawImage(bmp, 0, 0);
     const px = (x, y, w = 1, h = 1) => g.getImageData(Math.floor(x), Math.floor(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data;
     const read = inks.map((k) => {
-      const ink = k.color.match(/[\d.]+/g).slice(0, 3).map(Number), d = px(k.x, k.y, k.w, k.h);
+      const [r, g, b, a = 1] = k.color.match(/[\d.]+/g).map(Number), d = px(k.x, k.y, k.w, k.h);
       let least = Infinity;
-      for (let i = 0; i < d.length; i += 4) least = Math.min(least, ratio(ink, [d[i], d[i + 1], d[i + 2]]));
+      for (let i = 0; i < d.length; i += 4) {
+        const under = [d[i], d[i + 1], d[i + 2]];
+        least = Math.min(least, ratio([r, g, b].map((v, j) => v * a + under[j] * (1 - a)), under));
+      }
       return { ...k, least };
     });
     const least = (floor) => Math.min(...read.filter((k) => k.floor === floor).map((k) => k.least));
@@ -214,6 +229,20 @@ const READERS = () => {
     };
   };
 
+  /** Everything glass may change about a part, as it is computed. The page's
+   *  own switch between the two is left out: it says which was asked for. */
+  const paint = () => all().filter((e) => !e.closest(".top")).map((e) => { const s = css(e); return [name(e), s.backgroundImage, s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.boxShadow, s.color, css(e, "::before").borderTopColor, s.backdropFilter || s.webkitBackdropFilter || "none"].join(" | "); });
+
+  /** A row of a picture's reds, the two either side of `x`: how far they go,
+   *  and the most there is from one pixel to the next. */
+  const edge = async (png, { x, y, width }) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const g = Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height }).getContext("2d");
+    g.drawImage(bmp, 0, 0);
+    const d = g.getImageData(Math.round(x), Math.round(y), Math.round(width), 1).data, reds = [...d].filter((_, i) => i % 4 === 0);
+    return { from: reds[0], to: reds.at(-1), step: Math.max(...reds.slice(1).map((v, i) => Math.abs(v - reds[i]))) };
+  };
+
   const places = () => all().map((e) => { const r = e.getBoundingClientRect(); return [name(e), round(r.x), round(r.y + scrollY), round(r.width), round(r.height)].join(" "); });
   /** What the page's header is, and what stands on top across it, with the
    *  page scrolled to each of `ys`. */
@@ -224,7 +253,7 @@ const READERS = () => {
     for (let x = page.left + 1; x < page.right; x += 8) for (const py of [r.top + 1, r.top + r.height / 2, r.bottom - 1]) if (!top.contains(document.elementFromPoint(x, py))) over.push([x, py]);
     return { scrolled: scrollY, at: r.top, solid: css(top).backgroundColor === css(document.body).backgroundColor && css(top).opacity === "1", over };
   });
-  window.__see = { finger, mouse, inkedOn, contrast, shapes, cut, focused, places, header };
+  window.__see = { finger, mouse, inkedOn, contrast, shapes, cut, focused, places, header, paint, edge };
 };
 
 /** The page of parts, drawn: its pictures in, its type loaded, and at rest. */
@@ -248,18 +277,45 @@ test.describe("under a mouse", () => {
     expect(seen.beyond, "answers 2 px outside what it paints").toEqual([]);
   });
 
-  test("glass moves and resizes nothing, and more contrast puts it away", async ({ page }) => {
+  test("glass moves and resizes nothing", async ({ page }) => {
     await openParts(page);
     const plain = await page.evaluate(() => ({ at: window.__see.places(), blurred: window.__see.shapes().blurred }));
     expect(plain.blurred).toBe(0);
     await page.getByRole("button", { name: "Glass" }).click();
     await expect.poll(() => page.evaluate(() => window.__see.shapes().blurred)).toBeGreaterThan(50);
     await expect.poll(() => page.evaluate(() => window.__see.places())).toEqual(plain.at);
-    // Loaded with it on: Playwright's Firefox restyles no page already open.
-    await page.emulateMedia({ contrast: "more" });
+  });
+
+  for (const [wish, media] of [["more contrast", { contrast: "more" }], ["forced colors", { forcedColors: "active" }]]) {
+    test(`a system that asks for ${wish} gets plain where glass is asked for, to the last edge and shadow`, async ({ page }) => {
+      // Loaded with it on: Playwright's Firefox restyles no page already open.
+      await page.emulateMedia(media);
+      await openParts(page);
+      const plain = await page.evaluate(() => window.__see.paint());
+      expect(plain.length).toBeGreaterThan(100);
+      await openParts(page, "glass");
+      await expect(page.locator("html")).toHaveClass("glass");
+      expect(await page.evaluate(() => window.__see.paint())).toEqual(plain);
+    });
+  }
+
+  test("glass blurs what is behind it: a hard edge from black to white comes through soft", async ({ page, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- browsers that paint no blur behind anything, though they say they do, not a test turned off
+    test.skip(browserName !== "chromium", "Playwright's WebKit and headless Firefox paint no backdrop blur on any page");
     await openParts(page, "glass");
-    await expect(page.locator("html")).toHaveClass("glass");
-    expect(await page.evaluate(() => window.__see.shapes().blurred)).toBe(0);
+    const part = await page.evaluate(() => {
+      const behind = document.createElement("div"), button = Object.assign(document.createElement("button"), { className: "btn" });
+      behind.style.cssText = "position: fixed; inset: 0; z-index: 99; background: linear-gradient(90deg, black 50%, white 50%)";
+      button.style.cssText = "position: absolute; left: calc(50% - 80px); top: 100px; width: 160px";
+      behind.append(button);
+      document.body.append(behind);
+      const r = button.getBoundingClientRect();
+      return { x: r.x + 20, y: r.y + r.height / 2, width: r.width - 40 };
+    });
+    const png = (await page.screenshot()).toString("base64");
+    const seen = await page.evaluate(([p, at]) => window.__see.edge(p, at), [png, part]);
+    expect(seen.to - seen.from, "white shows through more than black").toBeGreaterThan(30);
+    expect(seen.step, `from ${seen.from} to ${seen.to}`).toBeLessThan(6);
   });
 
   for (const look of ["plain", "glass"]) {
@@ -271,7 +327,7 @@ test.describe("under a mouse", () => {
       const seen = await page.evaluate((p) => window.__see.contrast(p), png);
       expect(seen.grounds, "the grounds, as the picture has them").toEqual([[12, 13, 16], [142, 240, 177], [255, 180, 84], [255, 255, 255]]);
       expect(seen.words).toBeGreaterThan(80);
-      expect(seen.marks).toBeGreaterThan(40);
+      expect(seen.marks).toBeGreaterThan(60);
       expect(seen.low, `the least: a word ${seen.least.word}, a mark ${seen.least.mark}`).toEqual([]);
     });
   }
@@ -306,6 +362,8 @@ test.describe("under a mouse", () => {
 });
 
 for (const [width, height] of PHONES) {
+  const painted = width > 700 ? PAINTED_TOUCH : PAINTED_UPRIGHT;
+
   test.describe(`under a finger, ${width} × ${height}`, () => {
     test.use(phone(width, height));
 
@@ -314,7 +372,7 @@ for (const [width, height] of PHONES) {
       const seen = await page.evaluate(() => window.__see.finger());
       expect(seen.coarse, "a finger").toBe(true);
       expect(seen.measured).toBeGreaterThan(100);
-      expect(seen.heights).toEqual(PAINTED_TOUCH);
+      expect(seen.heights).toEqual(painted);
       expect(seen.nearest.apart, seen.nearest.between).toBeGreaterThanOrEqual(44);
       expect(seen.short, "answers across less than 44 px").toEqual([]);
     });
@@ -334,7 +392,7 @@ test.describe("text 25% larger", () => {
       return window.__see.cut();
     });
     expect(seen.measured).toBeGreaterThan(100);
-    expect(seen).toMatchObject({ text: "18.75px", sideways: 0, out: [], heights: PAINTED_TOUCH });
+    expect(seen).toMatchObject({ text: "18.75px", sideways: 0, out: [], heights: PAINTED_UPRIGHT });
   });
 });
 
@@ -345,7 +403,7 @@ test.describe("text 25% larger, by the page's zoom", () => {
     await openParts(page);
     const seen = await page.evaluate(() => window.__see.cut());
     expect(seen.measured).toBeGreaterThan(100);
-    expect(seen).toMatchObject({ sideways: 0, out: [], heights: PAINTED_TOUCH });
+    expect(seen).toMatchObject({ sideways: 0, out: [], heights: PAINTED_UPRIGHT });
   });
 });
 
@@ -466,6 +524,33 @@ test.describe("a menu on a phone", () => {
   });
 });
 
+// ── a press on the main action. "Time it" is made a slot of its own, on a
+// clock the test moves; `window.did` is what it did.
+
+/** `then` is what the page does once an action has run, by name. */
+async function openSlot(page, then = "nothing") {
+  await openParts(page);
+  await page.evaluate(async (then) => {
+    const { createSlot, openSheet, wireSlot } = await import("./parts.js");
+    const b = document.getElementById("time"), menu = document.getElementById("more"), slot = createSlot({ now: () => window.clock });
+    const after = {
+      nothing: () => {},
+      "holds the page up": () => { for (const t = performance.now(); performance.now() - t < 400;); },
+      "opens a menu": () => openSheet(menu, b),
+      "opens a menu on its Close": () => { openSheet(menu, b); menu.querySelector(".btn").focus(); },
+    }[then];
+    // By itself, and long enough ago that a press counts again.
+    const show = (id) => { slot.show({ id }); b.textContent = id; window.clock += 1000; };
+    Object.assign(window, { clock: 0, did: [], show });
+    b.onclick = null;
+    show("Offer");
+    wireSlot(b, slot, { act: (a) => { window.did.push(a.id); after(); }, held: () => window.did.push("held") });
+    b.scrollIntoView({ block: "center" });
+  }, then);
+  const button = page.locator("#time"), box = await button.boundingBox();
+  return { button, at: { x: box.x + box.width / 2, y: box.y + box.height / 2 }, did: () => page.evaluate(() => window.did) };
+}
+
 // Three ways to press, because each has its own way to a click, and a browser
 // may send none once the words that were pressed are gone. Under a finger a
 // button's touch area lies over its words, for a mouse beside it too.
@@ -473,33 +558,158 @@ for (const [by, use, how] of [["a mouse", DESK, "click"], ["a finger", phone(402
   test.use(use);
 
   test(`means what the button said as the press began, and the button that changed by itself takes no new press for 300 ms, by ${by}`, async ({ page }) => {
-    await openParts(page);
-    // A slot of its own, on a clock the test moves, whose offer lands while
-    // the button is held down.
-    await page.evaluate(async () => {
-      const { createSlot, wireSlot } = await import("./parts.js");
-      const b = document.getElementById("time"), slot = createSlot({ now: () => window.clock });
-      Object.assign(window, { clock: 0, did: [] });
-      const show = (id) => { slot.show({ id }); b.textContent = id; };
-      b.onclick = null;
-      show("Offer");
-      wireSlot(b, slot, { act: (a) => window.did.push(a.id), held: () => window.did.push("held") });
-      b.addEventListener("pointerdown", () => { if (slot.action.id === "Offer") { window.clock = 1000; show("Take it"); } });
-    });
-    const did = () => page.evaluate(() => window.did);
-    const button = page.locator("#time");
+    const { button, did } = await openSlot(page);
+    // The offer lands while the button is held down.
+    await button.evaluate((b) => b.addEventListener("pointerdown", () => { window.show("Take it"); window.clock -= 1000; }, { once: true }));
     await button[how]();
     await expect(button).toHaveText("Take it");
     await expect.poll(did).toEqual(["Offer"]);
-    await page.evaluate(() => { window.clock = 1299; });
+    await page.evaluate(() => { window.clock += 299; });
     await button[how]();
     await expect.poll(did).toEqual(["Offer", "held"]);
     await button.press("Enter");
     await expect.poll(did).toEqual(["Offer", "held", "held"]);
-    await page.evaluate(() => { window.clock = 1300; });
+    await page.evaluate(() => { window.clock += 1; });
     await button[how]();
     await expect.poll(did).toEqual(["Offer", "held", "held", "Take it"]);
     await button.press("Enter");
     await expect.poll(did).toEqual(["Offer", "held", "held", "Take it", "Take it"]);
+  });
+
+  test(`that opens a menu leaves it open, and the menu's own Close still works, by ${by}`, async ({ page }) => {
+    const { button, did } = await openSlot(page, "opens a menu"), menu = page.locator("#more");
+    await button[how]();
+    await expect.poll(did).toEqual(["Offer"]);
+    await expect(menu).toBeVisible();
+    await expect(menu).toBeFocused();
+    await menu.getByText("Close")[how]();
+    await expect(menu).toBeHidden();
+    await expect.poll(did).toEqual(["Offer"]);
+  });
+});
+
+test.describe("a mouse on the main action", () => {
+  test.use(DESK);
+
+  test("let go off the button does nothing, and nor does a right click, a middle click or a drag let go on it after", async ({ page }) => {
+    const { button, at, did } = await openSlot(page);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.evaluate(() => window.show("Take it"));
+    await page.mouse.move(at.x, at.y + 200);
+    await page.mouse.up();
+    await button.click({ button: "right" });
+    await button.click({ button: "middle" });
+    await page.mouse.move(at.x, at.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.up();
+    await button.click();
+    await expect.poll(did).toEqual(["Take it"]);
+  });
+
+  test("acts once for each press, though the action holds the page up and the next press lands meanwhile", async ({ page }) => {
+    const { at, did } = await openSlot(page, "holds the page up");
+    await page.mouse.move(at.x, at.y);
+    // Sent together: the second press is on its way while the first one acts.
+    await Promise.all([page.mouse.down(), page.mouse.up(), page.mouse.down(), page.mouse.up()]);
+    await expect.poll(did).toEqual(["Offer", "Offer"]);
+    // And one more by itself, which shows that no other was on its way.
+    await page.mouse.click(at.x, at.y);
+    await expect.poll(did).toEqual(["Offer", "Offer", "Offer"]);
+  });
+});
+
+test.describe("a key on the main action", () => {
+  test.use(DESK);
+
+  for (const key of ["Enter", "Space"]) {
+    test(`means what the button said as ${key} went down, and held it does nothing more`, async ({ page }) => {
+      const { button, did } = await openSlot(page);
+      await button.focus();
+      await page.keyboard.down(key);
+      await page.evaluate(() => window.show("Take it"));
+      await page.keyboard.down(key); // held: a repeat
+      await page.keyboard.down(key);
+      await page.keyboard.up(key);
+      await page.keyboard.press(key);
+      await expect.poll(did).toEqual(["Offer", "Take it"]);
+    });
+
+    test(`${key} held does not press what its action has put the keyboard on`, async ({ page }) => {
+      const { button, did } = await openSlot(page, "opens a menu on its Close"), menu = page.locator("#more");
+      await button.focus();
+      await page.keyboard.down(key);
+      await expect(menu.getByText("Close")).toBeFocused();
+      await page.keyboard.down(key); // held: a repeat, on Close
+      await page.keyboard.up(key);
+      await expect(menu).toBeVisible();
+      await page.keyboard.press(key);
+      await expect(menu).toBeHidden();
+      await expect.poll(did).toEqual(["Offer"]);
+    });
+  }
+});
+
+test.describe("a second finger on the main action", () => {
+  test.use(phone(402, 725));
+
+  test("presses it while the first holds a key, and two fingers on it are one press", async ({ page, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
+    test.skip(browserName !== "chromium", "two fingers at once are the browser's own touches (CDP, Chromium)");
+    const { at, did } = await openSlot(page);
+    // A key as the keybed has them: the page neither scrolls nor zooms from it.
+    const key = await page.evaluate(({ y }) => {
+      const k = document.createElement("div");
+      k.style.cssText = `position: fixed; left: 300px; top: ${y - 30}px; width: 60px; height: 60px; touch-action: none; z-index: 99`;
+      document.body.append(k);
+      window.sent = [];
+      for (const t of ["pointerdown", "pointerup", "pointercancel", "click"]) window.addEventListener(t, (e) => window.sent.push(`${t} on ${e.target === k ? "the key" : e.target.id}`), true);
+      return { x: 330, y };
+    }, at);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, ...points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+    const first = { id: 1, ...key }, second = { id: 2, ...at }, third = { id: 3, x: at.x + 10, y: at.y };
+    await touch("touchStart", first);
+    await touch("touchStart", first, second);
+    await touch("touchEnd", second);
+    await expect.poll(did).toEqual(["Offer"]);
+    await touch("touchStart", first, second);
+    await touch("touchEnd", second);
+    await expect.poll(did).toEqual(["Offer", "Offer"]);
+    await touch("touchStart", first, second);
+    await touch("touchStart", first, second, third);
+    // The press is the second finger's: the third's release is not its end.
+    await touch("touchEnd", third);
+    await expect.poll(() => page.evaluate(() => [window.sent.filter((t) => t === "pointerup on time").length, window.did.length])).toEqual([3, 2]);
+    await touch("touchEnd", second);
+    await expect.poll(did).toEqual(["Offer", "Offer", "Offer"]);
+    await touch("touchEnd");
+    // Why it can't wait for a click: with the first finger down there is none.
+    await expect.poll(() => page.evaluate(() => window.sent.at(-1))).toBe("pointerup on the key");
+    await expect.poll(() => page.evaluate(() => window.sent.filter((t) => /click|cancel/.test(t)))).toEqual([]);
+    await expect.poll(did).toEqual(["Offer", "Offer", "Offer"]);
+  });
+});
+
+test.describe("the page's timing", () => {
+  test.use(DESK);
+
+  const timed = (page) => page.evaluate(async () => {
+    const out = await window.__parts.timeAll(undefined, { warm: 0, frames: 2, rounds: 1 });
+    return { looks: out.rows.map((r) => r.look), says: window.__parts.report(out) };
+  });
+
+  test("times glass and plain, and with more contrast asked for says glass is off and prints no row of it", async ({ page }) => {
+    await openParts(page);
+    const both = await timed(page);
+    expect(both.looks).toEqual(["glass", "plain", "glass", "plain", "glass", "plain"]);
+    expect(both.says).not.toContain("glass is off");
+    await page.emulateMedia({ contrast: "more" });
+    await openParts(page);
+    const one = await timed(page);
+    expect(one.looks).toEqual(["plain", "plain", "plain"]);
+    expect(one.says).toContain("asks for more contrast or less transparency, so glass is off and only plain was timed.");
+    expect(one.says).not.toMatch(/glass +median/);
   });
 });
