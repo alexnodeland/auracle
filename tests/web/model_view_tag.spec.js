@@ -159,7 +159,41 @@ const PLACES = [
 // is enough for its `pointer: coarse`.
 const screen = ({ width, height, touch, phone }) => ({ viewport: { width, height }, hasTouch: !!(touch || phone), isMobile: async ({ browserName }, use) => use(!!phone && browserName !== "firefox") });
 
+/** The view held up at each level: the tag at its place (`places`) over
+ *  nothing, its words whole, the line it takes keeping its box and seen
+ *  again after. */
+async function expectTagAtEachLevel(page, places, when = "") {
+  for (const level of LEVELS) {
+    await test.step(`${level}${when}`, async () => {
+      await goLevel(page, level);
+      const before = await page.evaluate(LINES);
+      // Held up with ⌥, as a glance is: a tapped view's words settle away.
+      await page.keyboard.down("Alt");
+      const there = expect.stringMatching(new RegExp(`^(${[places[level]].flat().join("|")})$`));
+      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: there, covers: [] });
+      expect(await page.evaluate(WORDS), "its words whole").toMatchObject({ cut: false, leftOut: "" });
+      const during = await page.evaluate(LINES);
+      for (const s of Object.keys(during).filter((s) => during[s]?.seen === "0" && before[s]?.seen === "1")) {
+        expect(during[s].box, `${s} keeps its place, unseen`).toEqual(before[s].box);
+      }
+      // Placed again with its line already unseen, it stays there.
+      const [first, again] = await page.evaluate(() => {
+        const box = () => JSON.stringify(document.getElementById("model-tag").getBoundingClientRect());
+        const was = box();
+        window.dispatchEvent(new Event("resize"));
+        return [was, box()];
+      });
+      expect(again, "the tag's box, placed again").toBe(first);
+      await page.keyboard.up("Alt");
+      await expect.poll(() => page.evaluate(LINES), `the lines at ${level}, back`).toEqual(before);
+    });
+  }
+}
+
 for (const { width, height, touch, phone, at, keys } of PLACES) {
+  // On a phone, through the levels again with the keys up.
+  const passes = [{ places: at }, ...(keys ? [{ places: keys, press: "#keys-toggle", when: ", the keys up" }] : [])];
+
   test.describe(`${width} × ${height}`, () => {
     test.use(screen({ width, height, touch, phone }));
 
@@ -167,32 +201,11 @@ for (const { width, height, touch, phone, at, keys } of PLACES) {
       await app.boot();
       await moveFromHome(page);
       await noToasts(page);
-      for (const [up, places] of [[false, at], [true, keys]]) {
-        if (!places) continue;
-        if (up) await page.locator("#keys-toggle").click();
-        for (const level of LEVELS) {
-          await test.step(`${level}${up ? ", the keys up" : ""}`, async () => {
-            await goLevel(page, level);
-            const before = await page.evaluate(LINES);
-            // Held up with ⌥, as a glance is: a tapped view's words settle.
-            await page.keyboard.down("Alt");
-            await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: expect.stringMatching(new RegExp(`^(${[places[level]].flat().join("|")})$`)), covers: [] });
-            expect(await page.evaluate(WORDS), "its words whole").toMatchObject({ cut: false, leftOut: "" });
-            const during = await page.evaluate(LINES);
-            // Placed again with its line already unseen, it stays there.
-            const [first, again] = await page.evaluate(() => {
-              const box = () => JSON.stringify(document.getElementById("model-tag").getBoundingClientRect());
-              const was = box();
-              window.dispatchEvent(new Event("resize"));
-              return [was, box()];
-            });
-            expect(again, "the tag's box, placed again").toBe(first);
-            for (const s of Object.keys(before)) if (level !== "perform") expect(during[s]?.box, `${s} keeps its place`).toEqual(before[s]?.box);
-            await page.keyboard.up("Alt");
-            await expect.poll(() => page.evaluate(LINES), `the lines at ${level}, back`).toEqual(before);
-          });
-        }
+      for (const { places, press, when } of passes) {
+        for (const button of [press].filter(Boolean)) await page.locator(button).click();
+        await expectTagAtEachLevel(page, places, when);
       }
+      await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
     });
   });
 }
