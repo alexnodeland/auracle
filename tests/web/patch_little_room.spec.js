@@ -116,14 +116,22 @@ const selectedInWell = (page) => page.evaluate(() => {
   return !!t && t.left >= w.left && t.right <= w.right && t.top >= w.top && t.bottom <= w.bottom;
 });
 
-/** Whether a module's line shows its name, and its last words. */
+/** Whether a module's line shows its name, and its last words, and at which
+ *  of its ends it fades: from the mask as computed, its first and last
+ *  colours. */
 const lineShows = (page) => page.evaluate(() => {
   const line = document.querySelector("#pt-read .pr-line");
+  const cs = getComputedStyle(line);
+  const stops = (cs.maskImage || cs.webkitMaskImage || "").match(/rgba?\([^)]*\)|transparent/g) || [];
+  const clear = (c) => /transparent|^rgba\(.*, 0\)$/.test(c || "");
   const box = line.getBoundingClientRect();
   const within = (r) => r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
   const words = document.createRange();
   words.selectNodeContents(line.querySelector(".pr-words"));
-  return { name: within(line.querySelector(".pr-name").getBoundingClientRect()), end: within([...words.getClientRects()].pop()) };
+  return {
+    name: within(line.querySelector(".pr-name").getBoundingClientRect()), end: within([...words.getClientRects()].pop()),
+    fades: [["start", stops[0]], ["end", stops[stops.length - 1]]].filter(([, c]) => clear(c)).map(([at]) => at),
+  };
 });
 
 /** What of the first claims fails with the page at `width` x `height`: each
@@ -158,13 +166,20 @@ async function atSize(page, [width, height]) {
   const line = await page.locator("#pt-read .pr-line").evaluate((e) => {
     const says = e.querySelector(".pr-says");
     const [l, s] = [e.getBoundingClientRect(), says.getBoundingClientRect()];
-    const scrolls = /auto|scroll/.test(getComputedStyle(e).overflowY);
     // Words laid inline have no width of their own to overflow.
     const own = getComputedStyle(says).display === "inline" ? 0 : says.scrollWidth - says.clientWidth;
     const across = Math.max(e.scrollWidth - e.clientWidth, own, s.right - l.right);
-    return { says: says.textContent, seen: Math.round(l.height), cut: Math.round(Math.max(across, scrolls ? 0 : e.scrollHeight - e.clientHeight)) };
+    return { says: says.textContent, seen: Math.round(l.height), across: Math.round(across) };
   });
-  claim("the module's line", !!line.says && line.seen >= 12 && line.cut <= 1, line);
+  claim("the module's line", !!line.says && line.seen >= 12 && line.across <= 1, line);
+  // Longer than the two rows it shows, it says so by a fade, and a finger's
+  // scrolling brings its last words in; shown whole, it has no fade.
+  const start = await lineShows(page);
+  claim("the start of the module's line", start.name && `${start.fades}` === (start.end ? "" : "end"), start);
+  await page.locator("#pt-read .pr-line").evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const end = await lineShows(page);
+  claim("the end of the module's line", end.end && `${end.fades}` === (start.end ? "" : "start"), end);
   await walkTo(page, "steps"); // taller than a phone's well on its side
   const tall = await selectedInWell(page);
   claim("a tall module in focus, its name in the well", tall, tall);
@@ -292,19 +307,19 @@ test.describe("on a laptop", () => {
     await modelView(page, true);
     await walkTo(page, "filter");
     await expect(page.locator("#pt-read .pr-line .pr-model")).toHaveCount(1);
-    expect(await lineShows(page), "at rest").toEqual({ name: true, end: false });
+    expect(await lineShows(page), "at rest").toEqual({ name: true, end: false, fades: ["end"] });
     await page.keyboard.press("PageDown");
     await page.keyboard.press("PageDown");
-    await expect.poll(() => lineShows(page), "after PageDown").toEqual({ name: false, end: true });
+    await expect.poll(() => lineShows(page), "after PageDown").toEqual({ name: false, end: true, fades: ["start"] });
     await expect(page.locator('#rack-svg g.mod-group[data-kind="filter"]:focus'), "the filter keeps the focus").toHaveCount(1);
     await page.keyboard.press("PageUp");
     await page.keyboard.press("PageUp");
-    await expect.poll(() => lineShows(page), "after PageUp").toEqual({ name: true, end: false });
+    await expect.poll(() => lineShows(page), "after PageUp").toEqual({ name: true, end: false, fades: ["end"] });
     await page.locator("#pt-read .pr-line").hover();
     // Firefox scrolls a box this small by its own height a turn, at most.
     await expect(async () => {
       await page.mouse.wheel(0, 40);
-      expect(await lineShows(page), "after the wheel").toEqual({ name: false, end: true });
+      expect(await lineShows(page), "after the wheel").toEqual({ name: false, end: true, fades: ["start"] });
     }).toPass({ timeout: 10_000 });
 
     // A fit that moves every lean: other figures in the line, and the same
@@ -316,7 +331,7 @@ test.describe("on a laptop", () => {
       return { type: "fitted", views: fit.views, status: fit.status };
     }));
     await expect(page.locator("#pt-read .pr-model"), "the new fit's figures").not.toHaveText(words);
-    expect(await lineShows(page), "after the fit").toEqual({ name: false, end: true });
+    expect(await lineShows(page), "after the fit").toEqual({ name: false, end: true, fades: ["start"] });
   });
 
   test("a module reached with Tab while it is out of the well is brought in by the camera, and the well stays put", async ({ page, app }) => {

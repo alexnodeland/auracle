@@ -1090,9 +1090,13 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   `#pt-read`) follows the plate under the pointer (`plateHover`) or the
   selected one, and a module pointed at in the catalog (`specSubject`). Under
   the model view what the model makes of the module (`moduleModelHTML`) is in
-  its line, after its name, and stands over nothing. The line shows two whole
-  rows and scrolls, there and on a touch screen: by the wheel, a swipe, and
-  PageDown and PageUp on the module (`scrollModuleLine`); `setDock` keeps its
+  its line and stands over nothing. The line says what is true of this module
+  here (its lock, what turns it, `without`) before what is true of its kind,
+  because two rows cut the end of a long one and a pointer on a knob can't
+  hover the line for the rest. Under the model view and on a touch screen the
+  two rows scroll: by the wheel, a swipe, and
+  PageDown and PageUp on the module (`scrollModuleLine`), fading where there
+  is more (`markModuleLine`); `setDock` keeps its
   place when the same module's words change. The
   thing in hand renders into the well's top line (`#pick-chip`'s
   `#pick-armed`), with `pickFeedback` naming the socket under the pointer.

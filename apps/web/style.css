@@ -7779,6 +7779,14 @@ body.model-view .guess-read { max-width: 42%; }
   overflow-y: auto;
   scrollbar-width: none;
 }
+/* Where it goes on past them the row it goes on from fades (main.js
+   `markModuleLine`), as the ends of the chips' row do. */
+.pr-line:is(.more-on, .more-back) {
+  -webkit-mask-image: linear-gradient(180deg, var(--pr-back, var(--black)) 0, var(--black) 45%, var(--black) 55%, var(--pr-on, var(--black)) 100%);
+  mask-image: linear-gradient(180deg, var(--pr-back, var(--black)) 0, var(--black) 45%, var(--black) 55%, var(--pr-on, var(--black)) 100%);
+}
+.pr-line.more-on { --pr-on: transparent; }
+.pr-line.more-back { --pr-back: transparent; }
 .pr-model b.up { color: var(--phos-b); font-weight: 400; }
 .pr-model b.down { color: var(--silk-dim); font-weight: 400; }
 /* Which way your taste leans on a module is the model view's (⌥, or MODEL):

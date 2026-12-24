@@ -331,7 +331,33 @@ test("a bred sound shows what its generation changed: from its seed and how many
   expect(at.from).toContain(`· ${rowParts} change`);
 });
 
-test("the readout names the PERFORM controls that turn the knob under the pointer, and a module's, from PERFORM's measurement", async ({ page, app }) => {
+/** The words of the readout's part `q` a player can read: the ones drawn
+ *  whole in the two rows it shows. On a line cut at its second row the last
+ *  few px of it are the ellipsis's. `textContent` says every word there is,
+ *  drawn or not. */
+const drawnWords = (page, q) => page.evaluate((part) => {
+  const line = document.querySelector("#pt-read .pr-line");
+  const e = line && line.querySelector(part);
+  if (!e) return "";
+  const box = line.getBoundingClientRect();
+  const cut = line.scrollHeight - line.clientHeight > 1;
+  const words = [];
+  const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    for (const m of n.textContent.matchAll(/\S+/g)) {
+      range.setStart(n, m.index);
+      range.setEnd(n, m.index + m[0].length);
+      const r = range.getBoundingClientRect();
+      const last = r.bottom > box.bottom - r.height / 2;
+      if (r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.right <= box.right + 1 - (cut && last ? 14 : 0)) words.push(m[0]);
+    }
+  }
+  return words.join(" ");
+}, q);
+
+test("the readout names the PERFORM controls that turn the knob under the pointer, and a module's, from PERFORM's measurement, every word of it drawn", async ({ page, app }) => {
+  await page.setViewportSize({ width: 1280, height: 720 }); // a laptop's: 460 px of readout
   await app.boot();
   // Reese, not the sound the boot dealt: a dealt sound can be one no named
   // control turns (a noise wash with an envelope, every control a search),
@@ -351,45 +377,49 @@ test("the readout names the PERFORM controls that turn the knob under the pointe
   }), { timeout }).toBe(true), { ms: FLOOR_MS });
   await goLevel(page, "patch");
   await expect(page.locator("#rack-svg g.mod-group").first()).toBeVisible();
-  const m = await page.evaluate(() => {
+  const turned = await page.evaluate(() => {
     const T = window.__tap;
     const bench = T.last.bench.treeJson;
     const sh = (j) => j.replace(/-?\d+(\.\d+)?(e-?\d+)?/g, "#");
     const reqs = new Set(T.sent.filter((s) => s.type === "perform_wire" && s.m.tree && sh(s.m.tree) === sh(bench)).map((s) => s.m.req));
     const wired = T.replies.filter((r) => r.type === "perform_wired" && !r.injected && r.d.data && reqs.has(r.d.req)).pop().d;
     const turning = wired.data.wiring.filter((w) => !w.search && (w.knobs || []).length);
-    // A knob on the canvas some control turns, and the module it is on.
-    for (const mod of window.__aur.wb.rack.modules) {
-      for (const k of mod.knobs) {
-        const names = turning.filter((w) => w.knobs.some(([a]) => a === k.addr)).map((w) => w.name);
-        if (names.length && document.querySelector(`#rack-svg .rack-controls [data-addr="${CSS.escape(k.addr)}"] .knob-hit`)) {
-          const byControl = turning.map((w) => [w.name, mod.knobs.filter((x) => w.knobs.some(([a]) => a === x.addr)).map((x) => x.label)]).filter(([, ks]) => ks.length);
-          return { addr: k.addr, label: k.label, names, key: mod.key, kind: mod.kind, byControl };
-        }
-      }
-    }
-    return null;
+    // Each module some control turns, with the knobs on the canvas it turns.
+    return window.__aur.wb.rack.modules.map((mod) => ({
+      key: mod.key, kind: mod.kind,
+      knobs: mod.knobs.map((k) => ({ addr: k.addr, label: k.label, names: turning.filter((w) => w.knobs.some(([a]) => a === k.addr)).map((w) => w.name) }))
+        .filter((k) => k.names.length && document.querySelector(`#rack-svg .rack-controls [data-addr="${CSS.escape(k.addr)}"] .knob-hit`)),
+      byControl: turning.map((w) => [w.name, mod.knobs.filter((x) => w.knobs.some(([a]) => a === x.addr)).map((x) => x.label)]).filter(([, ks]) => ks.length),
+    })).filter((mod) => mod.knobs.length);
   });
-  expect(m, "PERFORM turns some knob of the sound it plays").not.toBeNull();
+  // Its filter among them, whose own line is longer than two rows here.
+  expect(turned.map((m) => m.kind), "the modules PERFORM turns").toContain("filter");
   const caps = (n) => n.toUpperCase();
   const series = (p) => (p.length <= 1 ? p.join("") : p.length === 2 ? `${p[0]} and ${p[1]}` : `${p.slice(0, -1).join(", ")}, and ${p[p.length - 1]}`);
-  // The knob under the pointer: the controls that turn it, by name.
-  const hit = page.locator(`#rack-svg .rack-controls [data-addr="${m.addr}"] .knob-hit`);
-  await hit.hover();
-  // (In the panel's order, which the reply's wiring need not be in.)
-  const verb = `${m.names.length === 1 ? "turns" : "turn"} this ${m.label}`;
-  await expect.poll(async () => {
-    const t = (await page.locator("#pt-read .pr-wired").textContent()) || "";
-    if (!t.endsWith(` ${verb}`)) return t;
-    return t.slice(0, -verb.length - 1).replace(/, and |, | and /g, "|").split("|").sort();
-  }).toEqual(m.names.map(caps).sort());
-  // The module selected, nothing under the pointer: each control with its knobs.
-  const plate = page.locator(`#rack-svg .rack-plates g[data-key="${m.key}"] .mod-plate`);
-  const b = await plate.boundingBox();
-  await page.mouse.click(b.x + 10, b.y + b.height - 6);
-  await page.mouse.move(4, 400);
-  // Each control with its knobs (in the panel's order, which the reply's
-  // wiring need not be in: compared as a set).
-  const want = m.byControl.map(([n, ks]) => `${caps(n)} turns its ${series(ks)}`).sort();
-  await expect.poll(async () => ((await page.locator("#pt-read .pr-wired").textContent()) || "").split("; ").sort()).toEqual(want);
+  for (const m of turned) {
+    // The knob under the pointer: the controls that turn it, by name.
+    for (const k of m.knobs) {
+      await page.locator(`#rack-svg .rack-controls [data-addr="${k.addr}"] .knob-hit`).hover();
+      // (In the panel's order, which the reply's wiring need not be in.)
+      const verb = `${k.names.length === 1 ? "turns" : "turn"} this ${k.label}`;
+      await expect.poll(async () => {
+        const t = await drawnWords(page, ".pr-wired");
+        if (!t.endsWith(` ${verb}`)) return t;
+        return t.slice(0, -verb.length - 1).replace(/, and |, | and /g, "|").split("|").sort();
+      }, `the ${m.kind}'s ${k.label} under the pointer`).toEqual(k.names.map(caps).sort());
+    }
+    // The module selected, nothing under the pointer: each control with its knobs.
+    const plate = page.locator(`#rack-svg .rack-plates g[data-key="${m.key}"] .mod-plate`);
+    const b = await plate.boundingBox();
+    await page.mouse.click(b.x + 10, b.y + b.height - 6);
+    await page.mouse.move(4, 400);
+    // Each control with its knobs (in the panel's order, which the reply's
+    // wiring need not be in: compared as a set).
+    const want = m.byControl.map(([n, ks]) => `${caps(n)} turns its ${series(ks)}`).sort();
+    await expect.poll(async () => (await drawnWords(page, ".pr-wired")).split("; ").sort(), `the ${m.kind} selected`).toEqual(want);
+    // What two rows cut is the end of what the module does, and the line's
+    // own title, for the pointer over it, has all of it.
+    const line = page.locator("#pt-read .pr-words");
+    await expect(line).toHaveAttribute("title", await line.textContent());
+  }
 });

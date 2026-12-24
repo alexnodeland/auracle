@@ -21126,14 +21126,18 @@ function renderSpecDock() {
     : MOD_BY_KIND[mod.kind]?.blurb || "";
   const model = modelOn && !empty ? moduleModelHTML(mod) : "";
   const wired = empty ? "" : wiredSentence(mod);
+  // What is true of this one, here (its lock, what turns it, the sound
+  // without it), before what is true of every module of its kind: two rows
+  // cut the end of a long line, and pointing at a knob to read which control
+  // turns it leaves no pointer to hover the line with.
   setDock(dock, `pt-read sel${model ? " model" : ""}`,
     `<div class="pr-line" data-of="${esc(String(mod.uid))}"><span class="pr-words"><span class="pr-name">${esc(name)}</span>` +
     (which && !empty ? ` <span class="pr-sub mono">${esc(enumDisplay(which))}</span>` : "") +
-    model +
-    (says ? ` <span class="pr-says">${esc(says)}</span>` : "") +
     (isModuleLocked(mod) ? ` <span class="pr-lock mono">locked</span>` : "") +
     (wired ? ` <span class="pr-wired">${esc(wired)}</span>` : "") +
     (without.why && without.key === mod.key ? ` <span class="pr-without mono">${esc(without.why)}</span>` : "") +
+    model +
+    (says ? ` <span class="pr-says">${esc(says)}</span>` : "") +
     `</span>` +
     (!$("out-without").hidden && without.key === mod.key ? `<span class="sr-only">Dashed at OUT: the sound without it, measured.</span>` : "") +
     `</div>`);
@@ -21153,7 +21157,8 @@ function askWhatGoes(key, opts) {
  *  and a knob turn redraws it several times with the same words, each of
  *  them otherwise announced again. */
 function setDock(dock, cls, html) {
-  if (dock.className !== cls) dock.className = cls;
+  const as = dock.className !== cls;
+  if (as) dock.className = cls;
   // A module's line to read: where it reads along the well's top, the
   // guess's line steps aside for it (style.css `.read-on`), unless that line
   // answers a place asked about since the module was selected.
@@ -21170,8 +21175,22 @@ function setDock(dock, cls, html) {
     // The whole of it on hover, where two lines cannot hold it.
     const said = dock.querySelector(".pr-words");
     if (said) said.title = said.textContent;
-  }
+    markModuleLine();
+  } else if (as) markModuleLine();
 }
+
+/** Which way a module's line goes on past the two rows it shows, where it
+ *  scrolls: the row it goes on from fades (style.css `.more-on`,
+ *  `.more-back`), as the ends of the chips' row do. */
+function markModuleLine() {
+  const line = $("pt-read").querySelector(".pr-line[data-of]");
+  if (!line) return;
+  const rest = getComputedStyle(line).overflowY === "auto" ? line.scrollHeight - line.clientHeight : 0;
+  line.classList.toggle("more-on", rest - line.scrollTop > 2);
+  line.classList.toggle("more-back", rest > 2 && line.scrollTop > 2);
+}
+$("pt-read").addEventListener("scroll", markModuleLine, { capture: true, passive: true });
+new ResizeObserver(markModuleLine).observe($("pt-read"));
 
 /** The rest of a module's line, where it is longer than the two rows it
  *  shows (style.css `.pr-line`): two rows on (`by` 1) or back. Whether it
