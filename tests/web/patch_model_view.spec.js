@@ -119,7 +119,7 @@ test("the model view in PATCH: nothing of it at rest; held ⌥ or a tapped MODEL
   // A tap on MODEL keeps it up, and a tap takes it down.
   await modelView(page, true);
   await modelMarks(page, ranked);
-  // A module selected: what the model makes of its family, over the readout.
+  // A module selected: what the model makes of its family, in its line.
   const plate = page.locator('#rack-svg .rack-plates g[data-kind="filter"] .mod-plate').first();
   const b = await plate.boundingBox();
   await page.mouse.click(b.x + 10, b.y + b.height - 6);
