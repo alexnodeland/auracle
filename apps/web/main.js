@@ -173,7 +173,7 @@ for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-pain
 const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
-  { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
+  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
@@ -15583,8 +15583,8 @@ function paintLineage(svg) {
  *  where"). A settled lean is drawn solid; one still crossing zero dashed
  *  and called a guess; a family too thin to price, or before the first fit,
  *  gets no chip (the belief line says why). Along the well's top line, a
- *  row that scrolls sideways past what the well's width shows: the settled
- *  ones first, each by how much it is worth. */
+ *  row that scrolls sideways past what the well's width shows: which, and in
+ *  what order, is support.js's (`worthShown`). */
 function paintWorth(leans = null) {
   const box = $("pt-worth");
   if (!box) return;
@@ -15599,14 +15599,7 @@ function paintWorth(leans = null) {
       fams.set(phi, f);
     }
   }
-  const chips = [];
-  for (const [phi, f] of fams) {
-    const p = socketPrice(f.kind, "insert", null);
-    if (!p || (p.state !== "resolved" && p.state !== "flat")) continue;
-    chips.push({ phi, n: f.n, p });
-  }
-  const settled = (c) => c.p.state === "resolved";
-  chips.sort((a, b) => settled(b) - settled(a) || Math.abs(b.p.du) - Math.abs(a.p.du));
+  const chips = worthShown([...fams].map(([phi, f]) => ({ phi, n: f.n, p: socketPrice(f.kind, "insert", null) })));
   // No edge drawn because nothing here is settled: said, and said first, not
   // left to look like nothing happened (what the LEANS switch said when it
   // found none).

@@ -1050,7 +1050,7 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   the screen's, never what they say, so the rack holds still when a guess
   lands, the model view comes up or a module is picked up. The top line holds
   the guess's line (`#guess-read`) and the model view's chips (`#pt-worth`,
-  settled leans first), a row that scrolls sideways where it is wider than its
+  in support.js's order, `worthShown`: settled leans first), a row that scrolls sideways where it is wider than its
   room (a phone's and any touch screen's scrolls whole, chips first). On a
   touch screen and under 1000 px wide the selected module's readout reads
   there too (`.pt-read.sel`), and one thing has the line at a time: what is
