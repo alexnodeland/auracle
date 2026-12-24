@@ -49,6 +49,12 @@ can show the message until the next page comes; nothing was lost.
 the top once you are in, is the same loss, late: the pool is filling, but the
 keys or PERFORM’s controls did not arrive.
 
+*The audio engine failed to start*, in the same place, is no lost file:
+something went wrong in the engine. When that happens before your sounds are
+back, nothing is saved for the rest of that visit, so your session stays as
+it was, and the message says so until you press **RELOAD**. *Reset your
+taste…* then counts, copies and keeps what you had saved.
+
 ## Boot is slow, or stalls
 
 - **The first load compiles the engine.** Once; later loads are much faster.

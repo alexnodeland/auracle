@@ -1960,12 +1960,14 @@ home: the moved bar asks `movedOn` without it.
 
 A file the app cannot do without may not arrive. `main.js` cannot report its
 own loss, nor that of a module it waits for at its top level, so
-`index.html`'s head does, inline (`__aurStart`, the script `start-guard`):
+`index.html`'s head does, inline (`__aurStart`, the script `start-guard`,
+which comes before the first file it hears of):
 
-- **What reaches it.** The head starts the app with `import("./main.js")`,
-  whose one promise is rejected when `main.js` is lost, when one of the
-  modules it waits for is, and when it stops part way. What `main.js` hears
-  itself it hands over in `startLost`:
+- **What reaches it.** `style.css` lost is its link's `onerror`, and the app is
+  not started on that page (`failed`). The head starts the app with
+  `import("./main.js")`, whose one promise is rejected when `main.js` is lost,
+  when one of the modules it waits for is, and when it stops part way. What
+  `main.js` hears itself it hands over in `startLost`:
   - the engine's worker lost: `worker.onerror` with no message, before
     `ready`. Chromium, Firefox and WebKit all send a plain event for a
     script that did not arrive (or cannot be read), and an `ErrorEvent` with
@@ -1993,25 +1995,34 @@ own loss, nor that of a module it waits for at its top level, so
   own. The page never reloads itself twice running: `sessionStorage` holds a
   mark from the reload until the veil is down or the failure has been said,
   and where it can't be kept the page doesn't reload. It asks the server for
-  itself first (a `HEAD`, a second at most), because a reload with no server
-  to answer puts the browser's own error page where the veil is. With no
-  answer the failure is said at once.
+  itself first (a `HEAD`), because a reload with no server to answer puts the
+  browser's own error page where the veil is. The question can be lost as the
+  file was: a server too busy to take a connection drops the next one too. So
+  it is asked once more, 250 ms later (in 40 starts on `python3 -m
+  http.server` one question was lost: asked again at once it was lost too,
+  and 50 ms later it was answered). With no answer a second after the
+  first question, or with two lost, the failure is said.
 - **The veil says it.** *Auracle didn't load. Check your connection, then
   reload.* in a live region, with RELOAD focused and everything behind the
-  veil inert. No key reaches the app: the head's listeners are the first on
-  the page, and once the failure is said they stop every key there (⌘K's list
-  opens above the veil). RELOAD's own keys are the browser's.
+  veil inert. It is over everything the app may have opened by then (⌘K's
+  list is, at a level), and needs no stylesheet: the rest of the page, and
+  what the veil said while it waited (`data-wait`), are put out of sight by
+  `hidden`. No key reaches the app: the head's listeners are the first on
+  the page, and once the failure is said they stop every key there. RELOAD's
+  own keys are the browser's.
 - **It stays.** `startLost` ends the engine worker, but a `main.js` that
   stopped part way leaves one running, and its `playable` still arrives. So
   `dropBootVeil` asks the guard (`up`), which says no once a failure has
-  reached it. The veil never lifts, so nothing is saved (`saveNow`).
+  reached it, and `playable` goes no further: nothing is dealt, and no warm
+  start opens. The veil never lifts, so nothing is saved (`saveNow`).
 - **No clock.** Nothing decides that a start has failed by how long it has
   taken; a slow file is waited for.
 - **A page being left fails nothing, except on an iPhone or iPad.** Safari
   fails every import still on its way when the page is left or reloaded. From
   `beforeunload` on, a failure is set aside, and heard only if the page is
-  still there 5 s later; a page left while the server is being asked for it is
-  not reloaded either. What else is cut off on a page that is going, or whose
+  still there 5 s later, when the page counts as staying again (the link was a
+  download); a page left while the server is being asked for it is not
+  reloaded either. What else is cut off on a page that is going, or whose
   start has failed (`ending`), is not thrown: Safari ends the voices'
   `addModule` that way. Safari on iOS sends no `beforeunload`, and its
   `pagehide` comes only as the next page arrives, so nothing tells the guard
@@ -2021,8 +2032,26 @@ own loss, nor that of a module it waits for at its top level, so
   strip, with RELOAD.
 - **A `boot_failed` that is no lost file** drops the veil and names the error
   in the strip. Before `playable` the engine may hold half of the session, so
-  autosave stops for the visit (`saveBlocked`). After it (the fill threw) the
-  session is whole, the app is up, and what the player does is saved as ever.
+  autosave stops for the visit (`keepSession`: `saveBlocked` is
+  `"unrestored"`), unless it is a first visit, which has no session to write
+  half of one over. After `playable` (the fill threw) the session is whole,
+  the app is up, and saving is as it was: on, or off already for a save this
+  build could not read.
+- **While saving is off the strip says so.** `saveBlocked` holds why: a save
+  this build cannot read, a crash, a start that failed with the session on
+  its way back. The strip is one slot that other messages take, so `alarm`
+  itself adds *Your session is as it was last saved, and nothing since then
+  is being written.* to whatever goes up, unless its own words say it, and
+  puts back what stands for the visit (`stays`) when a question or a muted
+  runaway is cleared.
+- **Reset after a start like that** asks about the session on disk, not the
+  engine's part of it: its counts, a copy of its taste, and its saved sounds
+  kept (`sessionNotRestored`). Only a crash's Reset says that the engine has
+  stopped and nothing can be kept.
+- **What a start does not stop at.** A saved setting that is not the shape it
+  was saved in is passed over, by itself, and `init` is still sent. With site
+  data blocked in the browser, where touching `localStorage` throws, a
+  preference is kept for the visit (`pref`, `setPref`).
 
 The guard's rule is unit-tested as it stands in the page
 (`apps/web/tests/start-guard.test.mjs`); which failures the worker marks

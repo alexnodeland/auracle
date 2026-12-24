@@ -388,6 +388,7 @@ const LOST_LINE = "Auracle didn’t load. Check your connection, then reload.";
 // it is kept from starting, so the veil is up.
 const NEEDED = [
   ["the page's own script", /\/main\.js$/],
+  ["the stylesheet", /\/style\.css$/],
   ["a module", /\/taste-geom\.js$/],
   ["the engine's worker", /\/worker\.js$/],
   ["the engine", /\/auracle_wasm_bg\.wasm$/],
@@ -408,8 +409,28 @@ async function lose(page, file, when = () => true) {
   });
   return app;
 }
+/** Before it reloads itself the page asks whether its server still answers (a
+ *  HEAD of its own address, a second at most). Answered here in the page, at
+ *  once: on a busy runner the real answer can be late, and the page then says
+ *  so on its first failure, with no second load to count. A late answer, and
+ *  none, are start-guard.test.mjs's. */
+const serverAnswers = (page) => page.addInitScript(() => {
+  const real = window.fetch;
+  window.fetch = (what, how) => (how?.method === "HEAD" ? Promise.resolve(new Response(null, { status: 200 })) : real.call(window, what, how));
+});
 const veil = (page) => page.locator("#boot");
 const reloadOf = (page) => veil(page).getByRole("button", { name: "reload" });
+/** What is painted where the message and RELOAD are: their own ids, with
+ *  nothing over them. The rest of the page is inert, and a hit test passes
+ *  over what is inert though it is painted, so it is made to answer first
+ *  (the last thing a test does with its page). */
+const paintedThere = (page) => page.evaluate(() => {
+  for (const el of document.querySelectorAll("[inert]")) el.inert = false;
+  return ["boot-lost", "boot-reload"].map((id) => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id;
+  });
+});
 
 for (const [what, file, kept = []] of NEEDED) {
   test(`a start with ${what} lost says so once on the loading screen, with RELOAD, and leaves the saved session as it was`, async ({ page, app }) => {
@@ -420,6 +441,7 @@ for (const [what, file, kept = []] of NEEDED) {
     await page.goto("/__seed");
     await idb(page, "put", "state", saved);
     const seen = await lose(page, file);
+    await serverAnswers(page);
     await app.boot({ wait: false });
 
     // In a live region, so it is read out; and RELOAD has the focus.
@@ -453,12 +475,32 @@ for (const [what, file, kept = []] of NEEDED) {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(page.locator("body > :not(#boot) :focus")).toHaveCount(0);
+    await expect(page.locator("#boot-lost")).toBeInViewport();
+    expect(await paintedThere(page)).toEqual(["boot-lost", "boot-reload"]);
   });
 }
 
-for (const [what, file] of NEEDED.slice(1, 4)) {
+test("with the stylesheet lost the message is all there is to read", async ({ page, app }) => {
+  // With no styles the whole page was laid out one part under another, the
+  // veil last: every menu, dialog and tour, all of it dead.
+  await lose(page, /\/style\.css$/);
+  await serverAnswers(page);
+  await app.boot({ wait: false });
+  await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
+  // (The overlay the wires are drawn on is empty.)
+  await expect(page.locator("body > :not(#boot, #wire-overlay)").filter({ visible: true })).toHaveCount(0);
+  await expect(page.locator("#boot-lost")).toBeInViewport();
+  await expect(reloadOf(page)).toBeInViewport();
+  await expect(page.locator("#boot-status")).toBeHidden();
+  await expect(page.locator("#boot-sub")).toBeHidden();
+});
+
+for (const [what, file] of NEEDED.slice(1, 5)) {
   test(`${what} lost once is asked for again by itself, and the app starts`, async ({ page, app }) => {
+    // The question itself, which `serverAnswers` keeps from the server.
+    expect((await page.request.head("/")).ok()).toBe(true);
     const seen = await lose(page, file, (loads) => loads < 2);
+    await serverAnswers(page);
     await app.boot({ wait: false });
     await app.booted();
     expect(seen.lost).toBeGreaterThan(0);
@@ -483,6 +525,31 @@ test("with the server gone, a failed start stays on the loading screen, and RELO
   await page.keyboard.press("Enter");
   await app.booted();
   expect(seen.loads).toBe(2);
+});
+
+test("⌘K's list open as the start fails is not over the message, nor over RELOAD", async ({ page, app }) => {
+  // The list is over everything at a level, and the message is under it: a
+  // dead list, with RELOAD behind it.
+  await app.stall("init"); // the veil is up until PERFORM is lost
+  await page.route((url) => url.pathname === "/", (route) => // no server: said at the first failure
+    route.request().method() === "HEAD" ? route.abort("connectionrefused") : route.continue());
+  let open;
+  const listOpen = new Promise((resolve) => { open = resolve; });
+  await page.route((url) => url.pathname === "/perform.js", async (route) => {
+    await listOpen;
+    await route.abort("connectionreset");
+  });
+  // Not waited for: Firefox holds the page's `load` for a file on its way.
+  const loading = app.boot({ wait: false });
+  await expect(veil(page)).toBeVisible();
+  await app.stalled(); // main.js has run: the list can open
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.locator("#cmdk")).toBeVisible();
+  open();
+  await loading;
+  await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
+  await expect(reloadOf(page)).toBeFocused();
+  expect(await paintedThere(page)).toEqual(["boot-lost", "boot-reload"]);
 });
 
 test("a start without explain.js, MIDI or booth mode is a start: PERFORM has its controls measured, and nothing is said", async ({ page, app }) => {
@@ -551,23 +618,27 @@ test("a page left while the server is being asked for it goes where the player a
   expect(back, "the app's page was loaded once").toBe(1);
 });
 
-test("main.js stopping part way says so on the loading screen, and the engine coming up behind it does not lift it", async ({ page, app }) => {
+test("main.js stopping part way says so on the loading screen, and the engine coming up behind it neither lifts it nor opens the warm start over it", async ({ page, app }) => {
   // Its worker is up by then, and says `playable` a second or so later: the
-  // veil lifted on an app with nothing working in it.
+  // veil lifted on an app with nothing working in it. On a first visit, as
+  // here, the warm start opened over the message half a second after that.
   await page.route((url) => url.pathname === "/main.js", async (route) => {
     const got = await route.fetch();
     await route.fulfill({ response: got, body: `${await got.text()}\nthrow new Error("stopped part way");\n` });
   });
   const seen = await lose(page, /\/nothing$/);
-  await app.boot({ wait: false });
+  await serverAnswers(page);
+  await app.boot({ wait: false, warmed: false, seen: false });
   await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
   expect(seen.loads).toBe(2);
   await app.reply("playable");
   await app.quiet();
+  await expect(page.locator("#warmstart")).toBeHidden();
   await expect(veil(page)).not.toHaveClass(/\bdone\b/);
   await expect(veil(page).getByRole("alert")).toHaveText(LOST_LINE);
   await expect(reloadOf(page)).toBeFocused();
   expect(seen.loads).toBe(2);
+  expect(await paintedThere(page)).toEqual(["boot-lost", "boot-reload"]);
 });
 
 // No file is lost here, and the connection has nothing to do with it: the
@@ -580,7 +651,7 @@ for (const [what, fault, said] of [
      }\n`,
     "The audio engine failed to start: code generation disallowed",
   ],
-  ["a worker that stops at a fault of its own", 'throw new Error("a fault in the worker");\n', "The engine crashed: reload to continue."],
+  ["a worker that stops at a fault of its own", 'throw new Error("a fault in the worker");\n', "The engine crashed: reload to continue"],
 ]) {
   test(`${what} is named in the strip, with no word of the connection`, async ({ page, app, pageErrors }) => {
     const seen = await lose(page, /\/nothing$/);
@@ -612,8 +683,9 @@ const throwAt = (when) => `{
   };
 }\n`;
 const savedState = (page) => idb(page, "get", "state");
-const bankOf = (record) => JSON.parse(record.session).bank.length;
+const bankOf = (record) => (record ? JSON.parse(record.session).bank.length : 0);
 const picksIn = (record) => (record ? JSON.parse(record.session).profile.log.observations.length : 0);
+const pinsIn = (record) => (record ? JSON.parse(record.session).bank.filter((e) => e.pinned).length : 0);
 /** What the browser tells a page that is being hidden or closed: save now. */
 const pageHides = (page) => page.evaluate(() => { window.dispatchEvent(new Event("pagehide")); });
 
@@ -655,4 +727,198 @@ test("a fill that fails once the app is up leaves saving on: a pick made after i
   await pick.click();
   // The pick's undo window, then the save's debounce.
   await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBeGreaterThan(0);
+});
+
+// ---------- while nothing is being saved, the strip says so ----------
+const NOT_SAVED = "Your session is as it was last saved, and nothing since then is being written.";
+const msgOf = (page) => alarmOf(page).locator(".al-msg");
+/** A record this build cannot read. */
+const UNREADABLE = { v: 2, session: JSON.stringify({ profile: "written by a build this one is older than", bank: 3 }), ui: { stars: [], cut: [], probe: "seeded-by-test" } };
+/** `record` written where the app reads its save, at an address of the app's
+ *  that runs nothing (`null` writes none and only goes there). */
+async function seedState(page, record) {
+  await page.route("**/__seed", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>seed</title>" }));
+  await page.goto("/__seed");
+  if (record) await idb(page, "put", "state", record);
+}
+/** The page told it is being hidden, then longer than a save's 2.5 s
+ *  debounce: the record is `record` still. */
+async function savesNothingOver(page, app, record) {
+  await pageHides(page);
+  await app.quiet(3_500);
+  expect(await savedState(page)).toEqual(record);
+}
+
+test("after a restore that fails part way, what takes the strip's place gives it back, and Reset asks about the saved session, copies it, and keeps its saved sounds", async ({ page, context, app }) => {
+  test.setTimeout(150_000);
+  // A visit that leaves a session with one pick in it.
+  await app.boot();
+  await app.filled();
+  await goLevel(page, "evolve");
+  const pick = page.locator("#choose-a");
+  await app.engine((timeout) => expect(pick).toBeEnabled({ timeout }), { ms: 60_000 });
+  await pick.click();
+  await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBe(1);
+  await page.close(); // it writes nothing more
+
+  // The next one's restore throws with three sounds back. The last sound is
+  // marked saved in the record first: one the engine has not got to.
+  const next = await context.newPage();
+  await seedState(next, null);
+  const left = await savedState(next);
+  const session = JSON.parse(left.session);
+  session.bank.at(-1).pinned = true;
+  const whole = { ...left, session: JSON.stringify(session) };
+  await idb(next, "put", "state", whole);
+  const again = await openApp(next);
+  await again.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool === 3') });
+  const stands = `The audio engine failed to start: a fault on purpose. ${NOT_SAVED}`;
+  await expect(msgOf(next)).toHaveText(stands);
+
+  // A sound opened on the bench whose check finds a runaway: the strip is the
+  // mute's, and still says that nothing is saved. The check passes, and the
+  // strip is what it was.
+  const open = () => again.post({ type: "edit_begin", id: JSON.parse(whole.session).bank[0].id });
+  await again.amend({ type: "bench" }, { vetOk: false, vetSilent: false });
+  await open();
+  await expect(msgOf(next)).toContainText("this setting can run away");
+  await expect(msgOf(next)).toContainText(NOT_SAVED);
+  await again.unamend();
+  await open();
+  await expect(msgOf(next)).toHaveText(stands);
+  await expect(alarmOf(next).getByRole("button", { name: "reload" })).toBeVisible();
+
+  // Reset's question: the engine runs, and holds three sounds of the session
+  // and none of its counts. What is asked about, and what is kept, is the
+  // session as it was saved.
+  const question = await next.evaluate(async () =>
+    (await import("/words.js")).resetQuestion({ picks: 1, stars: 0, cuts: 0, generations: 0, saved: 1 }));
+  await runCommand(next, "Reset your taste…");
+  await expect(msgOf(next)).toContainText(question);
+  await expect(msgOf(next)).not.toContainText("The engine has stopped");
+  await alarmOf(next).getByRole("button", { name: "keep it" }).click();
+  await expect(msgOf(next)).toHaveText(stands);
+  await savesNothingOver(next, again, whole);
+
+  await runCommand(next, "Reset your taste…");
+  const [download] = await Promise.all([
+    next.waitForEvent("download", { timeout: 30_000 }),
+    next.waitForEvent("load", { timeout: 60_000 }),
+    alarmOf(next).getByRole("button", { name: "download & reset" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("auracle-profile-before-reset.json");
+  expect(JSON.parse(fs.readFileSync(await download.path(), "utf8"))).toEqual(JSON.parse(whole.session).profile);
+  const kept = await savedState(next);
+  expect([picksIn(kept), bankOf(kept), pinsIn(kept)]).toEqual([0, 1, 1]);
+});
+
+test("a save this build cannot read, then a fill that fails once the app is up: the strip says that nothing is saved", async ({ page, app }) => {
+  await seedState(page, UNREADABLE);
+  await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
+  await expect(msgOf(page)).toHaveText(`The audio engine failed to start: a fault on purpose. ${NOT_SAVED}`, { timeout: 60_000 });
+  await savesNothingOver(page, app, UNREADABLE);
+});
+
+test("a save this build cannot read, then PERFORM lost once the app is up: the strip says that nothing is saved", async ({ page, app }) => {
+  await seedState(page, UNREADABLE);
+  let up;
+  const veilDown = new Promise((resolve) => { up = resolve; });
+  await page.route((url) => url.pathname === "/perform.js", async (route) => {
+    await veilDown;
+    await route.abort("connectionreset");
+  });
+  // Not waited for: Firefox holds the page's `load` for a file on its way.
+  const loading = app.boot({ wait: false });
+  await app.booted();
+  await expect(msgOf(page)).toContainText("couldn’t read your saved session");
+  up();
+  await loading;
+  await expect(msgOf(page)).toHaveText(`Part of Auracle didn’t load. Check your connection, then reload. ${NOT_SAVED}`);
+  await savesNothingOver(page, app, UNREADABLE);
+});
+
+test("PERFORM lost under a page cached from before the start was watched: the strip says that nothing is saved, and Reset does not say the engine has stopped", async ({ page, app }) => {
+  const whole = { v: 2, session: JSON.stringify({ probe: "a session" }), ui: { stars: [], cut: [] } };
+  // The engine kept from starting, so that its coming up is no race; before
+  // any page is open: made on one, it would hold on that page alone.
+  await app.stall("init");
+  await seedState(page, whole);
+  // That page: no guard, nobody told what is lost, and no words of its own.
+  await page.route((url) => url.pathname === "/", async (route) => {
+    const got = await route.fetch();
+    const now = await got.text();
+    const then = now
+      .replace(/<script id="start-guard">[\s\S]*?<\/script>/, "")
+      .replace(/ onerror="[^"]*"/, "")
+      .replace(".catch(window.__aurStart.lost)", "")
+      .replace(/if \(window\.__aurStart[^\n]*\n/, "\n")
+      .replace(/<p class="boot-lost"[^\n]*/, "")
+      .replace(/<button class="[^"]*boot-reload"[^\n]*/, "");
+    expect(then).not.toContain("__aurStart.");
+    await route.fulfill({ response: got, body: then });
+  });
+  await lose(page, /\/perform\.js$/);
+  await app.boot({ wait: false });
+  await expect(msgOf(page)).toContainText("The audio engine failed to start: ");
+  await expect(msgOf(page)).toContainText(` ${NOT_SAVED}`);
+  await runCommand(page, "Reset your taste…");
+  await expect(msgOf(page)).toContainText("Reset your taste?");
+  await expect(msgOf(page)).not.toContainText("The engine has stopped");
+  await alarmOf(page).getByRole("button", { name: "keep it" }).click();
+  await expect(msgOf(page)).toContainText(NOT_SAVED);
+  await savesNothingOver(page, app, whole);
+});
+
+test("a first visit whose fill fails before the app is up speaks of no session, and what is done from there is saved", async ({ page, app }) => {
+  // There is no session for half of one to be written over.
+  await app.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.pool === 4') });
+  await expect(msgOf(page)).toHaveText("The audio engine failed to start: a fault on purpose.");
+  await pageHides(page);
+  await expect.poll(async () => bankOf(await savedState(page))).toBe(4);
+});
+
+test("a crash as the app loads for the first time speaks of no session", async ({ page, app }) => {
+  await app.stall("init"); // the save has been read, and there is none
+  await app.boot({ wait: false });
+  await app.stalled();
+  await app.inject({ type: "engine_error", request: "init", message: "unreachable", fatal: true });
+  await expect(msgOf(page)).toHaveText("The engine crashed: reload to continue (unreachable).");
+});
+
+// ---------- what a start does not stop at ----------
+
+test("saved settings of the wrong shape are passed over one by one, and the app starts", async ({ page, app }) => {
+  // One of them threw before the engine was asked to start, and the veil
+  // stayed up for good.
+  const wrong = { stars: 5, cut: 5, vol: "loud", perf: 5, born: 5, unheard: 5, below: 5, replaced: 5, held: 5, positions: 5, marks: 5, locks: 5, holes: 5, taste: 5 };
+  await seedState(page, { v: 2, session: null, ui: { ...wrong, bank: "presets" } });
+  await app.boot({ wait: false });
+  await app.booted();
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+  // One that can be read, after all those: the bank you were looking at.
+  await expect(page.locator("#bank-tab-presets")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#vol-val")).not.toContainText("NaN");
+});
+
+test("with the browser's storage blocked the app starts, and the warm start opens and is skipped", async ({ page, app }) => {
+  // What Chrome does with site data blocked (its cookie setting at *block
+  // all*): reading either store throws, and a database does not open. Nothing
+  // could be lost, and the message blamed the connection.
+  await page.addInitScript(() => {
+    const blocked = () => { throw new DOMException("Access is denied for this document.", "SecurityError"); };
+    for (const store of ["localStorage", "sessionStorage"]) Object.defineProperty(window, store, { get: blocked });
+    IDBFactory.prototype.open = () => {
+      const req = { error: new DOMException("Internal error.", "UnknownError") };
+      setTimeout(() => req.onerror?.({ target: req }), 0);
+      return req;
+    };
+  });
+  await app.boot({ wait: false, warmed: false, seen: false });
+  await app.booted();
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+  const skip = page.locator("#warm-skip");
+  await app.engine((timeout) => expect(skip).toBeVisible({ timeout }), { ms: 30_000 });
+  await skip.click();
+  await expect(page.locator("#warmstart")).toBeHidden();
+  await app.toast("Press a key to hear it.");
 });

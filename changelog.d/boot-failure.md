@@ -3,7 +3,7 @@
 - **When a file doesn’t arrive, Auracle tries again by itself, and if that
   fails it says so.** On a connection that drops, one lost file left the
   loading screen up for good, still saying *warming up the engine…*, with
-  nothing to press. Another put up *The engine crashed*, when nothing had
+  nothing to press, or left the page with no styles at all. Another put up *The engine crashed*, when nothing had
   crashed, or an error message over an empty page. Now the page loads once
   more by itself if the server still answers. If a file is lost again, or
   nothing answers, the loading screen says *Auracle didn’t load. Check your
@@ -13,4 +13,10 @@
 - **A start that fails never touches your saved session.** If bringing your
   sounds back failed part way, what had come back so far could be saved over
   the whole session as you left the page. Saving is now off after a start
-  like that, and the message says so (`failure_flows.spec.js`).
+  like that, and the message says so for as long as it is, whatever else comes
+  up in its place. *Reset your taste…* then asks about the session you had
+  saved, downloads its taste and keeps its saved sounds
+  (`failure_flows.spec.js`).
+- **Auracle starts in a browser that blocks its storage,** and with a saved
+  setting it can’t read, which it leaves out. Either one stopped it before it
+  began (`failure_flows.spec.js`).

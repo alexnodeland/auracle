@@ -151,7 +151,11 @@ test("a page that began to go and stayed is a page like any other, five seconds 
   const p = page(tab());
   p.leave();
   assert.equal(p.start.ending(), true);
-  p.leave(); // a second link, before the first is settled
+  p.pass(5000);
+  assert.equal(p.start.ending(), false);
+  // Two links, one before the other is settled.
+  p.leave();
+  p.leave();
   p.timers.shift().fn();
   assert.equal(p.start.ending(), true, "the second is still going");
   p.pass(5000);
