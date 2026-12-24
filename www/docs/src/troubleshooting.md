@@ -55,6 +55,11 @@ back, nothing is saved for the rest of that visit, so your session stays as
 it was, and the message says so until you press **RELOAD**. *Reset your
 taste…* then counts, copies and keeps what you had saved.
 
+*The pool stopped filling. You can still play, pick and save.* means that the
+rest of the pool isn’t coming on this visit. The sounds that joined are all
+there, and the engine still runs. **RELOAD** brings them back and fills the
+pool. If nothing is being saved, the message doesn’t say that you can save.
+
 ## Boot is slow, or stalls
 
 - **The first load compiles the engine.** Once; later loads are much faster.

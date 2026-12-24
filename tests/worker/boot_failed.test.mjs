@@ -61,5 +61,25 @@ test("a boot that throws once the engine is up is no lost file", { timeout: TIME
   const said = await w.until((r) => r.type === "boot_failed");
   assert.equal(w.repliesOf("ready").length, 1);
   assert.ok(!said.lost);
+  assert.ok(!said.filling, "with too few sounds to play the app is not up");
   assert.equal(said.re, undefined, "init was answered by ready: this is the worker's own news");
 });
+
+// What the engine's status is made to be, once the app is up: the fill reads
+// it after every batch, and throws on one that is no JSON. The second is a
+// trap's own word, which the parser's message quotes (worker.js `isFatal`).
+for (const [what, status, filling] of [
+  ["and leaves the engine answering, is `filling`", "no JSON", true],
+  ["and takes the engine with it, is not", "unreachable", false],
+]) {
+  test(`a fill that throws once the app is up, ${what}`, { timeout: TIMEOUT }, async (t) => {
+    const w = await startWorker({ boot: false, errors: true });
+    t.after(() => w.stop());
+    w.post({ ...INIT, poolSize: 40 });
+    await w.until((r) => r.type === "playable");
+    w.stub("status", status);
+    const said = await w.until((r) => r.type === "boot_failed");
+    assert.equal(said.filling, filling);
+    assert.ok(!said.lost);
+  });
+}

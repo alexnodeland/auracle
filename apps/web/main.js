@@ -1787,9 +1787,11 @@ function saveFailed(err, key) {
   $("alarm").dataset.tag = "save";
 }
 function saveLanded() {
-  if (!saveAlarmUp) return;
-  saveAlarmUp = false;
-  if ($("alarm").dataset.tag === "save") alarm(null);
+  if (saveAlarmUp) {
+    saveAlarmUp = false;
+    if ($("alarm").dataset.tag === "save") alarm(null);
+  }
+  if (fillUnsaid) sayFillStopped();
 }
 
 // The record this page booted from, verbatim — what `state-prev` and a
@@ -2824,18 +2826,27 @@ worker.onmessage = (e) => {
       raiseCrew(m.crew);
       break;
     }
-    // Boot threw inside the engine worker, so neither `playable` nor `filled`
-    // is coming. With one of the engine's files lost (`lost`), the start has
-    // failed (`startLost`). Otherwise (a browser that will not run it, a
-    // restore or the fill that threw) there may be no pool, but a veil left
-    // up forever tells the user nothing at all, so drop it and say what
-    // happened. Before the veil is down the engine may hold half a restored
-    // session, and must not save it over the whole one (`keepSession`). Once
-    // it is, the restore was over (`playable` comes after it): what the player
-    // does from there is saved, as ever.
+    // Boot threw inside the engine worker, so `filled` is not coming, nor
+    // `playable` if it has not been. With one of the engine's files lost
+    // (`lost`), the start has failed (`startLost`). With the app up and the
+    // engine answering (`filling`), only the rest of the pool is missing.
+    // Otherwise (a browser that will not run it, a restore that threw, a fill
+    // that did with too few sounds to play, or that took the engine with it)
+    // there may be no pool, but a veil left up forever tells the user nothing
+    // at all, so drop it and say what happened. Before the veil is down the
+    // engine may hold half a restored session, and must not save it over the
+    // whole one (`keepSession`). Once it is, the restore was over (`playable`
+    // comes after it): what the player does from there is saved, as ever.
     case "boot_failed": {
       if (m.lost) {
         startLost(m.error);
+        break;
+      }
+      if (m.filling) {
+        if (!booted) break; // as `playable`: the start has failed
+        console.error("[auracle] the pool stopped filling:", m.error);
+        poolArrived(fillPool, fillPool);
+        sayFillStopped();
         break;
       }
       keepSession();
@@ -2854,19 +2865,7 @@ worker.onmessage = (e) => {
       if (!booted) break; // as `playable`: the start has failed
       mark("pool-full", { pool: m.status && m.status.pool }, { once: true });
       applyStatus(m.status);
-      fillPool = m.status.pool;
-      fillTarget = m.status.pool_target;
-      poolSettled = true;
-      // A deal still out no longer waits on the fill.
-      sayDealing();
-      // The bank grew behind the app: re-read the instruments over the full
-      // pool. Deliberately *not* a new `duel` unless the table is empty —
-      // re-dealing here would throw away the pair the user is listening to.
-      // Nor after a deal failed: ANOTHER PAIR is its retry (`dealFailed`).
-      send({ type: "taste_views" });
-      if (!currentDuel && !dealing && !dealer.out && !dealer.stuck) dealer.deal();
-      renderFillHint();
-      warmPrewarmPump();
+      poolArrived(m.status.pool, m.status.pool_target);
       break;
     }
     case "saved": {
@@ -4513,6 +4512,22 @@ function keepSession() {
  *  engine left a blank instrument with no explanation. */
 function startFailed(reason, said = `The audio engine failed to start: ${String(reason).replace(/[.\s]+$/, "")}.`) {
   alarm(said, { label: "reload", run: () => location.reload() }, { stays: true });
+}
+// The fill's word waits for the strip (`sayFillStopped`).
+let fillUnsaid = false;
+/** The fill stopped (`boot_failed`, `filling`): the app is up and the
+ *  engine answers, so what is missing is the rest of the pool. The error is in
+ *  the console. *Save* is said only where a save can land: not with saving
+ *  off (`alarm` says that), nor in a browser that keeps nothing. While a save is failing the strip stays the save's, which is worse
+ *  news and which RELOAD would lose; this is said once one lands. */
+function sayFillStopped() {
+  fillUnsaid = saveAlarmUp;
+  if (fillUnsaid) return;
+  alarm(
+    `The pool stopped filling.${saveBlocked || !idbConn ? "" : " You can still play, pick and save."}`,
+    { label: "reload", run: () => location.reload() },
+    { stays: true },
+  );
 }
 /** Something the app cannot do without, on its way (`loading`). Lost, the start
  *  has failed, and what waits on it waits for good: there is nothing for it to
@@ -25888,9 +25903,27 @@ const bootDots = [];
 let booted = false;
 let fillPool = 0;
 let fillTarget = 0;
-// `filled` has landed: the pool is done arriving, so the engine's thread is
-// no longer shared with the boot fill (booth mode's pre-warm waits for it).
+// The pool is done arriving (`poolArrived`), so the engine's thread is no
+// longer shared with the boot fill (booth mode's pre-warm waits for it).
 let poolSettled = false;
+
+/** The pool is done arriving: full (`filled`), or as far as it got, with no
+ *  more on their way (`boot_failed`, `filling`). */
+function poolArrived(pool, target) {
+  fillPool = pool;
+  fillTarget = target;
+  poolSettled = true;
+  // A deal still out no longer waits on the fill.
+  sayDealing();
+  // The bank grew behind the app: re-read the instruments over the whole
+  // pool. Deliberately *not* a new `duel` unless the table is empty —
+  // re-dealing here would throw away the pair the user is listening to.
+  // Nor after a deal failed: ANOTHER PAIR is its retry (`dealFailed`).
+  send({ type: "taste_views" });
+  if (!currentDuel && !dealing && !dealer.out && !dealer.stuck) dealer.deal();
+  renderFillHint();
+  warmPrewarmPump();
+}
 
 // Fade, don't cut — this is the surface the user has been staring at.
 // Idempotent: `playable` normally lifts it and `filled` re-asserts, and a

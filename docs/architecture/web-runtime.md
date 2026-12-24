@@ -688,7 +688,8 @@ boot's fill (`fill_progress`, `repaired`, `playable`, `filled`, a restore's
 `audition_clip` with each input's clip, `restore_failed` and `fitted`, and
 `boot_failed` once `ready` has gone: `init` itself is answered by `ready`,
 or by `boot_failed` before it, marked `lost` when a file of the engine's did
-not arrive), a face that was `pending` when its `faces`
+not arrive; one after `playable` is marked `filling` when the engine still
+answers), a face that was `pending` when its `faces`
 request was answered, the sound of your own re-ranked when the presets'
 file lands (`own_sound` with `presets`), and the `engine_error` for a
 rejection nothing awaited (`request: null`).
@@ -2034,9 +2035,18 @@ which comes before the first file it hears of):
   in the strip. Before `playable` the engine may hold half of the session, so
   autosave stops for the visit (`keepSession`: `saveBlocked` is
   `"unrestored"`), unless it is a first visit, which has no session to write
-  half of one over. After `playable` (the fill threw) the session is whole,
-  the app is up, and saving is as it was: on, or off already for a save this
-  build could not read.
+  half of one over. After `playable` the session is whole and saving is as it
+  was: on, or off already for a save this build could not read.
+- **A fill that stops with the app up** is `filling` on that `boot_failed`: the
+  engine answers, and what is missing is the rest of the pool. The strip says
+  *The pool stopped filling. You can still play, pick and save.*, with RELOAD
+  (`sayFillStopped`, #661); without its second sentence where a save can't
+  land, and while a save is failing the strip stays the save's until one
+  does. The pool is then done arriving as it is after `filled`
+  (`poolArrived`): the bank lists every sound that joined, and POOL's *+N*
+  goes. The error is in the console. A fill, or a restore, that throws as a
+  farm's render is folded in (`runFarm`) fails the same way as one rendered
+  here; a trap there is still a crash.
 - **While saving is off the strip says so.** `saveBlocked` holds why: a save
   this build cannot read, a crash, a start that failed with the session on
   its way back. The strip is one slot that other messages take, so `alarm`

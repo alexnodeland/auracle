@@ -682,6 +682,7 @@ const throwAt = (when) => `{
     throw new Error("a fault on purpose");
   };
 }\n`;
+const msgOf = (page) => alarmOf(page).locator(".al-msg");
 const savedState = (page) => idb(page, "get", "state");
 const bankOf = (record) => (record ? JSON.parse(record.session).bank.length : 0);
 const picksIn = (record) => (record ? JSON.parse(record.session).profile.log.observations.length : 0);
@@ -689,7 +690,7 @@ const pinsIn = (record) => (record ? JSON.parse(record.session).bank.filter((e) 
 /** What the browser tells a page that is being hidden or closed: save now. */
 const pageHides = (page) => page.evaluate(() => { window.dispatchEvent(new Event("pagehide")); });
 
-test("a restore that fails part way saves nothing over the session it was bringing back", async ({ page, context, app }) => {
+for (const [how, query] of [["", "?farm=0"], [" on the farm", ""]]) test(`a restore that fails part way${how} saves nothing over the session it was bringing back`, async ({ page, context, app }) => {
   await app.boot({ query: "?farm=0" });
   await app.filled();
   await pageHides(page);
@@ -704,7 +705,7 @@ test("a restore that fails part way saves nothing over the session it was bringi
   const whole = await savedState(next);
   expect(bankOf(whole)).toBeGreaterThan(3);
   const again = await openApp(next);
-  await again.boot({ wait: false, query: "?farm=0", workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool === 3') });
+  await again.boot({ wait: false, query, workerPrefix: throwAt('m.type === "fill_progress" && m.stage === 0 && m.pool >= 3') });
   await expect(alarmOf(next)).toContainText("The audio engine failed to start: a fault on purpose. Your session is as it was last saved, and nothing since then is being written.");
   // The veil is down and the engine answers: asked to save, it would hand
   // over the three.
@@ -716,10 +717,27 @@ test("a restore that fails part way saves nothing over the session it was bringi
   expect(after).toEqual(whole);
 });
 
-test("a fill that fails once the app is up leaves saving on: a pick made after it is kept", async ({ page, app }) => {
-  await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
-  await expect(alarmOf(page)).toContainText("a fault on purpose.", { timeout: 60_000 });
-  await expect(alarmOf(page), "nothing is said of saving, which is on").not.toContainText("being written");
+// The fill throws part way, at its first word after the app is up: by the
+// worker's own flag for that, since the farm can bring a dozen sounds at once.
+const FILL_STOPS = throwAt('m.type === "fill_progress" && playableSaid');
+const POOL_STOPPED = "The pool stopped filling.";
+
+test("a fill that fails once the app is up says that the pool stopped filling, and what still works: a pick made after it is kept", async ({ page, app }) => {
+  const said = [];
+  page.on("console", (m) => { if (m.type() === "error") said.push(m.text()); });
+  await app.boot({ workerPrefix: FILL_STOPS });
+  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} You can still play, pick and save.`, { timeout: 60_000 });
+  await expect(alarmOf(page).getByRole("button", { name: "reload" })).toBeVisible();
+  // What went wrong is the console's, for a report.
+  await expect.poll(() => said.join("\n")).toContain("the pool stopped filling: a fault on purpose");
+  // No sound is said to be on its way, and every one that joined is listed.
+  await expect(page.locator("#bank-count")).toHaveText("");
+  await idb(page, "put", "state", null); // the next save is one made now
+  await pageHides(page);
+  await expect.poll(async () => bankOf(await savedState(page))).toBeGreaterThan(7);
+  const joined = bankOf(await savedState(page));
+  expect(joined).toBeLessThan(40);
+  await expect(page.locator("#bank-list .bank-item[data-id]")).toHaveCount(joined);
   expect(picksIn(await savedState(page))).toBe(0);
   await goLevel(page, "evolve");
   const pick = page.locator("#choose-a");
@@ -729,9 +747,44 @@ test("a fill that fails once the app is up leaves saving on: a pick made after i
   await expect.poll(async () => picksIn(await savedState(page)), { timeout: 30_000 }).toBeGreaterThan(0);
 });
 
+test("a fill that fails as it ends says the same, over a whole pool", async ({ page, app }) => {
+  await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
+  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} You can still play, pick and save.`, { timeout: 60_000 });
+  await app.poolRows();
+  await expect(page.locator("#bank-count")).toHaveText("");
+});
+
+test("a fill that takes the engine with it is not said to be the pool's alone", async ({ page, app }) => {
+  // The worker's word for it (`filling`, tests/worker/boot_failed.test.mjs).
+  await app.boot();
+  await app.filled();
+  await app.inject({ type: "boot_failed", error: "unreachable", lost: false, filling: false });
+  await expect(msgOf(page)).toHaveText("The audio engine failed to start: unreachable.");
+});
+
+test("while a save is failing the strip stays the save's, and says the pool stopped filling once one lands", async ({ page, app }) => {
+  await app.boot();
+  await app.filled();
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.__full = true;
+    IDBObjectStore.prototype.put = function (...a) {
+      if (window.__full) throw new DOMException("full", "QuotaExceededError");
+      return put.apply(this, a);
+    };
+  });
+  await pageHides(page);
+  await expect(msgOf(page)).toContainText("storage is full");
+  await app.inject({ type: "boot_failed", error: "a fault on purpose", lost: false, filling: true });
+  await app.quiet(500);
+  await expect(msgOf(page), "saving is not said to work").toContainText("storage is full");
+  await page.evaluate(() => { window.__full = false; });
+  await alarmOf(page).getByRole("button", { name: "try again" }).click();
+  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} You can still play, pick and save.`);
+});
+
 // ---------- while nothing is being saved, the strip says so ----------
 const NOT_SAVED = "Your session is as it was last saved, and nothing since then is being written.";
-const msgOf = (page) => alarmOf(page).locator(".al-msg");
 /** A record this build cannot read. */
 const UNREADABLE = { v: 2, session: JSON.stringify({ profile: "written by a build this one is older than", bank: 3 }), ui: { stars: [], cut: [], probe: "seeded-by-test" } };
 /** `record` written where the app reads its save, at an address of the app's
@@ -814,8 +867,8 @@ test("after a restore that fails part way, what takes the strip's place gives it
 
 test("a save this build cannot read, then a fill that fails once the app is up: the strip says that nothing is saved", async ({ page, app }) => {
   await seedState(page, UNREADABLE);
-  await app.boot({ workerPrefix: throwAt('m.type === "filled"') });
-  await expect(msgOf(page)).toHaveText(`The audio engine failed to start: a fault on purpose. ${NOT_SAVED}`, { timeout: 60_000 });
+  await app.boot({ query: "?farm=0", workerPrefix: FILL_STOPS });
+  await expect(msgOf(page)).toHaveText(`${POOL_STOPPED} ${NOT_SAVED}`, { timeout: 60_000 });
   await savesNothingOver(page, app, UNREADABLE);
 });
 
@@ -900,19 +953,27 @@ test("saved settings of the wrong shape are passed over one by one, and the app 
   await expect(page.locator("#vol-val")).not.toContainText("NaN");
 });
 
+/** What Chrome does with site data blocked (its cookie setting at *block
+ *  all*): reading either store throws, and a database does not open. */
+const blockStorage = (page) => page.addInitScript(() => {
+  const blocked = () => { throw new DOMException("Access is denied for this document.", "SecurityError"); };
+  for (const store of ["localStorage", "sessionStorage"]) Object.defineProperty(window, store, { get: blocked });
+  IDBFactory.prototype.open = () => {
+    const req = { error: new DOMException("Internal error.", "UnknownError") };
+    setTimeout(() => req.onerror?.({ target: req }), 0);
+    return req;
+  };
+});
+
+test("with the browser's storage blocked, a pool that stops filling is not said to leave saving on", async ({ page, app }) => {
+  await blockStorage(page);
+  await app.boot({ workerPrefix: FILL_STOPS });
+  await expect(msgOf(page)).toHaveText(POOL_STOPPED, { timeout: 60_000 });
+});
+
 test("with the browser's storage blocked the app starts, and the warm start opens and is skipped", async ({ page, app }) => {
-  // What Chrome does with site data blocked (its cookie setting at *block
-  // all*): reading either store throws, and a database does not open. Nothing
-  // could be lost, and the message blamed the connection.
-  await page.addInitScript(() => {
-    const blocked = () => { throw new DOMException("Access is denied for this document.", "SecurityError"); };
-    for (const store of ["localStorage", "sessionStorage"]) Object.defineProperty(window, store, { get: blocked });
-    IDBFactory.prototype.open = () => {
-      const req = { error: new DOMException("Internal error.", "UnknownError") };
-      setTimeout(() => req.onerror?.({ target: req }), 0);
-      return req;
-    };
-  });
+  // Nothing could be lost, and the message blamed the connection.
+  await blockStorage(page);
   await app.boot({ wait: false, warmed: false, seen: false });
   await app.booted();
   await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);

@@ -814,8 +814,9 @@ function fitAnswer(m, extra) {
 // outstanding). `absorb(i, result)` folds one result in — and is only ever
 // called with `i` equal to the next index in order. `stop()` reports whether
 // the caller's goal is already met, so speculative work past it is dropped.
+// What one of these throws ends the wave, and the promise with it.
 function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const results = new Map();  // index -> {ok, cached, samples}
     const queue = [];           // issued by `take`, not yet handed to a worker
     const inflight = new Map(); // index -> {tree, tries, timer, worker}
@@ -827,7 +828,7 @@ function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }
     let served = 0;
     let rendered = 0;
 
-    const finish = () => {
+    const finish = (failed) => {
       if (finished) return;
       finished = true;
       for (const s of inflight.values()) clearTimeout(s.timer);
@@ -843,7 +844,8 @@ function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }
           { kind: "render_cache", served, rendered }
         );
       }
-      resolve();
+      if (failed) reject(failed.err);
+      else resolve();
     };
 
     const issue = (f, job) => {
@@ -899,7 +901,19 @@ function runFarm({ startAt, take, absorb, stop, wantAudio, after, held = false }
       pump();
     };
 
+    // Called from a port's messages and from timers, where a throw is
+    // nobody's: main heard a fill that stopped as an engine that crashed. A
+    // trap is one, and still goes that way (`worker.onerror`).
     const pump = () => {
+      try {
+        turn();
+      } catch (err) {
+        if (isFatal(err, String((err && err.message) || err))) throw err;
+        finish({ err });
+      }
+    };
+
+    const turn = () => {
       if (finished) return;
       for (;;) {
         // Absorb everything contiguous. This — and only this — is what makes
@@ -3932,7 +3946,12 @@ async function dispatch(m) {
         }
       } catch (err) {
         console.error("[auracle] boot failed:", err);
-        const failed = { type: "boot_failed", error: String((err && err.message) || err), lost: !!(err && err.lost) };
+        const error = String((err && err.message) || err);
+        // `filling`: it was the fill that stopped, with the app up
+        // (`playable`) and the engine still answering (`isFatal`: a trap ends
+        // it). What it had left to do is all that is lost, and all main says.
+        const filling = playableSaid && !isFatal(err, error);
+        const failed = { type: "boot_failed", error, lost: !!(err && err.lost), filling };
         if (readied) news(failed);
         else answer(m, failed);
       } finally {
