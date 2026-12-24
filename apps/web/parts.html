@@ -63,7 +63,7 @@
       <button type="button" aria-pressed="false" data-look="glass">Glass</button>
     </div>
   </div>
-  <p>Every control is painted 28 to 36 px tall, and the switch in a row 24. Under a finger each has 44 px to itself, and a menu’s row and a field are that tall. Plain is complete, and glass changes only what shows through.</p>
+  <p>Every control is painted 28 to 36 px tall, and the switch in a row 24. Under a finger each has 44 px to itself, and a menu’s row and a field are that tall. Plain is complete. Glass lets what is behind show through and brightens its words to match, and moves nothing.</p>
 
   <h2>Over what can be behind them</h2>
   <p>The background, then solid green, amber and white: brighter than any drawing gets.</p>
@@ -245,7 +245,7 @@ const report = ({ rows, hidden }) => [
 ].join("\n");
 $("time").onclick = async () => {
   if ($("time").dataset.why) return;
-  refuse($("time"), "It's timing.");
+  refuse($("time"), "It’s timing.");
   $("result").hidden = false;
   $("copy").hidden = true;
   const out = await timeAll((t) => { $("result").textContent = `Timing: ${t}`; });
