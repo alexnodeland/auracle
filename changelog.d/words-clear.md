@@ -21,7 +21,14 @@
   tall that lay over the level's name on the smallest phones.
 - **On a tablet and a phone, a module's line can be read whole.** What the
   selected module does, and which of PERFORM's controls turn it, was cut short
-  beside the camera's buttons. It reads along the well's top now.
+  beside the camera's buttons. It reads along the well's top now, with the keys
+  up too, and fades where there is more of it to swipe to.
+- **What is in your hand can be put down on every phone.** On a small one the
+  ✕ and ▶ beside a module from the catalog were cut off, or pushed past the
+  screen's edge. Each answers a finger's width around it now, and the module's
+  price is whole beside them.
+- **The first turn of a knob no longer moves the patch on a phone on its
+  side.** The edit bar came in above it and pushed it down.
 - **What the model makes of a module is in the module's own line** under the
   model view. It was a note over the well that covered the
   names of modules, on a laptop too. The line scrolls: by the wheel, a swipe,

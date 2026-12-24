@@ -7006,7 +7006,7 @@ html.xl-on .alarm { z-index: 62; }
   cursor: pointer;
 }
 .gr-back:hover, .gr-back:focus-visible { color: var(--silk); }
-@media (pointer: coarse) { .gr-back { min-width: 40px; min-height: 40px; } }
+@media (pointer: coarse) { .gr-back { min-width: 44px; min-height: 44px; } }
 /* "What goes here?": where the guess asked for a place goes (after the
    drive, on the filter's cutoff, in the empty socket). */
 .gr-at {
@@ -7505,8 +7505,7 @@ html.xl-on .alarm { z-index: 62; }
   position: relative;
   z-index: 1;
   height: var(--pt-line);
-  border-bottom: 1px solid var(--hairline);
-  background: var(--bezel);
+  background: linear-gradient(var(--hairline), var(--hairline)) 0 100% / 100% 1px no-repeat var(--bezel);
 }
 .pt-lines {
   position: absolute;
@@ -7853,7 +7852,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { opacity: 0; pointer-events: none; }
 .rack-frame:has(.pick-chip:not(.hidden)) :is(.pt-worth, .gr-back) { visibility: hidden; }
 #view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
-@media (pointer: coarse) { .pick-chip-x { width: 40px; height: 40px; } #view-patch .pick-chip { padding-top: 0; padding-bottom: 0; } }
+/* A finger's: ✕ is the line's own end, 44 px of it, whatever comes before
+   it, and ▶ is pressed 11 px around what is drawn of it. */
+@media (pointer: coarse) {
+  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: the width of the ✕ that is pinned there, not spacing */
+  .pick-chip-x { position: absolute; inset: -1px -1px -1px auto; width: 44px; }
+  .pv-play { position: relative; }
+  .pv-play::after { content: ""; position: absolute; inset: -12px; }
+}
 /* With the catalog open, the well's top line starts past it. */
 .rack-frame.cat-open :is(.pick-chip, .pt-lines) { left: calc(248px + var(--s3) + var(--s3)); }
 .pick-armed { overflow: hidden; flex-wrap: wrap; row-gap: 2px; }
@@ -7877,6 +7883,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    and label, after it. */
 .pick-chip .pick-armed .pv { flex: 0 1 auto; min-width: 22px; overflow: hidden; }
 .pick-chip .pick-armed .pv-scope { width: 96px; height: 26px; }
+/* Not cut for a finger, whose ▶ reaches past what is drawn of it: the trace
+   gives way by itself. */
+@media (pointer: coarse) {
+  .pick-chip .pick-armed .pv { overflow: visible; }
+  .pick-chip .pick-armed .pv-scope { flex: 0 1 96px; min-width: 0; }
+}
 .pick-chip .pick-armed .pv-label,
 .pick-chip .pick-armed .sd-hint,
 .pick-chip .pick-armed .sd-price:has(.pr-mute),
@@ -9478,15 +9490,52 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
   .pt-read.patch .pr-line { -webkit-line-clamp: 3; line-height: 14px; }
   .pt-read.patch .pr-says { font-size: var(--t-value); }
+  /* What is in hand has the whole of the line too: its ✕ stays where it is
+     as a price lands before it. */
+  .rack-frame .pick-chip { right: 0; }
+  .rack-frame:not(.cat-open) .pick-chip { left: 0; }
+}
+@media (max-width: 700px), (max-height: 500px) and (max-width: 999px) {
+  /* On a phone the line is short: the module over its price, then ▶ and what
+     it plays over what happens at the socket. The figure and ▶ stay whole;
+     the words after them are what is cut. */
+  .rack-frame .pick-chip:not(.hidden) {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    gap: 0;
+    align-content: center;
+    align-items: center;
+    padding-left: var(--s2);
+  }
+  .pick-chip .pick-armed .pv { display: contents; }
+  .pick-chip .sp-glyph { grid-area: 1 / 1 / 3 / 2; margin-right: var(--s1); }
+  .pick-chip .pick-armed b { grid-area: 1 / 2; }
+  .pick-chip .pick-armed .sd-price { grid-area: 2 / 2; padding: 0; border: 0; background: none; }
+  .pick-chip .pv-play { grid-area: 1 / 3 / 3 / 4; margin: 0 11px; } /* token-exempt: a finger's 44 px less the 22 it is drawn at, halved */
+  .pick-chip .pv-label, .pick-chip:not(.armed) .pick-chip-text { grid-area: 1 / 4; }
+  .pick-chip .pick-chip-text { grid-area: 2 / 4; }
+  .pick-chip .pick-armed .sd-hint { grid-area: 2 / 2 / 3 / -1; }
+  .pick-chip:not(.armed) .pick-armed b { margin-right: var(--s2); }
+  .pick-chip.armed :is(.sd-verb, .sd-hint, .pv-scope), .pick-chip kbd { display: none; }
+  .pick-chip .sd-price .pr-long { display: none; }
+  .pick-chip .sd-price .pr-short { display: inline; }
 }
 @media (max-width: 700px) {
   .rack-frame.cat-open :is(.pick-chip, .pt-lines), .rack-frame.cat-open .pt-read.sel:not(.patch) { left: 0; }
   .rack-frame.cat-open .pick-chip { max-width: 100%; }
 }
+@media (max-width: 340px) {
+  /* No room for the words after ▶: the catalog's foot says them. */
+  .pick-chip.armed :is(.pv-label, .pick-chip-text) { display: none; }
+}
 /* The catalog is the screen's there, not the well's (300 px, above). */
 @media (max-height: 500px) and (max-width: 999px) {
   .rack-frame.cat-open :is(.pick-chip, .pt-lines), .rack-frame.cat-open .pt-read.sel:not(.patch) { left: 300px; }
   .rack-frame.cat-open .pick-chip { max-width: calc(100% - 300px); }
+}
+/* Beside the open catalog a small phone on its side has 245 px of line. */
+@media (max-height: 500px) and (max-width: 760px) {
+  .rack-frame.cat-open .pick-chip .sp-glyph { display: none; }
 }
 
 /* A field a finger types in is 16 px, on every touch screen: under that an

@@ -15,10 +15,16 @@
 // - The first edit moves nothing under the finger on a phone on its side: the
 //   edit bar comes, and the rack stays where it is and shows what it showed.
 // - The selected module's line can be read whole on a tablet held upright and
-//   on a phone (#656: it was cut in the well's foot).
-// - One thing at a time has the well's top line there, whole at its start and
-//   in reach of its ✕: what is in hand, else the answer for a place asked
-//   about, else the selected module, else the model's guess.
+//   on a phone (#656: it was cut in the well's foot), and fades where it goes
+//   on past the two rows it shows.
+// - One thing at a time has the well's top line there, whole at its start:
+//   what is in hand, else the answer for a place asked about, else the
+//   selected module, else the model's guess. What a finger presses on it (the
+//   two ✕, and ▶ of what is in hand) answers 44 px each way around where it is
+//   drawn, with nothing scrolled to bring it there, and the price of what is
+//   in hand is whole beside them.
+// - The model's guess is a live region whatever has that line, so a new one is
+//   read out.
 // - Under the model view that line says more, and reads to its end by the
 //   keys, from the module itself, and by the wheel; a fit that lands leaves
 //   what is being read where it is.
@@ -228,6 +234,22 @@ const pressed = (page, q) => page.evaluate((sel) => {
   return [[1, 0], [0, 1]].map(([dx, dy]) => Math.round(run(dx, dy) + run(-dx, -dy) - 0.5));
 }, q);
 
+/** Press it there, as a finger or a mouse would. */
+async function pressAt(page, q) {
+  expect(Math.min(...(await pressed(page, q))), `${q} answers a press where it is drawn, in px`).toBeGreaterThan(0);
+  const b = await page.locator(q).boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+}
+
+/** Whether words of what is in hand are drawn whole: on its line, before its
+ *  ✕, and not cut in their own box. */
+const whole = (page, q) => page.evaluate((sel) => {
+  const [e, line] = [document.querySelector(sel), document.getElementById("pick-chip")];
+  const [r, l] = [e.getBoundingClientRect(), line.getBoundingClientRect()];
+  const x = document.querySelector("#pick-chip .pick-chip-x").getBoundingClientRect();
+  return r.width > 0 && r.left >= l.left && r.right <= x.left + 1 && e.scrollWidth <= e.clientWidth + 1;
+}, q);
+
 /** The top line's takers in turn: what reads there after each step. */
 const TURNS = [
   ["nothing selected", "the guess", async (page) => {
@@ -240,16 +262,36 @@ const TURNS = [
     await page.locator('#rack-svg .rack-controls g[data-kind="vco"] .mod-menu-btn').first().click();
     await page.locator("#ctx-menu .cm-item", { hasText: /^what goes here/ }).click();
   }],
-  ["back from there", "the module", (page) => page.locator("#guess-read .gr-back").click()],
+  ["back from there", "the module", (page) => pressAt(page, "#guess-read .gr-back")],
   ["a module picked up from the catalog", "what is in hand", async (page) => {
     await page.locator("#pt-add").click();
     await page.locator('#nb-groups .nb-item[data-kind="distortion"]').click();
   }],
   ["that put down", "the module", async (page) => {
-    await page.locator("#pick-chip .pick-chip-x").click();
+    await pressAt(page, "#pick-chip .pick-chip-x");
     await page.locator("#nb-collapse").click();
   }],
 ];
+
+/** The controls on the top line in some of those turns, each a finger's, and
+ *  the words beside them that are never cut. */
+const ON_IT = {
+  "a place asked about": { press: ["#guess-read .gr-back"], read: [] },
+  "what is in hand": { press: ["#pick-chip .pick-chip-x", "#pv-play"], read: ["#pick-armed b", "#pick-armed .sd-price"] },
+};
+
+/** Which of them are not: the px a press reaches where one is under 44 either
+ *  way, and "cut" for words that are not whole. */
+async function wrongOnIt(page, what) {
+  const { press, read } = ON_IT[what] ?? { press: [], read: [] };
+  const wrong = {};
+  for (const q of press) {
+    const px = await pressed(page, q);
+    if (Math.min(...px) < 44) wrong[q] = px;
+  }
+  for (const q of read) if (!(await whole(page, q))) wrong[q] = "cut";
+  return wrong;
+}
 
 test.describe("on a touch screen", () => {
   const sizes = [...SCREENS["a tablet"].sizes, ...SCREENS["a phone held upright"].sizes, ...SCREENS["a phone on its side"].sizes];
@@ -271,15 +313,18 @@ test.describe("on a touch screen", () => {
     expect(seen).toEqual({ "874x330": whole, "667x331": whole, "667x375": whole });
   });
 
-  test("one thing at a time has the well's top line, and its ✕ is in reach", async ({ page, app }) => {
+  test("one thing at a time has the well's top line, and what is pressed on it is a finger's size where it is drawn", async ({ page, app }) => {
     await taught(app);
-    for (const [width, height] of sizes) {
+    const wrong = {};
+    for (const [width, height] of [...sizes, [667, 375]]) { // the last with no browser's bars
       await page.setViewportSize({ width, height });
       for (const [when, what, act] of TURNS) {
         await act(page);
         await expect.poll(() => onTopLine(page), `${width}x${height}, ${when}`).toEqual([what]);
+        for (const [q, got] of Object.entries(await wrongOnIt(page, what))) wrong[`${width}x${height} ${q}`] = got;
       }
     }
+    expect(wrong, "under 44 px where it is drawn, or cut").toEqual({});
   });
 
   test("the model's guess is read out whatever has the well's top line, and what is not drawn there takes no focus", async ({ page, app }) => {

@@ -39,7 +39,8 @@ You can also open a sound with **↓ PATCH** on either side of a pair in
 preset's category, as it was made. A bred or edited sound has none, and a
 patch started from nothing says *PATCH · FROM NOTHING*.
 
-**The name,** at the level's size, *(edited)* once you have changed it.
+**The name,** at the level's size, *(edited)* once you have changed it (on a
+phone on its side the edit bar beside it says that alone).
 
 **The subtitle** counts what the rack is made of: *4 modules · 1 modulator, in
 signal order*. Modules are the ones in the audio path (not the amp, not an
@@ -285,10 +286,14 @@ there, and **FIT** frames the patch between the two.
   says nothing of it. Pointed at in the
   catalog, a module's longer description opens over the well's bottom edge:
   its ports, what it arrives set to, and what is heard, and, while you hold
-  <kbd>⌥</kbd>, how your taste leans on it. It takes two lines at most; hover
-  it for the whole of a longer one. In a window under 1000 px wide, and on a
+  <kbd>⌥</kbd>, how your taste leans on it. The readout takes two lines at
+  most. What is true of this module here comes first, after its name: its
+  lock, the controls that turn it, and *silent without it*. So a longer line
+  is cut in what the module does: select the module, then hover its line for
+  the whole of it. In a window under 1000 px wide, and on a
   touch screen, the selected module's line is along the well's top instead,
-  over the guess's, and scrolls when it is longer. That line says one thing
+  over the guess's, and scrolls when it is longer, fading where it goes on.
+  That line says one thing
   at a time: what is in your hand, or the guess for a place you asked about,
   or the selected module, or the guess for the output.
 - **TEACH · 6 PICKS ▸,** bottom right, while a pair is dealt: see
@@ -420,9 +425,12 @@ they share a row. The foot holds the camera and **TEACH**, and the selected
 module's line reads along the well's top. Under
 [the model view](#the-model-view-in-patch) what adds up to the belief line is
 under it in the head, on a line you can swipe, and the chips lead the well's
-top line. With the keys up the well is short, and keeps only the rack and that
-line: the words under the name and the well's foot (on a small phone on its
-side, what to do next too) come back when the keys go. The patch opens at the size its names read, showing where it starts:
+top line. With the keys up the well is short, and keeps only the rack and its
+top line, a selected module's words included: the words under the name and the
+well's foot (on a small phone on its side, what to do next too) come back when
+the keys go. On its side the edit bar comes and goes with the patch standing
+still: where the head has no row to spare for it, the head goes up behind the
+menu bar, and a swipe down on it brings it back. The patch opens at the size its names read, showing where it starts:
 swipe across the well for the rest. Two fingers on the patch zoom it. On a phone on
 its side the catalog (**ADD MODULE**) is the screen's height.
 
