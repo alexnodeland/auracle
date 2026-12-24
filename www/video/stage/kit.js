@@ -1248,7 +1248,8 @@ export function performView(scr, { sound = SLOW_WEATHER, faceA = null, faceB = n
  * EVOLVE, drawn: the head (EVOLVE, its generations, the question and the
  * teaching pips), the little TASTE map, the pair's two cards (each a well
  * with its sound's face, the name under it, PLAY and PICK), and the foot.
- * `card(side).show(name)`; `card(side).set({lit, picked, play})`; `pips(n)`.
+ * `card(side).show(name)`; `card(side).set({lit, picked, play})`; `pips(n)`
+ * (and the teaching line, which counts with them).
  */
 export function evolveView(scr, { a = "Glass Pad", b = "Slow Weather", generations = 0 } = {}) {
   const { svg, under } = scr;
@@ -1257,8 +1258,9 @@ export function evolveView(scr, { a = "Glass Pad", b = "Slow Weather", generatio
   say(g, 376, 94, "Generations", { size: TYPE.label, fill: ink("--silk-dim"), track: 0.16 });
   say(g, 488, 94, String(generations), { size: TYPE.value, mono: true, fill: ink("--phos-b") });
   say(g, 302, 154, "Pick the one you’d reach for.", { size: TYPE.display, caps: false, track: -0.01 });
-  const pips = Array.from({ length: 6 }, (_, i) => el("circle", { cx: 308.5 + i * 13, cy: 179.7, r: 4, fill: ink("--amber-off"), stroke: ink("--slot") }, g));
-  const teach = say(g, 390, 185, "Play both. Pick the one you’d reach for.", { size: TYPE.body, caps: false, fill: ink("--silk-dim") });
+  const pips = Array.from({ length: 6 }, (_, i) => el("circle", { cx: 308.5 + i * 13, cy: 179.7, r: 4, fill: "none", stroke: ink("--phos-b-dim") }, g));
+  const toRedraw = (n) => `${n} more pick${n > 1 ? "s" : ""} and it redraws your taste map.`;
+  const teach = say(g, 390, 185, toRedraw(6), { size: TYPE.body, caps: false, fill: ink("--silk-dim") });
   // The TASTE map, small: the pool as points, the pair marked.
   const map = place(el("div", {}, under), { x: 1540, y: 80, w: 260, h: 140 });
   Object.assign(map.style, { border: `1px solid ${ink("--hairline")}`, borderRadius: "var(--r2)", background: `radial-gradient(120% 90% at 50% 60%, ${ink("--panel")}, ${ink("--bezel")} 70%)` });
@@ -1317,9 +1319,10 @@ export function evolveView(scr, { a = "Glass Pad", b = "Slow Weather", generatio
     pips(n) {
       pips.forEach((p, i) => {
         const on = i < n;
-        p.setAttribute("fill", ink(on ? "--phos-b" : "--amber-off"));
+        p.setAttribute("fill", on ? ink("--phos-b") : "none");
         p.style.filter = on ? GLOW_SOFT.b : "none";
       });
+      teach.textContent = n < 6 ? toRedraw(6 - n) : "● learning from your last 6 picks…";
     },
   };
 }

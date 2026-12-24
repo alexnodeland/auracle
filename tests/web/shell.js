@@ -25,6 +25,15 @@ async function landed(page) {
   await expect(page.locator(".zoom-face.on")).toHaveCount(0);
 }
 
+/** On a phone, put the keys' drawer up or down as KEYS does, and wait for the
+ *  level to stand in the room it leaves; a no-op when it is there already. */
+async function setKeys(page, to) {
+  const keys = page.locator("#keys-toggle");
+  if ((await keys.getAttribute("aria-expanded")) !== String(to === "up")) await keys.tap();
+  await expect(keys).toHaveAttribute("aria-expanded", String(to === "up"));
+  await landed(page);
+}
+
 /** Open KEYS ⋯, where HOLD, UNI, ARP, SYNC, glide, the keybed's size, panic
  *  and the arp's settings live; a no-op when it is open. */
 async function openKeys(page) {
@@ -90,4 +99,14 @@ async function runCommand(page, label) {
   await expect(list).toBeHidden();
 }
 
-module.exports = { goLevel, landed, openKeys, bankTab, modelView, openCatalog, commandRow, runCommand, listWhole };
+/** A phone's notch: `px` each side of the screen, as it is on its side, and
+ *  the home indicator's 21 under it (CDP, so Chromium only). What the app
+ *  pads itself by says it took. */
+async function notch(page, px) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { left: px, right: px, top: 0, bottom: 21 } });
+  await expect(page.locator(".app")).toHaveCSS("padding-left", `${px}px`);
+  await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
+}
+
+module.exports = { goLevel, landed, setKeys, openKeys, bankTab, modelView, openCatalog, commandRow, runCommand, listWhole, notch };
