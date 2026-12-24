@@ -2855,6 +2855,7 @@ impl Engine {
                 parent_id: self.pool[i].id,
                 seed: self.pool[i].tree.clone(),
                 locked: Vec::new(),
+                kept: Vec::new(),
                 steps: self.cfg.refine_steps,
                 rng_seed: walk_seed(base, index as u64),
             })
@@ -3211,6 +3212,19 @@ impl Engine {
         seed_id: u64,
         locked: &[String],
     ) -> Result<(WalkContext, WalkJob), RefineOutcome> {
+        self.refine_from_keeping_job(rng, seed_id, locked, &[])
+    }
+
+    /// [`Engine::refine_from_job`] with a second set of locks, `kept`: sites
+    /// that keep their value while their module is there, and let it be
+    /// swapped or go ([`WalkJob::kept`]). LOCK KNOBS asks for these.
+    pub fn refine_from_keeping_job<R: Rng>(
+        &mut self,
+        rng: &mut R,
+        seed_id: u64,
+        locked: &[String],
+        kept: &[String],
+    ) -> Result<(WalkContext, WalkJob), RefineOutcome> {
         let Some(i) = self.find(seed_id) else {
             self.last_refine = RefineOutcome::UnknownSeed;
             return Err(RefineOutcome::UnknownSeed);
@@ -3225,6 +3239,7 @@ impl Engine {
             parent_id: seed_id,
             seed: self.pool[i].tree.clone(),
             locked: locked.to_vec(),
+            kept: kept.to_vec(),
             steps: self.cfg.refine_steps,
             rng_seed: walk_seed(rng.gen(), 0),
         };

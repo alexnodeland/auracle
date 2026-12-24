@@ -55,19 +55,34 @@ impl HeldGrammar {
     /// `prior` conditioned on `seed`'s own value at every address `on` names
     /// that `seed` has.
     pub fn at(prior: PatchGrammarPrior, seed: &PatchTree, on: impl Fn(&str) -> bool) -> Self {
-        let held = seed
-            .to_trace()
-            .choices
-            .iter()
+        Self::from(prior).and_at(seed, on)
+    }
+
+    /// This, conditioned further on `seed`'s own value at every address `on`
+    /// names that `seed` has.
+    pub fn and_at(mut self, seed: &PatchTree, on: impl Fn(&str) -> bool) -> Self {
+        let sites = seed.to_trace().choices;
+        let more: Vec<_> = sites
+            .into_iter()
             .filter(|(a, _)| on(a.as_str()))
-            .map(|(a, c)| (a.clone(), c.value.clone()))
+            .map(|(a, c)| (a, c.value))
             .collect();
-        Self::new(prior, held)
+        if !more.is_empty() {
+            Arc::make_mut(&mut self.held).extend(more);
+        }
+        self
     }
 
     /// The held sites.
     pub fn held(&self) -> &Held {
         &self.held
+    }
+}
+
+/// The grammar with nothing held: the prior itself.
+impl From<PatchGrammarPrior> for HeldGrammar {
+    fn from(prior: PatchGrammarPrior) -> Self {
+        Self::new(prior, Held::new())
     }
 }
 

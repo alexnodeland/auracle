@@ -1061,6 +1061,7 @@ fn go(e: &Engine, g: &Ground, arm: &Arm, seed: &PatchTree, rng_seed: u64) -> Wal
                 .lock
                 .map(|c| lock_addresses(seed, c).into_iter().collect())
                 .unwrap_or_default(),
+            kept: vec![],
             steps,
             rng_seed,
         };
@@ -1829,6 +1830,7 @@ fn validate(st: &Study) {
                     parent_id: e.pool[k].id,
                     seed: e.pool[k].tree.clone(),
                     locked: vec![],
+                    kept: vec![],
                     steps,
                     rng_seed: auracle_session::walk_seed(seed, i as u64),
                 };

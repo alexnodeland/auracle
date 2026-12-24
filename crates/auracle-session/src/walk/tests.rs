@@ -626,3 +626,166 @@ fn a_walk_step_runs_the_model_once() {
     }
     assert!(moved > 0 && refused > 0, "moved {moved}, refused {refused}");
 }
+
+/// Every knob of `tree`'s rack: what LOCK KNOBS locks.
+fn every_knob(tree: &PatchTree) -> Vec<String> {
+    let rack = auracle_grammar::describe(tree);
+    let knobs = rack.modules.iter().flat_map(|m| &m.knobs);
+    knobs.map(|k| k.addr.clone()).collect()
+}
+
+fn preset(name: &str) -> PatchTree {
+    let bank = auracle_grammar::preset_bank();
+    let at = bank.iter().position(|p| p.name == name);
+    bank[at.expect("the preset ships")].tree.clone()
+}
+
+/// **A kept knob keeps its value through its module's going and coming
+/// back.** Walked on the bare prior with every knob kept, a preset's modules
+/// are swapped and removed, their knobs' addresses go and some return, and
+/// wherever one stands it has the seed's value. The depths of the slots the
+/// seed leaves empty are the only knobs of its own that move.
+#[test]
+fn kept_knobs_let_their_modules_go_and_come_back_as_they_were() {
+    let (mut went, mut back) = (0, 0);
+    for (w, name) in ["Glass Pad", "Acid Line", "Glass Pad"].iter().enumerate() {
+        let seed = preset(name);
+        let free = empty_slot_depths(&seed);
+        let kept: Vec<String> = every_knob(&seed)
+            .into_iter()
+            .filter(|a| !free.contains(a))
+            .collect();
+        let at = seed.to_trace().choices;
+        let prior = HeldGrammar::at(PatchGrammarPrior::default(), &seed, |a| {
+            kept.iter().any(|k| k == a)
+        });
+        let mut run = WalkRun::begin(
+            prior,
+            1.0,
+            RefineKeep::Last,
+            Flat,
+            &seed,
+            &HashSet::new(),
+            600,
+        )
+        .expect("a preset is in the grammar");
+        let mut rng = StdRng::seed_from_u64(0x6E9 + w as u64);
+        let mut gone: HashSet<String> = HashSet::new();
+        while run.left() > 0 {
+            run.step(&mut rng);
+            let now = run.current.to_trace().choices;
+            for a in &kept {
+                let a = Address::new(a.clone());
+                match now.get(&a) {
+                    Some(c) => {
+                        assert_eq!(c.value, at[&a].value, "{name}: {a} moved");
+                        back += usize::from(gone.remove(a.as_str()));
+                    }
+                    None => went += usize::from(gone.insert(a.to_string())),
+                }
+            }
+        }
+    }
+    assert!(went > 50 && back > 10, "{went} went and {back} came back");
+}
+
+/// The depth of an empty slot is not a knob anyone set: it is the one thing
+/// a kept set leaves out, and only while the slot is empty.
+#[test]
+fn an_empty_slots_depth_is_the_one_knob_not_kept() {
+    let mut seen = [0, 0];
+    for p in auracle_grammar::preset_bank() {
+        let t = p.tree.to_trace();
+        let empty = empty_slot_depths(&p.tree);
+        for a in t.choices.keys() {
+            let Some(node) = a.as_str().strip_suffix("#mdepth") else {
+                continue;
+            };
+            let filled = t.get_usize(&Address::new(format!("{node}/m#mod"))) != Some(0);
+            assert_eq!(empty.contains(&a.to_string()), !filled, "{}: {a}", p.name);
+            seen[usize::from(filled)] += 1;
+        }
+    }
+    assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
+}
+
+/// **With every knob kept, ⚡ breeds sounds you can hear.** From Glass Pad,
+/// locking every knob's address leaves a walk only empty slots whose depth is
+/// held at 0, and its children are the seed's own audio (#668). Keeping their
+/// values instead, every child is another sound, on the budget of a walk with
+/// no locks.
+#[test]
+fn keeping_every_knob_breeds_another_sound_where_locking_them_does_not() {
+    let engine = taught(0x5EA1);
+    let ctx = engine.walk_context().expect("taught");
+    let seed = preset("Glass Pad");
+    let heard = |t: &PatchTree| {
+        let (c, _) = featurize_memo(t, &ctx.phrase, engine.memo(), false).expect("it vets");
+        c.features.phi()[..auracle_features::AudioFeatures::NAMES.len()].to_vec()
+    };
+    let was = heard(&seed);
+    let children = |locked: Vec<String>, kept: Vec<String>| -> Vec<PatchTree> {
+        (0..3)
+            .filter_map(|i| {
+                let job = WalkJob {
+                    generation: 0,
+                    index: i,
+                    parent_id: 0,
+                    seed: seed.clone(),
+                    locked: locked.clone(),
+                    kept: kept.clone(),
+                    steps: 20,
+                    rng_seed: walk_seed(0x668, i as u64),
+                };
+                run_walk(&ctx, &job, engine.memo()).child
+            })
+            .collect()
+    };
+    let locked = children(every_knob(&seed), vec![]);
+    assert!(
+        locked.iter().all(|c| heard(c) == was),
+        "a locked child moved"
+    );
+    let kept = children(vec![], every_knob(&seed));
+    assert_eq!(
+        kept.len(),
+        3,
+        "a walk with every knob kept returned nothing"
+    );
+    for child in &kept {
+        assert_ne!(heard(child), was, "a child with the seed's own audio");
+        let (a, b) = (seed.to_trace().choices, child.to_trace().choices);
+        let free = empty_slot_depths(&seed);
+        for k in every_knob(&seed).iter().filter(|k| !free.contains(k)) {
+            let k = Address::new(k.clone());
+            assert!(
+                b.get(&k).is_none_or(|c| c.value == a[&k].value),
+                "{k} moved"
+            );
+        }
+    }
+
+    // Kept to what moves what: every site but the slots'. A modulator a walk
+    // plugs into an empty slot brings a depth, so it can be heard.
+    let wiring: Vec<String> = seed
+        .to_trace()
+        .choices
+        .keys()
+        .map(|a| a.to_string())
+        .filter(|a| !a.contains("/m#"))
+        .collect();
+    let mut depths = vec![];
+    for child in children(vec![], wiring) {
+        let t = child.to_trace();
+        for a in empty_slot_depths(&seed) {
+            let node = a.strip_suffix("#mdepth").unwrap();
+            if t.get_usize(&Address::new(format!("{node}/m#mod"))) != Some(0) {
+                depths.push(t.get_f64(&Address::new(a)).unwrap());
+            }
+        }
+    }
+    assert!(
+        depths.iter().any(|d| *d > 0.0),
+        "filled in silence: {depths:?}"
+    );
+}

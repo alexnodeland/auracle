@@ -120,7 +120,15 @@ pub struct WalkJob {
     pub seed: PatchTree,
     /// Trace addresses the walk may not touch (empty for a pool generation).
     pub locked: Vec<String>,
-    /// The step budget before lock compensation.
+    /// Trace addresses that keep the seed's value **while their module is
+    /// there**: the module may be swapped or go, and if it comes back they
+    /// are as they were. What LOCK KNOBS means, where `locked` is what one
+    /// lock dot means ([`HeldGrammar`]). The depth of a slot the seed leaves
+    /// empty is not kept, whatever this says: it sets nothing yet, and held
+    /// at 0 it would silence whatever the walk plugs in.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kept: Vec<String>,
+    /// The step budget.
     pub steps: usize,
     /// This walk's own RNG seed ([`walk_seed`]); 53 bits, JSON-safe.
     pub rng_seed: u64,
@@ -171,10 +179,17 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
         memo: memo.clone(),
     };
     let locked: HashSet<String> = job.locked.iter().cloned().collect();
+    let prior = {
+        let mut kept: HashSet<String> = job.kept.iter().cloned().collect();
+        for a in empty_slot_depths(&job.seed) {
+            kept.remove(&a);
+        }
+        HeldGrammar::at(ctx.prior.clone(), &job.seed, |a| kept.contains(a))
+    };
     let mut rng = StdRng::seed_from_u64(job.rng_seed);
     let walk = match &ctx.toward {
         None => walk_on(
-            ctx.prior.clone(),
+            prior,
             ctx.beta,
             ctx.refine_keep,
             fitness,
@@ -184,7 +199,7 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
             job.steps,
         ),
         Some(toward) => walk_on(
-            ctx.prior.clone(),
+            prior,
             ctx.beta,
             ctx.refine_keep,
             crate::own::TowardFitness {
@@ -218,6 +233,21 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
         reason,
         cached,
     }
+}
+
+/// The `#mdepth` of every modulation slot `tree` leaves empty.
+fn empty_slot_depths(tree: &PatchTree) -> Vec<String> {
+    let trace = tree.to_trace();
+    trace
+        .choices
+        .keys()
+        .filter(|a| {
+            a.as_str().strip_suffix("#mdepth").is_some_and(|node| {
+                trace.get_usize(&Address::new(format!("{node}/m#mod"))) == Some(0)
+            })
+        })
+        .map(|a| a.to_string())
+        .collect()
 }
 
 /// Did the step from `prev` to `next` touch any locked address? See
@@ -258,7 +288,7 @@ pub(crate) fn violates_locks(prev: &Trace, next: &Trace, locked: &HashSet<String
 /// because this *is* that walk.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn walk_on<R, F>(
-    prior: PatchGrammarPrior,
+    prior: impl Into<HeldGrammar>,
     beta: f64,
     keep: RefineKeep,
     fitness: F,
@@ -318,7 +348,7 @@ where
     /// no mass: the walk never starts.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn begin(
-        prior: PatchGrammarPrior,
+        prior: impl Into<HeldGrammar>,
         beta: f64,
         keep: RefineKeep,
         fitness: F,
@@ -372,7 +402,7 @@ where
                     .collect(),
             ),
         };
-        let prior = HeldGrammar::at(prior, seed, |a| locked.contains(a));
+        let prior = prior.into().and_at(seed, |a| locked.contains(a));
         let model = EvolutionModel::new(prior, fitness).with_beta(beta);
         let chain = EvolutionChain::new(model);
         // `init_from` is `None` exactly when the seed's total log-weight is not
