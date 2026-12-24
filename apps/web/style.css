@@ -9437,7 +9437,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     -webkit-mask-image: linear-gradient(90deg, var(--black) calc(100% - var(--s5)), transparent 100%);
     mask-image: linear-gradient(90deg, var(--black) calc(100% - var(--s5)), transparent 100%);
   }
-  .pt-sub::after { content: ""; width: var(--s3); }
+  .pt-sub::after { content: ""; flex: none; width: var(--s3); } /* with the gap before it, the fade's width: the last word swipes clear of it */
   .pt-sub .belief { line-height: 24px; }
   .pt-sub::-webkit-scrollbar { display: none; }
   .pt-sub > * { flex: none; }

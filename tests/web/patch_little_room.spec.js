@@ -19,6 +19,7 @@
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot), and fades where it goes
 //   on past the two rows it shows.
+// - The line under the name, where it is swiped, ends clear of its fade.
 // - One thing at a time has the well's top line there, whole at its start:
 //   what is in hand, else the answer for a place asked about, else the
 //   selected module, else the model's guess. What a finger presses on it (the
@@ -144,6 +145,19 @@ const lineShows = (page) => page.evaluate(() => {
   };
 });
 
+/** The line under the name swiped to its end: the px left after its last word,
+ *  and the px its end fades over (0 where it has no fade). */
+const subtitleEnd = (page) => page.evaluate(() => {
+  const sub = document.querySelector("#view-patch .pt-sub");
+  const back = sub.scrollLeft;
+  sub.scrollLeft = sub.scrollWidth;
+  const words = document.createRange();
+  words.selectNodeContents([...sub.children].filter((e) => e.getClientRects().length && e.textContent.trim()).pop());
+  const left = sub.getBoundingClientRect().right - Math.max(...[...words.getClientRects()].map((r) => r.right));
+  sub.scrollLeft = back;
+  return { left: Math.round(left), fade: +(getComputedStyle(sub).maskImage.match(/100% - ([\d.]+)px/)?.[1] ?? 0) };
+});
+
 /** What of the first claims fails with the page at `width` x `height`: each
  *  under the size and what it is. */
 async function atSize(page, [width, height]) {
@@ -156,6 +170,9 @@ async function atSize(page, [width, height]) {
 
   const foot = await lostAtFoot(page);
   claim("the foot's buttons", foot.buttons >= 6 && !foot.lost.length, foot);
+
+  const sub = await subtitleEnd(page);
+  claim("the end of the line under the name, clear of its fade", sub.left >= sub.fade, sub);
 
   const rest = await rackShown(page);
   await modelView(page, true);
