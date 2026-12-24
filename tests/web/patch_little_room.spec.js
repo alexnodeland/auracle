@@ -9,6 +9,9 @@
 //   screen (#656: 250 x 24 px).
 // - What the well's foot holds (the camera's buttons and TEACH) is on the
 //   screen and answers a finger, or is once the level is scrolled to it.
+// - With the keys up on a phone on its side the level ends on the screen,
+//   the rack 90 px or more of it: what to do next steps aside for it on a
+//   small one, and is back when the keys go.
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot).
 // - One thing at a time has the well's top line there, whole at its start and
@@ -20,7 +23,8 @@
 // - Turning the model view on or off moves neither the rack nor the well, and
 //   resizes neither: its chips read along the well's top.
 // - A module past the well's edge that takes the focus, by the arrows or by
-//   Tab, is brought in by the camera, and the well stays where it is (a
+//   Tab, is brought in by the camera, its name in the well even where the
+//   module is the taller of the two, and the well stays where it is (a
 //   browser would scroll it aside). A press on a module at the edge moves
 //   nothing, whatever was pressed before it.
 // - A row of chips wider than the well can be read to its end: by a swipe's
@@ -161,9 +165,30 @@ async function atSize(page, [width, height]) {
     return { says: says.textContent, seen: Math.round(l.height), cut: Math.round(Math.max(across, scrolls ? 0 : e.scrollHeight - e.clientHeight)) };
   });
   claim("the module's line", !!line.says && line.seen >= 12 && line.cut <= 1, line);
+  await walkTo(page, "steps"); // taller than a phone's well on its side
+  const tall = await selectedInWell(page);
+  claim("a tall module in focus, its name in the well", tall, tall);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Shift+Home"); // the patch fitted again
   return wrong;
+}
+
+/** With the keys up: how far PATCH runs past its foot, and its rack's least
+ *  height; and with them down again, what to do next, in px. */
+async function withKeys(page, [width, height]) {
+  await page.setViewportSize({ width, height });
+  await page.locator("#keys-toggle").click();
+  await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
+  await rackAtRest(page);
+  const up = await page.evaluate(() => {
+    const level = document.querySelector(".view.on");
+    return { past: level.scrollHeight - level.clientHeight, rack: document.getElementById("rack-scroll").clientHeight >= 90 };
+  });
+  await page.locator("#keys-toggle").click();
+  await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
+  await rackAtRest(page);
+  const next = await page.locator("#nextstep").boundingBox();
+  return { ...up, next: !!next && next.height >= 44 };
 }
 
 /** What reads on the well's top line: each of the things that take turns
@@ -214,6 +239,15 @@ test.describe("on a touch screen", () => {
     const wrong = {};
     for (const size of sizes) Object.assign(wrong, await atSize(page, size));
     expect(wrong).toEqual({});
+  });
+
+  test("on a phone on its side with the keys up PATCH ends on the screen, its rack in reach", async ({ page, app }) => {
+    await taught(app);
+    const seen = {};
+    const sizes = [[874, 330], [667, 331], [667, 375]]; // the last with no browser's bars
+    for (const size of sizes) seen[size.join("x")] = await withKeys(page, size);
+    const whole = { past: 0, rack: true, next: true };
+    expect(seen).toEqual({ "874x330": whole, "667x331": whole, "667x375": whole });
   });
 
   test("one thing at a time has the well's top line, and its ✕ is in reach", async ({ page, app }) => {

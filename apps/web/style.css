@@ -9401,6 +9401,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      name. */
   .pt-head, .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto 170px; grid-template-areas: "cap acts acts" "title acts acts" "sub sub next" "edit edit edit"; row-gap: var(--s1); }
 }
+@media (max-height: 500px) and (min-width: 641px) and (max-width: 760px) {
+  /* With the keys up that line is put away, and what to do next with it: a
+     row of its own would push the patch off the screen. */
+  body.keys-open #view-patch .nextstep { display: none; }
+  body.keys-open .pt-head { row-gap: 0; }
+}
 @media (max-height: 500px) and (max-width: 640px) {
   /* The smallest phones on their side: PATCH's head stacked, so the
      sound's name keeps a line of its own. */

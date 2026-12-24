@@ -30,7 +30,11 @@
   answer arrives. It starts the line now; it stood at the end, moved as the
   words changed, and a press it moved from under was lost.
 - **A module you reach with Tab is brought into view** by the camera, whole
-  even in a phone's short well.
+  even in a phone's short well, or from its name down where it is taller than
+  the well.
+- **With the keys up, a small phone on its side shows the patch.** The patch
+  had next to no height there, or lay past the foot of the screen. The line
+  under the name and what to do next step aside until the keys go.
 - **A small phone opens a patch on its first modules.** With the keys up, or
   in Safari on a small iPhone, the well could open on an empty corner of the
   patch.

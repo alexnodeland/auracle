@@ -421,8 +421,8 @@ module's line reads along the well's top. Under
 [the model view](#the-model-view-in-patch) what adds up to the belief line is
 under it in the head, on a line you can swipe, and the chips lead the well's
 top line. With the keys up the well is short, and keeps only the rack and that
-line: the words under the name and the well's foot come back when the keys
-go. The patch opens at the size its names read, showing where it starts:
+line: the words under the name and the well's foot (on a small phone on its
+side, what to do next too) come back when the keys go. The patch opens at the size its names read, showing where it starts:
 swipe across the well for the rest. Two fingers on the patch zoom it. On a phone on
 its side the catalog (**ADD MODULE**) is the screen's height.
 

@@ -16103,7 +16103,8 @@ function ensureRackVisible(el) {
   let dx = 0, dy = 0;
   if (r.left < f.left + mx) dx = r.left - (f.left + mx);
   else if (r.right > f.right - mx) dx = r.right - (f.right - mx);
-  if (r.top < f.top + my) dy = r.top - (f.top + my);
+  // One taller than a small phone's well shows its top, where its name is.
+  if (r.top < f.top + my || r.height > f.height) dy = r.top - (f.top + my);
   else if (r.bottom > f.bottom - my) dy = r.bottom - (f.bottom - my);
   if (dx === 0 && dy === 0) return;
   // The keys moving the camera are the player aiming it (`aimCamera`).
