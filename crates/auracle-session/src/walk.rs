@@ -35,9 +35,10 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use auracle_features::{featurize_memo, CachedFeatures, PhraseSpec, RenderMemo};
-use auracle_grammar::{PatchGrammarPrior, PatchTree};
+use auracle_grammar::{HeldGrammar, PatchGrammarPrior, PatchTree};
 use auracle_taste::{Standardizer, TastePosterior};
-use fugue::Trace;
+use fugue::{Address, Trace};
+use fugue_evo::genome::trace_genome::TraceGenome;
 use fugue_evo::inference::likelihood::FactorFitness;
 use fugue_evo::inference::mh::EvolutionChain;
 use fugue_evo::inference::model::EvolutionModel;
@@ -295,11 +296,10 @@ where
         + Sync
         + 'static,
 {
-    chain: EvolutionChain<PatchGrammarPrior, FactorFitness<WithTakes<F>>>,
+    chain: EvolutionChain<HeldGrammar, FactorFitness<Stays<WithTakes<F>>>>,
     trace: Trace,
     current: PatchTree,
     best: Option<(f64, PatchTree)>,
-    locked: HashSet<String>,
     seed: PatchTree,
     carries: bool,
     left: usize,
@@ -356,6 +356,23 @@ where
             inner: fitness,
             seed: carries.then(|| Arc::new(seed.clone())),
         };
+        // A lock is two conditions on the patch, each where it costs least.
+        // Its value is an observation in the grammar program, so the kernel
+        // never picks a locked site and spends no step on one. That it stays
+        // is a term of the target, refused before the render: without it a
+        // module could go and take its locked knobs with it.
+        let fitness = Stays {
+            inner: fitness,
+            locked: Arc::new(
+                seed.to_trace()
+                    .choices
+                    .keys()
+                    .filter(|a| locked.contains(a.as_str()))
+                    .cloned()
+                    .collect(),
+            ),
+        };
+        let prior = HeldGrammar::at(prior, seed, |a| locked.contains(a));
         let model = EvolutionModel::new(prior, fitness).with_beta(beta);
         let chain = EvolutionChain::new(model);
         // `init_from` is `None` exactly when the seed's total log-weight is not
@@ -367,29 +384,6 @@ where
         let Some(trace) = chain.init_from(seed) else {
             return Err(RefineOutcome::OutsideSupport);
         };
-
-        // Scale steps for proposals wasted on locked sites. The kernel picks a
-        // target site uniformly over all of them, so with a fraction `f` free
-        // only `f` of the proposals can be accepted and the walk needs `1/f`
-        // times as many steps to travel as far.
-        //
-        // **The cap is a cost bound, not a correction**, and it is stated
-        // rather than left silent. Past 75% of sites locked, `LOCK_SCALE_CAP`
-        // stops the compensation short — a patch with 90% of its sites pinned
-        // would otherwise ask for ten times the budget, and a `⚡ evolve from
-        // this` on a heavily-pinned patch is a button press with a person
-        // waiting behind it. So a very heavily locked walk *does* explore less
-        // than the config nominally buys. That is the intended trade; the thing
-        // to avoid is believing otherwise.
-        let total_sites = trace.choices.len().max(1);
-        let locked_present = trace
-            .choices
-            .keys()
-            .filter(|a| locked.contains(&***a))
-            .count();
-        let free = total_sites.saturating_sub(locked_present).max(1);
-        let factor = (total_sites as f64 / free as f64).min(LOCK_SCALE_CAP);
-        let steps = ((steps as f64) * factor).ceil() as usize;
 
         let current = seed.clone();
         // The elite archive, and it is **free**.
@@ -420,7 +414,6 @@ where
             trace,
             current,
             best,
-            locked: locked.clone(),
             seed: seed.clone(),
             carries,
             left: steps,
@@ -445,9 +438,6 @@ where
         let Some((g, t, _w)) = self.chain.step_scored(&mut by_ref, &self.trace) else {
             return;
         };
-        if violates_locks(&self.trace, &t, &self.locked) {
-            return; // reject outside the kernel; stay at `trace`
-        }
         if let Some((best_w, best_tree)) = &mut self.best {
             let w = t.total_log_weight();
             if w > *best_w {
@@ -501,6 +491,32 @@ where
         } else {
             Ok(current)
         }
+    }
+}
+
+/// A walk's fitness on patches that still have every locked address. One that
+/// lost a locked address is outside the target (−∞) and is not heard.
+#[derive(Clone)]
+struct Stays<F> {
+    inner: F,
+    locked: Arc<Vec<Address>>,
+}
+
+impl<F> fugue_evo::fitness::traits::Fitness for Stays<F>
+where
+    F: fugue_evo::fitness::traits::Fitness<Genome = PatchTree, Value = f64>,
+{
+    type Genome = PatchTree;
+    type Value = f64;
+
+    fn evaluate(&self, genome: &PatchTree) -> f64 {
+        if !self.locked.is_empty() {
+            let has = genome.to_trace().choices;
+            if self.locked.iter().any(|a| !has.contains_key(a)) {
+                return f64::NEG_INFINITY;
+            }
+        }
+        self.inner.evaluate(genome)
     }
 }
 
