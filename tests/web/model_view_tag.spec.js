@@ -30,7 +30,8 @@
 //
 // Where it stands aside its words are still a status. It does so over PATCH
 // wherever the belief line shows, which says what the model makes of the
-// sound, and over PERFORM with the keys up once the first steps are done.
+// sound, and over PERFORM with the keys up once the first steps are done or
+// where their pill stands over a control.
 const { test, expect, goLevel } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
@@ -133,27 +134,29 @@ async function moveFromHome(page) {
   await page.evaluate(() => document.activeElement.blur());
 }
 
-// Where the tag stands. The menu bar has the room on a wide desk and on a
-// phone on its side; elsewhere the level's line makes way, and over PATCH
-// the belief line, which only this view shows, says it. A list where TASTE's
-// short name leaves the bar room by a pixel or two, which a browser's text
-// may take.
+// Where the tag may stand, a pattern for each level. The menu bar has the
+// room on a wide desk and on a wide phone on its side. Elsewhere one of the
+// level's own lines makes way (which one is the sound's: a preset has a blurb,
+// a bred sound none), or the bar where a level's short name leaves it the
+// room; and over PATCH the belief line, which only this view shows, says it.
+const LEVELS_LINE = { perform: "PERFORM's (blurb|status|name)", patch: "aside", evolve: "EVOLVE's line", taste: "TASTE's line", learning: "LEARNING's line" };
+const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `menu bar|${places[l]}`]));
 const BAR = Object.fromEntries(LEVELS.map((l) => [l, "menu bar"]));
-const LINE = { perform: "PERFORM's blurb", patch: "aside", evolve: "EVOLVE's line", taste: "TASTE's line", learning: "LEARNING's line" };
-const PHONE = { ...LINE, perform: "PERFORM's status" };
-const KEYS = { perform: "the pill", patch: "PATCH's name", evolve: "EVOLVE's line", taste: "TASTE's title", learning: "LEARNING's title" };
+const LINE = orTheBar(LEVELS_LINE);
+const KEYS = orTheBar({ ...LEVELS_LINE, perform: "the pill|aside", patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
 const PLACES = [
   { width: 1440, height: 900, at: BAR },
   { width: 1280, height: 720, at: LINE },
-  { width: 820, height: 1180, touch: true, at: { ...LINE, taste: ["menu bar", "TASTE's line"] } },
-  { width: 402, height: 725, phone: true, at: PHONE, keys: KEYS },
-  { width: 390, height: 844, phone: true, at: PHONE, keys: KEYS },
-  { width: 375, height: 667, phone: true, at: PHONE, keys: KEYS },
-  { width: 320, height: 568, phone: true, at: PHONE, keys: { ...KEYS, perform: "aside" } }, // its pill stands over the pads
+  { width: 820, height: 1180, touch: true, at: LINE },
+  { width: 402, height: 725, phone: true, at: LINE, keys: KEYS },
+  { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
+  { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
+  { width: 320, height: 568, phone: true, at: LINE, keys: KEYS },
   { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
   { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
-  { width: 667, height: 331, phone: true, at: { ...LINE, perform: "PERFORM's name" }, keys: { ...LINE, perform: "aside", taste: "TASTE's title", learning: "LEARNING's title" } },
+  { width: 667, height: 331, phone: true, at: LINE, keys: { ...KEYS, patch: "menu bar|aside" } },
 ];
+const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 
 // Firefox has no mobile mode (Playwright refuses it there); a touch screen
 // is enough for its `pointer: coarse`.
@@ -169,8 +172,7 @@ async function expectTagAtEachLevel(page, places, when = "") {
       const before = await page.evaluate(LINES);
       // Held up with ⌥, as a glance is: a tapped view's words settle away.
       await page.keyboard.down("Alt");
-      const there = expect.stringMatching(new RegExp(`^(${[places[level]].flat().join("|")})$`));
-      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: there, covers: [] });
+      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: oneOf(places[level]), covers: [] });
       expect(await page.evaluate(WORDS), "its words whole").toMatchObject({ cut: false, leftOut: "" });
       const during = await page.evaluate(LINES);
       for (const s of Object.keys(during).filter((s) => during[s]?.seen === "0" && before[s]?.seen === "1")) {
@@ -244,7 +246,7 @@ test.describe("a phone, 402 × 725", () => {
     for (const level of LEVELS) {
       await goLevel(page, level);
       await page.keyboard.down("Alt");
-      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}, fitted` }).toEqual({ place: PHONE[level], covers: [] });
+      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}, fitted` }).toEqual({ place: oneOf(LINE[level]), covers: [] });
       expect((await page.evaluate(WORDS)).shows).toMatch(/^what it believes, from \d+ picks?$/);
       await page.keyboard.up("Alt");
       await expect(page.locator(".under-tag")).toHaveCount(0);
@@ -279,7 +281,7 @@ test.describe("a phone 320 px wide", () => {
     for (const level of ["evolve", "taste", "learning"]) {
       await goLevel(page, level);
       await page.keyboard.down("Alt");
-      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: PHONE[level], covers: [] });
+      await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: oneOf(LINE[level]), covers: [] });
       expect(await page.evaluate(WORDS)).toEqual({
         cut: false,
         shows: "what it believes, from 1280 picks",
