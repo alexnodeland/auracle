@@ -21,7 +21,8 @@
   a copy before you start fresh or reset. With no room in the browser’s storage
   for the copy, *Reset your taste…* deleted the only session you had. Now it
   waits for the copy, and **START FRESH** is offered only once the copy is
-  there (`failure_flows.spec.js`).
+  there. A session that did come back is saved as you play, for as long as a
+  save fits (`failure_flows.spec.js`).
 - **A pool that stops filling says so, and what still works.** If the pool
   stopped short while you played, the message said *The audio engine failed to
   start* or *The engine crashed*, though it still ran, the sounds that had

@@ -64,6 +64,10 @@ browser’s storage is full the copy can’t be made: the message says so, with
 **TRY AGAIN**, and until it’s made nothing is written over that session, by
 *Reset your taste…* either.
 
+A session that did come back is saved as you play. There, *This browser’s
+storage is full, so the session can’t be saved* means that a save didn’t fit:
+clear some site data, then press **TRY AGAIN**.
+
 *The pool stopped filling. You can still play, pick and save.* means that the
 rest of the pool isn’t coming on this visit. The sounds that joined are all
 there, and the engine still runs. **RELOAD** brings them back and fills the

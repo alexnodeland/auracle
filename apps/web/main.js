@@ -1676,7 +1676,8 @@ function setLiveMuted(on) {
 // Two more keys keep this honest:
 //
 // - `state-prev` — the record this page *booted from*, written once per
-//   session on its first save, before `state` is overwritten. Every restore
+//   session on its first save, before `state` is overwritten, where the
+//   browser has room for it (`persistState`). Every restore
 //   migrates and repairs (schema-1 rows converted, out-of-range cells clamped,
 //   unreadable votes dropped) and then the first autosave made that the only
 //   copy. If a conversion is later found wrong, this is where the bytes it
@@ -1720,40 +1721,47 @@ function idbOpen() {
   });
   return idbConn;
 }
+/** Read one key: null where there is nothing under it, undefined where the
+ *  read failed, which says nothing of what is there. */
 async function idbGet(key) {
   const db = await idbOpen();
-  if (!db) return null;
+  if (!db) return undefined;
   return new Promise((resolve) => {
     let tx;
     try {
       tx = db.transaction("kv", "readonly").objectStore("kv").get(key);
     } catch (_) {
-      return resolve(null);
+      return resolve(undefined);
     }
     tx.onsuccess = () => resolve(tx.result || null);
-    tx.onerror = () => resolve(null);
+    tx.onerror = () => resolve(undefined);
   });
 }
 /** Write one key. Resolves `true` when the transaction *completed* — not when
  *  the request was queued — and reports a refused write instead of dropping
  *  it: a quota the browser has run out of is a condition the player has to be
  *  told about, because every autosave from then on is a save that did not
- *  happen. */
-async function idbPut(key, value) {
+ *  happen. `spare`: a write the session is saved without, refused in the
+ *  console alone. */
+async function idbPut(key, value, { spare = false } = {}) {
   const db = await idbOpen();
   if (!db) return false;
+  const refused = (err) => {
+    if (spare) console.warn(`[auracle] IndexedDB write of "${key}" failed:`, err);
+    else saveFailed(err, key);
+  };
   return new Promise((resolve) => {
     let tx;
     try {
       tx = db.transaction("kv", "readwrite");
       tx.objectStore("kv").put(value, key);
     } catch (err) {
-      saveFailed(err, key);
+      refused(err);
       return resolve(false);
     }
     tx.oncomplete = () => resolve(true);
-    tx.onerror = () => { saveFailed(tx.error, key); resolve(false); };
-    tx.onabort = () => { saveFailed(tx.error, key); resolve(false); };
+    tx.onerror = () => { refused(tx.error); resolve(false); };
+    tx.onabort = () => { refused(tx.error); resolve(false); };
   });
 }
 async function idbDel(key) {
@@ -1805,15 +1813,17 @@ function saveLanded() {
   if (fillUnsaid) sayFillStopped();
 }
 
-// Nothing writes over a saved session, or deletes it, unless a copy of it is
-// known to exist, or the player was told plainly that there is none and chose
-// it. An `idbPut` that resolved true is what makes a copy known.
+// Nothing writes over a saved session, or deletes it, unless the engine has
+// brought it back, a copy of it is known to exist, or the player was told
+// plainly that there is none and chose it. An `idbPut` that resolved true is
+// what makes a copy known.
 
 // The record this page booted from, verbatim — what `state-prev` and a
 // quarantine are copies of. Undefined until it has been read, and null for a
 // first run.
 let bootRecord;
-let bootRecordKept = false;
+// `state-prev` holds it, or a save has gone over it without (`persistState`).
+let bootRecordPassed = false;
 // What became of the session in that record, whatever happened to saving
 // since: `"back"` once the engine has the whole of it (`playable`),
 // `"unread"` for one this build cannot read (`restore_failed`), and null until
@@ -1840,14 +1850,19 @@ let copying = null;
  *  `finishReset`, and a start adopts an older name's where there is none.) */
 async function persistState(record) {
   if (saveBlocked) return;
-  if (bootRecord && !bootRecordKept) {
+  if (bootRecord && !bootRecordPassed) {
     // Before, not after: a copy must exist by the time `state` is overwritten.
-    // Refused, nothing is written, and the strip says so (`saveFailed`), but
-    // after **start fresh**, which was offered for a copy there is already.
-    bootRecordKept = (await idbPut("state-prev", bootRecord)) || !!copyKey;
-    if (!bootRecordKept) return;
+    // Refused, the save goes on where the session is back or has a copy
+    // (`recordSafe`): not saving would lose what was picked and saved since.
+    // Anywhere else nothing is written, and the strip says so (`saveFailed`).
+    const spare = recordSafe();
+    bootRecordPassed = await idbPut("state-prev", bootRecord, { spare });
+    if (!bootRecordPassed && !spare) return;
   }
-  if (await idbPut("state", record)) saveLanded();
+  if (await idbPut("state", record)) {
+    bootRecordPassed = true;
+    saveLanded();
+  }
 }
 
 /** Copy the record this page booted from under a key of its own: true once
@@ -1872,12 +1887,13 @@ function keepCopy() {
   return copying;
 }
 
-/** May the record on disk be deleted, or written over by a session it is not
- *  part of? Yes where there was none, or the engine had the whole of it; any
- *  other goes only once its copy is known to exist, tried for here. */
+/** May the record this page booted from be written over, or deleted, as things
+ *  are? Where there was none, the engine has brought its session back (mended
+ *  where it said so, `repaired`), or a copy of it is known to exist. */
+const recordSafe = () => bootRecord === null || savedSession === "back" || !!copyKey;
+/** The same, with the copy tried for where that is what is missing. */
 function recordKept() {
-  if (bootRecord === null || savedSession === "back") return Promise.resolve(true);
-  return keepCopy();
+  return recordSafe() ? Promise.resolve(true) : keepCopy();
 }
 
 /** What the strip says of a save this build can't read (`restore_failed`).
@@ -26802,11 +26818,13 @@ function bootSubLine(returning) {
   // name.
   const savedRead = (async () => {
     let s = await idbGet("state");
-    if (!s) {
+    if (s === null) {
       // One-time migration: this app has been called EVOSYNTH and RICERCAR
       // before it was called AURACLE — adopt any save left behind under an
       // older name so nobody loses their bank. Newest legacy name first: a
-      // player who has both should be handed the one they used last.
+      // player who has both should be handed the one they used last. Only
+      // where there is no save: one that could not be read is there still, and
+      // this would go over it.
       for (const legacy of LEGACY_DB_NAMES) {
         s = await legacyIdbState(legacy);
         if (s) { idbPut("state", s); break; }
@@ -26815,12 +26833,12 @@ function bootSubLine(returning) {
     // What this page is booting from, byte for byte. `persistState` keeps it
     // as `state-prev` before the first overwrite; `restore_failed` quarantines
     // it.
-    bootRecord = s;
+    bootRecord = s || null;
     // index.html's head may have said it already, from the same read.
     const line = bootSubLine(!!(s && s.session));
     $("boot-sub").dataset.said = "1";
     if ($("boot-sub").textContent !== line) $("boot-sub").textContent = line;
-    return s;
+    return bootRecord;
   })();
   // Belt to `spawnFarm`'s braces: `send({type:"init"})` below must be reached
   // on every path, or the app sits on the boot veil forever with no engine.

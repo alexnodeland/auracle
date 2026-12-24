@@ -2056,8 +2056,9 @@ which comes before the first file it hears of):
   is being written.* to whatever goes up, unless its own words say it, and
   puts back what stands for the visit (`stays`) when a question or a muted
   runaway is cleared.
-- **Nothing deletes a saved session, or writes over it, without a copy.** One
-  is known to exist (an `idbPut` that resolved true), or the player was told
+- **Nothing deletes a saved session, or writes over it, before it is back or
+  has a copy.** The engine has brought it back (`playable`), or a copy is
+  known to exist (an `idbPut` that resolved true), or the player was told
   plainly that there is none and chose it. `savedSession` holds what became of
   the session this page booted from, apart from why saving is off, which a
   later crash changes: `"back"` from `playable`, `"unread"`, or nothing yet.
@@ -2069,9 +2070,18 @@ which comes before the first file it hears of):
   - Reset over such a save tries for the copy too (`recordKept`), and with
     none resets nothing. Booth mode's New visitor starts again and leaves the
     save where it is.
-  - The first save of a visit copies what it booted from to `state-prev`, and
-    writes nothing if that is refused. After **start fresh** the quarantine's
-    copy is enough.
+  - The first save of a visit copies what it booted from to `state-prev`.
+    Refused, the save goes on where the session is back or the quarantine has
+    its copy (`recordSafe`): not saving would lose what was picked and saved
+    since. After a restore that mended something (`repaired`), what it was
+    mended from goes then. The strip says nothing of that copy, only of a save
+    that is refused itself; and once a save has landed the copy is not tried
+    again. A record that is not back (one with no session this build knows of)
+    stays, and the strip says so.
+  - A save left under a name the app had before is taken up only where there
+    is none (`idbGet`'s null). One that could not be read (undefined) is there
+    still, though the visit starts as a first one, whose first save goes over
+    it.
 - **Reset after a restore that did not finish** asks about the session on
   disk, not the engine's part of it: its counts, a copy of its taste, and its
   saved sounds kept (`sessionNotRestored`). It needs no engine, so it is the

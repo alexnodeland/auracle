@@ -1118,18 +1118,110 @@ test("Reset asked for while the session is on its way back, and pressed once it 
   expect([picksIn(kept), bankOf(kept), pinsIn(kept)]).toEqual([0, 2, 2]);
 });
 
-test("a session that came back is not written over while the copy of what it came back from is refused", async ({ page, context, app }) => {
-  const { next, again, whole } = await visitAgain(page, context, app);
+test("a session that came back is saved over what it came back from where only the copy of that is refused, and nothing says it was not", async ({ page, context, app }) => {
+  // The engine has all of it. Not saved, a sound saved since would be lost.
+  const { next, again } = await visitAgain(page, context, app);
   await refuseWrites(next, "state-prev");
+  await next.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    window.__strip = [];
+    const strip = document.getElementById("alarm");
+    new MutationObserver(() => window.__strip.push(strip.textContent)).observe(strip, { childList: true });
+  }));
+  await again.boot();
+  await again.filled();
+  await runCommand(next, "Save the sound you’re on");
+  await again.engine((timeout) => expect.poll(async () => pinsIn(await savedState(next)), { timeout }).toBe(2));
+  await again.quiet(); // the write's own reply to the page
+  expect(await next.evaluate(() => window.__strip)).toEqual([]);
+  await expect(alarmOf(next)).toHaveClass(/\bhidden\b/);
+  // The copy is the first save's alone: later, it could take the room that the
+  // next one needs.
+  await next.evaluate(() => { window.__full = false; });
+  await pageHides(next);
+  await again.quiet(3_500);
+  expect(await idb(next, "get", "state-prev")).toBeNull();
+});
+
+test("a session that came back, with no room for a save either: the strip says so, and with room it is saved, and what it came back from is kept", async ({ page, context, app }) => {
+  const { next, again, whole } = await visitAgain(page, context, app);
+  await refuseWrites(next, "state");
   await again.boot();
   await pageHides(next);
   await expect(msgOf(next)).toContainText("storage is full");
   await savesNothingOver(next, again, whole);
   await next.evaluate(() => { window.__full = false; });
   await press(next, "try again");
-  await expect(alarmOf(next)).toHaveClass(/\bhidden\b/);
   await expect.poll(() => idb(next, "get", "state-prev")).toEqual(whole);
   await expect.poll(async () => (await savedState(next)).session === whole.session).toBe(false);
+  await expect(alarmOf(next)).toHaveClass(/\bhidden\b/);
+});
+
+test("a record with no session this build knows of is not written over while the copy of it is refused", async ({ page, app }) => {
+  // It is not back, and nobody has said that it could not be read.
+  const later = { v: 9, sessions: ["as a later build keeps them"] };
+  await refuseWrites(page, "state-prev");
+  await seedState(page, later);
+  await app.boot();
+  await pageHides(page);
+  await expect(msgOf(page)).toContainText("storage is full");
+  await savesNothingOver(page, app, later);
+  await page.evaluate(() => { window.__full = false; });
+  await press(page, "try again");
+  await expect.poll(() => idb(page, "get", "state-prev")).toEqual(later);
+  await expect.poll(async () => (await savedState(page)).v).toBe(2);
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+});
+
+/** A save left under a name this app had before (`ricercar`), and a list of
+ *  what every write to `state` puts there. */
+const OLDER = { v: 2, session: null, ui: { bank: "presets", probe: "an older name's" } };
+async function leaveOlder(page) {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.__puts = [];
+    IDBObjectStore.prototype.put = function (...a) {
+      if (a[1] === "state") window.__puts.push(a[0]?.ui?.probe);
+      return put.apply(this, a);
+    };
+  });
+  await seedState(page, null);
+  await page.evaluate((record) => new Promise((res, rej) => {
+    const open = indexedDB.open("ricercar", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("kv").put(record, "state");
+    open.onsuccess = () => { open.result.close(); res(); };
+    open.onerror = () => rej(open.error);
+  }), OLDER);
+}
+
+test("a save left under an older name is taken up where there is none", async ({ page, app }) => {
+  await leaveOlder(page);
+  await app.boot();
+  await expect(page.locator("#bank-tab-presets")).toHaveAttribute("aria-selected", "true");
+  expect(await page.evaluate(() => window.__puts)).toContain("an older name's");
+});
+
+test("a save left under an older name does not go over one that is there and could not be read this once", async ({ page, app }) => {
+  await leaveOlder(page);
+  await idb(page, "put", "state", { v: 2, session: null, ui: { probe: "this name's" } });
+  // The app's own read fails: its is the connection that asks for version 1.
+  await page.addInitScript(() => {
+    const get = IDBObjectStore.prototype.get;
+    window.__unread = 0;
+    IDBObjectStore.prototype.get = function (key) {
+      if (key === "state" && window.__app === this.transaction.db && !window.__unread++) throw new DOMException("closing", "InvalidStateError");
+      return get.call(this, key);
+    };
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (name, version) {
+      const req = open.apply(this, version ? [name, version] : [name]);
+      if (name === "auracle" && version) req.addEventListener("success", () => { window.__app ||= req.result; });
+      return req;
+    };
+  });
+  await app.boot();
+  expect(await page.evaluate(() => window.__unread)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__puts)).not.toContain("an older name's");
+  await expect(page.locator("#bank-tab-presets")).toHaveAttribute("aria-selected", "false");
 });
 
 // ---------- what a start does not stop at ----------
