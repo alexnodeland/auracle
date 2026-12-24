@@ -8,8 +8,8 @@
 - **When it finds nothing, it looks again, twice more, and then says so:** the
   toast says the sound came back unchanged. A sound with no empty modulation
   slot always comes back unchanged.
-- **PERFORM’s OFFER does the same** with LOCK KNOBS on, and never offers you the
-  sound you already have.
+- **PERFORM’s OFFER does the same** with LOCK KNOBS on. Whatever is locked, it no
+  longer offers you a patch that plays exactly the same audio as yours.
 - **A lock you set yourself means what it did.** The dot on a knob, a module’s
   ▢, and LOCK WIRING are as they were.
 - **If you pressed LOCK KNOBS on a sound before this update,** press **CLEAR
