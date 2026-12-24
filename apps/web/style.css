@@ -8423,7 +8423,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* A phone has no keys to print: the hints go, and the keybed keeps only its
-   C's octave. A touch tablet keeps them, since it may have a keyboard. */
+   C's octave. A touch tablet keeps its keybed's letters, since it may have a
+   keyboard; EVOLVE, TASTE and LEARNING print no key on any touch screen
+   (above). */
 @media (hover: none) and (pointer: coarse) and (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   kbd { display: none !important; }
   /* The octave's keys, named Z and X for a keyboard there is none of: an

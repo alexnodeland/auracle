@@ -32,7 +32,8 @@
 //   left of the cross's and nothing that is seen of it under a stop; and
 //   each of PERFORM's dials' two ends reads on one line, the palette's
 //   longest (steady · throbbing) included (#529). EVOLVE, TASTE and LEARNING
-//   print no key on one (820 × 1106).
+//   print no key on one (820 × 1106), and a keyboard's N, ← and ⌥4 still work
+//   there; with a mouse (1440 × 900) they print every one.
 // - With the keys up on a small phone on its side, or one with Safari's bars
 //   showing (667 × 375, 640 × 360, 874 × 330, 667 × 331, 568 × 320), every
 //   stop of the cross is 44 px, between the menu bar and the drawer, over no
@@ -359,6 +360,30 @@ test.describe("a touch tablet in Safari, 820 × 1106", () => {
     const kbd = page.locator(":is(#view-evolve, #view-taste, #view-learning) kbd");
     expect(await kbd.count(), "the keys the levels print with a mouse").toBeGreaterThanOrEqual(7);
     expect(await kbd.evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== "none").map((e) => e.textContent))).toEqual([]);
+    // A keyboard connected to it works them all the same: N deals another
+    // pair, ← picks A, ⌥4 goes to TASTE.
+    const choose = page.locator("#choose-a");
+    await app.engine((timeout) => expect(choose).toBeEnabled({ timeout }), { ms: 30_000 });
+    const pair = async () => (await page.locator("#name-a, #name-b").allTextContents()).join(" or ");
+    const dealt = await pair();
+    await page.keyboard.press("n");
+    await app.engine((timeout) => expect.poll(pair, { timeout }).not.toBe(dealt), { ms: 30_000 });
+    await app.engine((timeout) => expect(choose).toBeEnabled({ timeout }), { ms: 30_000 });
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ })).toBeVisible();
+    await page.keyboard.press("Alt+4");
+    await expect(page.locator('.rail-stop[data-level="taste"]')).toHaveAttribute("aria-current", "location");
+  });
+});
+
+test.describe("a window with a mouse, 1440 × 900", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("with a mouse EVOLVE, TASTE and LEARNING print their keys", async ({ page, app }) => {
+    await app.boot();
+    const kbd = page.locator(":is(#view-evolve, #view-taste, #view-learning) kbd");
+    expect(await kbd.evaluateAll((els) => els.filter((e) => getComputedStyle(e).display === "none").map((e) => e.textContent)), "keys left off").toEqual([]);
+    await expect(page.locator("#view-evolve kbd")).toHaveText([/4$/, "1", "←", "2", "→", "N"]);
   });
 });
 
