@@ -25,10 +25,10 @@
 //   PerformanceObserver for `layout-shift`: the largest move of any source,
 //   under a pixel; the bar's old move was 42 px). The platform is set to
 //   Windows, so it reads the same on a Mac and on CI's Linux; and a font the
-//   page does not preload comes in after its first drawing, with a stand-in
-//   half Plex Mono's width until then (`lateFonts`), so a text of the bar in
-//   such a face moves it here too (MODEL's Alt, in Plex Mono's 600, was one:
-//   3 px on CI's Linux, unseen on a Mac).
+//   page does not preload is kept from it until the boxes are read, with a
+//   stand-in half Plex Mono's width until then (`lateFonts`), so a text of
+//   the bar in such a face moves it here too, in every browser (MODEL's Alt,
+//   in Plex Mono's 600, was one: 3 px on CI's Linux, unseen on a Mac).
 //   Firefox and Safari report no layout shifts: there the boxes are the
 //   claim.
 // - POOL's "+N" stands inside POOL's own tab: shown on a phone's sheet,
@@ -102,9 +102,9 @@ const OFF_APPLE = `
   Object.defineProperty(Navigator.prototype, "userAgentData", { configurable: true, get: () => ({ platform: "Windows", mobile: false, brands: [] }) });
 `;
 
-/** A font the page does not preload comes in once the page has been drawn,
- *  as it does over a network (from this server it can win the race), and
- *  what stands in for Plex Mono until then is half its width, on every
+/** A font the page does not preload comes in once the bar's boxes are read
+ *  (WATCH), as it can over a network (from this server it can win the race),
+ *  and what stands in for Plex Mono until then is half its width, on every
  *  computer: Plex itself at half the size, not this computer's own
  *  monospace, which on a Mac is as wide as Plex and on CI's Linux 0.5 em a
  *  letter to its 0.6, 3 px for MODEL's Alt (and Chromium reports no shift
@@ -113,18 +113,16 @@ async function lateFonts(page) {
   const html = await (await page.request.get("/")).text();
   const early = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((m) => `/${m[1]}`);
   await page.route(/\/fonts\/[^/]+\.woff2$/, async (route) => {
-    if (!early.includes(new URL(route.request().url()).pathname)) {
-      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
-    }
+    if (!early.includes(new URL(route.request().url()).pathname)) await page.waitForFunction(() => !!window.__barFirst);
     await route.continue();
   });
-  await page.route(/\/style\.css(\?.*)?$/, async (route) => {
-    const sheet = await route.fetch();
-    // In the stylesheet, not at Plex's own address: that would use up its preload.
-    const plex = fs.readFileSync(path.join(__dirname, "../../apps/web/fonts/plexmono-400.woff2")).toString("base64");
-    const half = `@font-face { font-family: "Half Plex"; src: url("data:font/woff2;base64,${plex}") format("woff2"); size-adjust: 50%; }`;
-    await route.fulfill({ response: sheet, body: `${half}\n${(await sheet.text()).replace(/(--font-mono: "IBM Plex Mono"),[^;]*;/, '$1, "Half Plex";')}` });
-  });
+  // In the stylesheet, not at Plex's own address: that would use up its preload.
+  const plex = fs.readFileSync(path.join(__dirname, "../../apps/web/fonts/plexmono-400.woff2")).toString("base64");
+  const half = `@font-face { font-family: "Half Plex"; src: url("data:font/woff2;base64,${plex}") format("woff2"); size-adjust: 50%; }`;
+  const sheet = await (await page.request.get("/style.css")).text();
+  const standIn = sheet.replace(/(--font-mono: "IBM Plex Mono"),[^;]*;/, '$1, "Half Plex";');
+  expect(standIn, "style.css's --font-mono with the stand-in after Plex Mono").not.toBe(sheet);
+  await page.route(/\/style\.css(\?.*)?$/, (route) => route.fulfill({ contentType: "text/css", body: `${half}\n${standIn}` }));
 }
 
 /** The bar's boxes at the first frame, and the largest layout shift of any
@@ -157,14 +155,30 @@ const WATCH = `(() => {
       }
     }).observe({ type: "layout-shift", buffered: true });
   } catch (_) { /* Firefox reports none */ }
-  // The first frame with the page's fonts in (preloaded, they are in by the
-  // first frame here; a runner that drew before they came would see their
-  // swap, which is not what this is about). Asked each frame, not of
-  // document.fonts.ready: Safari settles that only once the page has loaded,
-  // and the page waits for main.js, which is held for this.
+  // The first frame with the fonts the page preloads in, and no other
+  // (they are in by the first frame here; a runner that drew before they
+  // came would see their swap, which is not what this is about). A face the
+  // page does not preload is held until this is read, and is not waited
+  // for: a part of the bar in one is read in its stand-in. Asked each
+  // frame, not of document.fonts.ready: Safari settles that only once the
+  // page has loaded, and the page waits for main.js, which is held for this.
+  const bare = (s) => s.replace(/["']/g, "").trim();
+  const late = (face) => {
+    const early = [...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => l.getAttribute("href"));
+    return [...document.styleSheets].flatMap((s) => [...s.cssRules]).some((r) => {
+      if (!(r instanceof CSSFontFaceRule)) return false;
+      const of = (p) => bare(r.style.getPropertyValue(p));
+      const src = of("src");
+      return of("font-family") === bare(face.family) && of("font-weight") === face.weight && !/url\\(data:/.test(src) && !early.some((href) => src.includes(href));
+    });
+  };
+  const fontsIn = () => document.querySelector(".menubar").offsetWidth > 0 && ![...document.fonts].some((f) => f.status === "loading" && !late(f));
   const read = () => requestAnimationFrame(() => {
-    if (document.fonts.status !== "loaded") return read();
-    requestAnimationFrame(() => { window.__barFirst = window.__barBoxes(); });
+    if (!fontsIn()) return read();
+    requestAnimationFrame(() => {
+      if (!fontsIn()) return read();
+      window.__barFirst = window.__barBoxes();
+    });
   });
   document.addEventListener("DOMContentLoaded", read);
 })();`;
@@ -726,8 +740,9 @@ test.describe("a desk, a generation's words", () => {
       went.push(`${width}: ${seen[0].line ? "shown" : "gone"} to ${seen.at(-1).line ? "shown" : "gone"}, ${seen.at(-1).form || "whole"}`);
     }
     // The widths are ones where something gives way, and the words do change.
+    // Which widths depends on the name of the sound boot deals.
     expect(lengths.size, "the lengths the words took").toBeGreaterThan(3);
-    expect(went.join("\n"), "the line has its room at the widest").toMatch(/^1400: shown to shown, whole$/m);
+    expect(went.join("\n"), "the line keeps its room somewhere").toMatch(/: shown to shown, whole$/m);
     expect(went.join("\n"), "the line makes way somewhere").toMatch(/ to gone, whole$/m);
     expect(went.join("\n"), "a short word stands in somewhere").toMatch(/, short$/m);
 

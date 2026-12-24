@@ -22,8 +22,9 @@
 //    while it is unseen, and is seen again, there, once the view goes;
 //  - a tapped view gives the line back once the tag has said its words, and
 //    a pick made then does not take it again;
-//  - the words whole, or without the stars and the cuts where those have no
-//    room, never cut short, down to a screen 320 px wide, and all of them a
+//  - the words whole, with the tag's LED at 1440 × 900, where there is room
+//    for it, or without the stars and the cuts where those have no room,
+//    never cut short, down to a screen 320 px wide, and all of them a
 //    screen reader's; and whole on a line of PERFORM's at 667 × 331 with
 //    the words 6 px wider, as another platform's text is (CI's Linux: 5);
 //  - EVOLVE's link keeps the focus and its place: the tag stands aside;
@@ -116,13 +117,15 @@ const LINES = () =>
     return [s, { box: [r.left, r.top, r.width, r.height].map(Math.round), seen: getComputedStyle(e).opacity }];
   }));
 
-/** Whether the tag's words show whole: none cut short, and what a screen
+/** Whether the tag's words show whole: none cut short, its LED beside them
+ *  (it goes where the tag is a few pixels short of room), and what a screen
  *  reader has of them. */
 const WORDS = () => {
   const voice = document.querySelector("#model-tag .mt-voice");
+  const led = document.querySelector("#model-tag .led").getBoundingClientRect().width > 0;
   const more = voice.querySelector(".mt-more");
   const brief = document.getElementById("model-tag").classList.contains("brief");
-  return { cut: voice.scrollWidth > voice.clientWidth + 1, shows: brief ? voice.firstChild.data : voice.textContent, says: voice.textContent, leftOut: brief ? more.textContent : "" };
+  return { cut: voice.scrollWidth > voice.clientWidth + 1, led, shows: brief ? voice.firstChild.data : voice.textContent, says: voice.textContent, leftOut: brief ? more.textContent : "" };
 };
 
 /** A toast, from the engine: ⚡'s answer to a stop, as the worker gives it
@@ -161,7 +164,7 @@ const BAR = Object.fromEntries(LEVELS.map((l) => [l, "menu bar"]));
 const LINE = orTheBar(LEVELS_LINE);
 const KEYS = orTheBar({ ...LEVELS_LINE, perform: `${LEVELS_LINE.perform}|the pill|aside`, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
 const PLACES = [
-  { width: 1440, height: 900, at: BAR },
+  { width: 1440, height: 900, at: BAR, led: true },
   { width: 1280, height: 720, at: LINE },
   { width: 820, height: 1180, touch: true, at: LINE },
   { width: 402, height: 725, phone: true, at: LINE, keys: KEYS },
@@ -181,9 +184,9 @@ const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 const screen = ({ width, height, touch, phone }) => ({ viewport: { width, height }, hasTouch: !!(touch || phone), isMobile: async ({ browserName }, use) => use(!!phone && browserName !== "firefox") });
 
 /** The view held up at each level `places` names: the tag at its place over
- *  nothing, its words whole, the line it takes keeping its box and seen
- *  again after. */
-async function expectTagAtEachLevel(page, places, when = "") {
+ *  nothing, its words whole (and its LED beside them, where `led` says), the
+ *  line it takes keeping its box and seen again after. */
+async function expectTagAtEachLevel(page, places, when = "", led = null) {
   for (const level of LEVELS.filter((l) => places[l])) {
     await test.step(`${level}${when}`, async () => {
       await goLevel(page, level);
@@ -191,7 +194,7 @@ async function expectTagAtEachLevel(page, places, when = "") {
       // Held up with ⌥, as a glance is: a tapped view's words settle away.
       await page.keyboard.down("Alt");
       await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: oneOf(places[level]), covers: [] });
-      expect(await page.evaluate(WORDS), "its words whole").toMatchObject({ cut: false, leftOut: "" });
+      expect(await page.evaluate(WORDS), "its words whole").toMatchObject({ cut: false, leftOut: "", ...(led == null ? {} : { led }) });
       const during = await page.evaluate(LINES);
       for (const s of Object.keys(during).filter((s) => during[s]?.seen === "0" && before[s]?.seen === "1")) {
         expect(during[s].box, `${s} keeps its place, unseen`).toEqual(before[s].box);
@@ -210,7 +213,7 @@ async function expectTagAtEachLevel(page, places, when = "") {
   }
 }
 
-for (const { width, height, touch, phone, wider, at, keys } of PLACES) {
+for (const { width, height, touch, phone, wider, led, at, keys } of PLACES) {
   // On a phone, through the levels again with the keys up.
   const passes = [{ places: at }, ...(keys ? [{ places: keys, press: "#keys-toggle", when: ", the keys up" }] : [])];
 
@@ -225,12 +228,12 @@ for (const { width, height, touch, phone, wider, at, keys } of PLACES) {
       await page.addStyleTag({ content: `#model-tag .mt-voice { letter-spacing: ${wider || "normal"}; }` });
       // The sound boot deals, a bred one, has no blurb; the preset has one.
       await noToasts(page);
-      await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt");
+      await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt", led);
       await moveFromHome(page, app);
       await noToasts(page);
       for (const { places, press, when } of passes) {
         for (const button of [press].filter(Boolean)) await page.locator(button).click();
-        await expectTagAtEachLevel(page, places, when);
+        await expectTagAtEachLevel(page, places, when, led);
       }
       await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
       await app.release();
@@ -380,7 +383,7 @@ test.describe("a phone 320 px wide", () => {
       await goLevel(page, level);
       await page.keyboard.down("Alt");
       await expect.poll(() => page.evaluate(TAG), { message: `the tag at ${level}` }).toEqual({ place: oneOf(LINE[level]), covers: [] });
-      expect(await page.evaluate(WORDS)).toEqual({
+      expect(await page.evaluate(WORDS)).toMatchObject({
         cut: false,
         shows: "what it believes, from 1280 picks",
         says: "what it believes, from 1280 picks, 114 stars, and 112 cuts",
