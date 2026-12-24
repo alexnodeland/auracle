@@ -5551,11 +5551,18 @@ function laneLater() {
   });
 }
 const laneSized = typeof ResizeObserver === "function" ? new ResizeObserver(laneLater) : null;
-const laneWatched = new WeakSet();
+const laneWatched = new Set();
 function watchLane() {
   if (!laneSized) return;
   // …and the toast's own: a line more, its counter, its button retired.
   for (const el of [$("toasts"), ...LANE_WATCH.flatMap((s) => [...document.querySelectorAll(s)])]) {
+  // B's words are a new element with each offer: the last one's is let go,
+  // or the observer would hold every offer's of the session.
+  for (const el of laneWatched) {
+    if (el.isConnected) continue;
+    laneSized.unobserve(el);
+    laneWatched.delete(el);
+  }
     if (laneWatched.has(el)) continue;
     laneWatched.add(el);
     laneSized.observe(el);
