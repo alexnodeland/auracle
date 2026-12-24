@@ -958,7 +958,7 @@ jobs:
         with:
           path: site
           name: github-pages-${{ github.run_attempt }}
-          retention-days: 7
+          retention-days: 1
       - if: steps.pages.outcome == 'success'
         id: pages-name
         run: echo "artifact=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
@@ -1031,6 +1031,7 @@ jobs:
         with:
           name: smoke-test-results-${{ github.sha }}-${{ github.run_attempt }}
           path: tests/web/test-results/
+          retention-days: 3
           if-no-files-found: ignore
 
   # The worker-protocol tests (tests/worker, `make worker-test`):
@@ -1478,7 +1479,7 @@ jobs:
         with:
           name: reuse-dry-run
           path: reuse-dry-run.json
-          retention-days: 30
+          retention-days: 14
 
       # The browser runners' reports as one: an HTML report of every test,
       # with the traces of what failed, uploaded when a runner failed (the

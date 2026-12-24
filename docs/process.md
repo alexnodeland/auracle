@@ -312,6 +312,14 @@ Findings come back ranked, and review is **one round**:
 
 ## CI and merging
 
+**CI costs nothing, and stays that way** (the maintainer, 2026-12-24). The
+repository is public, so GitHub's standard runners are free. Its larger runners
+are billed even here, and its pages don't say whether the files a run stores are
+free. So every job runs on `ubuntu-24.04`, and every stored file says how long it
+is kept: a browser runner's results 2 days, a failed run's report 3, nothing over
+14. `scripts/ci_spend.py` refuses anything else in `make dev-check`. Making the
+repository private, or adding a paid service, is the maintainer's decision.
+
 CI is the gate ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)),
 in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
 
