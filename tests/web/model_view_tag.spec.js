@@ -26,8 +26,15 @@
 //    room, never cut short, down to a screen 320 px wide, and all of them a
 //    screen reader's;
 //  - EVOLVE's link keeps the focus and its place: the tag stands aside;
+//  - with the view held up, a rail stop gives the level left its line back in
+//    the click's own task, and the tag takes the line of the level reached
+//    in the task the move lands in;
+//    PERFORM scrolled until its lines are out of sight puts the tag in the
+//    first steps' pill's place, or aside once they are done, and scrolled
+//    back, on its line;
 //  - the first steps' pill makes way on PERFORM with a small phone's keys up
-//    (the maintainer's call of 2026-11-01), but a toast has that place first.
+//    (the maintainer's call of 2026-11-01), but a toast has that place
+//    first, and the pill's closing line, said once ever, is never unseen.
 //
 // Where it stands aside its words are still a status. It does so over PATCH
 // wherever the belief line shows, which says what the model makes of the
@@ -36,6 +43,8 @@
 const { test, expect, goLevel } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
+// PERFORM's first steps (perform.js, main.js), as `auracle-guide` keeps them.
+const STEPS = ["play", "turn", "offer", "zoom", "model"];
 
 /** Where the tag is and what it covers: `place`, "menu bar", the line it
  *  stands on, "aside", "down" or "rising"; `covers`, every word, control and
@@ -282,6 +291,78 @@ test.describe("a phone, 402 × 725", () => {
   });
 });
 
+test.describe("a phone, 402 × 725, the view held up as the page moves", () => {
+  test.use(screen({ width: 402, height: 725, phone: true }));
+
+  test("on a phone, with the view held up, a rail stop gives the level left its line back at once and takes the line of the level reached", async ({ page, app }) => {
+    await app.boot();
+    await noToasts(page);
+    await goLevel(page, "evolve");
+    // Read as each happens, not by a poll: the lines a rail stop's click
+    // leaves unseen, once the app has heard it (a listener on the window,
+    // after its own); and whether the tag has the line of the level reached
+    // by the end of the task the move lands in (a level loses `leaving`
+    // there, and an observer hears of it as that task ends). A frame or two
+    // later the tag would be placed anyway, as the level left lets go of its
+    // boxes: the level would have been drawn without it first.
+    await page.evaluate(() => {
+      window.__moves = { left: [], landed: [] };
+      window.addEventListener("click", () => window.__moves.left.push(document.querySelectorAll(".under-tag").length));
+      new MutationObserver((ms) => {
+        if (!ms.some((m) => /\bleaving\b/.test(m.oldValue) && !m.target.classList.contains("leaving"))) return;
+        window.__moves.landed.push(!document.getElementById("model-tag").classList.contains("aside") && !!document.querySelector(".view.on .under-tag"));
+      }).observe(document.querySelector(".stage"), { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+    });
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(TAG), "the tag at evolve").toEqual({ place: "EVOLVE's line", covers: [] });
+    for (const [level, line] of [["taste", "TASTE's line"], ["learning", "LEARNING's line"], ["evolve", "EVOLVE's line"]]) {
+      await page.locator(`.rail-stop[data-level="${level}"]`).click();
+      await expect.poll(() => page.evaluate(TAG), `the tag at ${level}, the view held up all the way`).toEqual({ place: line, covers: [] });
+    }
+    expect(await page.evaluate(() => window.__moves), "lines left unseen after each click, and the tag on a line as each move lands").toEqual({ left: [0, 0, 0], landed: [true, true, true] });
+    await page.keyboard.up("Alt");
+    await expect(page.locator(".under-tag")).toHaveCount(0);
+  });
+});
+
+test.describe("a low window, 1000 × 500", () => {
+  test.use(screen({ width: 1000, height: 500 }));
+
+  /** PERFORM, the first steps as `guide` has them. */
+  async function onPerform(page, app, guide) {
+    await page.addInitScript((kept) => localStorage.setItem("auracle-guide", JSON.stringify(kept)), guide);
+    await app.boot();
+    await noToasts(page);
+    await goLevel(page, "perform");
+  }
+  const scrollTo = (page, to) => page.locator("#view-perform").evaluate((e, end) => { e.scrollTop = end ? e.scrollHeight : 0; return e.scrollTop; }, to === "the end");
+  const onItsLine = { place: oneOf(LEVELS_LINE.perform), covers: [] };
+
+  test("in a low window the first steps' pill makes way for the tag once PERFORM is scrolled past its lines, and the tag takes one again scrolled back", async ({ page, app }) => {
+    await onPerform(page, app, { done: [], closed: [], ended: [] });
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM at its top").toEqual(onItsLine);
+    expect(await scrollTo(page, "the end"), "PERFORM scrolls here").toBeGreaterThan(0);
+    await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM scrolled to its end").toEqual({ place: "the pill", covers: [] });
+    await scrollTo(page, "the top");
+    await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM scrolled back").toEqual(onItsLine);
+    await page.keyboard.up("Alt");
+    await expect(page.locator(".under-tag")).toHaveCount(0);
+  });
+
+  test("in a low window, the first steps done, the tag stands aside once PERFORM is scrolled past its lines, and takes one again scrolled back", async ({ page, app }) => {
+    await onPerform(page, app, { done: STEPS, closed: [], ended: ["perform"] });
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM at its top").toEqual(onItsLine);
+    expect(await scrollTo(page, "the end"), "PERFORM scrolls here").toBeGreaterThan(0);
+    await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM scrolled to its end").toEqual({ place: "aside", covers: [] });
+    await scrollTo(page, "the top");
+    await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM scrolled back").toEqual(onItsLine);
+    await page.keyboard.up("Alt");
+    await expect(page.locator(".under-tag")).toHaveCount(0);
+  });
+});
+
 test.describe("a phone 320 px wide", () => {
   test.use(screen({ width: 320, height: 568, phone: true }));
 
@@ -356,5 +437,41 @@ test.describe("375 × 667, PERFORM with the keys up", () => {
     await expect.poll(() => page.evaluate(TAG), "the tag, the toast gone").toEqual({ place: "the pill", covers: [] });
     await page.keyboard.up("Alt");
     await expect.poll(() => page.evaluate(PILL), "the pill back, the view down").toEqual({ pill: "seen", toast: false, meet: false });
+  });
+
+  // The closing line is up seven seconds, once ever. Held, not tapped: a
+  // tapped view's tag would have given the pill back within them.
+  /** The first steps but `last` done on an earlier visit, PERFORM up with the
+   *  keys, and no toast. */
+  async function oneStepLeft(page, app, last) {
+    await page.addInitScript((done) => localStorage.setItem("auracle-guide", JSON.stringify({ done, closed: [], ended: [] })), STEPS.filter((s) => s !== last));
+    await app.boot();
+    await goLevel(page, "perform");
+    await page.locator("#keys-toggle").click();
+    await app.filled();
+    await noToasts(page);
+    await expect(page.locator("#guide .pf-step.now"), "the step left").toHaveAttribute("data-step", last);
+  }
+  /** What the pill says, whether it is seen, and where the tag is. */
+  const closing = async (page) => ({ ...(await page.evaluate(() => {
+    const pill = document.getElementById("guide");
+    return { says: pill.querySelector(".pf-step.all")?.textContent.slice(0, 16) ?? "", seen: getComputedStyle(pill).opacity };
+  })), tag: await place(page) });
+  const CLOSING = { says: "That is the loop", seen: "1", tag: "aside" };
+
+  test("the first steps' closing line is seen as the model view, their last step, comes up", async ({ page, app }) => {
+    await oneStepLeft(page, app, "model");
+    await page.keyboard.down("Alt");
+    await expect.poll(() => closing(page), "the closing line, the view held up").toEqual(CLOSING);
+    await page.keyboard.up("Alt");
+  });
+
+  test("the first steps' closing line is seen as a note, their last step, is played with the tag in the pill's place", async ({ page, app }) => {
+    await oneStepLeft(page, app, "play");
+    await page.keyboard.down("Alt");
+    await expect.poll(() => place(page), "the tag, a step left").toBe("the pill");
+    await page.locator("#piano .pkey").first().tap();
+    await expect.poll(() => closing(page), "the closing line, the view still held up").toEqual(CLOSING);
+    await page.keyboard.up("Alt");
   });
 });

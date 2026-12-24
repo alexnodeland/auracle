@@ -462,6 +462,17 @@ for (const { width, height, form } of ZAP_SIZES) {
       await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, a tap elsewhere").toBeNull();
       await app.quiet();
       expect((await page.evaluate(LAMP)).sheet, "the sheet, once the tap is over").toBeNull();
+      // Safari's tap made by hand, so it is held in every browser: the press
+      // the bar's, its click the lamp's. The lamp's own press opens it still.
+      await page.locator("#lamp-btn").tap();
+      await expect.poll(async () => (await page.evaluate(LAMP)).sheet, "the sheet, tapped open a third time").toEqual(sheet);
+      await page.locator(".menubar").dispatchEvent("pointerdown");
+      await page.locator("#lamp-btn").dispatchEvent("click", { detail: 1 });
+      expect((await page.evaluate(LAMP)).sheet, "the sheet, pressed on the bar and clicked on the lamp").toBeNull();
+      await page.locator("#lamp-btn").dispatchEvent("pointerdown");
+      await page.locator("#lamp-btn").dispatchEvent("click", { detail: 1 });
+      expect((await page.evaluate(LAMP)).sheet, "the sheet, pressed and clicked on the lamp").toEqual(sheet);
+      await page.locator("#lamp-btn").tap();
 
       // From the keyboard: Enter on the lamp opens it, the focus on STOP, and
       // Esc closes it, the focus back on the lamp and the model view not
