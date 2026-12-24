@@ -240,6 +240,22 @@ again from the signal chain instead.
 Breeding then changes everything except what you locked. **CLEAR LOCKS**, in
 the same ▾, releases them all.
 
+The two kinds of lock differ in what they leave free:
+
+- **A lock you set on a knob or a module** also holds the module there: it
+  won't be taken out, or swapped for one without that knob. LOCK WIRING holds
+  every module.
+- **LOCK KNOBS** holds every knob where you have it, and leaves the modules
+  free. Breeding may swap one, add one, or take one out, and one that comes
+  back has its knobs where they were. Breeding sets the knobs of whatever it
+  adds, and the *mod depth* of an empty slot it plugs a modulator into.
+
+To keep the modules too, press LOCK WIRING as well, then unlock the knobs you
+want bred. With every knob and the wiring locked, nothing is left to change.
+
+⚡ never hands you the sound you pressed it on. When a walk ends on that same
+sound, its toast says it *came back unchanged*.
+
 The button reads **⚡ EVOLVING…**, and the job slot in the menu bar shows
 *⚡ evolving Soft Pad* with **STOP**, which drops the walk and adds nothing;
 ⚡'s ▾ has **STOP EVOLVING** too.
@@ -262,15 +278,15 @@ generation of its own. It runs on the render farm. With no render farm (a
 single-core machine, `?farm=0`, or no worker free to take it), it runs in the
 engine itself. There it can’t be stopped, and the job slot shows no STOP.
 
-A lock is a set of exact addresses in the patch. A change that would alter,
-delete, or create anything at a locked address is refused. Both directions
-matter: allowing a birth at a locked address, while refusing the death that
-would undo it, would let the search drift into locked structure and stay
-there.
+A lock is a set of exact addresses in the patch. The search treats the value
+at each one as given, as it would something it had seen, and never proposes
+another: every step it takes is on something you left free. A lock you set
+yourself also rules out any patch without its address, which is what holds the
+module there.
 
-One limit: a structural change that grows a brand-new address inside a locked
-module isn’t caught, because that address existed in neither version. A lock
-is a promise about addresses, not about everything under them. [Locks](../reference/search/locks.html)
+One limit: a structural change can grow a brand-new address inside a locked
+module, because no lock was set on it. A lock is a promise about addresses, not
+about everything under them. [Locks](../reference/search/locks.html)
 in the reference has the rule.
 ```
 

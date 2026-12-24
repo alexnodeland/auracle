@@ -97,7 +97,7 @@ both:
 | Is | an observation, and −∞ for a patch that lost the address, refused before the render | the observation alone |
 | Its module | cannot be swapped or go | may be, and comes back with its knobs as they were |
 
-`kept` leaves out the depth of any slot the seed leaves empty. Nobody set it,
+`kept` lets go of the depth of any slot the seed leaves empty. Nobody set it,
 and held at 0 it silences whatever is plugged in: where modulation is all that
 may change, 19 ± 4% of a preset's children were silent with it held and none
 without. That rule alone, on today's locks, is not the fix: 79% silent becomes
@@ -122,17 +122,37 @@ harness's walk and `run_walk` with `kept` returned the same child 20 times of
   locked value both have; let addresses come and go). A module goes in one step
   and comes back in another with new knobs: 18 ± 3% of its children had one.
 
-### What is left for the fix
+### What shipped (#668)
 
-- **The app must say which promise a lock makes.** It sends one flat list of
-  addresses. LOCK KNOBS sets every dot, so after it the engine cannot tell
-  "keep my knobs" from fifty single locks.
-- `Engine::refine_from_keeping_job` takes the second list; the wasm surface
-  does not yet, and `apps/web/pkg` was not rebuilt here.
+- **The app says which promise a lock makes** (`apps/web/locks.js`). LOCK KNOBS
+  sends `kept`; a dot, the ▢ and LOCK WIRING send `locked`. A hand's lock is the
+  stronger, so LOCK KNOBS never lets go of a module the player had pinned.
+- **LOCK KNOBS with LOCK WIRING** left one hole the study had not looked at: no
+  slot can be filled, so the empty slots' depths were all a walk could move, and
+  45 of its 45 children (33 walks from presets, 24 from pools) were their seed's
+  own audio. An empty slot's depth is now let go only while the slot can be
+  filled, and a slot still empty at the end gets its depth back.
+- **A walk that ends on its seed's own audio is `no_move`**, whatever was locked.
+  With every knob locked by hand, 18 of 22 children of a preset were that.
 - `run_walk` changes for every locked walk, so a seed with locks deals other
   children than it did. Without locks nothing moves.
-- `docs/architecture` and the reference's page on locks still describe the
-  refusal and its step compensation.
+- `LOCK_SCALE_CAP` and `violates_locks` are gone from the engine. The harness
+  keeps both, for the arms that rebuild the old walk.
+
+Measured again on the engine after ADR-028's sounds shipped (3eada5f7), ten
+parents from each of six pools, every knob locked. "Another sound" is a walk
+that returned a child that measures differently from its parent:
+
+| | From a preset | From the pool's top |
+| --- | --- | --- |
+| `main`: walks that gave another sound | 8 ± 4% | 47 ± 11% |
+| renders a walk | 119 | 121 |
+| Values kept: walks that gave another sound | **98 ± 2%** | 98 ± 2% |
+| renders a walk | 40 | 40 |
+
+**Still open: PERFORM's OFFER.** Its walk takes one list, so LOCK KNOBS still
+holds every module there. Over 64 offers from four pools with every knob locked,
+31 ± 6% gave another sound; with the values kept, all of them did.
 
 ### What it saves
 

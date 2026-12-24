@@ -275,9 +275,10 @@ these properties explicitly.
 - **quiver's `Strict` validation rejects warning-class pairs** the compiler
   deliberately uses (constant bipolar Offset → unipolar knob); patches are
   wired in `Warn` mode with an allowlist test pinning the warning classes.
-- **Evolving with everything locked usually finds no accepted move.**
-  Structural proposals shift locked addresses and are rejected. The UI says so
-  ("loosen some locks"). Expected, not a bug.
+- **Evolving with every knob and the wiring locked finds nothing to change.**
+  Every site is held, so the walk ends at once where it began. The UI says so
+  ("loosen some locks"). Expected, not a bug. LOCK KNOBS alone leaves the
+  modules free, and breeds a sound you can hear the difference in.
 - **The closed-loop test scores the *best* lens.** With K lenses and a unimodal
   synthetic user, lens 0 is not the one that learned the user; asserting on it
   fails for the wrong reason.

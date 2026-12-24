@@ -89,7 +89,13 @@ Two loops share one pool of patches.
    `refine_seed` the same loop one walk per call. ⚡ *evolve from this* is one
    job over the same path (`refine_from`, or `refine_from_job` +
    `refine_from_absorb` / `refine_from_walk`), with locks; its seed is
-   exempt from eviction while the job is out. Before a generation opens,
+   exempt from eviction while the job is out. A lock is an observation in
+   the grammar program (`HeldGrammar`), so a walk never proposes a locked
+   site, and it makes one of two promises: `WalkJob::locked` stays, its
+   module with it (a hand's lock, LOCK WIRING); `WalkJob::kept` keeps its
+   value while its module is there (LOCK KNOBS;
+   `refine_from_keeping_job` takes both). A walk that ends on its seed's own
+   audio is `no_move`, whatever was locked. Before a generation opens,
    `next_seeds` names its parents and `may_replace` the members its end
    could retire.
 

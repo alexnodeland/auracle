@@ -10,10 +10,10 @@ $\pi_\beta \propto p_{\text{grammar}} \cdot e^{\beta \E[u_\theta]}$ by tempered 
 **That is an intention, not a description of the code.** There is no crossover: every
 child grows from one seed (`walk.rs`).
 
-What runs is a 40-step adaptive single-site MH walk (`refine_steps`; a walk with
-locked sites runs proportionally more steps, up to `LOCK_SCALE_CAP` (4×), in
-`walk.rs`), warm-started from each of the best pool members and keeping the final
-state: local hill-climbing *on* that target, rather than a draw *from* it.
+What runs is a 40-step adaptive single-site MH walk (`refine_steps`, whatever is
+[locked](./locks.md)), warm-started from each of the best pool members and
+keeping the final state: local hill-climbing *on* that target, rather than a draw
+*from* it.
 ```
 
 ## What runs
@@ -94,8 +94,9 @@ generations, because `insert_candidate` admits and evicts by the model. Turning
 ```
 
 **`refine_from(seed_id, locked)`** is the same thing from an explicit seed with
-an explicit [lock set](./locks.md), the `⚡ evolve from this` path: a single job
-over the same walk and the same absorption, with the seed never displaced by
+an explicit [lock set](./locks.md), the `⚡ evolve from this` path
+(`refine_from_keeping_job` takes the second set, the values LOCK KNOBS keeps): a
+single job over the same walk and the same absorption, with the seed never displaced by
 its own child, nor by anything else while its walk is out: from
 `refine_from_job` until `refine_from_absorb` (or `refine_from_cancel`, a stop)
 the seed is exempt from eviction like a pinned patch.
@@ -241,12 +242,15 @@ octaves, which ran on fugue-ppl 0.2.2, before the branch that drew them met
 0.2.3. The two together read 65.6%, 68.0%, and 71.1% at 20, 40, and 80 steps on
 16 seeds, on 2026-12-23. That was the before side of the last change: the
 grammar draws [three knobs](../genome/parameters.md#three-shaped-knobs) by a
-shape, and a walk’s target holds it. The after side, the walk now, reads 56.3%,
+shape, and a walk’s target holds it. The after side reads 56.3%,
 63.3%, and 73.4%, each inside the noise of about 12 points. A shaped
 pool’s sounds start better for the same listener, so a child has a better parent
 to beat, which would lean it lower; that was not isolated. It is not that a
 walk’s steps are spread thinner: the trees walked hold no more sites than before
-(41.0 against 42.5).
+(41.0 against 42.5). Since then [a locked site is observed](./locks.md), which
+took away the extra steps these walks were given to make up for proposals on
+locked sites. The walk now reads 60.9%, 69.5%, and 72.7% on the same 16 seeds,
+inside the noise too, for fewer renders.
 
 **The shaped draws cost the search something.** On one scale for both sides,
 with twelve picks between generations and 16 paired seeds, a shaped pool starts

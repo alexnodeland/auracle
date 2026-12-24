@@ -80,19 +80,18 @@ app is the set that requires a recompile.
 ## Locks, precisely
 
 $\mathcal{L}$ is a set of exact address **strings**, typically snapshotted from
-the UI. A proposal $x \to x'$ is rejected if it changes, deletes **or creates**
-any address in $\mathcal{L}$.
+the UI, each held at the value the seed has there. The grammar is a program, and
+a locked address is *observed* in it rather than sampled, so a walk never
+proposes one and [locking is exact](../search/locks.md).
 
-All three, and the third is the one that is easy to omit. Scanning only the
-*current* trace lets a birth at a locked address through while rejecting the
-death that would undo it. That is an asymmetric constraint region: it breaks
-detailed balance, makes the [exactness argument](../search/locks.md) false, and
-lets the chain drift into locked structure it can never leave.
+An address can go, though, when the module it is on does, and a lock says which
+of two things that means. Either it **stays**: a patch without it is outside the
+target, and its module can't go. Or it **keeps its value** while it is there:
+its module may be swapped or go, and comes back with its knobs as they were.
 
 One limit: a structural move can grow a brand-new address *inside* a locked
-module, present in neither trace, so it cannot be in $\mathcal{L}$. That case
-is symmetric (unmatched in both directions), so it costs nothing in detailed
-balance. A lock is a guarantee about **addresses**, not about subtrees.
+module, one the seed does not have, so it cannot be in $\mathcal{L}$. A lock is a
+guarantee about **addresses**, not about subtrees.
 
 ## Persisted UI state must be JS-owned
 

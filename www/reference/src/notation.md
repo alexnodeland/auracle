@@ -43,7 +43,7 @@ $\phi$ throughout; the code’s `phi` is this vector.
 | $\beta$ | Boltzmann sharpness | `SessionConfig::beta` |
 | $\pi_\beta$ | The target, $\propto p_{\text{grammar}}(x)\,e^{\beta\,\E[u_\theta(x)]}$ | (none) |
 | $\eta$ | Taste-tilt strength (a tilt of the prior; see [Proposals](search/proposals.md)) | `SessionConfig::proposal_tilt` |
-| $\mathcal{L}$ | The set of locked addresses | `locked: HashSet<String>` |
+| $\mathcal{L}$ | The set of locked addresses | `WalkJob::locked`, `WalkJob::kept` |
 
 ## Conventions
 

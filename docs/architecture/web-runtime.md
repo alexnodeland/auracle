@@ -505,9 +505,9 @@ after it).
 
 ### Offers and drifts are jobs
 
-An offer is 20 steps (40 in *roam*), times up to four under locks, and an aimed
-one may walk up to three times: 12 renders for a drift, 20 to 60 for an offer,
-and past 120 for a roam offer that is aimed and locked. As one wasm call they kept the worker deaf for all of them, and it
+An offer is 20 steps (40 in *roam*), and an aimed one may walk up to three
+times: 12 renders for a drift, 20 to 60 for an offer, and up to 120 for a roam
+offer that is aimed. As one wasm call they kept the worker deaf for all of them, and it
 did not matter which lane they were in, because the lane decides when a call
 *starts*. A spare offer grown in the background (`later`) therefore stood in
 front of a pick (`perform_record`, `now`), a Keep, a ▶ and a bench open: the
