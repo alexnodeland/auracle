@@ -65,9 +65,12 @@ runs:
       run: cd tests/web && node shard.mjs run --shard "${{ inputs.shard }}" --timings "timings-${{ inputs.tier }}.json" --files "${{ inputs.files }}" ${{ inputs.repeats-may-be-cut == 'true' && '--repeats-may-be-cut' || '' }} -- ${{ inputs.args }}
 
     # Always, a cancelled or timed-out job's too: whatever the run wrote is
-    # what the merged report can say about this shard.
+    # what the merged report can say about this shard. The tests are the step
+    # above, so an upload GitHub drops costs the merged report this shard's
+    # part and never turns a green shard red.
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: ${{ always() }}
+      continue-on-error: true
       with:
         name: blob-${{ inputs.name }}-${{ inputs.index }}
         path: tests/web/blob-report/
