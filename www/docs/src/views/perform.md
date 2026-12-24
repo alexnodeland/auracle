@@ -46,7 +46,7 @@ PERFORM has no other room for a toast (on a phone: with the XY pad or HOW
 IT WORKS filling the well, with an offer in B, with the keys up, on a small
 one or with larger text), the pill steps aside while the toast stands in its
 place, and comes back, **×** and all, when the toast goes. On a phone on its
-side with less than 380 pixels of height (a browser's bars leave about 330)
+side with less than 390 pixels of height (a browser's bars leave about 330)
 there is no room for it and the controls with the keys up: it waits until the
 keys are down.
 

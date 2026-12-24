@@ -21,7 +21,7 @@
   stay at the foot of the screen. On its side the sound's face is more than
   twice as tall (106 pixels at 874 × 330, from 42), because **KEEP** and
   **BACK** moved from an empty row over the name to the end of its line.
-  With the keys up there, **WANDER** stands beside the pads, and under 380
+  With the keys up there, **WANDER** stands beside the pads, and under 390
   pixels tall the pill waits until the keys are down. In the model view
   *it leans more restless?* no longer runs into the control beside it. And
   the receipt of a pick, which stood over the controls at most of these
