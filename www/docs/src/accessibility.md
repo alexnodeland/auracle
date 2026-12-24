@@ -279,9 +279,11 @@ EVOLVE under the cards' corners, away from the thumb that swipes a card up).
 Over PATCH's rack, when the patch is wider than the well, it is narrowed to
 stand beside the edges (*n ›*, *‹ n*) rather than across them.
 On a phone on its side it stands where it is free, as on a wider screen, on
-EVOLVE often between **ANOTHER PAIR** and **EVOLVE POOL**. EVOLVE has nowhere
-free at 568 × 320, nor on one under about 700 px wide while a generation
-breeds and **STOP** stands beside **EVOLVE POOL**, nor on the smallest phone
+EVOLVE often between **ANOTHER PAIR** and **EVOLVE POOL**. It moves there only
+off something that has come under it: once as a generation begins and **STOP**
+comes up beside **EVOLVE POOL**, and not back as it ends. EVOLVE has nowhere
+free at 568 × 320, nor, while a generation breeds, on one with under about
+740 px of width once any notch has taken its own, nor on the smallest phone
 held upright with the browser's bars showing (320 × 454): there a pick's
 receipt stands over the cards' **CIRCUIT** and **PATCH** for its moment.
 Where PERFORM has no other room (on a small phone, or with the XY pad or HOW

@@ -50,6 +50,8 @@ import {
   panelCount,
   walkSaid,
   walkLabel,
+  WALK_SAID_LONGEST,
+  FORECAST_LONGEST,
   belowNote,
   fromLine,
   bredLine,
@@ -141,6 +143,9 @@ test("the forecast names the side it guessed, at the probability it gave it", ()
   assert.equal(forecastLine(0.38), "it guessed the other · 62% · leaning");
   assert.equal(forecastLine(0.52), "it guessed this · 52% · a hunch");
   for (const p of [0.1, 0.38, 0.5, 0.72, 0.99]) voiced(forecastLine(p));
+  // The line keeps this one's room while it is empty (`#duel-pred`).
+  assert.equal(forecastLine(0), FORECAST_LONGEST);
+  for (let p = 0; p <= 1; p += 0.01) assert.ok(forecastLine(p).length <= FORECAST_LONGEST.length, forecastLine(p));
 });
 
 test("TAUGHT's tooltip breaks the count down by kind", () => {
@@ -273,6 +278,7 @@ test("EVOLVE POOL narrates each walk from the engine's reason, and only a refuse
     // "keep" is PERFORM's Keep pad, and nothing else (voice.md's word table).
     assert.ok(!/\b(keep|kept)\b/.test(walkSaid(0, r)), walkSaid(0, r));
     voiced(walkSaid(0, r));
+    assert.ok(walkSaid(0, r).length <= WALK_SAID_LONGEST.length, `the bar keeps no room for "${walkSaid(0, r)}"`);
   }
 });
 

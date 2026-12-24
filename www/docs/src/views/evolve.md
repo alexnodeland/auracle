@@ -61,11 +61,11 @@ away. **CIRCUIT** and **PATCH** are a row of their own at the top of each
 card's well, over the face rather than on it, and the foot reads one line
 each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
 what each generation did. On a phone on its side what the model guessed comes
-first under **ANOTHER PAIR**, on the screen without a scroll, with how the
-pair was dealt under it, and a pick's receipt keeps clear of them and of the
-two buttons. With the keys up the map and the foot (**ANOTHER PAIR**,
-**EVOLVE POOL**, what each generation did) give their room to the pair, and
-come back when the keys go.
+first under **ANOTHER PAIR**, on a screen 313 px tall or more without a
+scroll, with how the pair was dealt under it, and a pick's receipt keeps clear
+of them and of the two buttons. With the keys up the map and the foot
+(**ANOTHER PAIR**, **EVOLVE POOL**, what each generation did) give their room
+to the pair, and come back when the keys go.
 
 On a touch screen, swipe a card up to pick it: the card follows your finger,
 and let go past a third of its height (or swiped up fast) it is picked as
@@ -120,9 +120,10 @@ leaning*. The words come from one scale: *a hunch*, *leaning*, and *fairly
 sure*. It is the same guess the model view shows on a card before the pick; if
 the model refits while the pair is up, the card’s guess is asked again.
 
-**How the pair was dealt.** Beside **ANOTHER PAIR**, *◇ random pair · a fair
-test* says that every pair is dealt at random from the pool. The model
-doesn’t choose what you hear, so every pick is a fair test of its guess.
+**How the pair was dealt.** Under **ANOTHER PAIR**, or beside it where the
+window has the width, *◇ random pair · a fair test* says that every pair is
+dealt at random from the pool. The model doesn’t choose what you hear, so
+every pick is a fair test of its guess.
 [its forecasts in LEARNING](./learning.md#its-forecasts) are graded on them all.
 
 **EVOLVE POOL**, at the right under the cards, with **WHAT EACH GENERATION
@@ -212,8 +213,10 @@ dealt](../../reference/search/acquisition.html).
 **EVOLVE POOL** becomes its own progress bar, with **STOP** beside it. It
 says each walk as it comes back, and what came of it: **WALK 3 OF 10**
 *joined the pool*, *rated below the pool*, *already in the pool*, *came back
-unchanged*, or *couldn’t start*. The job slot in the menu bar counts the
-walks with the time left (*⚡ breeding 3/10 · about 40 s*), at every level.
+unchanged*, or *couldn’t start* (under the count on a phone). It keeps one
+size from the press to the generation’s end. The job slot in the menu bar
+counts the walks with the time left (*⚡ breeding 3/10 · about 40 s*), at every
+level.
 **GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will

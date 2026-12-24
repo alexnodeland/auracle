@@ -40,11 +40,15 @@
 //   forecast it writes included, the forecast's words among what it must not
 //   cover. (The forecast widened the box beside the receipt's slot, which was
 //   then not offered, and from the seventh pick on the receipt stood over
-//   EVOLVE POOL.) Nor does it cover EVOLVE POOL's bar or STOP, which comes
-//   up under it, when a generation begins as it stands there (874 × 330).
-//   The other levels are not claimed at the first two. Where nothing on
-//   EVOLVE is free it covers CIRCUIT and PATCH alone: at 568 × 320, and at
-//   667 × 331 while a generation breeds.
+//   EVOLVE POOL.) The other levels are not claimed at the first two. Where
+//   nothing on EVOLVE is free it covers CIRCUIT and PATCH alone: at 568 × 320,
+//   and, while a generation breeds, at 667 × 331 and at 812 × 375 with a notch.
+// - There, and at 740 × 360 and with a notch at 874 × 330, the receipt keeps
+//   its place as the next pair slides in and as its forecast comes, and moves
+//   once at most from the pick to the end of a generation begun under it: off
+//   EVOLVE POOL's bar and STOP as it begins, and not back as it ends. The bar
+//   and STOP keep one size through every word the bar says. The keys brought
+//   up under a receipt leave it above their drawer (740 × 360, 390 × 844).
 // - On a phone, a swipe up on the banner puts it away: the swipe itself
 //   (`.swiped`, which nothing but a swipe adds), not its window running out.
 // - The toast covers none of the label of TASTE's track either (in HEADS,
@@ -68,7 +72,8 @@
 // map or on PATCH's rack, whose sounds and modules reach to every corner (a
 // toast on TASTE lets the pointer through: taste_toast.spec.js), or where
 // exactly the toast stands (toasts.test.mjs holds `placeLane`'s choices).
-const { test, expect, goLevel, landed } = require("./fixtures");
+const { test, expect, goLevel, landed, setKeys, notch } = require("./fixtures");
+const { generation, BAR_WORDS } = require("./evolve_page");
 
 const LEVELS = ["evolve", "perform", "patch", "taste", "learning"];
 
@@ -400,14 +405,23 @@ const coveredAll = (page) => covered(page, "evolve", false);
 const byTheReceipt = async (list) => (await list).filter((said) => !/ reaches #evolve-wrap /.test(said));
 const coveredButCircuit = async (page) => (await covered(page, "evolve", false)).filter((said) => !/#(flip|promote)-[ab]\b/.test(said));
 
-/** A generation begun, and kept from ending: its last reply is held at the
- *  tap, so EVOLVE POOL stays a bar, with STOP up beside it. */
-async function breeding(page, app) {
-  await app.hold([{ type: "refined" }]);
-  await page.locator("#evolve-btn").evaluate((el) => el.click());
-  await expect(page.locator("#evolve-btn")).toHaveClass(/\bbreeding\b/);
-  await app.engine((timeout) => expect(page.locator("#evolve-stop")).toBeVisible({ timeout }), { ms: 30_000 });
-}
+/** Every place the receipt stands from now on, a frame at a time, in
+ *  `window.__stood`: its right and lower edges, which it is placed by. (Its
+ *  left one gives as the lane's counter comes up in it.) */
+const watchReceipt = (page) => page.evaluate(() => {
+  const stood = (window.__stood = []);
+  const look = () => {
+    const holder = document.getElementById("toasts");
+    if (holder.querySelector(".toast:not(.out)")) {
+      const r = holder.getBoundingClientRect();
+      const at = `right ${Math.round(r.right)}, foot ${Math.round(r.bottom)}`;
+      if (stood.at(-1) !== at) stood.push(at);
+    }
+    requestAnimationFrame(look);
+  };
+  look();
+});
+const stood = (page) => page.evaluate(() => window.__stood);
 
 test.describe("the smallest phone on its side, 568 × 320", () => {
   test.use({ viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true });
@@ -419,16 +433,99 @@ test.describe("the smallest phone on its side, 568 × 320", () => {
   });
 });
 
-for (const { width, height, over } of [{ width: 874, height: 330, over: coveredAll }, { width: 667, height: 331, over: coveredButCircuit }]) {
+// A pick's receipt stands seven seconds, and in them the next pair slides in,
+// the forecast comes, and a generation can begin and end. It went to a card
+// and back as the pair slid in, up 12 to 18 px as the forecast came, and at
+// 740 × 360 from the foot to B's card and back as the bar's words grew and
+// went, B's PATCH under the finger where NOT WHAT I MEANT had just been.
+const BREEDING = [
+  { width: 874, height: 330, over: coveredAll },
+  { width: 740, height: 360, over: coveredAll },
+  { width: 667, height: 331, over: coveredButCircuit },
+];
+const BREEDING_WITH_A_NOTCH = [
+  { width: 874, height: 330, px: 62, over: coveredAll },
+  { width: 812, height: 375, px: 50, over: coveredButCircuit },
+];
+
+/** A pick, the next pair, its forecast and a whole generation, with what must
+ *  hold on the way; the places the receipt stood, from the first. */
+async function throughAGeneration(page, app, over) {
+  await app.filled();
+  await app.teach(6);
+  await expect(page.locator("#toasts .toast"), "the last receipt gone").toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator("#duel-pred"), "no forecast yet").toHaveText("");
+  await missNext(app);
+  await app.stall("refine");
+  const facts = await app.facts();
+  await atItsTop(page);
+  await watchReceipt(page);
+  // The forecast kept back until the receipt stands, the pair slid in.
+  await app.hold({ type: "duel_pred", choseA: true });
+  await pick(page, app);
+  await app.quiet(500);
+  await app.release();
+  await expect(page.locator("#duel-pred")).toHaveText(MISS, { timeout: 15_000 });
+  await app.quiet(200);
+  expect(await stood(page), "where the receipt stood as the pair slid in and the forecast came").toHaveLength(1);
+
+  await page.locator("#evolve-btn").evaluate((el) => el.click());
+  const bar = await generation(page, app, facts);
+  expect(await byTheReceipt(over(page)), "what the receipt covers while a generation breeds").toEqual([]);
+  bar.push(...(await generation(page, app, facts, { end: true })));
+  const rest = bar.pop();
+  expect(rest.says, "the generation ended").toBe("evolve pool");
+  expect(bar.map((b) => b.says)).toEqual([...BAR_WORDS, BAR_WORDS.at(-1)]);
+  expect(new Set(bar.map((b) => b.box)).size, `the bar and STOP keep one size: ${bar.map((b) => b.box).join(", ")}`).toBe(1);
+  await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ }), "the receipt still up").toBeVisible();
+  return stood(page);
+}
+
+for (const { width, height, over } of BREEDING) {
   test.describe(`breeding on a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
-    test(`at ${width} × ${height} a generation begun under a pick's receipt moves it off STOP and EVOLVE POOL's bar`, async ({ page, app }) => {
+    test(`at ${width} × ${height} a pick's receipt moves once at most, off EVOLVE POOL's bar and STOP as a generation begins, and not as it ends`, async ({ page, app }) => {
+      await app.boot();
+      const places = await throughAGeneration(page, app, over);
+      expect(places.length, `where it stood: ${places.join("; ")}`).toBeLessThanOrEqual(2);
+    });
+  });
+}
+for (const { width, height, px, over } of BREEDING_WITH_A_NOTCH) {
+  test.describe(`breeding on a phone with a notch on its side, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`with a ${px} px notch at ${width} × ${height} a pick's receipt moves once at most as a generation begins and ends`, async ({ page, app, browserName }) => {
+      // eslint-disable-next-line playwright/no-skipped-test -- a notch is Chromium's safe-area override (CDP), and no other browser has one
+      test.skip(browserName !== "chromium", "a notch is Chromium's safe-area override (CDP)");
+      await app.boot();
+      await notch(page, px);
+      const places = await throughAGeneration(page, app, over);
+      expect(places.length, `where it stood: ${places.join("; ")}`).toBeLessThanOrEqual(2);
+    });
+  });
+}
+
+// The keys' drawer takes the foot a receipt stands on, and is not one of the
+// level's controls: it is the end of the room.
+for (const { width, height } of [{ width: 740, height: 360 }, { width: 390, height: 844 }]) {
+  test.describe(`the keys brought up under a receipt, ${width} × ${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test(`at ${width} × ${height} the keys brought up as a pick's receipt stands leave it over neither the drawer nor the menu bar`, async ({ page, app }) => {
       await app.boot();
       await app.filled();
-      await receiptBesideAForecast(page, app);
-      await breeding(page, app);
-      await expect.poll(() => byTheReceipt(over(page)), { message: "what the receipt covers once STOP is up", timeout: SETTLE_MS }).toEqual([]);
+      await expect(page.locator("#toasts .toast"), "the last toast gone").toHaveCount(0, { timeout: 30_000 });
+      await pick(page, app);
+      await setKeys(page, "up");
+      const between = () => page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect();
+        const t = box("#toasts");
+        return { overTheKeys: box(".keybar").top - t.bottom >= 0, underTheMenuBar: t.top - box(".menubar").bottom >= 0 };
+      });
+      await expect.poll(between, { timeout: SETTLE_MS }).toEqual({ overTheKeys: true, underTheMenuBar: true });
+      await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ }), "the receipt still up").toBeVisible();
     });
   });
 }

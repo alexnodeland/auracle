@@ -418,6 +418,10 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   (Plan-008), so a spec about PATCH goes there first, and waits for the
   state it needs (the rack drawn, a pair named), not for a name or a time:
   PERFORM's first measurement runs at boot and moves when the rest lands.
+- **A generation without its minutes is `evolve_page.js`'s `generation`**: the
+  replies of a whole one put in at the tap (after `app.stall("refine")`),
+  every outcome a walk can have among them, with what EVOLVE POOL's bar says
+  after each, the box it and STOP take, and what of its words is cut.
 - **PATCH's specs share `patch_page.js`**: a preset opened with its rack
   drawn and at rest (`openPreset`, and `rackAtRest` on a page: the camera's
   fit and the plates' moves are tweens, and a size read or a press aimed

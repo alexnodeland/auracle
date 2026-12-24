@@ -4850,16 +4850,23 @@ html:not(.engineer) .dn-sig { display: none; }
 }
 /* EVOLVE POOL and, while it breeds, its stop. */
 .evolve-wrap { justify-self: end; display: inline-flex; align-items: center; gap: var(--s2); }
+/* While it breeds its place is kept with nothing to stop yet, or no longer
+   (`.hidden` is important, so this is too). */
 .evolve-wrap .evolve-stop.hidden { display: none; }
+.evolve-wrap #evolve-btn.breeding + .evolve-stop.hidden { display: block !important; visibility: hidden; }
 /* While it breeds the button is its own progress bar: an amber fill for the
    share of the generation absorbed, the count over it, full strength rather
    than the dimmed look of a disabled button — it is working, not unavailable.
-   The wrapper hears the pointer (the "may be replaced" marks). */
+   The wrapper hears the pointer (the "may be replaced" marks). One size from
+   its first word to its last: the widest it can say stands unseen in the
+   same cell (`.eb-room`, main.js `renderEvolveBtn`). */
 #evolve-btn.breeding {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
   position: relative;
   overflow: hidden;
   opacity: 1;
-  min-width: 150px;
   pointer-events: none;
   color: var(--phos-b);
   background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
@@ -4871,10 +4878,12 @@ html:not(.engineer) .dn-sig { display: none; }
   box-shadow: inset -1px 0 0 var(--phos-b);
   transition: width var(--d-move) ease;
 }
-#evolve-btn.breeding .eb-text { position: relative; }
+#evolve-btn.breeding :is(.eb-line, .eb-room) { grid-area: 1 / 1; position: relative; white-space: nowrap; }
+#evolve-btn.breeding .eb-room { visibility: hidden; }
+#evolve-btn.breeding .eb-room::before { content: attr(data-text); }
+#evolve-btn.breeding .eb-room:not([data-said=""])::after { content: attr(data-said); }
 /* What the last walk came back as, beside its count: plain, not a label. */
-#evolve-btn.breeding .eb-said {
-  position: relative;
+#evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after {
   margin-left: var(--s2);
   font-family: var(--font-mono);
   font-size: var(--t-value);
@@ -4882,6 +4891,17 @@ html:not(.engineer) .dn-sig { display: none; }
   text-transform: none;
   color: var(--silk);
 }
+/* On a phone on its side what came back stands under the count, inside the
+   button's 44 px: on one line the bar and STOP took 343 px of the foot, and
+   left a pick's receipt no room between the buttons on an iPhone with a
+   notch (630 px between its insets and the levels' stops). */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  #evolve-btn.breeding { padding: 0 var(--s2); line-height: 1.2; }
+  #evolve-btn.breeding :is(.eb-line, .eb-room) { display: grid; justify-items: center; }
+  #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after { margin-left: 0; }
+}
+/* Upright the bar has its half of the foot, whatever it says. */
+@media (max-width: 700px) and (min-height: 501px) { #evolve-btn.breeding .eb-room { display: none; } }
 @media (prefers-reduced-motion: reduce) { #evolve-btn.breeding .eb-fill { transition: none; } }
 
 /* ---- a child buds from its seed (main.js `budFrom`, `fadeBeside`) ---- */
@@ -8593,16 +8613,20 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      them left for a pick's receipt (main.js `foot`). Under them what the
      model guessed, then how the pair was dealt, set close: a screen 330 px
      tall holds the two lines and no more. Beside them, what each generation
-     did. The guess's line is kept while it is empty, so its words push
-     neither the pair nor ANOTHER PAIR from under a finger. The two ends
+     did. The guess's line is kept while it is empty, at its longest
+     (`data-room`), so its words push neither the pair nor ANOTHER PAIR from
+     under a finger, nor a receipt from over it. With larger text what each
+     generation did gives up its width first, to its longest word, then the
+     guess wraps. The two ends
      share one row across, so EVOLVE POOL is free to grow as it breeds (its
      bar, then STOP) beside a guess of any length. Not under 501 px
      wide (a small phone upright with the browser's bars, 320 × 454): the
      guess alone would push EVOLVE POOL past the screen's edge. */
-  .ev-foot { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; grid-template-rows: auto auto 1fr; grid-template-areas: "ends ends" "pred lineage" "rule lineage"; gap: var(--s1) var(--s2); align-items: start; }
+  .ev-foot { display: grid; grid-template-columns: fit-content(100%) minmax(min-content, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "ends ends" "pred lineage" "rule lineage"; gap: var(--s1) var(--s2); align-items: start; }
   .ev-foot .duel-deal, .ev-evolve { display: contents; }
   .ev-foot #skip-duel { grid-area: ends; justify-self: start; }
-  .ev-foot .duel-pred { grid-area: pred; justify-self: start; min-height: 1.2em; line-height: 1.2; white-space: nowrap; }
+  .ev-foot .duel-pred { grid-area: pred; justify-self: start; min-height: 1.2em; line-height: 1.2; text-align: left; }
+  .ev-foot .duel-pred::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
   .ev-foot .duel-rule { grid-area: rule; justify-self: start; max-width: none; line-height: 1.2; text-align: left; }
   .ev-evolve .evolve-wrap { grid-area: ends; }
   .ev-lineage-btn { grid-area: lineage; justify-self: end; padding-top: 0; line-height: 1.3; text-align: right; text-wrap: balance; }
@@ -8617,18 +8641,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-map { height: 44px; }
 }
 /* …and on a narrow one some of its width, so the line beside it keeps to two
-   lines, no taller than the map. What each generation did goes on two there,
-   beside the guess at its longest. */
+   lines, no taller than the map. */
 @media (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
   .ev-map { width: 160px; }
-  .ev-lineage-btn { max-width: 152px; }
 }
 /* What each generation did stands at the top of its 44 px, on the guess's
-   line: at their middle the screen's edge cut its words. */
+   line: at their middle the screen's edge cut its words. On a narrow one it
+   goes on two lines, beside the guess at its longest. */
 @media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
   .ev-lineage-btn { padding-bottom: calc(44px - 1.3em); } /* token-exempt: a finger's 44 px, less its line */
 }
-@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 659px) {
   .ev-lineage-btn { padding-bottom: calc(44px - 2.6em); } /* token-exempt: the same, less its two lines */
 }
 

@@ -50,10 +50,15 @@
   On a small one it stood over it from the first pick, and on most others
   from the seventh, once the model guesses each pair. It is one row now, and
   stands between **ANOTHER PAIR** and **EVOLVE POOL** (where a long name is
-  cut short) or over a card's picture, and it moves off **STOP** as a
-  generation begins. Where there is no room between them (568 × 320, or a
-  small phone while a generation breeds) it stands over **CIRCUIT** and
-  **PATCH** instead (`toasts_keep_clear.spec.js`, #529).
+  cut short) or over a card's picture. Where there is no room between them
+  (568 × 320, or a small phone while a generation breeds) it stands over
+  **CIRCUIT** and **PATCH** instead (`toasts_keep_clear.spec.js`, #529).
+- **A pick's receipt keeps its place on EVOLVE.** It jumped to a card and back
+  as the next pair slid in, moved up as the model's guess came, and moved each
+  time **EVOLVE POOL**'s bar changed its words, so a tap on **NOT WHAT I
+  MEANT** could land on a card. It now moves once at most, off **STOP** as a
+  generation begins. The bar keeps one size while it breeds
+  (`toasts_keep_clear.spec.js`, #529).
 - **With the keys up on a phone on its side, the levels' stops no longer
   cover the menu bar or the keys.** The top one stood over the search button.
   The stops now draw closer together where the screen is short, and on one

@@ -2772,14 +2772,29 @@ steps down until one is:
    (667 × 331). The room is measured between the two buttons: the forecast
    (`#duel-pred`) is a line of its own under **ANOTHER PAIR** there, kept
    clear of like the level's heading, and its line is reserved while it is
-   empty, so its words move neither the buttons nor the receipt;
+   empty, as wide as the longest forecast (`FORECAST_LONGEST`), so its words
+   move neither the buttons nor the receipt;
 4. on a phone held upright, the banner in a picture's column again (above),
    over the guide pill now, at its own shape and then, in a column
    `LANE_NARROWEST` or wider, one row;
 5. then it keeps clear of the strips and panels, as it did before #517,
    and of EVOLVE POOL with its STOP (so at 568 × 320 and 320 × 454, and
-   at 667 × 331 while a generation breeds, a receipt stands over
-   **CIRCUIT** and **PATCH**), and failing that stands in its corner.
+   while a generation breeds at 667 × 331 and with a notch at 812 × 375, a
+   receipt stands over **CIRCUIT** and **PATCH**), and failing that stands
+   in its corner.
+
+On EVOLVE a toast on screen moves only off something that has come under it
+(`laneStays`), never back into room that has opened. A receipt stands seven
+seconds, long enough for the next pair, its forecast and a whole generation,
+and at 740 × 360 it stood in six places in them: it went from the foot to card
+B and back as the bar's words grew and went, and a tap where **NOT WHAT I
+MEANT** had just been took B in hand. So a pair still sliding in is measured
+where it will stand (`restingRect`); EVOLVE POOL's bar and STOP take their
+whole width from the press to the generation's end, the widest the bar can say
+standing unseen in it (`renderEvolveBtn`, `.eb-room`: 252 px on a phone on its
+side, where what a walk came back as stands under its count; upright they have
+half of the foot, whatever the bar says); and the receipt moves at most once,
+as a generation begins.
 
 The last rung is reached with the keys' drawer up on a small phone: PERFORM
 then keeps no band a toast fits (at 375 × 667 the band under the pads is
@@ -2803,7 +2818,9 @@ wide as the screen finds no band clear of the controls beside the well, so
 the toast there is as wide as its words and placed as on a desk, left of
 the levels' stops.
 `toasts_keep_clear.spec.js` holds all of this at 1440 × 900, 1280 × 720,
-820 × 1180, 390 × 844, 375 × 667 and 844 × 390.
+820 × 1180, 390 × 844, 375 × 667 and 844 × 390, and on EVOLVE also at
+874 × 330 and 667 × 331 (an iPhone's Safari with its bars showing), 740 × 360,
+568 × 320, and 874 × 330 and 812 × 375 with a notch.
 
 The controls drawn on TASTE's map and PATCH's rack are not kept clear of
 (`LANE_SURFACES`): their sounds and modules reach to every corner, and there
