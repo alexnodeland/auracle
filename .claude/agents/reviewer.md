@@ -59,9 +59,12 @@ in the session's scratchpad, with its own `playwright.config.js` pointing at
 the worktree under review (run it with
 `NODE_PATH=<worktree>/tests/web/node_modules`, or `@playwright/test` is not
 found), and runs through `one_browser.sh` on its own port; never in the
-repository. Nits are labelled as nits. End with a verdict:
-which findings block the PR, which should be fixed in it, and which are the
-maintainer's call. When you are asked to review only the fixes to an earlier
+repository. End with a verdict in three lists. **Holds the branch**: only a
+real fault (ADR-029), which is something a player would hit, lost work, a
+wrong sound, a false description, a bad merge let through, or a test that
+can't fail or that a slow runner fails. **For an issue**: everything else,
+grouped by area; it ships without them, so keep each to a line or two. **The
+maintainer's call**: a choice only they can make. When you are asked to review only the fixes to an earlier
 review, review that delta and say whether each earlier finding is resolved.
 
 Use the advisor. If an advisor tool is available, call it before you commit

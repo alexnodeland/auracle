@@ -1,19 +1,23 @@
 ---
 title: "A review's in-area findings are fixed in the PR, and a wave runs more than two streams"
 number: 24
-status: accepted
+status: superseded
 author: Claude Code
 created: 2026-10-06
 originating_proposal: null
-superseded_by: null
+superseded_by: 29
 ---
 
 # ADR-024: In-area findings are fixed in the PR; a wave runs more than two streams
 
 ## Status
 
+Superseded by [ADR-029](029-only-a-real-fault-holds-a-branch.md) on
+2026-12-24: a finding that is not a real fault becomes an issue, and two
+branches are in progress at most, a wave's included.
+
 Accepted by the maintainer on 2026-10-06 (#177), in the day's waves. It
-amends two rules:
+amended two rules:
 
 - [ADR-020](020-merge-at-green-one-pr-in-ci.md)'s rule 2, which sent every
   finding but a blocking one into the PR body as an issue. Review is still
