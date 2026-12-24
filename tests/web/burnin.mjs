@@ -23,8 +23,9 @@
 // (perform_short.spec.js wrote 7 and ran 28), and main's times do not show
 // the ones a PR adds (failure_flows.spec.js went from 4 tests to 55 and was
 // planned at 1.1 minutes; it ran 15). Both were cut at fourteen minutes with
-// no test failing (#678, #681). Without a listing the source is counted: a
-// low guess for a file with loops, and still one that sees added tests.
+// no test failing (#678, #681). Without a listing the source is counted,
+// which is a guess: low where a loop declares the tests, high where some are
+// slow and don't run here.
 import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -129,7 +130,7 @@ function main(argv) {
       listed = testsListed(report);
     }
   } catch (e) {
-    console.error(`burnin: no listing (${String(e.message).split("\n")[0]}); the tests are counted from the source, a low guess where a loop declares them`);
+    console.error(`burnin: no listing (${String(e.message).split("\n")[0]}); the tests are counted from the source, a guess: low where a loop declares them, high where some are slow`);
   }
   const p = plan({ files, timings, sources, listed });
   for (const f of p.perFile) console.error(`burnin: ${f.file}${listed ? ` ${(listed[f.file] || []).length} tests` : ""} ×${REPEAT} ~${(f.seconds / 60).toFixed(1)} min`);

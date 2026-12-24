@@ -302,9 +302,11 @@ scripts/ops/rows_resolve.py keeps both. -->
   by `main`'s times, not by count (`tests/web/burnin.mjs`, from the cache
   the *Browser* job deals by): each test Playwright lists in the files as
   the PR has them, at its time on `main`, or at the median test's for one
-  `main` has never run. About six minutes each, up to three, with as many
-  of the files as fit seven minutes a runner, repeats included: a new spec
-  first, then the lightest. The rest run once in the *Browser* job, and the run's summary
+  `main` has never run. If they can't be listed, *What changed* warns and
+  counts the tests in the source, which can be far off. A runner is planned
+  about six minutes, and there are up to three, with as many of the files as
+  fit seven minutes a runner, repeats included: a new spec first, then the
+  lightest. The rest run once in the *Browser* job, and the run's summary
   lists them *Not burned in*, owed `make browser-changed REPEAT=3` on a
   workstation; more than twenty edited files get none, and the selection's
   own rule applies (more than twenty reached files run Browser smoke

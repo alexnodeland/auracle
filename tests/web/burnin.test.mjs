@@ -2,6 +2,11 @@
 // heavy (#456).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { plan, fileSeconds, testsDeclared, testsListed, median, TARGET_S, LIMIT_S, MAX_RUNNERS } from "./burnin.mjs";
 
 const t = (file, ...secs) => Object.fromEntries(secs.map((s, i) => [`${file} › test ${i}`, s]));
@@ -97,4 +102,29 @@ test("a heavy edit burns in what fits, a new spec first and then the lightest", 
 
 test("no files, no burn-in", () => {
   assert.equal(plan({ files: [], timings: {}, sources: {} }).runners, 0);
+});
+
+test("a listing that failed is never read as no tests: the source is counted, and it says so", () => {
+  const dir = mkdtempSync(join(tmpdir(), "burnin-"));
+  const run = (name, text) => {
+    const path = join(dir, name);
+    if (text !== undefined) writeFileSync(path, text);
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL("./burnin.mjs", import.meta.url)), "--listing", path, "--files", "failure_flows.spec.js"], { encoding: "utf8" });
+    return { status: r.status, out: r.stdout.trim(), said: /no listing \(/.test(r.stderr), load: Number(/~([\d.]+) min/.exec(r.stderr)[1]) };
+  };
+  try {
+    const good = JSON.stringify({ suites: [{ file: "failure_flows.spec.js", specs: [{ file: "failure_flows.spec.js", title: "one" }] }] });
+    // One test, with no times: the default weight, three times over.
+    assert.deepEqual(run("good.json", good), { status: 0, out: "1 failure_flows.spec.js", said: false, load: 0.6 });
+    // What Playwright writes when a spec doesn't load, a file cut short, an
+    // empty one, and none at all.
+    for (const [name, text] of [["errors.json", '{"suites":[],"errors":[{"message":"SyntaxError: x"}]}'], ["cut.json", good.slice(0, 30)], ["empty.json", ""], ["null.json", "null"], ["missing.json"]]) {
+      const r = run(name, text);
+      assert.equal(r.status, 0, name);
+      assert.ok(r.said, `${name}: says it had no listing`);
+      assert.ok(r.load > 0.6, `${name}: the source's tests are counted, not none (${r.load} min)`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
