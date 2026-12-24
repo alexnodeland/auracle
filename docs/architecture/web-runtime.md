@@ -2871,8 +2871,9 @@ the toast there is as wide as its words and placed as on a desk, left of
 the levels' stops.
 `toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at
 1440 × 900, 1280 × 720, 820 × 1180, 390 × 844, 375 × 667 and 844 × 390. NEXT's
-toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 667,
-390 × 664, 390 × 844 and 768 × 1024 (a tablet held upright). On one taller for
+toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 547,
+375 × 667, 390 × 664, 402 × 725 and 390 × 844, and at 768 × 1024 and
+810 × 1080 (tablets held upright). On one taller for
 its width (744 × 1133, 820 × 1180, 834 × 1112) the toast stands in the band
 over the controls, clear of the well; `.pf-right`'s gaps are 12 px there, not
 16, to keep that band with the line under the pads.
