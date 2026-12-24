@@ -69,8 +69,8 @@ side.
 On a phone held upright with the keys down, the line over the controls
 says how many reach the patch, what it is listening to, and to turn an
 amber one to ask for it, and the line under the pads says what OFFER's
-press does beyond its name. On one shorter than 760 pixels (an iPhone SE's
-667, or a larger phone with Safari's bars) both stay, and the sound's
+press does beyond its name. On one from 600 to 759 pixels tall (an iPhone
+SE's 667, or a larger phone with Safari's bars) both stay, and the sound's
 blurb and each control's two ends give the well their room (**HOW IT
 WORKS** names the two ends of one control at a time, a scroll down in a well
 this short); the dials are a little smaller,
@@ -81,7 +81,8 @@ A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
 On a phone held upright under 600 pixels tall the well keeps 80, and the line
 over the controls and the line under the pads are for a screen reader only.
 All of PERFORM is on the screen once the first steps' pill has gone. While the
-pill is up, or with the keys up, it scrolls, and the pads stay at its foot.
+pill is up, or with the keys up, it scrolls, and the pads stay at its foot. On
+one from 600 to 639 pixels tall it scrolls only while the pill is up.
 
 With the keys up, and on a phone on its side, the line over the controls
 goes: each control's own line says what it is listening to, and an amber
@@ -797,8 +798,9 @@ lands.
 drift not kept, a glide under way), *moved · KEEP · BACK* shows at the end of
 the head’s first line, in a place it always keeps, so nothing moves when it
 comes or goes. On a phone that is the name’s line, and a name too long for
-the room left is shortened while it shows, **share** beside it; on one on its side narrower than 840 pixels it is
-**KEEP** and **BACK** alone.
+the room left is shortened while it shows, **share** beside it; on one on its
+side narrower than 840 pixels, not counting the room a notch takes at each
+end, it is **KEEP** and **BACK** alone.
 
 | | Key | What it does |
 |---|---|---|

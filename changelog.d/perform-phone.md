@@ -6,19 +6,20 @@
   cut off by its edge. A phone held upright shorter than 760 pixels now
   gives the well the room of the sound's blurb (not shown on that phone)
   and each control's two ends (**HOW IT WORKS** names one control's at a
-  time, a scroll down in so short a well), sets the dials
-  a little smaller, and keeps the line over the controls (*turn an amber
-  one to ask for it*) and the line under the pads (*then peek, take or
-  pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
+  time, a scroll down in so short a well), and sets the dials
+  a little smaller. From 600 pixels tall it keeps the line over the controls
+  (*turn an amber one to ask for it*) and the line under the pads (*then
+  peek, take or pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
   first steps' pill up, a face 54 pixels tall, and 144 once the pill has
   gone, a face of 102.
 - **PERFORM holds together inside a browser's bars.** Safari leaves an
   iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
   SE the well was a strip 12 pixels tall and the first steps' pill stood over
   **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
-  were under the keys. Held upright under 600 pixels tall the well now
-  keeps 80 pixels (a face 46 tall); what doesn't fit scrolls, and the pads
-  stay at the foot of the screen. On its side the sound's face is more than
+  were under the keys. Held upright under 640 pixels tall, what doesn't fit
+  now scrolls, and the pads stay at the foot of the screen; under 600 the
+  well keeps 80 pixels (a face 46 tall), and the line over the controls and
+  the line under the pads give it their room. On its side the sound's face is more than
   twice as tall (106 pixels at 874 × 330, from 42), because **KEEP** and
   **BACK** moved from an empty row over the name to the end of its line.
   With the keys up there, **WANDER** stands beside the pads, and under 390
@@ -93,7 +94,7 @@
   sounds: at rest its flat line read as a stray rule.
 - **Words on a narrow phone fit.** PERFORM's **under the hood** tab, cut by
   two pixels at 375 wide, **HOW IT WORKS**, cut by the column's edge on a
-  phone on its side, the controls' names and each one's *listening…* there,
+  phone on its side (with a notch or without), the controls' names and each one's *listening…* there,
   which ran into the next one's (from 660 pixels wide), and EVOLVE's **⇄ CIRCUIT**, a pixel past
   its box at 360, are whole; *re-checking* no longer breaks at its hyphen; on a
   phone held upright, a tablet or a desk the *vel* tick stands clear of

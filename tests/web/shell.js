@@ -90,4 +90,14 @@ async function runCommand(page, label) {
   await expect(list).toBeHidden();
 }
 
-module.exports = { goLevel, landed, openKeys, bankTab, modelView, openCatalog, commandRow, runCommand, listWhole };
+/** A phone's notch: `px` each side of the screen, as it is on its side, and
+ *  the home indicator's 21 under it (CDP, so Chromium only). What the app
+ *  pads itself by says it took. */
+async function notch(page, px) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { left: px, right: px, top: 0, bottom: 21 } });
+  await expect(page.locator(".app")).toHaveCSS("padding-left", `${px}px`);
+  await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
+}
+
+module.exports = { goLevel, landed, openKeys, bankTab, modelView, openCatalog, commandRow, runCommand, listWhole, notch };

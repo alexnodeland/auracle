@@ -8744,9 +8744,15 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* Stationary from a 360 x 600 phone held upright, and one on its side 380 px
    tall, up: a smaller screen, or larger text (a 390 px phone at 125% lays
    the page out 312 px wide), keeps the level's own scroll rather than
-   cutting off what does not fit. */
+   cutting off what does not fit. PERFORM held upright is from 640 px: with
+   the first steps' pill up its parts are taller than a screen under that
+   (at 360 x 612 the well stood over the tabs under it, and with the keys up
+   the pads were cut by the pill's room). */
 @media (max-width: 700px) and (min-width: 340px) and (min-height: 600px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
-  .view.on, .view.perform .pf-right { overflow: hidden !important; }
+  .view.on:not(.perform) { overflow: hidden !important; }
+}
+@media (max-width: 700px) and (min-width: 340px) and (min-height: 640px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
+  .view.on.perform, .view.perform .pf-right { overflow: hidden !important; }
 }
 
 /* A level's panes' tabs (shell.js): drawn only on a phone, where one pane
@@ -9576,24 +9582,29 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* On a phone on its side the column is 270 to 402 px: ARRANGE and HOW IT
    WORKS are set as close as on a phone held upright (HOW IT WORKS ran 8 px
-   past the column at 844 x 390, its last letter cut). Under 840 px, where
-   the row still ran out of it (by 2 px at 800 x 360; at 667 x 375 it read
-   "HC"), the tabs keep one line each, a size smaller, and HOW IT WORKS takes
-   two of the row's height where it must, its chevron beside them: 265 px, in
-   the 270 there are at 667.
-   (Under 660 px its end is still cut, by 45 px at 568 x 320.) */
+   past the column at 844 x 390, its last letter cut). In a column of 355 px
+   or less, where the row still ran out of it (by 2 px at 800 x 360; at
+   667 x 375 it read "HC"), the tabs keep one line each, a size smaller, and
+   HOW IT WORKS takes two of the row's height where it must, its chevron
+   beside them: 265 px, in the 270 there are at 667.
+   (Under 660 px its end is still cut, by 45 px at 568 x 320.)
+   The column's own width is asked, not the window's: a notch takes its
+   place at each side of the screen, so at 874 px with 62 px of it a side the
+   column is 311 px, as wide as at 750 with none. 355.5 px is a window 839
+   px wide with no notch. */
 @media (max-height: 500px) and (max-width: 999px) {
+  .pf-left, .pf-right { container: pf-column / inline-size; }
   .pf-actions .pf-disclose { letter-spacing: 0.06em; padding-left: var(--s1); padding-right: var(--s1); }
-}
-@media (max-height: 500px) and (max-width: 839px) {
-  .pf-ctlhead { gap: var(--s1); }
-  .pf-ctlhead .lv-panes { min-width: max-content; }
-  .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
-  .pf-actions { flex: 0 1 auto; min-width: 0; gap: 0; }
-  .pf-actions .pf-disclose { display: inline-flex; align-items: center; min-width: min-content; text-align: left; letter-spacing: 0.02em; white-space: normal; line-height: 1.2; }
-  /* Six names over 42 px cells: spaced as elsewhere they ran together
-     ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
-  .pf-deck .pf-k-name { letter-spacing: 0.02em; }
+  @container pf-column (max-width: 355.5px) {
+    .pf-ctlhead { gap: var(--s1); }
+    .pf-ctlhead .lv-panes { min-width: max-content; }
+    .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
+    .pf-actions { flex: 0 1 auto; min-width: 0; gap: 0; }
+    .pf-actions .pf-disclose { display: inline-flex; align-items: center; min-width: min-content; text-align: left; letter-spacing: 0.02em; white-space: normal; line-height: 1.2; }
+    /* Six names over 42 px cells: spaced as elsewhere they ran together
+       ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
+    .pf-deck .pf-k-name { letter-spacing: 0.02em; }
+  }
 }
 /* With the keys up on its side the pads stand s1 under the controls: a
    control with nothing to say keeps two lines' room under its name, and
@@ -9617,9 +9628,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    874 x 402 are 667 x 331 and 874 x 330. */
 /* On its side the moved bar (KEEP, BACK) rides at the name's line's end, as
    on a phone held upright: the row it had to itself, empty until the sound
-   moved, is the well's (52 px: at 874 x 330 a face was 34 px tall). Where
-   the column is 270 px its word goes and its buttons stand closer, so a name
-   as long as Glass Pad stays whole and SHARE where it was. */
+   moved, is the well's (52 px: at 874 x 330 a face was 34 px tall). In a
+   column of 355 px or less (270 at 667 x 331; 311 at 874 x 330 with a notch)
+   its word goes and its buttons stand closer, so a name as long as Glass Pad
+   stays whole and SHARE where it was. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-head { position: relative; display: block; }
   .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
@@ -9627,11 +9639,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
   .pf-title { min-height: 0; }
   .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-}
-@media (max-height: 500px) and (max-width: 839px) {
-  .pf-moved-w { display: none; }
-  .pf-mv { padding-inline: var(--s2); }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
+  @container pf-column (max-width: 355.5px) {
+    .pf-moved-w { display: none; }
+    .pf-mv { padding-inline: var(--s2); }
+    .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
+  }
 }
 /* With the keys up on its side WANDER stands at the head of the pads' row,
    as on a phone held upright: on a row of its own it put the pads 12 px
@@ -9645,10 +9657,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* Where all of it still does not fit, PERFORM scrolls and its pads stay:
    docked at the foot of what is shown, on the stage's ground, what is under
-   them scrolled to. A phone held upright under 600 px tall (or with larger
+   them scrolled to. A phone held upright under 640 px tall (or with larger
    text, under 340 wide) scrolls whole; on its side the controls' column
    scrolls beside the well. */
-@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px), (max-width: 339px) and (min-height: 501px) {
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 639px), (max-width: 339px) and (min-height: 501px) {
   .view.perform { padding-bottom: 0; scroll-padding-bottom: 72px; } /* token-exempt: the docked pads' height, not spacing */
   .view.perform .pf-grid { flex: 1 0 auto; gap: var(--s1); }
   .view.perform .pf-left { flex: 1 0 auto; }
@@ -9659,8 +9671,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 @media (max-height: 500px) and (max-width: 999px) {
   .view.perform .pf-right { padding-bottom: 0; scroll-padding-bottom: 60px; } /* token-exempt: the docked pads' height, not spacing */
+  /* Only up and down, the keys up or not. (Six dials 44 px wide stand in
+     cells of 42 at 667 px, so the column slid a pixel sideways; and in
+     WebKit at 667 x 331 one scrollbar's width brought on the other, and
+     both stayed, over 9 px of a column that fits.) */
   body.keys-open .view.perform .pf-right { overflow: hidden auto !important; }
   body.keys-open .pf-pads { position: sticky; bottom: 0; z-index: 2; padding-bottom: var(--s1); background: var(--rack); box-shadow: 0 calc(-1 * var(--s1)) var(--s2) var(--rack); }
+}
+/* (Under 660 px wide HOW IT WORKS runs past the column, and is slid to.) */
+@media (max-height: 500px) and (min-width: 660px) and (max-width: 999px) {
+  .view.perform .pf-right { overflow-x: hidden; }
 }
 /* A phone held upright under 600 px tall: the well keeps 80 px, a face to
    read, and the line over the controls and the line under the pads leave the
@@ -9669,6 +9689,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    first steps are done. */
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
   .view.perform :is(.pf-status, .pf-pad-hint) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* From 600 to 639 px tall the two lines stay, and the well is never under
+   60 px, as at 360 x 640, from where nothing scrolls. With the first steps'
+   pill up what is left to scroll is 19 px at 360 x 612 and 2 at 375 x 629. */
+@media (max-width: 700px) and (min-width: 340px) and (min-height: 600px) and (max-height: 639px) {
+  .view.perform .pf-well { min-height: 60px; }
 }
 /* On its side under 380 px tall: the blurb goes, as it does on a short phone
    held upright, and WANDER's dial is its size there, so the pads end on the
