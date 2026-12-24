@@ -52,8 +52,9 @@ the long-form notes are this directory's `README.md`.
 ## Rules
 
 - **New code goes in a module, not in `main.js`**
-  ([ADR-030](../../docs/decisions/030-a-module-owns-its-state.md)): rules with
-  no page, a store that owns its state, or a part made by `createX(host)`.
+  ([ADR-030](../../docs/decisions/030-a-module-owns-its-state.md)): a small
+  helper, rules with no page, a store that owns its state, or a part made by
+  `createX(host)`.
   Others change a store's state by calling its verbs, and nothing imports
   `main.js`, which is being taken apart
   ([Plan-012](../../docs/plans/012-main-js-taken-apart.md)).

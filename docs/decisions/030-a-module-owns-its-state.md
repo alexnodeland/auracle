@@ -22,15 +22,17 @@ ahead. The rules below are how. What they leave open is said under *Options*.
 `apps/web/main.js` is 27,180 lines, 17,428 of them code. Counted with a parser
 on 2026-12-24 (`be95be52`):
 
-- It has 894 functions, 288 `let`s and 338 `const`s at its top level, under
-  about 150 headings.
+- It has 894 functions, 288 `let`s and 339 `const`s at its top level, under
+  138 headings.
 - 96 of the `let`s are used only under their own heading, and 49 more are read
   elsewhere but changed only at home. The other 143 are changed from under some
-  other heading.
+  other heading. Besides them, 41 `const` objects, maps and sets have their
+  contents changed from under another heading.
 - 238 of the 894 functions are used only under their own heading.
-- `patch.js`, `audio-in.js`, `takes.js`, `explain.js` and `perform.js` each make
-  their own helper for creating an element, and `perform.js` and `explain.js` their own
-  `clamp`, since nothing can be imported from `main.js`.
+- `patch.js`, `audio-in.js`, `takes.js`, `explain.js`, `perform.js` and
+  `guide.js` each make their own helper for creating an element, and
+  `perform.js` and `explain.js` their own `clamp`, since nothing can be imported
+  from `main.js`.
 
 The newer modules show the shape that works: `deal.js` (`createDealer`),
 `toasts.js` (`createToastLane`) and `hand.js` (`createHand`) hold their own
@@ -41,7 +43,10 @@ state, are handed what they need, and are tested in Node in milliseconds.
 1. **`main.js` puts the parts together.** It makes each part, hands it what it
    needs, and starts the app. A rule, a drawing or a variable that belongs to
    one part lives in that part's module.
-2. **A module is one of three kinds.**
+2. **A module is one of four kinds.**
+   - **Helpers:** the few small tools everything uses, some of which read the
+     page (`$`, the ink of a token, whether motion is reduced). They keep no
+     state of the app's.
    - **Rules:** functions of what they are given, with no page and no state
      (`words.js`, `taste-geom.js`). Tested in Node.
    - **A store:** one piece of the app's state, with a named way to make each
@@ -52,15 +57,21 @@ state, are handed what they need, and are tested in Node in milliseconds.
    calling a verb that says what happened (`table.putAway(pair)`), never by
    setting a field. There is no one object that holds everything, and no
    module exports a variable that others change.
-4. **Imports point one way:** parts use stores and rules, stores use rules, and
-   nothing imports `main.js`. A part doesn't import another part; `main.js`
+4. **Imports point one way:** parts use stores, rules and helpers; stores use
+   rules; and nothing imports `main.js`. Rules and stores use only the helpers
+   that don't touch the page. A new part doesn't import another part; `main.js`
    hands one to the other.
-5. **A move is only a move.** The commit that moves code changes none of it, and
-   a script shows that what left and what arrived are the same. A better shape
-   comes in a commit after.
+5. **A move is only a move.** The commit that moves code changes nothing in it
+   but how it reaches what stayed behind: a name that now comes through `host`,
+   and a verb where it used to assign another section's variable. Where that
+   takes more than a name, a commit before the move adds the verb. A script
+   shows that the rest of what left and what arrived is the same. A better
+   shape comes in a commit after.
 6. **It only gets smaller.** From Plan-012's first step, a test holds
    `main.js`'s lines of code and its top-level `let`s at or under a recorded
-   number, and a step that lowers them lowers the number. Comments are not counted, so none is cut to pass.
+   number, and a step that lowers them lowers the number. A fix to code that
+   has not moved yet may raise it, and its PR says so. Comments are not
+   counted, so none is cut to pass.
 
 ## Options Considered
 
@@ -87,5 +98,8 @@ state, are handed what they need, and are tested in Node in milliseconds.
   ([ADR-025](025-every-interaction-answers-at-once.md)).
 - A lost file must still be asked for again and then said on the loading
   screen (#629), so a new module joins the same list.
+- A module asked for by two addresses, with its version stamp and without, loads
+  twice, and a store would then have two owners. A module that imports another
+  carries its own stamp over, as today's do.
 - New code goes in a module from now on. A branch already open finishes where
   it is.

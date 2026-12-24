@@ -30,7 +30,9 @@ what everything does, so each step makes the next one smaller.
 ### 1. The limit, and the shared helpers
 
 - `dom.js`: `$`, `esc`, one element maker and one for SVG. `patch.js`,
-  `audio-in.js`, `takes.js`, `explain.js` and `perform.js` give up their own.
+  `audio-in.js`, `takes.js`, `explain.js`, `perform.js` and `guide.js` give up
+  their own. Those take their arguments in three different orders, so that is a
+  rewrite with its own PR, not a move.
 - `ink.js`: `tok`, `INK`, the mixes, the canvas font and `motionMs`.
 - `num.js`: `clamp` and the other small arithmetic that is written more than once.
 - The test that holds `main.js` at its size (ADR-030 rule 6).
@@ -39,25 +41,44 @@ what everything does, so each step makes the next one smaller.
 
 What a function works out from what it is given, each with tests in Node:
 
+- the module table (551 lines, the biggest) and the modules' names;
 - the knobs' geometry and units;
-- the cables' routes (the biggest: about 1,600 lines, one variable);
-- the rack's layout (`layoutFlow`) and the structural budget;
-- the modules' names and the names the app used to have.
+- the cables' routes (137 lines), and the words and rates beside them that don't
+  touch the page. The drawing under the same heading is step 6's;
+- the rack's layout (`layoutFlow`) and the structural budget.
 
 ### 3. The parts whose state is their own
 
-Sections whose variables no other section changes, as `createX(host)`: the
-on-screen keyboard, arp and glide, the live scope, the lineage, Compare, the
+Sections whose variables few or no other sections change, as `createX(host)`:
+the on-screen keyboard, arp and glide, the live scope, the lineage, Compare, the
 first-run cards, the sound's card, bookmarks, sharing a patch, the catalog and
 its walkthrough, the profile.
 
+Three have variables that are assigned from outside, so each needs a verb before
+it moves: the first-run cards (`warmPending`) and the profile (`resetting`),
+from the engine's replies, and the catalog (`armedIdx`, `pendingTarget`), from
+the rack. And three change what isn't theirs: the first-run cards the sound in
+hand, the keyboard the octave, HOLD and the volume, and the bookmarks the small
+map. Each asks for that through `host` until step 4 gives it an owner.
+
 ### 4. The shared state, one owner each
 
-The 143 variables changed from elsewhere, one store at a time, readers moved
-first and then writers. The first is tried on a small state library and by
-hand, and the maintainer chooses (ADR-030). They are: the sound in hand, the pair on the table, the bank and
-its rows, the rack's selection and locks, what is saved. Each is planned when
-step 3 has shown who still uses it.
+The 143 variables changed from elsewhere, and the 41 objects whose contents
+are, one store at a time, readers moved first and then writers. The first is
+tried on a small state library and by hand, and the maintainer chooses
+(ADR-030). The large ones are the sound in hand; the pair on the table; the bank
+and its rows; the rack's selection, locks and camera; what is played (octave,
+HOLD, volume); and what is saved, with the names the app used to have. Each is
+planned when step 3 has shown who still uses it.
+
+A store tells its listeners in the same task, so nothing under the hand waits
+for a turn, and a background result still goes through `hand.js`.
+
+What draws from a store moves once the store is there: the bank's list, the
+toasts, the faces, the pair's flow, the pair at a commit, taking back, taking a
+sound up, the audio's helpers and ⌘K's commands. Together they are about 3,200
+lines of code. Where
+Plan-011 rebuilds one, it moves there and not twice.
 
 ### 5. The engine's replies
 
@@ -78,11 +99,16 @@ step moves what it keeps out of `main.js` before it changes it.
 ## Each step checks
 
 - A script lists every declaration that left `main.js` and shows it arrived
-  unchanged, or says which name now comes through `host`.
-- `tests/web/changed.mjs` names the module's specs, and its section rules lose
-  the headings that left.
-- The boot's budget on the reference profile, and a start with the new file
-  lost.
+  unchanged, or says which name now comes through `host`. A move it has checked
+  doesn't count toward ADR-029's 400 lines, since nobody has to read it twice.
+- `tests/web/changed.mjs` names the module's specs (a helper reaches every
+  view), and its section rules lose the headings that left.
+- `boot_modules.spec.js`, a start with the new file lost, and how long the app
+  takes to start on the reference profile, before and after. No budget holds
+  that yet, and a local server hides what one more file costs, so it is measured
+  with the network slowed.
+- `apps/web/tests/worker-protocol.test.mjs`: a module that sends to the engine
+  joins its list of pages, which would otherwise pass over it in silence.
 - The full gate on GitHub (`scripts/ops/check_branch.sh`). A pure rule owes
   its Node tests as well.
 - `apps/web/AGENTS.md`'s table of files.
