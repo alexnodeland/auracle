@@ -1748,7 +1748,7 @@ fn most_draws_are_in_tune_and_quick_and_the_rest_still_come() {
 /// come back, and one that starts in tune can leave.
 ///
 /// The bounds come from a sweep of 200 seeds, whose worst chains were 0.023,
-/// 0.048 and 0.132 away (neighbouring steps are nearly the same state, and
+/// 0.048 and 0.132 away (neighboring steps are nearly the same state, and
 /// the pitch depth's common band is a twentieth of its knob, so a chain
 /// crosses in and out of it least often). Scored evenly, the shares would be
 /// 0.75, 0.2 and 0.05.
@@ -1813,6 +1813,112 @@ fn a_walk_over_the_prior_alone_keeps_the_shaped_knobs_shapes() {
         assert!(
             (got - want).abs() < within,
             "the walk held the {what} in its common band {got:.3} of the time, not {want}"
+        );
+    }
+}
+
+/// **Walks that change the rack settle on what is dealt.** The test above
+/// holds the structure still; here the kernel swaps, adds and drops modules
+/// too, on the prior a pool is dealt from. Every walk starts at one far sound,
+/// a lone oscillator set to the slowest, most detuned and most bent there is,
+/// with no fitness to climb, and 400 steps on, 1,500 of them hold what dealt
+/// sounds do: as many bare sources, the same mean size, as many with an
+/// oscillator at the root, and each shaped knob in its common band as often.
+/// A knob weighed by one density and drawn by another, or a root dealt one
+/// share of sources and walked on another, moves one of them.
+///
+/// The bounds come from a sweep: over 200 seeds the six were at most 0.031,
+/// 0.21, 0.021, 0.024, 0.044 and 0.037 apart, and leaned neither way.
+#[test]
+fn walks_that_change_the_rack_settle_on_what_is_dealt() {
+    use fugue_evo::inference::{mh::EvolutionChain, model::EvolutionModel};
+    use term::AudioNode;
+    #[derive(Clone)]
+    struct Flat;
+    impl fugue_evo::fitness::traits::Fitness for Flat {
+        type Genome = PatchTree;
+        type Value = f64;
+        fn evaluate(&self, _: &PatchTree) -> f64 {
+            0.0
+        }
+    }
+    /// What a set of sounds holds: the shares and the mean the test compares.
+    fn held(sounds: &[PatchTree]) -> [f64; 6] {
+        fn knobs(n: &AudioNode, det: &mut Vec<bool>, bend: &mut Vec<bool>) {
+            if let AudioNode::Vco { detune, .. } = n {
+                det.push((detune - 0.5).abs() < 0.1);
+            }
+            if let AudioNode::Vco { mod_depth, .. } | AudioNode::Supersaw { mod_depth, .. } = n {
+                bend.push(*mod_depth < 0.05);
+            }
+            for c in n.children() {
+                knobs(c, det, bend);
+            }
+        }
+        let share = |v: &[bool]| v.iter().filter(|&&x| x).count() as f64 / v.len() as f64;
+        let of = |keep: fn(&PatchTree) -> bool| share(&sounds.iter().map(keep).collect::<Vec<_>>());
+        let (mut det, mut bend) = (vec![], vec![]);
+        for t in sounds {
+            knobs(&t.root, &mut det, &mut bend);
+        }
+        let modules: usize = sounds.iter().map(|t| t.root.size()).sum();
+        [
+            of(|t| t.root.size() == 1),
+            modules as f64 / sounds.len() as f64,
+            of(|t| matches!(t.root, AudioNode::Vco { .. })),
+            of(|t| t.amp.attack < 0.75),
+            share(&det),
+            share(&bend),
+        ]
+    }
+
+    let prior = PatchGrammarPrior::default();
+    let mut rng = StdRng::seed_from_u64(637);
+    let dealt: Vec<PatchTree> = (0..20_000)
+        .map(|_| prior.sample_with_rng(&mut rng))
+        .collect();
+    let far = PatchTree {
+        amp: term::AmpEnv {
+            attack: PARAM_MAX,
+            ..held_amp()
+        },
+        root: AudioNode::Vco {
+            uid: Uid::NEW,
+            wave: term::Waveform::Saw,
+            octave: 0,
+            detune: PARAM_MAX,
+            mod_depth: PARAM_MAX,
+            modulation: term::ModNode::None,
+        },
+    };
+    let walked: Vec<PatchTree> = (0..1_500)
+        .map(|_| {
+            let mut chain = EvolutionChain::new(EvolutionModel::new(prior.clone(), Flat));
+            let mut state = chain.init_from(&far).expect("a far sound is in support");
+            let mut at = far.clone();
+            for _ in 0..400 {
+                if let Some((tree, next, _)) = chain.step_scored(&mut rng, &state) {
+                    (at, state) = (tree, next);
+                }
+            }
+            at
+        })
+        .collect();
+    for (i, (what, within)) in [
+        ("share of bare sources", 0.06),
+        ("mean size", 0.4),
+        ("share with an oscillator at the root", 0.04),
+        ("attacks under a second", 0.04),
+        ("oscillators within 10 cents", 0.08),
+        ("bends within 30 cents", 0.08),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let (walk, deal) = (held(&walked)[i], held(&dealt)[i]);
+        assert!(
+            (walk - deal).abs() < within,
+            "{what}: {walk:.3} after a walk, {deal:.3} dealt"
         );
     }
 }

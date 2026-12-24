@@ -507,7 +507,8 @@ SLOW_TESTS := test(=perform::tests::an_aimed_offer_moves_the_way_it_was_turned) 
 	| test(=engine::tests::closed_loop_learns_motion_rate) \
 	| test(=perform::tests::drift_is_local_and_follows_sigma) \
 	| test(=perform::tests::a_stepped_walk_is_the_walk) \
-	| test(=engine::tests::a_generation_absorbed_in_any_completion_order_is_the_serial_one)
+	| test(=engine::tests::a_generation_absorbed_in_any_completion_order_is_the_serial_one) \
+	| test(=tests::walks_that_change_the_rack_settle_on_what_is_dealt)
 # NEXTEST_BUILD is the build alone (`test-build`, where `--no-tests` is ignored
 # with a warning). A filter and the run's options do not change what cargo
 # builds, so a target below, run after `test-build`, finds its build done.
