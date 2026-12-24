@@ -40,6 +40,8 @@ const { wordsDrawn } = require("./words_drawn");
 const HELD = [
   // The model view's tag, which floats over every level's words (#525).
   { level: "patch", except: ["#model-tag"] },
+  // On a phone, the part it opens on (where liking rises): no tab is turned.
+  { level: "learning", except: ["#model-tag"] },
 ];
 
 // The least of the rack a screen keeps, in px: a module's name and its knobs
