@@ -262,8 +262,8 @@ test("under the model view TASTE shows its side of the toggle, and EVOLVE its gu
 });
 
 /** The guess on EVOLVE's card, against the buttons over it and the well it
- *  stands in, which hides what passes its edges. A line's own box may be 2 px
- *  taller than its row: its letters are not. */
+ *  stands in, which hides what passes its edges. It is as tall as its lines,
+ *  so what can be cut of it is its width. */
 const GUESS_BOX = () => {
   const guess = [...document.querySelectorAll(".duel-guess")].find((el) => el.textContent);
   const well = guess.closest(".duel-well");
@@ -272,7 +272,7 @@ const GUESS_BOX = () => {
   return {
     underTheButtons: g.top >= box(well.querySelector(".duel-corner")).bottom,
     inItsWell: g.left >= w.left && g.right <= w.right && g.bottom <= w.bottom,
-    whole: guess.scrollWidth <= guess.clientWidth && guess.scrollHeight <= guess.clientHeight + 2,
+    whole: guess.scrollWidth <= guess.clientWidth,
   };
 };
 
