@@ -1938,8 +1938,8 @@ async function measure(m) {
 
 // ---------- PERFORM's walks, in pieces ----------
 //
-// An offer is a walk of twenty steps (forty in Roam, up to four times that
-// with locks, and an aimed one may walk up to three times), each step a phrase
+// An offer is a walk of twenty steps (forty in Roam, and an aimed one may walk
+// up to three times), each step a phrase
 // render, and it was one synchronous call: about 18 renders for the Offer
 // button's, 25 for a search control's. A pick (`perform_record`, in `now`)
 // asked for while a *spare* was growing in the background waited for all of
@@ -2743,9 +2743,13 @@ function breedStop() {
 //
 // One walk from the patch on the bench, with its locks: `refine_from_job`
 // makes the job, a farm worker walks it, `refine_from_absorb` folds it in. For
-// the walk's whole length (about 20 s, up to four times that with many locks)
-// this worker answers everything; it used to be one call that answered
-// nothing.
+// the walk's whole length (about 20 s) this worker answers everything; it used
+// to be one call that answered nothing.
+//
+// The locks are two lists of addresses, one for each promise a lock makes
+// (locks.js): `locks` stay, their modules with them; `kept` (LOCK KNOBS) keep
+// their value while they are there, and let a module change. A request with no
+// `kept` has none.
 //
 // The job is drawn **first**, before this worker waits for anything. It is
 // one draw of the `refine` stream, and so is a generation's; drawn after the
@@ -2769,8 +2773,9 @@ let evolving = null;
 
 async function evolveFrom(m) {
   const locks = JSON.stringify(m.locks || []);
+  const kept = JSON.stringify(m.kept || []);
   // Drawn before any await: see above.
-  const reply = JSON.parse(engine.refine_from_job(m.id, locks));
+  const reply = JSON.parse(engine.refine_from_job(m.id, locks, kept));
   if (!reply.job) {
     // No taste yet, or the seed has gone. No crew is raised for nothing.
     answer(m, { type: "evolved_from", seedId: m.id, childId: 0, reason: reply.reason || refineReason(), views: tasteViews(), status: status() });
