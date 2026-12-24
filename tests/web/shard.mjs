@@ -107,16 +107,20 @@ const projectKey = (project, key) => `[${project}] ${key}`;
 
 /** Every test in a Playwright JSON report (or `--list` output), as
  *  { key, file, line, project, runs }: `project`, the one it is listed or
- *  run in (the first, where a merged report holds several); `runs`, each of
- *  its runs as { project, status, duration }. */
+ *  run in; `runs`, each of its runs as { project, status, duration }. A
+ *  test asked for three times (`--repeat-each`) is three of these with one
+ *  key, however the report holds them: at the top of a file one spec with
+ *  three tests, inside a describe three specs with one each. */
 function testsIn(report) {
   const out = [];
   const walk = (suite, titles) => {
     if (titles.length) out.describes.push({ file: suite.file, line: suite.line, title: titles.join(" › ") });
     for (const spec of suite.specs || []) {
       const key = keyOf(spec.file, [...titles, spec.title]);
-      const runs = (spec.tests || []).flatMap((t) => (t.results || []).map((r) => ({ project: t.projectName, status: r.status, duration: r.duration })));
-      out.push({ key, file: spec.file, line: spec.line, project: ((spec.tests || [])[0] || {}).projectName, runs });
+      for (const t of spec.tests || []) {
+        const runs = (t.results || []).map((r) => ({ project: t.projectName, status: r.status, duration: r.duration }));
+        out.push({ key, file: spec.file, line: spec.line, project: t.projectName, runs });
+      }
     }
     for (const child of suite.suites || []) walk(child, [...titles, child.title]);
   };

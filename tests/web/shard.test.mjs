@@ -153,6 +153,16 @@ test("a test with no time in its project weighs its time in another, or its plai
   assert.deepEqual(got.loads, [10, 6, 4.7]);
 });
 
+test("a test asked for three times weighs three of its runs, at the top of its file as in a describe", () => {
+  // As `--list --repeat-each=3` writes them: one spec with three tests, and
+  // three specs with one each.
+  const three = [1, 2, 3].map(() => ({ projectName: "chromium" }));
+  const rep = report([{ title: "top", file: "a.spec.js", line: 1, tags: [], tests: three }], [{ title: "group", file: "a.spec.js", line: 3, specs: three.map((t) => ({ title: "in", file: "a.spec.js", line: 4, tags: [], tests: [t] })) }]);
+  const got = planOf(rep, { "a.spec.js › top": 60, "a.spec.js › group › in": 60 }, 2);
+  assert.match(got.head, /^6 tests, 6 with a time from main /);
+  assert.deepEqual(got.loads, [3, 3]);
+});
+
 /** A result of a test in `project` that recorded these annotations, ended
  *  `status`, with these errors' messages. */
 const result = (status, annotations, errors = []) => ({ status, duration: 1000, annotations, errors: errors.map((message) => ({ message })) });
