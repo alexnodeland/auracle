@@ -13,10 +13,10 @@
   first steps' pill up, a face 54 pixels tall, and 144 once the pill has
   gone, a face of 102.
 - **PERFORM holds together inside a browser's bars.** Safari leaves an
-  iPhone SE 547 of its 667 pixels, and a phone on its side about 330. There
-  the well was a strip 12 pixels tall, the first steps' pill stood over
-  **WANDER**, **OFFER** and **PASS**, and with the keys up on its side the
-  pads were under the keys. Held upright under 600 pixels tall the well now
+  iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
+  SE the well was a strip 12 pixels tall and the first steps' pill stood over
+  **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
+  were under the keys. Held upright under 600 pixels tall the well now
   keeps 80 pixels (a face 46 tall); what doesn't fit scrolls, and the pads
   stay at the foot of the screen. On its side the sound's face is more than
   twice as tall (106 pixels at 874 × 330, from 42), because **KEEP** and
