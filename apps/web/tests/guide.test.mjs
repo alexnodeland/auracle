@@ -299,6 +299,30 @@ test("a closing line that waited when the page was reloaded is said once the pag
   assert.equal(last.shows(), null);
 });
 
+test("a closing line a toast comes over in its seconds has them again when the toast goes", (t) => {
+  const page = onPage(t);
+  const pill = page.load();
+  const g = performGuide(pill, { reaches: false });
+  for (const id of ["play", "turn", "offer", "model"]) g.done(id);
+  g.setLevel("evolve");
+  g.done("zoom");
+  // The receipt of a pick follows the player to PERFORM: the line is drawn,
+  // and the toast then lands on it.
+  g.setLevel("perform");
+  assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
+  pill.toast(true);
+  assert.deepEqual(line(page), { ended: [], owed: ["perform"] });
+  page.wait(9000);
+  pill.toast(false);
+  assert.deepEqual(pill.shows(), { closing: LOOP });
+  assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
+  page.wait(6999);
+  assert.deepEqual(pill.shows(), { closing: LOOP });
+  page.wait(1);
+  assert.equal(pill.shows(), null);
+  assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
+});
+
 test("a closing line under a toast is not on the screen: it is said when the toast goes, and stays its seconds from then", (t) => {
   const page = onPage(t);
   const pill = page.load();

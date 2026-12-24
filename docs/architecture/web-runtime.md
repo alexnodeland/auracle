@@ -1124,7 +1124,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   the same record, and the pill says it once it is on the screen at that
   level. It is not with another level up, on a short phone on its side with
   the keys up (the pill is clipped to a pixel there and only read), under a
-  toast (`.under-toast`), or behind the boot veil (`up`), where a reload puts
+  toast (`.under-toast`; one that lands on the line in its seven seconds
+  gives it seven more), or behind the boot veil (`up`), where a reload puts
   it. × drops what is owed with the steps, and the line goes with its level
   when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),

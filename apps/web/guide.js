@@ -155,14 +155,23 @@ export function createGuide({ el, ends = {}, up = () => true }) {
       render();
     }, 7000);
   }
-  // The pill back on the screen: its level's again, the keys down, or the
-  // toast over it gone. (Only a line that is due: anything else drawn here
-  // would change the class it watches, for ever.)
-  const back = () => {
-    if (!ending && due()) close();
+  // The pill gone from the screen in the line's few seconds, or back on it
+  // with a line due: the keys up or down, or a toast come over it (one that
+  // follows the player from another level lands after the line is up) or gone
+  // from it. Its seconds start again when it is back. (Only a line that is
+  // due: anything else drawn here would change the class it watches, for
+  // ever.)
+  const watch = () => {
+    if (ending && !inSight()) {
+      clearTimeout(ending);
+      ending = 0;
+      ended.delete(level);
+      owed.add(level);
+      save();
+    } else if (!ending && due()) close();
   };
-  if (typeof ResizeObserver === "function") new ResizeObserver(back).observe(el);
-  if (typeof MutationObserver === "function") new MutationObserver(back).observe(el, { attributes: true, attributeFilter: ["class"] });
+  if (typeof ResizeObserver === "function") new ResizeObserver(watch).observe(el);
+  if (typeof MutationObserver === "function") new MutationObserver(watch).observe(el, { attributes: true, attributeFilter: ["class"] });
   // The pill: pips, the step, ×. A status, so a screen reader hears each new
   // step once.
   function render() {
