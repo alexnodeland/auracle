@@ -120,8 +120,8 @@ CLASSES = ("full", "rust", "site", "web", "smoke", "worker", "reach")
 #
 # A class of job that passed leaves a record (ci.yml's `ci` job), keyed by a
 # hash of the files that class reads, so a later run on byte-identical inputs
-# can find it. Today that is a dry run: the queue's run logs which classes it
-# would reuse and runs everything, until a wave's batches have been diffed.
+# can find it. The queue's run looks one up for each class, and does not run
+# the browser tier or Coverage again when it finds it.
 #
 # A key hashes the git blob id and mode of each file the class reads in the
 # commit under test, and of each file it reads in the commit the change went
