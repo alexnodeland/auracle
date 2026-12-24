@@ -335,6 +335,12 @@ class Keys(unittest.TestCase):
         self.git("reset", "-q", "--hard", "HEAD~2")
         return {k for k in new if new[k] != same[k]}
 
+    def test_a_cargo_config_moves_every_key_that_builds_the_rust(self):
+        # None exists today. One would change how every crate is built, so a
+        # change that adds it must not reuse what passed without it (#581).
+        self.assertEqual(self.changed(".cargo/config.toml"), set(C.KEYS))
+        self.assertEqual(self.changed(".cargo/mutants.toml"), {"web", "site", "tree"})
+
     def test_a_key_is_32_hex_digits_for_every_class(self):
         self.assertEqual(sorted(self.base), sorted(C.KEYS))
         for k in self.base.values():

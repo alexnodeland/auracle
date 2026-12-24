@@ -69,13 +69,13 @@ starts: the first of the consequences *noted, not built* below is built,
 except for a run whose batch is the last in the queue, and for a red
 batch's `CI`, which runs to its end first, so its report is kept (but for
 a batch with a job cut off by its own limit, which reads as cancelled).
-Since #581's first
-step, `CI` also keeps a record of each class of job that passed in full, in
-a PR's own run or the queue's, keyed by the files it reads, and the queue's
-run logs which classes it would reuse, and still runs everything: a dry run.
-Rule 4 holds as written until skipping turns on, in a second change that
-amends it with what the dry run's diff shows. The rest of this record is as
-accepted.
+Since #581, `CI`
+also keeps a record of each class of job that passed in full, in a PR's own
+run or the queue's, keyed by the files it reads. Rule 1 is amended by it
+(2026-12-24): the queue's run does not run the browser tier or Coverage again
+on files a record says passed. Eleven batches looked the records up and ran
+everything anyway first, and the two never disagreed. The rest of this record
+is as accepted.
 
 ## Context
 

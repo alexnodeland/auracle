@@ -50,7 +50,8 @@ The suite is about an hour and a half in one worker, so CI splits it
 
 - **Fast tier**: every test not tagged `@slow` or `@quarantine`, about
   seventy-five minutes in one worker. Part of the required `CI` check, in
-  two lanes. The merge queue's run, the full gate, runs all of it, dealt to
+  two lanes. The merge queue's run, the full gate, runs all of it (unless
+  these files already passed it, #581), dealt to
   twelve runners by `shard.mjs` from main's last timings, about six minutes
   each. A PR's own run, the fast lane, runs only the specs its change reaches
   (`changed.mjs`, below), on up to four runners, and the smoke pair when it
