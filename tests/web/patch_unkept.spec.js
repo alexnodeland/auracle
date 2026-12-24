@@ -172,33 +172,35 @@ test("a reload right after an edit opens its sound with the edit on the bench: t
 });
 
 test("a knob dragged is saved as it is let go, and only then", async ({ page, app }) => {
+  // Each write of the edit, and whether the knob was held as it was made.
   await page.addInitScript(() => {
     const put = IDBObjectStore.prototype.put;
-    window.__edits = 0;
+    let held = false;
+    window.__edits = [];
+    window.addEventListener("pointerdown", () => { held = true; window.__edits = []; }, true);
+    window.addEventListener("pointerup", () => { held = false; }, true);
     IDBObjectStore.prototype.put = function (value, key) {
-      if (key === "state-edit") window.__edits += 1;
+      if (key === "state-edit") window.__edits.push(held ? "held" : "let go");
       return put.call(this, value, key);
     };
   });
   await app.boot();
   await openSaved(app, "Glass Pad");
   await app.holdRequests("save");
-  const writes = () => page.evaluate(() => window.__edits);
-  const before = await writes();
   const knob = await knobInReach(page);
   await page.mouse.move(knob.x, knob.y);
   await page.mouse.down();
   await page.mouse.move(knob.x, knob.y - 40, { steps: 30 });
   await page.mouse.move(knob.x, knob.y - 20, { steps: 30 });
-  expect(await writes()).toBe(before);
   await page.mouse.up();
   await settled(app);
   const turned = await benchTree(app);
   await expect.poll(async () => (await savedEdit(app))?.tree).toBe(turned);
-  expect(await writes()).toBe(before + 1);
+  expect(await page.evaluate(() => window.__edits)).toEqual(["let go"]);
 });
 
 test("a lock set on an edit is saved as the page reloads", async ({ page, app, browserName }) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- a browser that keeps no such write, not a test turned off
   test.skip(browserName === "webkit", "WebKit drops a write made as the page reloads");
   await app.boot();
   await openSaved(app, "Glass Pad");
