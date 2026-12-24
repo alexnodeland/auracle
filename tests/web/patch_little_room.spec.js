@@ -12,6 +12,8 @@
 // - With the keys up on a phone on its side the level ends on the screen,
 //   the rack 90 px or more of it: what to do next steps aside for it on a
 //   small one, and is back when the keys go.
+// - The first edit moves nothing under the finger on a phone on its side: the
+//   edit bar comes, and the rack stays where it is and shows what it showed.
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot).
 // - One thing at a time has the well's top line there, whole at its start and
@@ -32,7 +34,7 @@
 // - The model's guess, its two faces and its runners-up stand over no module,
 //   wherever the player moves the rack.
 const { test, expect, modelView } = require("./fixtures");
-const { LONG_CHAIN, openPatchFile, rackAtRest, drawnGuess, onTopLine } = require("./patch_page");
+const { LONG_CHAIN, openPatchFile, openPreset, rackAtRest, drawnGuess, onTopLine } = require("./patch_page");
 const { SCREENS, TOUCH, MOUSE } = require("./screens");
 
 /** A session that has learned something, with a patch far wider than the
@@ -188,6 +190,13 @@ async function atSize(page, [width, height]) {
   return wrong;
 }
 
+/** The keys' drawer up, or down. */
+async function turnKeys(page, up) {
+  const are = () => page.evaluate(() => document.body.classList.contains("keys-open"));
+  if ((await are()) !== up) await page.locator("#keys-toggle").click();
+  await expect.poll(are, `the keys ${up ? "up" : "down"}`).toBe(up);
+}
+
 /** With the keys up: how far PATCH runs past its foot, and its rack's least
  *  height; and with them down again, what to do next, in px. */
 async function withKeys(page, [width, height]) {
@@ -205,6 +214,19 @@ async function withKeys(page, [width, height]) {
   const next = await page.locator("#nextstep").boundingBox();
   return { ...up, next: !!next && next.height >= 44 };
 }
+
+/** How far a press reaches the control `q`, in px across and down through its
+ *  middle, where it is drawn now: nothing is scrolled to bring it in, as
+ *  Playwright's own click would. 0 where something else is there. */
+const pressed = (page, q) => page.evaluate((sel) => {
+  const e = document.querySelector(sel);
+  const r = e?.getBoundingClientRect();
+  if (!r?.width) return [0, 0];
+  const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+  const hit = (dx, dy) => e.contains(document.elementFromPoint(x + dx, y + dy));
+  const run = (dx, dy) => { let n = 0; while (n < 100 && hit(dx * n, dy * n)) n += 0.5; return n; };
+  return [[1, 0], [0, 1]].map(([dx, dy]) => Math.round(run(dx, dy) + run(-dx, -dy) - 0.5));
+}, q);
 
 /** The top line's takers in turn: what reads there after each step. */
 const TURNS = [
@@ -271,6 +293,41 @@ test.describe("on a touch screen", () => {
     await expect(said, "a live region while a module is selected").toHaveCount(1);
     await expect(said).toHaveText(/^guess · /);
     await expect(chips, "the chips, while a module is selected").toHaveCount(0);
+  });
+
+  test("the first edit on a phone on its side moves nothing under the finger, and neither does its bar going away", async ({ page, app }) => {
+    await app.boot();
+    await openPreset(app, "Reese", { finger: true });
+    const sounds = ["Glass Pad", "Reese"];
+    const at = {};
+    const still = {};
+    const sizes = [[874, 330], [667, 331], [667, 375], [844, 390]];
+    const cases = [...sizes.map((s) => [s, "down"]), ...sizes.map((s) => [s, "up"])];
+    for (const [i, [[width, height], keys]] of cases.entries()) {
+      const size = `${width}x${height}, the keys ${keys}`;
+      await page.setViewportSize({ width, height });
+      await turnKeys(page, keys === "up");
+      await rackAtRest(page);
+      const rest = (await rackShown(page)).at;
+      await page.locator("#rack-svg .rack-controls g[data-addr]").first().focus();
+      await rackAtRest(page);
+      const before = await rackShown(page);
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await expect(page.locator("#pt-editbar")).toBeVisible();
+      await rackAtRest(page);
+      still[`${size}, edited`] = await rackShown(page);
+      at[`${size}, edited`] = before;
+      // The bar is there to press, with nothing over it.
+      still[`${size}, KEEP AS NEW in reach`] = Math.min(...(await pressed(page, "#rack-commit"))) >= 40;
+      at[`${size}, KEEP AS NEW in reach`] = true;
+      await openPreset(app, sounds[i % 2], { finger: true });
+      await expect(page.locator("#pt-editbar")).toBeHidden();
+      still[`${size}, opened another`] = (await rackShown(page)).at;
+      at[`${size}, opened another`] = rest;
+    }
+    expect(still).toEqual(at);
   });
 });
 

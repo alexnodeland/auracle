@@ -13379,7 +13379,14 @@ function renderSubject() {
     laneWaitingText(),
   ].filter(Boolean);
   // "(edited)", the same words the keybar and PERFORM use for the same fact.
-  nameEl.textContent = `${benchName(wb.subjectId)}${wb.dirty ? dirtySuffix() : ""}`;
+  // In a span: on a phone on its side the edit bar alone says it's edited.
+  nameEl.textContent = benchName(wb.subjectId);
+  if (wb.dirty) {
+    const why = document.createElement("span");
+    why.className = benchDirtyWhy && benchDirtyWhy !== "edited" ? "" : "edited"; // a taken offer is still named
+    why.textContent = dirtySuffix();
+    nameEl.append(why);
+  }
   nameEl.title = nameEl.textContent;
   // The family only where the engine has one: a preset's category, and only
   // as it was made (a bred or edited sound has none, plan §6).
@@ -13406,6 +13413,25 @@ function metaSpans(metaEl, parts) {
     .join("");
 }
 
+/** On a phone on its side the edit bar can want a row the head has no room
+ *  for (a small one, or the keys up), and it comes with the first turn of a
+ *  knob: the well keeps its height and its place under the finger, and the
+ *  head goes up past the menu bar instead (`change` shows the bar or puts it
+ *  away; the level scrolls to the rest of the head). Until the page is
+ *  resized. */
+const LOW_SCREEN = matchMedia("(max-height: 500px) and (max-width: 999px)");
+function holdWell(change, grows) {
+  const level = $("view-patch");
+  const well = level.querySelector(".play-body");
+  const { top, height } = well.getBoundingClientRect();
+  if (!LOW_SCREEN.matches || !height) return change();
+  if (grows) well.style.minHeight = `${height}px`;
+  change();
+  if (!grows) well.style.minHeight = "";
+  level.scrollTop += well.getBoundingClientRect().top - top;
+}
+window.addEventListener("resize", () => { $("view-patch").querySelector(".play-body").style.minHeight = ""; });
+
 /** The edit bar (`#pt-editbar`): shown once the bench has been edited, as
  *  KEEP AS NEW is lit. "N changes" is the undo steps since the sound was
  *  opened (the stack starts empty at every open), so it is the number ⌘Z
@@ -13415,7 +13441,7 @@ function syncEditBar() {
   if (!bar) return;
   const hasRack = !!(wb.rack && wb.rack.modules && wb.rack.modules.length > 0);
   const edited = hasRack && (wb.dirty || editPending);
-  bar.hidden = !edited;
+  if (bar.hidden === edited) holdWell(() => { bar.hidden = !edited; }, edited);
   // ↺'s state is kept whether or not the bar is up, so it is never stale
   // the moment the bar shows. Not `disabled`: a press it cannot serve says
   // why (`revertToOpened`), and a disabled button takes no press at all.
