@@ -57,6 +57,10 @@
 //   left out, B's column being under 200 px. A phone shows what changed
 //   alone, or with the guide pill up in a short well neither, and at every
 //   size a screen reader reads both.
+// - On a phone on its side with the guide pill gone (@slow), where the two
+//   faces stand under the corner, B's line holds a module and what it became
+//   (*chorus → wavefolder*), inside the well and clear of BLEND: it was cut
+//   at its first word.
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
 //   its top and its height from before OFFER is pressed, as the offer
 //   lands, as NEXT passes on it and the next grows and lands, and as TAKE
@@ -536,6 +540,26 @@ const COVERED = () => {
   ];
 };
 
+/** What is wrong with B's line when a module and the one it became are in
+ *  it: cut, or past the well or over BLEND. */
+const CHANGE_CUT = () => {
+  const line = document.querySelector(".pf-offer-line");
+  const was = line.textContent;
+  line.textContent = "chorus → wavefolder";
+  const range = document.createRange();
+  range.selectNodeContents(line);
+  const t = range.getBoundingClientRect();
+  const well = document.querySelector(".pf-well").getBoundingClientRect();
+  const blend = document.querySelector(".pf-blend-slot").getBoundingClientRect();
+  const out = [
+    ...(line.scrollHeight > line.clientHeight + 1 || line.scrollWidth > line.clientWidth + 1 ? ["cut"] : []),
+    ...(t.left < well.left || t.right > well.right ? ["past the well"] : []),
+    ...(t.bottom > blend.top + 1 ? ["over BLEND"] : []),
+  ];
+  line.textContent = was;
+  return out;
+};
+
 /** B's pads by their names, pressed as a finger does. */
 const pressPad = (page, name) => page.locator(".pf-pad", { hasText: name }).first().dispatchEvent("pointerdown");
 /** NEXT, on an offer not heard: B passed on, and its toast (*Skipped B. …*)
@@ -625,6 +649,17 @@ for (const { width, height, touch, may } of [
 for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, height: 360 }, { width: 844, height: 390 }]) {
   test.describe(`a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
+
+    test(`B says what a module became, not its first word alone, once the guide pill has gone, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await openOnPerform(page, app, "Glass Pad", true);
+      const OFFER_MS = await app.offerBudget({ waits: 1 });
+      await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
+      await expect(page.locator("#guide")).toBeHidden();
+      await pressPad(page, /^Offer/);
+      await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
+      await expect.poll(() => page.evaluate(CHANGE_CUT), "what is wrong with B's line").toEqual([]);
+    });
 
     test(`a one-way control's arrow and its end's word are whole, and so are the names over and under the controls and each one's listening…, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });

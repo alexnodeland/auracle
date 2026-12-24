@@ -9513,6 +9513,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
        words ("chorus →…"). */
     .pf-offer.ready .pf-offer-body { left: calc(var(--pf-beside) / -2 + var(--s1)); right: calc(var(--pf-beside) / -2 + var(--s1)); }
   }
+  /* In a well 240 px tall or more the faces stand under the corner, across
+     the well, and B's column ends at its edge: a line longer than the column
+     runs to the left, under the sound's floor (at 844 x 390 it was cut at
+     one word, "chorus →…"). A shorter one is over the column's middle. */
+  @container pf-well (min-height: 240px) {
+    .pf-offer.ready .pf-offer-body { left: calc(-100% - var(--s4)); right: 0; }
+    .pf-offer.ready .pf-offer-line { justify-self: end; min-width: calc(50% - var(--s4) / 2); max-width: 100%; }
+  }
   /* Under 160 px (a phone upright under 760 px, a phone on its side with the
      guide pill up in a browser's bars) BLEND
      is one row, its value left out (the slider says it); and that an offer
