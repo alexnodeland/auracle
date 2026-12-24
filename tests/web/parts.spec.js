@@ -431,7 +431,7 @@ test.describe("the keyboard", () => {
 test.describe("a menu on a phone", () => {
   test.use(phone(402, 725));
 
-  test("its Close, a tap outside it, and a pull down on its handle each put it away", async ({ page }) => {
+  test("its Close, a tap outside it, and a long pull down on its handle each put it away, and a short pull does not", async ({ page }) => {
     await openParts(page);
     const menu = page.locator("#more");
     const open = async () => {
@@ -447,12 +447,21 @@ test.describe("a menu on a phone", () => {
     await page.touchscreen.tap(200, 80);
     await expect(menu).toBeHidden();
     await open();
+    // A finger's pull ends in no click. A mouse's does, on the handle it holds,
+    // which closes the sheet by itself: that click is left out.
+    await menu.locator(".grab").evaluate((g) => g.addEventListener("click", (e) => e.stopPropagation()));
     const grab = await menu.locator(".grab").boundingBox();
-    await page.mouse.move(201, grab.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(201, grab.y + 110, { steps: 4 });
-    await expect(menu).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 100)");
-    await page.mouse.up();
+    const pull = async (px) => {
+      await page.mouse.move(201, grab.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(201, grab.y + 10 + px, { steps: 4 });
+      await expect(menu).toHaveCSS("transform", `matrix(1, 0, 0, 1, 0, ${px})`);
+      await page.mouse.up();
+    };
+    await pull(40);
+    await expect(menu).toHaveCSS("transform", "none");
+    await expect(menu).toBeVisible();
+    await pull(100);
     await expect(menu).toBeHidden();
   });
 });
