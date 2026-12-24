@@ -15,11 +15,13 @@
 // - The first edit moves nothing under the finger on a phone on its side: the
 //   edit bar comes, and the rack stays where it is and shows what it showed.
 //   With the bar up the rack is whole when the keys come up or go, and back
-//   in its place when they are, and when PATCH is left and come back to.
+//   in its place when they are, at PATCH or while another level is shown.
 // - The selected module's line can be read whole on a tablet held upright and
 //   on a phone (#656: it was cut in the well's foot), and fades where it goes
 //   on past the two rows it shows.
 // - The line under the name, where it is swiped, ends clear of its fade.
+// - The whole screen can't be scrolled aside: what takes the focus near its
+//   edge moves nothing.
 // - One thing at a time has the well's top line there, whole at its start:
 //   what is in hand, else the answer for a place asked about, else the
 //   selected module, else the model's guess. What a finger presses on it (the
@@ -167,6 +169,15 @@ async function atSize(page, [width, height]) {
   await rackAtRest(page);
   const next = await page.locator("#nextstep").boundingBox();
   claim("what to do next, in px", Math.min(next.width, next.height) >= 44, `${Math.round(next.width)} x ${Math.round(next.height)}`);
+
+  // A browser scrolls any box it can to what takes the focus.
+  const aside = await page.locator(".app").evaluate((e) => {
+    e.scrollLeft = 99;
+    const by = e.scrollLeft;
+    e.scrollLeft = 0;
+    return by;
+  });
+  claim("the whole screen, px it can be scrolled aside", aside === 0, aside);
 
   const foot = await lostAtFoot(page);
   claim("the foot's buttons", foot.buttons >= 6 && !foot.lost.length, foot);
@@ -402,7 +413,10 @@ test.describe("on a touch screen", () => {
       await rackAtRest(page);
       still[`${size}, and back`] = (await rackShown(page)).at;
       at[`${size}, and back`] = rest;
+      // The drawer moved at PERFORM, where PATCH is not laid out.
       await goLevel(page, "perform");
+      await turnKeys(page, keys !== "up");
+      await turnKeys(page, keys === "up");
       await goLevel(page, "patch");
       await rackAtRest(page);
       still[`${size}, PERFORM and back`] = (await rackShown(page)).at;
