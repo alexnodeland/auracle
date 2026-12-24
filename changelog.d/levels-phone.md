@@ -37,10 +37,12 @@
 - **EVOLVE's guess reads whole on a touch screen.** With the model view up,
   *it guesses this · 62% · leaning* stood half behind **CIRCUIT** and **PATCH**,
   and a phone held upright cut it off before the number. It stands under them
-  now, on two lines where the card is narrow (`model_view.spec.js`, #529).
+  now, over two or three lines where the card is narrow (`model_view.spec.js`,
+  #529).
 - **A pick's receipt no longer covers EVOLVE POOL on a small phone on its
   side.** At 667 × 331 (in Safari with its bars) it now stands between
-  **ANOTHER PAIR** and **EVOLVE POOL** (`toasts_keep_clear.spec.js`, #529).
+  **ANOTHER PAIR** and **EVOLVE POOL**, where a long name is cut short
+  (`toasts_keep_clear.spec.js`, #529).
 - **With the keys up on a phone on its side, the levels' stops no longer
   cover the menu bar or the keys.** The top one stood over the search button.
   The stops now draw closer together where the screen is short, and on one
