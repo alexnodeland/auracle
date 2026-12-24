@@ -50,10 +50,10 @@ export function wireSlot(button, slot, { act, held = () => {} }) {
     if (slot.down() === "held") held();
   });
   button.addEventListener("pointercancel", () => { pointer = false; slot.cancel(); });
-  // A mouse's click comes in the same task as its release, but Safari sends
-  // none when the words it was pressed on were replaced meanwhile, which is
-  // just when the press must keep its meaning. (A finger's comes later, and
-  // comes.)
+  // A mouse's click comes in the same task as its release, or not at all when
+  // the words it was pressed on were replaced meanwhile, which is just when
+  // the press must keep its meaning. Safari sends none, and Chrome none where
+  // a touch area lies over the words. A finger's tap sends its click in both.
   button.addEventListener("pointerup", (e) => {
     if (pointer && e.pointerType === "mouse") setTimeout(() => { if (pointer) end(); });
   });

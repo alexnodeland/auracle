@@ -132,7 +132,8 @@ const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button cla
   <label class="row">Hold <span class="end">${toggle("Hold", true)}</span></label>
   <label class="row">Hold <span class="end">${toggle("Hold", false)}</span></label></dialog>`;
 
-// The words are the approved ones (RFC-012); no screen uses these yet.
+// The words are RFC-012's where it has them; the others only stand in. No
+// screen uses these yet.
 for (const [k, name] of [["dark", "the background"], ["green", "solid green"], ["amber", "solid amber"], ["white", "white"]])
   $("grounds").append(el(`<section class="on ${k}"><small>${name}</small>
     <div class="group">${capsule()}${btn(I.more, "round", 'aria-label="More"')}</div>
