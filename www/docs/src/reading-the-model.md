@@ -125,14 +125,14 @@ own line (EVOLVE’s *Play both. Pick the one you’d reach for.*, TASTE’s *Fr
 18 picks.*), and the line is back when the view goes, or, with the view tapped
 on, once the tag has said its words. Where a phone has no room for all of them
 it leaves out the stars and the cuts, which TASTE’s line and **TAUGHT** still
-count. On PERFORM with a phone’s keys up, it takes the place of the first
-steps’ pill, unless a toast is up or the pill already stands over a control.
-Where the menu bar has no room and there is no line to take, the tag isn’t
-shown: on PATCH while the belief line is up, and on some phones on PERFORM
-with the keys up. **MODEL**’s light still says the view is up, and a screen reader still reads
-the tag. A key pressed while you hold <kbd>⌥</kbd> (a level key
-such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up; in a text
-field or under a dialog <kbd>⌥</kbd> is left alone.
+count. On PERFORM with a small phone’s keys up, it takes the place of the
+first steps’ pill, unless a toast is up or the pill already stands over a
+control. Where the menu bar has no room and there is no line to take, the tag
+isn’t shown: on PATCH while the belief line is up, and on some phones on
+PERFORM with the keys up. **MODEL**’s light still says the view is up, and a
+screen reader still reads the tag. A key pressed while you hold <kbd>⌥</kbd>
+(a level key such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up;
+in a text field or under a dialog <kbd>⌥</kbd> is left alone.
 
 It shows only what the engine has:
 
