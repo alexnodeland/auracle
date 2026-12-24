@@ -226,8 +226,8 @@ pub fn run_walk(ctx: &WalkContext, job: &WalkJob, memo: &RenderMemo) -> WalkResu
 /// A step takes a modulator out as readily as another plugs one in, so one
 /// longer walk finds no more: from 72 sounds with an empty slot, 42 steps ended
 /// on another sound 52 times and 321 steps 58. Three walks of 40 at most did 64
-/// times, and cost less than one walk with nothing locked (30 renders against
-/// 37): `examples/steering.rs`, `knobs`, and `docs/notes/steering-2026-12.md`.
+/// times, and cost about what one walk with nothing locked does (35 renders on
+/// average against 37; about twice that when all three find nothing): `examples/steering.rs`, `knobs`, and `docs/notes/steering-2026-12.md`.
 pub const FILL_WALKS: usize = 3;
 
 /// `end`, unless it is `seed`'s own sound: a patch that measures the same to

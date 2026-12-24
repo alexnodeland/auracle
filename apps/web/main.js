@@ -3979,8 +3979,8 @@ worker.onmessage = (e) => {
       if (m.reason === "stopped") {
         note("⚡ stopped. Nothing was added to the pool.", { replace: "evolve-from" });
       } else if (m.childId > 0) {
-        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine,
-        // whatever is locked). It runs on the farm, and the player goes on
+        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine, and
+        // about twice that when LOCK KNOBS sends it round again). It runs on the farm, and the player goes on
         // playing and editing meanwhile — knobs, bypass, place, unplug. If
         // they did edit, the child used to be opened over those edits
         // regardless — gone without a word, and every write still in the

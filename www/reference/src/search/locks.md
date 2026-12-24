@@ -84,15 +84,16 @@ again works where walking longer does not, because a step takes a modulator out
 as readily as an earlier one plugged it in. From 72 sounds with an empty slot,
 one walk of 42 steps ended on another sound 52 times, and one of 321 steps 58.
 Three walks of 40 at most did 64 times. A step that moves the depth of a slot
-nothing is in costs no render, so all of it costs about what one walk with
-nothing locked does (30 renders against 37).
+nothing is in costs no render, so on average all of it costs about what one walk
+with nothing locked does (35 renders against 37). A press that finds nothing has
+taken all three, and costs about twice that.
 
 A sound with no empty slot has nowhere to add anything, and always comes back
 unchanged. So does one where everything the walks tried was silent, or suited
 your taste less than leaving the slot empty.
 
 PERFORM’s OFFER is the same walk under the same locks, and goes again the same
-way.
+way. An offer it grew ahead under other locks is dropped, not handed over.
 
 ## What the walk adds
 

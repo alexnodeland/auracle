@@ -149,6 +149,63 @@ test("PERFORM's offers are told of LOCK KNOBS as ⚡ is", async ({ page, app }) 
   expect(new Set((await offers())[0].locks)).toEqual(new Set(knobsLocked));
 });
 
+/** Glass Pad on PERFORM until it asks for an offer ahead, with every offer kept
+ *  from the engine: what it asked for, and the sound's locks to come. */
+async function askedAhead(page, app) {
+  await app.holdRequests("perform_offer");
+  await app.boot();
+  await openPreset(app, "Glass Pad");
+  const { knobsLocked } = await bench(app);
+  const t0 = await app.now();
+  await app.level("perform");
+  const offers = () => app.sent("perform_offer", { after: t0 });
+  await app.engine((timeout) => expect.poll(async () => (await offers()).length, { timeout }).toBe(1), { ms: 60_000 });
+  const [ahead] = await offers();
+  expect([ahead.bg, ahead.locks]).toEqual([true, []]);
+  return { ahead, knobsLocked };
+}
+
+/** LOCK KNOBS at PATCH, then OFFER pressed at PERFORM: every offer asked for
+ *  since, once there is one. */
+async function lockThenOffer(page, app) {
+  const t0 = await app.now();
+  await app.level("patch");
+  await pick(page, "#lock-knobs");
+  await expect(page.locator("#rack-meta")).toContainText("locked");
+  await app.level("perform");
+  await page.locator(".pf-pad.primary").click();
+  const since = () => app.sent("perform_offer", { after: t0 });
+  await expect.poll(async () => (await since()).length).toBeGreaterThan(0);
+  return since();
+}
+
+/** The engine's answer to `asked`: its own sound, as an offer. */
+const answerOffer = (app, asked) =>
+  app.inject({ type: "perform_offered", req: asked.req, re: asked.rid, offer: { tree: JSON.parse(asked.tree), makeup: 1, taste: false, diff: [] } });
+
+test("an offer ready before LOCK KNOBS is not handed over after it", async ({ page, app }) => {
+  const { ahead, knobsLocked } = await askedAhead(page, app);
+  await answerOffer(app, ahead);
+  const asked = await lockThenOffer(page, app);
+  for (const m of asked) expect(new Set(m.locks)).toEqual(new Set(knobsLocked));
+  await expect(page.locator(".pf-offer.ready")).toHaveCount(0);
+  await answerOffer(app, asked.at(-1));
+  await expect(page.locator(".pf-offer.ready")).toBeVisible();
+});
+
+test("an offer still growing at LOCK KNOBS is dropped, and OFFER asks again under the locks", async ({ page, app }) => {
+  const { ahead, knobsLocked } = await askedAhead(page, app);
+  const asked = await lockThenOffer(page, app);
+  expect(asked).toHaveLength(1);
+  expect(new Set(asked[0].locks)).toEqual(new Set(knobsLocked));
+  expect((await app.sent("retire")).flatMap((m) => m.reqs)).toContain(ahead.req);
+  // Its answer, on its way all the same, isn't shown; the new one's is.
+  await answerOffer(app, ahead);
+  await expect(page.locator(".pf-offer.ready")).toHaveCount(0);
+  await answerOffer(app, asked[0]);
+  await expect(page.locator(".pf-offer.ready")).toBeVisible();
+});
+
 test("after LOCK KNOBS, ⚡ breeds the same modules with more among them, and another sound", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot();
   await app.teach(6);

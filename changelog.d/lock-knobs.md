@@ -10,11 +10,14 @@
   slot there is nowhere to add anything, so the toast says to unlock a knob or a
   module first.
 - **PERFORM’s OFFER does the same** with LOCK KNOBS on. Whatever is locked, it no
-  longer offers you a patch that plays exactly the same audio as yours.
+  longer offers you a patch that plays exactly the same audio as yours. An offer
+  it had ready before you pressed LOCK KNOBS is dropped, not handed over.
 - **A lock you set yourself means what it did.** The dot on a knob, a module’s
   ▢, and LOCK WIRING are as they were.
 - **If you pressed LOCK KNOBS on a sound before this update,** press **CLEAR
   LOCKS**, then LOCK KNOBS again. Its old locks also hold the empty slots at the
   mod depth they have, often 0, where nothing added is heard.
-- **⚡ takes no longer with locks set than without.** With most of a sound locked
-  it used to take about three times as long.
+- **On average ⚡ takes no longer with locks set than without.** With most of a
+  sound locked it used to take about three times as long. When it finds nothing
+  to add, about one time in ten, it has looked three times and takes about twice
+  as long.
