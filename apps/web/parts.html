@@ -63,7 +63,7 @@
       <button type="button" aria-pressed="false" data-look="glass">Glass</button>
     </div>
   </div>
-  <p>Every control is painted 28 to 36 px tall, and the switch in a row 24. Under a finger each has 44 px to itself, and a menu’s row and a field are that tall. Plain is complete. Glass lets what is behind show through and brightens its words to match, and moves nothing.</p>
+  <p>Every control is painted 28 to 36 px tall, and the switch in a row 24. Under a finger each has 44 px to itself, and a menu’s row and a field are that tall; only a sheet’s handle has less, 24 px across the whole sheet. Plain is complete, and it is what a system that asks for more contrast or less transparency gets. Glass lets what is behind show through and brightens its words to match, and moves nothing.</p>
 
   <h2>Over what can be behind them</h2>
   <p>The background, then solid green, amber and white: brighter than any drawing gets.</p>
@@ -195,20 +195,25 @@ const SCENES = {
 };
 const WARM = 20, FRAMES = 90, ROUNDS = 4;
 const frame = () => new Promise(requestAnimationFrame);
-async function take(scene) {
+async function take(scene, warm, frames) {
   const gaps = [];
   let t0 = await frame();
-  for (let i = 0; i < WARM + FRAMES; i++) {
+  for (let i = 0; i < warm + frames; i++) {
     SCENES[scene](i);
     const t = await frame();
-    if (i >= WARM) gaps.push(t - t0);
+    if (i >= warm) gaps.push(t - t0);
     t0 = t;
   }
   return gaps;
 }
 const at = (a, q) => a[Math.floor(q * (a.length - 1))];
-export async function timeAll(tell = () => {}) {
+// Asked for more contrast or less transparency, a system gets plain where glass
+// is asked for, and there is no glass to time.
+const blurs = () => { const s = getComputedStyle($("dots")); return (s.backdropFilter || s.webkitBackdropFilter || "none") !== "none"; };
+export async function timeAll(tell = () => {}, { warm = WARM, frames = FRAMES, rounds = ROUNDS } = {}) {
   const was = root.classList.contains("glass");
+  look(true);
+  const drawn = blurs();
   const all = {};
   let hidden = false;
   const saw = () => { if (document.hidden) hidden = true; };
@@ -218,11 +223,11 @@ export async function timeAll(tell = () => {}) {
     const pool = scene === "pool scrolling";
     $("list").hidden = !pool;
     $("fig").style.display = pool ? "none" : "";
-    for (let r = 0; r < ROUNDS; r++) for (const glass of r % 2 ? [false, true] : [true, false]) {
-      tell(`${scene}, ${r + 1} of ${ROUNDS}`);
+    for (let r = 0; r < rounds; r++) for (const glass of !drawn ? [false] : r % 2 ? [false, true] : [true, false]) {
+      tell(`${scene}, ${r + 1} of ${rounds}`);
       look(glass);
       await frame();
-      ((all[scene] ||= {})[glass ? "glass" : "plain"] ||= []).push(...(await take(scene)));
+      ((all[scene] ||= {})[glass ? "glass" : "plain"] ||= []).push(...(await take(scene, warm, frames)));
     }
   }
   document.removeEventListener("visibilitychange", saw);
@@ -234,12 +239,13 @@ export async function timeAll(tell = () => {}) {
     a.sort((x, y) => x - y);
     return { scene, look: k, frames: a.length, median: at(a, 0.5), p95: at(a, 0.95), over20: a.filter((x) => x > 20).length };
   }));
-  return { rows, hidden };
+  return { rows, hidden, drawn };
 }
-const report = ({ rows, hidden }) => [
+const report = ({ rows, hidden, drawn }) => [
   "Auracle, glass against plain",
-  `page ${innerWidth} × ${innerHeight} at ${devicePixelRatio}×, ${navigator.hardwareConcurrency || "?"} threads${canGlass() ? "" : ", no backdrop blur in this browser"}`,
+  `page ${innerWidth} × ${innerHeight} at ${devicePixelRatio}×, ${navigator.hardwareConcurrency || "?"} threads`,
   navigator.userAgent,
+  ...(drawn ? [] : [canGlass() ? "This system asks for more contrast or less transparency, so glass is off and only plain was timed." : "This browser can’t blur what is behind, so there is no glass and only plain was timed."]),
   ...(hidden ? ["The page was out of sight for part of this, so it doesn't count. Run it again."] : []),
   "",
   ...rows.map((r) => `${r.scene.padEnd(15)}${r.look}  median ${r.median.toFixed(1)} ms  95th ${r.p95.toFixed(1)} ms  over 20 ms: ${r.over20} of ${r.frames}`),
