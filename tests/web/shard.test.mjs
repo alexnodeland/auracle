@@ -461,7 +461,8 @@ describe("run --repeats-may-be-cut, for real", { concurrency: true }, () => {
     `);
     for (const [name, code] of Object.entries(files)) writeFileSync(join(dir, `${name}.spec.js`), code);
     const summary = join(dir, "summary.md");
-    const env = { ...process.env, STOP_HERE: join(dir, "stop"), AURACLE_GLOBAL_TIMEOUT_MIN: "10", AURACLE_BROWSER: "", AURACLE_RUN_REPORT: "", CI: "", GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary };
+    // No links: on GitHub this test's own run would lend the summary its names.
+    const env = { ...process.env, STOP_HERE: join(dir, "stop"), AURACLE_GLOBAL_TIMEOUT_MIN: "10", AURACLE_BROWSER: "", AURACLE_RUN_REPORT: "", CI: "", GITHUB_ACTIONS: "true", GITHUB_SERVER_URL: "", GITHUB_REPOSITORY: "", GITHUB_SHA: "", GITHUB_STEP_SUMMARY: summary };
     delete env.NODE_TEST_CONTEXT;
     const args = ["run", "--shard", shard, "--files", Object.keys(files).map((n) => `/${n}.spec.js`).join(" "), ...may, "--", "--config", join(dir, "playwright.config.js"), "--repeat-each=3"];
     return new Promise((resolve) => {
