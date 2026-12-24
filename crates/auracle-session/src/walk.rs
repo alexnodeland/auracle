@@ -50,15 +50,12 @@ use crate::engine::{RefineKeep, RefineOutcome};
 use crate::farm::draw_seed;
 use crate::surrogate::SurrogateFitness;
 
-/// Ceiling on the step-count compensation for locked sites — the most a locked
-/// refinement walk may cost relative to an unlocked one.
-///
-/// 4× fully compensates a walk with three quarters of its sites pinned, which is
-/// already a heavier lock than the hand-build → pin → breed loop produces. Past
-/// that the walk is deliberately under-compensated, because `⚡ evolve from
-/// this` is a button press with a person waiting behind it and a 90%-locked
-/// patch would otherwise ask for ten times the budget. See the note at the use
-/// site in [`walk_on`] for what that costs.
+/// The most a locked walk's steps were stretched when a lock was a refusal: a
+/// proposal on a locked site was made, rendered and dropped, so a walk took up
+/// to this many times its steps to move as far. A lock is now an observation
+/// ([`HeldGrammar`]) and no step is spent on one, so **no walk reads this**.
+/// It stays for the harness that compares the two
+/// (`examples/steering.rs`) and goes with it.
 pub const LOCK_SCALE_CAP: f64 = 4.0;
 
 /// The largest integer a JavaScript number holds exactly, `2⁵³ − 1`.
@@ -343,8 +340,8 @@ where
         + Sync
         + 'static,
 {
-    /// Set a walk up at `seed`, with its step budget scaled for the locked
-    /// sites. [`RefineOutcome::OutsideSupport`] when the prior gives `seed`
+    /// Set a walk up at `seed`, for `steps` proposals on the sites the locks
+    /// leave free. [`RefineOutcome::OutsideSupport`] when the prior gives `seed`
     /// no mass: the walk never starts.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn begin(
@@ -358,12 +355,9 @@ where
     ) -> Result<Self, RefineOutcome> {
         // The input a node reads belongs to the player (ADR-015), so every AUDIO
         // IN the seed holds keeps its input and its place: its `#input` is locked
-        // exactly as a player's lock is. The kernel proposes on it like any other
-        // site (and, the prior's `PlayerInput` being what it is, would propose
-        // slot 0 and accept it), and the lock rejects that, and a removal of the
-        // node, outside the kernel. A node the walk grows reads slot 0. The lock
-        // compensation below counts these sites, since proposals on them are
-        // wasted like proposals on any lock.
+        // exactly as a player's lock is, so it is observed and must stay. Free,
+        // the kernel would draw it from the prior's `PlayerInput`, propose slot 0
+        // and accept it. A node the walk grows reads slot 0.
         //
         // TRACK and CAPTURE are the player's too, so their `#op` is held the same
         // way (`PatchTree::player_sites`): the prior never draws either, so a step

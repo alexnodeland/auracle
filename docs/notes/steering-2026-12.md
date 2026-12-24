@@ -12,7 +12,7 @@ proposed copy.
 | --- | --- |
 | **1. Locks** | A lock is an observation in the grammar program. It holds the knobs, settles on the same law, leaves an unlocked walk alone, and takes a mostly locked walk from 160 renders to 40 or fewer, 3 to 6 times less CPU. A second kind of lock, "keeps its value while it is there", fixes LOCK KNOBS (#668): on `main`, four in five children of a preset are its own audio; with it, none. |
 | **2. How far** | Yes, with what the engine has: `TowardFitness` aimed at the walk's own seed. Three stops, γ = 1, 0.2 and 0 (today), land 1.1, 2.6 and 5.3 from the parent, each about double the last, in that order for 90% of parents. The same three hold for PERFORM's OFFER. They are distances in **sound**, typical and not guaranteed. Nothing past today is worth offering. |
-| **2. Toward another sound** | Yes, by moving the target along the way from A to B, not by pulling harder. Started from the pool's sound nearest the target, children land 0.23, 0.52, 0.72 and 0.92 of the way for stops at a quarter, a half, three quarters and all. It goes where it says; it does not make better sounds. |
+| **2. Toward another sound** | Yes, by moving the target along the way from A to B, not by pulling harder. The pool's own nearest sound to each stop already stands 0.26, 0.51, 0.66 and 0.80 of the way for stops at a quarter, a half, three quarters and all; a walk from it lands nearer the spot, at 0.23, 0.52, 0.72 and 0.92. It goes where it says; it does not make better sounds. |
 | **3. What may change** | Knobs, modules (which and how many, together) and modulation, in any mix, with no leaks in 120 walks each. "Add and remove" apart from "swap" is not something a walk can do now. |
 | **4. Curiosity** | No. Breeding on one draw of the taste, or on its mean plus its spread, makes children no more different and finds a missing like no sooner. |
 | **5. Two tastes** | Not shown. Sounds both like better exist, but the two fitted tastes do not point at them. |
@@ -104,6 +104,10 @@ without. That rule alone, on today's locks, is not the fix: 79% silent becomes
 41%, and 27 ± 7% of a pool sound's children turn silent, their only change the
 depth of a slot still empty.
 
+**Every knob kept, as shipped here, is what the table above measured**: the
+harness's walk and `run_walk` with `kept` returned the same child 20 times of
+20 on four pools.
+
 ### Does it do what it says
 
 - **It holds.** Over five patches, held sites went and came back 234,544 times
@@ -112,7 +116,7 @@ depth of a slot still empty.
   walk and this one agree on 40 means (modules, filters, modulated modules,
   sites, free knobs) with an RMS z of 1.04 (1 is chance; the largest was 3.3).
   Where the conditional can be drawn directly, both agree with it.
-- **An unlocked walk is unchanged**: child for child over 40 walks of two
+- **An unlocked walk is unchanged**: child for child over 80 walks of four
   pools, and the session pinned in `boot_agrees.rs` still agrees.
 - **A rule on the pair of states is not enough** (refuse a step that changes a
   locked value both have; let addresses come and go). A module goes in one step
@@ -331,8 +335,9 @@ With any pull at all none passed 9. The farthest of 180 was 5.2 at γ = 0.2 and
 
 ### Offers
 
-PERFORM's OFFER is the same walk at 20 steps from the sound in hand. 12 pools,
-four presets and four pool sounds each:
+PERFORM's OFFER is the same walk at 20 steps from the sound in hand. (Measured
+with the harness's walk, which returns `Engine::offer`'s child: 5 times of 5.)
+12 pools, four presets and four pool sounds each:
 
 | γ | Before the first fit | After a fit | Beats the sound in hand, after a fit |
 | --- | --- | --- | --- |
@@ -414,9 +419,9 @@ order and the child is between the two sounds, which today's walk manages 30 ±
 and the last quarter hardly moves it. γ = 4 is truer near A and gives way past
 halfway, for the same floor.
 
-**Start from the pool's sound nearest the target, and the lag goes.** This is
-where the engine's breed toward a recording already starts
-(`refine_toward_jobs`). Six of the pools, 48 pairs, same targets and strength:
+**Start from the pool's sound nearest the target.** This is where the engine's
+breed toward a recording already starts (`refine_toward_jobs`). Six of the
+pools, 48 pairs, same targets and strength:
 
 | Target | Start at A: along | Start at the child of the stop before | Start at the nearest pool sound | That pool sound by itself, no walk |
 | --- | --- | --- | --- | --- |
@@ -426,12 +431,21 @@ where the engine's breed toward a recording already starts
 | 1 | 0.57 ± 0.08 | 0.76 ± 0.04 | **0.92 ± 0.04** | 0.80 ± 0.06 |
 | distance to the target | 1.7 to 3.6 | 2.5 to 2.7 | **2.2 to 2.4** | 2.6 to 3.1 |
 
-The dial then says what it does: the
-child stands where the target was put, the stops are even, each is nearer B
-than the one before for 75 to 88% of the same pairs, and at B 81 ± 3% of
-children are nearer B than any pool sound. The price is the circuit: the child
-comes from another sound, so its rack is not A's (5 of its modules differ,
-against 1 to 3 when the walk starts at A).
+The dial then says what it does: the child stands where the target was put, the
+stops are even, each is nearer B than the one before for 75 to 88% of the same
+pairs, and at B 81 ± 3% of children are nearer B than any pool sound, their own
+start included.
+
+Most of that is the start. The pool's nearest sound already stands at the right
+share of the way. What the walk adds is nearness: from 2.6 to 3.1 off the target
+down to 2.2 to 2.4, and the last fifth of the way to B. The price is the
+circuit: the child comes from another sound, so its rack is not A's (5 of its
+modules differ, against 1 to 3 when the walk starts at A).
+
+From A, the lag is partly the budget: twice the steps took part of it away
+(0.39 ± 0.05 along instead of 0.29 ± 0.03 for a half, 0.67 ± 0.05 instead of
+0.55 ± 0.02 for three quarters; 4 pools), at twice the cost. Where the rack
+must stay A's own, that is the way to pay for it.
 
 So the better handle is the one that **moves the target**. Changing the
 strength is right only for "near this sound", where the target is the sound

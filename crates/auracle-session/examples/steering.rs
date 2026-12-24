@@ -1913,6 +1913,21 @@ fn validate(st: &Study) {
                 .count();
             more += &format!("  {ours} is {theirs}: {same} of 5\n");
         }
+        let offers = e
+            .ranked()
+            .iter()
+            .take(5)
+            .enumerate()
+            .filter(|(i, r)| {
+                let (t, s) = (
+                    &e.pool[r.0].tree,
+                    auracle_session::walk_seed(seed, *i as u64),
+                );
+                let theirs = e.offer(&mut StdRng::seed_from_u64(s), t, &[], 20).ok();
+                go(&e, &g, &Arm::parse("steps=20"), t, s).child == theirs
+            })
+            .count();
+        more += &format!("  steps=20 is offer: {offers} of 5\n");
         format!("{seed:x}: {same} of {n} children are run_walk's\n{more}")
     });
 }
