@@ -178,6 +178,11 @@ for (const { width, height, minWell, minFace } of [
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
       await expect.poll(() => page.evaluate(WRONG), "the keys up, the pill gone").toEqual([]);
       expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the keys up, the pill gone").toEqual([]);
+      // With the keys down and the pill gone it is one screen: nothing to scroll.
+      await keys.tap();
+      await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
+      const past = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).map((e) => e.scrollHeight - e.clientHeight));
+      await expect.poll(async () => Math.max(...(await past())), "how far PERFORM scrolls, the keys down and the pill gone").toBeLessThanOrEqual(1);
     });
   });
 }
@@ -232,11 +237,19 @@ for (const { width, height, side } of [
   test.describe(`${width} × ${height}, a sound that moved`, () => {
     test.use({ viewport: { width, height } });
 
-    test(`KEEP and BACK are whole on the name's line, over neither a long name nor SHARE, at ${width} × ${height}`, async ({ page, app }) => {
+    test(`KEEP and BACK are whole on the name's line, over neither a long name nor SHARE, and move neither, at ${width} × ${height}`, async ({ page, app }) => {
       await open(page, app);
+      // Glass Pad's own name is whole beside them, and SHARE stays put.
+      const line = () => page.evaluate(() => {
+        const name = document.querySelector(".pf-name");
+        return { cut: name.scrollWidth - name.clientWidth, share: document.querySelector(".pf-share").getBoundingClientRect().left };
+      });
+      const still = await line();
+      expect(still.cut, "the name's px cut at rest").toBe(0);
       await page.getByRole("slider", { name: "Bright", exact: true }).focus();
       await page.keyboard.press("ArrowUp");
       await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
+      await expect.poll(line, "the name's line once the sound has moved, against before").toEqual(still);
       const wrong = await page.evaluate(() => {
         const { __shown: shown, __meets: meets, __hit: hit } = window;
         const name = document.querySelector(".pf-name");

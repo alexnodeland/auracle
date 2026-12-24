@@ -2697,7 +2697,7 @@ and with the keys up. It stands over the controls' names and lines there (at
 667 px wide over the foot of XY and stage mode too, their middles free), as
 on main before #520. With the face up it stands free of every control at
 375 × 547, 375 × 667, 390 × 664, 402 × 725, 667 × 331, 667 × 375, 844 × 390
-and 874 × 330, the pill up or gone. At 1280 × 720 with the XY pad up the
+and 874 × 330, the pill up or gone, with an offer in B or nothing there. At 1280 × 720 with the XY pad up the
 receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
 PATCH stop, also as before; a short toast stands free. Nothing is free
 there to move it to.
