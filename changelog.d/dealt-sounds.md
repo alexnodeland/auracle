@@ -13,9 +13,10 @@
   those 400 took over a second to come up, and 56 do now; 170 were a single
   oscillator or noise with little to shape, and 124 are now. Sirens, sour
   detunes, slow swells and bare tones still turn up, less often, and breeding
-  and OFFER lean the same way.
+  and OFFER lean the same way. If slow swells are what you like, your bank
+  takes a little longer to fill with them.
 - **Nothing you have changes.** Your saved sounds, the presets and a patch
   someone sent you sound exactly as they did: what changed is how often a
-  setting is drawn, never what it does. A new session, and a random seed in the
-  address, deal a different set
+  setting is drawn, never what it does. A link with a seed in it deals a
+  different set than it used to
   (`a_session_saved_before_the_draws_were_shaped_opens_unchanged`).

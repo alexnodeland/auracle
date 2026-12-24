@@ -152,6 +152,13 @@ pads and bare sources for it, which were to thin and not to go.
   source is what leaves a player little to shape. If the climb is ever found
   wanting, `ROOT_SOURCE_PROB` is the number to try first.
 
+  That listener dislikes a slow attack, which is part of its head start. **One
+  who likes slow sounds pays for this change**: with the same taste but the
+  attack's sign turned, over 12 seeds, a pool starts level (−0.08 ± 0.05) and
+  after four generations trails by −0.33 ± 0.13 (1.97 against 2.30), because
+  fewer slow sounds are dealt to breed from and the target weighs against them
+  three to one. Its best five are as good (5.79 against 5.65).
+
   With no picks at all between generations, which is not how it is used, both
   sides come to exploit what the fit has wrong: they fill with noise
   this listener dislikes, and stop climbing after three generations. A shaped
