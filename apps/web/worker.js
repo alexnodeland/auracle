@@ -3614,9 +3614,10 @@ async function drainNow() {
   }
 }
 
-// One of the engine's two files, on its way (`loading`). Lost, the error says
-// which and is marked `lost`, so main can tell a file that did not arrive from
-// an engine that did and would not run (`boot_failed`, #629).
+// A file the engine starts from (its glue, its binary, words.js for the names
+// of knobs), on its way (`loading`). Lost, the error says which and is marked
+// `lost`, so main can tell a file that did not arrive from an engine that did
+// and would not run (`boot_failed`, #629).
 async function engineFile(name, loading) {
   try {
     return await loading;

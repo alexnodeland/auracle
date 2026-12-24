@@ -385,25 +385,28 @@ test("AU-S9: importing a profile over an existing log asks first, and exports th
 const LOST_LINE = "Auracle didn’t load. Check your connection, then reload.";
 // The third is a request kept from the engine. With PERFORM lost the engine
 // is well, and whether it came up before the loss was heard would be a race:
-// it is kept from starting, so the veil is up.
+// it is kept from starting, so the veil is up. The fourth is whose request is
+// lost, where the page and the engine's worker both ask for the file.
 const NEEDED = [
   ["the page's own script", /\/main\.js$/],
   ["the stylesheet", /\/style\.css$/],
   ["a module", /\/taste-geom\.js$/],
   ["the engine's worker", /\/worker\.js$/],
   ["the engine", /\/auracle_wasm_bg\.wasm$/],
+  ["the engine worker's words.js", /\/words\.js$/, [], /\/worker\.js/],
   ["PERFORM", /\/perform\.js$/, ["init"]],
 ];
 
 /** Reset every request for `file` while `when(loads)` holds, `loads` being how
- *  many times the app's page has been asked for. */
-async function lose(page, file, when = () => true) {
+ *  many times the app's page has been asked for; of a script `from`, only
+ *  those it makes (a module's import names it as the referrer). */
+async function lose(page, file, when = () => true, from = null) {
   const app = { loads: 0, lost: 0 };
   page.on("request", (req) => {
     if (req.isNavigationRequest() && new URL(req.url()).pathname === "/") app.loads++;
   });
   await page.route((url) => file.test(url.pathname), (route) => {
-    if (!when(app.loads)) return route.continue();
+    if (!when(app.loads) || (from && !from.test(route.request().headers().referer || ""))) return route.continue();
     app.lost++;
     return route.abort("connectionreset");
   });
@@ -432,7 +435,7 @@ const paintedThere = (page) => page.evaluate(() => {
   });
 });
 
-for (const [what, file, kept = []] of NEEDED) {
+for (const [what, file, kept = [], from] of NEEDED) {
   test(`a start with ${what} lost says so once on the loading screen, with RELOAD, and leaves the saved session as it was`, async ({ page, app }) => {
     const saved = { v: 2, session: JSON.stringify({ probe: "a session" }), ui: { stars: [], cut: [], probe: "seeded-by-test" } };
     // Before any page is open: made on one, it would hold on that page alone.
@@ -440,7 +443,7 @@ for (const [what, file, kept = []] of NEEDED) {
     await page.route("**/__seed", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>seed</title>" }));
     await page.goto("/__seed");
     await idb(page, "put", "state", saved);
-    const seen = await lose(page, file);
+    const seen = await lose(page, file, undefined, from);
     await serverAnswers(page);
     await app.boot({ wait: false });
 
@@ -495,11 +498,11 @@ test("with the stylesheet lost the message is all there is to read", async ({ pa
   await expect(page.locator("#boot-sub")).toBeHidden();
 });
 
-for (const [what, file] of NEEDED.slice(1, 5)) {
+for (const [what, file, , from] of NEEDED.slice(1, 6)) {
   test(`${what} lost once is asked for again by itself, and the app starts`, async ({ page, app }) => {
     // The question itself, which `serverAnswers` keeps from the server.
     expect((await page.request.head("/")).ok()).toBe(true);
-    const seen = await lose(page, file, (loads) => loads < 2);
+    const seen = await lose(page, file, (loads) => loads < 2, from);
     await serverAnswers(page);
     await app.boot({ wait: false });
     await app.booted();

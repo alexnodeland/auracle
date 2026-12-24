@@ -2014,7 +2014,8 @@ which comes before the first file it hears of):
     script that did not arrive (or cannot be read), and an `ErrorEvent` with
     a message for one that threw;
   - the engine lost: a `boot_failed` marked `lost`, which `worker.js` puts on
-    its two files (`engineFile`) when one did not arrive;
+    the files it starts from (`engineFile`: the glue, the binary, and
+    `words.js`, which names a rack's knobs) when one did not arrive;
   - the modules it waits for later and cannot do without (`needed`:
     `live-audio.js` with the engine's two files it reads for the voices, and
     `perform.js`).
