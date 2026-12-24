@@ -10,7 +10,7 @@ proposed copy.
 
 | Question | Answer |
 | --- | --- |
-| **1. Locks** | A lock is an observation in the grammar program. It holds the knobs, settles on the same law, leaves an unlocked walk alone, and takes a mostly locked walk from 160 renders to 40 or fewer, 3 to 6 times less CPU. A second kind of lock, "keeps its value while it is there", fixes LOCK KNOBS (#668): on `main`, four in five children of a preset are its own audio; with it, none. |
+| **1. Locks** | A lock is an observation in the grammar program. It holds the knobs, settles on the same law, leaves an unlocked walk alone, and takes a mostly locked walk from 160 renders to 40 or fewer, 3 to 6 times less CPU. A second kind of lock, "keeps its value while it is there", fixes LOCK KNOBS (#668): on `main`, four in five children of a preset are its own audio; with it, none. **LOCK KNOBS ships as something else**, by the maintainer's decision: it keeps the modules too and leaves only the empty modulation slots free ([Keep my sound, add movement](#keep-my-sound-add-movement)). |
 | **2. How far** | Yes, with what the engine has: `TowardFitness` aimed at the walk's own seed. Three stops, γ = 1, 0.2 and 0 (today), land 1.1, 2.6 and 5.3 from the parent, each about double the last, in that order for 90% of parents. The same three hold for PERFORM's OFFER. They are distances in **sound**, typical and not guaranteed. Nothing past today is worth offering. |
 | **2. Toward another sound** | Yes, by moving the target along the way from A to B, not by pulling harder. The pool's own nearest sound to each stop already stands 0.26, 0.51, 0.66 and 0.80 of the way for stops at a quarter, a half, three quarters and all; a walk from it lands nearer the spot, at 0.23, 0.52, 0.72 and 0.92. It goes where it says; it does not make better sounds. |
 | **3. What may change** | Knobs, modules (which and how many, together) and modulation, in any mix, with no leaks in 120 walks each. "Add and remove" apart from "swap" is not something a walk can do now. |
@@ -27,6 +27,8 @@ boxes of section 3.
 `crates/auracle-session/examples/steering.rs`, native, `--release`, one frozen
 build for both sides of every comparison, on an Apple M3 Max that other suites
 were using. Run it with no arguments for its commands.
+The arms for sections 4 and 5 and for the long-tailed coordinates are not in it
+any more: they are in the file at 12219baf (PR #680).
 
 - **The harness is the engine's walk.** It rebuilds `run_walk` with the hooks a
   control would need. With none set it returned `run_walk`'s child 160 times of
@@ -87,8 +89,8 @@ its density goes to the likelihood, which this target does not temper. The one
 thing it needs is `GenomePrior::trace_of` leaving the held sites out, or scoring
 the seed is an error.
 
-That gives two promises where there was one, and the walk's job now carries
-both:
+That gives two promises where there was one, and the walk's job, as first built,
+carried both:
 
 | | `WalkJob.locked` | `WalkJob.kept` |
 | --- | --- | --- |
@@ -104,7 +106,7 @@ without. That rule alone, on today's locks, is not the fix: 79% silent becomes
 41%, and 27 ± 7% of a pool sound's children turn silent, their only change the
 depth of a slot still empty.
 
-**Every knob kept, as shipped here, is what the table above measured**: the
+**Every knob kept, as first built, is what the table above measured**: the
 harness's walk and `run_walk` with `kept` returned the same child 20 times of
 20 on four pools.
 
@@ -122,7 +124,11 @@ harness's walk and `run_walk` with `kept` returned the same child 20 times of
   locked value both have; let addresses come and go). A module goes in one step
   and comes back in another with new knobs: 18 ± 3% of its children had one.
 
-### What shipped (#668)
+### What was built first (#668)
+
+Reviewed, and replaced before it merged: `kept`, `locks.js` and the second
+promise are gone, and the section after this says what took their place. The
+other points stand.
 
 - **The app says which promise a lock makes** (`apps/web/locks.js`). LOCK KNOBS
   sends `kept`; a dot, the ▢ and LOCK WIRING send `locked`. A hand's lock is the
@@ -152,9 +158,75 @@ that returned a child that measures differently from its parent:
 | Values kept: walks that gave another sound | **98 ± 2%** | 98 ± 2% |
 | renders a walk | 40 | 40 |
 
-**Still open: PERFORM's OFFER.** Its walk takes one list, so LOCK KNOBS still
-holds every module there. Over 64 offers from four pools with every knob locked,
+**Left open there: PERFORM's OFFER.** Its walk took one list, so LOCK KNOBS still
+held every module there. Over 64 offers from four pools with every knob locked,
 31 ± 6% gave another sound; with the values kept, all of them did.
+
+### Keep my sound, add movement
+
+**The first fix answered the wrong question.** It made sure ⚡ after LOCK KNOBS
+came back with *another* sound, and did it by letting the modules go: the
+middle child of a preset was 5.3 from its parent, as far as an unlocked ⚡'s. A
+player who presses LOCK KNOBS has a sound to keep. Asked which of three
+meanings it should have (2026-12-24), the maintainer chose this one: ⚡ keeps
+every module and every locked knob, and can only add something that moves the
+sound. Nobody had judged the three by ear.
+
+**What it is.** One list again. LOCK KNOBS locks every module and every knob,
+but not an empty modulation slot or the depth it would have. Two leaks had to
+close: with the knobs alone locked, a fold could become a comp (it has the same
+two knobs), and a place with no knob could grow a voice.
+
+**A longer walk finds no more.** The same 84 parents a row (seven presets and
+the seven best sounds of each of six pools, three listeners, every count from
+one walk on a cold memo), by how long the one walk is, before the saving below:
+
+| Steps | 42 | 81 | 120 | 162 | 201 | 240 | 321 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Another sound, of 84 | 52 | 53 | 53 | 58 | 53 | 56 | 58 |
+| Renders a walk | 31 | 61 | 91 | 123 | 152 | 182 | 244 |
+
+Twelve of the 84 have no empty slot, so 72 is the most there could be. A step
+takes a modulator out as readily as an earlier one plugged it in, and by 42 steps
+a walk is as likely as it will ever be to stop with one in.
+
+**Going again does.** A walk that found nothing goes again, up to three times
+(`FILL_WALKS`). And a step that moves the depth of a slot nothing is in is no
+longer rendered: it was about a quarter of the renders, for nothing anybody
+could hear. As it ships, with 95% intervals from resampling pools and then
+parents:
+
+| 84 parents | Another sound | Unchanged | Silent | Renders | CPU seconds |
+| --- | --- | --- | --- | --- | --- |
+| Nothing locked | 100% | 0% | 0% | 37 [36, 37] | 4.4 [3.5, 5.4] |
+| **LOCK KNOBS** | **76% [64, 87]** | 24% [13, 36] | 0% | 30 [25, 36] | 3.9 [2.7, 5.1] |
+| the 72 with an empty slot | 89% [76, 99] | 11% [1, 23] | 0% | 35 [30, 41] | 4.5 [3.3, 5.8] |
+| ⚡ again on the child, with its locks (64) | 97% [88, 100] | 3% [0, 12] | 0% | 34 [33, 36] | 4.6 [3.7, 5.7] |
+| LOCK KNOBS and LOCK WIRING | 0% | 100% | 0% | 0 | 0 |
+| OFFER, nothing locked | 100% | 0% | 0% | 18 [18, 19] | 2.0 [1.7, 2.5] |
+| **OFFER, LOCK KNOBS** | **79% [69, 88]** | 21% [12, 31] | 0% | 15 [12, 17] | 1.8 [1.4, 2.3] |
+
+- **It keeps the sound.** In the 64 children, 528 modules of 528 and 2,378 locked
+  addresses of 2,378; in the 66 offers, 540 of 540 and 2,427 of 2,427.
+- **It is a small change:** the middle child is 0.86 from its parent (section 2's
+  unit), against 5.7 with nothing locked. A quarter are under 0.2, which may be
+  hard to hear.
+- **⚡ again can change what the first ⚡ added,** which no lock is on.
+- **A sound with no empty slot always comes back unchanged,** and the app says
+  only that. Five of the 62 presets have none.
+- **PERFORM's OFFER is no longer open.** It takes the same list, goes again the
+  same way, and is checked, as ⚡ is, to be another sound than the one in hand.
+- **With nothing locked, nothing changed.** 52 walks, 20 offers and 5 whole
+  generations from five taught pools are the same bytes as `main`'s (3eada5f7).
+- **Locks set by hand mean what they did.** Against the first build, 364 walks
+  under seven sets of them (a dot, a ▢, LOCK WIRING, every knob's dot, and
+  mixes) are the same, and so are 131 of 140 offers. The other nine, all with
+  every knob's dot set, had been offers of a sound that measures the same as the
+  one in hand. Those are no offer now.
+- **A session saved with the old LOCK KNOBS on** has every knob locked, the empty
+  slots' depths among them, and no module. It means what it meant when it was
+  saved. Pressing LOCK KNOBS again adds the modules but lets go of nothing, so
+  the depths stay locked, at 0 in a preset. CLEAR LOCKS first, then LOCK KNOBS.
 
 ### What it saves
 
@@ -552,12 +624,13 @@ finer choice under modules is honest too: **keep the shape** (S alone).
 "Add and remove" by itself is not: 88 to 100% of its children also have a
 different kind of module in a place the parent had filled.
 
-All of it is lock sets read off the seed. The held classes are
-`WalkJob.kept` (section 1), which already keeps knobs or modules at their
-values. The two rules for addresses the seed does not have (no place added or
-lost, no modulator on a new module) are a presence test on the patch, like the
-one a lock has, and are in the harness only. No new kind of constraint reaches
-fugue-evo.
+All of it is lock sets read off the seed. The held classes are `WalkJob.kept`
+(section 1), which already keeps knobs or modules at their values (it did when
+this was written; it was taken out before it merged, and what it did is
+`HeldGrammar` with no address made to stay). The two rules for addresses the
+seed does not have (no place added or lost, no modulator on a new module) are a
+presence test on the patch, like the one a lock has, and are in the harness
+only. No new kind of constraint reaches fugue-evo.
 
 ## 4. Curiosity
 

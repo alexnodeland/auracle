@@ -84,10 +84,10 @@ the UI, each held at the value the seed has there. The grammar is a program, and
 a locked address is *observed* in it rather than sampled, so a walk never
 proposes one and [locking is exact](../search/locks.md).
 
-An address can go, though, when the module it is on does, and a lock says which
-of two things that means. Either it **stays**: a patch without it is outside the
-target, and its module can't go. Or it **keeps its value** while it is there:
-its module may be swapped or go, and comes back with its knobs as they were.
+An address can go, though, when the module it is on does, so a lock also says it
+**stays**: a patch without it is outside the target. That holds a module whose own
+addresses are locked, and lets one with only a knob locked be swapped for another
+that has that address.
 
 One limit: a structural move can grow a brand-new address *inside* a locked
 module, one the seed does not have, so it cannot be in $\mathcal{L}$. A lock is a

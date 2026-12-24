@@ -232,30 +232,38 @@ again from the signal chain instead.
      knob, or press <kbd>L</kbd> on it;
    - select a module and press <kbd>L</kbd>, or click its **▢**, to lock the
      whole module; a locked module's edge is solid amber;
-   - in **⚡ EVOLVE FROM THIS**'s **▾**, press **LOCK KNOBS** or **LOCK
-     WIRING** to lock every knob, or the whole structure.
+   - in **⚡ EVOLVE FROM THIS**'s **▾**, press **LOCK KNOBS** to keep the sound
+     you have and let ⚡ add movement to it, or **LOCK WIRING** to lock the whole
+     structure.
 2. Press **⚡ EVOLVE FROM THIS**.
 3. Play the child when it lands at the top of the bank.
 
 Breeding then changes everything except what you locked. **CLEAR LOCKS**, in
 the same ▾, releases them all.
 
-The two kinds of lock differ in what they leave free:
+What each lock holds:
 
-- **A lock you set on a knob or a module** also holds the module there: it
-  won't be taken out, or swapped for one without that knob. LOCK WIRING holds
-  every module.
-- **LOCK KNOBS** holds every knob where you have it, and leaves the modules
-  free. Breeding may swap one, add one, or take one out, and one that comes
-  back has its knobs where they were. Breeding sets the knobs of whatever it
-  adds, and the *mod depth* of an empty slot it plugs a modulator into.
+- **A knob you lock** keeps its value, and its module stays, or is swapped only
+  for one that has the same knob. A filter whose cutoff is locked stays a
+  filter; many modules have a *mod depth*, so a lock on that alone lets one
+  become another.
+- **A module you lock** stays, with its knobs. **LOCK WIRING** holds every
+  module.
+- **LOCK KNOBS** holds every knob and every module, and leaves one thing free:
+  the empty modulation slots, with the *mod depth* of each. So ⚡ can only add
+  something that moves the sound, such as an LFO, and set how far it goes. When
+  it finds nothing it looks again, up to three times in all. A sound with no
+  empty slot has nowhere to add anything. The child keeps your locks, but what
+  ⚡ added to it isn’t locked: press LOCK KNOBS again to hold that too.
 
-To keep the modules too, press LOCK WIRING as well, then unlock the knobs you
-want bred. With every knob and the wiring locked, nothing is left to change.
-PERFORM’s OFFER holds the module of every lock, LOCK KNOBS’s included.
+With LOCK KNOBS and LOCK WIRING both pressed, nothing is left to change. To
+breed a few knobs and nothing else, press both, then unlock those knobs.
+PERFORM’s OFFER keeps to the same locks.
 
-⚡ never hands you the sound you pressed it on. When a walk ends on that same
-sound, its toast says it *came back unchanged*.
+When ⚡ finds nothing, or only a patch that plays exactly the same audio, it adds
+nothing to the bank and its toast says the sound *came back unchanged*. A sound
+with something random in it (NOISE, S&H RAND) can still come back as a new one
+you can’t tell from it: its noise can fall another way when the patch changes.
 
 The button reads **⚡ EVOLVING…**, and the job slot in the menu bar shows
 *⚡ evolving Soft Pad* with **STOP**, which drops the walk and adds nothing;
@@ -281,9 +289,8 @@ engine itself. There it can’t be stopped, and the job slot shows no STOP.
 
 A lock is a set of exact addresses in the patch. The search treats the value
 at each one as given, as it would something it had seen, and never proposes
-another: every step it takes is on something you left free. A lock you set
-yourself also rules out any patch without its address, which is what holds the
-module there.
+another: every step it takes is on something you left free. It also rules out
+any patch without a locked address, which is what holds the module there.
 
 One limit: a structural change can grow a brand-new address inside a locked
 module, because no lock was set on it. A lock is a promise about addresses, not

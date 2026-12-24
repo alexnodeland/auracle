@@ -91,11 +91,11 @@ Two loops share one pool of patches.
    `refine_from_absorb` / `refine_from_walk`), with locks; its seed is
    exempt from eviction while the job is out. A lock is an observation in
    the grammar program (`HeldGrammar`), so a walk never proposes a locked
-   site, and it makes one of two promises: `WalkJob::locked` stays, its
-   module with it (a hand's lock, LOCK WIRING); `WalkJob::kept` keeps its
-   value while its module is there (LOCK KNOBS;
-   `refine_from_keeping_job` takes both). A walk that ends on its seed's own
-   audio is `no_move`, whatever was locked. Before a generation opens,
+   site, and a patch that lost one is outside the target, so its module stays
+   too. LOCK KNOBS locks everything but the empty modulation slots and their
+   depths, and a walk that finds nothing to put there goes again, up to
+   `FILL_WALKS` times. A walk that ends on its seed's own audio is `no_move`,
+   whatever was locked, and so is an offer's. Before a generation opens,
    `next_seeds` names its parents and `may_replace` the members its end
    could retire.
 

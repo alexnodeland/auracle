@@ -155,7 +155,8 @@ That happens now and then. When it keeps happening:
   Check the budget beside the guess in PATCH.
 - **Everything is locked** on the sound you pressed ⚡ on. Locks are exact, and
   **LOCK KNOBS** with **LOCK WIRING** leaves breeding nothing to change. LOCK
-  KNOBS alone leaves the modules free
+  KNOBS alone leaves it the empty modulation slots, so on a sound with none it
+  has nothing to change either
   ([what each lock holds](./rack.md#locks-and-evolving-from-here)).
 - **The pool is nearly all saved.** Saves are capped at a quarter of the pool,
   but it’s worth checking if you have been saving a lot.

@@ -168,9 +168,9 @@ from one level to the next.
 
 ### Lock
 
-Holding a knob, a module, or the whole wiring, so breeding can’t touch it. A
-lock you set on a knob or a module keeps the module there too. **LOCK KNOBS**
-holds every knob where it is and leaves the modules free
+Holding a knob, a module, or the whole wiring, so breeding can’t touch it.
+**LOCK KNOBS** holds every knob and every module, and leaves only the empty
+modulation slots free, so ⚡ keeps your sound and adds movement
 ([what each lock holds](./rack.md#locks-and-evolving-from-here)).
 
 ### LUFS

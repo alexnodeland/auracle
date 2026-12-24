@@ -278,7 +278,7 @@ these properties explicitly.
 - **Evolving with every knob and the wiring locked finds nothing to change.**
   Every site is held, so the walk ends at once where it began. The UI says so
   ("loosen some locks"). Expected, not a bug. LOCK KNOBS alone leaves the
-  modules free, and breeds a sound you can hear the difference in.
+  empty modulation slots free, so a sound with none comes back unchanged too.
 - **The closed-loop test scores the *best* lens.** With K lenses and a unimodal
   synthetic user, lens 0 is not the one that learned the user; asserting on it
   fails for the wrong reason.

@@ -1,9 +1,9 @@
 # Locks as conditional refinement
 
 <p class="lede">A locked site is observed instead of sampled, so locking is
-exact rather than heuristic: the walk runs on the conditional posterior. A lock
-makes one of two promises, and the two differ only in what may happen to its
-module.</p>
+exact rather than heuristic: the walk runs on the conditional posterior. LOCK
+KNOBS locks everything but the empty modulation slots, so that all a walk can do
+is add something that moves the sound.</p>
 
 ## The claim
 
@@ -43,48 +43,60 @@ Two things follow, and nothing in the kernel changes for either.
 
 A lock used to be a check outside the kernel: propose at any site, render, then
 drop the proposal if it touched a locked address. The law was the same. Its
-cost was a step for every refusal, and it could make only the first of the two
-promises below.
+cost was a step for every refusal.
 
-## Two promises
+### An address stays
 
-| | Stays (`locked`) | Keeps its value (`kept`) |
-|---|---|---|
-| Says | The address is in every state, at its value | Wherever the address is, it has its value |
-| Is | The observation, and $-\infty$ for a patch without the address, refused before its render | The observation alone |
-| Its module | Can’t go, nor be swapped for one without that address | May be swapped or go, and comes back with its knobs as they were |
-| Set by | A knob’s dot, a module’s ▢, **LOCK WIRING** | **LOCK KNOBS** |
+An address goes when its module does, so a value held is only half of a lock.
+The other half is a condition on the patch: one without a locked address has
+probability zero ($-\infty$ in the target), and is refused before its render.
+Together they say that **every locked address is in every state, at its value**.
 
-The second is a restriction on **patches**: each one the walk can stand on has
-the locked value wherever it has the address. A rule on the step alone (refuse
-one that changes a value both sides have) would not say that. The module could
-go in one step and come back in another with new knobs, neither step having
-changed a value both sides had.
+What that means for a module depends on which of its addresses are locked:
 
-**LOCK KNOBS makes the second** because the first, on every knob at once, holds
-every module in place, since each module’s knobs would go with it. All a walk
-could then do was plug modulators into empty slots, and a preset’s empty slots
-have their depth at 0, where a modulator is not heard. Most children of a preset
-were its own audio, to the last digit
-([#668](https://github.com/alexnodeland/auracle/issues/668)).
+- **Its own** (`#leaf`, and `#op` or `#src`, which a module’s ▢ and LOCK WIRING
+  lock): it can’t go, nor be swapped for another.
+- **A knob’s**: it can’t go, nor be swapped for one *without that address*.
+  Several kinds of module share a knob’s name (`#mdepth`, `#oct`, `#det`,
+  `#smix`, `#thresh`), so a lock on a *mod depth* alone lets a filter become
+  another effect with a mod depth, which then has that depth.
 
-An address in both lists stays. PERFORM’s walks take one list, and hold every
-lock the first way, LOCK KNOBS’s included.
+## LOCK KNOBS
 
-### The depth of an empty slot
+**LOCK KNOBS** locks every module and every knob, but for each empty modulation
+slot (`#mod`) and the depth it would have (`#mdepth`). So the patch stays whole,
+and all a walk can do is plug a modulator into an empty slot, set it, and set how
+far it goes ([#668](https://github.com/alexnodeland/auracle/issues/668)).
 
-A modulation slot with nothing in it still has a depth, a knob that sets
-nothing yet. LOCK KNOBS names it with the rest, and the walk is free to move it
-all the same, so that a modulator it plugs in can be heard. A slot still empty
-at the end has its depth put back where the player had it.
+- **The modules’ own addresses are in it** because knobs alone leak: a fold can
+  become a comp, which has a threshold and a mod depth too, and a place with no
+  knob (SILENCE) can grow a voice.
+- **The depth is not**, because a preset’s empty slots have their depth at 0. A
+  lock there would let a modulator in and keep it silent. The depth sets nothing
+  while its slot is empty, so a slot still empty when the walk ends has its depth
+  put back where the player had it.
+- **A slot that is locked** can’t be filled, so its depth is locked with the
+  rest. Pressed with LOCK WIRING, in either order, that leaves nothing free: the
+  walk has nothing to do, and the sound comes back unchanged.
 
-It is free only while the slot can be filled. With the wiring locked as well
-none can, and the depth is held like any other knob: free, it would be the one
-thing left to move, and nobody hears it.
+**A walk that finds nothing goes again**, up to `FILL_WALKS` (3) times. Going
+again works where walking longer does not, because a step takes a modulator out
+as readily as an earlier one plugged it in. From 72 sounds with an empty slot,
+one walk of 42 steps ended on another sound 52 times, and one of 321 steps 58.
+Three walks of 40 at most did 64 times. A step that moves the depth of a slot
+nothing is in costs no render, so all of it costs about what one walk with
+nothing locked does (30 renders against 37).
 
-### What the walk adds
+A sound with no empty slot has nowhere to add anything, and always comes back
+unchanged. So does one where everything the walks tried was silent, or suited
+your taste less than leaving the slot empty.
 
-Every walk adds a set of its own, of the first kind: the `#input` of each
+PERFORM’s OFFER is the same walk under the same locks, and goes again the same
+way.
+
+## What the walk adds
+
+Every walk adds locks of its own: the `#input` of each
 [AUDIO IN](../genome/grammar.md#audio-in-the-players-input) in its seed. The
 input a node reads is the player’s, so a walk conditions on it as on a
 player’s lock, and the node stays where it was with the input it had. A node
@@ -108,9 +120,14 @@ locked at 0, say. The taste can prefer it all the same, since
 [φ_struct](../features/structural.md) counts modules, and the player would be
 handed the sound they pressed ⚡ on.
 
-So with every knob locked **by hand**, one at a time or a module at a time, ⚡
-often comes back unchanged. Every module stays, and little is left that can be
-heard.
+That is a test on the audio, digit by digit, not on what an ear would tell apart.
+Noise is drawn as the patch plays, so in a sound with something random in it (a
+noise source, a sample and hold) a change nobody hears can still move where the
+noise falls. Such a child measures differently, and is handed over.
+
+With every knob locked **by hand**, one dot at a time, ⚡ often comes back
+unchanged: each knob holds a module that has it, the empty slots’ depths with
+them, and little is left that can be heard.
 
 ## The honest limit
 
@@ -129,17 +146,16 @@ uncovered case.
 
 ## The granularity available
 
-| Control | Locks | Promise |
-|---|---|---|
-| A knob’s lock dot | One parameter address | Stays |
-| A module’s **▢** | Every address currently in that module | Stays |
-| **LOCK KNOBS** | Every parameter address in the patch, but for what a hand has locked already | Keeps its value |
-| **LOCK WIRING** | Every structural address | Stays |
-| **CLEAR LOCKS** | Nothing | |
+| Control | Locks |
+|---|---|
+| A knob’s lock dot | One parameter address |
+| A module’s **▢** | Every address currently in that module |
+| **LOCK KNOBS** | Every address in the patch, but for each empty modulation slot’s `#mod` and `#mdepth` |
+| **LOCK WIRING** | Every structural address |
+| **CLEAR LOCKS** | Nothing |
 
-`refine_from_keeping_job(seed_id, locked, kept)` takes both lists explicitly, so
-a frontend can construct any pair. `refine_from(seed_id, locked)` is the same
-with nothing `kept`.
+`refine_from(seed_id, locked)` takes the set explicitly, so a frontend can
+construct any subset.
 
 ## What this enables
 
@@ -171,5 +187,5 @@ The [decisions log](../design/decisions.md) states this as:
 > values, by observing them in the grammar program. *The walk is on the
 > conditional posterior, so locking is exact rather than heuristic.*
 
-This page is that claim spelled out: what is observed, what each lock promises
-about its module, and where the address-level guarantee stops.
+This page is that claim spelled out: what is observed, what a lock says about its
+module, and where the address-level guarantee stops.

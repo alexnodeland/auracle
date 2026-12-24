@@ -781,7 +781,10 @@ convex. A touch stops the glide where it is.
 `Engine::offer` is the same walk with only the player’s locks, so structural
 moves are allowed: it may add, remove, or replace a module. It is also
 non-inserting. The instrument asks for 20 steps (40 in *roam*) and plays the
-result in the B slot, never as a jump. The Offer pad and Wander ask for this
+result in the B slot, never as a jump. As with ⚡, an offer that
+[measures the same as the sound in hand](./locks.md#another-sound-or-none) is no
+offer, and after LOCK KNOBS one that finds nothing
+[goes again](./locks.md#lock-knobs). The Offer pad and Wander ask for this
 walk. A [search control](#wiring-ridge-support-re-solve) released more than
 $0.3$ from its center (`ASK_AT`, in `perform.js`) asks for an aimed one
 (below), and springs back without moving a knob.
