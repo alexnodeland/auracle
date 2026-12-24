@@ -24,6 +24,8 @@
 // - A tapped module in PATCH opens its sheet, and the tap presses nothing in
 //   the sheet it opened (its own click landed on the sheet once, and pressed
 //   whatever was under the finger: REMOVE MODULE, a MODE).
+// - Every field a finger types in is 16 px (402 × 725), so that Safari does
+//   not zoom the page into it.
 // - A tablet held upright (900 × 1180) gets the whole instrument with its
 //   keys bar and the cross at the stage's edge, and the bank a sheet from the
 //   left behind BANK. It keeps the keybed's letters, which a phone leaves off.
@@ -174,6 +176,7 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
     await expect(page.locator("#bank-list .bank-item[data-id] .bi-name").filter({ hasText: /^\s*Loom\s*$/ }), "one Loom in the pool, opened by both taps").toHaveCount(1);
     await twice(page.locator("#bank-list .bank-item[data-id]:not(.live) .bi-name").first());
     await expect(page.locator("#bank-list input.bi-rename"), "a pool sound's name, being changed").toBeVisible();
+    await expect(page.locator("#bank-list input.bi-rename"), "too small, an iPhone zooms the page into it").toHaveCSS("font-size", "16px");
     await expect(body, "the sheet up for the rename").toHaveClass(/\bbank-open\b/);
   });
 
@@ -279,6 +282,24 @@ test.describe("a tablet held upright, 900 × 1180", () => {
     await expect.poll(async () => (await bank.boundingBox()).x, "the sheet at the left edge").toBe(0);
     expect((await bank.boundingBox()).width).toBeLessThan(900 / 2);
     await expect.poll(() => page.evaluate(PAST_THE_EDGE)).toEqual([]);
+  });
+});
+
+// Safari on an iPhone or an iPad zooms the page into a field whose text is
+// under 16 px as it is tapped, and leaves it zoomed (#656: a style's name).
+// What is held is the size: no engine here zooms a page as Safari's does.
+test.describe("a phone, 402 × 725", () => {
+  test.use({ ...PHONE, viewport: { width: 402, height: 725 } });
+
+  test("every field a finger types in is 16 px, a style's name, the catalog's search and the tempo among them", async ({ page, app }) => {
+    await app.boot({ warmed: false });
+    await app.warmStart();
+    await goLevel(page, "learning");
+    await expect(page.locator(".md-chip-name").first()).toBeAttached();
+    const fields = await page.evaluate(() => [...document.querySelectorAll("textarea:not([readonly]), input:not([readonly]):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])")]
+      .map((e) => ({ field: e.id || e.className, px: parseFloat(getComputedStyle(e).fontSize) })));
+    expect(fields.map((f) => f.field)).toEqual(expect.arrayContaining(["md-chip-name", "nb-q", "bpm"]));
+    expect(fields.filter((f) => f.px < 16)).toEqual([]);
   });
 });
 
