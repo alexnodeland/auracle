@@ -54,7 +54,8 @@ const savedEdit = (app) => saved(app.page, "state-edit");
 const inSession = async (app, id) => JSON.parse((await saved(app.page, "state"))?.session ?? '{"bank":[]}').bank.some((e) => Number(e.id) === id);
 
 /** PATCH with the preset `name` open, and saved as one of the pool's sounds:
- *  an edit goes back on a sound the session beside it has. */
+ *  an edit goes back on a sound the session beside it has. An edit on disk says
+ *  nothing of that session, which on a slow machine is still an earlier one. */
 async function openSaved(app, name, how) {
   await openPreset(app, name, how);
   const id = await onBench(app);
@@ -270,7 +271,7 @@ test("a start on PERFORM opens on the edit, and the voices hold it", async ({ pa
 
 test("an edit kept, or left for another sound, doesn't come back", async ({ page, app }) => {
   await app.boot();
-  await openPreset(app, "Glass Pad");
+  await openSaved(app, "Glass Pad");
   await edit(app);
   // In the record first, so what follows has something to clear.
   await expect.poll(() => savedEdit(app)).not.toBeNull();
@@ -280,7 +281,7 @@ test("an edit kept, or left for another sound, doesn't come back", async ({ page
   await expect(bar(page)).toBeHidden();
   expect(await savedEdit(app)).toBeNull();
 
-  await openPreset(app, "Glass Pad");
+  await openSaved(app, "Glass Pad");
   await edit(app);
   await expect.poll(() => savedEdit(app)).not.toBeNull();
   const kept = await keep(app);
@@ -369,7 +370,7 @@ for (const [what, change, heard] of [
 ]) test(`an edit ${what} is lost alone: the start and the session are as they were`, async ({ page, app }) => {
   await app.boot();
   await app.filled();
-  await openPreset(app, "Glass Pad");
+  await openSaved(app, "Glass Pad");
   await edit(app);
   await expect.poll(() => savedEdit(app)).not.toBeNull();
   const pool = (await app.facts()).ranked.length;
