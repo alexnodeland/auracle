@@ -14,7 +14,7 @@ related_adrs: [4, 9, 11, 12, 13, 17, 18, 25, 27]
 ## Objective
 
 Build [RFC-012](../proposals/012-three-places.md) in steps that each ship
-alone, and lose no function on the way.
+alone, and lose no function on the way. #685 tracks it.
 
 ## Steps
 
