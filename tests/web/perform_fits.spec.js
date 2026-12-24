@@ -540,12 +540,13 @@ const COVERED = () => {
   ];
 };
 
-/** What is wrong with B's line when a module and the one it became are in
- *  it: cut, or past the well or over BLEND. */
+/** What is wrong with B's line when a module, the one it became and the next
+ *  change's first word are in it (173 px: B's column is 100 to 140): cut, or
+ *  past the well or over BLEND. */
 const CHANGE_CUT = () => {
   const line = document.querySelector(".pf-offer-line");
   const was = line.textContent;
-  line.textContent = "chorus → wavefolder";
+  line.textContent = "chorus → wavefolder, mod";
   const range = document.createRange();
   range.selectNodeContents(line);
   const t = range.getBoundingClientRect();
