@@ -18,48 +18,68 @@ alone, and lose no function on the way.
 
 ## Steps
 
-Each is one PR unless it grows past a comfortable review. None starts until
-the phone branches it would collide with are merged.
+Each row is one PR. A control that its own screen's step will remove is left
+alone until then.
 
 | Step | What ships | Done when |
 | --- | --- | --- |
-| 0 | Specs, film scripts and screenshots change level through one helper; toast lanes are read from one list | No spec outside the navigation ones names `.rail-stop`; nothing a player sees changes |
-| 1 | The shared parts, plain, then glass as a switch; every button in the app drawn from them, in place | The roughly 70 rules are the parts plus the rack's own; each control paints at most 36 px and takes a 44 px touch; the frame-time page exists |
-| 2 | The bar, the two depth switches, the keys button, the ⌘K field, ⌥1 to ⌥3; the names in sentence case and *places* for *levels*, in the app, the guide, the reference and the landing page | The rail and the phone's tab bar are gone; hashes, zoom, saved view and ⌘K behave as before |
-| 3 | Perform | One slot for the main action; … holds the rest |
-| 4 | Evolve | One question on screen; Pair and Pool behind a switch |
-| 5 | Taste, then Learning | Map and Learning behind a switch |
-| 6 | Patch | Runs top to bottom on a phone; small controls on the rack |
-| 7 | The sounds: a sidebar when wide, a sheet when not | One list in both |
+| 0 | Specs, film scripts and screenshots change level through one helper; toast lanes come from one list | No spec outside the navigation ones names `.rail-stop`; nothing a player sees changes |
+| 1a | The parts, plain and glass, on a specimen page of their own, with the frame-time page | The parts pass the checks below; the app is untouched |
+| 1b | The text buttons and every Close, from the parts | Six near-copies and eight Closes are one each |
+| 1c | The raised and outlined buttons | Each paints at most 36 px |
+| 1d | The round buttons and segmented switches | |
+| 1e | The rows in the sounds list | |
+| 2a | The header: the sound's capsule, what is running with its Stop, Find, the … menus | The menu bar is gone, and each of its rows has its new home |
+| 2b | The bar, the depth switches, Keys, ⌥1 to ⌥3 and the arrows; the hidden live region | The rail and the phone's tab bar are gone; hashes, zoom and saved view behave as before |
+| 2c | The names in sentence case and *places* for *levels*, in the app, the guide, the reference and the landing page | Queued with 2b, so a player never meets both |
+| 3 | Perform | One main action; … holds the rest |
+| 4 | The sounds: a sidebar when wide, a sheet when not | One list in both |
+| 5 | Evolve | One question on screen; Pool uses step 4's list, and with the sidebar open isn't shown twice |
+| 6 | Taste, then Learning | Map and Learning behind a switch |
+| 7a | Patch's controls | |
+| 7b | Patch top to bottom on a phone | A layout of its own, measured like the others |
 | 8 | Answer, Song, Run, Between, one PR each | Each is off until asked for |
 
-Steps 3 to 7 don't depend on each other once 2 is in. A way can ship as soon
-as its screen has.
+**What can start now:** 1a, the helper half of 0, the ADR amendments, and the
+drawings RFC-012 still owes. **What waits** for the open branches
+(`perform-phone`, `menu-bar-still`, `levels-phone`, `words-clear`): the rest.
+After 2, the screens don't depend on each other, except that 5 needs 4. A way
+can ship as soon as its screen has.
 
 ## Nothing is lost
 
-[The inventory](../notes/shell-2026-12/inventory.md) is the acceptance list.
-A step's PR says where each of its rows went. A row is removed only with the
-maintainer's yes.
+[The inventory](../notes/shell-2026-12/inventory.md) is the acceptance list
+(its line numbers are its own commit's). A step's PR says where each of its
+rows went. A row is removed only with the maintainer's yes.
 
 | Today | Goes to |
 | --- | --- |
-| Rail, phone tab bar, wordmark | The bar; the wordmark still goes home |
+| Rail, phone tab bar, wordmark | The bar; the wordmark and its lamp stay in the header, and on a phone the lamp is in the sound's capsule |
 | Sound in hand and its ▶ | The sound's capsule in the header |
-| Stop (generation, ⚡) | The main action's slot, while it runs |
-| MODEL ⌥ | Stays a hold on ⌥; its button moves into … |
-| TAUGHT n | Learning's switch |
-| Film link | … in each place |
-| Offer, Take | Evolve from this, Take it |
-| Peek | The Yours / Offer switch; B still holds |
+| Rate and save the sound in hand | The top of the capsule's sheet; 1 to 5 and M still work, and so does swiping a row |
+| Rename, compare, record again, cut | A row's …; a group's fold and the walkthrough stay at the list's head |
+| Stop, the job's words, recording, latched notes | Beside the capsule, in every place |
+| MODEL ⌥ | A hold on ⌥; on a touch screen it stays a visible toggle |
+| TAUGHT n | Beside Learning's switch, and in Evolve while you pick |
+| Film link, first-steps pill, ? answers and the lesson | Unchanged; the film link moves into … |
+| Offer and Next, Take | Offer (N passes and grows another), Take it |
+| Peek | The Yours / Offer switch, on Controls only; B still holds |
 | Pass, Keep, Back, Blend | Drawn before step 3 |
-| Wander, XY, arrange, how it works, velocity plays, stage, share, rec | Perform's … |
-| Circuit / face, ↓ patch, what each generation did | Evolve's … |
+| Wander | On the panel, removable in Arrange |
+| XY, stage mode, arrange, velocity plays, share, record | Perform's …; leaving XY and stage stays on screen |
+| How it works, under the hood | One thing in Perform's …, whose rows still open a knob in Patch |
+| Circuit / face, ↓ patch, a card's "put it in your hands", what each generation did | Evolve's … |
+| Next step, see what changed, the guess, how the pair was dealt | Evolve's one sentence |
+| EVOLVE's small map | Stays unless the maintainer says otherwise |
+| Style names, forecasts, all weights, the time track | On Learning and Map themselves |
 | Color by taste, replay, copy as JSON, the math, taste files | Taste's … |
+| Keep as new, pick the edit, undo to as opened | Patch's edit bar, there only while there are edits, with nothing in it filled |
+| Add module, fit, −, +, edge chips, set aside, the model's guess, the module in hand and its sheet | On Patch's canvas, as now |
 | Locks, new patch, legend, layout, detail, bookmarks | Patch's … |
-| Teach strip in PATCH | Drawn before step 6 |
-| Octave, arp, hold, unison, sync, glide, span, MIDI, volume, silence | On the keyboard sheet |
-| Bank tabs, find, stars, save, cut, compare | The sounds list; a row's own … on a phone |
+| The pair inside Patch | Drawn before step 7a |
+| Octave, hold, volume, silence | Always on the keyboard strip |
+| Arp, unison, sync, glide, span, MIDI | The keyboard strip's own … |
+| Warm start, keep-as-new comparison, scope, picture panel, toasts, alarms | Unchanged, drawn from the parts |
 | ⌘K only items | Stay, and … names the ones that belong to a place |
 
 ## Checks every step owes
@@ -67,9 +87,15 @@ maintainer's yes.
 - Chromium, Firefox and WebKit at Safari's real sizes (402 × 725, 375 × 547,
   874 × 330, 667 × 331), a tablet both ways, and a desk; and CI's Linux fonts,
   whose widths differ.
-- Every painted height and touch area measured by a spec, not by eye.
+- Every painted height, and the distance between neighbors under a finger,
+  measured by a spec, not by eye.
 - Glass on and glass off.
-- Contrast on glass over the brightest drawing the app can put behind it.
+- Contrast over solid green, amber and white, in glass and in plain; forced
+  colors; text 25% larger; Tab never landing under the bar
+  (`scroll-padding`).
+- The three speed budgets nearest the screen, on the reference profile. For
+  Evolve that is ▶ after a pick, which takes up to 1.5 s today against 0.1
+  (#221).
 - What describes the screen, changed in the same PR, with its picture.
 
 ## Risks
