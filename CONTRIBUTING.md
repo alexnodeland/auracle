@@ -325,8 +325,9 @@ an alias for notes written before the rename).
    (`make browser-changed`; for `main.js`, the specs of the views your change
    touched). You need not repeat them before you push: your PR's CI runs
    each spec file you added or edited three times (*Burn-in*), as many as
-   fit its runners; its summary lists any it left out, which you run three
-   times yourself (`make browser-changed REPEAT=3`). If you
+   fit its runners; its summary lists any it left out, and any test it had no
+   time to repeat, which you run three times yourself (`make browser-changed
+   REPEAT=3`). If you
    changed Rust that the web app uses, rebuild with `make wasm` and
    smoke-test the instrument (`make serve`, play a patch, watch the console).
 3. Update docs alongside code: `www/reference/` for design decisions and how it
