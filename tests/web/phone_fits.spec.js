@@ -481,12 +481,16 @@ test.describe("a phone's longest captions, from 360 × 640", () => {
     await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY_KEYS.perform, lists: LISTS }), "what does not fit at 844 × 390 with the keys up, no control one way").toEqual([]);
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeHidden();
-    // A line filled to its last character, as shipped: MOTION's on Solo
-    // Flight (its shipped wiring stays the one in hand).
+    // A line filled to its last character, on a sound with a chorus: "chorus
+    // rate +2". Set by hand too, not left to the wiring a preset ships with,
+    // which a new measurement may give another caption.
     await app.unamend();
-    await app.stall("perform_wire");
+    await app.amend({ type: "perform_wired" }, {
+      "data.wiring.2.knobs": ["node#cdepth", "node#crate", "node/0/m#rate", "node/0#mdepth"].map((a) => [a, 0.5]),
+      ...Object.fromEntries(Object.entries(both).map(([k, v]) => [`data.wiring.2.${k}`, v])),
+    });
     await onPerform(page, app, "Solo Flight");
-    await expect.poll(() => captions(page)).toContain("depth · chorus rate +2");
+    await app.engine((timeout) => expect.poll(() => captions(page), { timeout }).toContain("depth · chorus rate +2"), { ms: 60_000 });
     await fits("Solo Flight");
   });
 });
