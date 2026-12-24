@@ -52,7 +52,8 @@ name: Flake hunt
 #
 # About two and a half hours from the engine to the last job, on the job
 # times of 2026-11-01 (the hunt's runners 14 to 22 minutes each, the
-# budgets' 11 to 19, Touch in WebKit 8), and longer on a night a stage
+# budgets' 11 to 19, Touch in WebKit 8, about 15 since shell_phone took on
+# more sizes in 2026-12), and longer on a night a stage
 # waits for runners. Side by side (the hunt four at a time beside the
 # budgets three at a time, up to nine at once) the same jobs come to
 # about an hour and a quarter with no wait; that night, waiting for
@@ -172,7 +173,11 @@ jobs:
   # page there (its `cdpOf` says what that proves and what it does not).
   # Seeded as on the gate, each test three times; a failure is this job red.
   # After the speed budgets, beside their report (the header's stage 5),
-  # whatever they found.
+  # whatever they found. Its two files are about 13 minutes of tests at three
+  # times each (an estimate, 2026-12-24: 5.5 before the phones on their side
+  # and the tablets joined shell_phone), and the runners differ by a factor
+  # of two, so its limits are twice that and more. The two numbers move
+  # together.
   touch-webkit:
     name: Touch in WebKit
     needs: [engine, perf]
@@ -181,9 +186,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.engine.outputs.playwright }}-noble
       options: --ipc=host --init
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
-      AURACLE_GLOBAL_TIMEOUT_MIN: 15
+      AURACLE_GLOBAL_TIMEOUT_MIN: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
