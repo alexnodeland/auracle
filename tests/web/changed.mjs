@@ -62,7 +62,7 @@ export const MODULES = {
   "apps/web/marks.js": ["bank_lineage", "bank_kept"],
   "apps/web/params.js": ["session_seed"],
   "apps/web/warm.js": ["first_run", "faces", "text_fits"],
-  "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk"],
+  "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
   "apps/web/midi.js": ["midi_announced"],
   "apps/web/booth.js": ["booth"],
@@ -78,7 +78,7 @@ export const MODULES = {
   // fixture writes and reads the store through it too (`reuseRenders`).
   "apps/web/render-store.js": ["faces", "farm_close", "evolve_breeds_beside_you", "evolve_generation_timing", "fixture_renders"],
   // The toast lane's queue: main.js's `note` hands it every toast.
-  "apps/web/toasts.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear", "model_view_tag"],
+  "apps/web/toasts.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear"],
   // What waits for the hand: a refit's views over the bank and the maps,
   // and a measurement over PERFORM's controls (`heldOrTouched`).
   "apps/web/hand.js": ["evolve_refit", "taste_marks", "taste_hold", "bank_row", "perform_recentre", "perform_wire_time"],
