@@ -1,6 +1,6 @@
 ---
 title: "The web runtime: threads, lanes and the bench"
-last_updated: 2026-11-01
+last_updated: 2026-12-24
 related_adrs: [1, 2, 7, 12, 15, 17, 18]
 ---
 
@@ -1691,9 +1691,11 @@ bench whose tree is the sound's own again, as opened or as last kept
   saved: page state newer than its session could name a sound the session has
   not got. `idbPut` commits its transaction itself, or Chromium drops a write
   made as the page goes. On a page already hidden a bench reply writes at once.
-- **What is not saved.** An edit still at the engine as the page closes, and one
-  of a sound that joined the pool since the last save, about 2.5 s at most:
-  the edit is on record, and the session beside it has no such sound yet.
+- **What is not saved.** An edit still at the engine as the page closes. One
+  made on a first visit before anything has been saved: there is no record to
+  write it into. And one of a sound that joined the pool since the last save
+  (a preset opened a few seconds ago): the edit is on record, and the session
+  beside it has no such sound yet.
 - **The way back.** On the first `taste_views` the start opens the edit's sound
   in place of the pool's first (`firstSound`), if the session came back and
   still has it. When that open lands, the edit is posted as a redo

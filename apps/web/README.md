@@ -356,7 +356,9 @@ to a pinned `role="alert"` strip that stays until resolved.
   fresh** or reloads under a build that can read it. `idbPut` resolves on
   transaction completion and reports a refused write — a full quota used to
   fail in silence — through the same alert strip. One connection is kept for
-  the life of the page.
+  the life of the page. The bench's edit not kept yet is in `ui.edit`, and is
+  the one part written as the page goes with nothing asked of the engine
+  (`unkept.js`; `docs/architecture/web-runtime.md` § An edit not kept yet).
 
 - **Hit targets are measured, not eyeballed.** Two controls turned out to be
   much smaller than they looked, both because an SVG shape only hit-tests

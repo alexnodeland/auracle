@@ -6,6 +6,9 @@
 //   opens the sound it is an edit of, with the edit on the bench: the same
 //   tree, the edit bar up with one change, the menu bar's "(edited)", a lock on
 //   a module the edit added, and ↺ going back to the sound as it was opened.
+// - Back on the bench it is kept like any edit, and an empty socket it left is
+//   empty still. A start on PERFORM opens on it too, and it is what the voices
+//   hold.
 // - A page out of sight writes the edit with no word from the engine, and one
 //   that lands while it is out of sight as it lands; on a phone, and with
 //   the page closed after that.
@@ -143,6 +146,62 @@ test("a reload right after an edit opens its sound with the edit on the bench: t
   await expect(bar(page)).toBeHidden();
   expect(await benchTree(app)).not.toBe(edited);
   expect(await savedEdit(app)).toBeNull();
+});
+
+test("an edit that came back is kept like any other, its empty socket still empty", async ({ page, app }) => {
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  const id = await onBench(app);
+  const empty = page.locator('#rack-svg .rack-controls g.mod-group[data-kind="silence"]');
+  const source = page.locator('#rack-svg .rack-controls g.mod-group[data-kind="supersaw"]');
+  await source.focus();
+  await source.locator(".mod-menu-btn").click();
+  await page.locator("#ctx-menu .cm-item").filter({ hasText: /^set aside/ }).click();
+  await settled(app);
+  await expect(empty).toHaveCount(1);
+  await app.reload();
+  await opened(app);
+  await expect(page.locator("#pt-ed-n")).toHaveText("1 change");
+  await expect(empty).toHaveCount(1);
+  await expect(page.locator("#rack-play")).toBeDisabled();
+  await page.locator("#pt-revert").click();
+  await settled(app);
+  await expect(empty).toHaveCount(0);
+  await expect(page.locator("#rack-play")).toBeEnabled();
+
+  await edit(app);
+  await app.reload();
+  await opened(app);
+  const edited = await benchTree(app);
+  await page.locator("#improve-check").check();
+  await page.locator("#rack-commit").click();
+  const kept = await app.reply("committed");
+  expect(kept.id).toBeGreaterThan(id);
+  await expect(bar(page)).toBeHidden();
+  expect(await benchTree(app)).toBe(edited);
+  await expect.poll(() => savedEdit(app)).toBeNull();
+});
+
+test("a start on PERFORM opens on the edit, and the voices hold it", async ({ page, app }) => {
+  // What the voices were last handed (live-audio.js `setPatch`).
+  await page.addInitScript(() => {
+    const post = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (m, ...rest) {
+      if (m?.type === "patch") window.__voiced = m.tree;
+      return post.call(this, m, ...rest);
+    };
+  });
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await edit(app);
+  const edited = await benchTree(app);
+  await app.level("perform");
+  await app.reload();
+  await opened(app);
+  await expect(page.locator("#view-perform")).toBeVisible();
+  await expect(page.locator("#live-label")).toHaveText("Glass Pad (edited)");
+  expect(await benchTree(app)).toBe(edited);
+  await expect.poll(() => page.evaluate(() => window.__voiced)).toBe(edited);
 });
 
 test("an edit kept, or left for another sound, doesn't come back", async ({ page, app }) => {

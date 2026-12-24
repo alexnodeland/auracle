@@ -41,8 +41,9 @@ It is kept as you play:
 | Taste over time | What the model posted at each of your last 200 moments (picks, stars, cuts, redraws): TASTE’s track and LEARNING’s **REPLAY**. A reset clears it, and a taste file doesn’t carry it |
 
 An edit is saved within a few seconds of your last change, and at once when you
-leave the page or put it in the background. A change the engine hasn’t answered
-yet as you close the page isn’t saved. If the sound you were editing is no
+leave the page or put it in the background. Two things are not: a change the
+engine hasn’t answered yet as you close the page, and an edit to a sound that
+joined the pool only seconds before. If the sound you were editing is no
 longer in the pool, or a later version can’t read the edit, the edit is lost
 and the rest of the session is not.
 
