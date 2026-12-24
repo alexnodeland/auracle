@@ -5517,16 +5517,17 @@ window.addEventListener("resize", () => positionToastLane());
 // With no line to take it stands aside (`.aside`): unseen, its words still a
 // status, and MODEL's lit LED and what the view draws say the view is up. So
 // it does over PATCH, where the belief line, which only this view shows,
-// says what the model makes of the sound; over PERFORM with the keys up once
-// the pill has gone; and while the focus is in the line (EVOLVE's *see what
-// changed ▸*), which must not vanish from under it.
+// says what the model makes of the sound; over PERFORM, with the keys up or
+// scrolled until its lines are out of sight, once the pill has gone or while
+// it says its closing line; and while the focus is in the line (EVOLVE's *see
+// what changed ▸*), which must not vanish from under it.
 //
 // It never stands over a control, a word or a picture (`underTheTag`): it
 // used to stand centered under the bar whatever was there, over KEEP and
 // BACK at 1440 × 900 and each level's title on a phone. It takes no pointer
 // and nothing is under a hand on it, so it is placed again whenever the page
 // under it changes: a watched part's size, a scroll, a toast coming or
-// going, the level landing.
+// going, the pill's words, the level landing.
 const TAG_LINES = {
   evolve: ["#view-evolve .teach"],
   taste: ["#taste-sub", "#view-taste .lv-title"],
@@ -5594,13 +5595,16 @@ function tagPlace(tag) {
 }
 
 /** The lines the tag may take now, the one the player needs least first:
- *  none where PATCH's belief line speaks. */
+ *  none where PATCH's belief line speaks, and not the first steps' pill
+ *  while a toast is up or it says its closing line, which is said once
+ *  ever and is up seven seconds: holding MODEL, the last step, brings it up
+ *  with the view. */
 function tagLines() {
   const shown = (el) => !!el && el.getClientRects().length > 0;
   if (currentView === "patch" && shown($("belief")) && $("belief").textContent.trim()) return [];
   return (TAG_LINES[currentView] || [])
     .map((s) => document.querySelector(s))
-    .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && $("toasts")?.firstChild));
+    .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && ($("toasts")?.firstChild || el.querySelector(".pf-step.all"))));
 }
 
 /** In the menu bar, in the gap between two of its parts nearest its middle,
@@ -5699,8 +5703,8 @@ function watchModelTag() {
 window.addEventListener("resize", () => placeModelTag());
 document.querySelector(".stage")?.addEventListener("scroll", tagLater, { capture: true, passive: true });
 // Before the next frame, so a toast is never seen over the tag in the pill's
-// place.
-if ($("toasts")) new MutationObserver(() => placeModelTag()).observe($("toasts"), { childList: true });
+// place, nor the pill's closing line kept unseen under it.
+for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => placeModelTag()).observe(el, { childList: true });
 
 // A toast whose undo can no longer fire must not offer it. When the window has
 // closed (a pick or a cut is in the log) the button simply goes: it used to

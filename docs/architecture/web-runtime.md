@@ -192,29 +192,30 @@ unit-tested (`tests/levels.test.mjs`):
 
 ### The model view
 
-Holding ⌥ (220 ms, `MODEL_HOLD_MS`) or pressing **MODEL** (`#model-btn`,
-280 ms for a hold) raises what the model believes over whatever level shows
+Holding ⌥ (220 ms, `MODEL_HOLD_MS`) or pressing **MODEL** (`#model-btn`, 280
+ms for a hold) raises what the model believes over whatever level shows
 (Plan-008 §2.5). `shell.js` owns the gesture and the DOM: `body.model-view`,
 MODEL's `aria-pressed` (true only for a tapped view), and the tag
-(`#model-tag`, a status; its words are `host.modelTag()`, `words.modelTag`
-from the counts TASTE's line uses). Where the tag stands is main.js's
-(`placeModelTag`, #525): in the menu bar, in the gap between its parts
-nearest its middle with the bar's own gap on each side, where one is wide
-enough (every level at 1440 × 900 and on a phone on its side at 874 × 330);
-else in the place of the level's own line, the first of `TAG_LINES` showing
-(EVOLVE's pips and question, TASTE's and LEARNING's count or, with a phone's
-keys up, their title, PERFORM's blurb, its status line or, on a narrow phone
-on its side at a sound with no blurb, its name and share button, PATCH's
-name). The
-line takes `.under-tag` while the tag says its words there and gives it up
-once it has (the view down, or a tapped view's words settled away:
-shell.js's `host.modelTagSettled`). It is unseen by opacity, not
-`visibility`, so nothing moves and it stays in the accessibility tree; a
-link or a button in it is hidden, so nothing unseen can be tabbed to. It
-returns only as the tag's fade ends (`.tag-line`), so the two are never read
-through each other. On PERFORM with a small phone's keys up no line is left, and the
-guide pill makes way instead; not while a toast is up, which may need the
-pill's place itself (Toasts, below).
+(`#model-tag`, a status; its words are `host.modelTag()`,
+`words.modelTagParts` from the counts TASTE's line uses). Where the tag stands
+is main.js's (`placeModelTag`, #525): in the menu bar, in the gap between its
+parts nearest its middle with the bar's own gap on each side, where one is
+wide enough (every level at 1440 × 900 and on a phone on its side at 874 ×
+330); else in the place of the level's own line, the first of `TAG_LINES`
+showing (EVOLVE's pips and question, TASTE's and LEARNING's count or, with a
+phone's keys up, their title, PERFORM's blurb, its status line or, on a narrow
+phone on its side at a sound with no blurb, its name and share button, PATCH's
+name). The line takes `.under-tag` while the tag says its words there and
+gives it up once it has (the view down, or a tapped view's words settled away:
+shell.js's `host.modelTagSettled`). It is unseen by opacity, not `visibility`,
+so nothing moves and it stays in the accessibility tree; a link or a button in
+it is hidden, so nothing unseen can be tabbed to. It returns only as the tag's
+fade ends (`.tag-line`), so the two are never read through each other. On
+PERFORM with a small phone's keys up, or scrolled in a low window until its
+lines are out of sight, no line is left, and the guide pill makes way instead;
+not while a toast is up, which may need the pill's place itself (Toasts,
+below), nor while the pill says its closing line, which it says once ever:
+holding MODEL is its last step, so the two come up together.
 
 The tag stands over no control, word or picture: `tagOnLine` stands it in the
 room between what is above the line and below it, and refuses the line where
@@ -222,29 +223,29 @@ that is too small (`underTheTag` measures every control, picture and word of
 the level but the line's own). With no place it stands aside (`.aside`),
 unseen and still a status: over PATCH wherever the belief line shows, which
 only this view shows and which says what the model makes of the sound; over
-PERFORM with a small phone's keys up once the pill has gone, or on one 320 px
-wide, whose pill stands over the pads; while the focus
-is in the line (EVOLVE's *see what changed ▸*); and between two levels. Where
-its words don't fit whole it leaves the stars and the cuts out (`.brief`,
+PERFORM, in those two places, once the pill has gone, or on a phone 320 px
+wide, whose pill stands over the pads; while the focus is in the line
+(EVOLVE's *see what changed ▸*); and between two levels. Where its words don't
+fit whole it leaves the stars and the cuts out (`.brief`,
 `words.modelTagParts`), kept in the status for a screen reader. It is placed
-as the view comes up, as a level lands, as a toast comes or goes, on a
-resize, and a frame after a scroll or after a watched part (`TAG_WATCH`)
-changes size; it takes no pointer, so no hand holds it. It used to stand
-centered under the bar whatever was there: over KEEP and BACK at 1440 × 900,
-PERFORM's CONTROLS at 1280 × 720 and each level's title on a phone.
-`model_view_tag.spec.js` holds it. A
-hold never ends a tapped view. The
-timer starts in the same capture listener as the level keys, under the same
-rules (a text field and a modal dialog keep ⌥), and any other keydown while it
-counts cancels it, so ⌥↑ never flashes the view; while it counts (and while
-MODEL is pressed, not yet held) MODEL's LED is half-lit (`.arming`), from the
-keydown, so the press shows it was taken (#305); a level key while ⌥ holds the
-view up ends it before moving. ⌥'s keyup, the window's `blur` and Esc end it
-(Esc any view, held or tapped, once nothing nearer took the press: the shell
-hears Esc last, on the window in the bubble phase, and leaves a press a
-closer used, which says so with `preventDefault` or stops it on its way; at
-every level, a bank row's ★, PATCH's chain, PERFORM's well modes, ⌘K's list,
-the scope and picture panels and TASTE's selected point among them). Main does the rest in
+as the view comes up, as a level is left and as the next lands, as a toast
+comes or goes or the pill's words change, on a resize, and a frame after a
+scroll or after a watched part (`TAG_WATCH`) changes size; it takes no
+pointer, so no hand holds it. It used to stand centered under the bar whatever
+was there: over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720
+and each level's title on a phone. `model_view_tag.spec.js` holds it. A hold
+never ends a tapped view. The timer starts in the same capture listener as the
+level keys, under the same rules (a text field and a modal dialog keep ⌥), and
+any other keydown while it counts cancels it, so ⌥↑ never flashes the view;
+while it counts (and while MODEL is pressed, not yet held) MODEL's LED is
+half-lit (`.arming`), from the keydown, so the press shows it was taken
+(#305); a level key while ⌥ holds the view up ends it before moving. ⌥'s
+keyup, the window's `blur` and Esc end it (Esc any view, held or tapped, once
+nothing nearer took the press: the shell hears Esc last, on the window in the
+bubble phase, and leaves a press a closer used, which says so with
+`preventDefault` or stops it on its way; at every level, a bank row's ★,
+PATCH's chain, PERFORM's well modes, ⌘K's list, the scope and picture panels
+and TASTE's selected point among them). Main does the rest in
 `host.modelViewChanged(on)` (`modelViewChanged`), engine facts only:
 
 - **The bank** redraws through `flipBank` (and holds still under the hand:
