@@ -4375,6 +4375,13 @@ export function createPerform(host) {
   // pad and stage mode.
   ctlActs.append(arrangeBtn, whyBtn);
   corner.append(xyBtn, stageBtn);
+  // The faces keep clear of the corner by its own width (style.css,
+  // `--pf-corner-w`), which its words set: stage mode's key is ⇧F on a Mac
+  // and Shift F elsewhere, 33 px wider. The observer answers before the frame
+  // is painted, so nothing is seen to move.
+  new ResizeObserver(() => {
+    if (corner.offsetWidth) well.style.setProperty("--pf-corner-w", `${corner.offsetWidth}px`);
+  }).observe(corner);
   let stageOn = null; // {root, cv, trail, name, raf, entered, back, …}
   const fullScreen = stageScreen(document, () => closeStage());
   // `liveSlots`' answer, made once.

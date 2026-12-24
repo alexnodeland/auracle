@@ -714,9 +714,18 @@ for (const { width, height, at } of [{ width: 375, height: 667, at: SHORT_WELL }
 test.describe("a narrow window with a mouse, 600 × 800", () => {
   test.use({ viewport: { width: 600, height: 800 } });
 
-  test("the well's two buttons are whole, and the sound's face stands clear of them", async ({ page, app }) => {
+  // Stage mode's button carries its key, written for the platform: "Shift F"
+  // is 33 px wider than the Mac's, and at a width reserved for the Mac's the
+  // face ran under XY everywhere else. (The platform is set as in
+  // keys_for_the_platform.spec.js, so any machine holds both.)
+  for (const [where, platform, uaPlatform, key] of [["a Mac's keys", "MacIntel", "macOS", "⇧F"], ["another computer's", "Win32", "Windows", "Shift F"]]) test(`the well's two buttons are whole, and the sound's face stands clear of them, with ${where}`, async ({ page, app }) => {
+    await page.addInitScript(([p, ua]) => {
+      Object.defineProperty(Navigator.prototype, "platform", { configurable: true, get: () => p });
+      Object.defineProperty(Navigator.prototype, "userAgentData", { configurable: true, get: () => ({ platform: ua, mobile: false, brands: [] }) });
+    }, [platform, uaPlatform]);
     await app.boot();
     await expect(page.locator(".pf-corner")).toBeVisible();
+    await expect(page.locator(".pf-stage-btn kbd")).toHaveText(key);
     await expect(page.locator(".pf-faces > .pf-face")).toBeVisible();
     const wrong = await page.evaluate(() => {
       const r = (e) => e.getBoundingClientRect();

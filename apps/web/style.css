@@ -9499,7 +9499,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    without. In a well 240 px tall or more the faces stand under the corner's
    row instead, across the well. The corner's room is its two buttons':
    square ones a finger's size on a touch screen, XY and the stage's glyph
-   with its key (101 px) for a mouse. */
+   with its key for a mouse. How wide those are is measured (perform.js): the
+   key is ⇧F on a Mac and Shift F elsewhere, 101 px and 134, and at the 104
+   px written here the face ran 18 px under XY on Windows and Linux. */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-well { --pf-corner-w: 104px; --pf-beside: calc(var(--s3) + var(--pf-corner-w) + var(--s3)); }
   @media (pointer: coarse) {
