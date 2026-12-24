@@ -675,11 +675,11 @@ your sound stands alone. Where B's column is narrower than 200 pixels (on a
 laptop or a tablet), what changed is one line, where it grew from and how
 to hear it are set a size smaller, and the two faces stand a little higher
 while B holds an offer, to leave them room under B's floor.
-Where it is narrower than 130 (on a tablet held upright, or a small one on its
-side), they run to the left, under your sound's floor. On a phone B shows only
-what changed, on one line: where it grew from and how to hear it are in its
-tooltip, with a mouse, and are read by a screen reader. B's words end above
-**BLEND**.
+On a touch tablet where it is narrower than 130 (one held upright, or a small
+one on its side), they run to the left, under your sound's floor. On a phone B
+shows only what changed, on one line: where it grew from and how to hear it
+are in its tooltip, with a mouse, and are read by a screen reader. B's words
+end above **BLEND**.
 
 On a phone your sound's face keeps its height and its floor when an offer
 lands: it is drawn no larger alone than it can be beside B, and makes room

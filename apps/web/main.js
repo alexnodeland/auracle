@@ -5344,7 +5344,7 @@ function positionToastLane({ fresh = false } = {}) {
   //  - while B holds an offer, on a wider screen, all of these again in the
   //    well's empty part, clear of the two faces as they are drawn and B's
   //    words: a slot in a tall well is taller than its picture (a tablet
-  //    held upright, 768 x 1024 with the keys on two lines: 119 px are empty
+  //    held upright, 768 x 1024 with the keys on two lines: 120 px are empty
   //    over the faces, and no other band is left);
   //  - on a screen wider than a phone's, inside a picture narrower than
   //    LANE_NARROWEST too (`slim`): on a tablet held upright PERFORM's
