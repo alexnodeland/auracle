@@ -1,13 +1,14 @@
 // Unit tests for perform.js's pure arithmetic: what a knob sounds at, the
 // bases that keep it there when controls leave the panel, a control's sweep
-// by ear, what a measurement waiting on the controls says it waits for, and
-// what PEEK and TAKE say with nothing in B; and stage mode's full screen
-// (`stageScreen`): which stage the browser's grants and exits belong to,
-// against a browser that takes its time.
+// by ear, what a measurement waiting on the controls says it waits for, what
+// PEEK and TAKE say with nothing in B, and what UNDER THE HOOD says with no
+// rows (`hoodNone`); and stage mode's full screen (`stageScreen`): which
+// stage the browser's grants and exits belong to, against a browser that
+// takes its time.
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { soundingOf, foldHidden, rebase, wireKeyOf, relativeOf, predictedOf, graftIntent, reachesNone, sweptTo, SWEEP_MS, waitWords, stageScreen, growingOffer, notOffered } from "../perform.js";
+import { soundingOf, foldHidden, rebase, wireKeyOf, relativeOf, predictedOf, graftIntent, reachesNone, sweptTo, SWEEP_MS, waitWords, stageScreen, growingOffer, notOffered, hoodNone } from "../perform.js";
 
 // A wiring that turns `addr` by `g` at a full turn, both halves open.
 const wiring = (name, addr, g) => ({ name, knobs: [[addr, g]], search: false, purity: 1, reach: 1, position: 0, up: 1, down: 1 });
@@ -217,6 +218,24 @@ test("no control reaches a sound only when every one was measured and can't", ()
   // Nothing measured yet, or no panel, says nothing.
   assert.equal(reachesNone(null), false);
   assert.equal(reachesNone([]), false);
+});
+
+test("under the hood with no rows says what is true, and leaves to the status line what it says already", () => {
+  const cur = { knobs: new Map() };
+  // Rows: nothing to add.
+  assert.deepEqual(hoodNone({ rows: 3, cur, wire: [] }), { words: "", echo: false });
+  // No sound: nothing at all, not even the heading.
+  assert.deepEqual(hoodNone({ rows: 0, cur: null }), { words: null, echo: false });
+  // Every control measured, none turning a knob: the hood's own sentence.
+  assert.deepEqual(hoodNone({ rows: 0, cur, wire: [{ search: true }, { search: true }] }), { words: "None of the controls turns a knob on this sound.", echo: false });
+  // Still listening (a control pending, or no wiring yet) and a failed
+  // measurement are the status line's words: said in the hood only where
+  // that line is out of sight (on a desk they stood twice, one over
+  // the other).
+  assert.deepEqual(hoodNone({ rows: 0, cur, wire: [{ pending: true }, { search: true }] }), { words: "listening to this sound…", echo: true });
+  assert.deepEqual(hoodNone({ rows: 0, cur, wire: null, measuring: true }), { words: "listening to this sound…", echo: true });
+  assert.deepEqual(hoodNone({ rows: 0, cur, wire: null, wireError: "couldn’t measure this patch" }), { words: "couldn’t measure this patch", echo: true });
+  assert.deepEqual(hoodNone({ rows: 0, cur, wire: null }), { words: null, echo: false });
 });
 
 test("a sweep by ear goes to both ends and back, and ends where it began", () => {
