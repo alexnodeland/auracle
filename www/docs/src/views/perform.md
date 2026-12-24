@@ -795,7 +795,9 @@ lands.
 **Moved · KEEP · BACK.** When the sound has left home (a control turned, a
 drift not kept, a glide under way), *moved · KEEP · BACK* shows at the end of
 the head’s first line, in a place it always keeps, so nothing moves when it
-comes or goes.
+comes or goes. On a phone that is the name’s line, and a long name is
+shortened while it shows; on one on its side narrower than 840 pixels it is
+**KEEP** and **BACK** alone.
 
 | | Key | What it does |
 |---|---|---|
