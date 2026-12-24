@@ -312,7 +312,28 @@ scripts/ops/rows_resolve.py keeps both. -->
   lists them *Not burned in*, owed `make browser-changed REPEAT=3` on a
   workstation; more than twenty edited files get none, and the selection's
   own rule applies (more than twenty reached files run Browser smoke
-  instead). It is in the required `CI`, so a new spec that fails one
+  instead).
+  A runner stopped for time (*One report*, below) once every test it was
+  dealt has passed, with none failed or hung, is green: the run warns, and its
+  summary lists the tests *Not run every time* with how often each passed,
+  their files owed the same as those *Not burned in*
+  (`shard.mjs --repeats-may-be-cut`). How slow a runner is says nothing
+  about the PR
+  ([ADR-022](../decisions/022-a-slow-runner-makes-a-test-slower-never-wrong.md)),
+  and a test that is both new and slow has no time to be planned by. A test
+  that failed is red whenever it failed. So is the test the stop caught, if
+  its page had thrown an uncaught error by then (one thrown on purpose
+  included), or if it hung: it had gone on for more than three times its own
+  slowest pass on that runner, and for more than 30 s. Short of that the
+  summary says how long it had run and what it had passed in. A runner
+  stopped before every test had passed once is red too, and says that time
+  ran out; a test that skipped itself has not passed, and one that only ever
+  does is not waited for. Playwright runs
+  every test once before any a second time, so a stop costs repeats first;
+  `shard.test.mjs` holds that. (A spec with worker options of its own,
+  `launchOptions` say, would run all its passes before or after the others',
+  and a stop could then leave tests that never ran: red. None has any.)
+  It is in the required `CI`, so a new spec that fails one
   run in three keeps its own PR out of the queue, where it would turn a
   batch red and hold up the PRs beside it. The queue's run and `main`'s have
   no burn-in.
@@ -456,7 +477,8 @@ directory>` in `tests/web`. A runner that would
 outlast its job ends first: Playwright's global timeout
 (`AURACLE_GLOBAL_TIMEOUT_MIN`) sits five minutes under the job's limit, and
 a minute before it `shard.mjs` interrupts the run, so the test that was
-running is reported as interrupted, with its trace.
+running is reported as interrupted, with its trace. Such a run is red, but
+for a burn-in's that had only repeats left (*The burn-in*, above).
 
 **In Playwright's image.** Every job that runs a browser (the fast tier's
 runners, Browser smoke, the *Slow suite*'s, the flake hunt's and the speed

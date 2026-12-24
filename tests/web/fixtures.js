@@ -15,7 +15,9 @@
 // - **Page errors fail the test** (the auto fixture `pageErrors`): every
 //   `pageerror` on any page of the test's context is collected, and the test
 //   fails at teardown if there was one. `test.use({ consoleErrors: true })`
-//   counts `console.error` too.
+//   counts `console.error` too. Each is also put on the record as it comes,
+//   as the annotation `page error`: a test stopped before its end is
+//   reported interrupted, whatever its teardown finds (shard.mjs reads it).
 // - **A failed test names its machine** (the auto fixture `runner`): the
 //   annotation `runner`, "<cores> × <CPU model>", which the run's report
 //   shows and a flake's issue quotes (flakes.mjs). CI's hosted runners differ
@@ -1378,6 +1380,20 @@ async function openApp(page) {
 /** This machine, as a failed test's `runner` annotation names it. */
 const RUNNER = `${os.cpus().length} × ${(os.cpus()[0] || {}).model || "unknown CPU"}`;
 
+/** Collect a page's uncaught errors in `errors` (`pageErrors`), and its
+ *  `console.error` lines with `consoleErrors`. While the test is still
+ *  passing each is an annotation too, `page error`: once a run is being
+ *  stopped its status is `interrupted`, and what a page throws as it goes is
+ *  the stop's. */
+function hearErrors(page, errors, consoleErrors, testInfo) {
+  const heard = (text) => {
+    errors.push(text);
+    if (testInfo.status === "passed") testInfo.annotations.push({ type: "page error", description: text });
+  };
+  page.on("pageerror", (e) => heard(e.message));
+  if (consoleErrors) page.on("console", (m) => { if (m.type() === "error") heard(`console.error: ${m.text()}`); });
+}
+
 const test = base.test.extend({
   consoleErrors: [false, { option: true }],
   // First, so it is torn down last and sees a failure the others' teardown
@@ -1390,12 +1406,9 @@ const test = base.test.extend({
     { auto: true },
   ],
   pageErrors: [
-    async ({ context, consoleErrors }, use) => {
+    async ({ context, consoleErrors }, use, testInfo) => {
       const errors = [];
-      const watch = (p) => {
-        p.on("pageerror", (e) => errors.push(e.message));
-        if (consoleErrors) p.on("console", (m) => { if (m.type() === "error") errors.push(`console.error: ${m.text()}`); });
-      };
+      const watch = (p) => hearErrors(p, errors, consoleErrors, testInfo);
       context.pages().forEach(watch);
       context.on("page", watch);
       await use(errors);
@@ -1433,15 +1446,12 @@ const test = base.test.extend({
   // test's own context does (`pageErrors`, and `consoleErrors` with it), and
   // the context is closed when the test ends. The tap goes on one of its
   // pages with `openApp`.
-  newContext: async ({ browser, pageErrors, consoleErrors }, use) => {
+  newContext: async ({ browser, pageErrors, consoleErrors }, use, testInfo) => {
     const made = [];
     await use(async (options = {}) => {
       const context = await browser.newContext(options);
       made.push(context);
-      context.on("page", (p) => {
-        p.on("pageerror", (e) => pageErrors.push(e.message));
-        if (consoleErrors) p.on("console", (m) => { if (m.type() === "error") pageErrors.push(`console.error: ${m.text()}`); });
-      });
+      context.on("page", (p) => hearErrors(p, pageErrors, consoleErrors, testInfo));
       return context;
     });
     for (const c of made) await c.close().catch(() => {});

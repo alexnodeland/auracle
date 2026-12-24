@@ -110,7 +110,10 @@ PR's own CI burns in the spec files it adds or edits (*Burn-in*, three
 times each, #456: as many as fit three runners of about six minutes by
 `main`'s times), and the queue's run has the rest. Before a push, run your
 new spec, and see it fail without the fix. The files a PR's summary lists
-*Not burned in* (too heavy beside the rest) are owed `REPEAT=3` here.
+*Not burned in* (too heavy beside the rest) are owed `REPEAT=3` here, and
+so are the files of the tests it lists *Not run every time* (their runner ran
+out of time among the repeats, with none failed or hung: green, with a
+warning).
 
 A new spec belongs to a view in `changed.mjs`'s `VIEWS` (or to `NO_VIEW`,
 with the reason), or the selection's tests in `make web-check` fail
@@ -126,7 +129,8 @@ the zips copied into one directory, then `npx playwright merge-reports
 --reporter html <that directory>` here. A runner that ran out of time is in it too: `shard.mjs`
 interrupts the run a minute before Playwright's global timeout
 (`AURACLE_GLOBAL_TIMEOUT_MIN`, which CI sets; none locally), and the test
-that was running is reported as interrupted.
+that was running is reported as interrupted. That run is red, but for the
+*Burn-in*'s when only repeats were cut (`shard.mjs --repeats-may-be-cut`).
 
 **Tagging a slow test.** A test that takes over about 40 s on CI (the list
 reporter prints each test's time) goes in the slow tier: tag it in its
