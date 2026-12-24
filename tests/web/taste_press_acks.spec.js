@@ -30,15 +30,24 @@ const unheardOnMap = (page) =>
     return T.facts.views.map.points.map((p) => p.id).filter((id) => id != null && !heard.has(id));
   });
 
-/** Press `sel` and read it in the press's own task. */
-const pressAndRead = (page, sel) =>
-  page.evaluate((sel) => {
+/** Press `sel` and read it in the press's own task. With `style`, the style
+ *  `k` is first given the sound `id` as its exemplar, in that same task: the
+ *  views sent once the pool is full, landing between the two, gave the chip
+ *  its own sound back, and the render waited for never came (#651). */
+const pressAndRead = (page, sel, style = null) =>
+  page.evaluate(([sel, style]) => {
+    if (style) {
+      const T = window.__tap;
+      const styles = JSON.parse(JSON.stringify(T.facts.views.styles));
+      styles[style.k].exemplars = [style.id];
+      T.inject({ type: "styles", styles, observations: (T.facts.status && T.facts.status.observations) || 0 });
+    }
     const b = document.querySelector(sel);
     const before = getComputedStyle(b).outlineStyle;
     const t0 = performance.now();
     b.click();
     return { before, after: getComputedStyle(b).outlineStyle, pending: b.classList.contains("pending"), ms: performance.now() - t0 };
-  }, sel);
+  }, [sel, style]);
 
 /** Let the held replies through, and read `sel` in the same task. */
 const releaseAndRead = (page, sel) =>
@@ -81,14 +90,8 @@ test("a ▶ on a sound's card or a style's chip says so at the press, and plays 
   await expect(chip.locator(".md-chip-play")).toBeEnabled();
   const k = Number(await chip.getAttribute("data-k"));
   await app.hold(["render"]);
-  await page.evaluate(([k, other]) => {
-    const T = window.__tap;
-    const styles = JSON.parse(JSON.stringify(T.facts.views.styles));
-    styles[k].exemplars = [other];
-    T.inject({ type: "styles", styles, observations: (T.facts.status && T.facts.status.observations) || 0 });
-  }, [k, other]);
   const sel = `.md-chip[data-k="${k}"] .md-chip-play`;
-  const style = await pressAndRead(page, sel);
+  const style = await pressAndRead(page, sel, { k, id: other });
   expect(style.before).not.toBe("dotted");
   expect(style.after, "the chip's ▶: the dotted ring in the press's task").toBe("dotted");
   app.budget("a style's ▶, its sound not here: the press → its ring", style.ms, 100);

@@ -481,6 +481,7 @@ banned-words check in `make dev-check` reads the list after it.
 | *Took B. Not counted, because you hadn’t heard it.* | PERFORM's toast for a TAKE on an offer not yet heard: B is your sound, and nothing is recorded; the twin of *Skipped B. …* | counted as a pick, ignored, discarded |
 | *Still growing an offer. Keep holding Peek to hear it as it lands.* / *Still growing an offer. Take it once it’s in B.* | PERFORM's toast from PEEK (hold B) / TAKE (⇧↵) pressed while B is growing an offer; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
 | *restoring your bank & taste…* (a return) / *listening to 40 sounds: you start as soon as the first 8 land* (a first visit) | The boot veil's line under the tagline: what the wait is, first visit or return | loading, please wait, welcome back |
+| *N more sounds are still arriving.* / *Start picking. N more sounds are still arriving.* | The toast a new session opens with while its pool fills (no warm start owed, nothing restored): on EVOLVE it asks for picks; elsewhere it says how many sounds are still on their way | loading, rendering, please wait |
 | **velocity** (a performed knob's reason) | PATCH's amber pointer for a knob the last struck held note's velocity plays; it goes when the note ends, and KEEP leaves it out | touch, vel offset |
 | **share** | PERFORM's button by the name: the sound's card as a picture | export, send |
 | **what each generation did** | EVOLVE's disclosure under EVOLVE POOL, opening the lineage's spark and log | history, log (as a label) |
@@ -514,6 +515,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **IN THE POOL**, **RANKED BY THE MODEL** | POOL's heading for the sounds below New: at rest in the order they joined it; under the model view, once it has fitted, in the order it rates them | the rest |
 | *it guesses this · 62% · leaning* | Under the model view, EVOLVE's guess before you pick, on the card it favours; *it guessed this* is the line after |  |
 | *still guessing · 4 more picks and it fits* | The model view's tag before the first fit; after it, *what it believes, from 18 picks* |  |
+| *Nothing yet: 3 more picks and it fits your taste.* / *Nothing yet: fitting your taste…* | TASTE's line under *What it has learned* before the first fit; after it, *From 18 picks.* | no data, not trained yet, still learning |
 | **face** | A sound's drawn shape | vessel (outside design notes) |
 | **card** | The picture of a sound you download to share: its face, its name and where it came from | poster, thumbnail, share image |
 | **module** | One part of a patch (a VCO, a filter) | node, plate (outside the reference) |
@@ -597,7 +599,8 @@ banned-words check in `make dev-check` reads the list after it.
 | **Record again: ‹name›** | ⌘K's command for a kept-safe sound: RECORD AGAIN makes it a new take | Re-record, Retake, Redo take |
 | **Undo an edit**, **Redo an edit** | PATCH's commands in ⌘K: the last edit taken back, and brought back; *Undo to as opened* takes back every edit at once | Undo, Step back, Revert one |
 | **Take back your last pick or cut** | Anywhere's ⌘Z in ⌘K: the pick or cut taken back within its seven seconds; with **Play the sound in hand** (Space), **Save the sound you’re on** (M) and **Cut the sound you’re on** | Undo last action, Play/pause, Bookmark, Delete |
-| **Press a key to hear it. ⌘K lists what you can do, with its keys.** | The toast after skipping the warm start: the keybed plays, and ⌘K is where the rest is found | Tip, Hint, Did you know |
+| **Press a key to hear it. ⌘K lists what you can do, with its keys.** | The toast after skipping the warm start, with a mouse or trackpad: the keybed plays, and ⌘K is where the rest is found. A touch screen shows no toast there: the first steps already say to tap KEYS | Tip, Hint, Did you know |
+| **No empty modulation slot to add to. Unlock a knob or a module, then try again.** | The toast after ⚡ with everything locked on a sound that has no empty slot: it names what is missing and the one thing that helps | Try again (alone), Nothing left to add |
 | **One space** | The guide page that says how PERFORM, PATCH, EVOLVE, TASTE and LEARNING fit together, how to move between them, the model view and ⌘K | Navigation, Views overview, Modes |
 | **Watch ‹LEVEL› in depth** | The film of the level you're at, opened in the guide, only once the film is published; the film chip's words as a ⌘K label | Tutorial, Learn ‹LEVEL›, Watch the tour |
 

@@ -39,7 +39,7 @@ WT="$REPO/.claude/worktrees/<topic>"    # one item's worktree
 | Workflow (`.claude/workflows/`) | For | Its args |
 | --- | --- | --- |
 | `triage-backlog` | Choosing the next wave: one read-only agent per open issue, then waves (items that share no file), bundles (issues that do), chains, and one batch of questions for the maintainer | `{issues?: [n], models?, session?}`; none reads every open issue |
-| `ship-issues` | Building: build, review, fix (every blocking and should-fix finding, the nits, the in-area open items), re-check the blocking ones, then finalize (rebased onto `origin/main` with diff3, the quick gates again, the PR checks on the title and body) | `{items: [{issue, closes, refs, branch, worktree, port, agentType, model?, notes, decisions, avoid}], models?, session}` |
+| `ship-issues` | Building: build, review, fix (every blocking finding; the rest come back as open items to file), re-check them, then finalize (rebased onto `origin/main` with diff3, the quick gates again, the PR checks on the title and body) | `{items: [{issue, closes, refs, branch, worktree, port, agentType, model?, notes, decisions, avoid}], models?, session}` |
 | `fix-flake` | One flaky test: diagnosed from the run's log and trace and reproduced at throttle 4 and under load, its cause named by ADR-022's classes; fixed; proved by `--repeat-each=5` and a mutation it must fail on; reviewed; finalized, its quarantine tag out | `{spec, test_title, run_id, issue?, branch, worktree, port, models?, session}` |
 | `review-pr` | A second review of a PR or branch: five lenses in parallel, each finding then put to an agent that tries to refute it; only the survivors come back, ranked | `{pr, models?}` or `{branch, worktree, models?}` |
 | `mutants-burndown` | One crate's surviving mutants, killed file by file with behavior tests (or shown equivalent and excluded narrowly), measured again, reviewed and finalized. Hours | `{crate, branch, worktree, issue?, models?, session}` |
@@ -67,7 +67,9 @@ files, and each completion notifies on its own.
 Run `triage-backlog` when the next wave isn't obvious. Its plan's items are in
 `ship-issues`' item shape, less the worktree and the port. Ask the
 maintainer its questions as one batch before the wave; an issue waiting on
-an answer is in no wave. Items of one wave share no file: two branches that
+an answer is in no wave. At most two items are in progress at once unless the
+maintainer asks for more, never two on one screen (ADR-029); the next starts
+when one has merged. Items of one wave share no file: two branches that
 edit the same rows (testing.md's tables, the Makefile's `DEV_CHECKS`, a
 spec's quarantine tag) can't merge in one queue batch, and the second is
 rebased by hand.
@@ -147,10 +149,11 @@ Before shipping, every item is `ready`, or each problem is dealt with:
   problem, never `none needed`. A workflow's agents can't be resumed
   afterwards: brief a fresh agent with the branch, the head and what is
   wrong, or run the workflow again.
-- **Open items, by kind** (the fold-in rule, `docs/process.md` § Review):
-  `in_area` work is done on the branch, never filed (one left is a problem);
-  `decision` goes to the maintainer, in the batch below; `other_area`
-  becomes an issue, named in the PR body; `note` is read.
+- **Open items, by kind** (`docs/process.md` § Review): `in_area` is a real
+  fault, fixed on the branch (one left is a problem); `decision` goes to the
+  maintainer, in the batch below; `other_area` becomes an issue, one per area
+  and named in the PR body, the review's small findings among them; `note` is
+  read.
 
 ## 5. Voice drafts, as one batch
 

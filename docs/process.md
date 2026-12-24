@@ -7,7 +7,7 @@ It was settled by [RFC-009](proposals/009-how-work-flows.md) and is recorded as
 [ADR-020](decisions/020-merge-at-green-one-pr-in-ci.md),
 [ADR-021](decisions/021-merges-go-through-mergifys-queue.md),
 [ADR-023](decisions/023-the-gate-runs-in-the-queue.md) and
-[ADR-024](decisions/024-in-area-findings-are-fixed-in-the-pr-and-waves-run-wider.md)
+[ADR-029](decisions/029-only-a-real-fault-holds-a-branch.md)
 amend it. The `ship` skill (`.claude/skills/ship/`) walks one task through it
 with the exact commands; the `ship-wave` skill runs several at once with the
 saved workflows ([Waves](#waves)).
@@ -123,8 +123,10 @@ in a plan's prose, a session's notes or a conversation.
   the main checkout's root does not.
   `git clean -fdx` in the main checkout leaves a worktree alone, but `-ffdx`
   deletes it, work and all.
-- **Builders commit only.** An agent never pushes, opens a PR or merges. Its
-  commits are small, one area each, each leaving the app working.
+- **Builders commit only.** An agent never pushes its branch, opens a PR or
+  merges. Its commits are small, one area each, each leaving the app working.
+  It may test its branch on GitHub with `scripts/ops/check_branch.sh`, which
+  pushes a copy under `check/` and deletes it.
 - **The model is chosen per task.** The operator picks Opus or Sonnet for each
   agent it starts, by how hard the task looks and what a wrong answer costs:
   Opus for design, diagnosis and judgment, Sonnet for work with a clear recipe
@@ -139,19 +141,30 @@ in a plan's prose, a session's notes or a conversation.
   `Co-Authored-By`, no "generated with" line, no model name or version. When
   the session asks for a session link line, it is the message's last line and
   nothing follows it.
-- **The gates a builder runs** are the fast ones for what changed (the `check`
-  skill) and the specs the change reaches (`make browser-changed`: the specs
-  it added or touched, and for `main.js` or the engine, the views it
-  reaches), through the browser queue on its own port. Not the full suite:
-  the merge queue's run of CI runs it twelve wide. No browser run is owed
-  before the push: the PR's own CI burns in the spec files it adds or
+- **The gates a builder runs** match what the branch can break
+  ([ADR-029](decisions/029-only-a-real-fault-holds-a-branch.md) rule 2). Always
+  the fast ones for what changed (the `check` skill). Words alone owe nothing
+  more. A change to how something looks owes the specs of the views it
+  changes, and a look in Chrome's and Safari's engines at the sizes a phone's
+  browser leaves (402 × 725, 375 × 547, 874 × 330, 667 × 331); a change to what a control
+  does, the full gate once as well; sound, learning or saved data, everything.
+- **Browser tests run on GitHub, from the first commit.**
+  `scripts/ops/check_branch.sh <worktree>`, as a background task, runs the full
+  gate on the branch's last commit, on up to twelve runners, and says what
+  failed. Two such runs go at once; a third waits its turn. The Mac is for
+  looking, and for the spec being written, through the browser queue on the
+  branch's own port. No repeated run is owed before the push: the PR's own
+  CI burns in the spec files it adds or
   edits, three times each (*Burn-in*, #456), as many as fit its runners,
   and the queue's run has the rest. Files its summary lists *Not burned in*
   (an edit too heavy for its runners) are burned in on a workstation
-  (`make browser-changed REPEAT=3`).
-- **Sized for one review round.** A brief that will not fit one round of
-  review is split before the builder starts: two PRs that each merge on
-  their first green run land sooner than one that goes round three times.
+  (`make browser-changed REPEAT=3`), and so are those of the tests it lists
+  *Not run every time* (their runner ran out of time among the repeats).
+- **Small.** A branch is about 400 changed lines without its tests, and merges
+  within a day of its first commit. A brief that will not fit is split before
+  the builder starts: two PRs that each merge on their first green run land
+  sooner than one that goes round three times. It is reviewed as soon as its
+  main path works.
 - **Rebasing while building or in review** is only to resolve a conflict,
   or to move a branch built on the one ahead onto `main` once that one has
   merged ([CI and merging](#ci-and-merging)). The merge queue tests a PR on
@@ -218,12 +231,11 @@ Findings come back ranked, and review is **one round**:
     keeps the PR out of the queue until it is killed with a test, or
     excluded as equivalent in `.cargo/mutants.toml` with its reason. Saying
     why in the PR body is not enough on its own.
-- **Every other finding in what the branch touches** is fixed on the branch
-  in the same round, before the PR: an in-area bug, a flaky or vacuous test,
-  a description left untrue, a nit. So is in-area work the builder lists as
-  left open. Only two kinds leave the PR, each as an issue named in its
-  body: a choice for the maintainer, and work in an area the branch doesn't
-  touch ([ADR-024](decisions/024-in-area-findings-are-fixed-in-the-pr-and-waves-run-wider.md)).
+- **Every other finding becomes an issue,** and the branch ships
+  ([ADR-029](decisions/029-only-a-real-fault-holds-a-branch.md)): one issue per
+  area, not one per finding, named in the PR body. So does small work the
+  builder lists as left open, and a choice for the maintainer. A real fault the
+  builder left open is fixed, like a blocking finding.
 - A finding the operator declines is said in the PR body with the reason.
 - Nothing is added once the PR is open ([Merge at green](#ci-and-merging)):
   a branch that grows in CI runs CI again, and every run is another roll of
@@ -301,6 +313,14 @@ Findings come back ranked, and review is **one round**:
 
 ## CI and merging
 
+**CI costs nothing, and stays that way** (the maintainer, 2026-12-24). The
+repository is public, so GitHub's standard runners are free. Its larger runners
+are billed even here, and its pages don't say whether the files a run stores are
+free. So every job runs on `ubuntu-24.04`, and every stored file says how long it
+is kept: a browser runner's results 2 days, a failed run's report 3, nothing over
+14. `scripts/ci_spend.py` refuses anything else in `make dev-check`. Making the
+repository private, or adding a paid service, is the maintainer's decision.
+
 CI is the gate ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)),
 in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
 
@@ -320,7 +340,8 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
   about ten when Rust changed (Coverage sets the length), an app module's
   specs run (`patch.js` reaches about 23 test-minutes, on four runners) or
   specs are burned in (planned at about six minutes a runner, seven at
-  most; files too heavy to fit run once, and the summary names them).
+  most; files too heavy to fit run once, and the summary names them, as it
+  does the tests a runner had no time to repeat).
   - A change whose specs can't be told (`main.js`, `worker.js`, `index.html`,
     `style.css`, a crate) runs the smoke and no other spec. So does a helper
     that more than twenty spec files require, or a change to more than
@@ -329,7 +350,8 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
     full gate in its own lane.
   - **A green PR is fit to queue, not proven.** The fast lane is quick word on
     what the PR changed. The full gate is the merge queue's run.
-- **The merge queue's run is the full gate.** Everything, as on `main`:
+- **The merge queue's run is the full gate.** Everything, but for a long job
+  that already passed on the same files (below):
   Lint, Web, Site, Coverage, the Doctests, Worker protocol and the browser
   tier on twelve runners, about twelve minutes, on the tree the batch makes on top of
   `main`. It is CI on a draft PR the queue opens from a branch under
@@ -351,11 +373,11 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
     records and merged report are lost (the runners' blob reports stay)
     ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)).
   - Each class of job that passes in full, in a PR's own run or the
-    queue's, leaves a record keyed by the files it reads, and the queue's
-    run says which it would reuse (`would reuse <class> (record <run>)`)
-    while still running everything: a dry run (#581). The operator diffs a
-    wave's batches (each run's `reuse-dry-run` artifact) before a second
-    change turns skipping on
+    queue's, leaves a record keyed by the files it reads. The queue's run
+    doesn't run the browser tier or Coverage again on files a record says
+    passed (#581), so a batch of docs alone waits about two minutes for its tests,
+    not nine.
+    `CI`'s summary there says what was reused, and from which run
     ([`architecture/testing.md` § CI tiers](architecture/testing.md#ci-tiers)).
 - **The required check is `CI`,** in both lanes. `main`'s ruleset requires
   it on a PR's head commit, from GitHub Actions, with no bypass for anyone,
@@ -490,10 +512,10 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
   that only the fast lane has seen. A merge from outside the queue makes
   the queue start over on the new `main`.
 - **Linear:** one merge queue, and never two streams in flight touching
-  the same files. By hand, at most two streams; a wave runs more, each item
-  on files no other touches ([Waves](#waves),
-  [ADR-024](decisions/024-in-area-findings-are-fixed-in-the-pr-and-waves-run-wider.md)),
-  and every browser job still goes through the one queue.
+  the same files or the same screen. At most two streams, a wave's included,
+  unless the maintainer asks for more
+  ([ADR-029](decisions/029-only-a-real-fault-holds-a-branch.md)), and every
+  browser job on the Mac still goes through the one queue.
 - **On `main`**, a job the queue's run already passed is not run again when
   `main`'s files are exactly the files that run tested (the same git tree):
   the last merge of every batch. The site deploys from CI's own build once
@@ -551,7 +573,7 @@ wave or for it by name.
 | Workflow | What it runs |
 | --- | --- |
 | `triage-backlog` | One read-only agent per open issue, then a plan: waves of items that share no file, bundles of issues that do, the chains that go in order, and the maintainer's questions as one batch |
-| `ship-issues` | Per item: build, review (the `reviewer`), fix (every blocking and should-fix finding, the nits, the in-area open items), a second look at the blocking fixes, and finalize: rebased onto `origin/main`, the quick gates again, `PR checks` run on the title and body |
+| `ship-issues` | Per item: build, review (the `reviewer`), fix (every blocking finding; the rest come back as open items to file), a second look at the fixes, and finalize: rebased onto `origin/main`, the quick gates again, `PR checks` run on the title and body |
 | `fix-flake` | One flaky test: diagnosed from its run's log and trace and reproduced at `AURACLE_CPU_THROTTLE=4` and under load, its cause named ([ADR-022](decisions/022-a-slow-runner-makes-a-test-slower-never-wrong.md)); fixed; proved by `--repeat-each=5` and a mutation it must fail on; reviewed and finalized |
 | `review-pr` | Five reviewers in parallel, one lens each (correctness and dropped capability, descriptions, tests, voice, CI and process); each finding put to an agent that tries to refute it; the survivors, ranked |
 | `mutants-burndown` | One crate's surviving mutants, killed file by file with tests of behavior or shown equivalent ([`crates/AGENTS.md` § Mutation testing](../crates/AGENTS.md#mutation-testing)), measured again, reviewed and finalized |
@@ -583,9 +605,9 @@ The operator's loop:
    mechanical item the issue specifies exactly, Opus (the default) otherwise.
 4. **Read.** `scripts/ops/wf_result.py` reads a finished run, or a running
    one's journal, and writes each PR body; every item `ready`, or its
-   problems put right on the branch. Open items carry a kind: `in_area` is
-   done on the branch, never filed; `decision` goes to the maintainer;
-   `other_area` becomes an issue.
+   problems put right on the branch. Open items carry a kind: `in_area` is a
+   real fault, done on the branch; `decision` goes to the maintainer;
+   `other_area` becomes an issue, the review's small findings among them.
 5. **Approve.** The wave's voice drafts (the words, where, the `voice.md`
    row), as one question; approved rows are committed on their branch.
 6. **Ship,** in groups of up to three. A batch holds three PRs and waits
