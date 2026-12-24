@@ -30,8 +30,8 @@
   HAZE.
 - **On an older laptop, your first visit takes about half a second longer to be
   playable.** The new sounds have a little more in them to render: 3.6 seconds
-  against 3.1 on the 2018 MacBook Air we hold Auracle to. On a fast computer
-  there is no difference you could notice.
+  against 3.1 on a computer slowed to the speed of the 2018 MacBook Air we hold
+  Auracle to. On a fast one there is no difference you could notice.
 - **Nothing you have changes.** Your saved sounds, the presets and a patch
   someone sent you sound exactly as they did: what changed is how often a
   setting is drawn, never what it does. A link with a seed in it deals a
