@@ -5,7 +5,8 @@
 // rates it (letting go puts the order back); TASTE's side of its toggle;
 // EVOLVE's guess for the pair before you pick, on the card it favours; under
 // a finger, whose CIRCUIT and PATCH are taller, it reads whole under them, in
-// the well that would cut it off (820 × 1106, 390 × 844, 844 × 390, 667 × 331, 568 × 320).
+// the well that would cut it off (820 × 1106, 390 × 844, 844 × 390, 874 × 330,
+// 740 × 360, 667 × 331, 568 × 320).
 // ⌥'s keydown lights MODEL's LED halfway at once (#305), full with the view.
 // Another key during the hold cancels it, so ⌥↑ never flashes it; a text
 // field and a modal dialog keep ⌥; the window's blur ends it, and Esc does
@@ -262,21 +263,24 @@ test("under the model view TASTE shows its side of the toggle, and EVOLVE its gu
 });
 
 /** The guess on EVOLVE's card, against the buttons over it and the well it
- *  stands in, which hides what passes its edges. It is as tall as its lines,
- *  so what can be cut of it is its width. */
+ *  stands in, which hides what passes the inside of its border (at 874 × 330
+ *  the guess lost its own lower edge there). It is as tall as its lines, so
+ *  what can be cut of its words is their width. */
 const GUESS_BOX = () => {
   const guess = [...document.querySelectorAll(".duel-guess")].find((el) => el.textContent);
   const well = guess.closest(".duel-well");
   const box = (el) => el.getBoundingClientRect();
-  const g = box(guess), w = box(well);
+  const g = box(guess);
+  const left = box(well).left + well.clientLeft;
+  const top = box(well).top + well.clientTop;
   return {
     underTheButtons: g.top >= box(well.querySelector(".duel-corner")).bottom,
-    inItsWell: g.left >= w.left && g.right <= w.right && g.bottom <= w.bottom,
+    inItsWell: g.left >= left && g.right <= left + well.clientWidth && g.bottom <= top + well.clientHeight,
     whole: guess.scrollWidth <= guess.clientWidth,
   };
 };
 
-for (const [width, height] of [[820, 1106], [390, 844], [844, 390], [667, 331], [568, 320]]) {
+for (const [width, height] of [[820, 1106], [390, 844], [844, 390], [874, 330], [740, 360], [667, 331], [568, 320]]) {
   test.describe(`a touch screen, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 

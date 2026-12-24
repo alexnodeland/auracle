@@ -4193,12 +4193,17 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
 .duel-guess:empty, body:not(.model-view) .duel-guess { display: none; }
 /* …which a finger's CIRCUIT and PATCH make taller. */
 @media (pointer: coarse) { .duel-guess { top: calc(var(--s3) + 44px + 2px); } }
-/* A small phone on its side: the card is narrower than the guess, and its
-   well, 80 px tall, has room for two small lines under the buttons, which
-   stand 4 px higher for them. */
-@media (pointer: coarse) and (max-height: 500px) and (max-width: 700px) {
+/* A phone on its side: the well can be 80 px tall (330 px of screen in
+   Safari), and the guess passed its lower edge. The buttons stand 4 px
+   higher, and it stands closer under them… */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
   .duel-corner { top: var(--s2); }
-  .duel-guess { top: calc(var(--s2) + 44px + 1px); left: var(--s2); right: var(--s2); padding: 0 var(--s1); font-size: var(--t-label); line-height: 1; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r1); }
+  .duel-guess { top: calc(var(--s2) + 44px + 1px); }
+}
+/* …and on a small one, whose card is narrower than the guess, over two small
+   lines. */
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 700px) {
+  .duel-guess { left: var(--s2); right: var(--s2); padding: 0 var(--s1); font-size: var(--t-label); line-height: 1; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r1); }
 }
 .duel-pred { font-size: var(--t-value); color: var(--silk-dim); text-align: center; min-height: 12px; }
 .duel-pred.hit { color: var(--phos-a); }
