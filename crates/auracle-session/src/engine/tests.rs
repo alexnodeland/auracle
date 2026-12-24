@@ -616,17 +616,22 @@ const MOTION_R_SEED_FLOOR: f64 = 0.15;
 /// change. The seeds run concurrently, so the wall cost is ~one run.
 ///
 /// **Thirteen seeds, the ones the budget tables were read off.** Five held
-/// the same floors until the grammar shaped its draws (#637), and the
-/// cosine's was the tightest: over 40 seeds (`closed_loop_sweep`) its mean was
-/// 0.360 with the even draws and 0.337 with the shaped ones (paired,
-/// −0.023 ± 0.015), at a spread of 0.08 a seed, so five seeds drawn from
-/// those runs put their mean under 0.3 5% of the time before and 14% after.
-/// Thirteen keep the floor where it was and miss it 4% of the time.
+/// the same gates until the grammar shaped its draws (#637), and the
+/// cosine's was the tightest: over 120 seeds (`closed_loop_sweep`) its mean
+/// was 0.358 with the even draws and 0.339 with the shaped ones (paired,
+/// −0.019 ± 0.010), at a spread of 0.08 a seed. Drawn from those runs, five
+/// seeds put their mean under 0.3 7% of the time before and 14% after, and
+/// thirteen do 4% of the time. That is nearly the whole chance of this test
+/// failing on other seeds: thirteen put their mean `r` under 0.6 less than
+/// once in 10,000 sets, and their top five under the bar in none of 200,000.
 ///
-/// The surviving per-seed asserts are deliberately loose floors — "this
-/// seed learned *something*" — set below the worst of the 13 (min r 0.474,
-/// min cos 0.215; 0.532 and 0.278 with the even draws). They catch a loop
-/// that stopped working; they are not the gate.
+/// **One floor is held seed by seed, on `r`**: "this seed learned
+/// *something*". It is under the worst of the 120 (0.474; 0.385 with the
+/// even draws), and catches a loop that stopped working; it is not the gate.
+/// The cosine has none. Its worst was 0.110, and the best of four lenses
+/// that learned nothing averages 0.15 against a θ of 44 coordinates, so a
+/// floor every seed clears would say nothing. (One at 0.2 stood here, which
+/// 6 of the 120 miss, and half of all sets of thirteen hold one of them.)
 #[test]
 fn closed_loop_learns_synthetic_taste() {
     // Fixed, not drawn: a regression gate has to fail for the same
@@ -720,14 +725,10 @@ fn closed_loop_learns_synthetic_taste() {
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
 
-    for (seed, (r, _, _, cos)) in &rows {
+    for (seed, (r, ..)) in &rows {
         assert!(
-            *r > 0.45,
+            *r > 0.35,
             "seed {seed:#x}: posterior/truth correlation {r:.3} under the per-seed floor"
-        );
-        assert!(
-            *cos > 0.2,
-            "seed {seed:#x}: best theta cosine {cos:.3} under the per-seed floor"
         );
     }
 
