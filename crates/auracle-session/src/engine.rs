@@ -357,9 +357,12 @@ pub struct SessionConfig {
     ///   expected to leave a hit rate within the noise. That is an
     ///   expectation: the search is chaotic (#393's move in φ sent one climb
     ///   seed to a different end), and no hit rate was measured after any of
-    ///   these. #356 is not of that kind, so no figure below is main's
-    ///   baseline: a `search_health --hits` on main that differs from the
-    ///   68.0% below says nothing about a regression.
+    ///   these.
+    /// - The grammar draws a VCO's detune, an oscillator's pitch depth, the
+    ///   attack and the root's source in shapes (#637, 2026-12-23,
+    ///   `auracle_grammar::prior`), and a walk's target holds the same shapes.
+    ///   This one does change what a seeded walk draws. Its two sides are the
+    ///   last table below, and its after side is main's baseline.
     ///
     /// The measurements that ran (#355 and #357), by `search_health --hits`:
     /// the share of locked `refine_from` tries (8 per seed, a third of the
@@ -398,11 +401,27 @@ pub struct SessionConfig {
     /// mostly from a higher 20-step row. At 20 steps the weighted side, on
     /// 0.2.2, hit no less often than at 40 (71.1% against 68.0%, inside the
     /// noise), where the uniform side, on the same fugue-ppl, read 60.9%
-    /// against 71.1%. fugue-ppl 0.2.3 with the weighted octaves, the walk main
-    /// has had since #363, **was never measured** by this rate at any walk
-    /// length, so whether "twenty steps is not enough" holds for it is
-    /// unknown. The 160-step row of the weighted side was never finished, so
-    /// its shape past 80 is unknown too.
+    /// against 71.1%. The 160-step row of the weighted side was never
+    /// finished, so its shape past 80 is unknown.
+    ///
+    /// The shaped draws (#637), on 16 seeds, unpaired because the two sides
+    /// deal different pools. The even side is 1367dd50, the walk main had since
+    /// #363 (fugue-ppl 0.2.3, weighted octaves), and its first reading by this
+    /// rate:
+    ///
+    /// | `refine_steps` | 20 | 40 (shipped) | 80 |
+    /// |---|---|---|---|
+    /// | Even draws | 65.6% | 68.0% | 71.1% |
+    /// | Shaped draws | 56.3% | **63.3%** | 73.4% |
+    /// | Shaped minus even | −9.4 pp | −4.7 pp | +2.3 pp |
+    ///
+    /// Each difference is inside its noise (about ±12 points). Two things
+    /// would lean the short walks lower, and neither was isolated. A shaped
+    /// pool starts better for the same listener (+0.35 ± 0.02 over 120 seeds,
+    /// on one scale), so a child has a better parent to beat; and its trees
+    /// are a seventh larger, so a walk's steps are shared among more knobs.
+    /// "Twenty steps is not enough" does not show on the even side, and leans
+    /// that way on the shaped one.
     ///
     /// The shipped 40 steps passed under each change, measured one at a time
     /// (not worse beyond noise). Longer walks lean negative inside the noise

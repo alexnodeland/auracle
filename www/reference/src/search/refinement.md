@@ -238,17 +238,22 @@ its parent, `search_health --hits`) found the shipped 40 steps not worse under
 either change, measured one at a time: 66.7% to 70.3% on 48 seeds, paired, for
 fugue-ppl 0.2.3, and 71.1% to 68.0% on 16 seeds, unpaired, for the weighted
 octaves, which ran on fugue-ppl 0.2.2, before the branch that drew them met
-0.2.3. The two together, which is the walk now, were never measured by this rate
-at any length.
+0.2.3. The two together read 65.6%, 68.0%, and 71.1% at 20, 40, and 80 steps on
+16 seeds, on 2026-12-23. That was the before side of the last change: the
+grammar draws [three knobs](../genome/parameters.md#three-shaped-knobs) by a
+shape, and a walk’s target holds it. The after side, the walk now, reads 56.3%,
+63.3%, and 73.4%, each inside the noise of about 12 points. Two things about a
+shaped pool would lean the short lengths lower, and neither was isolated: its
+sounds start better for the same listener, so a child has a better parent to
+beat, and its trees are a seventh larger, so the same steps are shared among
+more knobs.
 
 On 0.2.2, “twenty steps is not enough” read as 60.9% against 71.1% at 20 and 40
 steps with octaves uniform, and did not show with them weighted (71.1% against
-68.0%, inside the noise); what it reads on 0.2.3 with the weighted octaves
-nobody has measured. The 80-step row leans worse under each change, and the
-160-step row under fugue-ppl 0.2.3, all inside the noise; longer walks are not
-shipped, and the weighted octaves’ 160-step row was never finished. Neither
-study was re-measured after the walk began to run its model once a step and the
-renders moved to quiver-dsp 0.5.1.
+68.0%, inside the noise). The 80-step row leans worse under each of these two
+changes, and the 160-step row under fugue-ppl 0.2.3, all inside the noise;
+longer walks are not shipped, and the weighted octaves’ 160-step row was never
+finished.
 
 ## Why local climbing suits this anyway
 

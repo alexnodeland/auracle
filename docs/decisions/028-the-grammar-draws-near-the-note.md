@@ -134,11 +134,39 @@ pads and bare sources for it, which were to thin and not to go.
   sounds the even grammar drew, the oscillators over 10 cents off fell from
   72% to 29%, and of 124 from the presets, from 61% to 25%. Wander's drift moves
   only the knobs a voice takes live, which a detune is not.
-- A synthetic listener is learned as well, within the noise, and its best sound
-  is found marginally less closely: over 120 paired seeds of the closed loop the
-  fit's r went from 0.691 to 0.683 (−0.008 ± 0.008), the best five over the bar
-  from 1.629 to 1.576 (−0.053 ± 0.081), and the best cosine from 0.358 to 0.339
-  (−0.019 ± 0.010).
+- **The search starts ahead and climbs a little slower.** One synthetic listener,
+  scored on one scale on both sides, 16 seeds paired, twelve picks between
+  generations as a session has them (mean utility of a pool of 48):
+
+  | Generations | Even | Shaped | Difference, ± one standard error |
+  | --- | --- | --- | --- |
+  | 0, a fresh pool | −0.03 | 0.40 | +0.43 ± 0.04 |
+  | 2 | 1.54 | 1.63 | +0.09 ± 0.08 |
+  | 3 | 2.16 | 2.17 | +0.01 ± 0.08 |
+  | 6 | 3.45 | 3.23 | −0.21 ± 0.14 |
+
+  What it loses after the third generation leans on the root and not on the
+  knobs: with the knobs shaped and the root left at 0.4 the same seeds end at
+  3.53, level with the even side (+0.08 ± 0.23), and the root's own share is
+  −0.30 ± 0.25, too small to be sure of on 16 seeds. It is kept because a bare
+  source is what leaves a player little to shape. If the climb is ever found
+  wanting, `ROOT_SOURCE_PROB` is the number to try first.
+
+  With no picks at all between generations, which is not how it is used, both
+  sides come to exploit what the fit has wrong: they fill with noise
+  this listener dislikes, and stop climbing after three generations. A shaped
+  pool ends at 1.29 against 1.79 (−0.50 ± 0.52).
+- `make climb` reads worse than that, and why is worth knowing. It scores each
+  side on its own pool's spreads, centered at zero, so a pool that starts better
+  shows no head start: the gain's median went from +2.22 to +1.48, its mean from
+  +1.87 to −1.61 (two seeds at −11 and −30), and 11 of 16 seeds climbed against
+  15. The best sound rises as much on both sides (+1.9).
+- What the fit learns from the first 60 picks is the same: its ranking agrees
+  with the listener's as well (0.639 against 0.633 over 120 seeds,
+  +0.006 ± 0.010). A locked ⚡ walk beats its parent 63% of the time against
+  68% (81 and 87 of 128), inside the noise. In the closed loop, over 120 paired
+  seeds, the fit's r went from 0.691 to 0.683 (−0.008 ± 0.008) and the best
+  cosine from 0.358 to 0.339 (−0.019 ± 0.010).
 
 ## References
 
