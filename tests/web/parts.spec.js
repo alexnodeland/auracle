@@ -1,0 +1,491 @@
+// The parts every screen's controls are to be made of (RFC-012, #688), on the
+// page that shows them all: apps/web/parts.html. No engine is booted, so each
+// test is a page load.
+//
+// What it holds, by measure:
+// - what each part paints, under a mouse and under a finger, at Safari's own
+//   sizes; that neighbors' centers are 44 px apart under a finger and each
+//   control answers across 44 px of its own; and that under a mouse a control
+//   answers only where it is painted;
+// - contrast, read off the painted pixels: a word 4.5:1 and a mark of state
+//   3:1, over the background and over solid green, amber and white, in plain
+//   and in glass;
+// - that each state has a shape and not only a color, with forced colors too;
+// - that text 25% larger is not cut;
+// - what the keyboard does on each part, and that Tab never lands under the
+//   page's header;
+// - that a press means what the button said as the press began.
+//
+// What it does not claim: how glass feels on a slow machine (the page's own
+// timing is for that), nor anything of a screen that uses the parts.
+const { test, expect } = require("./fixtures");
+
+test.use({ consoleErrors: true });
+
+// The project's profile may be a phone's (AURACLE_BROWSER=webkit), so each
+// group says which it is. Firefox has no `isMobile`.
+const DESK = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false };
+const phone = (width, height) => ({ viewport: { width, height }, hasTouch: true, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
+// A phone's page as Safari leaves it, upright and on its side.
+const PHONES = [[402, 725], [375, 547], [874, 330], [667, 331]];
+
+// What each part paints, in px. A row and a field are a finger tall
+// themselves: an area drawn outside a box is clipped inside what scrolls, and
+// a field can have none.
+const PAINTED = {
+  button: [36], "small button": [28], "round button": [36], "filled button": [36], capsule: [36], running: [36],
+  "segmented switch": [36], half: [28], "bar of places": [36], place: [28], "on/off switch": [24], field: [36], row: [36],
+};
+const PAINTED_TOUCH = { ...PAINTED, field: [44], row: [44] };
+
+/** What the tests read, put in the page before it loads. */
+const READERS = () => {
+  const KINDS = [
+    ["half", ".segment button"], ["place", ".places button"], ["segmented switch", ".segment"], ["bar of places", ".places"],
+    ["capsule", ".capsule"], ["running", ".running"], ["small button", ".btn.small"], ["round button", ".btn.round"],
+    ["filled button", ".btn.go"], ["button", ".btn"], ["on/off switch", ".toggle-in"], ["field", ".field"], ["row", ".row"],
+  ];
+  const kind = (e) => KINDS.find(([, q]) => e.matches(q))[0];
+  const name = (e) => `${kind(e)} ${(e.ariaLabel || e.placeholder || e.textContent).trim().replace(/\s+/g, " ").slice(0, 24)}`;
+  const shown = (e) => e.getClientRects().length > 0;
+  const all = () => [...document.querySelectorAll(KINDS.map(([, q]) => q).join())].filter(shown);
+  // What a press lands on: not the bar round its halves, nor a switch in a
+  // row, whose row is pressed.
+  const targets = () => all().filter((e) => !e.matches(".segment, .places, .row .toggle-in"));
+  const owns = (e, x, y) => { const t = document.elementFromPoint(x, y); return !!t && e.contains(t); };
+  const center = (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r }; };
+  const round = (x) => Math.round(x * 10) / 10;
+  const heights = () => {
+    const by = {};
+    for (const e of all()) (by[kind(e)] ||= new Set()).add(round(e.getBoundingClientRect().height));
+    return Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [...v].sort((a, b) => a - b)]));
+  };
+
+  /** Heights, the nearest two centers, and who does not answer across 44 px. */
+  const finger = () => {
+    const at = targets().map((e) => ({ e, x: center(e).x + scrollX, y: center(e).y + scrollY }));
+    let nearest = { apart: Infinity };
+    at.forEach((a, i) => at.slice(i + 1).forEach((b) => {
+      const apart = Math.hypot(a.x - b.x, a.y - b.y);
+      if (apart < nearest.apart) nearest = { apart, between: `${name(a.e)} / ${name(b.e)}` };
+    }));
+    // How far from its center a control still answers each way, looked for from
+    // 20 to 23 px. A box can stand on a fraction of a pixel, where a press is
+    // taken to a whole one, so 43 of the 44 is all of it (the 1 px border left
+    // out on both sides would be 42).
+    const reach = (e, x, y, dx, dy) => { let d = 0; for (let t = 20; t <= 23 && owns(e, x + dx * t, y + dy * t); t += 0.5) d = t; return d; };
+    const short = targets().filter((e) => {
+      e.scrollIntoView({ block: "center" });
+      const { x, y } = center(e);
+      const across = reach(e, x, y, -1, 0) + reach(e, x, y, 1, 0), up = reach(e, x, y, 0, -1) + reach(e, x, y, 0, 1);
+      return across < 43 || up < 43 || [-20, 20].some((dx) => [-20, 20].some((dy) => !owns(e, x + dx, y + dy)));
+    }).map(name);
+    return { coarse: matchMedia("(pointer: coarse)").matches, measured: at.length, heights: heights(), nearest: { ...nearest, apart: round(nearest.apart) }, short };
+  };
+
+  /** Heights, and who answers a mouse 2 px outside what it paints. */
+  const mouse = () => {
+    const beyond = targets().filter((e) => {
+      e.scrollIntoView({ block: "center" });
+      const { x, y, r } = center(e);
+      return !owns(e, x, y) || owns(e, x, r.top - 2) || owns(e, x, r.bottom + 2) || owns(e, r.left - 2, y) || owns(e, r.right + 2, y);
+    }).map(name);
+    return { coarse: matchMedia("(pointer: coarse)").matches, measured: targets().length, heights: heights(), beyond };
+  };
+
+  // ── contrast: every word and mark on the four grounds, its color as it is
+  // set, then the pixels it stands on once the words and marks are hidden
+  const css = (e, p) => getComputedStyle(e, p);
+  let inks = [];
+  const inkedOn = () => {
+    inks = [];
+    const add = (e, what, floor, color, r) => inks.push({ what: `${what} over ${e.closest(".on").querySelector("small").textContent}`, floor, color, x: r.x, y: r.y, w: r.width, h: r.height });
+    for (const on of document.querySelectorAll("#grounds .on")) {
+      const words = document.createTreeWalker(on, NodeFilter.SHOW_TEXT);
+      for (let n = words.nextNode(); n; n = words.nextNode()) {
+        const e = n.parentElement;
+        if (!n.data.trim() || e.matches("small") || !shown(e)) continue;
+        const line = document.createRange();
+        line.selectNodeContents(n);
+        add(e, `the word ${n.data.trim()}`, 4.5, css(e).color, line.getBoundingClientRect());
+      }
+      for (const e of [...on.querySelectorAll(".field")].filter(shown)) {
+        const { x, y } = center(e);
+        add(e, "a field's hint", 4.5, css(e, "::placeholder").color, { x: x - 20, y: y - 10, width: 40, height: 20 });
+      }
+      // A capsule's picture is a drawing, not a mark of the control's.
+      for (const e of [...on.querySelectorAll("svg:not(.pic)")].filter(shown)) add(e, "an icon", 3, css(e).color, e.getBoundingClientRect());
+      for (const e of [...on.querySelectorAll('[aria-pressed="true"], [aria-current="true"]')].filter(shown)) {
+        const line = css(e, "::before"), { x, y, r } = center(e);
+        add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
+      }
+      for (const e of [...on.querySelectorAll(".toggle-in")].filter(shown)) {
+        const { x, y } = center(e);
+        add(e, `the knob of ${name(e)}`, 3, css(e, "::after").borderTopColor, { x: x - 16, y: y - 7, width: 32, height: 14 });
+      }
+    }
+    document.head.append(Object.assign(document.createElement("style"), {
+      textContent: "#grounds * { color: transparent !important; } #grounds .field::placeholder { color: transparent !important; } #grounds svg { visibility: hidden; } #grounds :is(button, .toggle-in)::before, #grounds .toggle-in::after { visibility: hidden; }",
+    }));
+  };
+  const lum = ([r, g, b]) => { const f = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
+  const contrast = async (png) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const g = Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height }).getContext("2d", { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0);
+    const px = (x, y, w = 1, h = 1) => g.getImageData(Math.floor(x), Math.floor(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data;
+    const read = inks.map((k) => {
+      const ink = k.color.match(/[\d.]+/g).slice(0, 3).map(Number), d = px(k.x, k.y, k.w, k.h);
+      let least = Infinity;
+      for (let i = 0; i < d.length; i += 4) least = Math.min(least, ratio(ink, [d[i], d[i + 1], d[i + 2]]));
+      return { ...k, least };
+    });
+    const least = (floor) => Math.min(...read.filter((k) => k.floor === floor).map((k) => k.least));
+    return {
+      // The ground itself, just inside each card, as the picture has it.
+      grounds: [...document.querySelectorAll("#grounds .on")].map((on) => { const r = on.getBoundingClientRect(); return [...px(r.x + r.width / 2, r.y + 8)].slice(0, 3); }),
+      words: read.filter((k) => k.floor === 4.5).length,
+      marks: read.filter((k) => k.floor === 3).length,
+      least: { word: Math.round(least(4.5) * 100) / 100, mark: Math.round(least(3) * 100) / 100 },
+      low: read.filter((k) => !(k.least >= k.floor)).map((k) => `${k.what}: ${k.least.toFixed(2)}`),
+    };
+  };
+
+  /** Each state beside the same part without it, by shape: the color left out. */
+  const shapes = () => {
+    const on = document.querySelector("#grounds .on");
+    const one = (q) => { const e = on.querySelector(q); if (!e) throw new Error(`no ${q}`); return e; };
+    const shape = (q) => {
+      const e = one(q), of = (p) => { const s = css(e, p); return [s.content, s.borderTopStyle, s.borderTopWidth, s.borderLeftWidth, s.transform, s.width, s.height].join(" "); };
+      return [css(e).borderTopStyle, css(e).borderTopWidth, of("::before"), of("::after")].join(" | ");
+    };
+    const told = {
+      "a pressed half": ['.segment button[aria-pressed="true"]', '.segment button[aria-pressed="false"]'],
+      "the place you are at": ['.places button[aria-current="true"]', '.places button[aria-current="false"]'],
+      "a button that is on": ['.btn.round[aria-pressed="true"]', ".btn.round:not([aria-pressed])"],
+      "a refused button": ['.btn[aria-disabled="true"]', ".btn:not([aria-disabled], .go, .round, .small)"],
+      "a switch that is on": [".toggle-in:checked", ".toggle-in:not(:checked)"],
+      "the current row": ['.row[aria-current="true"]', "button.row:not([aria-current], [aria-disabled])"],
+      "a refused row": ['.row[aria-disabled="true"]', "button.row:not([aria-current], [aria-disabled])"],
+    };
+    return {
+      forced: matchMedia("(forced-colors: active)").matches,
+      blurred: all().filter((e) => (css(e).backdropFilter || css(e).webkitBackdropFilter || "none") !== "none").length,
+      byColorAlone: Object.entries(told).filter(([, [a, b]]) => shape(a) === shape(b)).map(([k]) => k),
+      unedged: all().filter((e) => e.matches(".btn, .segment, .places, .capsule, .running, .field, .toggle-in") && !parseFloat(css(e).borderTopWidth)).map(name),
+    };
+  };
+
+  /** Words outside the control they are in, and controls off the screen. */
+  const cut = () => {
+    const out = [];
+    for (const e of targets()) {
+      const box = e.getBoundingClientRect(), words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      if (box.left < 0 || box.right > innerWidth) out.push(`${name(e)} is off the screen`);
+      for (let n = words.nextNode(); n; n = words.nextNode()) {
+        if (!n.data.trim() || !shown(n.parentElement)) continue;
+        const line = document.createRange();
+        line.selectNodeContents(n);
+        // A capsule's long name ends in an ellipsis, inside its own box. The
+        // height is the line's, 1.2 of the type: a range's is the font's whole
+        // box, with room no letter uses.
+        const r = (n.parentElement.closest(".name") ?? line).getBoundingClientRect();
+        const mid = r.top + r.height / 2, half = parseFloat(css(n.parentElement).fontSize) * 0.6;
+        if (r.left < box.left || r.right > box.right || mid - half < box.top || mid + half > box.bottom) out.push(`${name(e)} cuts ${n.data.trim()}`);
+      }
+    }
+    return { measured: targets().length, text: css(document.querySelector(".btn")).fontSize, sideways: document.documentElement.scrollWidth - innerWidth, heights: heights(), out };
+  };
+
+  /** The control the keyboard is on, whether that shows, and whether the
+   *  page's header, or the window's end, covers it. */
+  const focused = () => {
+    const e = document.activeElement, r = e.getBoundingClientRect(), s = css(e);
+    const inTop = !!e.closest(".top");
+    return {
+      kind: e.matches(KINDS.map(([, q]) => q).join()) ? kind(e) : e.tagName,
+      name: (e.ariaLabel || e.textContent).trim(),
+      first: e === document.querySelector("#look button"),
+      ring: s.outlineStyle === "solid" && parseFloat(s.outlineWidth) >= 2,
+      covered: !inTop && (r.top < document.querySelector(".top").getBoundingClientRect().bottom || r.bottom > innerHeight),
+    };
+  };
+
+  const places = () => all().map((e) => { const r = e.getBoundingClientRect(); return [name(e), round(r.x), round(r.y + scrollY), round(r.width), round(r.height)].join(" "); });
+  /** What the page's header is, and what stands on top across it, with the
+   *  page scrolled to each of `ys`. */
+  const header = (ys) => ys.map((y) => {
+    scrollTo(0, y);
+    const top = document.querySelector(".top"), r = top.getBoundingClientRect(), page = document.querySelector("main").getBoundingClientRect();
+    const over = [];
+    for (let x = page.left + 1; x < page.right; x += 8) for (const py of [r.top + 1, r.top + r.height / 2, r.bottom - 1]) if (!top.contains(document.elementFromPoint(x, py))) over.push([x, py]);
+    return { scrolled: scrollY, at: r.top, solid: css(top).backgroundColor === css(document.body).backgroundColor && css(top).opacity === "1", over };
+  });
+  window.__see = { finger, mouse, inkedOn, contrast, shapes, cut, focused, places, header };
+};
+
+/** The page of parts, drawn: its pictures in, its type loaded, and at rest. */
+async function openParts(page, look = "plain") {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(READERS);
+  await page.goto(`/parts.html?look=${look}`);
+  await page.waitForFunction(() => window.__parts?.ready);
+  await page.evaluate(async () => { await document.fonts.ready; });
+}
+
+test.describe("under a mouse", () => {
+  test.use(DESK);
+
+  test("a part paints 28 to 36 px (a switch in a row 24), and answers only where it is painted", async ({ page }) => {
+    await openParts(page);
+    const seen = await page.evaluate(() => window.__see.mouse());
+    expect(seen.coarse, "a mouse").toBe(false);
+    expect(seen.measured).toBeGreaterThan(100);
+    expect(seen.heights).toEqual(PAINTED);
+    expect(seen.beyond, "answers 2 px outside what it paints").toEqual([]);
+  });
+
+  test("glass moves and resizes nothing, and more contrast puts it away", async ({ page }) => {
+    await openParts(page);
+    const plain = await page.evaluate(() => ({ at: window.__see.places(), blurred: window.__see.shapes().blurred }));
+    expect(plain.blurred).toBe(0);
+    await page.getByRole("button", { name: "Glass" }).click();
+    await expect.poll(() => page.evaluate(() => window.__see.shapes().blurred)).toBeGreaterThan(50);
+    await expect.poll(() => page.evaluate(() => window.__see.places())).toEqual(plain.at);
+    // Loaded with it on: Playwright's Firefox restyles no page already open.
+    await page.emulateMedia({ contrast: "more" });
+    await openParts(page, "glass");
+    await expect(page.locator("html")).toHaveClass("glass");
+    expect(await page.evaluate(() => window.__see.shapes().blurred)).toBe(0);
+  });
+
+  for (const look of ["plain", "glass"]) {
+    test(`in ${look} each word holds 4.5:1 and each mark 3:1, over the background and over solid green, amber and white`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 2000 }); // the four grounds at once
+      await openParts(page, look);
+      await page.evaluate(() => window.__see.inkedOn());
+      const png = (await page.screenshot({ animations: "disabled" })).toString("base64");
+      const seen = await page.evaluate((p) => window.__see.contrast(p), png);
+      expect(seen.grounds, "the grounds, as the picture has them").toEqual([[12, 13, 16], [142, 240, 177], [255, 180, 84], [255, 255, 255]]);
+      expect(seen.words).toBeGreaterThan(80);
+      expect(seen.marks).toBeGreaterThan(40);
+      expect(seen.low, `the least: a word ${seen.least.word}, a mark ${seen.least.mark}`).toEqual([]);
+    });
+  }
+
+  test("each state has a shape and not only a color, and forced colors keep every shape and edge", async ({ page }) => {
+    await openParts(page, "glass");
+    const seen = await page.evaluate(() => window.__see.shapes());
+    expect(seen).toMatchObject({ forced: false, byColorAlone: [], unedged: [] });
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect.poll(() => page.evaluate(() => window.__see.shapes())).toEqual({ forced: true, blurred: 0, byColorAlone: [], unedged: [] });
+  });
+
+  test("the page's header stays solid at the top, and nothing scrolls through its title", async ({ page }) => {
+    await openParts(page);
+    const seen = await page.evaluate(() => window.__see.header([0, 210, 330, 900]));
+    expect(seen).toEqual([0, 210, 330, 900].map((scrolled) => ({ scrolled, at: 0, solid: true, over: [] })));
+  });
+
+  test("the knob stands in the middle of its switch, as far from its end on as off", async ({ page }) => {
+    await openParts(page);
+    const seen = await page.locator("#states .toggle-in").evaluateAll((all) => all.map((e) => {
+      const s = getComputedStyle(e, "::after"), inner = { w: e.clientWidth, h: e.clientHeight };
+      const w = parseFloat(s.width) + (s.boxSizing === "border-box" ? 0 : 2 * parseFloat(s.borderLeftWidth)), left = parseFloat(s.left) + new DOMMatrix(s.transform).m41, top = parseFloat(s.top);
+      return { on: e.checked, above: top, below: inner.h - top - w, before: left, after: inner.w - left - w };
+    }));
+    expect(seen).toEqual([
+      { on: true, above: 3, below: 3, before: 21, after: 3 },
+      { on: false, above: 3, below: 3, before: 3, after: 21 },
+      { on: true, above: 3, below: 3, before: 21, after: 3 },
+    ]);
+  });
+});
+
+for (const [width, height] of PHONES) {
+  test.describe(`under a finger, ${width} × ${height}`, () => {
+    test.use(phone(width, height));
+
+    test(`neighbors' centers are 44 px apart and each control answers across 44 px of its own, painted no taller, at ${width} × ${height}`, async ({ page }) => {
+      await openParts(page);
+      const seen = await page.evaluate(() => window.__see.finger());
+      expect(seen.coarse, "a finger").toBe(true);
+      expect(seen.measured).toBeGreaterThan(100);
+      expect(seen.heights).toEqual(PAINTED_TOUCH);
+      expect(seen.nearest.apart, seen.nearest.between).toBeGreaterThanOrEqual(44);
+      expect(seen.short, "answers across less than 44 px").toEqual([]);
+    });
+  });
+}
+
+// Text 25% larger comes two ways: the browser enlarges the text alone, or it
+// lays the page out in a window that much smaller.
+test.describe("text 25% larger", () => {
+  test.use(phone(375, 547));
+
+  test("text enlarged by itself is not cut, and no control grows or leaves the screen", async ({ page }) => {
+    await openParts(page);
+    const seen = await page.evaluate(() => {
+      const root = document.documentElement;
+      for (const t of ["--t-label", "--t-value", "--t-body", "--t-control", "--t-title"]) root.style.setProperty(t, `${parseFloat(getComputedStyle(root).getPropertyValue(t)) * 1.25}px`);
+      return window.__see.cut();
+    });
+    expect(seen.measured).toBeGreaterThan(100);
+    expect(seen).toMatchObject({ text: "18.75px", sideways: 0, out: [], heights: PAINTED_TOUCH });
+  });
+});
+
+test.describe("text 25% larger, by the page's zoom", () => {
+  test.use(phone(300, 438));
+
+  test("on a 375 × 547 phone zoomed to 125% no word is cut and no control leaves the screen", async ({ page }) => {
+    await openParts(page);
+    const seen = await page.evaluate(() => window.__see.cut());
+    expect(seen.measured).toBeGreaterThan(100);
+    expect(seen).toMatchObject({ sideways: 0, out: [], heights: PAINTED_TOUCH });
+  });
+});
+
+test.describe("the keyboard", () => {
+  test.use(DESK);
+
+  /** Tab, back through the page from its last control to its first: where it
+   *  stopped. On a Mac, WebKit's Tab stops at buttons only with ⌥ held. */
+  async function tabBack(page, browserName) {
+    const key = browserName === "webkit" && process.platform === "darwin" ? "Alt+Shift+Tab" : "Shift+Tab";
+    await page.locator("#down button").last().focus();
+    const stops = [];
+    for (let i = 0; i < 300 && !stops.at(-1)?.first; i++) {
+      await page.keyboard.press(key);
+      stops.push(await page.evaluate(() => window.__see.focused()));
+    }
+    return stops;
+  }
+
+  test("Tab reaches every part, shows where it is, and never lands under the page's header", async ({ page, browserName }) => {
+    await openParts(page);
+    const stops = await tabBack(page, browserName);
+    expect(stops.at(-1).first, "back at the page's first control").toBe(true);
+    const parts = stops.filter((s) => s.kind !== "DIALOG"); // a sheet that scrolls is a stop of its own in some browsers
+    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["button", "capsule", "field", "filled button", "half", "on/off switch", "place", "round button", "row", "running", "small button"]);
+    expect(parts.filter((s) => !s.ring), "no ring").toEqual([]);
+    expect(parts.filter((s) => s.covered), "under the header, or past the window's end").toEqual([]);
+  });
+
+  test("a menu opens on Enter, its arrows walk every row, a switch's too, and Esc puts the keyboard back on its button", async ({ page }) => {
+    await openParts(page);
+    const more = page.locator("#dots"), menu = page.locator("#more");
+    const row = (name) => menu.locator(".row", { hasText: name });
+    await more.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(menu).toBeFocused();
+    await expect(menu.locator(".row").first()).toHaveText(/^Find/);
+    for (const name of ["Find", "Share", "Arrange"]) {
+      await page.keyboard.press("ArrowDown");
+      await expect(row(name)).toBeFocused();
+    }
+    await page.keyboard.press("ArrowDown");
+    const learning = menu.getByRole("switch", { name: "Learning" });
+    await expect(learning).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(learning).not.toBeChecked();
+    await page.keyboard.press("ArrowDown");
+    await expect(row("Record")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(row("Find")).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(row("Record")).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(learning).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(row("Find")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(more).toBeFocused();
+  });
+
+  test("a refused button says why on Enter, the look switches on Space, and a field takes what is typed", async ({ page }) => {
+    await openParts(page);
+    const refused = page.getByRole("button", { name: "Evolve pool", description: /Make a few picks first/ });
+    await refused.focus();
+    await expect(refused).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#why")).toHaveText("Nothing to breed toward yet. Make a few picks first, then evolve.");
+    await page.locator("#look").getByText("Glass").focus();
+    await page.keyboard.press("Space");
+    await expect(page.locator("html")).toHaveClass("glass");
+    await expect(page.locator("#look").getByText("Glass")).toHaveAttribute("aria-pressed", "true");
+    const field = page.locator("#states .field");
+    await field.focus();
+    await page.keyboard.type("bell");
+    await expect(field).toHaveValue("bell");
+  });
+});
+
+test.describe("a menu on a phone", () => {
+  test.use(phone(402, 725));
+
+  test("its Close, a tap outside it, and a pull down on its handle each put it away", async ({ page }) => {
+    await openParts(page);
+    const menu = page.locator("#more");
+    const open = async () => {
+      await page.locator("#dots").tap();
+      await expect(menu).toBeFocused(); // the sheet, so no ring stands on its handle after a tap
+      await expect(menu).toHaveCSS("bottom", "0px");
+      await expect(menu).toHaveCSS("left", "0px");
+    };
+    await open();
+    await menu.getByText("Close").tap();
+    await expect(menu).toBeHidden();
+    await open();
+    await page.touchscreen.tap(200, 80);
+    await expect(menu).toBeHidden();
+    await open();
+    const grab = await menu.locator(".grab").boundingBox();
+    await page.mouse.move(201, grab.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(201, grab.y + 110, { steps: 4 });
+    await expect(menu).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 100)");
+    await page.mouse.up();
+    await expect(menu).toBeHidden();
+  });
+});
+
+test.describe("a press on the main action", () => {
+  test.use(DESK);
+
+  test("means what the button said as the press began, and the button that changed by itself takes no new press for 300 ms", async ({ page }) => {
+    await openParts(page);
+    // A slot of its own, on a clock the test moves, whose offer lands while
+    // the button is held down.
+    await page.evaluate(async () => {
+      const { createSlot, wireSlot } = await import("./parts.js");
+      const b = document.getElementById("time"), slot = createSlot({ now: () => window.clock });
+      Object.assign(window, { clock: 0, did: [] });
+      const show = (id) => { slot.show({ id }); b.textContent = id; };
+      b.onclick = null;
+      show("Offer");
+      wireSlot(b, slot, { act: (a) => window.did.push(a.id), held: () => window.did.push("held") });
+      b.addEventListener("pointerdown", () => { if (slot.action.id === "Offer") { window.clock = 1000; show("Take it"); } });
+    });
+    const did = () => page.evaluate(() => window.did);
+    const button = page.locator("#time");
+    await button.click();
+    await expect(button).toHaveText("Take it");
+    await expect.poll(did).toEqual(["Offer"]);
+    await page.evaluate(() => { window.clock = 1299; });
+    await button.click();
+    await expect.poll(did).toEqual(["Offer", "held"]);
+    await button.press("Enter");
+    await expect.poll(did).toEqual(["Offer", "held", "held"]);
+    await page.evaluate(() => { window.clock = 1300; });
+    await button.click();
+    await expect.poll(did).toEqual(["Offer", "held", "held", "Take it"]);
+    await button.press("Enter");
+    await expect.poll(did).toEqual(["Offer", "held", "held", "Take it", "Take it"]);
+  });
+});
