@@ -9,11 +9,14 @@
 //   at its middle reaches it: where they do not all fit, the level scrolls
 //   and the pads stay at its foot;
 // - nothing runs off sideways;
-// - with the keys down, the well holds a face to look at.
+// - with the keys down, the well holds a face to look at, and with the pill
+//   gone too nothing scrolls.
 // On its side, the model view's words under the six controls stand clear of
 // each other, of the names and of the pads, whichever way each leans. And on
 // either, the bar that says the sound moved (KEEP, BACK) is whole on the
-// name's line, over neither a long name nor SHARE.
+// name's line, over neither a long name nor SHARE; a name as long as Glass Pad
+// stays whole as it comes up and SHARE stays where it was (a longer name is
+// shortened, SHARE beside it).
 // And a pick's receipt, carried from EVOLVE, stands over no control while the
 // sound's face is up, the pill up or gone (360 × 640, 667 × 375 and
 // 844 × 390 too). With the XY pad or the keys up it can: web-runtime.md
