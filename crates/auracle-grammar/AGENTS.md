@@ -40,6 +40,12 @@ in [`../AGENTS.md`](../AGENTS.md).
   it passes that gate.
 - **The trace codec is the addressing.** The `TraceGenome` round-trip property
   test keeps them one thing; extend it for a new node kind.
+- **What is dealt is shaped in `prior.rs`, never by what a knob means.** A
+  taper in `compile.rs` retunes every saved patch. A knob some of whose travel
+  should be rare is drawn from a `KnobBands` table, which both samplers and the
+  density read, and every value keeps a finite density above zero, or a walk
+  refuses to start there
+  ([ADR-028](../../docs/decisions/028-the-grammar-draws-near-the-note.md)).
 - **quiver is wired in `Warn` mode on purpose.** `Strict` rejects
   warning-class pairs the compiler uses deliberately (a constant bipolar Offset
   into a unipolar knob). An allowlist test pins those classes; a new warning

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import stamppage as S  # noqa: E402
 
-PAGE = '<link rel="stylesheet" href="style.css">\n<script>\n    s.src = "main.js";\n</script>\n'
+PAGE = '<link rel="stylesheet" href="style.css">\n<script>\n    main = "main.js";\n</script>\n'
 
 
 class Stamp(unittest.TestCase):
@@ -34,7 +34,7 @@ class Stamp(unittest.TestCase):
     def test_each_file_gets_its_own_content_hash(self):
         out = S.stamp(PAGE, self.root)
         self.assertIn(f'href="style.css?v={S.digest(self.root / "style.css")}"', out)
-        self.assertIn(f's.src = "main.js?v={S.digest(self.root / "main.js")}"', out)
+        self.assertIn(f'main = "main.js?v={S.digest(self.root / "main.js")}"', out)
         self.assertNotEqual(S.digest(self.root / "style.css"), S.digest(self.root / "main.js"))
 
     def test_same_bytes_same_url_and_a_change_a_new_one(self):

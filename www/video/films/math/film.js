@@ -1586,7 +1586,7 @@ function sceneTarget({ stage, beat, line }) {
         const lbl = txt(treeH, LBL[i], { x: TX, y: y + 60, size: 17, color: A_DIM });
         return { pills, links, frame, bar, lbl, y };
       });
-      const tCap = txt(treeH, "each level multiplies in another #leaf<br>Bernoulli that came out processor<br>(1 − source_prob = 0.6)", { x: TX, y: 748, size: 17, color: MUTE, lh: 1.5 });
+      const tCap = txt(treeH, "below the root, each level multiplies in<br>another #leaf Bernoulli that came out<br>processor (1 − source_prob = 0.6)", { x: TX, y: 748, size: 17, color: MUTE, lh: 1.5 });
       const pen = struck(treeH, "− λ · size", { x: TX + 190, y: 222, size: 34, color: B_DIM, ax: 0.5, ay: 0.5, strike: SILK });
       // target3: β as a knob.
       const KX = 1600;

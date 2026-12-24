@@ -1331,7 +1331,8 @@ mod map {
     ///
     /// The taper is deliberately **linear, not square-law**. A square taper
     /// gives a nicer knob feel, but this function is not only a knob mapping:
-    /// the grammar draws `mod_depth ~ U(0,1)` and the compiler applies the same
+    /// the grammar draws the depth `~ U(0,1)` (at every slot but an
+    /// oscillator's pitch) and the compiler applies the same
     /// curve, so squaring also reshapes the *evolutionary prior* toward weak
     /// modulation. Measured over eight seeds of the closed-loop synthetic-taste
     /// gate, the square taper cost the posterior 0.11 of its correlation with
@@ -1364,8 +1365,11 @@ mod map {
     /// both; the vibrato end is fiddly and the alternative was not having it.
     ///
     /// Linear rather than square-law for the reason documented at length on
-    /// [`mod_depth_bipolar`] — the grammar draws `mod_depth ~ U(0,1)`, so the
-    /// curve here is an evolutionary prior and not only a knob feel.
+    /// [`mod_depth_bipolar`]: the curve here shapes what the grammar's draw
+    /// sounds like, and not only a knob's feel. The vibrato end is where the
+    /// grammar draws most of the time all the same, by its own
+    /// [`PITCH_DEPTH`](crate::prior::PITCH_DEPTH): that shapes the draw alone,
+    /// where a taper here would retune every patch that is already saved.
     ///
     /// It currently evaluates to the same number as [`mod_depth_bipolar`],
     /// which is a coincidence of two peaks both being 0.5 and not a shared

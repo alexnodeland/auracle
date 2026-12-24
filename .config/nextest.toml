@@ -82,7 +82,7 @@ priority = 100
 # A thread for each seed, preset or session.
 [[profile.default.overrides]]
 filter = 'test(=engine::tests::closed_loop_learns_synthetic_taste)'
-threads-required = 5
+threads-required = 13
 priority = 100
 
 [[profile.default.overrides]]

@@ -28,6 +28,52 @@ the keys up (on a phone on its side, a small keybed under the levels at the
 right edge does). See [phones and
 tablets](./getting-started/running-locally.md#phones-and-tablets).
 
+## Auracle didn’t load
+
+A file it needs was lost on the way, usually because the connection dropped.
+If its server still answers, Auracle loads itself once more. If that fails
+too, or nothing answers, the loading screen says *Auracle didn’t load.
+Check your connection, then reload.*, with **RELOAD**. Your session is as you
+left it: nothing is saved until Auracle has started.
+
+If it says so every time while other sites load, something is keeping one of
+its files from arriving: a blocker, a filter on your network, or an update
+going out at that moment. Try again in a few minutes, or in a private window.
+The browser’s console names the file.
+
+A slow connection is not a lost one: Auracle waits for a file for as long as
+it takes. On an iPhone or iPad, leaving or reloading while it’s still loading
+can show the message until the next page comes; nothing was lost.
+
+*Part of Auracle didn’t load. Check your connection, then reload.*, pinned at
+the top once you are in, is the same loss, late: the pool is filling, but the
+keys or PERFORM’s controls did not arrive.
+
+*The audio engine failed to start*, in the same place, is no lost file:
+something went wrong in the engine. When that happens before your sounds are
+back, nothing is saved for the rest of that visit, so your session stays as
+it was, and the message says so until you press **RELOAD**. *Reset your
+taste…* then counts, copies and keeps what you had saved. The message can be
+*The engine crashed: reload to continue* instead, and your session is just as
+safe.
+
+*This build couldn’t read your saved session* means what it says, and nothing
+is saved over it. Auracle first copies it, in the same browser storage. Once
+the copy is there the message names it and offers **START FRESH**. If your
+browser’s storage is full the copy can’t be made: the message says so, with
+**TRY AGAIN**, and until it’s made nothing is written over that session, by
+*Reset your taste…* either.
+
+A session that did come back is saved as you play. There, *This browser’s
+storage is full, so the session can’t be saved* means that a save didn’t fit.
+Clear the data of other sites, not of this one, which holds your session. Then
+press **TRY AGAIN**.
+
+*The pool stopped filling. You can still play, pick and save.* means that the
+rest of the pool isn’t coming on this visit. The sounds that joined are all
+there, and the engine still runs. **RELOAD** brings them back and fills the
+pool. If nothing is being saved, the message doesn’t say that you can save.
+
 ## Boot is slow, or stalls
 
 - **The first load compiles the engine.** Once; later loads are much faster.

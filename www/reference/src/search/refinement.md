@@ -238,17 +238,36 @@ its parent, `search_health --hits`) found the shipped 40 steps not worse under
 either change, measured one at a time: 66.7% to 70.3% on 48 seeds, paired, for
 fugue-ppl 0.2.3, and 71.1% to 68.0% on 16 seeds, unpaired, for the weighted
 octaves, which ran on fugue-ppl 0.2.2, before the branch that drew them met
-0.2.3. The two together, which is the walk now, were never measured by this rate
-at any length.
+0.2.3. The two together read 65.6%, 68.0%, and 71.1% at 20, 40, and 80 steps on
+16 seeds, on 2026-12-23. That was the before side of the last change: the
+grammar draws [three knobs](../genome/parameters.md#three-shaped-knobs) by a
+shape, and a walk’s target holds it. The after side, the walk now, reads 56.3%,
+63.3%, and 73.4%, each inside the noise of about 12 points. A shaped
+pool’s sounds start better for the same listener, so a child has a better parent
+to beat, which would lean it lower; that was not isolated. It is not that a
+walk’s steps are spread thinner: the trees walked hold no more sites than before
+(41.0 against 42.5).
+
+**The shaped draws cost the search something.** On one scale for both sides,
+with twelve picks between generations and 16 paired seeds, a shaped pool starts
+0.43 ± 0.04 ahead, is level by the third generation, and after six trails by
+0.21 ± 0.14 (3.23 against 3.45). With no picks at all it trails by 0.50 ± 0.52.
+A listener who likes slow sounds, which are now dealt less often, starts level
+and trails by 0.33 ± 0.13 after four. The fit also ranks bred sounds less well:
+its rank agreement with the listener is down 0.11 ± 0.04 at the second
+generation. And a walk swaps one module for another less often. Nearly every
+module’s modulation depth shares the address `#mdepth`, a swap carries the value
+over, and an oscillator’s is drawn mostly at the bottom of its knob, so leaving
+an oscillator is often refused: from one, with no taste to follow, the root
+changes kind 53 times in 1,000 steps against 90. The full tables are in
+[ADR-028](https://github.com/alexnodeland/auracle/blob/main/docs/decisions/028-the-grammar-draws-near-the-note.md).
 
 On 0.2.2, “twenty steps is not enough” read as 60.9% against 71.1% at 20 and 40
 steps with octaves uniform, and did not show with them weighted (71.1% against
-68.0%, inside the noise); what it reads on 0.2.3 with the weighted octaves
-nobody has measured. The 80-step row leans worse under each change, and the
-160-step row under fugue-ppl 0.2.3, all inside the noise; longer walks are not
-shipped, and the weighted octaves’ 160-step row was never finished. Neither
-study was re-measured after the walk began to run its model once a step and the
-renders moved to quiver-dsp 0.5.1.
+68.0%, inside the noise). The 80-step row leans worse under each of these two
+changes, and the 160-step row under fugue-ppl 0.2.3, all inside the noise;
+longer walks are not shipped, and the weighted octaves’ 160-step row was never
+finished.
 
 ## Why local climbing suits this anyway
 

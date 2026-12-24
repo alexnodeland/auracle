@@ -270,7 +270,7 @@ measurement that would settle it.
   removal, when it shipped, took them to **16.9 / 9.7 / 5.9**, and `zcr_mean`
   stopped tripping the collinearity flag. A third of the original argument was
   a coordinate bug rather than a modeling problem. They have risen since:
-  today's sweep reads **18.7 / 12.0 / 6.8**, and `zcr_mean` is over the flag
+  today's sweep reads **18.0 / 11.1 / 6.2**, and `zcr_mean` is over the flag
   again ([Known collinearity](../features/audio.md#known-collinearity) has
   today's table).
 
