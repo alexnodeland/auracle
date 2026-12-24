@@ -115,9 +115,9 @@ pub struct WalkJob {
     /// Trace addresses that keep the seed's value **while their module is
     /// there**: the module may be swapped or go, and if it comes back they
     /// are as they were. What LOCK KNOBS means. An address also in `locked`
-    /// stays. One exception: a modulator the walk plugs into a slot the seed
-    /// leaves empty brings its own depth, for the slot's sets nothing yet,
-    /// and at 0 it would silence whatever is plugged in.
+    /// stays. One exception: the depth of a slot the seed leaves empty is the
+    /// walk's to set where it plugs a modulator in. It sets nothing yet, and
+    /// held at 0 it would silence whatever is plugged in.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub kept: Vec<String>,
     /// The step budget.
@@ -257,11 +257,11 @@ pub(crate) struct Locks {
     stay: HashSet<String>,
     /// These keep their value while they are there ([`WalkJob::kept`]).
     keep: Held,
-    /// The kept depths of empty slots, which the walk may move. A modulator it
-    /// plugs in brings its own, and a slot still empty at the end gets this
-    /// one back ([`Locks::put_back`]). A slot that is locked itself can't be
-    /// filled, so its depth is kept like any other: free, it would be the one
-    /// thing left to move, and nobody hears it.
+    /// The kept depths of empty slots, which the walk may move, so that a
+    /// modulator it plugs in can be heard. A slot still empty at the end gets
+    /// this one back ([`Locks::put_back`]). A slot that is locked itself can't
+    /// be filled, so its depth is kept like any other: free, it would be the
+    /// one thing left to move, and nobody hears it.
     loose: Vec<(String, f64)>,
 }
 

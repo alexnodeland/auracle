@@ -422,6 +422,13 @@ pub struct SessionConfig {
     /// seeds). "Twenty steps is not enough" does not show on the even side,
     /// and leans that way on the shaped one.
     ///
+    /// Locks as observations (#668, [`crate::WalkJob::locked`]) took away the
+    /// steps a locked walk spent on locked sites and the extra steps it was
+    /// given for them (about half as many again at a third locked). On the
+    /// shaped side's 16 seeds the rates then read 60.9%, **69.5%**, 72.7% and,
+    /// at 160 steps, 74.2%: inside the noise of the row above, on fewer
+    /// renders. They are main's baseline since.
+    ///
     /// The shipped 40 steps passed under each change, measured one at a time
     /// (not worse beyond noise). Longer walks lean negative inside the noise
     /// and are not shipped; the maintainer closed both studies on 2026-10-31

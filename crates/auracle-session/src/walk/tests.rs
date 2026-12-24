@@ -861,8 +861,8 @@ fn keeping_every_knob_breeds_another_sound() {
         assert_eq!(r.cached.as_ref().map(|c| &c.key), Some(&key));
     }
 
-    // Kept to what moves what: every site but the slots'. A modulator a walk
-    // plugs into an empty slot brings a depth, so it can be heard.
+    // Every site kept but the slots': all a walk can do is plug a modulator
+    // in, and it can turn the depth of the slot it filled, so it is heard.
     let sites = seed.to_trace();
     let addresses = sites.choices.keys().map(|a| a.to_string());
     let all_but_the_slots: Vec<String> = addresses.filter(|a| !a.contains("/m#")).collect();

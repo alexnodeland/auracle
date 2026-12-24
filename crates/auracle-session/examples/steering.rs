@@ -1862,6 +1862,30 @@ fn climb(st: &Study) {
 
 /// The replica against `run_walk`, child for child, then the climb it makes
 /// (compare the `base` rows with ADR-028's shaped column).
+/// What `run_walk` makes of the state a walk ended on: with `slots`, the depth
+/// of a slot still empty is back where `seed` had it, and a patch that is the
+/// seed or measures as its sound does is no child. (The arms return the end
+/// state itself: how often one is silent is what `census` counts.)
+fn handed_back(g: &Ground, arm: &Arm, seed: &PatchTree, end: Walked) -> Option<PatchTree> {
+    let mut end = end.child?;
+    if arm.slots {
+        let still: HashSet<String> = empty_slots(&end).into_iter().collect();
+        let mut t = end.to_trace();
+        for a in empty_slots(seed).iter().filter(|a| still.contains(*a)) {
+            let a = Address::new(a.clone());
+            let was = seed.to_trace().choices[&a].value.clone();
+            t.choices.get_mut(&a)?.value = was;
+        }
+        end = PatchTree::from_trace(&t).ok()?;
+    }
+    let heard =
+        |t: &PatchTree| featurize_memo(t, &g.phrase, &g.memo, false).map(|(c, _)| c.features.audio);
+    match (heard(&end), heard(seed)) {
+        (Ok(a), Ok(b)) if a == b => None,
+        _ => (end != *seed).then_some(end),
+    }
+}
+
 fn validate(st: &Study) {
     let who = Listener::linear(ground_truth());
     let base = Arm::parse("base");
@@ -1885,7 +1909,8 @@ fn validate(st: &Study) {
                 let theirs = run_walk(&ctx, &job, e.memo()).child;
                 let mut arm = base.clone();
                 arm.steps = Some(steps);
-                let ours = go(&e, &g, &arm, &job.seed, job.rng_seed).child;
+                let end = go(&e, &g, &arm, &job.seed, job.rng_seed);
+                let ours = handed_back(&g, &arm, &job.seed, end);
                 n += 1;
                 same += usize::from(
                     theirs.as_ref().map(|t| t.to_sexpr()) == ours.as_ref().map(|t| t.to_sexpr())
@@ -1914,7 +1939,7 @@ fn validate(st: &Study) {
                         &e.pool[r.0].tree,
                         auracle_session::walk_seed(seed, *i as u64),
                     );
-                    go(&e, &g, &a, t, s).child == go(&e, &g, &b, t, s).child
+                    handed_back(&g, &a, t, go(&e, &g, &a, t, s)) == go(&e, &g, &b, t, s).child
                 })
                 .count();
             more += &format!("  {ours} is {theirs}: {same} of 5\n");
