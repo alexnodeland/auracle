@@ -798,8 +798,7 @@ test("while a save is failing the strip stays the save's, and says the pool stop
   await app.inject({ type: "boot_failed", error: "a fault on purpose", lost: false, filling: true });
   await app.quiet(500);
   await expect(msgOf(page), "saving is not said to work").toContainText("storage is full");
-  await page.evaluate(() => { window.__full = false; });
-  await alarmOf(page).getByRole("button", { name: "try again" }).click();
+  await roomAndTryAgain(page, app);
   await app.engine(stripSays(page, `${POOL_STOPPED} You can still play, pick and save.`));
 });
 
@@ -970,6 +969,22 @@ const refuseWrites = (page, prefix) => page.addInitScript((prefix) => {
   };
 }, prefix);
 const press = (page, name) => alarmOf(page).getByRole("button", { name }).click();
+/** Room for a save again (`refuseWrites`), and *try again* pressed in the
+ *  strip. The app saves by itself too, 2.5 s after its last change, and one
+ *  that lands with room clears the strip, button and all (#712). So no
+ *  session the engine hands over reaches the page from before there is room
+ *  until the button is pressed: the strip stands until then, the press takes
+ *  it down and asks for a save, and only then does anything land. */
+async function roomAndTryAgain(page, app) {
+  await app.hold("saved");
+  await page.evaluate(() => { window.__full = false; });
+  await expect(msgOf(page)).toContainText("storage is full");
+  const asked = await app.sentCount("save");
+  await press(page, "try again");
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+  expect(await app.sentCount("save")).toBeGreaterThan(asked);
+  await app.release();
+}
 const copiesOf = async (page) => (await idb(page, "keys")).filter((k) => String(k).startsWith("state-quarantine-"));
 /** A visit gone, and a new page (`next`, `again` its app) at what it saved
  *  (`whole`), whose last sound is saved: one that a restore which stops early
@@ -1153,8 +1168,7 @@ test("a session that came back, with no room for a save either: the strip says s
   await pageHides(next);
   await again.engine(saysFull(next));
   await savesNothingOver(next, again, whole);
-  await next.evaluate(() => { window.__full = false; });
-  await press(next, "try again");
+  await roomAndTryAgain(next, again);
   await again.engine((timeout) => expect.poll(() => idb(next, "get", "state-prev"), { timeout }).toEqual(whole));
   await expect.poll(async () => (await savedState(next)).session === whole.session).toBe(false);
   await expect(alarmOf(next)).toHaveClass(/\bhidden\b/);
@@ -1186,8 +1200,7 @@ for (const [what, take] of [
   await app.engine((timeout) => expect(alarmOf(page)).toHaveClass(/\bhidden\b/, { timeout }));
   await pageHides(page);
   await app.engine(saysFull(page));
-  await page.evaluate(() => { window.__full = false; });
-  await press(page, "try again");
+  await roomAndTryAgain(page, app);
   await app.engine((timeout) => expect.poll(async () => bankOf(await savedState(page)), { timeout }).toBe(40));
   await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
 });
@@ -1201,8 +1214,7 @@ test("a record with no session this build knows of is not written over while the
   await pageHides(page);
   await app.engine(saysFull(page));
   await savesNothingOver(page, app, later);
-  await page.evaluate(() => { window.__full = false; });
-  await press(page, "try again");
+  await roomAndTryAgain(page, app);
   await app.engine((timeout) => expect.poll(() => idb(page, "get", "state-prev"), { timeout }).toEqual(later));
   await expect.poll(async () => (await savedState(page)).v).toBe(2);
   await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);

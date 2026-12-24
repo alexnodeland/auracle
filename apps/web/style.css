@@ -425,7 +425,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   grid-template-areas: "bar bar" "bank stage" "keys keys";
   grid-template-rows: var(--menubar-h) minmax(0, 1fr) var(--keybar-h);
   grid-template-columns: auto minmax(0, 1fr);
+  /* Cut, never scrolled: `hidden` can still be scrolled by the browser as
+     something takes the focus, and the whole screen stood 4 px aside from
+     then on where a phone had been turned. */
   overflow: hidden;
+  overflow: clip;
 }
 .deck { display: contents; }
 .menubar { grid-area: bar; }
@@ -1613,12 +1617,18 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 }
 /* A hard cut mid-plate says "the window ends here"; a fade says "there is
    more this way". Applied only on the side that actually has content past
-   it, so a fitted patch keeps its full contrast right to the hairline. */
+   it, so a fitted patch keeps its full contrast right to the hairline.
+   Where an edge counts the modules past it (`n ›`, main.js `syncEdges`) the
+   rack stops short of the count, so no name is drawn through it. */
+.rack-scroll { clip-path: inset(0 var(--cut-r, 0px) 0 var(--cut-l, 0px)); }
+.rack-scroll.cut-l { --cut-l: 32px; }
+.rack-scroll.cut-r { --cut-r: 32px; }
 .rack-scroll.faded {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--fade-l, 0px),
-    var(--black) calc(100% - var(--fade-r, 0px)), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--fade-l, 0px),
-    var(--black) calc(100% - var(--fade-r, 0px)), transparent 100%);
+  --mask: linear-gradient(90deg,
+    transparent var(--cut-l, 0px), var(--black) calc(var(--cut-l, 0px) + var(--fade-l, 0px)),
+    var(--black) calc(100% - var(--cut-r, 0px) - var(--fade-r, 0px)), transparent calc(100% - var(--cut-r, 0px)));
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
 }
 .rack-scroll.grabbing { cursor: grabbing; }
 .rack-scroll.grabbing * { cursor: grabbing !important; }
@@ -3151,7 +3161,7 @@ input, textarea, .bi-rename {
   position: absolute;
   left: var(--s3);
   top: var(--s3);
-  bottom: calc(var(--s3) + 40px);
+  bottom: calc(var(--pt-foot) + var(--s2));
   z-index: 11;
   width: 248px;
   display: flex;
@@ -5399,25 +5409,22 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
    top line: what one more of the family is worth to the model. Solid amber
    for a settled lean, dashed for a guess. */
 .pt-worth {
-  position: absolute;
-  z-index: 5;
-  right: var(--s4);
-  top: calc(var(--s3) + 32px);
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--s1);
-  pointer-events: none;
 }
 .pt-worth[hidden] { display: none; }
 .pt-worth-chip {
-  pointer-events: auto;
+  flex: none;
   padding: var(--s1) var(--s2);
   border: 1px solid var(--phos-b-40);
   border-radius: var(--r1);
-  background: var(--panel-94);
   font-family: var(--font-silk);
   font-size: var(--t-label);
+  line-height: 1.3;
   letter-spacing: 0.04em;
   color: var(--silk-dim);
   white-space: nowrap;
@@ -5429,7 +5436,8 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
 .pt-worth-chip .pw-note { color: var(--silk-mute); }
 /* No family settled, so no edge drawn: the model says so, in its voice. */
 .pt-worth-none {
-  pointer-events: auto;
+  flex: none;
+  margin-right: var(--s2);
   font-family: var(--font-voice);
   font-style: italic;
   font-size: var(--t-voice);
@@ -5483,7 +5491,10 @@ body.model-view #view-patch #rack-meta .pm:first-child:not(.pt-made)::before { c
 .belief.stale { opacity: 0.45; }
 .belief .bl-stale { color: var(--phos-b-dim); }
 /* The parts that add up to it, the style judging it and the utility: the
-   readout's under the model view with nothing selected (`beliefParts`). */
+   readout's under the model view with nothing selected (`beliefParts`), and
+   on a phone, whose foot has no room for them, a line under the belief's. */
+.belief-parts { display: none; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: var(--t-value); }
+.belief-parts::-webkit-scrollbar { display: none; }
 .pr-belief b.up { color: var(--phos-b); font-weight: 400; }
 .pr-belief b.down { color: var(--silk-dim); font-weight: 400; }
 .pr-belief .pr-parts, .pr-belief .pr-u { font-size: var(--t-value); }
@@ -6788,13 +6799,15 @@ g.performed .knob-value { fill: var(--phos-b); }
    left the accessibility tree, and a step that came up then went unsaid). */
 .guide.under-toast { opacity: 0; pointer-events: none; }
 .guide.under-toast button { visibility: hidden; }
-/* PATCH leaves the pill a row under its well, as PERFORM does. */
+/* PATCH leaves the pill a row under its well, as PERFORM does: the level
+   ends above it, so where the level scrolls (a small screen) nothing in it
+   passes under the pill. */
 /* Each room for the pill is asked of the stage, whose child the pill is,
    and of its children only: asked of body, it was asked again across the
    whole page at every element added or taken away anywhere in it, so each
    of ⌘K's letters restyled more of the page, and slower (#513). :where()
    keeps each rule's specificity. */
-body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { padding-bottom: calc(var(--s7) + var(--s2)); }
+body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { bottom: calc(var(--s7) + var(--s2)); padding-bottom: 0; }
 body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: var(--s7); }
 .guide .next {
   display: inline-flex;
@@ -7099,18 +7112,14 @@ html.xl-on .alarm { z-index: 62; }
 
 /* ---------- the guess ----------
    A guess looks like a guess (voice.md, ADR-012): dashed amber, and the
-   model's italic for its reason. The line sits over the rack's top left, as
-   the prototype's readout does; the module is drawn at its socket. */
+   model's italic for its reason. The line sits along the well's top, as the
+   prototype's readout does; the module is drawn at its socket. */
 .guess-read {
-  position: absolute;
-  z-index: 5;
-  left: var(--s4);
-  top: var(--s3);
-  right: var(--s7);
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--s3);
-  pointer-events: none;
 }
 .guess-read[hidden] { display: none; }
 /* The words, the live region: laid out as the line was before the ✕ moved
@@ -7143,9 +7152,11 @@ html.xl-on .alarm { z-index: 62; }
 }
 .guess-read .gr-why:only-child { color: var(--silk-dim); }
 /* The way back from a place asked about to the output's guess. */
+/* It starts the line: the words after it change as the answer lands, and a
+   finger on its way to it is not left pressing something else. */
 .gr-back {
+  order: -1;
   flex: none;
-  pointer-events: auto;
   align-self: center;
   border: 0;
   background: none;
@@ -7156,7 +7167,7 @@ html.xl-on .alarm { z-index: 62; }
   cursor: pointer;
 }
 .gr-back:hover, .gr-back:focus-visible { color: var(--silk); }
-@media (pointer: coarse) { .gr-back { min-width: 40px; min-height: 40px; } }
+@media (pointer: coarse) { .gr-back { min-width: 44px; min-height: 44px; } }
 /* "What goes here?": where the guess asked for a place goes (after the
    drive, on the filter's cutoff, in the empty socket). */
 .gr-at {
@@ -7641,9 +7652,62 @@ html.xl-on .alarm { z-index: 62; }
   background: radial-gradient(120% 90% at 50% 60%, var(--panel-lo), var(--bezel) 62%);
   box-shadow: inset 0 0 0 1px var(--black-60), inset 0 30px 60px -30px var(--black-75);
 }
+/* The well in three, top to bottom: a line along its top (the guess, worth
+   per kind, what is in hand), the rack, and its foot (the camera, the
+   readout, TEACH). The line and the foot are strips with a ground of their
+   own, and all of the rack's window is between them: what they say can lie
+   over no module's name, and what a player pans past the rack's edges is
+   cut there. Their heights are the screen's, never what they are saying, so
+   the rack holds still as a guess lands or the model view comes and goes. */
+#view-patch .rack-frame { --pt-line: 36px; --pt-foot: 40px; flex-direction: column; }
+@media (pointer: coarse) { #view-patch .rack-frame { --pt-line: 44px; --pt-foot: 48px; } }
+.pt-top {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  height: var(--pt-line);
+  background: linear-gradient(var(--hairline), var(--hairline)) 0 100% / 100% 1px no-repeat var(--bezel);
+}
+.pt-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: 0 var(--s4);
+}
+/* A row wider than its room scrolls sideways (a finger, a wheel, the arrow
+   keys), fading out at its ends: there is more that way. */
+.pt-worth {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  padding: 0 var(--s5) 0 var(--s3);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+}
+.pt-worth::-webkit-scrollbar { display: none; }
+.pt-worth:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
+/* Beside the chips the guess's line gives them the most of the row (its
+   whole words are its title). */
+body.model-view .guess-read { max-width: 42%; }
+/* Cut, never scrolled: `hidden` can still be scrolled by the browser, to a
+   module past the edge as it takes the focus (the face at OUT, placed by the
+   camera, is how far it could go), and the rack stood aside from then on. */
+.rack-well {
+  position: relative;
+  z-index: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  overflow: clip;
+}
 #view-patch .rack-scroll {
   border: 0;
-  border-radius: inherit;
+  border-radius: 0;
   background: none;
   box-shadow: none;
 }
@@ -7767,8 +7831,8 @@ html.xl-on .alarm { z-index: 62; }
 /* The well's edges: modules past the view, and a press to go to them. */
 .pt-edge {
   position: absolute;
-  top: var(--s7);
-  bottom: var(--s7);
+  top: 0;
+  bottom: 0;
   z-index: 6;
   width: 44px;
   display: flex;
@@ -7788,22 +7852,24 @@ html.xl-on .alarm { z-index: 62; }
 .pt-edge:hover, .pt-edge:focus-visible { color: var(--silk); }
 .pt-edge:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
 
-/* ---- the well's foot: the camera's corner, then the readout (C2a) ---- */
+/* ---- the well's foot: the camera's corner, then the readout (C2a) ----
+   A strip under the rack. Not positioned, so that where the readout reads on
+   the well's top line instead (a touch screen, below) it is placed on the
+   well; its z-index holds as a flex item's. */
 .pt-foot {
-  position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  bottom: var(--s3);
-  z-index: 9;
+  flex: none;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--s3);
-  min-height: 32px;
-  pointer-events: none;
+  height: var(--pt-foot);
+  padding: 0 var(--s2);
+  border-top: 1px solid var(--hairline);
+  background: var(--bezel);
 }
-.pt-foot > * { pointer-events: auto; }
 .pt-foot .pt-corner { position: static; flex: none; }
-/* The readout: one line, the module's name in silk caps and what it does. */
+/* The readout: the module's name in silk caps, how it is set and what it
+   does, on two lines when it takes two. */
 .pt-read {
   position: relative;
   flex: 1 1 auto;
@@ -7813,9 +7879,17 @@ html.xl-on .alarm { z-index: 62; }
   min-height: 28px;
 }
 .pt-read.rest { pointer-events: none; }
-.pr-line { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; white-space: nowrap; overflow: hidden; }
+.pr-line {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.pr-line > .pr-words > * { margin-right: var(--s2); }
+.pr-line > .pr-words > :last-child { margin-right: 0; }
 .pr-name {
-  flex: none;
   font-family: var(--font-silk);
   font-size: var(--t-label);
   font-weight: 600;
@@ -7823,22 +7897,19 @@ html.xl-on .alarm { z-index: 62; }
   text-transform: uppercase;
   color: var(--phos-a);
 }
-.pr-sub { flex: none; font-size: var(--t-value); color: var(--silk-mute); }
+.pr-sub { font-size: var(--t-value); color: var(--silk-mute); }
 .pr-says {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-family: var(--font-silk);
   font-size: var(--t-body);
   color: var(--silk);
 }
-.pr-lock { flex: none; font-size: var(--t-value); color: var(--phos-b); }
+.pr-lock { font-size: var(--t-value); color: var(--phos-b); }
 /* A measurement about the selected module: what the patch is without it,
    when there is no face to draw (silent, or failing the vet). */
-.pr-without { flex: none; font-size: var(--t-value); color: var(--silk-dim); }
+.pr-without { font-size: var(--t-value); color: var(--silk-dim); }
 /* Which of PERFORM's controls turn it, as measured: the controls' names are
-   silk labels, so caps; kept whole, the description gives way. */
-.pr-wired { flex: none; font-family: var(--font-silk); font-size: var(--t-label); letter-spacing: 0.06em; color: var(--silk); }
+   silk labels, so caps. */
+.pr-wired { font-family: var(--font-silk); font-size: var(--t-label); letter-spacing: 0.06em; color: var(--silk); }
 /* Pointed at in the catalog: the longer description opens over the well's
    bottom edge, above the line, and never resizes the well. */
 .pr-more { display: none; }
@@ -7858,22 +7929,28 @@ html.xl-on .alarm { z-index: 62; }
   box-shadow: var(--shadow-pop);
 }
 /* Under the model view, what the model makes of the selected module (its
-   family's part of the utility, the lean): over the well's bottom edge,
-   above the line, as the catalog's description is. */
-.pr-model {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--s2));
-  max-width: min(100%, 560px);
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r2);
-  background: var(--panel-94);
-  box-shadow: var(--shadow-pop);
-  font-size: var(--t-value);
-  line-height: 1.5;
-  color: var(--silk-dim);
+   family's part of the utility, the lean): in its line, after its name. The
+   line is then longer than the two whole rows it shows, so it scrolls, as it
+   does on a touch screen (below). */
+.pr-model { font-family: var(--font-silk); font-size: var(--t-value); color: var(--silk-dim); }
+.pt-read.model:not(.patch) .pr-line {
+  --pr-row: 17px;
+  -webkit-line-clamp: none;
+  display: block;
+  max-height: calc(2 * var(--pr-row) + 4px);
+  padding-block: 2px;
+  line-height: var(--pr-row);
+  overflow-y: auto;
+  scrollbar-width: none;
 }
+/* Where it goes on past them the row it goes on from fades (main.js
+   `markModuleLine`), as the ends of the chips' row do. */
+.pr-line:is(.more-on, .more-back) {
+  -webkit-mask-image: linear-gradient(180deg, var(--pr-back, var(--black)) 0, var(--black) 45%, var(--black) 55%, var(--pr-on, var(--black)) 100%);
+  mask-image: linear-gradient(180deg, var(--pr-back, var(--black)) 0, var(--black) 45%, var(--black) 55%, var(--pr-on, var(--black)) 100%);
+}
+.pr-line.more-on { --pr-on: transparent; }
+.pr-line.more-back { --pr-back: transparent; }
 .pr-model b.up { color: var(--phos-b); font-weight: 400; }
 .pr-model b.down { color: var(--silk-dim); font-weight: 400; }
 /* Which way your taste leans on a module is the model view's (⌥, or MODEL):
@@ -7903,9 +7980,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   background: var(--panel-94);
 }
 .pt-read.armed .pv-scope { height: 30px; }
-/* The scope stands clear of the foot. */
-#view-patch .scope-shell.corner-bl,
-#view-patch .scope-shell.corner-br { bottom: calc(var(--s3) + 40px); }
 
 /* ---- the selection (C2a) ----
    The selected plate shows its ⋯ (the structure menu) and its lock; any
@@ -7925,8 +7999,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 #rack-svg .rack-plates g.selected .mod-title { fill: var(--phos-a); }
 /* A finger has no hover: ⋯ and the lock show on every plate. */
 @media (pointer: coarse) { #rack-svg .mod-menu-btn, #rack-svg .mod-lock { opacity: 1; } }
-/* The well's top line while something is in hand: over the guess's line,
-   which steps aside for it. */
+/* The well's top line while something is in hand: the guess's line and the
+   worth chips step aside for it. */
 .pick-chip { gap: var(--s2); padding: var(--s1) var(--s1) var(--s1) var(--s3); }
 .pick-chip.hidden { display: none; }
 .pick-armed { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }
@@ -7934,18 +8008,23 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pick-armed b { font-family: var(--font-silk); font-size: var(--t-body); color: var(--phos-a); letter-spacing: 0.02em; text-transform: none; }
 .pick-chip .pick-chip-text { color: var(--silk-dim); }
 .pick-chip .pick-chip-text:empty { display: none; }
-.guess-read.held { visibility: hidden; }
-@media (pointer: coarse) { .pick-chip-x { width: 40px; height: 40px; } }
+/* Aside, the guess's line is not drawn and takes no press, and is still a
+   live region: a new guess is read out whatever has the line. */
+.rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { opacity: 0; pointer-events: none; }
+.rack-frame:has(.pick-chip:not(.hidden)) :is(.pt-worth, .gr-back) { visibility: hidden; }
+#view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
+/* A finger's: ✕ is the line's own end, 44 px of it, whatever comes before
+   it, and ▶ is pressed 11 px around what is drawn of it. */
+@media (pointer: coarse) {
+  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: the width of the ✕ that is pinned there, not spacing */
+  .pick-chip-x { position: absolute; inset: -1px -1px -1px auto; width: 44px; }
+  .pv-play { position: relative; }
+  .pv-play::after { content: ""; position: absolute; inset: -12px; }
+}
 /* With the catalog open, the well's top line starts past it. */
-.rack-frame.cat-open .pick-chip,
-.rack-frame.cat-open .guess-read { left: calc(248px + var(--s3) + var(--s3)); }
+.rack-frame.cat-open :is(.pick-chip, .pt-lines) { left: calc(248px + var(--s3) + var(--s3)); }
 .pick-armed { overflow: hidden; flex-wrap: wrap; row-gap: 2px; }
 .pick-armed > * { white-space: nowrap; }
-/* The line stands over the well's top: a pointer goes through it to the
-   plates and sockets under it, except on what it can press (▶, ✕) or read
-   on hover (the price). */
-#pick-chip { pointer-events: none; }
-#pick-chip button, #pick-chip .sd-price, #pick-chip .pv-strip { pointer-events: auto; }
 .pick-armed .sd-hint { margin-left: 0; }
 /* Beside the open catalog the line has less room than the well: its width
    is what is left, and the price and ▶ go to a second line rather than past
@@ -7965,6 +8044,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    and label, after it. */
 .pick-chip .pick-armed .pv { flex: 0 1 auto; min-width: 22px; overflow: hidden; }
 .pick-chip .pick-armed .pv-scope { width: 96px; height: 26px; }
+/* Not cut for a finger, whose ▶ reaches past what is drawn of it: the trace
+   gives way by itself. */
+@media (pointer: coarse) {
+  .pick-chip .pick-armed .pv { overflow: visible; }
+  .pick-chip .pick-armed .pv-scope { flex: 0 1 96px; min-width: 0; }
+}
 .pick-chip .pick-armed .pv-label,
 .pick-chip .pick-armed .sd-hint,
 .pick-chip .pick-armed .sd-price:has(.pr-mute),
@@ -7990,7 +8075,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* ---- the camera's corner (C2a): fit · − · + · map · layout ▾ ---- */
-.pt-corner { gap: 2px; padding: 2px; border-radius: var(--r2); background: var(--bezel-72); }
+.pt-corner { gap: 2px; }
 .pt-cam {
   min-width: 28px;
   height: 28px;
@@ -8018,20 +8103,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pt-laymenu .tt { display: grid; }
 .pt-laymenu .tt.held { visibility: visible; }
 .pt-msep { display: block; height: 1px; margin: var(--s1) var(--s2); background: var(--hairline); }
-/* The minimap stands over the corner. */
-#view-patch .rack-map { bottom: calc(var(--s3) + 40px); left: var(--s3); }
+/* The minimap stands over the corner, on a ground that hides what it lies
+   over. */
+#view-patch .rack-map { bottom: var(--s2); left: var(--s2); background: var(--bezel); }
 .cknob, .cknob * { pointer-events: none; }
 /* The fit hint is a note in the well's corner, over the camera. */
-#view-patch .fit-hint { left: var(--s3); top: auto; bottom: calc(var(--s3) + 44px); transform: none; }
+#view-patch .fit-hint { left: var(--s2); top: auto; bottom: var(--s2); transform: none; }
 
 /* ---- set aside (C2a): the chip at the foot, the shelf over it ---- */
 .pt-aside b { font-weight: 600; color: var(--phos-a); margin-left: var(--s1); }
 .pt-aside[hidden] { display: none; }
 .pt-shelf {
   position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  bottom: calc(var(--s3) + 40px);
+  left: var(--s2);
+  right: var(--s2);
+  bottom: calc(var(--pt-foot) + var(--s2));
   z-index: 12;
   min-height: 40px;
   background: var(--panel-94);
@@ -8051,9 +8137,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .pt-teach[hidden] { display: none; }
 #view-patch .play-duel {
   position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  bottom: calc(var(--s3) + 40px);
+  left: var(--s2);
+  right: var(--s2);
+  bottom: calc(var(--pt-foot) + var(--s2));
   z-index: 12;
   margin: 0;
 }
@@ -8403,24 +8489,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      the acts), and the well the rest of the screen: a tapped module opens
      its sheet (patch.js), and two fingers zoom the rack. */
   #view-patch { padding: var(--s3) var(--s3) var(--s2); gap: var(--s2); overflow-y: auto; }
-  /* The well keeps room for the rack and its foot; past that the level
-     scrolls (a shorter screen, larger text) rather than cutting the foot. */
-  #view-patch .play-body { min-height: 200px; }
-  body.keys-open #view-patch .play-body { min-height: 120px; }
   .pt-head {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "cap next" "title title" "sub sub" "acts acts" "edit edit";
+    grid-template-areas: "cap next" "title next" "sub sub" "acts acts" "edit edit";
   }
   #view-patch .pt-title { font-size: var(--t-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pt-sub { min-height: 0; }
   .pt-headacts { justify-content: flex-start; flex-wrap: wrap; }
   .pt-editbar { justify-self: start; }
-  /* The well's foot: the readout on a line of its own over the camera, and
-     TEACH after the camera, on the next line if it must. */
-  .pt-foot { flex-wrap: wrap; row-gap: var(--s1); }
-  .pt-foot .pt-read { order: -1; flex: 1 0 100%; }
-  .pt-foot .pt-read:empty { display: none; }
-
   /* The catalog: the well's width. With a module in hand it folds to its
      head and its status line at the well's foot, so the lit sockets above
      can be tapped (a socket chosen first keeps the list: a module is still
@@ -8582,11 +8658,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-evolve #rack-evolve { padding-left: var(--s2); padding-right: var(--s2); letter-spacing: 0.06em; }
   .pt-sub { flex-wrap: wrap; row-gap: 0; }
   #view-patch .pt-sub .subject-meta { white-space: normal; overflow: visible; text-overflow: clip; }
-  /* With the keys' drawer up the well is short: the words go, and so does
-     its foot (the camera and TEACH), which stood over the rack; two
-     fingers still zoom it, and the foot is back when the drawer closes. */
-  body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot { display: none; }
-
   /* UNDER THE HOOD's rows, in the controls' own scroll here. */
   .pf-hood-row { min-height: 44px; }
 
@@ -9597,8 +9668,233 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   /* The sound's name in PATCH's head, whole: on two lines if it must. */
   #view-patch .pt-title, #rack-subject { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
 }
+
+/* ---------- PATCH's head and well where there is little room ----------
+   What to do next is a finger's size, its words on two lines, on a phone
+   beside the sound's name in a column that keeps its width with or without
+   them, so the well under it never moves when a refit or a generation
+   changes them. */
+@media (pointer: coarse) {
+  .pt-head .nextstep { min-height: 44px; margin-top: calc(-1 * var(--s3)); }
+}
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  .pt-head .nextstep {
+    justify-self: stretch;
+    align-self: center;
+    margin-top: 0;
+    padding: 2px var(--s2);
+    border-radius: var(--r2);
+    white-space: normal;
+    text-wrap: balance;
+    text-overflow: clip;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .pt-cap-row { min-height: 0; }
+  /* Under the model view what adds up to the belief line reads under it, on
+     a line that scrolls sideways: the readout has no room for it here. */
+  body.model-view .pt-sub .belief-parts { display: block; order: -1; }
+  .pt-read.patch { display: none; }
+  /* The rack keeps room for a module and its name; past that the level
+     scrolls (a shorter screen, larger text) rather than cutting its foot. */
+  #view-patch .play-body { min-height: 200px; }
+  body.keys-open #view-patch .play-body { min-height: 144px; }
+  /* With the keys' drawer up the well is short: the words go, and so does
+     its foot (the camera and TEACH); two fingers still zoom the rack, and
+     the foot is back when the drawer closes. The selected module's line is
+     the foot's too, and reads on the well's top line: it stays. */
+  body.keys-open .pt-sub, body.keys-open #view-patch .pt-foot > :not(.sel) { display: none; }
+  body.keys-open #view-patch .pt-foot { height: 0; min-height: 0; padding: 0; border: 0; }
+  body.keys-open #view-patch .rack-frame { --pt-foot: 0px; }
+  /* The foot on one row: the camera's keys as wide as a finger, and TEACH on
+     two lines beside them. */
+  .pt-foot { gap: var(--s1); padding: 0 var(--s1); }
+  .pt-foot .pt-corner { gap: 0; }
+  .pt-foot .pt-cam { padding: 0 var(--s1); letter-spacing: 0.04em; }
+  .pt-foot .pt-teach, .pt-foot .pt-aside { max-width: 76px; white-space: normal; text-align: left; line-height: 1.2; }
+}
+/* On a touch screen the top line is one row that scrolls: under the model
+   view the chips first, then the guess's line, each read whole. */
+@media (pointer: coarse), (max-width: 700px), (max-height: 500px) and (max-width: 999px) {
+  .pt-lines {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    padding: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, var(--black) var(--s3), var(--black) calc(100% - var(--s5)), transparent 100%);
+  }
+  .pt-lines::-webkit-scrollbar { display: none; }
+  .pt-lines::before, .pt-lines::after { content: ""; flex: none; width: 0; }
+  .pt-lines::before { order: -2; }
+  .pt-lines::after { width: var(--s2); }
+  .pt-worth { order: -1; flex: none; overflow: visible; padding: 0; -webkit-mask-image: none; mask-image: none; }
+  .guess-read, body.model-view .guess-read, .guess-read .gr-line { flex: none; max-width: none; }
+  /* A place asked about answers at the line's start, before the chips. */
+  .guess-read.here { order: -2; padding-left: var(--s2); }
+  .gr-why { overflow: visible; text-overflow: clip; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
+  .pt-head { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
+  /* Two lines, whatever they say: what it is made of and its budget, or the
+     belief line and what adds up to it. */
+  .pt-sub { min-height: 46px; align-content: center; }
+  body.model-view .pt-sub .belief { flex: 1 0 100%; max-width: 100%; }
+  .pt-sub .belief-parts { flex: 1 1 0; min-width: 80px; }
+  /* Past the camera's row, TEACH and SET ASIDE take another. */
+  .pt-foot { flex-wrap: wrap; height: auto; min-height: var(--pt-foot); }
+}
+@media (max-width: 340px) and (min-height: 501px) {
+  #view-patch .rack-frame { --pt-foot: 96px; }
+  #view-patch .play-body { min-height: 248px; }
+}
+@media (max-height: 500px) and (max-width: 999px) {
+  /* On its side: the sound's name, what to do next and the acts on one row,
+     what it is made of on one line under them, and the rest the well's. */
+  .pt-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 170px) auto;
+    grid-template-areas: "cap next acts" "title next acts" "sub sub sub";
+    column-gap: var(--s3);
+    row-gap: 0;
+  }
+  /* Its row is tall enough for the edit bar beside it, which takes the gap
+     under it too: the first edit moves nothing under it. */
+  .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-areas: "cap next acts" "title next acts" "sub sub edit"; }
+  .pt-editbar { margin-bottom: calc(-1 * var(--s1)); }
+  .pt-sub { min-height: 36px; }
+  /* …and the bar says it is edited, so the name doesn't take a second line
+     to. */
+  #view-patch .pt-title .edited { display: none; }
+  /* With the keys up it has a row of its own, and the head goes up behind the
+     menu bar by exactly the row above it (main.js `holdWell`). */
+  body.keys-open .pt-editbar { margin: var(--s2) 0 0; }
+  /* What is short of room here scrolls to the well's foot; the strips are as
+     low as what a finger presses in them lets them be, and the rack keeps
+     90 px between the two (its foot is put away with the keys up). */
+  #view-patch { padding-top: var(--s1); padding-bottom: var(--s1); gap: var(--s1); overflow-y: auto; }
+  #view-patch .rack-frame { --pt-line: 44px; --pt-foot: 45px; }
+  #view-patch .play-body { min-height: 181px; }
+  body.keys-open #view-patch .play-body { min-height: 136px; }
+  /* The line swipes, and fades where there is more of it. */
+  .pt-sub {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, var(--black) calc(100% - var(--s5)), transparent 100%);
+    mask-image: linear-gradient(90deg, var(--black) calc(100% - var(--s5)), transparent 100%);
+  }
+  /* With the gap before it, the fade's width: the last word swipes clear of
+     it. Firefox scrolls to no box that has no height. */
+  .pt-sub::after { content: ""; flex: none; width: var(--s3); height: 1px; }
+  .pt-sub .belief { line-height: 24px; }
+  .pt-sub::-webkit-scrollbar { display: none; }
+  .pt-sub > * { flex: none; }
+  #view-patch .pt-sub .subject-meta, #rack-meta { white-space: nowrap; }
+}
+@media (max-height: 500px) and (max-width: 999px) and (pointer: coarse) {
+  /* A finger swipes the level, so its scroll bar takes no room: the rack is
+     as wide once the edit bar has made it scroll. */
+  #view-patch::-webkit-scrollbar { display: none; }
+}
+@media (max-height: 500px) and (max-width: 760px) {
+  /* A smaller phone on its side: what to do next beside the line under the
+     name. */
+  .pt-head { grid-template-columns: minmax(0, 1fr) auto 170px; grid-template-areas: "cap acts acts" "title acts acts" "sub sub next"; row-gap: var(--s1); }
+  /* The edit bar takes a row of its own, and the well keeps its place
+     (main.js `holdWell`). */
+  .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-areas: "cap acts acts" "title acts acts" "sub sub next" "edit edit edit"; }
+  .pt-editbar { margin: var(--s1) 0 0; }
+}
+@media (max-height: 500px) and (min-width: 641px) and (max-width: 760px) {
+  /* With the keys up that line is put away, and what to do next with it: a
+     row of its own would push the patch off the screen. */
+  body.keys-open #view-patch .nextstep { display: none; }
+  body.keys-open .pt-head { row-gap: 0; }
+}
 @media (max-height: 500px) and (max-width: 640px) {
   /* The smallest phones on their side: PATCH's head stacked, so the
      sound's name keeps a line of its own. */
-  .pt-head { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cap next" "title title" "sub sub" "acts acts" "edit edit"; }
+  .pt-head, .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); grid-template-areas: "cap next" "title next" "sub sub" "acts acts" "edit edit"; }
+}
+
+/* The readout on a touch screen, whose foot the camera and TEACH fill: a
+   module's line reads on the well's top line instead, the width of the well.
+   One thing has that line at a time: what is in hand (`.pick-chip`), else
+   the answer for a place asked about, else the module selected (`.read-on`),
+   else the guess's line and the chips. What adds up to the patch's belief
+   line stays in the foot on a tablet (`.patch`), and is in the head on a
+   phone. */
+@media (pointer: coarse), (max-width: 999px) {
+  .pt-read.sel:not(.patch) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    height: calc(var(--pt-line) - 1px);
+    padding: 0 var(--s4);
+    background: var(--bezel);
+  }
+  .rack-frame:is(:not(.read-on), :has(.pick-chip:not(.hidden))) .pt-read.sel:not(.patch) { visibility: hidden; }
+  .rack-frame.read-on .pt-lines { opacity: 0; pointer-events: none; }
+  .rack-frame.read-on :is(.pt-worth, .gr-back) { visibility: hidden; }
+  .rack-frame.cat-open .pt-read.sel:not(.patch) { left: calc(248px + var(--s3)); }
+  .pt-read.sel:not(.patch) .pr-line { --pr-row: 17px; -webkit-line-clamp: none; display: block; max-height: calc(2 * var(--pr-row) + 4px); padding-block: 2px; line-height: var(--pr-row); overflow-y: auto; scrollbar-width: none; touch-action: pan-y; }
+  .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
+  .pt-read.patch .pr-line { -webkit-line-clamp: 3; line-height: 14px; }
+  .pt-read.patch .pr-says { font-size: var(--t-value); }
+  /* What is in hand has the whole of the line too: its ✕ stays where it is
+     as a price lands before it. */
+  .rack-frame .pick-chip { right: 0; }
+  .rack-frame:not(.cat-open) .pick-chip { left: 0; }
+}
+@media (max-width: 700px), (max-height: 500px) and (max-width: 999px) {
+  /* On a phone the line is short: the module over its price, then ▶ and what
+     it plays over what happens at the socket. The figure and ▶ stay whole;
+     the words after them are what is cut. */
+  .rack-frame .pick-chip:not(.hidden) {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    gap: 0;
+    align-content: center;
+    align-items: center;
+    padding-left: var(--s2);
+  }
+  .pick-chip .pick-armed .pv { display: contents; }
+  .pick-chip .sp-glyph { grid-area: 1 / 1 / 3 / 2; margin-right: var(--s1); }
+  .pick-chip .pick-armed b { grid-area: 1 / 2; }
+  .pick-chip .pick-armed .sd-price { grid-area: 2 / 2; padding: 0; border: 0; background: none; }
+  .pick-chip .pv-play { grid-area: 1 / 3 / 3 / 4; margin: 0 11px; } /* token-exempt: a finger's 44 px less the 22 it is drawn at, halved */
+  .pick-chip .pv-label, .pick-chip:not(.armed) .pick-chip-text { grid-area: 1 / 4; }
+  .pick-chip .pick-chip-text { grid-area: 2 / 4; }
+  .pick-chip .pick-armed .sd-hint { grid-area: 2 / 2 / 3 / -1; }
+  .pick-chip:not(.armed) .pick-armed b { margin-right: var(--s2); }
+  .pick-chip.armed :is(.sd-verb, .sd-hint, .pv-scope), .pick-chip kbd { display: none; }
+  .pick-chip .sd-price .pr-long { display: none; }
+  .pick-chip .sd-price .pr-short { display: inline; }
+}
+@media (max-width: 700px) {
+  .rack-frame.cat-open :is(.pick-chip, .pt-lines), .rack-frame.cat-open .pt-read.sel:not(.patch) { left: 0; }
+  .rack-frame.cat-open .pick-chip { max-width: 100%; }
+}
+@media (max-width: 340px) {
+  /* No room for the words after ▶: the catalog's foot says them. */
+  .pick-chip.armed :is(.pv-label, .pick-chip-text) { display: none; }
+}
+/* The catalog is the screen's there, not the well's (300 px, above). */
+@media (max-height: 500px) and (max-width: 999px) {
+  .rack-frame.cat-open :is(.pick-chip, .pt-lines), .rack-frame.cat-open .pt-read.sel:not(.patch) { left: 300px; }
+  .rack-frame.cat-open .pick-chip { max-width: calc(100% - 300px); }
+}
+/* Beside the open catalog a small phone on its side has 245 px of line. */
+@media (max-height: 500px) and (max-width: 760px) {
+  .rack-frame.cat-open .pick-chip .sp-glyph { display: none; }
+}
+
+/* A field a finger types in is 16 px, on every touch screen: under that an
+   iPhone zooms the page into it as it is tapped, and leaves it zoomed. */
+@media (pointer: coarse) {
+  body :is(.md-chip-name, .nb-q, .bank-item input.bi-rename, .perf-num) { font-size: 16px; } /* token-exempt: the size under which iOS zooms, not a step of the scale */
 }
