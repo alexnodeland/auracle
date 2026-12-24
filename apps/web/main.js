@@ -2608,6 +2608,9 @@ const patchView = createPatch({
   rackSvg: () => $("rack-svg"),
   rackFrame: () => rackFrame,
   rackBoxes: () => rackBoxes,
+  // Everything the rack draws a box around: the modules, the face at OUT,
+  // an input's fan.
+  rackDrawn: () => [...rackBoxes.values(), ...(rackOut ? [rackOut] : []), ...rackExtras],
   flowing: () => !!$("rack-svg")?.classList.contains("flowing"),
   paintWireDb: (elx, db) => paintWireDb(elx, db),
   renderRack: () => renderRack(),

@@ -1078,6 +1078,15 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   key. The belief line (`#belief-row`) is on the same top line, empty without
   a guess, and yields to the module guess and the thing in hand (CSS `:has`).
   The scope is off until asked for (`scopeState.mode` defaults to `off`).
+- **The guess's plate** (patch.js `placeOf`, and `drawRunnersUp` for the
+  model view's two more) stands over nothing the rack draws (`drawnBoxes`:
+  the modules, the face at OUT, an input's fan, the cables' words), its two
+  faces included: over the cable it would be patched into, or under it, when
+  that is clear and in view; else where it already stands; else the nearest
+  clear place in view, and past that the nearest one out of view
+  (`clearPlace`). It is asked on every frame the camera moves, so it searches
+  in one pass and writes the line only when its words change.
+  The scope is off until asked for (`scopeState.mode` defaults to `off`).
 - **The catalog** is `#nodebank` inside the frame: `nbSetCollapsed` is its
   open and closed, never saved (`buildNodeBank` closes it at every start);
   `openCatalog`/`closeCatalog`; closing it puts down a module in hand and a

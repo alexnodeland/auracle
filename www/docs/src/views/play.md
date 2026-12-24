@@ -199,10 +199,11 @@ GUESS · REVERB   it moves toward still, as your picks lean · 67% · leaning
 The module itself is drawn dashed amber at its place in the patch: above the
 cable it would be patched into, over the empty socket it would fill, or under
 the module whose modulation input it would take, with a dashed lead to that
-place. It stays in view: with no room above the cable it hangs below the
-patch, or at the top of the view. Click it (or reach it with the arrows and
-press <kbd>Enter</kbd>) to add it, the same edit the catalog makes, and
-<kbd>⌘Z</kbd> takes it out. Its **×** (or <kbd>Delete</kbd>) skips it: that
+place. It never stands over a module: with no room above the cable it hangs
+below the patch, or takes the nearest clear place in view, and in a well too
+full for that it stands just out of sight, named by the line. Click it (or
+reach it with the arrows and press <kbd>Enter</kbd>) to add it, the same edit
+the catalog makes, and <kbd>⌘Z</kbd> takes it out. Its **×** (or <kbd>Delete</kbd>) skips it: that
 kind of module stays away from that place for this patch, and the next guess
 shows. Undoing a guess you added counts as skipping it. The catalog marks the
 guessed module with an amber dot beside its name.
