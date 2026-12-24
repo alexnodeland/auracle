@@ -278,8 +278,7 @@ for (const { width, height, side } of [
     test(`what the model view says under six controls runs into nothing, the keys up or down, at ${width} × ${height}`, async ({ page, app }) => {
       await open(page, app);
       for (const lean of [-1, 1]) expect(await page.evaluate(LEANS_MEET, lean), "the model view's words, the keys down").toEqual([]);
-      // (Without the pill, which leaves the controls less than their height
-      // with the keys up: they scroll under the pads there.)
+      // (The pill put away: the test above holds PERFORM with it up.)
       await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
