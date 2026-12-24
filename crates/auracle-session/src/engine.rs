@@ -4165,9 +4165,9 @@ impl Engine {
     /// time. A patch that joins after the fill has the newest id, so it is
     /// read off the whole pool, and so is a patch named out of joining order:
     /// a bank restored from a session saved before names were kept (a
-    /// restore is not a fill, and is named as one bank, as it always was),
-    /// and a sound whose own name was cleared and that never had a generated
-    /// one.
+    /// restore is not a fill, and is named as one bank, as it always was,
+    /// [`NameScale::name_by_thirds`]), and a sound whose own name was cleared
+    /// and that never had a generated one.
     fn fix_names(&mut self) {
         if self.standardizer.is_none()
             || self
@@ -4207,6 +4207,9 @@ impl Engine {
             ids[floor.min(ids.len()) - 1]
         };
         let in_order = |id: u64| fill_first || newest_kept.is_some_and(|kept| id > kept);
+        // Neither a fill nor a bank with a kept name in it: one saved before
+        // names were kept, whose sounds must come back called what they were.
+        let saved_unnamed = newest_kept.is_none() && !fill_first;
         let reach = |id: u64| {
             if in_order(id) {
                 id.max(floor_id)
@@ -4231,8 +4234,13 @@ impl Engine {
                 scale = Some((upto, NameScale::fit(joined.map(|c| &c.features))));
             }
             let (_, by) = scale.as_ref().expect("fit above");
-            let name = claim_name(&by.name(&self.pool[i].features), &mut taken);
-            self.pool[i].auto_name = Some(name);
+            let f = &self.pool[i].features;
+            let base = if saved_unnamed {
+                by.name_by_thirds(f)
+            } else {
+                by.name(f)
+            };
+            self.pool[i].auto_name = Some(claim_name(&base, &mut taken));
         }
     }
 

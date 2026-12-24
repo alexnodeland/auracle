@@ -3112,6 +3112,20 @@ fn names_spread_across_the_pool() {
         assert!(v.split(' ').count() >= 2, "not a <character> <role>: {v}");
         assert!(v.starts_with(char::is_uppercase), "not capitalized: {v}");
     }
+    // None that is up at once (an attack under 100 ms) is called slow.
+    let slow = |v: &String| {
+        ["Swell", "Pad", "Wash"]
+            .iter()
+            .any(|r| base(v).ends_with(r))
+    };
+    for c in engine.pool.iter().filter(|c| slow(&names[&c.id])) {
+        assert!(
+            c.tree.amp.attack >= 0.5,
+            "{}: {:?}",
+            names[&c.id],
+            c.tree.amp
+        );
+    }
     let id = engine.pool[0].id;
     engine.set_name(id, "My Bass");
     assert_eq!(engine.display_names()[&id], "My Bass");
@@ -3262,7 +3276,9 @@ fn a_patch_keeps_its_name_when_the_bank_moves() {
 /// kept is named once, on restore, as it always was: every unnamed sound
 /// read off the whole restored bank, claimed in id order. A restore is not
 /// a fill, so the fill's joining order (#154) must not reach it; when it
-/// did, 12 of these 16 sounds came back under new names.
+/// did, 12 of these 16 sounds came back under new names. Nor may the floor
+/// under the slow names (#637): a sound that was up at once and called a
+/// *Wash* then is called a *Wash* still.
 #[test]
 fn names_are_kept_across_a_reload() {
     let mut rng = StdRng::seed_from_u64(0x9A6);
@@ -3302,9 +3318,18 @@ fn names_are_kept_across_a_reload() {
         let mut taken = std::collections::HashSet::new();
         let mut by_id: Vec<&Candidate> = restored.pool.iter().collect();
         by_id.sort_by_key(|c| c.id);
+        assert!(
+            by_id
+                .iter()
+                .any(|c| scale.name(&c.features) != scale.name_by_thirds(&c.features)),
+            "no sound here is up at once and in the slow third; the test needs a seed with one"
+        );
         by_id
             .into_iter()
-            .map(|c| (c.id, claim_name(&scale.name(&c.features), &mut taken)))
+            .map(|c| {
+                let name = scale.name_by_thirds(&c.features);
+                (c.id, claim_name(&name, &mut taken))
+            })
             .collect::<std::collections::HashMap<u64, String>>()
     };
     assert_eq!(

@@ -84,6 +84,19 @@
 //! perception, which does not move when the pool does — unlike the thresholds
 //! this module started with, which were absolute claims about *pool
 //! structure* and were wrong the moment the pool drifted.
+//!
+//! ## A sound that is up at once is never called slow
+//!
+//! The slowest third of a bank is only slow next to the other two, and it
+//! holds sounds that start the moment a key goes down: the attack the thirds
+//! are cut on is the time to 90% of the first note's loudest moment, and
+//! noise, a delay or a slow wobble is loudest late however suddenly it starts.
+//! Once most dealt sounds started within a second (#637), 26 of 400 were
+//! called *Swell*, *Pad* or *Wash* with an attack under 100 ms, twice as many
+//! as before. So one more floor belongs here, for the reason the others do: a
+//! sound whose envelope opens faster than [`UP_AT_ONCE`] takes its word from
+//! the middle row instead. It moves 6% of dealt sounds (149 of 2,400), and a
+//! bank of 40 keeps at least 8 slow words.
 
 use auracle_features::Features;
 use std::collections::HashSet;
@@ -107,7 +120,7 @@ pub const NAME_FLOOR: usize = 8;
 const ROLES: [[&str; 3]; 3] = [
     ["Pluck", "Stab", "Lead"], // fast attack
     ["Bell", "Key", "Drone"],  // medium attack
-    ["Swell", "Pad", "Wash"],  // slow attack
+    ["Swell", "Pad", "Wash"],  // slow attack, and not up at once
 ];
 
 /// Character grid, indexed `[centroid tercile][flatness tercile]` — the
@@ -136,6 +149,18 @@ impl Jnd {
     const ATTACK: f64 = 0.35;
     const SUSTAIN: f64 = 0.12;
 }
+
+/// The amplitude envelope's attack, on its knob, below which a sound is up at
+/// once: half the knob's travel (`1 ms · 10⁴ˣ`), an attack of 100 ms, which
+/// is within 6 dB of its full level in an eighth of a second. A sound under it
+/// is never named from the slow row of [`ROLES`].
+///
+/// It reads the envelope and not the measured attack, which cannot tell the
+/// two apart: of 400 dealt sounds, 26 of the 155 named from the slow row
+/// opened within 100 ms, and played live 24 of them were within 6 dB of their
+/// level by 160 ms, but only 2 measured under 100 ms. Every preset named a pad
+/// opens slower than this (the quickest, Glass Pad, in 158 ms).
+const UP_AT_ONCE: f64 = 0.5;
 
 /// Tercile cut points of one feature over the reference pool, or `None` when
 /// the pool's spread on that axis is below hearing.
@@ -224,8 +249,21 @@ impl NameScale {
     ///
     /// Not unique on its own; [`claim_name`] makes a set of them distinct.
     pub fn name(&self, f: &Features) -> String {
-        let role = ROLES[self.attack.bucket(f.audio.attack_s)]
-            [self.sustain.bucket(f.structural.amp_sustain)];
+        let row = self.attack.bucket(f.audio.attack_s);
+        let up_at_once = f.structural.amp_attack < UP_AT_ONCE;
+        self.word(f, if up_at_once { row.min(1) } else { row })
+    }
+
+    /// The name by the pool's thirds alone, [`UP_AT_ONCE`] aside: how a bank
+    /// saved before its names were kept was named each time it was opened, so
+    /// how it is still named, or opening it would rename its sounds.
+    pub fn name_by_thirds(&self, f: &Features) -> String {
+        self.word(f, self.attack.bucket(f.audio.attack_s))
+    }
+
+    /// The name with its role read off row `row` of [`ROLES`].
+    fn word(&self, f: &Features, row: usize) -> String {
+        let role = ROLES[row][self.sustain.bucket(f.structural.amp_sustain)];
         let character = CHARACTERS[self.centroid.bucket(f.audio.centroid_mean)]
             [self.flatness.bucket(f.audio.flatness_mean)];
         format!("{character} {role}")
