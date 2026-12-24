@@ -218,6 +218,9 @@ parents:
   same way, and is checked, as ⚡ is, to be another sound than the one in hand.
 - **With nothing locked, nothing changed.** 52 walks, 20 offers and 5 whole
   generations from five taught pools are the same bytes as `main`'s (3eada5f7).
+  These left out sounds with an AUDIO IN or a TRACK in them. Those carry locks
+  of their own, held now where they were refused, so a review's 84 walks from
+  them each bred another child than `main`'s.
 - **Locks set by hand mean what they did.** Against the first build, 364 walks
   under seven sets of them (a dot, a ▢, LOCK WIRING, every knob's dot, and
   mixes) are the same, and so are 131 of 140 offers. The other nine, all with
