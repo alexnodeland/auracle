@@ -158,8 +158,9 @@ impl Jnd {
 /// It reads the envelope and not the measured attack, which cannot tell the
 /// two apart: of 400 dealt sounds, 26 of the 155 named from the slow row
 /// opened within 100 ms, and played live 24 of them were within 6 dB of their
-/// level by 160 ms, but only 2 measured under 100 ms. Every preset named a pad
-/// opens slower than this (the quickest, Glass Pad, in 158 ms).
+/// level by 160 ms, but only 2 measured under 100 ms. Both presets called a
+/// pad open slower than this (Glass Pad in 158 ms); Jet Wash opens in 10 and
+/// keeps its name, because a preset's is its own and never read from here.
 const UP_AT_ONCE: f64 = 0.5;
 
 /// Tercile cut points of one feature over the reference pool, or `None` when

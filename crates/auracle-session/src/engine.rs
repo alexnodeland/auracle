@@ -4209,6 +4209,8 @@ impl Engine {
         let in_order = |id: u64| fill_first || newest_kept.is_some_and(|kept| id > kept);
         // Neither a fill nor a bank with a kept name in it: one saved before
         // names were kept, whose sounds must come back called what they were.
+        // A name cleared in a bank its player named throughout looks the same
+        // from here, so it is read by thirds too, though nobody has seen it.
         let saved_unnamed = newest_kept.is_none() && !fill_first;
         let reach = |id: u64| {
             if in_order(id) {

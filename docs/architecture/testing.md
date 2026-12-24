@@ -750,9 +750,10 @@ that tests saves the new key: a push that changes Rust or the app, or a
 nightly run at a commit no run has tested green. Each leg's run summary says which cache it had, so a run that finds
 no exact match says so on its page.
 
-**What is slow.** Rust: the tests that took over a minute on a runner, named
-in the `Makefile` as `SEARCH_FLOOR` (`refinement_improves_pool`, about 100 s
-in `main`'s run of Oct 31, 330 s when it was named; a runner of its own) and
+**What is slow.** Rust: the tests that took over a minute on a runner, and one
+of about 10 s that only repeats at length what fast tests hold, named in the
+`Makefile` as `SEARCH_FLOOR` (`refinement_improves_pool`, about 100 s in
+`main`'s run of Oct 31, 330 s when it was named; a runner of its own) and
 `SLOW_TESTS`. Browser: a test
 over about 40 s on CI is tagged `@slow` in its declaration
 (`tests/web/AGENTS.md` says how); `npx playwright test --list --grep @slow`

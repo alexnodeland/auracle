@@ -491,7 +491,10 @@ test-crate:
 # `make check` still run every Rust test; nothing here replaces them.
 #
 # The slow Rust tests are the ones that took over a minute in CI (runner times
-# from PR #65's run, in the commit that introduced this list). They are named
+# from PR #65's run, in the commit that introduced this list), and one that is
+# here for what it checks: `walks_that_change_the_rack_settle_on_what_is_dealt`
+# (about 10 s) walks 600,000 steps to see the outcome of densities the fast tier
+# holds one by one, so what breaks it fails a fast test first. They are named
 # here and nowhere else: the fast tier is *everything not named*, so a new or
 # renamed test lands in the fast tier and is never dropped from both, and
 # `--no-tests=fail` turns a list that no longer matches anything into a red

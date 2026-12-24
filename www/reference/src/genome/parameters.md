@@ -145,9 +145,11 @@ register comes almost entirely from its lowest oscillator. Drawn uniformly,
 put under a fifth of it in 200 Hz–5 kHz, the band a laptop’s speakers
 reproduce: sounds a laptop barely plays. With the weights, the same five
 fresh loads of the app’s pool (200 patches, measured by `auracle-wasm`’s
-`pool_loudness` example) hold 21.5% and 7.5%. Most of what is still below
-200 Hz has its lowest oscillator at −1: a patch with two oscillators has one
-at −1 or lower more than a third of the time.
+`pool_loudness` example) held 21.5% and 8.5%. With the [three shaped
+knobs](#three-shaped-knobs) and fewer bare sources as well, which deals other
+patches, they hold 21.5% and 7.5%. Most of what is still below 200 Hz has its
+lowest oscillator at −1: a patch with two oscillators has one at −1 or lower
+more than a third of the time.
 
 Octave 0 is the common draw and the lowest the rarest. The edges keep a
 weight above zero: at zero, a preset or a saved patch with an oscillator at

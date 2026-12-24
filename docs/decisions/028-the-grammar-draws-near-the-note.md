@@ -25,8 +25,9 @@ The grammar drew every continuous knob evenly. For most knobs that is a fair
 start. For three it is not, because the knob's travel is spent on places a
 player seldom wants to be:
 
-- a VCO's detune, evenly over ±50 cents, put a lone oscillator 25 cents off the
-  key at the median;
+- a VCO's detune, evenly over ±50 cents, puts half of its draws over 25 cents
+  off the key (the lone oscillators among the 400 dealt sounds below measured 20
+  at the median, and measure 5 now);
 - the depth of an oscillator's pitch modulation, evenly over ±6 semitones, put
   eleven modulated oscillators in twelve past 50 cents, and an envelope there
   parks the note where it peaks;

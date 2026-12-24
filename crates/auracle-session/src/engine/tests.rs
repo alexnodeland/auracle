@@ -3113,7 +3113,21 @@ fn names_spread_across_the_pool() {
         assert!(v.split(' ').count() >= 2, "not a <character> <role>: {v}");
         assert!(v.starts_with(char::is_uppercase), "not capitalized: {v}");
     }
-    // None that is up at once (an attack under 100 ms) is called slow.
+    // None that is up at once (an attack under 100 ms) is called slow, in a
+    // bank that deals one its thirds alone would call slow: each read, as the
+    // fill reads it, off the sounds that joined before it, and at least the
+    // first `NAME_FLOOR`.
+    let mut joined: Vec<&Candidate> = engine.pool.iter().collect();
+    joined.sort_by_key(|c| c.id);
+    let moved = |(k, c): (usize, &&Candidate)| {
+        let bank = &joined[..NAME_FLOOR.max(k + 1)];
+        let scale = NameScale::fit(bank.iter().map(|c| &c.features));
+        scale.name(&c.features) != scale.name_by_thirds(&c.features)
+    };
+    assert!(
+        joined.iter().enumerate().any(moved),
+        "no sound here is up at once and in the slow third; the test needs a seed with one"
+    );
     let slow = |v: &String| {
         ["Swell", "Pad", "Wash"]
             .iter()

@@ -211,9 +211,10 @@ pub const PRIOR_MAX_MOD_DEPTH: usize = 2;
 /// uniformly, it put 30.5 % of a fresh bank mostly below 200 Hz at C4, and
 /// 17.5 % with under a fifth of its energy in 200 Hz–5 kHz, the band a
 /// laptop's speakers reproduce: sounds a laptop barely plays. These weights
-/// take the same five fresh loads to 21.5 % and 8.5 % (#62, measured by
+/// took the same five fresh loads to 21.5 % and 8.5 % (#62, measured by
 /// `auracle-wasm`'s `pool_loudness` example, which says why the first fell
-/// less). Octave 0 is the common draw, one up the next, and the lowest the
+/// less); with the knobs below shaped too they hold 21.5 % and 7.5 % (#637).
+/// Octave 0 is the common draw, one up the next, and the lowest the
 /// rarest.
 ///
 /// **±2 keep a weight above zero, and must.** At 0, a preset or a saved
@@ -237,8 +238,9 @@ pub const ROOT_SOURCE_PROB: f64 = 0.3;
 /// How a VCO's detune is drawn: eight in ten within 10 cents of the note, the
 /// rest evenly on out to the knob's ±50.
 ///
-/// Drawn evenly, a lone oscillator sat 25 cents off the key pressed at the
-/// median (#637), and picks could not teach it back: no coordinate of φ reads
+/// Drawn evenly, half of all oscillators land over 25 cents off the key
+/// pressed (those alone in 400 dealt sounds measured 20 at the median, and 5
+/// now, #637), and picks could not teach it back: no coordinate of φ reads
 /// tuning. Detune is for the beating between two oscillators, which wants a
 /// few cents, not for the note. One shape serves both, because it is centered:
 /// a lone VCO lands within 10 cents of the key eight times in ten, and two of

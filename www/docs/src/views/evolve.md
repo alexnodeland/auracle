@@ -89,8 +89,8 @@ view](../reading-the-model.md#the-model-view) and each card also shows the
 style that rates it highest, and the card the model favours says so before
 you pick: *it guesses this · 62% · leaning*. The names come from how a
 sound compares with the rest of your bank, so *Round Wash* and *Gritty Swell*
-mean something: a Swell, a Pad or a Wash is one of your slower sounds, not one
-that starts at once.
+mean something: Auracle calls a sound a Swell, a Pad or a Wash when it is one of
+your slower ones, never when it starts at once.
 
 **The teaching line.** Under the question, six pips count down to the next
 refit, and the line says how far it is:
