@@ -400,10 +400,10 @@ const coveredAll = (page) => covered(page, "evolve", false);
 const byTheReceipt = async (list) => (await list).filter((said) => !/ reaches #evolve-wrap /.test(said));
 const coveredButCircuit = async (page) => (await covered(page, "evolve", false)).filter((said) => !/#(flip|promote)-[ab]\b/.test(said));
 
-/** A generation begun, and kept from ending: the engine's walks are held at
- *  the tap, its bar at none of ten and STOP up beside it. */
+/** A generation begun, and kept from ending: its last reply is held at the
+ *  tap, so EVOLVE POOL stays a bar, with STOP up beside it. */
 async function breeding(page, app) {
-  await app.hold([{ type: "refine_child" }, { type: "refined" }]);
+  await app.hold([{ type: "refined" }]);
   await page.locator("#evolve-btn").evaluate((el) => el.click());
   await expect(page.locator("#evolve-btn")).toHaveClass(/\bbreeding\b/);
   await app.engine((timeout) => expect(page.locator("#evolve-stop")).toBeVisible({ timeout }), { ms: 30_000 });
