@@ -30,13 +30,13 @@
   bar. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ on
   PATCH, still stop it too. Nothing in the bar moves as the sheet opens or
   as a job starts or ends.
-- **The model view's tag no longer covers the buttons and headings under
-  it.** *What it believes, from 8 picks* stood centered under the menu bar,
-  over KEEP and BACK on a desktop, over CONTROLS on a laptop and over each
-  level's title on a phone. It now stands in the menu bar where there's
-  room, and otherwise in the first free strip of the level you're at, clear
-  of every control, heading and word the view shows. On a small phone, where
-  PERFORM has no free strip, the first steps' pill makes way for it, as it
-  does for a toast, and is back once the view goes or the tag has said its
-  words. A toast keeps clear of the tag; where the pill's place is the only
-  room for either, the toast has it, and the tag waits for it to go.
+- **The model view's tag no longer covers what's under it.** *What it
+  believes, from 8 picks* stood centered under the menu bar, over KEEP and
+  BACK on a desktop, over CONTROLS on a laptop, and on a phone over EVOLVE's
+  question and each level's title. It covers no control, word or picture now.
+  It stands in the menu bar where there's room, and otherwise takes the place
+  of the level's own line, which is back once the tag has said its words. On
+  PERFORM with a small phone's keys up, the first steps' pill makes way for
+  it. PATCH's belief line, which only this view shows, says what the model
+  makes of the sound, so where the menu bar has no room there the tag isn't
+  shown.

@@ -363,23 +363,17 @@ export const LANE_INSET = 8;
  *    it: never across a picture's edge.
  *  - `prefer`: `"corner"`, the bottom right of `bounds`, nearest in its two
  *    distances added; or, for a banner as wide as `bounds` (a phone), only
- *    its height is chosen, nearest the `"bottom"` or the `"top"`; or
- *    `"head"`, for the model view's tag (#525): as wide as its words, the
- *    spot nearest the top of `bounds`, and of those the nearest its middle.
+ *    its height is chosen, nearest the `"bottom"` or the `"top"`.
  *
  *  Rects are `{left, top, right, bottom}` in the page's px. Each candidate
  *  lines the toast up against an edge of `bounds`, of a reserved rect (with
- *  `gap`) or of a picture (with `inset`), on each axis, or (`"head"`) stands
- *  in the middle of `bounds`; the nearest that breaks no rule wins, and a
- *  tie goes to the lower, then to the righter. */
+ *  `gap`) or of a picture (with `inset`), on each axis; the nearest that
+ *  breaks no rule wins, and a tie goes to the lower, then to the righter. */
 export function placeLane({ size, bounds, reserved = [], pictures = [], prefer = "corner", gap = LANE_GAP, inset = LANE_INSET }) {
   const { w, h } = size;
   if (!(w > 0 && h > 0)) return null;
-  const banner = prefer === "top" || prefer === "bottom";
-  const head = prefer === "head";
-  const mid = (bounds.left + bounds.right) / 2;
+  const banner = prefer !== "corner";
   const xs = banner ? [bounds.left] : [
-    ...(head ? [mid - w / 2] : []),
     bounds.right - w,
     ...reserved.flatMap((r) => [r.left - gap - w, r.right + gap]),
     ...pictures.flatMap((p) => [p.right - inset - w, p.left + inset]),
@@ -402,11 +396,9 @@ export function placeLane({ size, bounds, reserved = [], pictures = [], prefer =
     !reserved.some((r) => meets(t, r)) &&
     !pictures.some((p) => meets(t, p) && !(fits(t.left, t.right, p.left, p.right) && fits(t.top, t.bottom, p.top, p.bottom)));
   const far = (t) =>
-    prefer === "top" || head ? t.top - bounds.top
+    prefer === "top" ? t.top - bounds.top
       : prefer === "bottom" ? bounds.bottom - t.bottom
         : (bounds.right - t.right) + (bounds.bottom - t.bottom);
-  // The tag's second measure: how far its middle stands from the middle.
-  const aside = (t) => (head ? Math.abs((t.left + t.right) / 2 - mid) : 0);
   let best = null;
   for (const x of new Set(xs)) {
     if (!within(x, bounds.left, bounds.right - w)) continue;
@@ -415,10 +407,7 @@ export function placeLane({ size, bounds, reserved = [], pictures = [], prefer =
       const t = { left: x, top: y, right: x + w, bottom: y + h };
       if (!free(t)) continue;
       const d = far(t);
-      const a = aside(t);
-      const nearer = !best || d < best.d - E || (Math.abs(d - best.d) <= E && (a < best.a - E ||
-        (Math.abs(a - best.a) <= E && (y > best.t.top + E || (Math.abs(y - best.t.top) <= E && x > best.t.left)))));
-      if (nearer) best = { t, d, a };
+      if (!best || d < best.d - E || (Math.abs(d - best.d) <= E && (y > best.t.top + E || (Math.abs(y - best.t.top) <= E && x > best.t.left)))) best = { t, d };
     }
   }
   return best ? { left: best.t.left, top: best.t.top } : null;

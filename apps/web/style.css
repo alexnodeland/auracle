@@ -675,13 +675,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .model-tag .mt-voice { font-family: var(--font-voice); font-style: italic; font-size: var(--t-voice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.model-view .model-tag { opacity: 1; transform: translate(-50%, 0); }
 body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, -4px); }
-/* Where it stands is main.js's (`placeModelTag`, #525): the free spot
-   nearest the top, in the menu bar's band where it has room; on a phone
-   with no such spot a banner across the screen; with none, the guide
-   pill's place, the pill making way (`.guide.under-toast`); and with no
-   pill to make way it stands aside, unseen, its words still a status. */
-.model-tag.banner { width: calc(100vw - 2 * var(--s3)); max-width: none; justify-content: center; }
+/* Where it stands is main.js's (`placeModelTag`, #525): in the menu bar
+   where that has the room, else in the place of the level's own line, which
+   is unseen meanwhile (`.under-tag`) and back once the tag has faded. By
+   opacity, so it keeps its place and stays a screen reader's; its link or
+   button is out of reach, as it is out of sight. With no line to take, the
+   tag stands aside, unseen, its words still a status. */
 body.model-view .model-tag.aside { opacity: 0; }
+.model-tag.brief .mt-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stage .tag-line { transition-property: opacity; transition-delay: var(--d-state); }
+.stage .tag-line.under-tag { opacity: 0; pointer-events: none; transition: none; }
+.stage .tag-line.under-tag :is(a, button, [tabindex]) { visibility: hidden; }
 
 
 /* ⌘K in the bar (the mock's): a glass, the words, its key. The words go
@@ -6733,9 +6737,8 @@ g.performed .knob-value { fill: var(--phos-b); }
 .guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc((100% - var(--rail-w)) / 2 - var(--s5)); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
 /* Where a level has no other room for a toast (PERFORM on a small phone, or
-   with the XY pad or HOW IT WORKS filling the well), or for the model view's
-   tag (#525), the pill gives way while the toast, or the tag saying its
-   words, stands over it, its place kept (main.js `laneOverGuide`):
+   with the XY pad or HOW IT WORKS filling the well), the pill gives way
+   while the toast stands over it, its place kept (main.js `laneOverGuide`):
    unseen and out of the pointer's way, its × out of reach, and its step
    still a status a screen reader hears as it comes up (hidden whole, it
    left the accessibility tree, and a step that came up then went unsaid). */

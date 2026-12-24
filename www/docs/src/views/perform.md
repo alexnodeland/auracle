@@ -45,9 +45,8 @@ it comes back for later just ticks off. Its **×** stops it showing. When
 PERFORM has no other room for a toast (on a small phone, or with the XY pad or
 HOW IT WORKS filling the well), the pill steps aside while the toast stands in
 its place, and comes back, **×** and all, when the toast goes. It does the same
-for the model view’s tag on a small phone, while the tag says what the model
-believes. A toast keeps that place before the tag: while one stands there, the
-tag waits for it to go.
+for the model view’s tag with a small phone’s keys up, while the tag says what
+the model believes, unless a toast is up.
 
 ## What you see
 

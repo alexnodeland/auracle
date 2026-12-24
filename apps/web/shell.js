@@ -92,9 +92,16 @@ export function createShell(host = {}) {
   let altTimer = 0;
   let quietTimer = 0;
   function paintModelTag() {
-    const tag = document.getElementById("model-tag");
-    const voice = tag && tag.querySelector(".mt-voice");
-    if (voice) voice.textContent = model.on && host.modelTag ? host.modelTag() : "";
+    const voice = document.querySelector("#model-tag .mt-voice");
+    if (!voice) return;
+    // Its words, and the part it may leave out where there is no room.
+    const [says, more] = model.on && host.modelTag ? host.modelTag() : ["", ""];
+    voice.textContent = says;
+    if (!more) return;
+    const rest = document.createElement("span");
+    rest.className = "mt-more";
+    rest.textContent = more;
+    voice.append(rest);
   }
   function setModelView(on, { sticky = false } = {}) {
     if (!sticky && model.on && !model.held) return;
@@ -110,7 +117,7 @@ export function createShell(host = {}) {
     if (model.on && !model.held) {
       quietTimer = setTimeout(() => {
         document.body.classList.add("model-quiet");
-        // What made way for the tag has its place back (main.js).
+        // The line that made way for the tag has its place back (main.js).
         if (host.modelTagSettled) host.modelTagSettled();
       }, TAG_SAYS_MS);
     }

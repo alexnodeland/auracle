@@ -18,6 +18,7 @@ import {
   platformKeys,
   fittedFrom,
   modelTag,
+  modelTagParts,
   pairGuess,
   mapFoot,
   haloLegend,
@@ -731,6 +732,16 @@ test("CAPTURE says how long its take is, and what recording did, in the voice", 
     assert.match(s, /nothing was recorded/);
   }
   assert.match(TAKE_INPUT.refused, /refused/);
+});
+
+test("where the model view's tag has no room for the stars and the cuts, what it leaves out is only those, and never leaves it saying 0 picks", () => {
+  const parts = (k) => modelTagParts({ fitted: true, ...k });
+  assert.deepEqual(parts({ picks: 1280, stars: 114, cuts: 112 }), ["what it believes, from 1280 picks", ", 114 stars, and 112 cuts"]);
+  assert.deepEqual(parts({ picks: 1, stars: 2 }), ["what it believes, from 1 pick", modelTag({ fitted: true, picks: 1, stars: 2 }).slice("what it believes, from 1 pick".length)]);
+  assert.deepEqual(parts({ picks: 18 }), ["what it believes, from 18 picks", ""]);
+  assert.deepEqual(parts({ picks: 0, stars: 3 }), [modelTag({ fitted: true, stars: 3 }), ""]);
+  assert.deepEqual(modelTagParts({ fitted: false, left: 4 }), [modelTag({ fitted: false, left: 4 }), ""]);
+  for (const k of [{ picks: 3, stars: 1, cuts: 2 }, { picks: 2, cuts: 1 }]) assert.equal(parts(k).join(""), modelTag({ fitted: true, ...k }));
 });
 
 test("the model view's tag says what it believes, from the counts TASTE's line uses, or that it is still guessing", () => {

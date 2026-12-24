@@ -205,13 +205,9 @@ const shell = createShell({
   // The model view (hold ⌥, or MODEL): what it shows is `modelViewChanged`'s,
   // below; its tag says what it believes from the counts TASTE's line uses.
   modelViewChanged: (on) => modelViewChanged(on),
-  // A tapped view's tag has said its words and settled away: a guide pill
-  // that made way for it is back, and its room the toasts' again.
-  modelTagSettled: () => {
-    laneOverGuide();
-    laneLater();
-  },
-  modelTag: () => words.modelTag({ fitted: !!(views && views.styles), ...taughtKinds(), left: picksToRefit() }),
+  // A tapped view's tag has said its words: the line it stood on is back.
+  modelTagSettled: () => placeModelTag(),
+  modelTag: () => words.modelTagParts({ fitted: !!(views && views.styles), ...taughtKinds(), left: picksToRefit() }),
   // A modal dialog keeps the level keys: the level behind it must not change
   // unseen.
   // Any modal one showing: the warm start, the commit pair, ⌘K's list,
@@ -5053,13 +5049,8 @@ const toastLane = createToastLane({
     },
     remove(el) {
       el.remove();
-      // The lane empty, the model view's tag takes the guide pill's place if
-      // it gave way to the toast (`placeModelTag`), and the pill the toast
-      // stood over is back unless the tag stands there (`laneOverGuide`).
-      if (!$("toasts").firstChild) {
-        placeModelTag();
-        laneOverGuide();
-      }
+      // The lane empty, the guide pill it stood over is back.
+      if (!$("toasts").firstChild) $("guide")?.classList.remove("under-toast");
     },
     // The action retires on the window boundary (toasts.js `dismiss`), and the
     // element fades out (`.toast.out`, over `--d-move`).
@@ -5206,9 +5197,6 @@ let laneTouched = false;
 let laneHovered = false;
 // A move the hand held back, made when it leaves (`laneUnderHand`).
 let laneOwed = false;
-// The model view's tag stands in the guide pill's place (`placeModelTag`'s
-// last rung), which a toast coming on screen takes from it.
-let tagOnPill = false;
 
 /** Is the hand on the lane? A background change never moves what is under
  *  it (ADR-025): a mouse or a pen resting on a toast, or a finger on the
@@ -5231,10 +5219,6 @@ function positionToastLane({ fresh = false } = {}) {
     return;
   }
   laneOwed = false;
-  // The model view's tag in the guide pill's place gives way to a toast: it
-  // stands aside first (`placeModelTag`, with a toast on screen), so the
-  // toast has the place, rather than landing over the tag by the last rung.
-  if (tagOnPill) placeModelTag();
   watchLane();
   // Bottom-right, just above the keybar: the one corner of every view that
   // holds the least being worked on. The lane used to sit at the top of the
@@ -5385,16 +5369,14 @@ function positionToastLane({ fresh = false } = {}) {
   laneOverGuide(guide);
 }
 
-/** The guide pill stands aside (hidden, its place kept) while the toast,
- *  or the model view's tag while it says its words (`modelTagSaid`), stands
- *  over it, and comes back when both have gone or moved off it: one rule
- *  for both, and `under-toast` the class for either. */
-function laneOverGuide(guide = laneObstacles().guide) {
+/** The guide pill stands aside (hidden, its place kept) while the toast
+ *  stands over it, and comes back when the toast goes or moves off it. */
+function laneOverGuide(guide) {
   const pill = $("guide");
   if (!pill) return;
   const t = $("toasts")?.firstChild ? $("toasts").getBoundingClientRect() : null;
-  const meets = (r) => !!(r && guide && r.left < guide.right && r.right > guide.left && r.top < guide.bottom && r.bottom > guide.top);
-  pill.classList.toggle("under-toast", meets(t) || meets(modelTagSaid()));
+  const over = !!(t && guide && t.left < guide.right && t.right > guide.left && t.top < guide.bottom && t.bottom > guide.top);
+  pill.classList.toggle("under-toast", over);
 }
 
 /** A phone's banner standing over one picture (PERFORM's well, the rack,
@@ -5429,10 +5411,8 @@ function insetBanner(holder, at, size, pictures, reserved, prefer) {
  *  in it is gone once the move lands. With a sheet over the stage (the bank
  *  on a narrow window) the level behind it takes no press: the sheet alone
  *  is kept clear. Over a full-window overlay (stage mode, the lesson) there
- *  is nothing of the level to keep clear of. The model view's tag, while it
- *  says its words, is kept clear of too, but not by the tag itself
- *  (`tag: false`, `placeModelTag`). */
-function laneObstacles({ tag = true } = {}) {
+ *  is nothing of the level to keep clear of. */
+function laneObstacles() {
   const shown = (el) => {
     if (el.classList.contains("hidden") || el.closest(".view.leaving, .view:not(.on)")) return false;
     const r = el.getBoundingClientRect();
@@ -5456,9 +5436,8 @@ function laneObstacles({ tag = true } = {}) {
   // Measured as the pill is, standing aside for a toast or not: one hidden
   // under the toast is still the pill, back once the toast moves off it.
   const guide = pill && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") && rect(pill).width > 0 : shown(pill)) ? rect(pill) : null;
-  const said = tag ? modelTagSaid() : null;
   return {
-    reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips, ...(said ? [said] : [])],
+    reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips],
     pictures: all(LANE_PICTURES).map(rect),
     strips,
     guide,
@@ -5514,127 +5493,174 @@ window.addEventListener("resize", () => positionToastLane());
 }
 
 // ---------- the model view's tag ----------
-// Where the tag stands (#525): the free spot nearest the top, and of those
-// the nearest the middle (toasts.js `placeLane`, `"head"`), clear of what
-// the toast lane keeps clear of (`laneObstacles`: the level's controls, its
-// heading and the lines read with it, the teaching strips and panels) and
-// of the menu bar's parts, and of what the view itself says (TAG_VALUES:
-// PATCH's worth chips, EVOLVE's guess on a card, TASTE's legend, PERFORM's
-// leans). The band of the menu bar between the level's
-// name and the sound in hand comes first, where it has the room (a desk at
-// 1440 px); else the first free strip of the level, which differs level to
-// level and size to size, inside a picture if need be, never across its
-// edge. On a phone held upright with no such spot it is a banner across the
-// screen, as a toast is there (over both EVOLVE cards, under their
-// corners). With nowhere free even so (PERFORM on a small phone, whose
-// band under the pads is the guide pill's), the guide pill makes way, as it
-// does for a toast (`positionToastLane`'s rung, `laneOverGuide`): the tag
-// takes the pill's place, the pill unseen while the tag says its words
-// there and back once it has (the view down, or a tapped view's words
-// settled away). Not while a toast is on screen: the toast has that place
-// (the tag would stand under it, or the toast, finding no room, over the
-// tag), so the tag stands aside until the lane is empty, and a toast that
-// comes while the tag stands there sends it aside first. Only where even
-// the pill's place leaves nowhere (no pill to make way) or a toast holds it
-// does it stand aside (`.aside`): unseen, its words still a status, and
-// MODEL's lit LED and what the view draws say the view is up. It used to
-// stand centered under the bar whatever was there: over KEEP and BACK at
-// 1440 × 900, PERFORM's CONTROLS at 1280 × 720, and each level's title on
-// a phone. It takes no pointer and nothing is under a hand on it, so it is
-// placed again whenever the page under it changes (the lane's watched
-// parts, the bar's, its own words), as the level lands and as the toast
-// lane empties. A toast keeps clear of it while it says its words
-// (`modelTagSaid`), and where only the pill's place is left the toast has
-// it. The two meet only where the lane's last rung puts a toast (nothing
-// free even of the tag: the keys' drawer up on a small phone), or while a
-// hand rests on a toast where the tag comes up (it moves once the hand
-// leaves).
-const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ".menubar > *", "#model-tag"];
-const TAG_VALUES = ["#pt-worth", ".duel-guess", "#taste-legend", ".pf-k-leanw"];
+// Where the tag stands (#525): in the menu bar, between the level's name and
+// the sound in hand, where it has the room (a desk at 1440 px, a phone on
+// its side); else in the place of the level's own line, the first of
+// TAG_LINES showing. The line is unseen while the tag says its words there
+// (`.under-tag`: nothing moves, and it is still a screen reader's to read)
+// and back once it has: the view down, or a tapped view's words settled
+// away. So two texts never share a place. On PERFORM with the keys up on a
+// small phone no line is left, and the first steps' pill makes way
+// (the maintainer's call of 2026-11-01), unless a toast is up, which may
+// need that place itself.
+//
+// With no line to take it stands aside (`.aside`): unseen, its words still a
+// status, and MODEL's lit LED and what the view draws say the view is up. So
+// it does over PATCH, where the belief line, which only this view shows,
+// says what the model makes of the sound; over PERFORM with the keys up once
+// the pill has gone; and while the focus is in the line (EVOLVE's *see what
+// changed ▸*), which must not vanish from under it.
+//
+// It never stands over a control, a word or a picture (`underTheTag`): it
+// used to stand centered under the bar whatever was there, over KEEP and
+// BACK at 1440 × 900 and each level's title on a phone. It takes no pointer
+// and nothing is under a hand on it, so it is placed again whenever the page
+// under it changes: a watched part's size, a scroll, a toast coming or
+// going, the level landing.
+const TAG_LINES = {
+  evolve: ["#view-evolve .teach"],
+  taste: ["#taste-sub", "#view-taste .lv-title"],
+  learning: ["#md-sub", "#view-learning .lv-title"],
+  perform: [".pf-blurb", ".pf-status", ".pf-title", "#guide"],
+  patch: ["#rack-subject"],
+};
+const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", ".menubar > *", "#model-tag"];
+let tagLine = null;
+
+/** Give the tag `line`'s place, or (null) its line back. */
+function tagTakes(line) {
+  if (line === tagLine) return;
+  tagLine?.classList.remove("under-tag");
+  tagLine = line;
+  line?.classList.add("tag-line", "under-tag");
+}
+
 function placeModelTag() {
   const tag = $("model-tag");
-  if (!tag || !document.body.classList.contains("model-view")) return;
-  watchModelTag();
-  const bar = document.querySelector(".menubar")?.getBoundingClientRect();
-  const stage = document.querySelector(".stage")?.getBoundingClientRect();
-  if (!bar || !stage) return;
-  tag.classList.remove("banner", "aside");
-  const t = tag.getBoundingClientRect();
-  let size = { w: t.width, h: t.height };
-  // The bar's parts, with the bar's own gap beside each.
-  const menubar = document.querySelector(".menubar");
-  const spread = Math.max(0, (parseFloat(getComputedStyle(menubar).columnGap) || 0) - LANE_GAP);
-  const parts = [...menubar.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1)
-    .map((r) => ({ left: r.left - spread, right: r.right + spread, top: r.top, bottom: r.bottom }));
-  const { reserved, pictures, guide } = laneObstacles({ tag: false });
-  const values = [...document.querySelectorAll(TAG_VALUES.join(", "))]
-    .filter((el) => !el.closest(".view.leaving, .view:not(.on)") && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true })))
-    .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.width > 0 && r.height > 0);
-  // Above the keys' bar, and on a phone the levels' bar along the bottom.
-  const keybar = document.querySelector(".keybar")?.getBoundingClientRect();
-  const nav = $("rail")?.getBoundingClientRect();
-  const floor = Math.min(
-    keybar && keybar.height > 0 ? keybar.top : window.innerHeight,
-    nav && nav.height > 0 && nav.width > window.innerWidth / 2 && nav.bottom >= window.innerHeight - 1 ? nav.top : window.innerHeight,
-  ) - LANE_GAP;
-  // Its highest place is the menu bar's middle line; the bar is a place it
-  // stands wholly inside or not at all, as a picture is.
-  const bounds = { left: stage.left + LANE_GAP, right: window.innerWidth - LANE_GAP, top: bar.top + (bar.height - size.h) / 2, bottom: floor };
-  const keep = [...parts, ...reserved, ...values];
-  const around = [bar, ...pictures];
-  // At its own shape, then on a phone held upright as a banner; each clear
-  // of the guide pill, and then, as the toast's rung does, over it.
-  const own = size;
-  const banner = PHONE_SCREEN.matches && !SHORT_SCREEN.matches;
-  const placed = (kept) => {
-    tag.classList.remove("banner");
-    size = own;
-    const here = placeLane({ size, bounds, reserved: kept, pictures: around, prefer: "head" });
-    if (here || !banner) return here;
-    tag.classList.add("banner");
-    const b = tag.getBoundingClientRect();
-    size = { w: b.width, h: b.height };
-    const there = placeLane({ size, bounds: { ...bounds, left: b.left, right: b.right }, reserved: kept, pictures: around, prefer: "top" });
-    if (!there) {
-      tag.classList.remove("banner");
-      size = own;
-    }
-    return there;
-  };
-  let at = placed(keep);
-  // The pill's place only while no toast is on screen: one there has it,
-  // or comes to it over the tag (its layer is above the tag's), so the tag
-  // stands aside until the lane is empty (the lane's `remove` places it
-  // again), and gives the place up to a toast that comes
-  // (`positionToastLane`).
-  tagOnPill = false;
-  if (!at && guide && !$("toasts")?.firstChild) {
-    at = placed(keep.filter((r) => r !== guide));
-    tagOnPill = !!at;
-  }
-  tag.classList.toggle("aside", !at);
-  if (at) {
-    tag.style.left = `${Math.round(at.left + size.w / 2)}px`;
-    tag.style.top = `${Math.round(at.top)}px`;
-  }
-  laneOverGuide(guide);
-  laneLater();
-}
-/** The tag's box while it says its words (the model view up, and a tapped
- *  view's words not yet settled away), where it comes to rest, or null. */
-function modelTagSaid() {
-  const tag = $("model-tag");
   const body = document.body.classList;
-  if (!tag || !body.contains("model-view") || body.contains("model-quiet") || tag.classList.contains("aside")) return null;
-  const r = tag.getBoundingClientRect();
-  // Less the rise it comes in on (its transform's lift).
-  const y = new DOMMatrixReadOnly(getComputedStyle(tag).transform).m42;
-  return r.width > 0 ? { left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y } : null;
+  if (!tag) return;
+  // Down, or a tapped view's words said: the line is back.
+  if (!body.contains("model-view") || body.contains("model-quiet")) {
+    tagTakes(null);
+    return;
+  }
+  watchModelTag();
+  // Between two levels it is unseen: it is placed as the level lands.
+  const at = document.querySelector(".view.leaving") ? null : tagPlace(tag);
+  tag.classList.toggle("aside", !at);
+  tagTakes(at?.line || null);
+  if (!at) return;
+  tag.style.left = `${Math.round(at.left + at.w / 2)}px`;
+  tag.style.top = `${Math.round(at.top)}px`;
 }
+
+/** The tag's place (`{left, top, w, line}`; `line`: what makes way), or null
+ *  where it has none. Its words whole wherever there is room for them, else
+ *  without the stars and the cuts (`.brief`, words.js `modelTagParts`). */
+function tagPlace(tag) {
+  const voice = tag.querySelector(".mt-voice");
+  const lines = tagLines();
+  let under = null;
+  for (const brief of voice.querySelector(".mt-more") ? [false, true] : [false]) {
+    tag.classList.toggle("brief", brief);
+    const { width: w, height: h } = tag.getBoundingClientRect();
+    if (!brief && voice.scrollWidth > voice.clientWidth + 1) continue;
+    const bar = tagInBar(w, h);
+    if (bar || !lines.length) return bar;
+    under ||= underTheTag();
+    const at = lines.map((line) => tagOnLine(line, w, h, under)).find(Boolean);
+    if (at) return at;
+  }
+  return null;
+}
+
+/** The lines the tag may take now, the one the player needs least first. */
+function tagLines() {
+  const shown = (el) => !!el && el.getClientRects().length > 0;
+  if (currentView === "patch" && shown($("belief"))) return [];
+  return (TAG_LINES[currentView] || [])
+    .map((s) => document.querySelector(s))
+    .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && $("toasts")?.firstChild));
+}
+
+/** In the menu bar, in the gap between two of its parts nearest its middle,
+ *  the bar's own gap beside each. */
+function tagInBar(w, h) {
+  const bar = document.querySelector(".menubar");
+  const b = bar.getBoundingClientRect();
+  const gap = Math.max(LANE_GAP, parseFloat(getComputedStyle(bar).columnGap) || 0);
+  const parts = [...bar.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1).sort((x, y) => x.left - y.left);
+  const mid = (b.left + b.right - w) / 2;
+  let best = null;
+  for (let i = 1; i < parts.length; i++) {
+    const [lo, hi] = [parts[i - 1].right + gap, parts[i].left - gap - w];
+    if (hi < lo) continue;
+    const left = Math.min(Math.max(mid, lo), hi);
+    if (!best || Math.abs(left - mid) < Math.abs(best.left - mid)) best = { left, top: b.top + (b.height - h) / 2, w };
+  }
+  return best;
+}
+
+/** On `line`, from its left edge and on its middle, or as near it as the room
+ *  between what is above and below allows (it is the taller), inside the
+ *  window; or null where that room is too small. */
+function tagOnLine(line, w, h, under) {
+  const r = line.getBoundingClientRect();
+  const left = Math.max(LANE_GAP, Math.min(r.left, window.innerWidth - LANE_GAP - w));
+  const mid = (r.top + r.bottom) / 2;
+  let above = document.querySelector(".menubar").getBoundingClientRect().bottom;
+  let below = window.innerHeight;
+  for (const { el, r: q } of under) {
+    if (line.contains(el) || q.left >= left + w - 0.5 || q.right <= left + 0.5) continue;
+    if ((q.top + q.bottom) / 2 < mid) above = Math.max(above, q.bottom);
+    else below = Math.min(below, q.top);
+  }
+  if (left + w > window.innerWidth || below - above < h - 0.5) return null;
+  return { left, top: Math.max(above, Math.min(mid - h / 2, below - h)), w, line };
+}
+
+/** What the tag may not stand over, each with its box: the level's controls,
+ *  pictures and words, the panels over it, the pill, the keys' and the
+ *  levels' bars, and a toast. */
+const TAG_PICTURES = [...LANE_PICTURES, "#ev-map"];
+function underTheTag() {
+  const under = [];
+  const add = (el, r) => { if (r.width > 1 && r.height > 1) under.push({ el, r }); };
+  // What the tag itself is hiding counts as shown: its place must come out
+  // the same measured before it takes a line and after.
+  const visible = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true }) || !!el.closest(".under-tag")?.checkVisibility();
+  const parts = [LANE_CONTROLS, ...TAG_PICTURES, ...LANE_COLUMNS, "#guide", ".keybar", "#rail", "#toasts"].join(", ");
+  for (const el of document.querySelectorAll(parts)) {
+    if (!el.closest(`.menubar, #bank, .view:not(.on), ${LANE_SURFACES}`) && visible(el)) add(el, el.getBoundingClientRect());
+  }
+  const level = document.querySelector(".view.on");
+  if (!level) return under;
+  // The words drawn on a picture are the picture's.
+  const skip = `.sr-only, .hidden, ${TAG_PICTURES.join(", ")}`;
+  const walk = document.createTreeWalker(level, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) =>
+    n.nodeType === Node.TEXT_NODE ? (n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
+      : n.matches(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
+  const range = document.createRange();
+  while (walk.nextNode()) {
+    const el = walk.currentNode.parentElement;
+    if (!visible(el)) continue;
+    // A word's box is its font's, taller than its letters where the line is
+    // set tight (TASTE's title: 10 px over and under): no taller than its
+    // element's.
+    const own = el.getBoundingClientRect();
+    range.selectNodeContents(walk.currentNode);
+    for (const r of range.getClientRects()) {
+      const top = Math.max(r.top, own.top);
+      add(el, new DOMRect(r.left, top, r.width, Math.min(r.bottom, own.bottom) - top));
+    }
+  }
+  return under;
+}
+
 let tagFrame = 0;
 function tagLater() {
-  if (tagFrame || !document.body.classList.contains("model-view")) return;
+  const body = document.body.classList;
+  if (tagFrame || !body.contains("model-view") || body.contains("model-quiet")) return;
   tagFrame = requestAnimationFrame(() => {
     tagFrame = 0;
     placeModelTag();
@@ -5651,6 +5677,10 @@ function watchModelTag() {
   }
 }
 window.addEventListener("resize", () => placeModelTag());
+document.querySelector(".stage")?.addEventListener("scroll", tagLater, { capture: true, passive: true });
+// Before the next frame, so a toast is never seen over the tag in the pill's
+// place.
+if ($("toasts")) new MutationObserver(() => placeModelTag()).observe($("toasts"), { childList: true });
 
 // A toast whose undo can no longer fire must not offer it. When the window has
 // closed (a pick or a cut is in the log) the button simply goes: it used to
@@ -6020,6 +6050,9 @@ function levelChanged(prev, name, { chosen = false } = {}) {
   // The lane keeps clear of the controls of the level reached (and is
   // placed again when the move lands, the shell's `level-landed`).
   positionToastLane();
+  // The model view's tag gives the level left its line back (and is placed
+  // again when the move lands).
+  placeModelTag();
   pointFilmChip();
   // TASTE and LEARNING draw while they show, and stop when they don't.
   if (taste) taste.setView(name);
@@ -24428,14 +24461,9 @@ function modelViewChanged(on) {
   patchView.modelViewChanged();
   renderSpecDock();
   if (perform) perform.modelViewChanged(on);
-  // The tag, clear of what the view has just drawn; gone, its room is the
-  // toasts' again, and the guide pill's if it stood there.
-  if (on) placeModelTag();
-  else {
-    tagOnPill = false;
-    laneOverGuide();
-    laneLater();
-  }
+  // The tag, once the view has drawn what it stands clear of; or its line
+  // back.
+  placeModelTag();
 }
 /** Redraw the bank, and let each row that moved glide from where it was.
  *  Under reduced motion (`motionMs` 0) the rows are simply in their places. */

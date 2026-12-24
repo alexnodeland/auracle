@@ -198,47 +198,41 @@ Holding ⌥ (220 ms, `MODEL_HOLD_MS`) or pressing **MODEL** (`#model-btn`,
 MODEL's `aria-pressed` (true only for a tapped view), and the tag
 (`#model-tag`, a status; its words are `host.modelTag()`, `words.modelTag`
 from the counts TASTE's line uses). Where the tag stands is main.js's
-(`placeModelTag`, #525), measured as the toast lane's place is: the free spot
-nearest the top and, of those, the nearest the middle (toasts.js
-`placeLane`'s `"head"`), clear of what the lane keeps clear of
-(`laneObstacles`), of the menu bar's parts (with the bar's own gap beside
-each) and of what the view itself draws (`TAG_VALUES`: PATCH's worth chips,
-EVOLVE's guess on a card, TASTE's legend, PERFORM's leans). The menu bar is a
-place it stands wholly inside, on the bar's middle line, or not at all, so
-the bar's band between the level's line and the sound in hand comes first
-where it has the room (every level at 1440 × 900); else the level's first
-free strip, which differs level to level (at 1280 × 720 the top of PERFORM's
-well beside XY, the top of PATCH's rack, under EVOLVE's question, the top of
-TASTE's map), inside a picture if need be and never across its edge. On a
-phone held upright with no such spot it is a banner across the screen, as a
-toast is there (over both EVOLVE cards, under their corners); with nowhere
-free even so (PERFORM at 375 × 667, whose one band under the pads is the
-guide pill's), the guide pill makes way for it, by the toast lane's own rung
-and rule: each place is tried again with the pill's box out of what it keeps
-clear of (`laneObstacles`' `guide`), and while the tag says its words over
-the pill, `laneOverGuide` keeps the pill unseen (`.under-toast`), for the
-tag or a toast alike, until both have gone or moved off it (the view down,
-or a tapped view's words settled away: shell.js's `host.modelTagSettled`).
-A toast has the pill's place first: the tag takes it only while the lane
-is empty, and a toast that comes while it stands there sends it aside
-before the toast is placed (`tagOnPill`, at the head of
-`positionToastLane`), so neither stands over the other; the lane empty
-again (its `remove`), the tag is placed again and takes it. At 375 × 667
-the boot's *more sounds are still arriving* is up in a session's first
-seconds, and the tag held up then stood under it. Only with no pill to make
-way, its place no freer (PERFORM at 320 × 640, whose pill stands over the
-pads), or a toast in it, does it stand aside (`.aside`), unseen, still a
-status. It is placed as the view comes up, as a level lands, on a resize,
-as the toast lane empties, and a frame after anything the lane watches, the
-bar's parts or the tag itself change size (`tagLater`); it takes no
-pointer, so no hand holds it. A toast keeps clear of it while it says its
-words (`modelTagSaid`, in `laneObstacles`); the two meet only where the
-lane's last rung puts a toast (Toasts, below) or a hand holds a toast where
-the tag comes up. It used to stand centered under the bar whatever was there:
-over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720 and each
-level's title on a phone. `model_view_tag.spec.js` holds it at six sizes,
-the pill making way for it at 375 × 667, held and tapped, and a toast
-keeping the pill's place there, come before the view or after it. A
+(`placeModelTag`, #525): in the menu bar, in the gap between its parts
+nearest its middle with the bar's own gap on each side, where one is wide
+enough (every level at 1440 × 900 and on a phone on its side at 874 × 330);
+else in the place of the level's own line, the first of `TAG_LINES` showing
+(EVOLVE's pips and question, TASTE's and LEARNING's count or, with a phone's
+keys up, their title, PERFORM's blurb, its status line or, on a narrow phone
+on its side at a sound with no blurb, its name and share button, PATCH's
+name). The
+line takes `.under-tag` while the tag says its words there and gives it up
+once it has (the view down, or a tapped view's words settled away:
+shell.js's `host.modelTagSettled`). It is unseen by opacity, not
+`visibility`, so nothing moves and it stays in the accessibility tree; a
+link or a button in it is hidden, so nothing unseen can be tabbed to. It
+returns only as the tag's fade ends, so the two are never read through each
+other. On PERFORM with a small phone's keys up no line is left, and the
+guide pill makes way instead; not while a toast is up, which may need the
+pill's place itself (Toasts, below).
+
+The tag stands over no control, word or picture: `tagOnLine` stands it in the
+room between what is above the line and below it, and refuses the line where
+that is too small (`underTheTag` measures every control, picture and word of
+the level but the line's own). With no place it stands aside (`.aside`),
+unseen and still a status: over PATCH wherever the belief line shows, which
+only this view shows and which says what the model makes of the sound; over
+PERFORM with a small phone's keys up once the pill has gone, or on one 320 px
+wide, whose pill stands over the pads; while the focus
+is in the line (EVOLVE's *see what changed ▸*); and between two levels. Where
+its words don't fit whole it leaves the stars and the cuts out (`.brief`,
+`words.modelTagParts`), kept in the status for a screen reader. It is placed
+as the view comes up, as a level lands, as a toast comes or goes, on a
+resize, and a frame after a scroll or after a watched part (`TAG_WATCH`)
+changes size; it takes no pointer, so no hand holds it. It used to stand
+centered under the bar whatever was there: over KEEP and BACK at 1440 × 900,
+PERFORM's CONTROLS at 1280 × 720 and each level's title on a phone.
+`model_view_tag.spec.js` holds it. A
 hold never ends a tapped view. The
 timer starts in the same capture listener as the level keys, under the same
 rules (a text field and a modal dialog keep ⌥), and any other keydown while it
@@ -2669,11 +2663,8 @@ remark nearest the front of the queue is cut (a queue position, not an age:
 and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
-The lane keeps clear of every control and level heading (#517), and of the
-model view's tag while it says its words, but in the one case the last rung
-below describes; where the tag would need the guide pill's place, the
-toast has it, and the tag stands aside until the lane is empty (The model
-view). Each time a toast comes on screen,
+The lane keeps clear of every control and level heading (#517), but in the
+one case the last rung below describes. Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in
@@ -2722,8 +2713,7 @@ With no spot free of every control (a level crowded at its size), it
 steps down until one is:
 
 1. the guide pill gives way while the toast stands over it, its place
-   kept, and is back when it goes (`laneOverGuide`, which does the same for
-   the model view's tag while it says its words): unseen, the pointer
+   kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
    passing through it and its × hidden, its step still a status in the
    accessibility tree. Measured on PERFORM: at 375 × 667 in each of the
    well's modes, where the band under the pads is the pill's; at 390 × 844
