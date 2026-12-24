@@ -24,7 +24,8 @@
 //    a pick made then does not take it again;
 //  - the words whole, or without the stars and the cuts where those have no
 //    room, never cut short, down to a screen 320 px wide, and all of them a
-//    screen reader's;
+//    screen reader's; and whole on a line of PERFORM's at 667 × 331 with
+//    the words 6 px wider, as another platform's text is (CI's Linux: 5);
 //  - EVOLVE's link keeps the focus and its place: the tag stands aside;
 //  - with the view held up, a rail stop gives the level left its line back in
 //    the click's own task, and the tag takes the line of the level reached
@@ -169,7 +170,9 @@ const PLACES = [
   { width: 320, height: 568, phone: true, at: LINE, keys: KEYS },
   { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
   { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
-  { width: 667, height: 331, phone: true, at: LINE, keys: { ...KEYS, patch: "menu bar|aside" } },
+  // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
+  // the line's room beside the deck is 1.4 px more than a Mac's need.
+  { width: 667, height: 331, phone: true, wider: "0.15px", at: LINE, keys: { ...KEYS, patch: "menu bar|aside" } },
 ];
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 
@@ -207,7 +210,7 @@ async function expectTagAtEachLevel(page, places, when = "") {
   }
 }
 
-for (const { width, height, touch, phone, at, keys } of PLACES) {
+for (const { width, height, touch, phone, wider, at, keys } of PLACES) {
   // On a phone, through the levels again with the keys up.
   const passes = [{ places: at }, ...(keys ? [{ places: keys, press: "#keys-toggle", when: ", the keys up" }] : [])];
 
@@ -219,6 +222,7 @@ for (const { width, height, touch, phone, at, keys } of PLACES) {
       // same words all through.
       await app.hold("perform_wired");
       await app.boot();
+      await page.addStyleTag({ content: `#model-tag .mt-voice { letter-spacing: ${wider || "normal"}; }` });
       // The sound boot deals, a bred one, has no blurb; the preset has one.
       await noToasts(page);
       await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt");

@@ -24,8 +24,13 @@
 //   and no part of the bar or the tabs is reported moved by the browser (a
 //   PerformanceObserver for `layout-shift`: the largest move of any source,
 //   under a pixel; the bar's old move was 42 px). The platform is set to
-//   Windows, so it reads the same on a Mac and on CI's Linux. Firefox and
-//   Safari report no layout shifts: there the boxes are the claim.
+//   Windows, so it reads the same on a Mac and on CI's Linux; and a font the
+//   page does not preload comes in after its first drawing, with a stand-in
+//   half Plex Mono's width until then (`lateFonts`), so a text of the bar in
+//   such a face moves it here too (MODEL's Alt, in Plex Mono's 600, was one:
+//   3 px on CI's Linux, unseen on a Mac).
+//   Firefox and Safari report no layout shifts: there the boxes are the
+//   claim.
 // - POOL's "+N" stands inside POOL's own tab: shown on a phone's sheet,
 //   where it has the room, and in a bank column, where it has none (at
 //   1040 × 800 it fell over SAVED's word), clipped away, with POOL's
@@ -34,10 +39,13 @@
 //   every part of the bar stands inside the window, and the bar does not
 //   run past it.
 // - With a refit running (the warm start's, held from the engine), the pill
-//   holds its ▶, and the pill, the job slot and TAUGHT do not overlap; the
-//   slot shows its words whole at a desk, and on a phone nothing but the
-//   lamp (the words stay the slot's text, for a screen reader); never words
-//   cut short. Where the slot has no room for the words, the lit lamp is a
+//   holds its ▶, the pill, the job slot, the level's name and TAUGHT do not
+//   overlap, and ⌘K stays at the bar's end, on Windows, whose key names take
+//   35 px more than a Mac's; the slot shows its words whole at a desk (what
+//   the level is, beside its name, makes way for them where the bar is
+//   short, whole or not at all, and at 1241 × 720 is back once the refit is
+//   over), and on a phone nothing but the lamp (the words stay the slot's
+//   text, for a screen reader); never words cut short. Where the slot has no room for the words, the lit lamp is a
 //   44 px button over it, named by the job's words, and its sheet says the
 //   job's words and what it is, with no STOP for a refit; at a desk the
 //   lamp is no button and the keyboard does not reach one.
@@ -72,13 +80,45 @@
 // (PERFORM's own layout settles as its measurements land), or the left
 // edges of the sound in hand and the job slot, which move as their words
 // do (each grows to the left, so nothing right of it moves).
+const fs = require("node:fs");
+const path = require("node:path");
 const { test, expect, goLevel } = require("./fixtures");
 
-/** Off Apple platforms, the bar's boxes at the first frame, and the largest
- *  layout shift of any part of the bar or the bank's tabs, in px. */
-const WATCH = `(() => {
+/** Off Apple platforms, where MODEL's key is Alt and ⌘K's Ctrl K: the bar at
+ *  its fullest, 35 px more than on a Mac. */
+const OFF_APPLE = `
   Object.defineProperty(Navigator.prototype, "platform", { configurable: true, get: () => "Win32" });
   Object.defineProperty(Navigator.prototype, "userAgentData", { configurable: true, get: () => ({ platform: "Windows", mobile: false, brands: [] }) });
+`;
+
+/** A font the page does not preload comes in once the page has been drawn,
+ *  as it does over a network (from this server it can win the race), and
+ *  what stands in for Plex Mono until then is half its width, on every
+ *  computer: Plex itself at half the size, not this computer's own
+ *  monospace, which on a Mac is as wide as Plex and on CI's Linux 0.5 em a
+ *  letter to its 0.6, 3 px for MODEL's Alt (and Chromium reports no shift
+ *  under 3). So a text of the bar in a late face moves the bar anywhere. */
+async function lateFonts(page) {
+  const html = await (await page.request.get("/")).text();
+  const early = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((m) => `/${m[1]}`);
+  await page.route(/\/fonts\/[^/]+\.woff2$/, async (route) => {
+    if (!early.includes(new URL(route.request().url()).pathname)) {
+      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+    }
+    await route.continue();
+  });
+  await page.route(/\/style\.css(\?.*)?$/, async (route) => {
+    const sheet = await route.fetch();
+    // In the stylesheet, not at Plex's own address: that would use up its preload.
+    const plex = fs.readFileSync(path.join(__dirname, "../../apps/web/fonts/plexmono-400.woff2")).toString("base64");
+    const half = `@font-face { font-family: "Half Plex"; src: url("data:font/woff2;base64,${plex}") format("woff2"); size-adjust: 50%; }`;
+    await route.fulfill({ response: sheet, body: `${half}\n${(await sheet.text()).replace(/(--font-mono: "IBM Plex Mono"),[^;]*;/, '$1, "Half Plex";')}` });
+  });
+}
+
+/** The bar's boxes at the first frame, and the largest layout shift of any
+ *  part of the bar or the bank's tabs, in px. */
+const WATCH = `(() => {
   const WHOLE = ["#bank-btn", ".brand", "#inhand-play", "#taught", "#model-btn", "#cmdk-btn"];
   const LEFT = ["#bank-tab-pool-w", "#bank-tab-saved-w", "#bank-tab-presets-w"];
   const half = (v) => Math.round(v * 2) / 2;
@@ -196,17 +236,24 @@ const LAMP = () => {
 const BAR_BOXES = () => {
   const half = (v) => Math.round(v * 2) / 2;
   const out = {};
-  for (const s of ["#bank-btn", ".brand", ".inhand", "#taught", "#model-btn", "#cmdk-btn"]) {
+  for (const s of ["#bank-btn", ".brand", "#where .where-n", ".inhand", "#taught", "#model-btn", "#cmdk-btn"]) {
     const r = document.querySelector(s).getBoundingClientRect();
     out[s] = [half(r.left), half(r.top), half(r.width), half(r.height)].join(" ");
   }
   return out;
 };
 
+/** What the level is, beside its name: whether it shows, and is cut short. */
+const LEVEL_LINE = () => {
+  const el = document.querySelector("#where .where-d");
+  return { shows: el.getBoundingClientRect().width > 1.5, cut: el.scrollWidth > el.clientWidth + 0.5 };
+};
+
 /** The menu bar with a job up: the form the slot shows and its words, what
  *  it shows of them, whether the keyboard reaches its STOP, and every clash
- *  (▶ outside the pill, two of the pill, the slot and TAUGHT overlapping,
- *  the words shown cut short). */
+ *  (▶ outside the pill, two of the pill, the slot, the level's name, TAUGHT,
+ *  MODEL and the wordmark overlapping, ⌘K off the bar's end, the words shown
+ *  or what the level is cut short). */
 const BAR_WITH_A_JOB = () => {
   const box = (s) => document.querySelector(s).getBoundingClientRect();
   const meets = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
@@ -217,7 +264,12 @@ const BAR_WITH_A_JOB = () => {
   const play = box("#inhand-play");
   const parts = { "the pill": pill, TAUGHT: box("#taught"), MODEL: box("#model-btn"), "the wordmark": box(".brand") };
   if (form !== "none") parts["the job slot"] = box("#job-slot");
+  if (box("#where .where-n").width) parts["the level's name"] = box("#where .where-n");
   const clash = [];
+  const bar = document.querySelector(".menubar");
+  if (box("#cmdk-btn").right > bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight) + 0.5) clash.push("⌘K is off the bar's end");
+  const line = document.querySelector("#where .where-d");
+  if (line.getBoundingClientRect().width > 1.5 && line.scrollWidth > line.clientWidth + 0.5) clash.push("what the level is is cut short");
   if (play.left < pill.left - 0.5 || play.right > pill.right + 0.5) clash.push("▶ stands outside the pill");
   const names = Object.keys(parts);
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (meets(parts[names[i]], parts[names[j]])) clash.push(`${names[i]} meets ${names[j]}`);
@@ -238,6 +290,16 @@ const BAR_WITH_A_JOB = () => {
   };
 };
 
+/** The warm start's three picks made, and their refit held from the engine
+ *  (`holdRequests("fit")` before the boot): the job stays up. */
+async function refitHeld(page, app) {
+  await app.engine((timeout) => expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/, { timeout }));
+  const items = page.locator(".warm-cell .warm-item");
+  for (const i of [1, 4, 7]) await items.nth(i).click();
+  await page.locator("#warm-go").click();
+  await expect(page.locator("#job-slot")).not.toHaveClass(/\bhidden\b/);
+}
+
 for (const size of SIZES) {
   const { width, height, touch, phone, fresh } = size;
   const refitLamp = size.refit === "none"
@@ -250,7 +312,9 @@ for (const size of SIZES) {
     test.use({ viewport: { width, height }, hasTouch: !!touch, isMobile: async ({ browserName }, use) => use(!!phone && browserName !== "firefox") });
 
     test(`at ${width} × ${height} the menu bar's controls and the bank's tabs are where they stay from the first frame, and POOL's +N stands inside its own tab`, async ({ page, app }) => {
+      await page.addInitScript(OFF_APPLE);
       await page.addInitScript(WATCH);
+      await lateFonts(page);
       // main.js held until the first frame is read: the frame before it runs.
       await page.route(/\/main\.js(\?.*)?$/, async (route) => {
         await page.waitForFunction(() => !!window.__barFirst);
@@ -287,14 +351,10 @@ for (const size of SIZES) {
     });
 
     test(`at ${width} × ${height} a refit in the menu bar overlaps neither the sound in hand, its ▶ nor TAUGHT, and shows no words cut short`, async ({ page, app }) => {
-      // The warm start's refit held from the engine: the job stays up.
+      await page.addInitScript(OFF_APPLE);
       await app.holdRequests("fit");
       await app.boot({ warmed: false });
-      await app.engine((timeout) => expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/, { timeout }));
-      const items = page.locator(".warm-cell .warm-item");
-      for (const i of [1, 4, 7]) await items.nth(i).click();
-      await page.locator("#warm-go").click();
-      await expect(page.locator("#job-slot")).not.toHaveClass(/\bhidden\b/);
+      await refitHeld(page, app);
       await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), "the bar with the refit up").toEqual({
         form: size.refit,
         shown: size.refit ? "" : "refitting your taste map…",
@@ -522,6 +582,28 @@ for (const { width, height, form } of ZAP_SIZES) {
     });
   });
 }
+
+test.describe("a desk, 1241 × 720", () => {
+  // The narrowest window with *Find or do anything* in the bar.
+  test.use({ viewport: { width: 1241, height: 720 }, hasTouch: false, isMobile: false });
+
+  test("at 1241 × 720 a refit's words show whole, what the level is makes way for them, and it is back once the refit is over", async ({ page, app }) => {
+    await page.addInitScript(OFF_APPLE);
+    await app.holdRequests("fit");
+    await app.boot({ warmed: false });
+    await expect.poll(() => page.evaluate(LEVEL_LINE), "what the level is, with no job").toEqual({ shows: true, cut: false });
+    const { "#cmdk-btn": cmdk, "#where .where-n": name } = await page.evaluate(BAR_BOXES);
+    await refitHeld(page, app);
+    const words = "refitting your taste map…";
+    await expect.poll(() => page.evaluate(BAR_WITH_A_JOB), "the bar with the refit up").toEqual({ form: "", shown: words, words, lamp: true, stop: false, clash: [] });
+    expect((await page.evaluate(LEVEL_LINE)).shows, "what the level is, with the refit up").toBe(false);
+    await expect(page.locator("#where"), "still a screen reader's").toContainText("the sound, under your hands");
+    expect(await page.evaluate(BAR_BOXES), "⌘K and the level's name with the refit up").toMatchObject({ "#cmdk-btn": cmdk, "#where .where-n": name });
+    await app.releaseRequests();
+    await app.engine((timeout) => expect(page.locator("#job-slot")).toHaveClass(/\bhidden\b/, { timeout }));
+    await expect.poll(() => page.evaluate(LEVEL_LINE), "what the level is, the refit over").toEqual({ shows: true, cut: false });
+  });
+});
 
 test.describe("a desk, 1440 × 900", () => {
   // Said, not left to the project: WebKit's is an iPhone's.
