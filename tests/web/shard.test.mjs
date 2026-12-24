@@ -5,11 +5,13 @@
 // timings (`--failed`), kept for each browser (`--by-project`), which its
 // deal (`plan`) weighs each browser's tests by. And `budgets`: the table of
 // budgets over their limit, and the other failures, that the run's summary
-// and that job's issue comment show. Run as CI runs it, the CLI on files.
-// `make web-check` runs it.
+// and that job's issue comment show. And `cut`: what a run stopped for time
+// says where its repeats may be cut, the Burn-in's, with the order Playwright
+// runs repeats in, which decides what a cut costs. Run as CI runs it, the CLI
+// on files. `make web-check` runs it.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -247,4 +249,133 @@ test("with none over, the file says so; with too many for a comment, it is cut t
   assert.ok(kept > 100 && kept < 400, `${kept} rows kept`);
   // The summary keeps them all.
   assert.equal(printed.split("\n").filter((l) => /^\| a long/.test(l)).length, 400);
+});
+
+/** A report of `c.spec.js` as a run that was asked for three of each test
+ *  writes it: `tests` is title → the status of each run, and a run that
+ *  never started has no result. A test at the top of its file is one spec
+ *  with its three runs; one in a describe (`in …`), a spec for each. */
+function cutReport(tests, { expected = {}, errors = [] } = {}) {
+  const file = { title: "c.spec.js", file: "c.spec.js", specs: [], suites: [] };
+  Object.entries(tests).forEach(([title, statuses], i) => {
+    const runs = statuses.map((status) => ({ projectName: "chromium", expectedStatus: expected[title] || "passed", results: status ? [{ status, duration: 1000, errors: status === "passed" ? [] : [{ message: "RuntimeError: unreachable" }] }] : [] }));
+    const spec = (t) => ({ title, file: "c.spec.js", line: 10 + i, tags: [], tests: t });
+    if (title.startsWith("in ")) file.suites.push({ title: "group", file: "c.spec.js", line: 9, specs: runs.map((t) => spec([t])) });
+    else file.specs.push(spec(runs));
+  });
+  return { suites: [file], errors };
+}
+
+/** `node shard.mjs cut` on that report, of a runner dealt `dealt` (three of
+ *  each test in the report, unless it says): its exit code, what it printed
+ *  and what it added to the run's summary. */
+function cutOf(rep, dealt) {
+  const dir = mkdtempSync(join(tmpdir(), "shard-"));
+  const titles = dealt || [...new Set([rep.suites[0], ...rep.suites[0].suites].flatMap((s) => s.specs.map((t) => t.title)))];
+  writeFileSync(join(dir, "list.json"), JSON.stringify(cutReport(Object.fromEntries(titles.map((t) => [t, [null, null, null]])))));
+  if (rep) writeFileSync(join(dir, "report.json"), JSON.stringify(rep));
+  const summary = join(dir, "summary.md");
+  const r = spawnSync(process.execPath, [join(HERE, "shard.mjs"), "cut", "--listing", join(dir, "list.json"), join(dir, "report.json")], {
+    encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary, GITHUB_SERVER_URL: "", GITHUB_REPOSITORY: "", GITHUB_SHA: "" },
+  });
+  return { code: r.status, printed: r.stdout, summary: existsSync(summary) ? readFileSync(summary, "utf8") : "" };
+}
+
+test("a burn-in stopped after its first pass is green: a warning, and the summary names each test not run every time and how often it passed", () => {
+  const { code, printed, summary } = cutOf(cutReport({
+    "whole": ["passed", "passed", "passed"],
+    // The test the cut stopped, with the errors being stopped gave it.
+    "stopped": ["passed", "passed", "interrupted"],
+    // Never started again: no result, or one Playwright calls skipped.
+    "not reached": ["passed", null, "skipped"],
+    "in a describe": ["passed", "passed", null],
+    // One that skips itself, and one that is to fail, ran as they should.
+    "skips itself": ["skipped", "skipped", "skipped"],
+    "is to fail": ["failed", null, null],
+  }, { expected: { "skips itself": "skipped", "is to fail": "failed" } }));
+  assert.equal(code, 0);
+  assert.match(printed, /^::warning title=Not run every time::.*every test here had passed at least once and none had failed.* 4 tests did not run as often as asked.*make browser-changed REPEAT=3.* on the one that was running is from being stopped\..*$/m);
+  assert.doesNotMatch(printed, /::error/);
+  assert.deepEqual(summary.split("\n").filter((l) => l.startsWith("- ")), [
+    "- `c.spec.js:11` stopped: passed 2 of 3, stopped in the next",
+    "- `c.spec.js:12` not reached: passed 1 of 3",
+    "- `c.spec.js:14` is to fail: passed 1 of 3",
+    "- `c.spec.js:15` group › in a describe: passed 2 of 3",
+  ]);
+  assert.match(summary, /^### Not run every time$/m);
+  // Stopped as the last one ended: nothing is owed, so nothing is said.
+  const whole = cutOf(cutReport({ "whole": ["passed", "passed", "passed"] }));
+  assert.equal(whole.code, 0);
+  assert.doesNotMatch(whole.printed, /::warning/);
+});
+
+test("a burn-in stopped inside its first pass is red, and says time ran out before every test had run once", () => {
+  const all = { "ran": ["passed", null, null], "stopped": ["interrupted", null, null], "never started": [null, null, null] };
+  const { code, printed, summary } = cutOf(cutReport(all));
+  assert.equal(code, 1);
+  assert.match(printed, /^::error title=Time ran out before every test had run once::.*2 tests here never passed, and none failed/m);
+  assert.deepEqual(summary.split("\n").filter((l) => l.startsWith("- ")), ["- `c.spec.js:11` stopped", "- `c.spec.js:12` never started"]);
+  // The deal says which tests there were: one the report leaves out never ran.
+  const left = cutOf(cutReport({ "ran": ["passed", null, null] }), ["ran", "not in the report"]);
+  assert.equal(left.code, 1);
+  assert.match(left.summary, /^- `c\.spec\.js:11` not in the report$/m);
+});
+
+test("a burn-in with a test that failed or timed out is red however it was stopped, whatever else had passed", () => {
+  for (const status of ["failed", "timedOut"]) {
+    // In a repeat, after a pass; and as the cut came, its teardown running.
+    const { code, printed, summary } = cutOf(cutReport({ "whole": ["passed", "passed", "passed"], "once in three": ["passed", status, null], "stopped": ["passed", "interrupted", null] }));
+    assert.equal(code, 1, status);
+    assert.match(printed, /^::error title=Failed, and cut short::/m);
+    assert.deepEqual(summary.split("\n").filter((l) => l.startsWith("- ")), [`- \`c.spec.js:11\` once in three: ${status}`]);
+  }
+  // A failure outranks a first pass left unfinished: it is what to fix.
+  assert.match(cutOf(cutReport({ "bad": ["failed", null, null], "never started": [null, null, null] })).printed, /title=Failed, and cut short/);
+  // One marked to fail that passes is a failure, as Playwright judges it.
+  assert.equal(cutOf(cutReport({ "is to fail": ["passed", null, null] }, { expected: { "is to fail": "failed" } })).code, 1);
+});
+
+test("a stopped burn-in is red where nothing says what passed: no report, an error outside any test, a status not known", () => {
+  assert.match(cutOf(null, ["a"]).printed, /^::error title=Cut short, with no report::/m);
+  assert.equal(cutOf(null, ["a"]).code, 1);
+  const outside = cutOf(cutReport({ "ran": ["passed", null, null] }, { errors: [{ message: "Error: the server died" }] }));
+  assert.equal(outside.code, 1);
+  assert.match(outside.summary, /^- Error: the server died$/m);
+  assert.equal(cutOf(cutReport({ "ran": ["passed", "something new", null] })).code, 1);
+});
+
+// The rule above costs a PR nothing only while a cut falls among repeats:
+// while Playwright runs every test once before any a second time. It is how
+// it groups tests by worker, not a promise, so this asks the Playwright the
+// lockfile has, with real files and the options CI's burn-in passes. The
+// tests open no page, so no browser starts and the browser queue is not
+// asked.
+test("--repeat-each runs every test of every file once before any a second time", () => {
+  // The two settings the order rests on, as the suite has them.
+  const config = readFileSync(join(HERE, "playwright.config.js"), "utf8");
+  assert.match(config, /^ {2}workers: 1,$/m);
+  assert.match(config, /^ {2}fullyParallel: true,$/m);
+  const dir = mkdtempSync(join(tmpdir(), "shard-"));
+  const order = join(dir, "order.txt");
+  symlinkSync(join(HERE, "node_modules"), join(dir, "node_modules"));
+  writeFileSync(join(dir, "playwright.config.js"), "module.exports = { testDir: __dirname, workers: 1, fullyParallel: true, reporter: 'line' };\n");
+  // What the specs do: a loop of describes on one line, each with a screen
+  // of its own; a describe with hooks; tests at the top of their file.
+  const file = (name) => `
+    const { test } = require("@playwright/test");
+    const ran = (info) => require("fs").appendFileSync(${JSON.stringify(order)}, info.repeatEachIndex + " " + info.titlePath.join(" › ") + "\\n");
+    for (const w of [390, 1440]) test.describe("at " + w, () => { test.use({ viewport: { width: w, height: 700 } }); test("sized", async ({}, info) => ran(info)); });
+    test.describe("with hooks", () => { test.beforeAll(() => {}); test("one", async ({}, info) => ran(info)); test("two", async ({}, info) => ran(info)); });
+    test("top of ${name}", async ({}, info) => ran(info));
+  `;
+  for (const name of ["a", "b"]) writeFileSync(join(dir, `${name}.spec.js`), file(name));
+  // Outside any run's limit, and not as a test of this one.
+  const env = { ...process.env, AURACLE_GLOBAL_TIMEOUT_MIN: "", GITHUB_STEP_SUMMARY: "", CI: "" };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, [join(HERE, "shard.mjs"), "run", "--shard", "1/1", "--files", "/a.spec.js /b.spec.js", "--repeats-may-be-cut", "--", "--config", join(dir, "playwright.config.js"), "--repeat-each=3"], { encoding: "utf8", env });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const lines = readFileSync(order, "utf8").trim().split("\n");
+  assert.equal(lines.length, 30);
+  assert.deepEqual(lines.map((l) => l[0]).join(""), "0".repeat(10) + "1".repeat(10) + "2".repeat(10), lines.join("\n"));
+  assert.equal(new Set(lines.slice(0, 10)).size, 10);
 });

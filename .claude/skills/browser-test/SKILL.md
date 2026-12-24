@@ -67,7 +67,10 @@ grep -aE "passed|failed|✘|Expected|Received" <scratch>/run.log | tail
   test that fails on its own `Flaky:` issue.
 - A runner that runs out of time still reports: it is interrupted a minute
   before Playwright's global timeout, and the test it was running is
-  reported as interrupted, with its trace.
+  reported as interrupted, with its trace. The run is red, but for a
+  *Burn-in* stopped among its repeats with every test passed once and none
+  failed: that one is green, with a warning, and its summary lists the tests
+  *Not run every time*, owed `make browser-changed REPEAT=3`.
 - A failed run's summary links one HTML report of every runner, with the
   failed tests' traces: download it, then `npx playwright show-report <dir>`
   in `tests/web`. `gh run view <id> --log-failed` shows the failing assertion.

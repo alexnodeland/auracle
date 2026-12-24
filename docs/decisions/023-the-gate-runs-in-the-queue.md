@@ -47,7 +47,10 @@ burns in the spec files a PR adds or edits: three times each, on up to
 three runners of their own sized by `main`'s times (*Burn-in*), inside the
 required `CI`, and no longer once beside the rest; files too heavy to fit
 run once, and the run's summary names them as owed a burn-in on a
-workstation. So a new spec that fails one run in three
+workstation. A runner stopped for time among the repeats, every test passed
+once and none failed, is green too, and the summary names what it did not
+repeat (ADR-022: a slow runner makes a test slower, never wrong).
+So a new spec that fails one run in three
 keeps its own PR out of the queue rather than turning a batch red, and the
 burn-in a builder ran locally before the push (`make browser-changed
 REPEAT=3`) is no longer owed: before the push only the inner loop is (the
