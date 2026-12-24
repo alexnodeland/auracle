@@ -120,7 +120,7 @@ runs:
       with:
         name: browser-report-${{ inputs.name }}
         path: tests/web/playwright-report/
-        retention-days: 14
+        retention-days: 3
         if-no-files-found: ignore
 
     - if: ${{ !failure() && (inputs.through-cancel == 'true' || success()) && inputs.failed == 'true' && steps.upload.outputs.artifact-url != '' }}

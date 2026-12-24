@@ -265,7 +265,7 @@ worktree-rm:
 ## `make -j4 -O dev-check` on Linux (GNU Make 4, where `-O` keeps each part's
 ## output together); macOS ships GNU Make 3.81, which has no `-O`, so locally
 ## run plain `make -j8 dev-check` (the pre-commit hook does).
-DEV_CHECKS := dev-docs dev-names dev-tokens dev-voice dev-sound dev-changelog dev-pr-checks dev-changes dev-ci-skip dev-ci-reuse dev-hooks dev-syntax dev-film-tests dev-coverage dev-mutants dev-ci-stats dev-ops dev-wasm-pkg dev-serve dev-release
+DEV_CHECKS := dev-docs dev-names dev-tokens dev-voice dev-sound dev-changelog dev-pr-checks dev-changes dev-ci-skip dev-ci-reuse dev-ci-spend dev-hooks dev-syntax dev-film-tests dev-coverage dev-mutants dev-ci-stats dev-ops dev-wasm-pkg dev-serve dev-release
 dev-check: $(DEV_CHECKS)
 .PHONY: $(DEV_CHECKS)
 
@@ -295,6 +295,9 @@ dev-ci-skip:
 	@python3 scripts/test_ci_skip.py
 dev-ci-reuse:
 	@python3 scripts/test_ci_reuse.py
+dev-ci-spend:
+	@python3 scripts/ci_spend.py
+	@python3 scripts/test_ci_spend.py
 dev-hooks:
 	@bash .claude/checks/test_hooks.sh
 # The stage's scripts are ES modules: `node --check` on a .js with an

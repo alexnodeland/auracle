@@ -18,6 +18,11 @@ alone, and lose no function on the way. #685 tracks it.
 
 ## Steps
 
+A screen is built in modules of its own, not in `main.js`
+([ADR-030](../decisions/030-a-module-owns-its-state.md)): its step first moves
+what it keeps out of `main.js`, then changes it
+([Plan-012](012-main-js-taken-apart.md)).
+
 Each row is one PR. A control that its own screen's step will remove is left
 alone until then.
 

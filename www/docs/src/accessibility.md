@@ -12,7 +12,8 @@ included.
 Each region is one tab stop, and the arrows move inside it. Tabbing through
 several hundred rack controls would be unusable, so the bank’s list is one
 stop, the patch is one stop (its modules walked with <kbd>←</kbd> and
-<kbd>→</kbd> in signal order, <kbd>Enter</kbd> into one, <kbd>Esc</kbd> out),
+<kbd>→</kbd> in signal order, <kbd>Enter</kbd> into one, <kbd>Esc</kbd> out;
+the camera brings the one you’re on into view),
 and the catalog is one stop per group. The
 bank’s three tabs are a tab list, one stop, whose <kbd>←</kbd> and
 <kbd>→</kbd> show the next bank as they move; **Find a sound** and the
@@ -37,9 +38,10 @@ rules; **MODEL** in the menu bar is a button whose <kbd>Enter</kbd> or
 and <kbd>Esc</kbd> ends it once nothing nearer takes the press. Its
 tag, saying what the model believes and from how many picks, is a status, read
 once as the view comes up. In PATCH, the belief line in the subtitle is a
-status too, and the readout at the well's foot (a polite live region) reads
-what the model makes of the selection; each worth chip names its family and
-figure in its text, and each of the guess's runners-up is an image named for
+status too, and the readout (a polite live region) reads what the model makes
+of the selection; each worth chip names its family and figure in its text, and
+the row of them takes the focus, where <kbd>←</kbd> and <kbd>→</kbd> scroll it;
+each of the guess's runners-up is an image named for
 its rank, its module and its lower bound. In PERFORM, each control's lean is
 its description while the view is up, read with the control (*it leans
 brighter*, with a **?** while it is a guess).
@@ -104,8 +106,10 @@ knob's or a setting's name carries its module's number where the patch has
 two of a kind (*VCO 2 wave, saw*), as PERFORM names it.
 
 PATCH's modules are announced as you walk them (*filter, module 3 of 5*);
-the selected one's name and what it does are in the readout at the well's
-foot, a live region. Every control in PATCH is a button or a knob a keyboard
+the selected one's name and what it does are in the readout, a live region (at
+the well's foot; along its top on a touch screen and in a narrow window). The
+model's guess has a live region of its own, and a new one is read whatever is
+drawn on the well's top line. Every control in PATCH is a button or a knob a keyboard
 reaches, the face at OUT included (it plays the sound), and on a touch screen
 each is 40 px or more: the head's acts, the camera's corner, the menus, and a
 module's sheet with its lane's buttons.
@@ -231,7 +235,9 @@ On a phone held upright:
   catalog's, the rows under the hood, and what LEARNING weighs, which fades
   at its foot while there is more below. On a phone smaller than 360 × 640,
   or with larger text, a level that cannot fit scrolls rather than cutting
-  anything off. Nothing scrolls sideways.
+  anything off. No level scrolls sideways; in PATCH the line along the well's
+  top does (the model's guess, and the model view's chips), and so does what
+  adds up to the belief line.
 - In the levels, the bank and the keys, every button, tab and field is at
   least 44 px each way, a finger's size. Two things are the exception: what is
   drawn on the rack at its zoom (a tapped module opens its settings in a
