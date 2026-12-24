@@ -35,7 +35,10 @@ grep -aE "passed|failed|✘|Expected|Received" <scratch>/run.log | tail
   assertion failed; keep the log.
 - A spec's `test-results/` folder is overwritten by the next run: read
   failures before queueing another.
-- **Run what the change reaches, not the suite:** `make browser-changed`
+- **On GitHub first** (ADR-029): `scripts/ops/check_branch.sh <worktree>`, in
+  the background, runs the whole tier on your last commit. The Mac is for
+  looking and for the spec you are writing.
+- **Here, run what the change reaches, not the suite:** `make browser-changed`
   (changed specs, the specs of a changed helper, the specs named for a changed
   app module; for `main.js` the specs of the views its changed sections draw,
   and for `worker.js`, the page or the engine each view's sample;
