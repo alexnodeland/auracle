@@ -499,9 +499,9 @@ Breeding then changes everything except what you locked. See
 [locks](../rack.md#locks-and-evolving-from-here).
 
 ```admonish tip title="An example"
-Find a sound whose character you like but whose envelope is wrong. Lock every
-knob except the envelope’s, and press ⚡ EVOLVE FROM THIS. You get variations
-that differ only where you allowed them to.
+Find a sound whose character you like but whose envelope is wrong. Press **LOCK
+KNOBS** and **LOCK WIRING** in ⚡’s ▾, unlock the envelope’s knobs, and press ⚡
+EVOLVE FROM THIS. You get variations that differ only where you allowed them to.
 ```
 
 ## What to try next

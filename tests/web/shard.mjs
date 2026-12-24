@@ -9,8 +9,11 @@
 // weighed by its time on main's last run and the runners are filled longest
 // test first, each test to the emptiest runner (LPT), so they finish together.
 //
-//   node shard.mjs run --shard 3/12 [--timings t.json] [--files "a.spec.js …"] [-- <playwright options>]
-//       list the tests the files and options select, pick shard 3 of 12, run it
+//   node shard.mjs run --shard 3/12 [--timings t.json] [--files "a.spec.js …"] [--repeats-may-be-cut] [-- <playwright options>]
+//       list the tests the files and options select, pick shard 3 of 12, run it.
+//       `--repeats-may-be-cut`: a run stopped for time (below) is green if
+//       every test had passed once and none had failed or hung: the
+//       Burn-in's
 //   node shard.mjs plan --shards 12 [--timings t.json] [--files "…"] [--listing l.json] [-- <playwright options>]
 //       print how the tests would split, and run nothing (`--listing`: from a
 //       listing saved from `npx playwright test --list --reporter=json`)
@@ -41,6 +44,11 @@
 //       (a `test.fail()` that fails is no failure, one that passes is);
 //       `--out` writes the same to a file too, for an issue's comment, cut
 //       to fit one
+//   node shard.mjs cut --listing l.json --at <time> report.json
+//       what `run --repeats-may-be-cut` says of a run it stopped at that
+//       time (as `Date` reads one), from the tests it was dealt (a listing,
+//       as `plan` takes) and the run's JSON report: green (exit 0) or red
+//       (1), and why
 //
 // A test is weighed by its file and titles, so it keeps its time when lines
 // above it move; a test with no time yet (new, renamed, or no timings file at
@@ -70,21 +78,68 @@
 // as Ctrl-C would: the running test ends interrupted, naming the wait it was
 // in, with its trace, and the blob report is written. The global timeout
 // then bounds the teardown.
+//
+// Cut, a run is red: some of its tests never ran, or, in the nightly Flake
+// hunt and Touch in WebKit, were not repeated, which is what those are for.
+// The Burn-in repeats its tests too, but it decides whether a PR may queue,
+// and the queue's run asks for each test once: there, a cut that only cost
+// repeats says nothing against the PR. A slow runner makes a test slower,
+// never wrong (ADR-022), and no plan can size a test that is both new and
+// slow (burnin.mjs). With `--repeats-may-be-cut` (`cutVerdict`):
+//
+//   - no test failed, and each this runner was dealt passed at least once:
+//     green, with a warning, and the tests not run every time, with how many
+//     times each passed, in the run's summary, owed on a workstation;
+//   - a test failed or timed out, before the cut or as it came: red;
+//   - the page of the test the cut stopped had thrown an uncaught error by
+//     then: red, with the error in the summary (a test that throws one on
+//     purpose, to take it off its list at the end, is no exception);
+//   - that test had already gone on for more than three times its own slowest
+//     pass here, and for more than 30 s: red, since it hangs. It is held to
+//     its own time on the same runner, so a slow runner is no reason
+//     (ADR-022). Short of that it is green, and the summary says how long it
+//     had run and what it had passed in;
+//   - a test never passed: red, and it says time ran out before every test
+//     had run once. A test that skipped itself has not passed. One that did
+//     nothing else is no reason for red, since more time would not have run
+//     it; one the cut stopped after a skip is;
+//   - no report to judge by, or an error outside any test: red.
+//
+// The test the cut stopped is `interrupted`, and the errors its report shows
+// are not read: they were recorded once it was being stopped (an engine
+// called as its page went: "unreachable", #681). One that had failed by then,
+// its teardown or a soft assertion's rest still running, is `failed`:
+// Playwright marks a test interrupted only if it was still passing. A page's
+// uncaught error fails a test only at its teardown, which comes too late for
+// that, so the fixture also records each as it comes, as the annotation
+// `page error` (fixtures.js), and that is read.
+//
+// Playwright runs the first pass of every test before any second one, so a
+// cut costs repeats first. That is its grouping by worker, not a promise of
+// `--repeat-each`: a spec with worker options of its own (`test.use` of
+// `launchOptions`, say) runs all its passes before or after the others', so
+// a cut among the first ones' repeats leaves the rest never run: red, never
+// a false green. No spec has any today, and shard.test.mjs holds the order.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_WEIGHT_S = 12; // the median test on main before any timings exist
 const INTERRUPT_EARLY_MS = 60_000; // how long before the global timeout `run` interrupts
+/** A test stopped by a cut hung if it had gone on for more than this many
+ *  times its slowest pass on the same runner, and for more than this long. */
+const HUNG_TIMES = 3;
+const HUNG_MS = 30_000;
 /** The most an issue's comment holds of `budgets --out` (GitHub takes 65,536
  *  characters; the rest of the comment, and the step's environment, need
  *  room too). */
 const ISSUE_CHARS = 40_000;
 /** The options that take no value. */
-const FLAGS = new Set(["by-project", "failed", "failures"]);
+const FLAGS = new Set(["by-project", "failed", "failures", "repeats-may-be-cut"]);
 
 function parseArgs(argv) {
   const dash = argv.indexOf("--");
@@ -107,16 +162,24 @@ const projectKey = (project, key) => `[${project}] ${key}`;
 
 /** Every test in a Playwright JSON report (or `--list` output), as
  *  { key, file, line, project, runs }: `project`, the one it is listed or
- *  run in (the first, where a merged report holds several); `runs`, each of
- *  its runs as { project, status, duration }. */
+ *  run in; `runs`, each of its runs as { project, status, expected,
+ *  duration, began, pageErrors }: `expected`, the status Playwright takes as
+ *  right for it (a `test.skip`'s, a `test.fail`'s); `began`, when, in ms;
+ *  `pageErrors`, what its page threw while it was still passing. A test asked
+ *  for three times (`--repeat-each`) is three of these with one key, whether
+ *  the report holds them as one spec with three tests, as this suite's
+ *  listing does, or as three specs with one each, as one made from outside
+ *  its config's folder does. */
 function testsIn(report) {
   const out = [];
   const walk = (suite, titles) => {
     if (titles.length) out.describes.push({ file: suite.file, line: suite.line, title: titles.join(" › ") });
     for (const spec of suite.specs || []) {
       const key = keyOf(spec.file, [...titles, spec.title]);
-      const runs = (spec.tests || []).flatMap((t) => (t.results || []).map((r) => ({ project: t.projectName, status: r.status, duration: r.duration })));
-      out.push({ key, file: spec.file, line: spec.line, project: ((spec.tests || [])[0] || {}).projectName, runs });
+      for (const t of spec.tests || []) {
+        const runs = (t.results || []).map((r) => ({ project: t.projectName, status: r.status, expected: t.expectedStatus || "passed", duration: r.duration, began: Date.parse(r.startTime), pageErrors: (r.annotations || []).filter((a) => a.type === "page error").map((a) => firstLine(a.description)) }));
+        out.push({ key, file: spec.file, line: spec.line, project: t.projectName, runs });
+      }
     }
     for (const child of suite.suites || []) walk(child, [...titles, child.title]);
   };
@@ -175,6 +238,10 @@ function readTimings(path) {
   }
 }
 
+/** What a run selects a test by. Anchored at a path separator, or
+ *  `smoke.spec.js` would also select a file whose name ends in it. */
+const selOf = (t) => `/${t.file}:${t.line}`;
+
 /** The tests grouped by the line a run selects them by, weighed, and dealt
  *  to `n` runners longest first. Returns the runners as
  *  { load, units: [{ sel, weight, keys }] }. A tier folded `--by-project`
@@ -223,9 +290,7 @@ function plan(tests, timings, n) {
   let timed = 0;
   let estimated = 0;
   for (const t of tests) {
-    // Anchored at a path separator, or `smoke.spec.js` would also select a
-    // file whose name ends in it.
-    const sel = `/${t.file}:${t.line}`;
+    const sel = selOf(t);
     const u = units.get(sel) || { sel, weight: 0, keys: [] };
     const [time, guessed] = timeOf(t);
     if (guessed) estimated++;
@@ -286,9 +351,10 @@ function parseShard(s) {
 
 const filesOf = (opts) => (opts.files || "").split(/\s+/).filter(Boolean);
 
-function cmdRun(opts, pass) {
+async function cmdRun(opts, pass) {
   const [k, n] = parseShard(opts.shard);
-  const p = plan(listTests([...filesOf(opts), ...pass]), readTimings(opts.timings), n);
+  const tests = listTests([...filesOf(opts), ...pass]);
+  const p = plan(tests, readTimings(opts.timings), n);
   const mine = p.runners[k - 1];
   const summary = `${describe(p)}\nthis is runner ${k}`;
   console.log(summary);
@@ -299,30 +365,157 @@ function cmdRun(opts, pass) {
     console.log("nothing for this runner");
     return 0;
   }
-  return runPlaywright([...mine.units.map((u) => u.sel), ...pass]);
+  const args = [...mine.units.map((u) => u.sel), ...pass];
+  if (!opts["repeats-may-be-cut"]) return (await runPlaywright(args)).code;
+  // The run's own report, as JSON, beside the config's others
+  // (playwright.config.js, AURACLE_RUN_REPORT).
+  const path = join(mkdtempSync(join(tmpdir(), "run-report-")), "report.json");
+  const { code, cut } = await runPlaywright(args, { AURACLE_RUN_REPORT: path });
+  if (!cut || code === 0) return code;
+  const dealt = new Set(mine.units.map((u) => u.sel));
+  return sayCut(cutVerdict(tests.filter((t) => dealt.has(selOf(t))), readReport(path), cut));
 }
 
 /** Playwright's test command with these arguments, interrupted (SIGINT)
  *  ahead of AURACLE_GLOBAL_TIMEOUT_MIN when it is set (the header says why).
  *  Run as node and the CLI's own file, not through npx, so the signal
- *  reaches Playwright itself. Resolves to its exit code. */
-function runPlaywright(args) {
+ *  reaches Playwright itself. Resolves to its exit code, and when it was
+ *  interrupted here, in ms (`cut`; null for a run that was not). */
+function runPlaywright(args, env = {}) {
   const limitMs = Number(process.env.AURACLE_GLOBAL_TIMEOUT_MIN || 0) * 60_000;
   const cli = join(HERE, "node_modules", "@playwright", "test", "cli.js");
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [cli, "test", ...args], { cwd: HERE, stdio: "inherit" });
+    const child = spawn(process.execPath, [cli, "test", ...args], { cwd: HERE, stdio: "inherit", env: { ...process.env, ...env } });
+    let cut = null;
     const at = limitMs > 0 ? Math.max(limitMs / 2, limitMs - INTERRUPT_EARLY_MS) : 0;
     const timer = at > 0
       ? setTimeout(() => {
           console.log(`shard: ${(at / 60_000).toFixed(1)} min in, ${((limitMs - at) / 60_000).toFixed(1)} before the global timeout: interrupting the run, so the test running now is reported`);
+          cut = Date.now();
           child.kill("SIGINT");
         }, at)
       : null;
     child.on("exit", (code) => {
       if (timer) clearTimeout(timer);
-      resolve(code ?? 1);
+      resolve({ code: code ?? 1, cut });
     });
   });
+}
+
+/** A JSON report a run wrote, or null for none that can be read. */
+function readReport(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** What a run stopped for time says, where its repeats may be cut (the
+ *  header has the rule). `dealt`: the tests the runner was dealt, as
+ *  `testsIn` gives them, each once for each time it was to run; the report
+ *  is never asked which those were. `report`: the run's JSON report, or null
+ *  for none. `at`: when it was stopped, in ms. Returns { ok, why, tests }:
+ *  `why`, "repeats" (green: only repeats were cut), "failed", "error"
+ *  (outside any test), "never" or "no report"; `tests`, the ones that make it
+ *  so, as { key, file, line, asked, passed, slowest, skipped, wrong, ran }:
+ *  `slowest`, its longest pass, in ms; `skipped`, how often it skipped
+ *  itself; `wrong`, what makes it red; `ran`, how long the run of it that the
+ *  cut stopped had gone on by then, in ms (null: none was stopped). */
+function cutVerdict(dealt, report, at) {
+  if (!report) return { ok: false, why: "no report", tests: [] };
+  // A browser's pass says nothing for another's.
+  const byKey = new Map();
+  const entry = (t) => {
+    const id = projectKey(t.project, t.key);
+    if (!byKey.has(id)) byKey.set(id, { key: t.key, file: t.file, line: t.line, asked: 0, passed: 0, slowest: 0, skipped: 0, wrong: null, ran: null });
+    return byKey.get(id);
+  };
+  for (const t of dealt) entry(t).asked++;
+  // As Playwright judges a run: right if it ended as expected. `skipped`
+  // where it was not to be is a run that never started.
+  for (const t of testsIn(report)) {
+    const of = entry(t);
+    for (const r of t.runs) {
+      if (r.status === "interrupted") {
+        of.ran = at - r.began;
+        if (r.pageErrors.length) of.wrong = `its page threw before it was stopped: ${r.pageErrors.join("; ")}`;
+      } else if (r.status === "skipped") {
+        if (r.expected === "skipped") of.skipped++;
+      } else if (r.status === r.expected) {
+        of.passed++;
+        of.slowest = Math.max(of.slowest, r.duration);
+      } else of.wrong = r.status;
+    }
+  }
+  const tests = [...byKey.values()];
+  for (const t of tests) {
+    if (!t.wrong && t.passed && t.ran > HUNG_MS && t.ran > HUNG_TIMES * t.slowest) t.wrong = `hung: it had run for ${inS(t.ran)} when it was stopped, and passed here in ${inS(t.slowest)} at the slowest`;
+  }
+  const failed = tests.filter((t) => t.wrong);
+  if (failed.length) return { ok: false, why: "failed", tests: failed };
+  if (report.errors?.length) return { ok: false, why: "error", tests: [], errors: report.errors.map((e) => firstLine(e.message || e.value)) };
+  const never = tests.filter((t) => !t.passed && (!t.skipped || t.ran !== null));
+  if (never.length || !tests.length) return { ok: false, why: "never", tests: never };
+  return { ok: true, why: "repeats", tests: tests.filter((t) => t.passed + t.skipped < t.asked) };
+}
+
+/** A time in ms, as the verdict says it: seconds to a tenth. */
+const inS = (ms) => `${(ms / 1000).toFixed(1)} s`;
+/** An annotation's text, and its title, which is a property of the workflow
+ *  command: GitHub's runner ends one at a comma. */
+const escaped = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+const escapedTitle = (text) => escaped(text).replace(/:/g, "%3A").replace(/,/g, "%2C");
+
+/** Say a cut run's verdict: in the log, as an annotation on the run, and in
+ *  its summary with each test it is about. Resolves to the exit code. */
+function sayCut({ ok, why, tests, errors = [] }) {
+  if (ok && !tests.length) {
+    console.log("shard: time ran out with every test here run as often as asked, and none failed");
+    return 0;
+  }
+  const n = (count, of) => `${count} ${of}${count === 1 ? "" : "s"}`;
+  const row = (t) => `${placeOf(t.file, t.line)} ${t.key.split(" › ").slice(1).join(" › ")}`;
+  const says = {
+    repeats: {
+      title: "Not run every time",
+      text: `Time ran out among the repeats: every test here had passed at least once, but for any that only skips itself, and none had failed, so this runner is green. ${n(tests.length, "test")} did not run as often as asked: burn the files in on a workstation (\`make browser-changed REPEAT=3\`), where a failure is this PR's to fix.${tests.some((t) => t.ran !== null) ? " An error shown on the one that was running was recorded once it was being stopped: a failure before that, or an uncaught error in its page, would have made this red." : ""}`,
+      rows: tests.map((t) => `${row(t)}: passed ${t.passed}${t.skipped ? ` and skipped itself ${t.skipped}` : ""} of ${t.asked}${t.ran !== null ? `, stopped ${inS(t.ran)} into the next (it had passed in ${inS(t.slowest)} at the slowest)` : ""}`),
+    },
+    failed: {
+      title: "Failed, and cut short",
+      text: `Time ran out, and ${n(tests.length, "test")} had failed or hung.`,
+      rows: tests.map((t) => `${row(t)}: ${t.wrong}`),
+    },
+    never: {
+      title: "Time ran out before every test had run once",
+      text: `Time ran out before every test had run once: ${n(tests.length, "test")} here never passed, and none failed. Split the slow ones, or make them faster.`,
+      rows: tests.map(row),
+    },
+    error: {
+      title: "An error outside any test, and cut short",
+      text: "Time ran out, and the run reported an error that is no test's.",
+      rows: errors,
+    },
+    "no report": {
+      title: "Cut short, with no report",
+      text: "Time ran out and the run wrote no report, so nothing says what had passed.",
+      rows: [],
+    },
+  }[why];
+  console.log([`shard: ${says.text}`, ...says.rows.map((l) => `  ${l}`)].join("\n"));
+  // An annotation is one line.
+  if (process.env.GITHUB_ACTIONS) console.log(`::${ok ? "warning" : "error"} title=${escapedTitle(says.title)}::${escaped(says.text)}${says.rows.length ? " The run's summary names them." : ""}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${says.title}\n\n${says.text}\n${says.rows.length ? `\n${says.rows.map((l) => `- ${l}`).join("\n")}\n` : ""}\n`);
+  }
+  return ok ? 0 : 1;
+}
+
+function cmdCut(opts) {
+  const at = Date.parse(opts.at);
+  if (!opts.listing || Number.isNaN(at) || opts._.length !== 1) throw new Error("cut wants --listing, --at (when it was stopped) and one report");
+  return sayCut(cutVerdict(listTests([], opts.listing), readReport(opts._[0]), at));
 }
 
 function cmdPlan(opts, pass) {
@@ -336,11 +529,10 @@ function cmdTimings(opts) {
   if (!opts.out) throw new Error("timings wants --out");
   const timings = readTimings(opts.out);
   // A test's runs that passed, from every report (`--repeat-each` gives
-  // several, and inside a describe each repeat is a spec of its own). A
-  // failed run's time is how long it took to fail, not how long the test
-  // takes: a timeout's is the timeout. With `--failed` it counts all the
-  // same (the header says why); an interrupted run's never does, since it
-  // took as long as it got.
+  // several). A failed run's time is how long it took to fail, not how long
+  // the test takes: a timeout's is the timeout. With `--failed` it counts
+  // all the same (the header says why); an interrupted run's never does,
+  // since it took as long as it got.
   const counted = new Set(opts.failed ? ["passed", "failed", "timedOut"] : ["passed"]);
   const runs = new Map();
   for (const path of opts._) {
@@ -512,9 +704,9 @@ function cmdBudgets(opts) {
 }
 
 const { cmd, opts, pass } = parseArgs(process.argv.slice(2));
-const commands = { run: cmdRun, plan: cmdPlan, timings: cmdTimings, budgets: cmdBudgets };
+const commands = { run: cmdRun, plan: cmdPlan, timings: cmdTimings, budgets: cmdBudgets, cut: cmdCut };
 if (!commands[cmd]) {
-  console.error("usage: node shard.mjs run|plan|timings|budgets … (see the header)");
+  console.error("usage: node shard.mjs run|plan|timings|budgets|cut … (see the header)");
   process.exit(2);
 }
 try {

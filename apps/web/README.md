@@ -460,7 +460,8 @@ to a pinned `role="alert"` strip that stays until resolved.
   edit is a one-site write at the knob's trace address, re-rendered and
   re-vetted before ▶ plays it; the keys hear a knob at once). Lock any knob or whole module, then
   **⚡ evolve from this**: MH refines everything *except* the locked
-  addresses. **Commit** saves an edit as a new candidate; the "my edit is
+  addresses. LOCK KNOBS locks all but the empty modulation slots and their
+  depths (`patch.js`, `lockKnobsAddrs`). **Commit** saves an edit as a new candidate; the "my edit is
   better" toggle also teaches the model an edited-beats-original duel.
 - **TASTE and LEARNING**: TASTE's map is a 2D PCA of the pool (halo =
   posterior utility, size = posterior *uncertainty*, click to open), drawn

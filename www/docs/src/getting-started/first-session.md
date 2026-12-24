@@ -129,9 +129,10 @@ averages over them.
 
 What you see:
 
-- **The line above the cards.** Before your first pick it reads *Play both.
-  Pick the one you’d reach for.* After that it counts down to the next redraw
-  (*3 more picks and it redraws your taste map.*), and six pips fill as you go.
+- **The line above the cards.** Under the question, it counts down to the
+  next redraw (*3 more picks and it redraws your taste map.*), and six empty
+  pips fill as you go. On a phone it asks the question itself before your
+  first pick: *Play both. Pick the one you’d reach for.*
 - **The forecast.** After each pick, the model says what it guessed before you
   picked: *it guessed this · 72% · fairly sure*, or *it guessed the other · 62%
   · leaning*. Its misses are how it learns.

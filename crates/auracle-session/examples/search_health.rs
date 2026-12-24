@@ -104,6 +104,8 @@
 //! 3  beat parent, 20 steps (128 tries a rate)     65.6%      56.3%
 //! 3  beat parent, 40 *                            68.0%      63.3%
 //! 3  beat parent, 80                              71.1%      73.4%
+//!    (since locks became observations, #668, the shaped side's three read
+//!    60.9%, 69.5% and 72.7%, on the renders of an unlocked walk)
 //!
 //!    the default run, the first 6 of those seeds
 //! 2  acceptance (12000 steps)                     68.9%      65.4%

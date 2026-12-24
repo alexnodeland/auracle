@@ -15,6 +15,8 @@
 //   keeps, so the label's x is the same with it and without.
 // - The track replays the moments the page kept of what the engine posted,
 //   after a reload too; SOUND and TASTE show what the prototype's do;
+//   the scale under the weights keeps its two ends and its 0 apart in every
+//   window (1000 to 1920 px wide);
 //   pointing at a weight (or Tab to it) names its feature on the small
 //   map's legend and in what the map says aloud (how the dots are shaded by
 //   the posted z is taste-geom.test.mjs's, and no test here reads that
@@ -60,7 +62,7 @@ function mapPositions(page, points = null) {
     // The track's room along the map's foot is kept from the start, and the
     // switch's corner, its box as taste.js measures it.
     const tog = document.getElementById("taste-tog");
-    const f = geom.mapFrame(W, H, pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
+    const f = geom.mapFrame(W, H, pts.length, { track: true, coarse: matchMedia("(pointer: coarse)").matches, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     const pos = geom.mapLayout(pts, f.box, f.minD);
     return { s0: f.s0, pos: Object.fromEntries([...pos].map(([id, q]) => [id, q])) };
   }, points);
@@ -304,6 +306,43 @@ test("LEARNING's weights, forecasts and math are the engine's numbers, and copy 
   expect(back.ratings.map(({ id, mean, std }) => ({ id, mean, std }))).toEqual(posted.ratings);
 });
 
+/** The scale under what it weighs, as drawn: each of its words shown (*likes
+ *  less*, 0, *likes more*) and the panel, its left and right, and the bars'
+ *  zero line. */
+const SCALE = () => {
+  const words = [...document.querySelectorAll("#md-scale span")].filter((e) => e.getClientRects().length).map((e) => {
+    const r = document.createRange();
+    r.selectNodeContents(e);
+    const b = r.getBoundingClientRect();
+    return { word: e.textContent, left: b.left, right: b.right, lines: r.getClientRects().length };
+  });
+  const p = document.querySelector(".md-weighs").getBoundingClientRect();
+  return { words, panel: [p.left, p.right], zero: document.querySelector("#md-bars .md-zero").getBoundingClientRect().left };
+};
+
+test("the scale under what it weighs reads likes less, then likes more, none of it over another, in any window", async ({ page, app }) => {
+  await app.boot();
+  await app.teach(6);
+  await openView(page, "learning");
+  await expect(page.locator("#md-bars .md-row").first()).toBeVisible();
+  // In a window 1280 px wide the bars have 119 px, and the two ends of the
+  // scale (72 px each) were drawn over each other and over the 0.
+  for (const [width, height] of [[1280, 720], [1180, 746], [1000, 700], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+    const { words, panel, zero } = await page.evaluate(SCALE);
+    const at = `at ${width} × ${height}`;
+    expect(words.map((w) => w.word).filter((w) => w !== "0"), at).toEqual(["likes less", "likes more"]);
+    expect(words.filter((w) => w.lines !== 1), `on one line, ${at}`).toEqual([]);
+    const over = words.slice(1).filter((w, i) => w.left < words[i].right + 4).map((w) => w.word);
+    expect(over, `over the word before it, ${at}`).toEqual([]);
+    expect(words[0].right, `likes less, left of the zero, ${at}`).toBeLessThanOrEqual(zero);
+    expect(words.at(-1).left, `likes more, right of it, ${at}`).toBeGreaterThanOrEqual(zero);
+    expect(words[0].left, `in the panel, ${at}`).toBeGreaterThanOrEqual(panel[0]);
+    expect(words.at(-1).right, `in the panel, ${at}`).toBeLessThanOrEqual(panel[1]);
+  }
+});
+
 test("a mark sits left of its label: the label's x is the same with the mark and without", async ({ page, app }) => {
   await boot(app);
   // Two styles; the first leans on two qualities, one settled and one a guess.
@@ -533,7 +572,7 @@ function dimming(page, ids) {
     const well = document.getElementById("taste-well");
     const pts = f.views.map.points.filter((p) => p.id != null);
     const tog = document.getElementById("taste-tog");
-    const frame = geom.mapFrame(Math.max(200, well.clientWidth), Math.max(160, well.clientHeight), pts.length, { track: true, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
+    const frame = geom.mapFrame(Math.max(200, well.clientWidth), Math.max(160, well.clientHeight), pts.length, { track: true, coarse: matchMedia("(pointer: coarse)").matches, tog: { right: tog.offsetLeft + tog.offsetWidth, bottom: tog.offsetTop + tog.offsetHeight } });
     const pos = geom.mapLayout(pts, frame.box, frame.minD);
     const mean = new Map(f.ratings.ranked.map((r) => [r.id, r.mean]));
     const ctx = document.getElementById("taste-crt").getContext("2d");

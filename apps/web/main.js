@@ -174,7 +174,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod }, { createTaste },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
@@ -200,7 +200,7 @@ const { directionsScale, pullMark } = geom;
 const {
   count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal,
   leanSentence, platformKeys, pairGuess,
-  walkSaid, walkLabel, belowNote, fromLine, grownFrom, bredRatings, markWord,
+  walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
   dealRule, jobEta, knobLabel,
 } = words;
@@ -2990,7 +2990,11 @@ worker.onmessage = (e) => {
       } else if (m.restored > 0) {
         note(`Welcome back: ${plural(m.restored, "sound")} restored.`);
       } else if (fillTarget > fillPool) {
-        note(`Start picking. ${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`);
+        // What is true at the level it is said at (#531): on EVOLVE there is
+        // a pair to pick; anywhere else (PERFORM, where the app opens) only
+        // that the pool is still filling.
+        const arriving = `${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`;
+        note(currentView === "evolve" ? `Start picking. ${arriving}` : arriving);
       }
       break;
     }
@@ -4211,8 +4215,8 @@ worker.onmessage = (e) => {
       if (m.reason === "stopped") {
         note("⚡ stopped. Nothing was added to the pool.", { replace: "evolve-from" });
       } else if (m.childId > 0) {
-        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine; more
-        // with many locks). It runs on the farm, and the player goes on
+        // ⚡ is a walk of about 20 s (23 s measured on a quiet machine, and
+        // about twice that when LOCK KNOBS sends it round again). It runs on the farm, and the player goes on
         // playing and editing meanwhile — knobs, bypass, place, unplug. If
         // they did edit, the child used to be opened over those edits
         // regardless — gone without a word, and every write still in the
@@ -4253,7 +4257,7 @@ worker.onmessage = (e) => {
         }
         scheduleSave();
       } else {
-        note(evolveRefusal(m.reason, seedName), { replace: "evolve-from" });
+        note(evolveRefusal(m.reason, seedName, { full: pressed?.full }), { replace: "evolve-from" });
       }
       break;
     }
@@ -4931,13 +4935,18 @@ function renderTeach() {
   // TAUGHT that pairs are), so the line and the menubar move on the same
   // click, and stars and cuts never read as picks.
   const n = picksMade();
+  const left = FIT_EVERY - into;
+  const toRedraw = `${left} more pick${left > 1 ? "s" : ""} and it redraws your taste map.`;
   if (n === 0) {
-    copy.innerHTML = "Play both. Pick the one you’d reach for.";
+    // The question is the headline's, said once (#531): under it the line
+    // counts to the redraw, as it does after a pick. Where the headline is
+    // not drawn (a phone: the bar along the bottom names the level), the
+    // line asks it instead (style.css, `.teach-ask`).
+    copy.innerHTML = `<span class="teach-ask">Play both. Pick the one you’d reach for.</span><span class="teach-count">${toRedraw}</span>`;
   } else {
-    const left = FIT_EVERY - into;
     copy.innerHTML = left === FIT_EVERY
       ? `<b>${n}</b> ${n === 1 ? "pick" : "picks"} in. Every ${FIT_EVERY} it redraws your taste map.`
-      : `${left} more pick${left > 1 ? "s" : ""} and it redraws your taste map.`;
+      : toRedraw;
   }
 }
 
@@ -5287,17 +5296,21 @@ function dropToast(el) {
 //  - the teaching strips and the panels that open over the stage or beside
 //    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
 //    over by hand (#517: EVOLVE's footer was not among them, and the receipt
-//    of every pick covered EVOLVE POOL).
+//    of every pick covered EVOLVE POOL), and TASTE's track of taste over
+//    time along the map's foot, its label with it: on a narrow map with the
+//    height for it the label is a row of its own over the track, neither a
+//    control nor a head, and a phone's banner stood on it (#529).
 // What it may stand over is a level's picture (LANE_PICTURES): PERFORM's
 // well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels;
 // wholly inside one, never across its edge.
 const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
 const LANE_SURFACES = "#taste-crt, #rack-svg";
-const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", ".duel-deal", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
+const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", ".ts-head", ".md-head", ".md-ph", ".guide"];
 const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
 // Every `.duel-controls`, not the first: B's buttons are the ones at the
-// lane's edge.
-const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", ".pf-pads", "#taste-foot", ".lineage-strip", "#pt-foot", "#tray"];
+// lane's edge. EVOLVE POOL among them: with nowhere free at all (EVOLVE on a
+// 568 x 320 phone) a receipt stands over CIRCUIT and PATCH, not over it.
+const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", "#evolve-wrap", ".pf-pads", "#taste-foot", "#taste-time", ".lineage-strip", "#pt-foot", "#tray"];
 const LANE_COLUMNS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
 // On a phone held upright (#134) the toast is a banner as wide as the
 // screen, so only its height is chosen: the free band nearest the bottom of
@@ -5410,7 +5423,8 @@ function positionToastLane({ fresh = false } = {}) {
   //    row, not two);
   //  - elsewhere, the toast is narrowed to the inside of a picture, the
   //    nearest its corner first (PERFORM's well on a phone on its side is a
-  //    little narrower than a toast, and the controls fill the rest);
+  //    little narrower than a toast, and the controls fill the rest), or to
+  //    EVOLVE's foot between its two buttons (`foot`);
   //  - on a phone, the banner in a column again, over the guide pill now,
   //    at its own shape and then, where the column is LANE_NARROWEST or
   //    wider, one row (at its own shape the action goes under the words
@@ -5422,7 +5436,15 @@ function positionToastLane({ fresh = false } = {}) {
     const t = holder.getBoundingClientRect();
     return { w: t.width, h: t.height };
   };
-  const narrower = phone ? [] : pictures
+  // Inside a picture, or on EVOLVE's foot between ANOTHER PAIR and EVOLVE
+  // POOL: a small phone on its side in Safari (667 x 331) shows the pair whole
+  // and has no band left under the foot. Measured from the button itself: the
+  // box round it and the forecast grew with the forecast's words, and from
+  // the first fit on the slot was under LANE_NARROWEST.
+  const deal = $("skip-duel")?.getBoundingClientRect();
+  const pool = $("evolve-btn")?.getBoundingClientRect();
+  const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
+  const narrower = phone ? [] : [...pictures, ...foot]
     .map((p) => ({ p, w: Math.floor(p.right - p.left - 2 * LANE_INSET) }))
     .filter(({ w }) => w < size.w && w >= LANE_NARROWEST)
     .sort((a, b) => (bounds.right - a.p.right) + (bounds.bottom - a.p.bottom) - ((bounds.right - b.p.right) + (bounds.bottom - b.p.bottom)));
@@ -5481,6 +5503,7 @@ function positionToastLane({ fresh = false } = {}) {
     size = measured();
     inAColumn = false;
   }
+  laneForced = !at;
   if (!at) {
     at = placeLane({ size, bounds, reserved: strips, prefer })
       || { left: bounds.right - size.w, top: phone && prefer === "top" ? bounds.top : bounds.bottom - size.h };
@@ -5535,6 +5558,21 @@ function insetBanner(holder, at, size, pictures, reserved, prefer) {
   holder.style.top = `${Math.round(top)}px`;
 }
 
+/** An element's box, or for a part of a pair just dealt, still sliding in
+ *  (`.deal`), the one it is on its way to. Measured on the way, PLAY and PICK
+ *  reached 10 px down into EVOLVE's foot: a pick's receipt left its place
+ *  there for a card or the map, and was back 0.3 s later. */
+function restingRect(el) {
+  const r = el.getBoundingClientRect();
+  const card = el.closest(".duel-card.deal");
+  if (!card) return r;
+  const { a: scale, e: dx, f: dy } = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+  const c = card.getBoundingClientRect();
+  const x = c.left + c.width / 2;
+  const y = c.top + c.height / 2;
+  return new DOMRect(x - dx + (r.left - x) / scale, y - dy + (r.top - y) / scale, r.width / scale, r.height / scale);
+}
+
 /** What the lane must keep clear of and what it may stand over, measured
  *  now (see LANE_CONTROLS and the lists beside it). A level being left
  *  (shell.js, `.leaving` while it fades) is no longer the player's: what is
@@ -5549,7 +5587,7 @@ function laneObstacles() {
     if (!(r.width > 0 && r.height > 0)) return false;
     return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true;
   };
-  const rect = (el) => el.getBoundingClientRect();
+  const rect = (el) => restingRect(el);
   const all = (sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown);
   const strips = [...all(LANE_STRIPS), ...all(LANE_COLUMNS)].map(rect);
   const html = document.documentElement;
@@ -5578,21 +5616,39 @@ function laneObstacles() {
 // panel, the lineage opening, a rail collapsed or expanded (their class), or
 // a part of a level growing or going (BLEND coming up in PERFORM's well
 // under an offer, the XY pad or HOW IT WORKS filling the well, the guide
-// pill, the line under EVOLVE's cards: their size, which is none while they
-// are hidden). The lane is placed again then, not only when the next toast
-// arrives, a frame later and once for any number of changes, and never
-// under the hand (`laneUnderHand`). PATCH's edges come and go as the camera
+// pill, the line under EVOLVE's cards, EVOLVE POOL becoming its bar with
+// STOP beside it: their size, which is none while they are hidden). The lane
+// is placed again then, not only when the next toast arrives, a frame later
+// and once for any number of changes, and never under the hand
+// (`laneUnderHand`); on EVOLVE only when it must be (`laneStays`). PATCH's edges come and go as the camera
 // moves past the patch's ends (a banner over the rack on a phone is narrowed
 // beside them). PERFORM builds its parts after boot, so what is watched is
 // gathered each time the lane is placed.
-const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", ".duel-deal", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
+const LANE_WATCH = [".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
 let laneFrame = 0;
 function laneLater() {
   if (laneFrame || !$("toasts")?.firstChild) return;
   laneFrame = requestAnimationFrame(() => {
     laneFrame = 0;
-    positionToastLane();
+    if (!laneStays()) positionToastLane();
   });
+}
+/** On EVOLVE a toast on screen moves only off something that has come under
+ *  it, never back into room that has opened: a generation begins and ends
+ *  within a receipt's seven seconds, and one that returned to the foot at
+ *  its end moved twice, with a card's button where NOT WHAT I MEANT had just
+ *  been. Kept clear of what it was placed clear of: with nowhere free
+ *  (`laneForced`) that is the strips, EVOLVE POOL and STOP among them, and
+ *  it stands on over CIRCUIT and PATCH. The room itself giving way (the
+ *  window, the keys coming up) is a `resize`, which places it afresh. */
+let laneForced = false;
+function laneStays() {
+  if (document.body.dataset.level !== "evolve") return false;
+  const t = $("toasts").getBoundingClientRect();
+  const { reserved, strips, guide } = laneObstacles();
+  const under = guide && $("guide").classList.contains("under-toast") ? guide : null;
+  return !(laneForced ? strips : reserved).some((r) => r !== under
+    && t.left < r.right - 0.5 && t.right > r.left + 0.5 && t.top < r.bottom - 0.5 && t.bottom > r.top + 0.5);
 }
 const laneSized = typeof ResizeObserver === "function" ? new ResizeObserver(laneLater) : null;
 const laneWatched = new WeakSet();
@@ -5611,6 +5667,9 @@ window.addEventListener("resize", () => positionToastLane());
   for (const s of [...LANE_STRIPS, ...LANE_COLUMNS]) {
     for (const el of document.querySelectorAll(s)) watch.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
   }
+  // A pair just dealt slides in with nothing changing size: once it stands
+  // (`restingRect` says where), whatever it came to stand under is cleared.
+  document.querySelector(".duel-row")?.addEventListener("animationend", laneLater);
   // A mouse or a pen on the lane (`laneHovered`); the hand gone, a move it
   // held back is made.
   $("toasts")?.addEventListener("pointerenter", (e) => {
@@ -8360,6 +8419,9 @@ function onRenderArrived(id) {
 // ~15 ms later. Hold it long enough to be read.
 let predHoldUntil = 0;
 const PRED_HOLD_MS = 3200;
+// Room for the longest one, kept while the line is empty (style.css, a phone
+// on its side): it came 0.3 s after a pick and moved the receipt over it.
+$("duel-pred").dataset.room = FORECAST_LONGEST;
 
 // Lead with the information, not the probability. A surprise is the valuable
 // event — it is where the model was wrong and just learned.
@@ -9385,12 +9447,18 @@ function paintEvolveTaught() {
     ? "Breed a generation from the seeds it marks"
     : "Breed a generation from the seeds it marks. Until your picks have taught it (its first refit), it breeds from the grammar alone";
 }
+const PLACING = "placing in the pool…";
+// The walks a generation takes, or fewer: the bar keeps room for as many
+// before the engine has said how many.
+const GENERATION_WALKS = 10;
 function renderEvolveBtn() {
   const btn = $("evolve-btn");
   const stop = $("evolve-stop");
   const b = breeding;
   btn.classList.toggle("breeding", !!b);
   btn.disabled = !!b || !!evolvingFrom;
+  // While it breeds its place is kept even so (style.css): the bar and STOP
+  // are one size from the press to the generation's end.
   stop.classList.toggle("hidden", !b || !b.total || b.stopping);
   // A disabled button shows no title, so why it waits is on its wrapper.
   $("evolve-wrap").title = !b && evolvingFrom ? EVOLVE_WAITS_FOR_ZAP : "";
@@ -9408,15 +9476,22 @@ function renderEvolveBtn() {
     : b.stopping
       ? "stopping…"
       : b.done >= b.total
-        ? "placing in the pool…"
+        ? PLACING
         : b.done > 0
           ? walkLabel(b.done, b.total)
           : `breeding ${b.done}/${b.total}`;
   // What the last walk came back as, while the next is awaited.
   const said = b.total && !b.stopping && b.done > 0 && b.done < b.total ? b.said : "";
   const pct = b.total ? Math.round((100 * b.done) / b.total) : 0;
-  btn.innerHTML = `<span class="eb-fill" style="width:${pct}%"></span><span class="eb-text">${label}</span>` +
-    (said ? `<span class="eb-said">${esc(said)}</span>` : "");
+  // Unseen, in the same cell and the same type: the widest it can say, which
+  // the bar is sized by. It grew and shrank with each walk's words, and a
+  // pick's receipt beside it on a phone on its side went over a card and
+  // back, NOT WHAT I MEANT from under the finger.
+  const room = (text, after) => `<span class="eb-room" data-text="${esc(text)}" data-said="${esc(after)}" aria-hidden="true"></span>`;
+  const walks = Math.max(b.total, GENERATION_WALKS);
+  btn.innerHTML = `<span class="eb-fill" style="width:${pct}%"></span>` +
+    `<span class="eb-line"><span class="eb-text">${label}</span>${said ? `<span class="eb-said">${esc(said)}</span>` : ""}</span>` +
+    room(walkLabel(walks, walks), WALK_SAID_LONGEST) + room(PLACING, "");
   btn.setAttribute("aria-label", `EVOLVE POOL: ${label}${said ? `, ${said}` : ""}`);
 }
 
@@ -19087,16 +19162,18 @@ function startEvolveFrom(id) {
   // the result of a gesture, and this one's result comes when the walk lands.
   // `opens`: the opens made so far (`benchSeq`), so its child can tell
   // whether another sound was opened since the press (`evolved_from`).
-  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq };
+  // `full`: nothing on it is free, so a refusal says what would help.
+  const full = wb.subjectId === id && !!wb.rack && nowhereToAdd(wb.rack.modules, isLockedAddr);
+  evolvingFrom = { id, name: nameOf(id), stoppable: false, opens: benchSeq, full };
   if (mayGoShown) markMayGo(true); // its seed, and what its child would replace
   lampOn("refine_from");
   renderEvolveFrom();
   renderEvolveBtn(); // EVOLVE POOL waits for ⚡
   renderNextStep();
   renderTeach();
-  // Identity is the panel's business; the engine's refinement kernel rejects
-  // proposals at *trace addresses*, so the set is projected back onto the rack
-  // that is on screen on the way out.
+  // Identity is the panel's business; the engine's walk holds *trace
+  // addresses*, so the set is projected back onto the rack that is on screen
+  // on the way out.
   const locks = [...lockedAddrs()];
   logImplicit("evolve_from", { locks: locks.length }, { id });
   send({ type: "refine_from", id, locks });
@@ -19345,12 +19422,12 @@ $("rack-evolve").onclick = () => {
 };
 $("lock-knobs").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const k of m.knobs) setLock(k.addr, true);
+  for (const a of lockKnobsAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-structure").onclick = () => {
   if (!wb.rack) return;
-  for (const m of wb.rack.modules) for (const a of m.structural_addrs) setLock(a, true);
+  for (const a of lockWiringAddrs(wb.rack.modules, isLockedAddr)) setLock(a, true);
   renderRack();
 };
 $("lock-clear").onclick = () => {

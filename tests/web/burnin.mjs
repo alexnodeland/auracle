@@ -26,6 +26,11 @@
 // no test failing (#678, #681). Without a listing the source is counted,
 // which is a guess: low where a loop declares the tests, high where some are
 // slow and don't run here.
+//
+// A test main has never timed weighs the median, so one that is new and slow
+// is still planned short. The runner that takes it may be stopped among its
+// repeats, and is green all the same if every test had passed once and none
+// had failed or hung (shard.mjs `--repeats-may-be-cut`).
 import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

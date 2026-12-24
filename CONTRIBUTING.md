@@ -275,9 +275,10 @@ these properties explicitly.
 - **quiver's `Strict` validation rejects warning-class pairs** the compiler
   deliberately uses (constant bipolar Offset → unipolar knob); patches are
   wired in `Warn` mode with an allowlist test pinning the warning classes.
-- **Evolving with everything locked usually finds no accepted move.**
-  Structural proposals shift locked addresses and are rejected. The UI says so
-  ("loosen some locks"). Expected, not a bug.
+- **Evolving with every knob and the wiring locked finds nothing to change.**
+  Every site is held, so the walk ends at once where it began. The UI says so
+  ("loosen some locks"). Expected, not a bug. LOCK KNOBS alone leaves the
+  empty modulation slots free, so a sound with none comes back unchanged too.
 - **The closed-loop test scores the *best* lens.** With K lenses and a unimodal
   synthetic user, lens 0 is not the one that learned the user; asserting on it
   fails for the wrong reason.
@@ -325,8 +326,9 @@ an alias for notes written before the rename).
    (`make browser-changed`; for `main.js`, the specs of the views your change
    touched). You need not repeat them before you push: your PR's CI runs
    each spec file you added or edited three times (*Burn-in*), as many as
-   fit its runners; its summary lists any it left out, which you run three
-   times yourself (`make browser-changed REPEAT=3`). If you
+   fit its runners; its summary lists any it left out, and any test it had no
+   time to repeat, which you run three times yourself (`make browser-changed
+   REPEAT=3`). If you
    changed Rust that the web app uses, rebuild with `make wasm` and
    smoke-test the instrument (`make serve`, play a patch, watch the console).
 3. Update docs alongside code: `www/reference/` for design decisions and how it

@@ -35,7 +35,10 @@ grep -aE "passed|failed|✘|Expected|Received" <scratch>/run.log | tail
   assertion failed; keep the log.
 - A spec's `test-results/` folder is overwritten by the next run: read
   failures before queueing another.
-- **Run what the change reaches, not the suite:** `make browser-changed`
+- **On GitHub first** (ADR-029): `scripts/ops/check_branch.sh <worktree>`, in
+  the background, runs the whole tier on your last commit. The Mac is for
+  looking and for the spec you are writing.
+- **Here, run what the change reaches, not the suite:** `make browser-changed`
   (changed specs, the specs of a changed helper, the specs named for a changed
   app module; for `main.js` the specs of the views its changed sections draw,
   and for `worker.js`, the page or the engine each view's sample;
@@ -67,7 +70,10 @@ grep -aE "passed|failed|✘|Expected|Received" <scratch>/run.log | tail
   test that fails on its own `Flaky:` issue.
 - A runner that runs out of time still reports: it is interrupted a minute
   before Playwright's global timeout, and the test it was running is
-  reported as interrupted, with its trace.
+  reported as interrupted, with its trace. The run is red, but for a
+  *Burn-in* stopped among its repeats with every test passed once and none
+  failed: that one is green, with a warning, and its summary lists the tests
+  *Not run every time*, owed `make browser-changed REPEAT=3`.
 - A failed run's summary links one HTML report of every runner, with the
   failed tests' traces: download it, then `npx playwright show-report <dir>`
   in `tests/web`. `gh run view <id> --log-failed` shows the failing assertion.

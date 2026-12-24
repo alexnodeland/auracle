@@ -224,6 +224,7 @@ class Journal(Base):
         self.assertIn("title: fix(web): the thing is true now", said, "the latest report is the finalized one")
         self.assertIn("re-check: all resolved", said)
         self.assertIn("ship: scripts/ops/ship_pr.sh --full-ci /w/auracle/.claude/worktrees/thing claude/thing", said)
+        self.assertEqual(said.count("apps/web/x.js:3: wrong (s)"), 3, "each small finding is listed, to be filed")
         self.assertIn("#301  claude/other  running (build #301)", said)
         self.assertEqual(self.read("pr-300.md").rstrip().splitlines()[-1], SESSION)
         self.assertFalse(os.path.exists(os.path.join(self.out, "pr-301.md")))

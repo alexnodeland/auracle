@@ -14,11 +14,10 @@
 //! - **refinement's kernel**: an offer (`Engine::offer`, fugue's adaptive
 //!   single-site MH, the walk a generation and PERFORM's offers take) of 8
 //!   steps with every site locked but the live knobs, so it may move only
-//!   what a drift moves. A locked walk stretches its steps by the share of
-//!   sites locked, up to `LOCK_SCALE_CAP` times, so it makes about 8
-//!   proposals on a knob (fewer where the live knobs are under a quarter of
-//!   the sites). Each fresh chain starts a knob's step at the kernel's initial
-//!   scale, 1.0: a Gaussian of the whole range, folded back into it.
+//!   what a drift moves. A locked site is observed, never proposed, so each of
+//!   the 8 steps is on a live knob. Each fresh chain starts a knob's step at
+//!   the kernel's initial scale, 1.0: a Gaussian of the whole range, folded
+//!   back into it.
 //!
 //! Each walk prints how many live knobs it moved and how far it moved the
 //! farthest, on the knob's 0–1 range. Then each row's range of that farthest

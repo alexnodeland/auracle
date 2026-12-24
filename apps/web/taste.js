@@ -44,6 +44,13 @@ const { createHand, holdRegion } = await import(`./hand.js${new URL(import.meta.
 
 const newHand = () => createHand({ now: () => performance.now(), setTimer: setTimeout, clearTimer: clearTimeout });
 
+// A finger's screen: the track's thumb is drawn larger there, as the
+// stylesheet makes the track a finger's height, and the map keeps its sounds
+// clear of the taller bar that makes on a narrow map (one with the height for
+// the label over the track). One list, asked at each
+// draw (the track redraws at every step of its replay) and each layout.
+const COARSE = window.matchMedia("(pointer: coarse)");
+
 export function createTaste(host) {
   const { geom, words, INK, inkAlpha, canvasFont, motionMs, tok } = host;
   const $ = (id) => document.getElementById(id);
@@ -90,6 +97,15 @@ export function createTaste(host) {
     ctx.fillText(s, x * dpr, y * dpr);
     ctx.restore();
   }
+  /** A canvas's own box, in CSS px as it is laid out (a move's scale
+   *  aside, and to the fraction: a box 293.3 px wide is drawn 293.3 px
+   *  wide), or 0 × 0 while it is not drawn at all (its pane or its level
+   *  hidden). */
+  function boxOf(cv) {
+    if (!cv.getClientRects().length) return { w: 0, h: 0 };
+    const cs = getComputedStyle(cv);
+    return { w: parseFloat(cs.width) || 0, h: parseFloat(cs.height) || 0 };
+  }
   function sizeCanvas(cv, w, h) {
     const dpr = window.devicePixelRatio || 1;
     const W = Math.round(w * dpr);
@@ -102,7 +118,6 @@ export function createTaste(host) {
 
   let visible = null; // "taste", "learning" or null
   let raf = 0;
-  const busy = new Set(); // what still moves: "glow", "arrow", "swing", "drop"
   function kick() {
     if (raf) return;
     raf = requestAnimationFrame(() => {
@@ -116,7 +131,19 @@ export function createTaste(host) {
       drawDirection(now);
       drawStrip(now);
     }
-    if (busy.size && visible) kick();
+    if (moving()) kick();
+  }
+  /** Whether what is on the screen still moves, so is drawn again next frame:
+   *  TASTE's glows and places (`tween`) and arrows (`strokes`), LEARNING's
+   *  arrow (`swing`, `ghost`) and newest forecast (`dropT`). It is read from
+   *  the animations as they stand, each ended by the clock in its canvas's
+   *  draw before anything there can return, and only for a canvas that is
+   *  shown: one hidden mid-move, behind a pane's tab or with its level, asks
+   *  for no frames, and has run out by when it is shown again. */
+  function moving() {
+    if (visible === "taste") return !!tween || strokes.length > 0;
+    if (visible !== "learning") return false;
+    return (MW > 0 && !!(swing || ghost)) || (SW > 0 && dropT != null);
   }
 
   // ---------- what the engine says ----------
@@ -213,11 +240,13 @@ export function createTaste(host) {
 
   // The track shows once there are two moments to move between. Its room
   // along the map's foot is kept from the start, so its first appearance
-  // moves no sound.
+  // moves no sound: its bar as style.css draws it for this map's size and
+  // this pointer (a finger's is taller on a narrow map that is tall enough
+  // for the label over the track, taste-geom `mapTrackRoom`).
   const trackOn = () => history.entries.length >= 2;
   function relayout() {
     const pts = poolPoints();
-    const frame = geom.mapFrame(W, H, pts.length, { track: true, tog: togBox });
+    const frame = geom.mapFrame(W, H, pts.length, { track: true, tog: togBox, coarse: COARSE.matches });
     S0 = frame.s0;
     target = geom.mapLayout(pts, frame.box, frame.minD);
   }
@@ -241,7 +270,6 @@ export function createTaste(host) {
     }
     const dur = motionMs("--d-move");
     tween = { t0: performance.now(), dur, move };
-    busy.add("glow");
     if (!dur) step(performance.now());
   }
   function step(now) {
@@ -259,15 +287,16 @@ export function createTaste(host) {
       shownPos.set(id, tween.move ? { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e } : from);
     }
     for (const id of [...shownPos.keys()]) if (!target.has(id)) shownPos.delete(id);
-    if (k >= 1) {
-      tween = null;
-      busy.delete("glow");
-    }
+    if (k >= 1) tween = null;
   }
 
+  // The places are laid out in the well's whole pixels; the canvas is drawn
+  // at its own box, to the fraction, so it is never stretched (#524).
+  let box = { w: 0, h: 0 };
   function measureMap() {
     W = Math.max(200, well.clientWidth);
     H = Math.max(160, well.clientHeight);
+    box = boxOf(cv);
     // The switch stands in the well, whose corner is the map's: its offsets
     // are px on the map, at the size this pointer draws it (44 px tall on a
     // touch screen, style.css), and no move between the levels scales them.
@@ -302,9 +331,11 @@ export function createTaste(host) {
     // While the places settle, the card goes with its sound.
     const gliding = !!(tween && tween.move);
     step(now);
+    // An arrow's time runs out whether or not there is a map to draw it on.
+    strokes = strokes.filter((s) => now < s.t0 + 2 * motionMs("--d-move") + ARROW_HOLD_MS);
     if (gliding && active != null) placePlate();
-    const ctx = sizeCanvas(cv, W, H);
-    ctx.clearRect(0, 0, W, H);
+    const ctx = sizeCanvas(cv, box.w || W, box.h || H);
+    ctx.clearRect(0, 0, box.w || W, box.h || H);
     // A quiet field: a dot every 44 px, and the plane's two axes through it.
     ctx.fillStyle = inkAlpha(INK.silk, 0.07);
     for (let gx = 22; gx < W; gx += 44) for (let gy = 22; gy < H; gy += 44) ctx.fillRect(gx, gy, 1, 1);
@@ -390,9 +421,6 @@ export function createTaste(host) {
   function drawStrokes(ctx, now) {
     const on = motionMs("--d-move");
     const fade = motionMs("--d-move");
-    strokes = strokes.filter((s) => now < s.t0 + on + ARROW_HOLD_MS + fade);
-    if (strokes.length) busy.add("arrow");
-    else busy.delete("arrow");
     for (const s of strokes) {
       if (now < s.t0) continue;
       const f = shownPos.get(s.a);
@@ -599,7 +627,9 @@ export function createTaste(host) {
   });
 
   function syncTasteText() {
-    $("taste-sub").textContent = scrub != null ? words.LOOKING_BACK : host.fittedFrom();
+    // Under *What it has learned*: what it was fitted from, or before its
+    // first fit, that it has learned nothing yet and what fits it (#531).
+    $("taste-sub").textContent = scrub != null ? words.LOOKING_BACK : fitted() ? host.fittedFrom() : words.nothingYet(host.fittedFrom());
     const map = mapOf();
     const n = poolPoints().length;
     $("taste-foot").textContent = map && n ? words.mapFoot(n, (map.explained?.[0] || 0) + (map.explained?.[1] || 0)) : "";
@@ -734,8 +764,8 @@ export function createTaste(host) {
     const on = trackOn();
     time.classList.toggle("on", on);
     if (!on || visible !== "taste") return;
-    const w = Math.max(40, track.clientWidth);
-    const h = Math.max(20, track.clientHeight);
+    const { w, h } = boxOf(tcv);
+    if (!w || !h) return;
     const ctx = sizeCanvas(tcv, w, h);
     ctx.clearRect(0, 0, w, h);
     const es = history.entries;
@@ -794,7 +824,8 @@ export function createTaste(host) {
     ctx.fillStyle = inkAlpha(INK.silk, scrub != null ? 0.9 : 0.5);
     ctx.fillRect(hx - 0.5, 3, 1, h - 6);
     ctx.beginPath();
-    ctx.arc(hx, base, 5.5, 0, Math.PI * 2);
+    // The thumb, larger under a finger (the track is a finger's height there).
+    ctx.arc(hx, base, COARSE.matches ? 8 : 5.5, 0, Math.PI * 2);
     ctx.fillStyle = INK.silk;
     ctx.fill();
     ctx.lineWidth = 2;
@@ -819,7 +850,8 @@ export function createTaste(host) {
   let styleK = null;
   let moreOpen = false;
   let gNow = null, gFrom = null, swing = null, ghost = null;
-  let seenForecasts = 0, dropT = 0;
+  let seenForecasts = 0;
+  let dropT = null; // when the newest forecast landed, until it has dropped into place
   const FEW_WEIGHTS = 6;
 
   function activeStyles() {
@@ -1010,12 +1042,16 @@ export function createTaste(host) {
     $("md-weights-none").classList.toggle("hidden", !!s);
     $("md-weights-none").textContent = words.NO_WEIGHTS;
     $("md-scale").classList.toggle("hidden", !s);
+    // With nothing to weigh the panel is only as tall as its one line
+    // (style.css `.md-panel.empty`), not the height of the room (#531).
+    $("md-weighs-h").closest(".md-panel").classList.toggle("empty", !s);
     if (!s) {
       box.replaceChildren();
       rowEls.clear();
       shownK = null;
       barHover = null;
       more.classList.add("hidden");
+      syncReplayButton();
       return;
     }
     if (s.k !== shownK) {
@@ -1126,10 +1162,14 @@ export function createTaste(host) {
     }
     return out;
   }
+  // REPLAY is there once there is something to replay, two moments with
+  // their weights; before that it is not seen (#531), its place kept, and
+  // R does nothing.
   function syncReplayButton() {
     const can = replayList().length >= 2;
     replayBtn.disabled = !can && !barReplay;
-    replayBtn.title = can ? words.TASTE_LABELS.replayTitle : words.TASTE_LABELS.noReplayTitle;
+    replayBtn.classList.toggle("away", replayBtn.disabled);
+    replayBtn.title = words.TASTE_LABELS.replayTitle;
   }
   // A step is credited to what it was: a pick only when both moments are
   // picks and one observation apart (`obs`); a refit, a generation, an
@@ -1201,6 +1241,7 @@ export function createTaste(host) {
    *  r²), on the small map as drawn: each axis is stretched to the panel, so
    *  the gradient is divided by the stretch. */
   function gradientNow() {
+    if (!MW) return null; // the map is hidden: it has no size to stretch to
     const d = host.views()?.ratings?.direction;
     const pts = poolPoints();
     if (!d || pts.length < 2) return null;
@@ -1220,12 +1261,17 @@ export function createTaste(host) {
       gFrom = gNow;
       swing = { t0: performance.now(), dur };
       ghost = { g: gNow, t0: performance.now() };
-      busy.add("swing");
     } else {
       swing = null;
       ghost = null;
     }
     gNow = g;
+  }
+  /** The arrow as it is now, with nothing on its way. */
+  function aimArrow() {
+    gNow = gradientNow();
+    swing = null;
+    ghost = null;
   }
   function drawDirection(now = performance.now()) {
     if (visible !== "learning" || !MW) return;
@@ -1275,7 +1321,6 @@ export function createTaste(host) {
       if (swingK >= 1) { swing = null; }
     }
     if (ghost && now - ghost.t0 > motionMs("--d-move") + ARROW_HOLD_MS) ghost = null;
-    if (!swing && !ghost) busy.delete("swing");
     const cx = MW / 2, cy = MH / 2;
     const span = Math.min(MW, MH) - 2 * MPAD;
     const room = Math.min(MW, MH) * 0.36;
@@ -1355,9 +1400,9 @@ export function createTaste(host) {
 
   // ---------- its forecasts ----------
   const stripCv = $("md-strip-cv");
-  let SW = 0;
-  // Tall enough that the labels' descenders stay inside it.
-  const SH = 48;
+  // Its box (`.md-strip`, tall enough that the labels' descenders stay
+  // inside it), as laid out: 0 while its pane is hidden.
+  let SW = 0, SH = 0;
   function scored() {
     return geom.scoredForecasts(host.engine().forecasts);
   }
@@ -1369,6 +1414,8 @@ export function createTaste(host) {
     const key = JSON.stringify([sc, fitted()]);
     const same = key === fcKey;
     fcKey = key;
+    // With none to score the panel is only as tall as what it says (#531).
+    fc.closest(".md-panel").classList.toggle("empty", !sc);
     // Rebuilt only when what it says changed: it is a live region, and a
     // rebuild is read out again.
     if (!same) {
@@ -1395,7 +1442,6 @@ export function createTaste(host) {
       // A forecast that just landed: `WasmEngine::forecasts`, posted with the
       // calibration after the pick it scores.
       dropT = performance.now();
-      busy.add("drop");
       kick();
     }
     seenForecasts = list.length;
@@ -1415,15 +1461,14 @@ export function createTaste(host) {
     text(ctx, "50%", X(0.5), 41, "center");
     text(ctx, SW < 410 ? words.TASTE_LABELS.stripEndShort : words.TASTE_LABELS.stripEnd, R, 41, "right");
     const list = scored();
+    // The newest forecast drops into place, once.
     const drop = motionMs("--d-move");
+    const landed = dropT == null || drop <= 0 ? 1 : Math.min(1, (now - dropT) / drop);
+    if (landed >= 1) dropT = null;
     list.forEach((f, k) => {
       const cx = X(f.p);
       let cy = y - ((k % 3) - 1) * 4;
-      if (k === list.length - 1 && busy.has("drop")) {
-        const a = drop > 0 ? Math.min(1, (now - dropT) / drop) : 1;
-        cy -= 16 * (1 - settleCurve(a));
-        if (a >= 1) busy.delete("drop");
-      }
+      if (k === list.length - 1) cy -= 16 * (1 - settleCurve(landed));
       ctx.beginPath();
       ctx.arc(cx, cy, 3.4, 0, Math.PI * 2);
       ctx.fillStyle = f.hit ? INK.amber : inkAlpha(INK.amber, 0.35);
@@ -1505,11 +1550,20 @@ export function createTaste(host) {
     drawDirection();
     drawStrip();
   }
+  // Each canvas is drawn at the size its box has when it shows, at the
+  // screen's pixel ratio. A canvas in a hidden pane (a phone shows one of
+  // LEARNING's panels at a time) has no box, and is not drawn until its tab
+  // shows it: it used to be sized then, at a floor of 120 px, and stretched
+  // to its pane's width when shown (#524).
   function resizeLearning() {
-    const wl = mdCv.parentElement;
-    MW = Math.max(160, wl.clientWidth);
-    MH = Math.max(120, wl.clientHeight);
-    SW = Math.max(120, stripCv.parentElement.clientWidth);
+    const w = MW, h = MH;
+    ({ w: MW, h: MH } = boxOf(mdCv));
+    // The heading is in the map's own px, so another size is another angle
+    // and length. A turn under way goes on, to the heading at the new size; a
+    // map just shown, or hidden, has none.
+    if (!w || !MW) aimArrow();
+    else if (MW !== w || MH !== h) gNow = gradientNow();
+    ({ w: SW, h: SH } = boxOf(stripCv));
   }
 
   // =====================================================================
@@ -1517,7 +1571,9 @@ export function createTaste(host) {
   // =====================================================================
   // The map's size, and the switch's: its width is its words' in the silk
   // face, which may load after the first layout, and its height the
-  // pointer's (a touch screen's or a mouse's).
+  // pointer's (a touch screen's or a mouse's), so a screen whose pointer
+  // changes (a tablet's keyboard docked) lays the map out again, clear of
+  // the track's bar at its other height too.
   const mapSized = new ResizeObserver(() => {
     if (visible !== "taste") return;
     resizeMap();
@@ -1526,12 +1582,25 @@ export function createTaste(host) {
   });
   mapSized.observe(well);
   mapSized.observe(tog);
-  new ResizeObserver(() => {
+  // The canvases themselves, not the level: a pane's tab showing one
+  // changes its box and not the level's.
+  const learningBoxes = new ResizeObserver(() => {
     if (visible !== "learning") return;
     resizeLearning();
     drawDirection();
     drawStrip();
-  }).observe($("view-learning"));
+    if (moving()) kick();
+  });
+  learningBoxes.observe(mdCv);
+  learningBoxes.observe(stripCv);
+  // What it weighs scrolls on a phone, where its rows can end cleanly at the
+  // panel's edge with more below: its foot fades while there is, as a cut
+  // menu's does (main.js `menuFade`; style.css, `.md-weighs.cut`).
+  const weighs = $("md-weighs-h").closest(".md-panel");
+  const weighsFade = () => weighs.classList.toggle("cut", weighs.scrollTop + weighs.clientHeight < weighs.scrollHeight - 1);
+  weighs.addEventListener("scroll", weighsFade, { passive: true });
+  const weighsBoxes = new ResizeObserver(weighsFade);
+  for (const el of [weighs, ...weighs.children]) weighsBoxes.observe(el);
 
   // Whether the places' settle, when it comes, is a refit's, said aloud.
   let settleSays = false;
@@ -1691,7 +1760,6 @@ export function createTaste(host) {
           adopt({ move: false });
           likeShown = new Map(likeTarget);
           tween = null;
-          busy.delete("glow");
         } else {
           // What the map last showed, settling to what the engine says now
           // (`taste_map`, `belief`), and the picks made since, each drawn in
@@ -1711,9 +1779,8 @@ export function createTaste(host) {
       }
       if (visible === "learning" && was !== "learning") {
         resizeLearning();
-        gNow = gradientNow();
-        swing = null;
-        ghost = null;
+        aimArrow();
+        dropT = null;
         seenForecasts = scored().length;
         renderLearning();
       }
@@ -1721,14 +1788,15 @@ export function createTaste(host) {
     /** Redraw with whatever views main now holds. */
     draw: sync,
     /** EVOLVE's small TASTE map (Plan-008 C1), drawn into `cv` at its CSS
-     *  size: every sound in the pool where the engine's map puts it
+     *  size, to the fraction (`boxOf`, as TASTE's and LEARNING's canvases
+     *  are, #524): every sound in the pool where the engine's map puts it
      *  (`taste_map`), the model's liking a faint amber halo once it has
      *  fitted (`WasmEngine::belief`), and the pair on the table, `a` and `b`,
      *  ringed and lettered where they are on it. Still: it is redrawn when a
      *  views post, a pick's ratings or a new pair changes what it shows, and
      *  draws nothing before the engine has a map. */
     drawMini(cv, { a = null, b = null } = {}) {
-      const w = cv.clientWidth, h = cv.clientHeight;
+      const { w, h } = boxOf(cv);
       if (!w || !h) return;
       const ctx = sizeCanvas(cv, w, h);
       ctx.clearRect(0, 0, w, h);

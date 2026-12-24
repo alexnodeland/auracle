@@ -13,10 +13,10 @@ description: >
 [`docs/process.md`](../../../docs/process.md) is the rule; this is the
 procedure. You are the operator: agents build and commit; you review, push,
 open the PR in the merge queue, and clean up once the queue has merged it.
-By hand, keep at most two streams in flight, never two on the same files.
+Keep at most two streams in flight, never two on the same files or screen.
 Several tasks at once, when the maintainer asks for a wave, go through the
 saved workflows and the [`ship-wave`](../ship-wave/SKILL.md) skill, one
-stream per item, each on files no other touches (ADR-024); its scripts
+stream per item, two at a time (ADR-029); its scripts
 (`scripts/ops/`: `ship_pr.sh`, `watch_queue.sh`, `rows_resolve.py`) serve one
 task as well; `ship_pr.sh --hold` and `queue_group.sh` are for a wave's PRs,
 queued together.
@@ -87,14 +87,17 @@ to ask:
 
 - the scope, the decisions already made (don't re-ask), and what not to touch
   (files another stream is changing);
-- the rules: commit only, never push or open a PR; small commits; `Refs #<n>`
+- the rules: commit only, never push the branch or open a PR; small commits; `Refs #<n>`
   in commit messages; no hand-written attribution (`Co-Authored-By`, model
   names); the session link line last, when the session asks for one;
 - the advisor: if an advisor tool is available, call it before committing to
   an approach, when stuck or going in circles, and before reporting done;
-- the gates: the `check` skill's set for what changes, the specs it adds or
-  touches through `one_browser.sh` on its port (`make browser-changed`), no
-  full suite;
+- the gates: the `check` skill's set for what changes, then what the branch can
+  break asks for (ADR-029 rule 2); browser tests on GitHub from the first
+  commit (`scripts/ops/check_branch.sh <worktree>`, in the background), and on
+  the Mac only the spec being written, through `one_browser.sh` on its port;
+- the size: about 400 changed lines without tests, merged within a day; split
+  a bigger one now;
 - drop no functionality: a before → after table for anything moved or
   retired, by mouse, keyboard and touch;
 - descriptions stay true in the same change; rows for new words that
@@ -127,11 +130,9 @@ keeps its context), and have only the **blocking** fixes looked at again:
 - an untrue description;
 - a spec that can pass vacuously or that a slow runner can fail.
 
-Every other finding in what the branch touches is fixed in the same round
-too, and so is in-area work the builder listed as open. Only a choice for
-the maintainer, or work in another area, leaves the PR: file it as an issue
-and name it in the PR body (`process.md` § Review). A finding you decline
-goes in the PR body with the reason.
+Every other finding becomes an issue, one per area, named in the PR body, and
+the branch ships (`process.md` § Review, ADR-029). So does small work the
+builder listed as open; a real fault it left is fixed. A finding you decline goes in the PR body with the reason.
 
 **A branch built on another open PR** is held until that one merges, then
 moved onto `main` before step 5:
@@ -152,16 +153,19 @@ have the builder commit the approved rows.
 
 ## 5. The PR, in the merge queue
 
-No browser run is owed before the push (#456). The builder ran its new
+The builder has run what the branch can break asks for (ADR-029), its
+last full run on GitHub green where one was owed. It ran its new
 specs and saw each fail without its fix; the PR's own CI burns in the spec
 files the branch adds or edits, three times each (*Burn-in*, in the
 required `CI`), as many as fit three runners of about six minutes by
 `main`'s times, and the queue's run has every spec the change reaches. A
 red *Burn-in* goes back to the builder as a blocking finding (step 4),
 never to a re-run. When the fast lane's summary lists files *Not burned
-in* (an edit too heavy for its runners, or more than twenty files), burn
-those in here (`make browser-changed REPEAT=3`), and pull the PR from the
-queue if one fails.
+in* (an edit too heavy for its runners, or more than twenty files), or
+tests *Not run every time* (a green *Burn-in* with a warning: its runner ran
+out of time among the repeats, and none had failed), burn those files in here
+(`make browser-changed REPEAT=3`), and pull the PR from the queue if one
+fails.
 
 `make browser-changed` (`REPEAT=3` to repeat the branch's own specs) is
 still there for a change whose reach is worth seeing before the queue: a

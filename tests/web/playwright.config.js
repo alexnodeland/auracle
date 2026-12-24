@@ -99,8 +99,14 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   // On CI each runner also writes a blob report (blob-report/). One job merges
   // a run's blobs into a single HTML report, traces and all, and on main
-  // into the timings shard.mjs deals the next run by.
-  reporter: process.env.CI ? [["list"], ["github"], ["blob"]] : [["list"]],
+  // into the timings shard.mjs deals the next run by. AURACLE_RUN_REPORT, a
+  // path, adds a JSON report there: shard.mjs reads it when it has stopped a
+  // run whose repeats may be cut (`--repeats-may-be-cut`, the Burn-in's).
+  reporter: [
+    ["list"],
+    ...(process.env.CI ? [["github"], ["blob"]] : []),
+    ...(process.env.AURACLE_RUN_REPORT ? [["json", { outputFile: process.env.AURACLE_RUN_REPORT }]] : []),
+  ],
   use: {
     baseURL: `http://localhost:${PORT}`,
     // A desktop window, with the bank in its column and the keys bar under
