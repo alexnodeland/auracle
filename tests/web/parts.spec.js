@@ -179,10 +179,12 @@ const READERS = () => {
 
   /** Words outside the control they are in, and controls off the screen. */
   const cut = () => {
-    const out = [];
+    // The width the page is laid out in: a phone's `innerWidth` grows to fit
+    // what runs off it.
+    const out = [], wide = document.documentElement.clientWidth;
     for (const e of targets()) {
       const box = e.getBoundingClientRect(), words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-      if (box.left < 0 || box.right > innerWidth) out.push(`${name(e)} is off the screen`);
+      if (box.left < 0 || box.right > wide) out.push(`${name(e)} is off the screen`);
       for (let n = words.nextNode(); n; n = words.nextNode()) {
         if (!n.data.trim() || !shown(n.parentElement)) continue;
         const line = document.createRange();
@@ -195,7 +197,7 @@ const READERS = () => {
         if (r.left < box.left || r.right > box.right || mid - half < box.top || mid + half > box.bottom) out.push(`${name(e)} cuts ${n.data.trim()}`);
       }
     }
-    return { measured: targets().length, text: css(document.querySelector(".btn")).fontSize, sideways: document.documentElement.scrollWidth - innerWidth, heights: heights(), out };
+    return { measured: targets().length, text: css(document.querySelector(".btn")).fontSize, sideways: document.documentElement.scrollWidth - wide, heights: heights(), out };
   };
 
   /** The control the keyboard is on, whether that shows, and whether the
