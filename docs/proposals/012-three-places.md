@@ -14,8 +14,7 @@ superseded_by: null
 ## Audience
 
 - **The maintainer**, who approved the mock-up and its words on 2026-12-24.
-  *Decided* below is
-  theirs, from two rounds of questions that day.
+  *Decided* below is theirs, from two rounds of questions that day.
 - **Anyone building it** under [Plan-011](../plans/011-three-places.md).
 
 ## Context
