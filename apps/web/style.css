@@ -8658,8 +8658,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      whole on one line: the palette's longest, steady · throbbing, is 119 px
      of mono at --t-label, a dial's tile 4 px more, and the deck's two gaps
      16. The well takes the rest. At 820 px the ends had 105 px, and
-     still · restless wrapped (#529). */
+     still · restless wrapped (#529). A finger scrolls the column by what is
+     in it: a bar 9 px wide, where the browser draws one in the column
+     (WebKit's own at 1180 x 820), came out of the dials and wrapped it
+     again. */
   .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(388px, 1fr); }
+  .pf-right::-webkit-scrollbar { width: 0; }
 }
 
 /* Narrower than a 360 px phone (or larger text): PATCH's acts take a second
