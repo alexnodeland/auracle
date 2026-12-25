@@ -16,7 +16,10 @@
    foot. That leaves silk 4.53:1 over white where it is lightest, at a sheet's
    title, so its words are all silk and it can't be any thinner. A white veil
    on it, as plain has for a pressed half, would take them to 3.4:1; a gray no
-   lighter than the glass itself over white takes nothing.
+   lighter than the glass itself over white takes nothing. A refused part's edge
+   is no word, so it is held to 3:1 over the brightest thing that does pass
+   behind one: the white keys, dimmed by the sheet that rises over them. Any
+   brighter, and over the dark the button you can't use would be the loudest.
 
    State is never color alone. The current place, the pressed half, a button
    that is on and a lit switch each have a line or a mark as well, and what is
@@ -24,8 +27,10 @@
    them. */
 
 /* The last four: the edge of what is refused; a pressed half and the place you
-   are at; the current row; a button on a sheet, and what a mouse is over. */
+   are at; the current row; a button on a sheet, and what a mouse is over. And
+   --ring: the dark either side of the keyboard's ring, on what has it. */
 :root {
+  --ring: 0 0 transparent;
   --float-fill: var(--panel-hi);
   --float-blur: none;
   --float-edge: var(--white-13);
@@ -48,7 +53,7 @@ html.glass {
   --float-ink: var(--silk);
   --float-yours: var(--silk);
   --float-offer: var(--silk);
-  --float-no: var(--silk-70);
+  --float-no: var(--silk-60);
   --float-on: var(--glass-mark-55);
   --float-row: var(--glass-mark-38);
   --float-flat: var(--glass-mark-25);
@@ -81,7 +86,7 @@ html.glass {
   -webkit-backdrop-filter: var(--float-blur);
   backdrop-filter: var(--float-blur);
   border: 1px solid var(--float-edge);
-  box-shadow: var(--float-cast);
+  box-shadow: var(--ring), var(--float-cast);
   color: var(--silk);
 }
 
@@ -99,7 +104,9 @@ html.glass {
 .segment button:focus-visible, .places button:focus-visible, .row:focus-visible, .toggle-in:focus-visible, .field:focus-visible, .grab:focus-visible {
   outline: 2px solid var(--silk);
   outline-offset: 2px;
+  --ring: 0 0 0 6px var(--rack);
 }
+.segment button, .places button, .row, .toggle-in, .field, .grab { box-shadow: var(--ring); }
 .sheet:focus-visible { outline: none; } /* it opens with the keyboard on itself (parts.js) */
 
 /* ── a button, a round one, and the one filled one ── */
@@ -129,13 +136,13 @@ html.glass {
   backdrop-filter: none;
   border-color: var(--phos-b);
   color: var(--evolve-ink);
-  box-shadow: inset 0 1px 0 var(--white-35), var(--cast);
+  box-shadow: var(--ring), inset 0 1px 0 var(--white-35), var(--cast);
 }
 /* Refused, but it says why when it is pressed: so it stays, and stays a
    button (`aria-disabled`, never `disabled`). */
 .btn[aria-disabled="true"] {
   border: 1px dashed var(--float-no);
-  box-shadow: none;
+  box-shadow: var(--ring);
   color: var(--float-ink);
 }
 .btn[aria-pressed="true"] { color: var(--phos-a); border-color: var(--phos-a-dim); }
@@ -152,6 +159,9 @@ html.glass {
   border-radius: 1px;
 }
 .btn[aria-pressed="true"]::before { bottom: 4px; }
+/* style.css lifts what holds a state over the app's toasts. A part stays in
+   the layer its screen puts it in. */
+.btn[aria-pressed], .segment button[aria-pressed] { z-index: auto; }
 
 /* ── a switch between two halves, and the bar of places ── */
 .segment, .places {
