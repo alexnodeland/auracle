@@ -76,6 +76,9 @@ export const MODULES = {
   "apps/web/marks.js": ["bank_lineage", "bank_kept"],
   "apps/web/params.js": ["session_seed"],
   "apps/web/warm.js": ["first_run", "faces", "text_fits"],
+  // What long work runs and the job the menu bar says: a generation, ⚡, a
+  // refit, a file on its way, an edit kept first.
+  "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
   "apps/web/midi.js": ["midi_announced"],

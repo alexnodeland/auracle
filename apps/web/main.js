@@ -94,6 +94,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - deal.js: EVOLVE's dealing rules (which answer to a deal goes up, waits as
 //    the next pair or is dealt again), created with what it reads of the table
 //    where the next pair is dealt ahead, below.
+//  - jobs.js: what long work runs, and the job the menu bar says.
 //  - params.js: what the address asks of a boot, `?farm=N` and `?seed=N`.
 //  - warm.js: the warm start's nine cards, one per family.
 //  - strain.js: is the audio struggling? The rule over main's samples.
@@ -130,7 +131,7 @@ const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
-  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
+  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable }, { createJobs },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, edgePull, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
@@ -144,7 +145,7 @@ const [
   import(`./live-face.js?v=${BUILD}`), import(`./support.js?v=${BUILD}`),
   import(`./audio-in.js?v=${BUILD}`), import(`./takes.js?v=${BUILD}`),
   import(`./shell.js?v=${BUILD}`), import(`./guide.js?v=${BUILD}`),
-  import(`./toasts.js?v=${BUILD}`), import(`./deal.js?v=${BUILD}`),
+  import(`./toasts.js?v=${BUILD}`), import(`./deal.js?v=${BUILD}`), import(`./jobs.js?v=${BUILD}`),
   import(`./params.js?v=${BUILD}`), import(`./warm.js?v=${BUILD}`), import(`./strain.js?v=${BUILD}`),
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
@@ -158,7 +159,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel, knobName, keepTogether, longestOf, placeTitle,
+  dealRule, knobLabel, knobName, keepTogether, longestOf, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -4968,126 +4969,16 @@ function showTasteMap() {
 }
 
 // ---------- the job slot, and the wordmark's lamp ----------
-// A file on its way (#305): Download your taste, a taste file or a patch
-// file being opened, said from the press until the engine answers, in the
-// slot with the lamp, whatever the toasts are saying. kind -> its words.
-const fileWaits = new Map();
-function fileWait(kind, text) {
-  if (!fileWaits.has(kind)) lampOn("file");
-  fileWaits.delete(kind); // the newest is the one the slot says
-  fileWaits.set(kind, text);
-  renderJobSlot();
-}
-function fileWaitEnd(kind) {
-  if (!fileWaits.delete(kind)) return;
-  lampOff("file");
-}
-/** Is a file of this kind on its way? */
-function fileWaiting(kind) {
-  return fileWaits.has(kind);
-}
-// Long work has one home: the slot in the menu bar, left of the sound in hand. It
-// shows only while something long runs — "⚡ breeding 3/10 · about 40 s",
-// "⚡ evolving Glass Pad", "refitting your taste map…" — with **stop** where
-// the job can be stopped, and the lamp after the wordmark is lit exactly while the
-// slot is not empty: both are drawn from `lampJobs`, one count per job kind.
-// Each job used to switch the lamp on and its own reply switch it off, so the
-// first reply cleared the lamp of another job still running; and the lamp was
-// the only sign a three-minute generation was running at all.
-const lampJobs = new Map(); // job -> requests in flight
-function lampOn(job) {
-  lampJobs.set(job, (lampJobs.get(job) || 0) + 1);
-  renderJobSlot();
-}
-function lampOff(job) {
-  const n = (lampJobs.get(job) || 0) - 1;
-  if (n > 0) lampJobs.set(job, n);
-  else lampJobs.delete(job);
-  renderJobSlot();
-}
-/** Does a job of this kind run? */
-function lampLit(job) {
-  return lampJobs.has(job);
-}
-
-/** A stoppable job's sentence for its title, naming the STOP it has in the
- *  slot and the one where the slot has no room for it: `[here, there]`. */
-function stopSays([here, there], does) {
-  return { stopHere: `${here} ${does}`, stopThere: `${there} ${does}` };
-}
-
-/** What the generation still owes, counted down from the worker's last
- *  estimate. */
-function breedLeft() {
-  if (!breeding || breeding.eta == null) return null;
-  return Math.max(0, breeding.eta - (performance.now() - breeding.etaAt));
-}
-
-/** The job the slot shows, most important first, or null. Each says its
- *  words (`text`), a word for a bar with no room for them (`short`), and
- *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
- *  `fitJobSlot` chooses among; and a job that can be stopped, what its stop
- *  does, said of the slot's STOP (`stopHere`) and of the one it keeps where
- *  the slot has no room for STOP (`stopThere`). `ticks`: it is said again
- *  every second, as a generation is once it has an estimate, which counts
- *  down between the worker's updates. */
-function slotJob() {
-  // The player's own presses first: a file on its way, and KEEP AS NEW or
-  // ⚡ waiting for an edit.
-  if (lampJobs.has("file") && fileWaits.size) {
-    const text = [...fileWaits.values()].pop();
-    return { kind: "file", text, short: `${text.split(" ")[0]}…` };
-  }
-  if (lampJobs.has("keep")) {
-    const evolving = !!(commitOnSettle && commitOnSettle.evolving);
-    return {
-      kind: "keep",
-      text: "keeping your edit first…",
-      short: "keeping…",
-      title: evolving
-        ? "Your last edit is still on its way. It is kept as new when it lands, and ⚡ evolves from it."
-        : "Your last edit is still on its way. It is kept as new when it lands.",
-    };
-  }
-  if (lampJobs.has("refine")) {
-    const b = breeding || {};
-    const total = b.total || 0;
-    const ticks = b.eta != null;
-    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", short: "⚡ stopping…", icon: "⚡", fill: total ? b.done / total : 0, ticks };
-    const count = total ? ` ${b.done}/${total}` : "…";
-    // "about 40 s" (words.js `jobEta`, tests/words.test.mjs).
-    const left = total && b.done < total ? jobEta(breedLeft()) : "";
-    return {
-      kind: "refine",
-      text: `⚡ breeding${count}${left ? ` · ${left}` : ""}`,
-      short: total ? `⚡${count}` : "⚡ breeding…",
-      icon: "⚡",
-      fill: total ? b.done / total : 0,
-      ticks,
-      stop: total > 0,
-      title: "EVOLVE POOL is breeding a generation beside you, so keep playing.",
-      ...stopSays(["Stop", "EVOLVE POOL’s stop, at EVOLVE,"], "ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end."),
-    };
-  }
-  if (lampJobs.has("refine_from")) {
-    const e = evolvingFrom || {};
-    return {
-      kind: "refine_from",
-      text: `⚡ evolving ${e.name || "this sound"}`,
-      short: "⚡ evolving",
-      icon: "⚡",
-      stop: !!e.stoppable,
-      title: e.stoppable
-        ? "⚡ evolve from this is breeding from the sound you’re playing."
-        : "⚡ evolve from this is breeding from the sound you’re playing, in the engine itself, where it can’t be stopped.",
-      ...stopSays(["Stop", "Stop evolving, in ⚡’s ▾ at PATCH,"], "drops the walk, and nothing is added."),
-    };
-  }
-  if (lampJobs.has("fit")) {
-    return { kind: "fit", text: "refitting your taste map…", short: "refitting…", title: "Redrawing your taste from everything you taught it." };
-  }
-  return null;
-}
+// What runs, its words and its Stop are jobs.js's; the slot, the lamp and the
+// lamp's sheet draw what it says.
+const { lampOn, lampOff, lampLit, fileWait, fileWaitEnd, fileWaiting, slotJob, stopSlotJob } = createJobs({
+  breeding: () => breeding,
+  evolvingFrom: () => evolvingFrom,
+  commitOnSettle: () => commitOnSettle,
+  stopBreeding,
+  stopEvolveFrom,
+  renderJobSlot: () => renderJobSlot(),
+});
 
 // What the job in the slot has taken of the bar, which its own words never
 // give back. They grow and shrink as its estimate counts down, and with them
@@ -5195,13 +5086,6 @@ const jobRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => 
 for (const el of document.querySelectorAll(".menubar > :not(#job-slot)")) jobRoom?.observe(el);
 window.addEventListener("resize", () => fitJobSlot());
 
-/** Stop the job the slot shows, from the slot's STOP or the sheet's. */
-function stopSlotJob() {
-  const job = slotJob();
-  if (!job) return;
-  if (job.kind === "refine") stopBreeding();
-  else if (job.kind === "refine_from") stopEvolveFrom();
-}
 $("job-stop").onclick = stopSlotJob;
 
 // ---------- the lamp opens the job ----------
