@@ -313,15 +313,17 @@ test.describe("every width", () => {
     await goLevel(page, "patch");
     await evolveFrom(page, app);
     await page.evaluate((name) => { document.getElementById("live-label").textContent = name; }, LONG_NAME);
-    const seen = {}, forms = new Set();
+    const seen = {}, forms = new Set(), noStop = [];
     for (let width = 1300; width >= 320; width -= 20) {
       await page.setViewportSize({ width, height: 800 });
       await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
       const { wrong, boxes } = await page.evaluate(LINE, true);
-      seen[width] = [...wrong, ...(boxes["#job-stop"] ? [] : ["no Stop"])];
+      seen[width] = wrong;
+      noStop.push(...["#job-stop"].filter((q) => !boxes[q]).map(() => width));
       forms.add(await page.locator("#job-slot").getAttribute("data-form"));
     }
     expect(Object.entries(seen).filter(([, w]) => w.length)).toEqual([]);
+    expect(noStop, "the widths with no Stop").toEqual([]);
     expect([...forms], "its words, a word, the mark").toEqual(["", "short", "icon"]);
   });
 });
