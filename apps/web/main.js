@@ -2158,7 +2158,7 @@ function firstSound() {
   if (editBack && (editBack.tick != null || savedSession !== "back")) editBack = null;
   if (editBack && !views.ranked.some((r) => r.id === editBack.edit.of)) editSoundGone();
   if (editBack && crashesStarts(editBack.edit)) {
-    note(`That edit to ${nameOf(editBack.edit.of)} didn’t happen: the engine crashed`, { urgent: true });
+    note("Your last edit was dropped: the engine crashed twice with it open.", { urgent: true });
     editBack = null;
   }
   return editBack ? editBack.edit.of : views.ranked[0].id;
@@ -2166,9 +2166,10 @@ function firstSound() {
 /** The sound the saved edit is of is not here: it has left the pool, or its id
  *  is another sound's (two tabs, or a session saved before it joined). The edit
  *  goes, from what is saved too (`editMoved`), and the pool's sound opens as it
- *  is. Nothing is said yet: what is said of both is said here (#713). */
+ *  is. */
 function editSoundGone() {
   editBack = null;
+  note("Your last edit couldn’t come back: its sound is no longer in the pool.", { urgent: true });
 }
 /** A reply about the bench while a saved edit is on its way back. Its sound
  *  open: the edit is laid on it as a redo, so ⌘Z and ↺ take it off again and

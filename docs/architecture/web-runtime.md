@@ -1787,13 +1787,13 @@ or as last kept (`ownTreeJson`), holds none. The undo history is not saved.
   edit's sound is still opening (told by `benchPendingTick`), leaves the edit
   behind: posted then, it would land on the other sound.
 - **What it can cost.** An edit whose sound has left the pool, or whose id is
-  another sound's now, is dropped (`editSoundGone`), with nothing said yet. One
+  another sound's now, is dropped, and a toast says so (`editSoundGone`). One
   the engine refuses, or traps on as it takes it, is dropped at once
   (`editBackRefused`). A crash in other work with the edit on the bench, or on
   its way there, may not be its doing: `engineCrashed` saves it with the crash
   counted, before saving goes off. Brought back, it is saved without the count,
   so a visit that does not crash ends it; there in two crashes running, it is
-  not brought back again, and the start says so in a refused edit's words.
+  not brought back again, and a toast says so.
 
 ### An open reaches the voices early
 

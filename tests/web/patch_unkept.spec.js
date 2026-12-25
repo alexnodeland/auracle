@@ -25,8 +25,8 @@
 //   opened, comes back once more, and not after a second crash running.
 // - An edit is laid back on the sound it is an edit of, never on another that
 //   has its id: two tabs give one id to two sounds, and one of them may be on a
-//   build that saves no edit. It goes, and that sound opens as it is. An edit
-//   saved without its sound's own tree is laid back by its id.
+//   build that saves no edit. It goes, the start says so, and that sound opens
+//   as it is. An edit saved without its sound's own tree is laid back by its id.
 // - A save already due comes while the knobs keep turning.
 // - A sound the player opens while the start is still opening the edit's
 //   stands, and never gets that edit.
@@ -43,6 +43,7 @@ test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: fa
 
 const bar = (page) => page.locator("#pt-editbar");
 const subject = (page) => page.locator("#rack-subject");
+const SOUND_GONE = /^Your last edit couldn’t come back: its sound is no longer in the pool\.$/;
 /** What the browser has saved under `key`, or null. */
 const saved = (page, key) => page.evaluate((key) => new Promise((ok, no) => {
   const req = indexedDB.open("auracle", 1);
@@ -412,6 +413,7 @@ for (const [when, order, set] of [
   const again = await nextVisit(app, context);
   await opened(again);
   await expect(subject(again.page)).toHaveText("Anvil");
+  await again.toast(SOUND_GONE);
   await expect(bar(again.page)).toBeHidden();
   expect(await again.sentCount("edit_set_tree")).toBe(0);
   await expect.poll(() => savedEdit(again)).toBeNull();
@@ -445,14 +447,14 @@ test("a save already due comes while the knobs keep turning", async ({ page, app
   await expect.poll(async () => (await app.sent("save", { after: t }))[0]?._n ?? Infinity).toBeLessThan(last);
 });
 
-/** The sound 99 999 was never asked for, and nothing is said: the app has no
- *  words for it yet. */
-async function goneQuietly(app) {
+/** The sound 99 999 was never asked for, and the start says why the edit is not
+ *  there. */
+async function soundGone(app) {
+  await app.toast(SOUND_GONE);
   expect((await app.sent("edit_begin")).map((m) => m.id)).not.toContain(99_999);
-  expect((await app.toasts()).filter((t) => /edit|replaced/.test(t))).toEqual([]);
 }
 for (const [what, change, heard] of [
-  ["whose sound has left the pool", { of: 99_999 }, goneQuietly],
+  ["whose sound has left the pool", { of: 99_999 }, soundGone],
   ["this build's engine refuses", { tree: '{"root":{"NoSuchModule":{}}}' }, (app) => app.toast(/^That edit to Glass Pad didn’t happen: /)],
 ]) test(`an edit ${what} is lost alone: the start and the session are as they were`, async ({ page, app }) => {
   await app.boot();
@@ -512,7 +514,7 @@ for (const [when, op, laid] of [
   visit = await crashes(await crashes(visit));
   // Two running: the start after goes without it, whole.
   visit = await nextVisit(visit, context);
-  await visit.toast(/^That edit to Glass Pad didn’t happen: the engine crashed/);
+  await visit.toast(/^Your last edit was dropped: the engine crashed twice with it open\.$/);
   await visit.filled();
   await opened(visit);
   expect(await visit.sentCount("edit_set_tree")).toBe(0);
