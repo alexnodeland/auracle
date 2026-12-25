@@ -127,8 +127,8 @@ step moves what it keeps out of `main.js` before it changes it.
 | 1: the limit, the check on a move, `ink.js`, `num.js`, and `dom.js` with what `main.js` had | #690 | Built |
 | 1: the other modules give up their own makers | #690 | Next |
 | 2: the module table, the knobs' units, the cables' routes and words | #690 | Built |
-| 2: the rack's layout, the patch's tree and the structural budget | #690 | Next |
-| 3 to 6 | #690 | After it |
+| 2: the rack's layout, the patch's tree and the structural budget | #690 | Built |
+| 3 to 6 | #690 | Next |
 
 ## As built
 
@@ -174,3 +174,25 @@ step moves what it keeps out of `main.js` before it changes it.
 - **Held to the engine.** `tests/worker/modules.test.mjs` has the engine open
   every module of the table, and `knobs.test.mjs` beside it reads every knob
   the engine says there is. A module or a site the grammar renames fails there.
+
+### Step 2, the rest of the pure rules
+
+- `layout.js` (how big a plate is, where its knobs and its lane stand on it,
+  the three arrangements, and what a layout placed by hand is worth to a patch)
+  and `tree.js` (the patch's tree by its keys, what an edit leaves of it, and
+  how near it is to the engine's ceilings). 57 statements left `main.js`, 458
+  lines of code, and arrived unchanged; two more, the heights of AUDIO IN's and
+  CAPTURE's lanes, came from the files that draw them. `main.js` is at 16,732
+  lines and 299 `let`s.
+- **What had to be handed over first.** The rack a stored layout is measured
+  against, the frame and what is drawn in it, and the ceilings a refusal is read
+  against.
+- **Held to the engine.** `tests/worker/rack.test.mjs`: the walk's keys are the
+  engine's, each edit opens as the page left it, a patch opens at each ceiling
+  and is refused past it with the page's own counts, and no plate covers another
+  in any layout of what it deals.
+- **Left for the step that owns their state.** What draws the step lane and the
+  budget's readout; the layouts placed by hand (`ffStore`, `ffPlaces`); the
+  bench's tree (`nodeAtKey`, `modAtKey`); the shelf's fragments and what they
+  are called (`fragLabel`, `fragParamStrip`, `repairFrag`); the outline of a
+  module in hand (`ghostModule`).

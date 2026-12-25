@@ -1020,8 +1020,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
 (`buildRack`), so every hook on it (`g.mod-group[data-key]`, `[data-addr]`,
 `.jack`, the motion system's records) is unchanged:
 
-- **The plates** are drawn at the specimen's scale: `PLATE_W` steps 84–240
-  with one row of up to four knobs (`PLATE_COLS`), a 30-unit head
+- **The plates** are drawn at the specimen's scale (their sizes and places
+  are `layout.js`'s): `PLATE_W` steps 84–240 with one row of up to four knobs (`PLATE_COLS`), a 30-unit head
   (`PLATE_HEAD`), 56-unit rows (`KNOB_ROW`), 22-unit knobs (`KNOB_R` 11),
   56 units between layers (`LAYER_GAP`), and a fit that stops at 1.25×
   (`FIT_MAX`), so a four-module patch opens near 1× at 1440 px and its rack
