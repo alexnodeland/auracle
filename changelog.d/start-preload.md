@@ -2,11 +2,10 @@
 
 - **The page asks for the engine as it opens, ahead of what your first screen
   can do without.** The engine is the largest file of a start, and the loading
-  screen waits for it. It was asked for last, behind files nothing on the first
-  screen uses. Over a 1.6 Mbit/s connection with a 150 ms round trip, the first
-  sound is ready about half a second sooner, after 14.3 s, on our stand-in for a
-  2018 MacBook Air. A return visit, with the files already kept by your browser,
-  changes little.
+  screen waits for it. It was asked for last, behind files that can wait. Over a
+  1.6 Mbit/s connection with a 150 ms round trip, the first sound is ready about
+  half a second sooner, after 14.3 s, on our stand-in for a 2018 MacBook Air. A
+  return visit, with the files already kept by your browser, changes little.
 
 ### Fixed: Safari downloads the engine once
 
