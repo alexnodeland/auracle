@@ -69,7 +69,7 @@ function typing(target) {
 export function createShell(host = {}) {
   const levels = new Map(); // level -> { el, anchor }
   let cur = null;
-  // A motion token's length now (main.js `motionMs`): 0 under reduced motion.
+  // A motion token's length now (ink.js `motionMs`): 0 under reduced motion.
   const ms = (name) => (host.motionMs ? host.motionMs(name) : 0);
 
   /** A level, the section that shows it, and `anchor()`: where the level

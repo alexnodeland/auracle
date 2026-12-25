@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MODULES, VIEWS, NO_VIEW, ENGINE_SPECS, EVERYWHERE, SECTIONS, headings, hunks, sectionsTouched, viewsOf, select, suite } from "./changed.mjs";
+import { MODULES, APP_HELPERS, VIEWS, NO_VIEW, ENGINE_SPECS, EVERYWHERE, SECTIONS, headings, hunks, sectionsTouched, viewsOf, select, suite } from "./changed.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -68,6 +68,15 @@ test("the move between the levels runs its own spec when any module it is drawn 
   // shell.js plays the move, levels.js holds its rules, vessel.js says
   // where a face is drawn (`shownBox`, where the face lands).
   for (const f of ["apps/web/shell.js", "apps/web/levels.js", "apps/web/vessel.js"]) assert.ok(pick([f]).specs.includes("shell_zoom.spec.js"), f);
+});
+
+test("a helper every view is made with runs each view's sample and the start, in CI and here", () => {
+  for (const f of APP_HELPERS) {
+    for (const views of [false, true]) {
+      const got = pick([f], { views });
+      assert.deepEqual([got.specs, got.wide], [[...samples, "boot_modules.spec.js"].sort(), []], f);
+    }
+  }
 });
 
 test("the parts' script, styles and page each run the parts' spec, and nothing else", () => {
@@ -197,10 +206,11 @@ test("every name in the maps is a spec file that exists, and each sample is its 
   for (const s of [...NO_VIEW, ...ENGINE_SPECS]) assert.ok(SPECS.includes(`${s}.spec.js`), `${s} is no spec`);
 });
 
-test("every app script reaches some spec: a module named in MODULES, or a file that reaches every level", () => {
+test("every app script reaches some spec: a module named in MODULES, a helper, or a file that reaches every level", () => {
   const scripts = readdirSync(join(ROOT, "apps/web")).filter((f) => f.endsWith(".js")).map((f) => `apps/web/${f}`);
-  const unmapped = scripts.filter((f) => !MODULES[f] && !EVERYWHERE.test(f));
+  const unmapped = scripts.filter((f) => !MODULES[f] && !APP_HELPERS.includes(f) && !EVERYWHERE.test(f));
   assert.deepEqual(unmapped, [], "a new app module selects no spec: name the specs that exercise it in changed.mjs's MODULES");
+  assert.deepEqual(APP_HELPERS.filter((f) => !scripts.includes(f)), []);
 });
 
 test("the real main.js's headings are read: some name a view, and some reach every view", () => {
