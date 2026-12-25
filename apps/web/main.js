@@ -3379,7 +3379,7 @@ worker.onmessage = (e) => {
         hand,
         lampOff: () => lampOff("fit"),
         // The fit a taste file asked for is still out (its lamp is lit).
-        stillFitting: () => { fitting = lampJobs.has("fit"); },
+        stillFitting: () => { fitting = lampLit("fit"); },
         learned: () => {
           fitting = false;
           // The meter's refit has landed: now, and not when it was sent, it
@@ -4982,6 +4982,10 @@ function fileWaitEnd(kind) {
   if (!fileWaits.delete(kind)) return;
   lampOff("file");
 }
+/** Is a file of this kind on its way? */
+function fileWaiting(kind) {
+  return fileWaits.has(kind);
+}
 // Long work has one home: the slot in the menu bar, left of the sound in hand. It
 // shows only while something long runs — "⚡ breeding 3/10 · about 40 s",
 // "⚡ evolving Glass Pad", "refitting your taste map…" — with **stop** where
@@ -5000,6 +5004,10 @@ function lampOff(job) {
   if (n > 0) lampJobs.set(job, n);
   else lampJobs.delete(job);
   renderJobSlot();
+}
+/** Does a job of this kind run? */
+function lampLit(job) {
+  return lampJobs.has(job);
 }
 
 /** A stoppable job's sentence for its title, naming the STOP it has in the
@@ -23855,7 +23863,7 @@ function sayPatchOpening(file) {
 }
 /** The sidecar is read: its own name, where it has one. */
 function namePatchOpening(data) {
-  if (fileWaits.has("patch") && data && typeof data.name === "string" && data.name.trim()) {
+  if (fileWaiting("patch") && data && typeof data.name === "string" && data.name.trim()) {
     fileWait("patch", `Opening ${data.name.trim()}…`);
   }
 }
