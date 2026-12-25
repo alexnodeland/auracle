@@ -5,8 +5,11 @@
 // lift sends one, and most of the app is pressed by a click: so a hand holding
 // a chord left the other hand no buttons (#726). `pressBesideFingers` sends the
 // click that is missing. A tap by itself is the browser's, as ever.
-// And what a press was for: `pressedOn` says what a button meant when it began.
-// main.js only starts it; tests/taps.test.mjs holds the rule.
+// And what a press was for: `pressedOn` says what a button meant when it began,
+// and holds a button that may change under its press to one click for each.
+// The one place for all three: main.js starts the first and asks the second,
+// parts.js's main action is held by the third, and `eatTapClick` stops what a
+// press leaves behind it for all of them. tests/taps.test.mjs has the rules.
 
 /** A finger that has gone this far is drawing, scrolling or turning. */
 const SLOP_PX = 10;
@@ -83,37 +86,104 @@ export function pressBesideFingers(win = window) {
       for (const o of f.beside) if (o.control && o.control === f.control) o.answered = true; // two fingers on it: one press
       const what = f.control || f.target, again = last?.what === what && f.at - last.at < DOUBLE_MS;
       last = { what, at: e.timeStamp, n: again ? last.n + 1 : 1 };
-      f.target.dispatchEvent(new win.PointerEvent("click", { bubbles: true, cancelable: true, composed: true, view: win, detail: last.n, clientX: t.clientX, clientY: t.clientY, pointerType: "touch" }));
-      eatTapClick(t.clientX, t.clientY, win); // should the browser send one after all
+      press(f.target, t, last.n, win);
     }
   });
+}
+
+/** One click on `on`, for a press let go at `at`, the `n`th in a row there; and
+ *  none of the browser's own after it. */
+function press(on, at, n, win) {
+  on.dispatchEvent(new win.PointerEvent("click", { bubbles: true, cancelable: true, composed: true, view: win, detail: n, clientX: at.clientX, clientY: at.clientY, pointerType: at.pointerType ?? "touch" }));
+  eatTapClick(at.clientX, at.clientY, win);
 }
 
 /** What a click on `button` meant: `now()` as its press began, whatever it has
  *  come to since (another finger, or a reply, may change it under a press). A
  *  key held down goes on meaning what its first stroke did, and a double
  *  click's second click what its first did. A click no press sent (the app's
- *  own `click()`, a screen reader's) means what `now()` says. */
-export function pressedOn(button, now) {
-  let began = null, first, last = null;
-  button.addEventListener("pointerdown", () => { began = { on: now() }; });
-  button.addEventListener("pointercancel", () => { began = null; });
+ *  own `click()`, a screen reader's) means what `now()` says.
+ *
+ *  `onRelease` is for a button that may change under its press, as the main
+ *  action does: see `pressOnRelease`. */
+export function pressedOn(button, now, { onRelease = false } = {}) {
+  let began = null, first, key = null, last = null;
+  if (onRelease) pressOnRelease(button, () => { began = null; });
+  button.addEventListener("pointerdown", (e) => { if (!e.button) began = { on: now(), by: e.pointerId }; });
+  button.addEventListener("pointercancel", (e) => { if (began?.by === e.pointerId) began = null; });
   button.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     if (!e.repeat) first = now();
-    began = { on: first };
+    key = { on: first };
   });
   return (click) => {
-    if (!click.isTrusted && !click.detail) return now(); // and a press still going on is not over
+    if (!click.detail) { // a key's, or no press's: a pointer's still going on is not over
+      const by = key;
+      key = null;
+      return by ? by.on : now();
+    }
     if (click.detail < 2) last = began ? began.on : now();
     began = null;
     return last;
   };
 }
 
+/** Press `button` as it is let go, with one click of ours: the browser sends
+ *  none beside another finger, none (for a mouse) once the words that were
+ *  pressed are gone, and one to somewhere else once the button has shrunk from
+ *  under the hand. So a press counts that ends on the button, or where the
+ *  button was as it began; `missed` hears of one that didn't. The last finger
+ *  on it is the one that presses, so one whose end never comes holds nothing
+ *  up. The click is a press like any other to the page, which takes the
+ *  keyboard off the button and shuts what it is outside of. A key's is the
+ *  browser's own, once however long it is held. */
+function pressOnRelease(button, missed) {
+  const page = button.ownerDocument, win = page.defaultView;
+  let by = null, touched = false, letGo = () => {};
+  button.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    const over = new AbortController(), on = { capture: true, passive: true, signal: over.signal };
+    const was = button.getBoundingClientRect();
+    // As wide as the button, and as far as the touch area it was pressed on.
+    const inside = (v, from, to, down) => v >= Math.min(from, down) && v <= Math.max(to, down);
+    let beside = false;
+    by = e;
+    touched ||= e.pointerType !== "mouse";
+    const done = (u) => {
+      if (u.pointerId !== e.pointerId) return;
+      over.abort();
+      const mine = by === e, rested = beside && u.timeStamp - e.timeStamp > LONGEST_MS;
+      if (mine) by = null;
+      const there = button.contains(page.elementFromPoint(u.clientX, u.clientY)) || (inside(u.clientX, was.left, was.right, e.clientX) && inside(u.clientY, was.top, was.bottom, e.clientY));
+      letGo(); // what stops another finger's click would stop this one's too
+      if (mine && u.type === "pointerup" && there && !rested) return void press(button, u, 1, win);
+      if (mine) missed();
+      if (u.type !== "pointerdown") letGo = eatTapClick(u.clientX, u.clientY, win); // that one is the next press
+    };
+    // The same mouse's next press is an end too, should its own never come (a
+    // dialog over it). A Mac's Ctrl-click opens a menu, and is no press.
+    for (const t of ["pointerup", "pointercancel", "pointerdown", ...(e.pointerType === "mouse" ? ["contextmenu"] : [])]) page.addEventListener(t, done, on);
+    page.addEventListener("touchstart", (t) => { beside ||= t.touches.length > 1; }, on);
+  });
+  // Stopped here, a finger's tap sends nothing more: no click, and no
+  // mousedown to put the keyboard in a field that has just come under it.
+  button.addEventListener("touchend", (e) => {
+    if (touched && e.cancelable) e.preventDefault();
+    touched = e.targetTouches.length > 0;
+  });
+  // Its repeats would press what its action has put the keyboard on.
+  button.addEventListener("keydown", (e) => {
+    if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+    const up = new AbortController(), on = { capture: true, signal: up.signal };
+    page.addEventListener("keydown", (k) => { if (k.repeat && k.key === e.key) { k.preventDefault(); k.stopImmediatePropagation(); } }, on);
+    page.addEventListener("keyup", () => up.abort(), on);
+  });
+}
+
 /** The click a press makes after its release at (x, y), when the press has
- *  already been answered: taken, once, wherever it lands; the next press, or a
- *  moment, lets it go. A click with no count is a key's, or the app's own. */
+ *  already been answered: taken, once, wherever it lands; the next press, a
+ *  moment, or what this returns lets it go. A click with no count is a key's,
+ *  or the app's own. */
 export function eatTapClick(x, y, win = window) {
   const eat = (c) => {
     if (!c.detail || Math.hypot(c.clientX - x, c.clientY - y) > SLOP_PX) return;
@@ -128,4 +198,5 @@ export function eatTapClick(x, y, win = window) {
   win.addEventListener("click", eat, true);
   win.addEventListener("pointerdown", done, true);
   win.setTimeout(done, 800);
+  return done;
 }

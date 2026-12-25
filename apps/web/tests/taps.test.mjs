@@ -162,7 +162,7 @@ test("a press means what it was for as it began, through a key's repeats and a d
   hear("pointerdown"); up = "fifth";
   assert.equal(click(1, false), "fourth", "a second finger's, which this file sends");
   hear("pointerdown"); hear("pointercancel"); up = "sixth";
-  assert.equal(click(0), "sixth", "a press the browser took back");
+  assert.equal(click(1), "sixth", "a press the browser took back, and then a screen reader's");
 });
 
 test("a click the browser sends for that tap after all is stopped, once, there, and only until the next press or 800 ms", () => {
