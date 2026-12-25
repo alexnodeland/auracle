@@ -47,7 +47,7 @@ test("boot asks for its modules together, and each once under the build's stamp"
   expect(unstamped, "scripts asked for without the build's stamp").toEqual([]);
   // …and once: the faces were drawn by a second copy of faces.js and vessel.js,
   // and the helpers and the rules are what other modules want (ADR-030).
-  for (const name of ["faces", "vessel", "dom", "ink", "num", "modules"]) {
+  for (const name of ["faces", "vessel", "dom", "ink", "num", "patch", "words", "modules", "knobs"]) {
     expect(asked.filter((u) => u.startsWith(`/${name}.js`)), `${name}.js is asked for once`).toHaveLength(1);
   }
 });

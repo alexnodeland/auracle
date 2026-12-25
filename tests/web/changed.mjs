@@ -38,6 +38,8 @@ const ROOT = join(HERE, "..", "..");
 export const MODULES = {
   "apps/web/perform.js": ["perform_", "pad_keys", "responsive"],
   "apps/web/patch.js": ["patch_"],
+  // What a knob reads as: on the rack and in PERFORM's hood, and with SYNC on.
+  "apps/web/knobs.js": ["patch_truth", "patch_cables", "patch_canvas", "patch_editing", "patch_keys", "perform_truth", "perform_fits", "perform_dials"],
   // The module table: the catalog, the ⋯ menus, what an edit builds and what
   // the rack prints on a jack.
   "apps/web/modules.js": ["patch_catalog", "patch_editing", "patch_from_nothing", "patch_guess", "patch_model_view", "patch_truth"],

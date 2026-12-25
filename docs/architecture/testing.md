@@ -104,7 +104,7 @@ it between visits; without it the stores are off): what needs the rest stays
 in the browser. A behaviour that moves here leaves its spec a check of the
 page's wiring, or nothing where another spec already holds that.
 `tests/worker/engine.mjs` is the engine alone, with no worker around it, for
-the tests that hold a rule the page keeps (`apps/web/modules.js`) to the
+the tests that hold a rule the page keeps (`modules.js`, `knobs.js`) to the
 engine it describes.
 `apps/web/tests/worker-lanes.test.mjs` and `worker-perform-replies.test.mjs`
 still lift the worker's functions over a stub engine: milliseconds, and an
@@ -127,6 +127,7 @@ engine that traps on demand.
 | `tests/worker/faces.test.mjs` | A pool member's face asked for during PERFORM's measurement is answered from the engine's memo, with nothing left pending, before the measurement's next render |
 | `tests/worker/locks.test.mjs` | ⚡ under PATCH's locks (#668), from a picked sound on a taught session: after LOCK KNOBS (the page's own rule, `lockKnobsAddrs`) a child comes back with every module and every locked knob as they were, something added, and other samples; with every address locked it answers `no_move`; with every knob locked and no module, as a session saved before #668 asks, a child is never the seed's own sound |
 | `tests/worker/modules.test.mjs` | The page's module table (`apps/web/modules.js`) against the engine: every module a structural edit may place, and none it may not; each one's fragment opens as the module the table says it is, with nothing the page wrote dropped; its inputs in the table's order; and a mod slot where the table names one, and nowhere else |
+| `tests/worker/knobs.test.mjs` | What a knob reads as (`apps/web/knobs.js`) against the knobs the engine says each module has: every one reads as something all along its travel, and the ones with a unit have it at the engine's address |
 
 ## The local loop
 
