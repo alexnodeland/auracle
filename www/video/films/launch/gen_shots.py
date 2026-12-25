@@ -48,7 +48,7 @@ INIT = (
 
 K = lambda i: f".pf-knob[data-i='{i}']"  # noqa: E731
 BRIGHT, WANDER = K(0), K(7)
-PAD = lambda n: f".pf-pad:has-text('{n}')"  # noqa: E731
+PAD = lambda n: f"[data-pad={n.lower()}]"  # noqa: E731
 WSUB = "document.querySelector(\".pf-knob[data-i='7'] .pf-k-sub\").textContent"
 STATUS = "document.querySelector('.pf-status').textContent"
 KNOBS = "[...document.querySelectorAll('.pf-knob')].slice(0, 6).map((k) => k.getAttribute('aria-valuetext')).join(' | ')"
@@ -134,9 +134,9 @@ shots.append({
 shots.append({
     "id": "l-offer", "beat": "offer", "pre": 1.0, "own_setup": True,
     "setup": TAUGHT_SETUP + perform() + [SUBS, HOOD, HEAD, FACE_A, CHROME],
-    "marks": {"offer": ".pf-pad.primary", "take": PAD("Take"), "pass": PAD("Pass"), "well": ".pf-well"},
+    "marks": {"offer": "[data-pad=offer]", "take": PAD("Take"), "pass": PAD("Pass"), "well": ".pf-well"},
     "actions": [
-        {"at": "offer1:Press", "op": "click", "sel": ".pf-pad.primary"},
+        {"at": "offer1:Press", "op": "click", "sel": "[data-pad=offer]"},
         {"at": "offer1:Press+0.2", "op": "until", "sel": ".pf-offer.ready", "ms": 90000, "stamp": "ready"},
         {"at": "@ready+0.4", "op": "log", "name": "offer", "js": "document.querySelector('.pf-offer-body')?.textContent || ''"},
         {"at": "@ready+0.4", "op": "log", "name": "face b", "js": "document.querySelector('.pf-offer .face')?.src || ''"},

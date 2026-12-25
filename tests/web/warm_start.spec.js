@@ -35,6 +35,8 @@
 const fs = require("fs");
 const path = require("path");
 const { test, expect, runCommand } = require("./fixtures");
+/** TEACH IT once three are picked, as parts.css paints a screen's own act: --phos-b. */
+const FILLED = "rgb(255, 180, 84)";
 
 /** What the warm start shows wrong on the screen it is on: SKIP or the button
  *  outside the window or under something, a ▶ over its card's words, the last
@@ -147,12 +149,12 @@ for (const [width, height] of [[390, 844], [375, 667], [667, 375]]) {
       await items.nth(4).tap();
       await expect(go).toHaveText("1 more");
       await expect(go).toBeDisabled();
-      await expect(go).not.toHaveClass(/\blit\b/);
+      await expect(go).toHaveCSS("border-top-style", "dashed");
       // The third lights it, on the screen.
       await items.nth(8).tap();
       await expect(go).toHaveText("teach it");
       await expect(go).toBeEnabled();
-      await expect(go).toHaveClass(/\blit\b/);
+      await expect(go).toHaveCSS("background-color", FILLED);
       await expect.poll(() => page.evaluate(WARM_ON_SCREEN)).toEqual([]);
     });
   });
@@ -216,7 +218,7 @@ test("the warm start run again starts with no card picked and teaches the three 
   await expect(go).toHaveText("pick any three");
   await expect(go).toBeDisabled();
   // The last deal's three lit TEACH IT; this deal's has none.
-  await expect(go).not.toHaveClass(/\blit\b/);
+  await expect(go).toHaveCSS("border-top-style", "dashed");
 
   // One card is one of three…
   await items.nth(0).click();
@@ -229,7 +231,7 @@ test("the warm start run again starts with no card picked and teaches the three 
   await expect(picked).toHaveCount(3);
   await expect(go).toHaveText("teach it");
   await expect(go).toBeEnabled();
-  await expect(go).toHaveClass(/\blit\b/);
+  await expect(go).toHaveCSS("background-color", FILLED);
 
   // TEACH IT teaches these three, not the last deal's: 18 more picks.
   const names = await picked.locator(".wi-name").allTextContents();

@@ -588,7 +588,7 @@ export function createPerform(host) {
   const nameEl = el("div", "pf-name", "·");
   // Share: the sound's card as a picture (⋯ › Download as a picture, the
   // card), the one share the app has.
-  const shareBtn = el("button", "pf-share util-btn");
+  const shareBtn = el("button", "pf-share");
   shareBtn.type = "button";
   shareBtn.setAttribute("aria-label", "Share this sound as a picture");
   shareBtn.title = "Share: download the sound’s card as a picture";
@@ -3918,10 +3918,11 @@ export function createPerform(host) {
   // from the keyboard as a click. `kbd` is its printed key, drawn from
   // `data-key` (style.css) so its words stay its name; `keys` says the same
   // to assistive tech.
-  function pad(key, label, hint, onDown, onUp, { parent = pads, cls = "pf-pad", kbd = "", keys = "" } = {}) {
+  function pad(key, label, hint, onDown, onUp, { parent = pads, cls = "btn flat caps", kbd = "", keys = "" } = {}) {
     const b = el("button", cls, label);
     b.type = "button";
     b.title = hint;
+    b.dataset.pad = key;
     if (kbd) b.dataset.key = kbd;
     if (keys) b.setAttribute("aria-keyshortcuts", keys);
     b.addEventListener("pointerdown", (e) => {
@@ -4157,7 +4158,7 @@ export function createPerform(host) {
   // face stays drawn, dimmed, behind the other two. Esc while PERFORM shows,
   // or the mode's own button again, puts the face back.
   let wellMode = "face";
-  const xyBtn = el("button", "pf-xy-btn util-btn", "XY");
+  const xyBtn = el("button", "pf-xy-btn", "XY");
   xyBtn.type = "button";
   xyBtn.title = "XY pad: two controls under one finger";
   xyBtn.setAttribute("aria-pressed", "false");
@@ -4375,7 +4376,7 @@ export function createPerform(host) {
   // in the vessel's own coordinates, left to fade like phosphor (`stageDraw`).
   // Nothing moves without sound. Space plays and the keys play, as
   // everywhere; ⇧F or Esc leaves. Not a modal: it asks nothing.
-  const stageBtn = el("button", "pf-stage-btn util-btn");
+  const stageBtn = el("button", "pf-stage-btn");
   stageBtn.type = "button";
   stageBtn.title = platformKeys("Stage mode · ⇧F");
   stageBtn.setAttribute("aria-label", platformKeys("Stage mode (⇧F)"));
@@ -5085,18 +5086,16 @@ export function createPerform(host) {
   // head's moved bar (`paintMoved`), shown exactly when there is something
   // to keep or to go back from. ↵ and ⇧⌫ (ADR-018).
   movedBar.append(el("span", "pf-moved-w mono", "moved"));
-  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", keep, null, { parent: movedBar, cls: "pf-mv pf-keep", kbd: "↵", keys: "Enter" });
-  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", back, null, { parent: movedBar, cls: "pf-mv pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
+  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", keep, null, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
+  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", back, null, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
   // The pad row: Wander (built with the deck), then the model's three acts
   // on B and a pass. The printed keys are ADR-018's.
-  pad("offer", "Offer", "Grow a variant from here into B · N", () => requestOffer(), null, { kbd: "N", keys: "N" });
-  // The one gesture no other instrument has; it reads as the primary.
-  padEls.offer.classList.add("primary");
+  pad("offer", "Offer", "Grow a variant from here into B · N", () => requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
   pad("peek", "Peek", "Hold to hear the offer; let go to come back · hold B", peekOn, peekOff, { kbd: "B", keys: "B" });
   pad("take", "Take", "Make the offer in B your sound · ⇧↵", take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
   // A pass on B without growing another (Next is a pass and an Offer):
   // recorded as Next's pass is, once B has been heard, with its UNDO.
-  pad("pass", "Pass", "Pass on the offer in B without growing another", () => passOffer(), null, { cls: "pf-pad pf-pass" });
+  pad("pass", "Pass", "Pass on the offer in B without growing another", () => passOffer());
   // What OFFER's press does beyond its name, on a line of its own under the
   // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
   // twice the height of PEEK, TAKE and PASS (#520). The line keeps its height

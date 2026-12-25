@@ -125,11 +125,14 @@ html.glass {
   border-radius: 999px;
   transition: transform var(--d-press) var(--e-settle), background-color var(--d-state);
 }
-.btn:active, .capsule:active, .running:active { transform: scale(0.97); }
+.btn:is(:active, .down), .capsule:active, .running:active { transform: scale(0.97); }
 .btn.round { width: var(--ctl); padding: 0; }
 .btn.small { height: var(--ctl-s); padding: 0 var(--s3); }
 .btn.small.round { width: var(--ctl-s); padding: 0; }
 .btn svg, .capsule svg, .running svg { flex: none; }
+/* A sign iOS would draw as a colored picture (⚡, ◼) is drawn here instead, in
+   the button's own ink. ▶ and the arrows come from the font there, as typed. */
+.sign { display: block; width: 14px; height: 14px; fill: currentColor; }
 .btn[hidden] { display: none; }
 
 /* ── the one Close ──
@@ -156,6 +159,22 @@ html.glass {
   clip-path: polygon(11% 0, 50% 39%, 89% 0, 100% 11%, 61% 50%, 100% 89%, 89% 100%, 50% 61%, 11% 100%, 0 89%, 39% 50%, 0 11%);
 }
 
+/* ── on a panel ──
+   Most buttons stand on a panel, a card or a message and float over nothing:
+   the same capsule, with no light, shadow or glass. It is solid, so its words
+   read as well over a face as beside it. */
+.btn.flat {
+  background: var(--panel-hi);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--white-13);
+  box-shadow: var(--ring);
+}
+/* Whose act it is: green plays a sound, amber is the model's. The words say it
+   too. */
+.btn.is-yours { color: var(--phos-a); }
+.btn.is-offer { color: var(--phos-b); }
+
 /* Amber is the model's: the filled one is always something it acts on or
    learns from, and there is one on screen at a time. */
 .btn.go {
@@ -166,17 +185,37 @@ html.glass {
   color: var(--evolve-ink);
   box-shadow: var(--ring), inset 0 1px 0 var(--white-35), var(--cast);
 }
+/* One act in two parts, side by side in one capsule: the act, and what sets it
+   up. Where the act is refused the other half is still there to press, and
+   the amber goes from both. */
+.split { position: relative; display: inline-flex; flex: none; gap: 1px; }
+.split > .btn, .split > :first-child .btn { border-radius: 999px 0 0 999px; }
+.split > .btn:nth-child(2) { width: var(--ctl); padding: 0; border-radius: 0 999px 999px 0; }
+.split:has(.btn.go:disabled) > .btn.go { background: var(--panel-hi); border-color: var(--white-13); color: var(--silk); box-shadow: var(--ring); }
 /* Refused, but it says why when it is pressed: so it stays, and stays a
-   button (`aria-disabled`, never `disabled`). */
-.btn[aria-disabled="true"] {
+   button (`aria-disabled`). One that is `disabled` looks the same; its title,
+   or a line beside it, says why. */
+.btn:is(:disabled, [aria-disabled="true"]) {
   border: 1px dashed var(--float-no);
   box-shadow: var(--ring);
   color: var(--float-ink);
 }
-.btn[aria-pressed="true"] { color: var(--phos-a); border-color: var(--phos-a-dim); }
-/* The line under a button that is on, a half that is pressed and the place
-   you are at: 3:1 against everything behind it. */
-.btn[aria-pressed="true"]::before, .btn.text:not(.fold)[aria-expanded="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
+.btn.go:is(:disabled, [aria-disabled="true"]) { background: var(--panel-hi); }
+.btn:disabled { transform: none; cursor: default; }
+/* Before your picks have taught the model a filled one is a guess: dashed
+   amber, and it can be pressed (ADR-012). */
+.btn.go.untaught { background: none; border: 1px dashed var(--phos-b-dim); color: var(--phos-b); box-shadow: var(--ring); }
+/* At work: its own progress bar, whose fill its screen draws. */
+.btn.go.breeding { background: var(--panel-hi); border: 1px solid var(--white-13); color: var(--phos-b); }
+.btn:is([aria-pressed="true"], .playing, .lit) { color: var(--phos-a); border-color: var(--phos-a-dim); }
+/* Its sound is still rendering; and pressed while it is: it plays when it
+   comes. */
+.btn.rendering { color: var(--phos-a-dim); }
+.btn.pending { color: var(--phos-b); border: 1px dotted var(--phos-b); }
+/* The line under a button that is on (`.lit`: what it opens holds something
+   that is), plays or has opened something, a half
+   that is pressed and the place you are at: 3:1 against everything behind it. */
+.btn:is([aria-pressed="true"], .playing, .lit)::before, .btn:not(.fold)[aria-expanded="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -186,7 +225,7 @@ html.glass {
   border-top: 2px solid currentColor;
   border-radius: 1px;
 }
-.btn[aria-pressed="true"]::before { bottom: 4px; }
+.btn:not(.text, .small):is([aria-pressed="true"], [aria-expanded="true"], .playing, .lit)::before { bottom: 4px; }
 /* style.css lifts what holds a state over the app's toasts. A part stays in
    the layer its screen puts it in. */
 .btn[aria-pressed], .segment button[aria-pressed] { z-index: auto; }
@@ -229,7 +268,13 @@ html.glass {
    (RFC-012, decided 2). Its own step takes `caps` off its buttons, and the
    last of those steps takes this rule. */
 .btn.caps { font: 600 var(--t-label) / 1.2 var(--font-silk); letter-spacing: 0.06em; text-transform: uppercase; }
-.btn kbd { font: var(--t-label) var(--font-mono); letter-spacing: 0; text-transform: none; padding: 0 var(--s1); border: 1px solid var(--white-13); border-radius: var(--r1); }
+/* The key that presses it; from `data-key` where it is no part of its name. A
+   finger has none, and its ::after is the touch area. */
+@media not all and (pointer: coarse) {
+  .btn kbd, .btn[data-key]::after { font: var(--t-label) var(--font-mono); letter-spacing: 0; text-transform: none; padding: 0 var(--s1); border: 1px solid var(--white-13); border-radius: var(--r1); }
+  .btn[data-key]::after { content: attr(data-key); }
+  .btn.go kbd, .btn.go[data-key]::after { border-color: var(--evolve-edge); }
+}
 
 /* ── a switch between two halves, and the bar of places ── */
 .segment, .places {
@@ -386,8 +431,8 @@ div.running > .stop::after { content: ""; position: absolute; inset: 0; border-r
 .field::placeholder { color: var(--silk-dim); opacity: 1; }
 
 @media (hover: hover) {
-  .btn:not(.go):hover, .capsule:hover, .running:hover { border-color: var(--white-35); }
-  .btn.go:hover { background: var(--evolve-hi); }
+  .btn:not(.go, :disabled):hover, .capsule:hover, .running:hover { border-color: var(--white-35); }
+  .btn.go:not(:disabled, [aria-disabled="true"], .untaught):hover { background: var(--evolve-hi); }
   .btn.close:hover { border-color: transparent; color: var(--silk); }
   .btn.text:not(:disabled, [aria-disabled="true"]):hover { border-color: transparent; background: var(--panel-hi); }
   .btn.text:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]):hover { color: var(--silk); }
@@ -410,6 +455,9 @@ div.running > .stop::after { content: ""; position: absolute; inset: 0; border-r
     inset: calc((var(--ctl) - var(--reach)) / 2 - 1px);
   }
   .btn:is(.small, .close)::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
+  /* On a panel a word is a finger wide itself, so two can stand side by side. */
+  .btn:is(.flat, .go):not(.round) { min-width: var(--reach); }
+  .btn:is(.flat, .go):not(.round)::after { inset-inline: 0; }
   /* The buttons in a box have the box's area between them: ▶ to its start, and
      the other from where ▶'s ends. */
   div.capsule::after, div.running::after { content: none; }
@@ -421,8 +469,8 @@ div.running > .stop::after { content: ""; position: absolute; inset: 0; border-r
   /* Nothing is drawn round its words, so its width can be a finger's own, and
      two of them can stand side by side. */
   .btn.text { min-width: var(--reach); }
-  .btn.text::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px) -1px; }
-  .btn kbd { display: none; } /* no keys to press */
+  .btn.text::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px) 0; }
+  .btn kbd { display: none; }
   .group:has(> .btn:is(.small, .close)) { gap: calc(var(--reach) - var(--ctl-s)); }
   .segment button::after, .places button::after {
     content: "";

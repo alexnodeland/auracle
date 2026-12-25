@@ -34,11 +34,11 @@ test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow"
   const p0 = await picks();
   await page.keyboard.down("a");
   const grow = async () => {
-    await page.locator(".pf-pad", { hasText: /^(Offer|Next)$/ }).click();
+    await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
     await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   };
   const peek = async () => {
-    const b = await page.locator(".pf-pad", { hasText: "Peek" }).boundingBox();
+    const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down(); await page.waitForTimeout(HEARD_MS); await page.mouse.up();
   };
@@ -46,7 +46,7 @@ test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow"
   await peek();
   // NEXT: passing on the heard offer, said at once (its undo window runs
   // from then, so it is read before the next offer is waited for).
-  await page.locator(".pf-pad", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick for what you had.", { timeout: 10_000 });
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   // It counts once its seven-second undo window has run out, and the engine
@@ -54,13 +54,13 @@ test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow"
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p0 + 1), { ms: 30_000 });
   const p1 = await picks();
   await peek();
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   await expect(page.locator("#toasts")).toContainText("Took B. That counts as a pick over what you had.", { timeout: 10_000 });
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p1 + 1), { ms: 60_000 });
   const p2 = await picks();
   // an unheard offer answered teaches nothing
   await grow();
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   // …and says so, as an unheard pass does.
   await expect(page.locator("#toasts")).toContainText("Took B. Not counted, because you hadn’t heard it.", { timeout: 10_000 });
   // Nothing is counted: watched past the take's eight-second window, and past

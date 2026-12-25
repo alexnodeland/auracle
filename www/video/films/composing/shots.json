@@ -248,12 +248,12 @@
         {"op": "log", "name": "wiring", "js": "[...document.querySelectorAll('.pf-knob')].slice(0, 6).map((k) => k.querySelector('.pf-k-name').textContent + ':' + (k.classList.contains('search') ? 'search' : k.classList.contains('half-lo') ? 'up' : k.classList.contains('half-hi') ? 'down' : 'both')).join(' ')"},
         {"op": "until", "js": "!document.querySelector('#toasts .toast')", "ms": 45000}
       ],
-      "marks": {"rail": "#bank-list", "deck": ".pf-deck", "keep": ".pf-pad:has-text('Keep')", "back": ".pf-pad:has-text('Back')", "name": ".pf-name"},
+      "marks": {"rail": "#bank-list", "deck": ".pf-deck", "keep": "[data-pad=keep]", "back": "[data-pad=back]", "name": ".pf-name"},
       "actions": [
         {"at": 0.2, "op": "hold", "keys": ["a", "d", "g"], "ms": "end"},
-        {"at": "scenes1:Keep", "op": "click", "sel": ".pf-pad:has-text('Keep')"},
+        {"at": "scenes1:Keep", "op": "click", "sel": "[data-pad=keep]"},
         {"at": "scenes1:home", "op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -60, "ms": 700},
-        {"at": "scenes1:glides", "op": "click", "sel": ".pf-pad:has-text('Back')"},
+        {"at": "scenes1:glides", "op": "click", "sel": "[data-pad=back]"},
         {"at": "scenes2:step-0.3", "op": "eval", "js": "document.activeElement && document.activeElement.blur()"},
         {"at": "scenes2:step", "op": "key", "key": "[", "ms": 120},
         {"at": "scenes2:step+0.2", "op": "seq", "steps": [{"op": "until", "js": "/^Rotor/.test(document.querySelector('.pf-name').textContent)", "ms": 30000, "stamp": "texture"}, {"op": "wait", "until": "scenes3:carry"}, {"op": "key", "key": "[", "ms": 120}]},
