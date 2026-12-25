@@ -147,7 +147,7 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await expect(page.locator("#nodebank")).toBeVisible();
       await press("#nb-collapse");
       await look("a new patch", "pt-add", "patch-clear", "patch-back", "pt-how");
-      expect(await linesOf(page, "#rack-evolve"), "the lines of EVOLVE FROM THIS").toBe(1);
+      expect(await linesOf(page, "#rack-evolve > span"), "the lines of EVOLVE FROM THIS").toBe(1);
       expect(await page.evaluate(() => {
         const boxes = ["pt-evolve-more", "pt-add", "patch-clear", "patch-back", "pt-how"].map((id) => document.getElementById(id).getBoundingClientRect());
         return Math.min(...boxes.slice(1).map((b, i) => b.left - boxes[i].right));

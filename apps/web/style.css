@@ -8144,9 +8144,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .seg-new { gap: 0; }
   .pt-evolve { min-width: 0; flex: 0 1 auto; }
   #rack-evolve { white-space: normal; text-wrap: balance; padding-inline: var(--s3) var(--s2); }
-  /* A new patch's row has two more acts: closer letters keep ⚡'s words on one
-     line at 375 px. */
-  .pt-headacts:has(#patch-back) #rack-evolve { padding-inline: var(--s2) var(--s1); letter-spacing: 0; }
+  /* A new patch's row has two more acts: closer letters, and the bolt without
+     the empty edges of its drawing, keep ⚡'s words on one line down to
+     370 px. */
+  .pt-headacts:has(#patch-back) #rack-evolve { gap: var(--s1); padding-inline: var(--s2) var(--s1); letter-spacing: 0; }
+  .pt-headacts:has(#patch-back) #rack-evolve > .sign { margin-inline: calc(var(--s1) / -2); }
   .pt-sub { flex-wrap: wrap; row-gap: 0; }
   #view-patch .pt-sub .subject-meta { white-space: normal; overflow: visible; text-overflow: clip; }
   /* UNDER THE HOOD's rows, in the controls' own scroll here. */
