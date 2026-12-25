@@ -183,7 +183,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers },
+  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -8816,8 +8816,6 @@ $("pd-fold").onclick = (ev) => {
 };
 $("pd-a").onclick = () => selectDuelSide("a");
 $("pd-b").onclick = () => selectDuelSide("b");
-$("pd-pick-a").onclick = () => choose("a");
-$("pd-pick-b").onclick = () => choose("b");
 $("pd-skip").onclick = () => anotherPair();
 // A pair put up asks for its sounds in the same task (`placePair`, and
 // `retractVote` for a pair a taken-back pick puts back), ahead of the refit
@@ -9740,7 +9738,15 @@ function markTableGone() {
   renderPlayDuel();
 }
 
-function choose(side) {
+/** The pair on the table, to tell it from the next. */
+const tablePair = () => String(currentDuel);
+
+/** PICK A or B, `pair` being the one on the table when the press began. The
+ *  next pair comes up under the hand, in the same two buttons, so a press that
+ *  outlives its pair (both PICKs at once, a thumb left on one, a double click)
+ *  would vote on two sounds never heard: it is dropped. */
+function choose(side, pair) {
+  if (pair !== tablePair()) return;
   if (dealing) {
     // Deliberately dropped, not queued. A queued click would vote on a pair
     // the user has never seen or heard, which is a worse failure than the one
@@ -9892,8 +9898,10 @@ function auditionDuelSide(i, btn) {
 }
 $("play-a").onclick = () => auditionDuelSide(0, $("play-a"));
 $("play-b").onclick = () => auditionDuelSide(1, $("play-b"));
-$("choose-a").onclick = () => choose("a");
-$("choose-b").onclick = () => choose("b");
+for (const id of ["choose-a", "choose-b", "pd-pick-a", "pd-pick-b"]) {
+  const pair = pressedOn($(id), tablePair);
+  $(id).onclick = (e) => choose(id.at(-1), pair(e));
+}
 // On a touch screen, a card swiped up is picked (#134): the card follows
 // the finger up, and let go past a third of its height (or swiped fast) it
 // presses its own PICK, so the pick takes PICK's whole path (its undo
@@ -9928,7 +9936,7 @@ $("choose-b").onclick = () => choose("b");
       if (e.touches.length > 1) { if (g && g.axis === "y") settle(false); g = null; return; }
       if (e.target.closest?.("button, input, a, .mini-rack")) { g = null; return; }
       const t = e.touches[0];
-      g = { x: t.clientX, y: t.clientY, t: e.timeStamp, axis: null, dy: 0, lastT: e.timeStamp, lastY: t.clientY, v: 0 };
+      g = { pair: tablePair(), x: t.clientX, y: t.clientY, t: e.timeStamp, axis: null, dy: 0, lastT: e.timeStamp, lastY: t.clientY, v: 0 };
     }, { passive: true });
     card.addEventListener("touchmove", (e) => {
       if (!g) return;
@@ -9963,7 +9971,7 @@ $("choose-b").onclick = () => choose("b");
       const far = -was.dy > (card.offsetHeight || 0) / 3;
       const fresh = e.timeStamp - was.lastT < SWIPE_STALE_MS;
       const fast = fresh && was.v > SWIPE_PX_PER_MS && -was.dy > LOCK_PX * 4;
-      settle(e.type === "touchend" && (far || fast));
+      settle(e.type === "touchend" && (far || fast) && was.pair === tablePair());
     };
     card.addEventListener("touchend", end);
     card.addEventListener("touchcancel", end);

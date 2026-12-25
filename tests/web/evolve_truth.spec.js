@@ -20,6 +20,10 @@
 //   it; the fourth try of a waiting table, which used to go up anyway), is
 //   deal.js's rule, unit-tested in apps/web/tests/deal.test.mjs.
 // - After clicking the EVOLVE tab, → picks.
+// - A pick is for the pair that was up as its press began (#726): a mouse held
+//   on PICK while the keyboard picks, a double click, and Enter held down on
+//   PICK are one vote each. The next pair, up in the same two buttons, got a
+//   vote too, unheard. (Two fingers are second_finger.spec.js's.)
 // - An open is not announced unless it kept the player waiting: "Opened …"
 //   is said exactly when the app's own mark for the open says it waited over
 //   `OPEN_SAID_MS` (main.js), however quick or slow the machine made it.
@@ -31,6 +35,7 @@
 // (the films' own Math.random), so the pool and the sides are the same run to
 // run.
 const { test, expect, goLevel } = require("./fixtures");
+const { votes } = require("./evolve_page");
 
 // What this spec watches besides the engine: where the requests stood when
 // each cut was pressed (taken in the click's capture phase, before the cut's
@@ -538,3 +543,27 @@ test("with no farm, a pick's deal during a generation says which seed it waits o
   await expect(page.locator("#wm-lamp")).not.toHaveClass(/\bthinking\b/, { timeout: 5_000 });
 });
 
+test("a pick is for the pair its press began on: a mouse held through another pick, a double click, and Enter held down are one vote each", async ({ page, app }) => {
+  await app.boot();
+  await goLevel(page, "evolve");
+  const pick = page.locator("#choose-a"), table = await votes(page, app);
+  await table.once("a mouse held while the keyboard picks", async () => {
+    await pick.hover();
+    await page.mouse.down();
+    await page.keyboard.press("ArrowRight");
+    await page.mouse.up();
+  });
+  await table.once("a double click", () => pick.dblclick());
+  await table.once("Enter held down", async () => {
+    await pick.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+  });
+  await table.once("Space, let go after the keyboard picks", async () => {
+    await page.keyboard.down("Space");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.up("Space");
+  });
+  await table.once("a click", () => pick.click());
+  await expect.poll(table.sent).toHaveLength(5);
+});

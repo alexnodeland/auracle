@@ -21,11 +21,18 @@
 // - Nothing is pressed by a finger that slid off, or by one still while the
 //   other scrolls; and a long press on EVOLVE's card shows the model view, as
 //   it does alone, and does not choose the card.
+// - A pick is for the pair that was up as its press began, on EVOLVE's cards
+//   and PATCH's strip: both PICKs at once, a thumb left on one while the other
+//   is tapped, a double tap (one finger's, and beside a held key), and a card
+//   held swiped up while the keyboard picks are one vote each, and the next
+//   pair, which nobody has heard, gets none. (A mouse's and Enter's are
+//   evolve_truth.spec.js's.)
 // - A tap by itself is still the browser's one click.
 //
 // Which lift presses, in every other combination, is apps/web/tests/taps.test.mjs's.
 const { test, expect } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
+const { votes } = require("./evolve_page");
 
 /** The output's level, in dBFS, every 20 ms: [when, level]. */
 const LEVELS = `(() => {
@@ -51,15 +58,17 @@ const SILENT = -90;
 const SIZES = [["a tablet", { width: 820, height: 1106 }], ["a phone", { width: 402, height: 725 }]];
 
 /** The app at `level`, its keys on the screen, and real fingers on it. */
-async function open(page, app, level) {
+async function open(page, app, level, { keys = true } = {}) {
   await page.addInitScript(LEVELS);
   await app.boot();
   await app.level(level);
   const key = page.locator("#piano .pkey").nth(1);
   const drawer = page.locator("#keys-toggle");
   await expect(key.or(drawer).first()).toBeAttached();
-  await page.evaluate(() => document.querySelector("#piano .pkey")?.checkVisibility() || document.getElementById("keys-toggle").click());
-  await expect(key).toBeInViewport({ ratio: 1 });
+  if (keys) {
+    await page.evaluate(() => document.querySelector("#piano .pkey")?.checkVisibility() || document.getElementById("keys-toggle").click());
+    await expect(key).toBeInViewport({ ratio: 1 });
+  }
   await recordNotes(page);
   await page.evaluate(() => {
     window.__clicks = [];
@@ -80,6 +89,8 @@ async function open(page, app, level) {
     async down(id, what, at) { on.set(id, { ...(await middle(what, at)), id }); await send("touchStart", [...on.values()]); },
     async move(id, dx, dy) { const p = on.get(id); on.set(id, { ...p, x: p.x + dx, y: p.y + dy }); await send("touchMove", [...on.values()]); },
     async up(id) { const p = on.get(id); on.delete(id); await send("touchEnd", on.size ? [p] : []); },
+    /** Every finger at once. */
+    async allUp() { on.clear(); await send("touchEnd", []); },
     // Both ends sent at once: a page slow to answer the first can't make it a long press.
     async tap(id, what) {
       const p = { ...(await middle(what)), id }, held = [...on.values()];
@@ -230,6 +241,60 @@ for (const [size, viewport] of SIZES) {
       await expect(body).toHaveClass(/model-view/);
       await s.finger.up(1);
       await expect(body).not.toHaveClass(/model-view/);
+    });
+
+    for (const [where, level, pick] of [["EVOLVE's cards", "evolve", "#choose"], ["PATCH's strip", "patch", "#pd-pick"]]) {
+      test(`both PICKs at once, a thumb left on one, and a double tap are one vote each on ${size}, for the pair that was up: ${where}`, async ({ page, app }) => {
+        const s = await open(page, app, level, { keys: false }), A = page.locator(`${pick}-a`), B = page.locator(`${pick}-b`);
+        const table = await votes(page, app);
+        await page.evaluate(() => { const teach = document.getElementById("pt-teach"); return teach.checkVisibility() && teach.click(); });
+        await table.once("both PICKs, lifted together", async () => {
+          await s.finger.down(1, A);
+          await s.finger.down(2, B);
+          await s.finger.allUp();
+        });
+        await table.once("both PICKs, one after the other", async () => {
+          await s.finger.down(1, A);
+          await s.finger.down(2, B);
+          await s.finger.up(1);
+          await s.finger.up(2);
+        });
+        await table.once("a thumb left on B", async () => {
+          await s.finger.down(1, B);
+          await s.finger.tap(2, A);
+          await s.finger.up(1);
+        });
+        await table.once("one finger's double tap", async () => {
+          await s.finger.tap(1, A);
+          await s.finger.tap(1, A);
+        });
+        await table.once("a tap", () => s.finger.tap(1, B));
+        await expect.poll(table.sent).toHaveLength(5);
+      });
+    }
+
+    test(`a double tap on PICK beside a held key on ${size}, and a card held up while the keyboard picks, are one vote each`, async ({ page, app }) => {
+      const s = await open(page, app, "evolve"), A = page.locator("#choose-a");
+      const table = await votes(page, app);
+      await s.hold();
+      await table.once("a double tap beside a key", async () => {
+        await s.finger.tap(2, A);
+        await s.finger.tap(2, A);
+      });
+      await s.finger.up(1);
+      const card = page.locator("#duel-b"), tall = await card.evaluate((c) => c.offsetHeight);
+      const swipe = async (meanwhile = () => {}) => {
+        await s.finger.down(1, page.locator("#face-b"));
+        for (let i = 0; i < 8; i++) await s.finger.move(1, 0, -tall / 20);
+        await expect(card).toHaveClass(/swiping/);
+        await meanwhile();
+        await s.finger.up(1);
+      };
+      await table.once("a card swiped up", () => swipe());
+      await expect(card).not.toHaveClass(/swiping/);
+      await table.once("a card held up while the keyboard picks", () => swipe(() => page.keyboard.press("ArrowLeft")));
+      await table.once("a tap", () => s.finger.tap(1, A));
+      await expect.poll(table.sent).toHaveLength(4);
     });
 
     test(`a tap by itself on ${size} is still the browser's one click`, async ({ page, app }) => {

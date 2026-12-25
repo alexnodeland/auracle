@@ -5,6 +5,7 @@
 // lift sends one, and most of the app is pressed by a click: so a hand holding
 // a chord left the other hand no buttons (#726). `pressBesideFingers` sends the
 // click that is missing. A tap by itself is the browser's, as ever.
+// And what a press was for: `pressedOn` says what a button meant when it began.
 // main.js only starts it; tests/taps.test.mjs holds the rule.
 
 /** A finger that has gone this far is drawing, scrolling or turning. */
@@ -15,12 +16,15 @@ const SLOP_PX = 10;
  *  resting there may be a pinch or a scroll that never began. */
 const CONTROL = "button, a[href], label, summary, input, select, textarea, [role=button], [role=switch], [role=tab]";
 const HOLD_MS = 480;
+/** Two taps on one control within this are a double tap, as Chromium counts
+ *  one finger's. */
+const DOUBLE_MS = 350;
 /** Where a finger beside another is a pinch, however still it is. */
 const PINCHED = "#rack-scroll";
 
 /** Does the lift of finger `f` press what it came down on? Only beside
- *  another finger, where the browser won't. Not once it has moved, or was a
- *  hold, or where something took the press for itself (a key, a pad, a dial:
+ *  another finger, where the browser won't. Not once it has moved, or stayed
+ *  too long, or where something took the press for itself (a key, a pad, a dial:
  *  each prevents its pointerdown, or its touchstart). And not where it may be
  *  half of a scroll or a pinch: another finger that nothing took has moved,
  *  or both rest on what isn't a control. */
@@ -36,6 +40,7 @@ export function pressBesideFingers(win = window) {
   const down = new Map(); // a touch's identifier -> its finger
   const pointer = new WeakMap(); // an element -> the last pointerdown on it
   const on = { capture: true, passive: true };
+  let last = null; // the last press it sent: what on, when, and the how-manieth
   // A key redrawn under its finger takes that finger's lift with it, so what
   // is still down is read off each event.
   const drop = (e) => { for (const id of [...down.keys()]) if (![...e.touches].some((t) => t.identifier === id)) down.delete(id); };
@@ -73,10 +78,34 @@ export function pressBesideFingers(win = window) {
       const under = page.elementFromPoint(t.clientX, t.clientY);
       if (f.control ? !f.control.contains(under) : under !== f.target) continue;
       for (const o of f.beside) if (o.control && o.control === f.control) o.answered = true; // two fingers on it: one press
-      f.target.dispatchEvent(new win.PointerEvent("click", { bubbles: true, cancelable: true, composed: true, view: win, detail: 1, clientX: t.clientX, clientY: t.clientY, pointerType: "touch" }));
+      const what = f.control || f.target, again = last?.what === what && f.at - last.at < DOUBLE_MS;
+      last = { what, at: e.timeStamp, n: again ? last.n + 1 : 1 };
+      f.target.dispatchEvent(new win.PointerEvent("click", { bubbles: true, cancelable: true, composed: true, view: win, detail: last.n, clientX: t.clientX, clientY: t.clientY, pointerType: "touch" }));
       eatTapClick(t.clientX, t.clientY, win); // should the browser send one after all
     }
   });
+}
+
+/** What a click on `button` meant: `now()` as its press began, whatever it has
+ *  come to since (another finger, or a reply, may change it under a press). A
+ *  key held down goes on meaning what its first stroke did, and a double
+ *  click's second click what its first did. A click no press sent (the app's
+ *  own `click()`, a screen reader's) means what `now()` says. */
+export function pressedOn(button, now) {
+  let began = null, first, last = null;
+  button.addEventListener("pointerdown", () => { began = { on: now() }; });
+  button.addEventListener("pointercancel", () => { began = null; });
+  button.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (!e.repeat) first = now();
+    began = { on: first };
+  });
+  return (click) => {
+    const press = click.isTrusted || click.detail ? began : null;
+    began = null;
+    if (click.detail < 2) last = press ? press.on : now();
+    return last;
+  };
 }
 
 /** The click a finger's tap makes after its lift, at (x, y), when the tap

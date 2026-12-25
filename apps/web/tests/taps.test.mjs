@@ -3,7 +3,7 @@
 // That a browser really sends none there is second_finger.spec.js's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eatTapClick, pressBesideFingers, presses } from "../taps.js";
+import { eatTapClick, pressBesideFingers, pressedOn, presses } from "../taps.js";
 
 const finger = (over = {}) => ({ beside: new Set(), control: "a button", pinched: false, moved: false, answered: false, ms: 60, taken: () => false, ...over });
 const taken = () => true;
@@ -19,7 +19,7 @@ test("a finger beside another presses, unless it moved, held, was taken, or may 
     ["a button beside a finger that scrolls", {}, [rest({ moved: true })], false],
     ["a button beside a key and a finger that scrolls", {}, [key, rest({ moved: true })], false],
     ["a button the finger moved on", { moved: true }, [key], false],
-    ["a button held long", { ms: 2000 }, [key], true],
+    ["a button held a little", { ms: 900 }, [key], true],
     ["a key, a pad or a dial, which took it", { taken }, [key], false],
     ["a button whose other finger has pressed it", { answered: true }, [key], false],
     ["a card beside a held key", { control: null }, [key], true],
@@ -55,13 +55,15 @@ function screen() {
   };
   const send = (type, props, cancel) => {
     const e = new Event(type, { cancelable: true });
+    if (page.at) Object.defineProperty(e, "timeStamp", { value: page.at });
     for (const [k, v] of Object.entries(props)) Object.defineProperty(e, k, { value: v });
     if (cancel) e.preventDefault();
     win.dispatchEvent(e);
     return e;
   };
   const touches = () => [...on.values()];
-  return {
+  const page = {
+    at: 0, // when the next events say they happened, in ms; 0 is now
     win, clicks, timers, thing,
     down(id, el, { takes = "" } = {}) {
       const t = { identifier: id, target: el, clientX: id * 100, clientY: 50 };
@@ -76,6 +78,7 @@ function screen() {
     click: (x, y) => send("click", { clientX: x, clientY: y }),
     names: () => clicks.map(([n]) => n),
   };
+  return page;
 }
 const TAKES = { takes: "pointerdown" };
 
@@ -122,6 +125,42 @@ test("two fingers on one button press it once, and each of two buttons is presse
   assert.deepEqual(s.names(), ["a"]);
   s.down(1, a); s.down(2, b); s.up(1); s.up(2);
   assert.deepEqual(s.names(), ["a", "a", "b"]);
+});
+
+test("two taps on one button beside a finger count as a double tap, and on two, or apart, as two taps", () => {
+  const s = screen(), a = s.thing("a"), b = s.thing("b"), counts = () => s.clicks.splice(0).map(([n, e]) => `${n} ${e.detail}`);
+  pressBesideFingers(s.win);
+  const tap = (el, at) => { s.at = at; s.down(2, el); s.up(2); };
+  s.down(1, s.thing("key"), TAKES);
+  tap(a, 1000); tap(a, 1300); tap(a, 1600); tap(a, 2000);
+  assert.deepEqual(counts(), ["a 1", "a 2", "a 3", "a 1"]);
+  tap(b, 2100); tap(a, 2200);
+  assert.deepEqual(counts(), ["b 1", "a 1"]);
+});
+
+test("a press means what it was for as it began, through a key's repeats and a double click", () => {
+  const b = new EventTarget();
+  let up = "first pair";
+  const pair = pressedOn(b, () => up);
+  const hear = (type, props = {}) => { const e = new Event(type); for (const [k, v] of Object.entries(props)) Object.defineProperty(e, k, { value: v }); b.dispatchEvent(e); };
+  const click = (detail, isTrusted = true) => pair({ detail, isTrusted });
+  hear("pointerdown"); up = "second";
+  assert.equal(click(1), "first pair", "a press that outlives what it was for");
+  assert.equal(click(2), "first pair", "a double click's second is its first's");
+  hear("pointerdown");
+  assert.equal(click(1), "second", "the next press is a new one");
+  hear("keydown", { key: "Enter" }); up = "third";
+  assert.equal(click(0), "second");
+  hear("keydown", { key: "Enter", repeat: true });
+  assert.equal(click(0), "second", "a key held down goes on meaning its first stroke");
+  hear("keydown", { key: "Tab" });
+  assert.equal(click(0), "third", "no press sent this one: a screen reader's");
+  hear("pointerdown"); up = "fourth";
+  assert.equal(click(0, false), "fourth", "the app's own click()");
+  hear("pointerdown"); up = "fifth";
+  assert.equal(click(1, false), "fourth", "a second finger's, which this file sends");
+  hear("pointerdown"); hear("pointercancel"); up = "sixth";
+  assert.equal(click(0), "sixth", "a press the browser took back");
 });
 
 test("a click the browser sends for that tap after all is stopped, once, there, and only until the next press or 800 ms", () => {
