@@ -1,6 +1,6 @@
 ---
 title: "The web runtime: threads, lanes and the bench"
-last_updated: 2026-12-24
+last_updated: 2026-12-25
 related_adrs: [1, 2, 7, 12, 15, 17, 18]
 ---
 
@@ -2224,6 +2224,40 @@ An early ask is a head start and nothing more. A module lost there is asked for
 again by `main.js`'s import, and only that import tells the guard below. The
 engine lost there leaves no module to share (`sharedModule`), and each worker
 asks for it itself.
+
+**The code goes out without its comments** (#763). The repo's files are what
+every test, film and `make serve` runs, but the site's copy of the scripts, the
+stylesheets and the engine's glue has its comments taken out
+(`www/leanplay.mjs`, in `make site-play`), since they were more than half of
+it: of all a first visit asks for, 1,044 kB compressed was scripts and
+stylesheets, and now 464 kB is. The same build with its comments and without,
+over HTTP/2 with every file sent an equal share (each row is two runs that
+agreed, taken together: the median of the paired starts, and its 95% interval):
+
+| | Pairs | The engine ready | The veil lifts | First sound playable |
+| --- | --- | --- | --- | --- |
+| Chromium, reference profile, 1.6 Mbit/s and 150 ms | 12 | 11.59 → 8.80 s | 15.89 → 13.04 s | 16.03 → 13.18 s; −2.87 (−2.89 to −2.84) |
+| Chromium, reference profile, 10 Mbit/s and 40 ms | 16 | 2.13 → 1.68 s | 6.39 → 5.95 s | 6.52 → 6.08 s; −0.43 (−0.47 to −0.42) |
+| WebKit, this machine's own speed, 1.6 Mbit/s and 150 ms | 12 | 12.61 → 9.17 s | 13.42 → 9.98 s | 13.46 → 10.03 s; −3.43 (−3.45 to −3.40) |
+| WebKit, this machine's own speed, 10 Mbit/s and 40 ms | 16 | 2.15 → 1.60 s | 2.96 → 2.41 s | 3.07 → 2.52 s; −0.55 (−0.59 to −0.54) |
+
+Three things follow from there being two sets of bytes:
+
+- **They are the same code.** The build reads each published file back and
+  stops unless every token is the source's own, on the source's line. A
+  player's error names a line of the file in the repo (the column can differ,
+  where a comment stood before the code on its line).
+- **The published copy is booted by itself**, by CI's *Site* job on the build
+  it hands to the deploy (`make site-boot`). No other browser test reads it.
+- **The build stamp is over the sources.** `main.js` and `style.css` carry the
+  hash of what is published, and the modules `pkg/build.json`'s stamp. So when
+  only the tool changes, a module's bytes change and its address doesn't. For
+  as long as the host lets a browser keep a file (ten minutes on Pages, which
+  then answers by the file's own tag), one player can run an old copy of one
+  beside a new copy of another. They are the same code, so any mix runs.
+  Stamping the published bytes instead would give one set of sources two
+  builds, and what the page keeps under a build (what each preset opens from)
+  would be thrown away with nothing in the app changed.
 
 The early asks are imports, and not `modulepreload` links, because of what
 WebKit does with a link that fails (27.2, with a server that reset the file's
