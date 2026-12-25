@@ -227,7 +227,7 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   // grows what it grows) reads *lfo 2 rate …*, where it read *lfo rate …*.
   await app.amend({ type: "perform_offered" }, { "offer.diff": [{ addr: "node/m/1#rate", before: "0.58", after: "0.71" }] });
   const OFFER_MS = await app.offerBudget({ waits: 1 });
-  await page.locator(".pf-pad.primary").click();
+  await page.locator("[data-pad=offer]").click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await expect(page.locator(".pf-offer-what")).toHaveText(/^lfo 2 rate \S.* → \S.*$/);
   // PATCH's knobs: each LFO's rate is a slider named with its number.

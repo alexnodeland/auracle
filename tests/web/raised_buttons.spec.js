@@ -26,6 +26,12 @@ const paintOf = (page, ids) => page.evaluate((all) => all.map((id) => {
   return [s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.color, s.opacity, s.boxShadow].join(" ");
 }), ids);
 
+/** The keys' panel, opened or shut by its ⋯: on a phone the keys come first. */
+async function keysPanel(page, phone, open) {
+  const steps = phone ? ["#keys-toggle", "#keys-btn"] : ["#keys-btn"];
+  for (const q of open ? steps : steps.reverse()) await page.locator(q).filter({ visible: true }).first().click();
+}
+
 const sizes = [
   ...[...SCREENS["a phone held upright"].sizes.slice(0, 2), ...SCREENS["a phone on its side"].sizes].map((at) => ["a phone", at, TOUCH]),
   ["a tablet", SCREENS["a tablet"].sizes[0], TOUCH],
@@ -64,21 +70,19 @@ for (const [device, [width, height], use] of sizes) {
       await look("PERFORM", "Offer");
       expect(await page.locator(".pf-pads .btn:disabled").evaluateAll((all) => all.map((e) => `${e.textContent} ${getComputedStyle(e).borderTopStyle}`)), "waiting for an offer").toEqual(["Peek dashed", "Take dashed", "Pass dashed"]);
       const ms = await app.offerBudget({ waits: 1 });
-      await page.getByRole("button", { name: "Offer", exact: true }).dispatchEvent("pointerdown");
+      await page.locator(".pf-pads button", { hasText: /^Offer$/ }).dispatchEvent("pointerdown");
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
       const knob = page.locator(".pf-deck .pf-knob:not(.search):not(.pending):not(.half-hi)").first();
       await knob.focus();
       for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowUp");
       await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
       await look("PERFORM, an offer up and the sound moved", "Next");
-      if (phone) await press("#keys-toggle");
-      await press("#keys-btn");
+      await keysPanel(page, phone, true);
       await press("#hold-btn");
       await look("how the keys play", await page.evaluate(() => { const b = document.querySelector(".pf-pads .btn.go"), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) ? "Next" : "");
       expect(await page.locator("#hold-btn").evaluate((e) => getComputedStyle(e, "::before").borderTopStyle), "the line under what is on").toBe("solid");
       await press("#hold-btn");
-      await press("#keys-btn");
-      if (phone) await press("#keys-toggle");
+      await keysPanel(page, phone, false);
 
       await goLevel(page, "patch");
       await rackAtRest(page);
@@ -108,7 +112,7 @@ for (const [device, [width, height], use] of sizes) {
       await look("EVOLVE, breeding", "", true);
       await press("#evolve-stop");
       await quiet.evaluate((e) => e.remove());
-      expect(Object.keys(filled).length, "the screens looked at").toBe(10);
+      expect(Object.keys(filled), "the screens looked at").toHaveLength(10);
     });
   });
 }

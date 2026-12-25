@@ -119,7 +119,7 @@ test("a pot on Blend is let go when Blend comes home, and takes it again from ho
   await boot(page, app, { midi: true });
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 1 });
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   // CC 20 learned onto Blend (the seventh row of the MIDI panel).
   await page.locator("#midi-ind").click();
@@ -133,7 +133,7 @@ test("a pot on Blend is let go when Blend comes home, and takes it again from ho
   for (const v of [2, 20, 45, 70, 95, 115]) await page.evaluate((v) => window.__cc(20, v), v);
   expect(await at()).toBeCloseTo(115 / 127, 2);
   // Next passes on B: B empties and Blend comes home.
-  await page.locator(".pf-pad", { hasText: "Next" }).click();
+  await page.locator("[data-pad]", { hasText: "Next" }).click();
   await expect(blend).toHaveAttribute("aria-valuenow", "0.00", { timeout: 2_000 });
   // The pot, still near the top, is let go: nudging it on does nothing.
   const up = [];
@@ -282,12 +282,12 @@ for (const [name, hand] of Object.entries(HANDS)) {
     await app.openOnPerform("Glass Pad");
     const OFFER_MS = await app.offerBudget({ waits: 2 });
     await expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout: OFFER_MS });
-    await page.locator(".pf-pad", { hasText: "Offer" }).click();
+    await page.locator("[data-pad]", { hasText: "Offer" }).click();
     await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
     // The taken sound's measurement is held from main; it plays meanwhile
     // on the wiring carried over.
     const takenAt = await app.now();
-    await page.locator(".pf-pad", { hasText: "Take" }).click();
+    await page.locator("[data-pad]", { hasText: "Take" }).click();
     await holdReply(app, takenAt, OFFER_MS);
     const i = await grab(page, hand);
     await holdThrough(page, app, hand, i);
@@ -312,7 +312,7 @@ test("a sound opened just after a pad press plays its kept wiring at once", { ta
     const status = document.querySelector(".pf-status");
     window.__said = [];
     new MutationObserver(() => window.__said.push(status.textContent)).observe(status, { childList: true, subtree: true, characterData: true });
-    const b = [...document.querySelectorAll(".pf-pad")].find((p) => /Peek/.test(p.textContent));
+    const b = [...document.querySelectorAll("[data-pad]")].find((p) => /Peek/.test(p.textContent));
     b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
     const t = performance.now();

@@ -110,7 +110,7 @@ test("Take keeps the controls live, names the taken offer, and brings Blend home
   // reply is waited for with `app.reply`, which adds its own time.
   const OFFER_MS = await app.offerBudget({ waits: 1 });
   const reachBefore = await page.evaluate(() => [0, 1, 2, 3, 4, 5].filter((i) => !document.querySelector(`.pf-knob[data-i="${i}"]`).classList.contains("unwired")).length);
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   // Blend toward the offer, as a player auditions it: the slider under the
   // two faces, dragged most of the way to B.
@@ -122,7 +122,7 @@ test("Take keeps the controls live, names the taken offer, and brings Blend home
   await page.mouse.up();
   expect(Number(await blend.getAttribute("aria-valuenow"))).toBeGreaterThan(0.3);
   const takenAt = await app.now();
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   // Blend is home at once: B is empty.
   await expect(blend).toHaveAttribute("aria-valuenow", "0.00");
   // The taken patch is named for what it is.
@@ -164,11 +164,11 @@ test("a Take's measurement is the player's again when PERFORM comes back into si
   await app.openOnPerform("Glass Pad");
   // The offer growing is engine growth: the budget's.
   const OFFER_MS = await app.offerBudget({ waits: 1 });
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await app.stall({ type: "perform_wire" });
   const takenAt = await app.now();
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   const { req } = await app.stalled();
   expect(await wireAfter(app, takenAt), "the measurement kept back was the Take's").toBe(req);
   await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });

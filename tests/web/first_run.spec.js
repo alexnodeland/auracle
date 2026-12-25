@@ -112,7 +112,7 @@ test("PERFORM's first steps tick off as they happen; measurements are one comman
   for (let i = 1; i <= 6; i++) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - i * 8);
   await page.mouse.up();
   await expect(page.locator(".pf-step.now")).toContainText("Press OFFER");
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await expect(page.locator(".pf-step.now")).toContainText(/zoom out to TASTE/);
   // engineer mode
   await runCommand(page, "Show measurements");

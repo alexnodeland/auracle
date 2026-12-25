@@ -168,7 +168,7 @@ const COLUMN = () => {
 /** What is wrong with the pad row: an empty list when nothing. */
 const PADS = () => {
   const out = [];
-  const pads = [...document.querySelectorAll(".pf-pads .pf-pad")].filter((p) => p.getClientRects().length);
+  const pads = [...document.querySelectorAll(".pf-pads [data-pad]")].filter((p) => p.getClientRects().length);
   const rect = (e) => e.getBoundingClientRect();
   const base = (e) => {
     const t = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
@@ -182,7 +182,7 @@ const PADS = () => {
   const bs = pads.map(base);
   if (Math.max(...bs) - Math.min(...bs) > 1) out.push(`pads' baselines ${bs.map(Math.round).join(", ")}`);
   for (const p of pads) if (p.scrollWidth > p.clientWidth) out.push(`${p.textContent} is ${p.scrollWidth} in ${p.clientWidth}`);
-  const offer = document.querySelector(".pf-pad.primary");
+  const offer = document.querySelector("[data-pad=offer]");
   const hint = document.getElementById(offer.getAttribute("aria-describedby"));
   if (!hint || !/then peek, take or pass|passes on B/.test(hint.textContent)) out.push("OFFER's hint is not its description");
   // (A short phone's is read by a screen reader only.)
@@ -393,7 +393,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
     test(`PERFORM's pads share a height and a baseline, and nothing in PERFORM moves on its own at boot, at ${width} × ${height}`, async ({ page, app, browserName }) => {
       await page.addInitScript(SHIFTS);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await expect(page.locator(".pf-pads .pf-pad").first()).toBeVisible();
+      await expect(page.locator(".pf-pads [data-pad]").first()).toBeVisible();
       const first = await page.evaluate(COLUMN);
       // The measurement lands and fills the hood.
       await app.reached();
@@ -410,7 +410,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
       const OFFER_MS = await app.offerBudget({ waits: 1 });
       const before = await page.evaluate(COLUMN);
       const t0 = await now(page);
-      await page.locator(".pf-pad.primary").dispatchEvent("pointerdown");
+      await page.locator("[data-pad=offer]").dispatchEvent("pointerdown");
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column with B full, against before the press").toEqual(before);
       expect(await shiftIn(page, browserName, t0), "PERFORM's layout shift on an offer").toBeLessThan(0.01);
@@ -587,7 +587,7 @@ const SIZED = () => {
 };
 
 /** B's pads by their names, pressed as a finger does. */
-const pressPad = (page, name) => page.locator(".pf-pad", { hasText: name }).first().dispatchEvent("pointerdown");
+const pressPad = (page, name) => page.locator("[data-pad]", { hasText: name }).first().dispatchEvent("pointerdown");
 /** NEXT, on an offer not heard: B passed on, and its toast (*Skipped B. …*)
  *  on screen. */
 async function passOn(page, app) {

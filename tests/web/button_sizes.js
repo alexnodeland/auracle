@@ -11,11 +11,12 @@ const SMALL = () => {
   const middle = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   /** The panel it is in: what floats over the page, or the page. */
   const panel = (e) => { let p = e.parentElement; while (p && !["fixed", "absolute"].includes(getComputedStyle(p).position)) p = p.parentElement; return p; };
-  /** On the screen, and no sheet over any of what is painted. */
+  /** On the screen, and no sheet, nor what each generation did, over any of
+   *  what is painted. */
   const shown = (e) => {
     if (!e.getClientRects().length || !e.contains(document.elementFromPoint(...middle(e)))) return false;
     const r = e.getBoundingClientRect(), [x, y] = middle(e);
-    const sheet = (o) => { while (o && getComputedStyle(o).position !== "fixed") o = o.parentElement; return o; };
+    const sheet = (o) => { while (o && getComputedStyle(o).position !== "fixed" && o.id !== "lineage-pop") o = o.parentElement; return o; };
     return [[r.left + 1, y], [r.right - 1, y], [x, r.top + 1], [x, r.bottom - 1]].every(([px, py]) => {
       const over = sheet(document.elementFromPoint(px, py));
       return !over || over.contains(e);

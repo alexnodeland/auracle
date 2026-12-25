@@ -250,7 +250,7 @@ test("an offer grown ahead lands the moment Offer is pressed", { tag: "@slow" },
   // Steady, hands off: the spare grows, behind the shipped wiring's re-check.
   await expect.poll(spares, { timeout: OFFER_MS }).toBeGreaterThanOrEqual(1);
   const { ms, sync, asked } = await page.evaluate(async () => {
-    const pad = document.querySelector(".pf-pad.primary");
+    const pad = document.querySelector("[data-pad=offer]");
     const sent = window.__tap.sent;
     const n0 = sent.length;
     const t0 = performance.now();

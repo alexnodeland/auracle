@@ -4404,7 +4404,7 @@ kbd { font-family: var(--font-mono); }
    ===================================================================== */
 
 /* ---------- focus ----------
-   Only .hw-btn had a focus ring, on a near-black palette where the UA default
+   Only the raised buttons had a focus ring, on a near-black palette where the UA default
    is invisible, and two rules actively removed outlines. Everything gets one.
    The :where() floor catches any HTML control the list below misses (the
    warm-start ▶, the hood rows, a HELD item's × all showed the browser's own
@@ -4445,8 +4445,8 @@ select:focus-visible,
   outline: 2px solid var(--phos-a);
   outline-offset: 2px;
   /* No border-radius here: the ring must follow each element's own shape.
-     A shared 3px radius squared the .nextstep pill and snapped .hw-btn on
-     every keyboard step. */
+     A shared 3px radius squared every round button on each
+     keyboard step. */
 }
 [data-addr]:focus-visible .knob-body { stroke: var(--phos-a); stroke-width: 2; }
 
@@ -4608,7 +4608,7 @@ select:focus-visible,
   text-align: center;
 }
 .ix-dims.busy { color: var(--silk-dim); }
-#ix-go { width: 100%; margin-top: var(--s2); }
+#ix-go { width: 100%; margin-block: var(--s2) var(--s1); }
 .sp-row select:disabled { opacity: 0.45; }
 .sp-row option:disabled { color: var(--silk-mute); }
 
@@ -5150,9 +5150,10 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
    phone upright or on its side, and stays centred while it fits: an auto
    margin takes only the room there is. Centred by the flexbox, a card taller
    than a phone on its side had its title above the window and SKIP below it,
-   and neither could be scrolled to. */
-#warmstart { align-items: flex-start; overflow-y: auto; }
-#warmstart > .warm-card { margin: auto; }
+   and neither could be scrolled to; an edit and its original, whose foot is
+   CANCEL and SKIP COMPARING, are the same card. */
+:is(#warmstart, #cduel) { align-items: flex-start; overflow-y: auto; }
+:is(#warmstart, #cduel) > .warm-card { margin: auto; }
 /* Where the card can run past the window (a phone, upright or on its side,
    or a short window), its foot stays at the window's foot while the nine
    scroll above it (#527): SKIP and TEACH IT sat under the fold, with nothing
@@ -7894,6 +7895,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #pd-pips { display: none; }
   #pd-fold { position: sticky; right: 0; margin-left: var(--s1); }
 }
+@media (max-width: 389px) {
+  .play-duel .pd-label { display: none; } /* the chip under it says TEACH */
+  #view-patch :is(#pd-pick-a, #pd-pick-b) { padding-inline: var(--s1); }
+}
 @media (pointer: coarse) {
   #view-patch .play-duel { padding-block: var(--s2); } /* what scrolls clips a finger's room at its edge */
   #pd-skip { margin-inline: var(--s2); }
@@ -9465,7 +9470,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    them, so the well under it never moves when a refit or a generation
    changes them. */
 @media (pointer: coarse) {
-  .pt-head .nextstep { overflow: visible; } /* or its touch area is cut */
+  .pt-head .nextstep { overflow: visible; margin-bottom: var(--s2); } /* a finger's room, not cut, and clear of the acts' under it */
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pt-head .nextstep {

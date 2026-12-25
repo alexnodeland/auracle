@@ -3922,6 +3922,7 @@ export function createPerform(host) {
     const b = el("button", cls, label);
     b.type = "button";
     b.title = hint;
+    b.dataset.pad = key;
     if (kbd) b.dataset.key = kbd;
     if (keys) b.setAttribute("aria-keyshortcuts", keys);
     b.addEventListener("pointerdown", (e) => {

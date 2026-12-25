@@ -125,7 +125,7 @@ html.glass {
   border-radius: 999px;
   transition: transform var(--d-press) var(--e-settle), background-color var(--d-state);
 }
-.btn:active, .capsule:active, .running:active { transform: scale(0.97); }
+.btn:is(:active, .down), .capsule:active, .running:active { transform: scale(0.97); }
 .btn.round { width: var(--ctl); padding: 0; }
 .btn.small { height: var(--ctl-s); padding: 0 var(--s3); }
 .btn.small.round { width: var(--ctl-s); padding: 0; }

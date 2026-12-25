@@ -142,7 +142,7 @@ const LEANS_MEET = async (side) => {
     k.querySelector(".pf-k-leanw").textContent = leanWord(PALETTE[Number(k.dataset.index)].aim, side, true);
   }
   const words = knobs.map((k) => ({ says: k.querySelector(".pf-k-leanw").textContent, box: text(k.querySelector(".pf-k-leanw")) }));
-  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, .pf-wander .pf-k-name, .pf-pad")].map((e) => ({ says: e.textContent.trim(), box: e.classList.contains("pf-pad") ? e.getBoundingClientRect() : text(e) }));
+  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, .pf-wander .pf-k-name, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
   const col = document.querySelector(".pf-right").getBoundingClientRect();
   const out = words.flatMap((w, i) => [
     ...(w.box.left < col.left - 0.5 || w.box.right > col.right + 0.5 ? [`"${w.says}" past the column's edge`] : []),
@@ -195,7 +195,7 @@ for (const { width, height, minWell, minFace } of [
       await expect.poll(() => page.evaluate(WRONG), "the keys down, the pill up").toEqual([]);
       expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the pill up").toEqual([]);
       // Off the screen under 600 px tall, and still said.
-      await expect(page.locator(".pf-pads .pf-pad.primary")).toHaveAccessibleDescription(/then peek, take or pass/);
+      await expect(page.locator(".pf-pads [data-pad=offer]")).toHaveAccessibleDescription(/then peek, take or pass/);
       const { well, face } = await page.evaluate(FACE);
       expect(well, "the well's height, the pill up").toBeGreaterThanOrEqual(minWell);
       expect(face, "the face's height, the pill up").toBeGreaterThanOrEqual(minFace);

@@ -75,14 +75,14 @@ test("a ▶ on a sound's card or a style's chip says so at the press, and plays 
   }).toPass({ timeout: 30_000 });
   const id = Number(await plate.getAttribute("data-id"));
   const other = (await unheardOnMap(page)).find((x) => x !== id);
-  const card = await pressAndRead(page, "#taste-plate .util-btn");
+  const card = await pressAndRead(page, "#taste-plate .btn");
   expect(card.before).not.toBe("dotted");
   expect(card.after, "the card's ▶: the dotted ring in the press's task").toBe("dotted");
   expect(card.pending).toBe(true);
   app.budget("the map card's ▶, its sound not here: the press → its ring", card.ms, 100);
   await app.engine(() => heldFor(page, id), { ms: 60_000 });
-  expect(await releaseAndRead(page, "#taste-plate .util-btn"), "it plays in the render reply's own task").toEqual({ playing: true, pending: false });
-  await page.locator("#taste-plate .util-btn").first().click(); // stop it
+  expect(await releaseAndRead(page, "#taste-plate .btn"), "it plays in the render reply's own task").toEqual({ playing: true, pending: false });
+  await page.locator("#taste-plate .btn").first().click(); // stop it
 
   // A style's chip, its exemplar made a sound with nothing heard.
   await goLevel(page, "learning");

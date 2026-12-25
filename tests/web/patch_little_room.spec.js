@@ -168,8 +168,8 @@ async function atSize(page, [width, height]) {
   const claim = (what, good, got) => { if (!good) wrong[`${width}x${height} ${what}`] = got; };
   await page.setViewportSize({ width, height });
   await rackAtRest(page);
-  const next = await page.locator("#nextstep").boundingBox();
-  claim("what to do next, in px", Math.min(next.width, next.height) >= 44, `${Math.round(next.width)} x ${Math.round(next.height)}`);
+  const next = await pressed(page, "#nextstep");
+  claim("what to do next answers across, in px", Math.min(...next) >= 44, next.join(" x "));
 
   // A browser scrolls any box it can to what takes the focus.
   const aside = await page.locator(".app").evaluate((e) => {
@@ -255,8 +255,7 @@ async function withKeys(page, [width, height]) {
   await page.locator("#keys-toggle").click();
   await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
   await rackAtRest(page);
-  const next = await page.locator("#nextstep").boundingBox();
-  return { ...up, next: !!next && next.height >= 44 };
+  return { ...up, next: Math.min(...(await pressed(page, "#nextstep"))) >= 44 };
 }
 
 /** Press it there, as a finger or a mouse would. */
