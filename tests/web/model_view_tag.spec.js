@@ -45,7 +45,7 @@
 // sound, over PERFORM with the keys up once the first steps are done or
 // where their pill stands over a control, and over LEARNING on a small phone
 // on its side.
-const { test, expect, goLevel, modelView } = require("./fixtures");
+const { test, expect, goLevel, stopOf, modelView } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 // PERFORM's first steps (perform.js, main.js), as `auracle-guide` keeps them.
@@ -416,7 +416,7 @@ test.describe("a phone, 402 × 725, the view held up as the page moves", () => {
     await page.keyboard.down("Alt");
     await expect.poll(() => page.evaluate(TAG), "the tag at evolve").toEqual({ place: "EVOLVE's line", covers: [] });
     for (const [level, line] of [["taste", "TASTE's line"], ["learning", "LEARNING's line"], ["evolve", "EVOLVE's line"]]) {
-      await page.locator(`.rail-stop[data-level="${level}"]`).click();
+      await page.locator(stopOf(level)).click();
       await expect.poll(() => page.evaluate(TAG), `the tag at ${level}, the view held up all the way`).toEqual({ place: line, covers: [] });
     }
     expect(await page.evaluate(() => window.__moves), "lines left unseen after each click, and the tag on a line as each move lands").toEqual({ left: [0, 0, 0], landed: [true, true, true] });

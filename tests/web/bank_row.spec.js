@@ -6,7 +6,7 @@
 // control could never appear. ★ folds the five stars out in the actions'
 // place, and a star rates. And m in the list saves the row under the cursor
 // once a press, held or not.
-const { test, expect, bankTab } = require("./fixtures");
+const { test, expect, goLevel, bankTab } = require("./fixtures");
 
 test("a bank row's cut appears on hover and can be pressed", async ({ page, app }) => {
   await app.boot();
@@ -117,7 +117,7 @@ test("a sound opened from outside the bank has its row brought into the bank's v
     return b.bottom > a.top + 1 && b.top < a.bottom - 1;
   }, id);
   // EVOLVE's card A, by its id, its row scrolled out of the bank's view.
-  await page.locator('.rail-stop[data-level="evolve"]').click();
+  await goLevel(page, "evolve");
   await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }));
   const id = await page.evaluate(() => (document.querySelector("#name-a .dn-id")?.textContent || "").replace("#", "").trim());
   await expect(page.locator(`#bank-list .bank-item[data-id="${id}"]`), "card A's row in the pool").toHaveCount(1);

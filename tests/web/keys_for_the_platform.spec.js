@@ -17,7 +17,7 @@
 // `navigator.userAgentData` before the app runs, so the spec reads the same
 // on a Mac and on CI's Linux. What it does not claim: what the keys do
 // (evolve_truth.spec.js holds ⌘Z, and Ctrl Z is the same handler).
-const { test, expect, goLevel, commandRow, openFind, runCommand, listWhole } = require("./fixtures");
+const { test, expect, goLevel, stopOf, commandRow, openFind, runCommand, listWhole } = require("./fixtures");
 
 const as = (platform, uaPlatform) => `(() => {
   Object.defineProperty(Navigator.prototype, "platform", { configurable: true, get: () => ${JSON.stringify(platform)} });
@@ -32,7 +32,7 @@ async function boot(page, app, platform, uaPlatform) {
 }
 
 const mapTip = (page) => page.locator("span.tt:has(#rack-map-btn)");
-const tasteStop = (page) => page.locator('.rail-stop[data-level="taste"]');
+const tasteStop = (page) => page.locator(stopOf("taste"));
 
 /** The keys ⌘K's list prints beside `label`. */
 const keysOf = (page, label) => commandRow(page, label).locator(".cmdk-hint kbd");

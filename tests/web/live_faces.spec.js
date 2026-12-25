@@ -37,7 +37,7 @@
 // drawing it onto a canvas of the spec's own) for lit pixels, and, where it
 // must know the output sounds, the output through an analyser on everything
 // the app connects to the destination, as perform_stage.spec.js does.
-const { test, expect, goLevel, landed, bankTab } = require("./fixtures");
+const { test, expect, goLevel, landed, stopOf, bankTab } = require("./fixtures");
 const { openPreset } = require("./patch_page");
 
 const INIT = `(() => {
@@ -206,11 +206,11 @@ test("the face in flight draws what sounds while it flies", async ({ page, app }
   await app.engine((timeout) => expect.poll(() => lit(page, "#out-face"), { timeout }).toBeGreaterThan(50), { ms: 30_000 });
   // Each frame of the move: how much of the face in flight is in silk, the
   // live outline's color (the face itself is green).
-  const silk = await page.evaluate(async () => {
+  const silk = await page.evaluate(async (go) => {
     const [r, g, b] = getComputedStyle(document.documentElement).getPropertyValue("--silk").trim().match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
     let most = 0;
     let frames = 0;
-    document.querySelector('.rail-stop[data-level="perform"]').click();
+    document.querySelector(go).click();
     // The move lays the level out for two frames before the face takes off.
     for (let wait = 0; ; wait++) {
       await new Promise((ok) => requestAnimationFrame(ok));
@@ -226,7 +226,7 @@ test("the face in flight draws what sounds while it flies", async ({ page, app }
       most = Math.max(most, n);
     }
     return { most, frames };
-  });
+  }, stopOf("perform"));
   await landed(page);
   await page.keyboard.up("a");
   expect(silk.frames, "the face flew").toBeGreaterThan(0);

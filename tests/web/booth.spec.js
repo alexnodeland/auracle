@@ -5,7 +5,7 @@
 // PERFORM, holds a chord and moves two named controls; one key press stops it
 // on the spot (banner gone, Wander and Blend home) — and nothing it did was
 // counted as a pick. Attract runs quiet: its offers are never answered.
-const { test, expect } = require("./fixtures");
+const { test, expect, atLevel } = require("./fixtures");
 
 test("attract plays in PERFORM, hands over on a key, and teaches nothing", async ({ page, app }) => {
   // A first visit (the warm start and the tours not yet seen), seeded.
@@ -15,7 +15,7 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
 
   await expect(page.locator("#booth-attract")).not.toHaveClass(/hidden/, { timeout: 30_000 });
   await app.engine((timeout) => expect(page.locator("#ba-cap")).toContainText("under one hand", { timeout }), { ms: 90_000 });
-  await expect(page.locator('.rail-stop[data-level="perform"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "perform");
   await expect
     .poll(() => page.evaluate(() =>
       [0, 1, 2, 3, 4, 5].some((i) => Number(document.querySelector(`.pf-knob[data-i="${i}"]`).getAttribute("aria-valuenow")) !== 0),

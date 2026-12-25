@@ -50,7 +50,7 @@
 //   since ? away from BRIGHT is the list's.
 const fs = require("fs");
 const path = require("path");
-const { test, expect, goLevel, bankTab, commandRow, modelView, openFind, runCommand, listWhole, PERFORM_SEED } = require("./fixtures");
+const { test, expect, goLevel, atLevel, bankTab, commandRow, modelView, openFind, runCommand, listWhole, PERFORM_SEED } = require("./fixtures");
 const patchPage = require("./patch_page.js");
 
 // The faces the app ships for the presets (`make preset-faces`), by the key the
@@ -258,7 +258,7 @@ test("typing ranks a label's start first, ↵ runs the row chosen, and with noth
   await expect(options(page).first().locator("mark")).toHaveText("PATCH");
   await page.keyboard.press("Enter");
   await expect(list(page)).toBeHidden();
-  await expect(page.locator('.rail-stop[data-level="patch"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "patch");
 
   // The arrows choose: ↓ then ↵ runs the second row. Both start with it,
   // the shorter first; a label that only holds it comes after them.
@@ -384,7 +384,7 @@ test("while the list is open no note plays, no level moves and ⌘Z takes nothin
   await page.keyboard.press("Meta+z");
   await app.quiet();
   await expect(page.locator('.pkey[data-note="60"]')).not.toHaveClass(/\bdown\b/);
-  await expect(page.locator('.rail-stop[data-level="perform"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "perform");
   await expect(page.locator("#toasts"), "⌘Z in the field said nothing about undoing").not.toContainText("Nothing to undo here");
   await page.keyboard.press("Escape");
   // Closed, the keys are the keybed's again.
@@ -474,7 +474,7 @@ test("five sounds with no query, each with its face's slot, and one picked is in
   await expect(options(page).first().locator(".cmdk-lab")).toHaveText(name);
   await page.keyboard.press("Enter");
   await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText(name, { timeout }), { ms: 30_000 });
-  await expect(page.locator('.rail-stop[data-level="perform"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "perform");
 });
 
 test("a preset the pool lacks is listed with the face the app ships for it, and the engine is asked for none", async ({ page, app }) => {

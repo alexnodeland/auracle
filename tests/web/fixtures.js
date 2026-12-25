@@ -1258,7 +1258,7 @@ class App {
     }, reset);
   }
 
-  /** Go to a level by its stop on the rail (shell.js `goLevel`). */
+  /** Go to a level by its own control (shell.js `goLevel`). */
   level(name) {
     return shell.goLevel(this.page, name);
   }

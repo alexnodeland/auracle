@@ -34,7 +34,7 @@
 // - A tap by itself is still the browser's one click.
 //
 // Which lift presses, in every other combination, is apps/web/tests/taps.test.mjs's.
-const { test, expect } = require("./fixtures");
+const { test, expect, stopOf } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
 const { votes } = require("./evolve_page");
 
@@ -265,7 +265,7 @@ for (const [size, viewport] of SIZES) {
     test(`a finger that rests on a level on ${size} while the other hand plays changes nothing as it lifts`, async ({ page, app }) => {
       const s = await open(page, app, "perform");
       await s.hold();
-      await s.finger.down(2, page.locator('.rail-stop[data-level="taste"]'));
+      await s.finger.down(2, page.locator(stopOf("taste")));
       await s.mark();
       expect(await s.quietest(1100)).toBeGreaterThan(HEARD);
       await s.finger.up(2);
