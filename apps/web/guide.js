@@ -126,7 +126,7 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     return here.length > 0 && !now;
   };
   // On the screen: drawn, not clipped to a pixel (style.css, the pill waiting
-  // for the keys to go down), and no toast standing over it (main.js
+  // for the keys to go down), and no toast standing over it (toast-view.js
   // `laneOverGuide`).
   const inSight = () => el.getBoundingClientRect().width > 1 && !el.classList.contains("under-toast");
   // This level's closing line is to be said now.
