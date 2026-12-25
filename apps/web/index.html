@@ -169,14 +169,15 @@ window.__aurStart = (function () {
   };
 })();
 </script>
-<!-- The build stamp (pkg/build.json), asked for before the stylesheet: no
-     script after that one runs until it has come, and every file of the app's
+<!-- The build stamp (pkg/build.json), asked for before the stylesheets: no
+     script after those runs until they have come, and every file of the app's
      is asked for under the stamp (the script `start`, below). -->
 <script>
 window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   .then(function (r) { return r.ok ? r.json() : null; })
   .catch(function () { return null; });
 </script>
+<link rel="stylesheet" href="parts.css" onerror="window.__aurStart.lost('parts.css did not load')">
 <link rel="stylesheet" href="style.css" onerror="window.__aurStart.lost('style.css did not load')">
 <!-- Boot. There was a gate here that refused to start the engine on a
      phone, and a notice for a window under 1000 px; a phone and a narrow
@@ -199,7 +200,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
     "params patch reach refit shell shipped-faces strain support takes taps taste taste-geom toasts tree unkept vessel warm words"
   ).split(" ");
   var start = function (build) {
-    if (window.__aurStart.failed()) return; // the stylesheet was lost
+    if (window.__aurStart.failed()) return; // a stylesheet was lost
     window.__aurBuild = build;
     // These are imported by their bare names: faces.js, vessel.js and num.js
     // by the faces, and the rest by the rules main.js draws the rack with

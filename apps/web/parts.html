@@ -8,11 +8,17 @@
 <meta name="theme-color" content="#0c0d10">
 <!-- The parts every screen's controls are made of (RFC-012), in every state,
      over the background and over the brightest things that can pass behind
-     them; and the page that times glass against plain. Nothing links here and
-     the instrument loads none of it: it is for looking, for
-     tests/web/parts.spec.js, and for a machine we want a reading from. -->
-<link rel="stylesheet" href="style.css">
+     them; and the page that times glass against plain. Nothing links here:
+     it is for looking, for tests/web/parts.spec.js, and for a machine we want
+     a reading from. -->
 <link rel="stylesheet" href="parts.css">
+<link rel="stylesheet" href="style.css">
+<!-- The modules by the names they are asked for under, faces.js's own num.js
+     among them: the copies that ship say each one's stamp here
+     (www/stamppage.py), so none is an old one kept by the browser. -->
+<script type="importmap">
+{ "imports": { "./faces.js": "./faces.js", "./num.js": "./num.js", "./parts.js": "./parts.js" } }
+</script>
 <style>
   /* What Tab brings into view stops clear of the page's header. */
   html, body { height: auto; overflow: visible; }

@@ -2239,8 +2239,8 @@ own loss, nor that of a module it waits for at its top level, so
 `index.html`'s head does, inline (`__aurStart`, the script `start-guard`,
 which comes before the first file it hears of):
 
-- **What reaches it.** `style.css` lost is its link's `onerror`, and the app is
-  not started on that page (`failed`). The head starts the app with
+- **What reaches it.** `parts.css` or `style.css` lost is its link's `onerror`,
+  and the app is not started on that page (`failed`). The head starts the app with
   `import("./main.js")`, whose one promise is rejected when `main.js` is lost,
   when one of the modules it waits for is, and when it stops part way. What
   `main.js` hears itself it hands over in `startLost`:

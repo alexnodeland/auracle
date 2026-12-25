@@ -390,6 +390,7 @@ const LOST_LINE = "Auracle didn’t load. Check your connection, then reload.";
 const NEEDED = [
   ["the page's own script", /\/main\.js$/],
   ["the stylesheet", /\/style\.css$/],
+  ["the parts' stylesheet", /\/parts\.css$/],
   ["a module", /\/taste-geom\.js$/],
   ["the engine's worker", /\/worker\.js$/],
   ["the engine", /\/auracle_wasm_bg\.wasm$/],

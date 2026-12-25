@@ -79,13 +79,18 @@ test("a helper every view is made with runs each view's sample and the start, in
   }
 });
 
-test("the parts' script, styles and page each run the parts' spec, and nothing else", () => {
-  for (const f of ["apps/web/parts.js", "apps/web/parts.css", "apps/web/parts.html"]) {
+test("the parts' script and page each run the parts' spec, and nothing else", () => {
+  for (const f of ["apps/web/parts.js", "apps/web/parts.html"]) {
     for (const views of [false, true]) {
       const got = pick([f], { views });
       assert.deepEqual([got.specs, got.wide], [["parts.spec.js"], []], f);
     }
   }
+});
+
+test("the parts' styles run the parts' spec, and with --views, as every screen loads them, every view's sample too", () => {
+  assert.deepEqual(pick(["apps/web/parts.css"]).specs, ["parts.spec.js"]);
+  assert.deepEqual(pick(["apps/web/parts.css"], { views: true }).specs, ["parts.spec.js", ...samples].sort());
 });
 
 test("with --views, a change in one of main.js's views runs that view's specs and no other's", () => {

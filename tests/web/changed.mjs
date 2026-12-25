@@ -106,8 +106,8 @@ export const MODULES = {
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
   // A finger's press beside another finger, and the click a tap has answered.
   "apps/web/taps.js": ["second_finger", "evolve_truth", "keys_touch", "perform_touch", "touch_gestures", "patch_touch", "patch_camera", "shell_zoom", "bank_swipe", "parts"],
-  // The parts the screens' controls are to be made of, on their own page: no
-  // screen loads them yet.
+  // The parts the screens' controls are made of, and the page that shows them
+  // all. Every screen loads the styles (PAGE, below); none the script yet.
   "apps/web/parts.js": ["parts"],
   "apps/web/parts.css": ["parts"],
   "apps/web/parts.html": ["parts"],
@@ -175,7 +175,7 @@ export const SECTIONED = ["apps/web/main.js"];
 // wirings, the suite's config and its packages, which every view's sample
 // runs for.
 const ENGINE = /^(apps\/web\/worker\.js|crates\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/;
-const PAGE = /^(apps\/web\/(index\.html|style\.css|serve\.py|perform-wirings\.json|fonts\/)|tests\/web\/(playwright\.config\.js|package(-lock)?\.json)$)/;
+const PAGE = /^(apps\/web\/(index\.html|style\.css|parts\.css|serve\.py|perform-wirings\.json|fonts\/)|tests\/web\/(playwright\.config\.js|package(-lock)?\.json)$)/;
 
 /** The views a section names: its heading's, or for a subsection whose
  *  heading names none, its section's; null for every view. A section is a
