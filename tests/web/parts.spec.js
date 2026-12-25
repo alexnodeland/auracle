@@ -132,11 +132,11 @@ const READERS = () => {
         const { x, y } = center(e);
         add(e, "the cross of a Close", 3, css(e, "::before").borderTopColor, { x: x - 5, y: y - 5, width: 10, height: 10 });
       }
-      for (const e of [...on.querySelectorAll('[aria-pressed="true"], [aria-current="true"]')].filter(shown)) {
+      for (const e of [...on.querySelectorAll('[aria-pressed="true"], [aria-current="true"], .playing')].filter(shown)) {
         const line = css(e, "::before"), { x, y, r } = center(e);
         add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
       }
-      for (const e of [...on.querySelectorAll('[aria-disabled="true"]')].filter((e) => on.matches(edged) && shown(e))) {
+      for (const e of [...on.querySelectorAll('[aria-disabled="true"], :disabled')].filter((e) => on.matches(edged) && shown(e))) {
         // A row of pixels from its top edge and one from its foot: glass is lit.
         const { r } = center(e), top = Math.round(r.top), foot = Math.round(r.bottom) - 1;
         for (const y of [top, foot]) add(e, `the edge of ${name(e)}`, 3, css(e).borderTopColor, { x: r.x + r.width / 4, y, width: r.width / 2, height: 1 });
@@ -147,7 +147,7 @@ const READERS = () => {
       }
     }
     document.head.append(Object.assign(document.createElement("style"), {
-      textContent: "#grounds * { color: transparent !important; } #grounds .field::placeholder { color: transparent !important; } #grounds svg { visibility: hidden; } #grounds :is(button, .toggle-in)::before, #grounds .toggle-in::after { visibility: hidden; } #grounds [aria-disabled=\"true\"] { border-color: transparent !important; }",
+      textContent: "#grounds * { color: transparent !important; } #grounds .field::placeholder { color: transparent !important; } #grounds svg { visibility: hidden; } #grounds :is(button, .toggle-in)::before, #grounds .toggle-in::after { visibility: hidden; } #grounds :is([aria-disabled=\"true\"], :disabled) { border-color: transparent !important; }",
     }));
   };
   const lum = ([r, g, b]) => { const f = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -180,7 +180,7 @@ const READERS = () => {
   /** Each state beside the same part without it, by shape: the color left out. */
   const shapes = () => {
     const on = document.querySelector("#grounds .on");
-    const one = (q) => { const e = on.querySelector(q); if (!e) throw new Error(`no ${q}`); return e; };
+    const one = (q) => { const e = on.querySelector(q) || document.querySelector(`#states ${q}`); if (!e) throw new Error(`no ${q}`); return e; };
     const shape = (q) => {
       const e = one(q), of = (p) => { const s = css(e, p); return [s.content, s.borderTopStyle, s.borderTopWidth, s.borderLeftWidth, s.transform, s.width, s.height].join(" "); };
       return [css(e).borderTopStyle, css(e).borderTopWidth, of("::before"), of("::after")].join(" | ");
@@ -190,6 +190,9 @@ const READERS = () => {
       "the place you are at": ['.places button[aria-current="true"]', '.places button[aria-current="false"]'],
       "a button that is on": ['.btn.round[aria-pressed="true"]', ".btn.round:not([aria-pressed])"],
       "a refused button": ['.btn[aria-disabled="true"]', ".btn:not([aria-disabled], .go, .round, .small, .text, .close)"],
+      "a refused filled one": [".btn.go:disabled", ".btn.go:enabled"],
+      "a button that plays": [".btn.flat.playing", ".btn.is-offer"],
+      "one pressed before its sound came": [".btn.pending", ".btn.is-offer"],
       "a switch that is on": [".toggle-in:checked", ".toggle-in:not(:checked)"],
       "the current row": ['.row[aria-current="true"]', "button.row:not([aria-current], [aria-disabled])"],
       "a refused row": ['.row[aria-disabled="true"]', "button.row:not([aria-current], [aria-disabled])"],

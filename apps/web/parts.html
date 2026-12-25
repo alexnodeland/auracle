@@ -128,6 +128,7 @@ const running = (what, time) => `<button type="button" class="running" aria-labe
 const toggle = (label, on, cls = "") => `<input class="toggle-in ${cls}" type="checkbox" role="switch" aria-label="${label}"${on ? " checked" : ""}>`;
 const close = btn("", "close", 'aria-label="Close"');
 const field = '<input class="field" type="text" placeholder="Find" aria-label="Find">';
+const split = (attrs = "") => `<span class="split">${btn("Evolve from this", "go", attrs)}${btn("▾", "go", 'aria-label="Locks" aria-expanded="false"')}</span>`;
 const no = (words) => btn(words, "", 'aria-disabled="true"');
 // A sheet as it stands open, its rows in each state.
 const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button class="grab" type="button" aria-label="Close"></button><div class="head"><h2 style="margin:0">Perform</h2>${btn("New patch", "text")}${close}</div>${field}
@@ -139,13 +140,14 @@ const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button cla
   <label class="row">Hold <span class="end">${toggle("Hold", false)}</span></label></dialog>`;
 
 // The words are RFC-012's where it has them; the others only stand in. The
-// screens use the text button and the Close so far.
+// screens use the text button, the Close, and the buttons on a panel so far.
 for (const [k, name] of [["dark", "the background"], ["green", "solid green"], ["amber", "solid amber"], ["white", "white"]])
   $("grounds").append(el(`<section class="on ${k}"><small>${name}</small>
     <div class="group">${capsule()}${btn(I.more, "round", 'aria-label="More"')}</div>
     ${seg("How deep", "Controls", "Patch")}
     <div class="group">${seg("Hear", "Yours", "Offer", 0, ["is-yours", "is-offer"])}${seg("Hear", "Yours", "Offer", 1, ["is-yours", "is-offer"])}</div>
     <div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}${no("Evolve pool")}</div>
+    <div class="group">${btn("Play", "flat is-yours playing")}${btn("Pick", "flat is-offer")}${btn("Take it", "go", "disabled")}</div>
     ${running("Recording", "0:12")}
     <div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"')}</div>
     ${sheet()}
@@ -153,11 +155,16 @@ for (const [k, name] of [["dark", "the background"], ["green", "solid green"], [
 
 const states = [
   ["button", btn("Play it") + btn("Undo") + btn("Undo", "small")],
+  ["on a panel", btn("Undo", "flat") + btn("Undo", "flat small") + btn("Next <kbd>↵</kbd>", "flat") + btn("Back", "flat small", 'data-key="⇧⌫"')],
+  ["whose act it is", btn("Play A", "flat is-yours") + btn("Pick A", "flat is-offer") + btn("Undo", "flat")],
+  ["plays, or will", btn("Play A", "flat is-yours playing") + btn("Play A", "flat is-yours rendering") + btn("Play A", "flat is-yours pending") + btn("Hold", "flat", 'aria-pressed="true"')],
   ["a text button", `<div class="group">${btn("New patch", "text")}${btn("Map", "text", 'aria-pressed="false"')}${btn("Map", "text", 'aria-pressed="true"')}${btn("Keep", "text", 'aria-disabled="true"')}</div>`],
   ["opens something", `<div class="group">${btn("How it works", "text fold", 'aria-expanded="false"')}${btn("How it works", "text fold", 'aria-expanded="true"')}</div>`],
   ["still in capitals", `<div class="group">${btn("Arrange", "text caps fold", 'aria-expanded="false"')}${btn("Map", "text caps", 'aria-pressed="true"')}</div>`],
   ["close", close],
   ["the one filled", btn(`${I.gem}Offer`, "go") + btn("Take it", "go") + btn("Evolve from this", "go")],
+  ["one act, two halves", split() + split("disabled")],
+  ["refused", btn("Take it", "go", "disabled") + btn("Take it", "flat", "disabled") + btn("Undo", "flat small", "disabled")],
   ["refused, says why", btn("Evolve pool", "", 'id="refused"') + '<span id="why" role="status" class="silk-dim"></span>'],
   ["round", btn(I.sounds, "round", 'aria-label="Sounds" aria-pressed="false"') + btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"') + btn(I.more, "round", 'aria-label="More" aria-haspopup="dialog" id="dots"')],
   ["two halves", seg("How deep", "Controls", "Patch") + seg("How deep", "Pair", "Pool", 1) + seg("How deep", "Map", "Learning")],
