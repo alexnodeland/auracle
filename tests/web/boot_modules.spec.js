@@ -51,7 +51,7 @@ test("boot asks for its modules together, and each once under the build's stamp"
   // …and once by the page: the faces were drawn by a second copy of faces.js
   // and vessel.js, and the helpers and the rules are what other modules want
   // (ADR-030).
-  for (const name of ["faces", "vessel", "dom", "ink", "num", "patch", "words", "modules", "knobs", "cables", "layout"]) {
+  for (const name of ["faces", "vessel", "dom", "ink", "num", "patch", "words", "modules", "knobs", "cables", "layout", "tree"]) {
     expect(byPage.filter((n) => n === name), `${name}.js is asked for once`).toHaveLength(1);
   }
 });

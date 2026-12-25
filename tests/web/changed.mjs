@@ -44,6 +44,9 @@ export const MODULES = {
   // How big a plate is and where each stands, in every layout; the lanes of
   // AUDIO IN and CAPTURE are drawn in the room it gives them.
   "apps/web/layout.js": ["patch_canvas", "patch_fit", "patch_motion", "patch_camera", "patch_little_room", "patch_truth", "audio_in"],
+  // The patch's tree: every edit of its structure is made on one, and the
+  // count of what is left under the engine's ceilings is taken from it.
+  "apps/web/tree.js": ["patch_editing", "patch_catalog", "patch_cables", "patch_from_nothing", "patch_fit", "patch_truth"],
   // What a knob reads as: on the rack and in PERFORM's hood, and with SYNC on.
   "apps/web/knobs.js": ["patch_truth", "patch_cables", "patch_canvas", "patch_editing", "patch_keys", "perform_truth", "perform_fits", "perform_dials"],
   // The module table: the catalog, the ⋯ menus, what an edit builds and what

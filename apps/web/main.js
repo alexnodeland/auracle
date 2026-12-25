@@ -61,7 +61,9 @@ const BUILD = window.__aurBuild || await (async () => {
 //    units (`heardUnit`; tests/knobs.test.mjs).
 //  - cables.js: where a cable runs between two plates (`wirePathD`), and what
 //    a modulation cable says (tests/cables.test.mjs).
-//  - layout.js: how big a plate is, and where each stands.
+//  - layout.js: how big a plate is, and where each stands
+//    (tests/layout.test.mjs); tree.js: the patch's tree, walked by its keys,
+//    and how near it is to the engine's ceilings (tests/tree.test.mjs).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -119,6 +121,7 @@ const [
     GUTTER, GRID, RACK_OFF_X, RACK_OFF_Y, snapL, moduleBox, plateSetting, bodyKnobs, bodyBottom, isLaneKnob, laneGeom, knobPitch, knobPos,
     isEmptySocket, midOf, layout, layoutFlow, FF_MIN_COVERAGE, ffCoverage, sprawlOf, SPRAWL_HINT, SPRAWL_RESEED,
   },
+  { nodeTag, childFields, nodeChildrenJSON, nodeAtIn, setNodeAtIn, walkTreeKeys, keysOfNodes, keyInside, socketOwnerKey, subtreeSize, modEntry, treeBudget, refusedCeilings, budgetState },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
@@ -129,7 +132,7 @@ const [
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
-  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`),
+  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`), import(`./tree.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
@@ -9155,57 +9158,12 @@ function beliefParts() {
 // `MAX_MOD_DEPTH` had become 6 and 3, which is exactly the drift this closes.
 let BUDGET = { size: 24, depth: 6, mod: 3 };
 
-/** ModNode depth, mirroring `ModNode::depth` exactly — an `Op` wraps its
- *  input, a `Pair` takes the deeper of two, everything else is a leaf. */
-function modDepthOf(m) {
-  if (!m || m === "None") return 0;
-  const tag = nodeTag(m);
-  const v = m[tag];
-  if (tag === "Op") return 1 + modDepthOf(v && v.input);
-  if (tag === "Pair") return 1 + Math.max(modDepthOf(v && v.a), modDepthOf(v && v.b));
-  return 1;
-}
-
-/** `{size, depth, mod}` of a tree, in the engine's own terms: audio
- *  nodes only for size and depth (a modulator is not a module in the ceiling's
- *  sense), deepest modulation term for mod. */
-function treeBudget(tree) {
-  let size = 0;
-  let depth = 0;
-  let mod = 0;
-  walkTreeKeys(tree, (n, key) => {
-    size += 1;
-    depth = Math.max(depth, keyIndices(key).length + 1);
-    const v = n[nodeTag(n)];
-    if (v) mod = Math.max(mod, modDepthOf(v.modulation));
-  });
-  return { size, depth, mod };
-}
-
 // A ceiling an edit was just refused at (#530): its count turns red while the
 // refusal is said (`TOAST_MS`), the one time a budget is danger. Full at rest
 // is not: the patch is merely as big as breeding searches, so a full count is
 // amber, as the model's own marks are, the whole count where a tight one
 // lights only its number.
 const budgetRefused = { cells: new Set(), timer: 0 };
-/** The ceilings an edit was refused at, by why the engine refused it, of those
- *  in `max`; none when it was for something else. The grammar's
- *  `StructError::TooBig` ("would pass its limits (25 modules, depth 6)")
- *  carries the size and the depth the patch would have had, so the ceiling
- *  is the one its count passes; `ModTooDeep` ("modulation chain would exceed
- *  depth") is the mod depth's. */
-function refusedCeilings(error, max) {
-  const big = /pass its limits \((\d+) modules, depth (\d+)\)/.exec(error || "");
-  let cells = [];
-  if (big) {
-    if (Number(big[1]) > max.size) cells.push("size");
-    if (Number(big[2]) > max.depth) cells.push("depth");
-    // Counts that pass neither are the ceilings themselves, as an engine
-    // before #530 said them: either may be the one.
-    if (!cells.length) cells = ["size", "depth"];
-  } else if (/modulation chain would exceed depth/.test(error || "")) cells = ["mod"];
-  return cells;
-}
 /** An edit was refused: if at a ceiling, redden that one. */
 function budgetRefusal(error) {
   const cells = refusedCeilings(error, BUDGET);
@@ -9214,13 +9172,6 @@ function budgetRefusal(error) {
   clearTimeout(budgetRefused.timer);
   budgetRefused.timer = setTimeout(() => { budgetRefused.cells.clear(); renderBudget(); }, TOAST_MS);
   renderBudget();
-}
-
-/** How near a count is to its ceiling. "Tight" one short of it, not at it:
- *  told at the ceiling the player has already spent the room the warning was
- *  about. */
-function budgetState(n, max) {
-  return n >= max ? "full" : n >= max - 1 ? "tight" : "";
 }
 
 function renderBudget() {
@@ -19162,119 +19113,10 @@ function syncFitHint() {
 $("fh-reseed").onclick = () => resetPositions();
 syncLayoutBtn();
 
-
-/** The palette entry a modulation fragment came from, Op/Pair included. */
-function modEntry(frag) {
-  const tag = nodeTag(frag);
-  if (tag === "Op" || tag === "Pair") {
-    return MOD_BY_KIND[String(frag[tag].kind).toLowerCase()] || null;
-  }
-  return MOD_BY_TAG[tag] || null;
-}
-
 // ---------- patch-tree JSON utils (serde externally-tagged AudioNode) ----------
-function nodeTag(n) {
-  return typeof n === "string" ? n : Object.keys(n)[0];
-}
-
-/** The serde field names holding a module's children, in `/0`, `/1` order.
- *  Binary nodes do not agree on them — a mixer has `a`/`b`, a ducker has
- *  `input`/`key`, a vocoder has `carrier`/`modulator` — so the walker reads
- *  them from the table rather than assuming. */
-function childFields(m) {
-  return m.fields || (m.ins === 2 ? ["a", "b"] : m.ins === 1 ? ["input"] : []);
-}
-
-function nodeChildrenJSON(n) {
-  const tag = nodeTag(n);
-  const v = n[tag];
-  const m = MOD_BY_TAG[tag];
-  if (!m || !v) return [];
-  return childFields(m).map((f) => v[f]).filter(Boolean);
-}
-
-/** The child indices in a trace key: `node/0/1` → `[0, 1]`. */
-function keyIndices(key) {
-  return key === "node" ? [] : key.slice(5).split("/").map(Number);
-}
-
 function nodeAtKey(key) {
   if (!wb.tree) return null;
   return nodeAtIn(wb.tree, key);
-}
-
-/** The node at `key` of a tree you are *holding*, or null. (main.js's
- *  `nodeAtKey` asks it of the bench's; every rewrite works on a clone.) */
-function nodeAtIn(tree, key) {
-  let cur = tree.root;
-  for (const i of keyIndices(key)) {
-    const ch = nodeChildrenJSON(cur);
-    if (!ch[i]) return null;
-    cur = ch[i];
-  }
-  return cur;
-}
-
-/** Put `node` at `key`. The parent's serde field name comes from the module
- *  table for the same reason `nodeChildrenJSON` reads it there: the binaries
- *  do not agree on their field names (`a`/`b`, `input`/`key`,
- *  `carrier`/`modulator`), and guessing one silently writes a field the
- *  engine will not deserialize. */
-function setNodeAtIn(tree, key, node) {
-  const path = keyIndices(key);
-  if (path.length === 0) { tree.root = node; return true; }
-  let cur = tree.root;
-  for (let d = 0; d < path.length - 1; d++) {
-    cur = nodeChildrenJSON(cur)[path[d]];
-    if (!cur) return false;
-  }
-  const tag = nodeTag(cur);
-  const field = childFields(MOD_BY_TAG[tag] || {})[path[path.length - 1]];
-  if (!field || !cur[tag]) return false;
-  cur[tag][field] = node;
-  return true;
-}
-
-/** Every audio node in a tree, with the key it sits at *now*. */
-function walkTreeKeys(tree, visit) {
-  const rec = (n, key) => {
-    visit(n, key);
-    const tag = nodeTag(n);
-    const v = n[tag];
-    if (!v) return;
-    childFields(MOD_BY_TAG[tag] || {}).forEach((f, i) => {
-      if (v[f]) rec(v[f], `${key}/${i}`);
-    });
-  };
-  if (tree && tree.root) rec(tree.root, "node");
-}
-
-/** Where a set of *node objects* ended up, as keys. A rewrite moves subtrees
- *  by reference, so object identity is the only handle on "the same node"
- *  that survives one — keys are positions and the positions are what moved.
- *  (A real `uid` is WS-4 §6; this is what there is until then.) */
-function keysOfNodes(tree, nodes) {
-  const out = new Set();
-  if (!nodes || nodes.length === 0) return out;
-  walkTreeKeys(tree, (n, key) => { if (nodes.includes(n)) out.add(key); });
-  return out;
-}
-
-/** Is `k` the key `root`, or a key inside its subtree? This is the cycle test:
- *  the term is a tree, so a module cannot be plugged into itself or into
- *  anything it already feeds. */
-function keyInside(k, root) {
-  return k === root || k.startsWith(`${root}/`);
-}
-
-/** The key of the module a socket is drawn on: an input jack `node/0/1` hangs
- *  off the plate at `node/0`. The root's socket is the exception — the tree's
- *  root is `node` and the plate that carries its jack is the amp, whose rack
- *  key is `amp` and is not a trace address at all. */
-function socketOwnerKey(childKey) {
-  if (childKey === "node") return "amp";
-  const i = childKey.lastIndexOf("/");
-  return i < 0 ? childKey : childKey.slice(0, i);
 }
 
 function modAtKey(key) {
@@ -19287,10 +19129,6 @@ function modAtKey(key) {
   if (!MOD_BY_TAG[tag]?.modTarget) return null;
   const m = n[tag].modulation;
   return m === "None" ? null : m;
-}
-
-function subtreeSize(n) {
-  return 1 + nodeChildrenJSON(n).reduce((s, c) => s + subtreeSize(c), 0);
 }
 
 // ---------- held modules (unplugged chains, waiting to go back) ----------

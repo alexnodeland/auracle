@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { size } from "../../../tests/web/source.mjs";
 
-const HELD = { lines: 16890, lets: 299 };
+const HELD = { lines: 16783, lets: 299 };
 // How far main.js may be under a number before the number comes down too. A
 // fix that takes out a few lines leaves it alone; code that moves out lowers
 // it, or main.js could grow back to where it was with nothing said.
