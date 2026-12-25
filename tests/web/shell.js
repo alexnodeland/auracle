@@ -80,6 +80,14 @@ async function openSound(page) {
   await expect(sheet).toBeVisible();
 }
 
+/** Stop, beside what runs, is up and takes a press: one that came up by itself
+ *  takes none for 300 ms (parts.js `HOLD_MS`, held by parts.test.mjs), which a
+ *  spec is quick enough to be inside. */
+async function stopUp(page, opts) {
+  await expect(page.locator("#job-stop")).toBeVisible(opts);
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 350)));
+}
+
 /** Turn the model view on (or off) as a tap keeps it, and wait until the page
  *  says so (`body.model-view`). */
 async function modelView(page, on = true) {
@@ -153,4 +161,4 @@ async function notch(page, px) {
   await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
-module.exports = { goLevel, atLevel, landed, stopOf, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, openCatalog, commandRow, openFind, runCommand, listWhole, notch };
+module.exports = { goLevel, atLevel, landed, stopOf, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };
