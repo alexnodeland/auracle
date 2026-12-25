@@ -58,7 +58,9 @@ everything, and `-` and `=` to zoom.
   window's menu on it.
 - **Holding ⌥ shows the model view** (after 220 ms; released, it goes; another
   key pressed meanwhile cancels it, so ⌥↑ never flashes it). Built in
-  Plan-008 PR B.
+  Plan-008 PR B. Where there is no ⌥, a finger holds the header's own button
+  for it, or taps it to keep the view up; on a phone held upright, which has no
+  room for that button, it is a row of … that keeps it up (below).
 - **⌘K (Ctrl K) opens the one list** of levels, actions and sounds. Built in
   PR D, which takes in ⋯ and the ? card.
 - **`?` explains the control it is over** (explain.js), **and elsewhere opens
@@ -66,6 +68,17 @@ everything, and `-` and `=` to zoom.
 - **`-` and `=` are not bound to zoom.** PATCH's ⌘− and ⌘= zoom its rack, and
   one stroke between the two would be one wrong level away.
 - Off Apple platforms every printed ⌥ reads Alt (`platformKeys`).
+
+On a phone, where a finger does what the keys do, the maintainer decided three
+things on 2026-12-25, from pictures of each choice:
+
+- **Held upright, the model view is in the … menu,** as its row *The model
+  view*: two taps, and the view stays up until it is chosen again. The hold for
+  a quick look goes with the button, at that size only.
+- **Held upright, the bar stays at the bottom, under the keys.** Nothing in it
+  moves as they open or close, and one spot does both.
+- **On its side, a message stands just under the line at the top,** from the
+  capsule's left edge, so that it covers none of the places.
 
 ## Options Considered
 

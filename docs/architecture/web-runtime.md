@@ -113,16 +113,16 @@ unit-tested (`tests/levels.test.mjs`):
   and Home/End walk either row and keep it, taken there so EVOLVE's ←/→ never
   hear them. The buttons are plain clicks, so beside a held key `taps.js`
   supplies them.
-- **Where the bar stands** is the stylesheet's to say: on the header's line, or
-  in a window held upright under 1000 px wide on `#foot`, over the keys, with
-  what its `--holds` names (on a phone the bank's button, the places, the model
-  view's and Keys, in that order). Each is one element, moved: the header is a
+- **Where the bar stands** is the stylesheet's to say: on the header's line, or in a window held upright under 1000 px wide on `#foot`, with
+  what its `--holds` names (on a phone the bank's button, the places and Keys, in that order). Each is one element, moved: the header is a
   container and, in glass, a backdrop, and either would hold a fixed child. The
   script that moves them is inline, right after `#foot` (`dock` in
   `index.html`), so the first frame has them where they stay, and it runs again
-  as the window turns, the keyboard kept on what it moves. `.stage` ends above
-  the foot (`--foot-h`), so nothing drawn or measured is under it and Tab never
-  lands there.
+  as the window turns, the keyboard kept on what it moves. On a tablet the foot is the
+  end of the stage's own cell, over the keys, and `.stage` ends above it
+  (`--foot-h`); on a phone it is a row of the page's grid under the keys'
+  drawer, which opens over it and moves nothing in it. Either way nothing drawn
+  or measured is under it, and Tab never lands there.
 - **A move carries the sound's face** (Plan-008 §2.3, the specimen's morph).
   `show` reads where the level being left draws the sound you're playing,
   puts the new level `.on` at opacity 0 and the old one `.leaving` (still on,
@@ -210,12 +210,13 @@ unit-tested (`tests/levels.test.mjs`):
 ### The model view
 
 Holding ⌥ (220 ms, `MODEL_HOLD_MS`), or pressing **MODEL** (`#model-btn`, 280
-ms for a hold; on a touch screen only, where there is no ⌥), or **The model
-view** in the header's … (`#more-model`, a tap) raises what the model believes over whatever level shows
+ms for a hold; on a touch screen only, where there is no ⌥, and there only where
+the line has room for it: not on a phone held upright, nor on one on its side
+under 660 px wide), or **The model view** in the header's … (`#more-model`, a tap)
+raises what the model believes over whatever level shows
 (Plan-008 §2.5). `shell.js` owns the gesture and the DOM: `body.model-view`,
 `body.model-arming` while a hold is not yet long enough, MODEL's `aria-pressed`
-(true only for a tapped view), and the tag. The header's LED (`.led`, on MODEL,
-or on … with a mouse) is lit by those two classes; and the tag
+(true only for a tapped view), and the tag. The header's LED (`.led`, on MODEL, or on … where that is a row in it) is lit by those two classes; and the tag
 (`#model-tag`, a status; its words are `host.modelTag()`,
 `words.modelTagParts` from the counts TASTE's line uses). Where the tag stands
 is `model-tag.js`'s (`placeModelTag`, #525): in the header, in the gap between its
@@ -3012,7 +3013,8 @@ the voices' input in the worklet, and each input's clip in the engine.
 One line over every level (`#header`, #770, RFC-012), of the parts in
 `parts.css`: the bank's button where the bank has no column, the wordmark and
 its lamp, the sound in hand's capsule (▶, then its face and its name, which
-open its sheet), the job slot, Find, MODEL on a touch screen, and …. It is a
+open its sheet), the job slot, the places and the switch (§ The levels), Find,
+MODEL on a touch screen, and …. It is a
 part (ADR-030, `header.js`'s `createHeader(host)`): the sound, its name and ▶
 are main.js's (`paintLiveLabel`), the model view and Find the shell's, what
 runs `jobs.js`'s, and each is handed to it.
@@ -3127,8 +3129,9 @@ remark nearest the front of the queue is cut (a queue position, not an age:
 and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
-**One place, at every level and size: the header's line, beside ▶, where the
-sound's name is** (#770, the maintainer's call of 2026-12-25). A toast used to
+**One place, at every level: the header's line, beside ▶, where the sound's name
+is** (#770, the maintainer's call of 2026-12-25), and just under that line on a
+phone on its side, where the line holds the places too (#782, the same day). A toast used to
 look for a spot clear of every control at each level, measuring them each time
 one came and each time the page changed under it. A small phone has no such
 spot (#517, #604), and one toast cost 150 to 190 measured boxes and 3 to 14
@@ -3145,7 +3148,8 @@ model view's tag (`data-said`), and the stylesheet draws the line for it (on
 | --- | --- | --- |
 | `name` | 600 px and wider | The sound's face and name. As wide as its words, from the capsule's width up to 560 px or Find |
 | `job` | While something runs, and first on a phone held upright | The words of what runs too, to Stop; on a phone held upright with nothing running, the sound's name alone |
-| `line` | A phone held upright | To the line's end, over MODEL and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
+| `line` | A phone held upright | To the line's end, over the switch and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
+| `under` | A phone on its side (the stylesheet's `--stands` on `#toasts`) | Nothing of the line's, which isn't marked: the top of the level, from the capsule's left edge, as wide as its words up to 560 px. While the alarm's strip is up, which stands there, or a sheet is over the line, it is on the line as on a phone held upright |
 
 - **▶ and Stop are never under it.** Each is a button of its own while the
   capsule it stands in is under a toast: `.header` is over `.toasts` (37 over

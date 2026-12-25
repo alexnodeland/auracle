@@ -119,14 +119,15 @@ keybed on screen; see [playing it](../playing.md).
 
 ### Phones and tablets
 
-Every size starts the instrument. On a phone held upright the places are a bar at the foot of the screen; the
-round button with a keybed on it, at the bar’s end, brings the keys up, and the
-button of three lines at its start brings up the bank. Any window under 1000 px
-wide keeps the bank behind that button, which is at the top left of a wider or
-a sideways one. Boot costs about 40 renders, which a phone pays for on a
-slower processor, so its first sound is ready later than a desktop’s. The
-[accessibility page](../accessibility.md#on-a-phone-a-tablet-and-a-narrow-window)
-says what goes where.
+Every size starts the instrument. On a phone held upright the places are a bar
+at the foot of the screen; the round button with a keybed on it, at the bar’s
+end, brings the keys up, and the button of three lines at its start brings up
+the bank. Any window under 1000 px wide keeps the bank behind that button, which
+is at the top left of a wider or a sideways one. Boot costs about 40 renders,
+which a phone pays for on a slower processor, so its first sound is ready later
+than a desktop’s. The [accessibility
+page](../accessibility.md#on-a-phone-a-tablet-and-a-narrow-window) says what
+goes where.
 
 Every rack gesture works under a finger: knob drags, cable pulls, locks, and
 the ⋯ menus. Whatever a mouse finds

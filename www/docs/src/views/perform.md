@@ -12,7 +12,8 @@ playing it: you reach for *brighter*, not for a filter’s cutoff, and the
 instrument works out which of this patch’s knobs make it brighter. It plays
 the sound already under your fingers, and the keybed below is the same one
 every level shares. It is the middle of [the levels](../levels.md), where the
-app opens: zoom out (<kbd>⌥↑</kbd>) to TASTE, in (<kbd>⌥↓</kbd>) to PATCH, or go along the bar (<kbd>⌥→</kbd>) to EVOLVE.
+app opens: zoom out (<kbd>⌥↑</kbd>) to TASTE, in (<kbd>⌥↓</kbd>) to PATCH, or go
+along the bar (<kbd>⌥→</kbd>) to EVOLVE.
 
 ## Play it
 
@@ -32,21 +33,23 @@ app opens: zoom out (<kbd>⌥↑</kbd>) to TASTE, in (<kbd>⌥↓</kbd>) to PATC
 Until you have done five first steps once, a pill at the bottom left shows
 them one at a time, with a pip for each, and ticks each off as you do it: the
 first three above, then zoom out to [TASTE](./taste.md) (<kbd>⌥↑</kbd>, or a
-pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen)
-to see what the model believes. Its second step names a control that turns on
-this sound (*Turn BRIGHT: drag up or down*), never one it can’t reach. On a
-sound none of the controls reach (every one amber), the pill leaves that step
-out, pip and all, and asks for it again on a sound one of them turns. When the
-steps it shows are done, it says what the loop was (*That is the loop. Every
-offer you hear, then take or pass, teaches it what you like.*) and goes; where
-you did the last one on another level, it says so when you are back. It says
-that only once, so a turn it comes back for later just ticks off. Its **×**
-stops it showing. The pill steps aside for the model view’s tag, where none of
+pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen,
+or on a phone held upright **The model view** in **⋯**) to see what the model
+believes. Its second step names a control that turns on this sound (*Turn
+BRIGHT: drag up or down*), never one it can’t reach. On a sound none of the
+controls reach (every one amber), the pill leaves that step out, pip and all,
+and asks for it again on a sound one of them turns. When the steps it shows
+are done, it says what the loop was (*That is the loop. Every offer you hear,
+then take or pass, teaches it what you like.*) and goes; where you did the
+last one on another level, it says so when you are back. It says that only
+once, so a turn it comes back for later just ticks off. Its **×** stops it
+showing. The pill steps aside for the model view’s tag, where none of
 PERFORM’s lines has room for it (on a small phone, or scrolled past them in a
 low window), while the tag says what the model believes, unless the pill is
-saying its last line, or it stands over a control. On a phone on its side with less than
-390 pixels of height (a browser's bars leave about 330) there is no room for
-it and the controls with the keys up: it waits until the keys are down.
+saying its last line, or it stands over a control. On a phone on its side with
+less than 390 pixels of height (a browser's bars leave about 330) there is no
+room for it and the controls with the keys up: it waits until the keys are
+down.
 
 ## What you see
 
@@ -567,12 +570,13 @@ get smoother, and one with no tail can’t get closer.
 
 ### Which way your taste leans
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and hold
-**MODEL** in the header, and each control shows which way your taste leans along it,
+Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
+hold **MODEL** in the header (on a phone held upright, tap **⋯**, then **The
+model view**), and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in
-the model’s words (on a phone on its side, under six controls in a row, on
-one of two or three lines, so that none runs into the next):
+the model’s words (on a phone on its side, under six controls in a row, on one
+of two or three lines, so that none runs into the next):
 
 ```text
 it leans brighter

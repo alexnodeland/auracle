@@ -13,8 +13,8 @@
   longer. On a phone the end of the sound's name makes the room.
 - **⋯ holds what belongs to the level you're at:** *Find or do anything*, the
   model view, the level's film, and what it learned from (picks, stars and
-  cuts). On a touch screen *MODEL* is still a button of its own, to hold or
-  to tap.
+  cuts). On a tablet, and on a phone on its side, *MODEL* is still a button of
+  its own, to hold or to tap; on a phone held upright it is in **⋯**.
 - **The floating controls are glass where the browser draws it well.** In
   Firefox they are solid. *Plain controls*, in ⌘K, makes them solid anywhere,
   and keeps your choice.

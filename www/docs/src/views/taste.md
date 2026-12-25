@@ -55,8 +55,8 @@ under the switch sits just below it or beside it.
   guess.
 
 Holding <kbd>⌥</kbd> for [the model view](../reading-the-model.md#the-model-view)
-switches the map to its **TASTE** side while you hold it (or while **MODEL**
-is tapped on), and back to where you left the switch when it goes. While the
+switches the map to its **TASTE** side while you hold it (or while the
+view is kept up), and back to where you left the switch when it goes. While the
 view is up the switch rests, dimmed, and its tooltip says why. On a touch
 screen, a long press on the map shows the model view while your finger stays
 down; a long press on a dot does not open its sound, as a tap does.

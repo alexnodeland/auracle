@@ -50,25 +50,16 @@
   cut it off after a word (*WALK 2 OF 10 rated*), with **STOP** half off the
   screen. What a walk came back as now stands under its count, and **STOP** is
   whole beside it (`shell_phone.spec.js`, #529).
-- **With the keys up on a phone on its side, the levels' stops no longer
-  cover the menu bar or the keys.** The top one stood over the search button.
-  The stops now draw closer together where the screen is short, and on one
-  under 349 px tall (an iPhone in Safari with its bars showing, or a 568 × 320
-  phone) the keys' button stands beside PATCH's stop instead of under it
-  (`shell_phone.spec.js`, #529).
+
 - **TASTE's map keeps its height as the first fit lands on a 320 px phone,**
   where the line above it went from two lines to one and the map grew 20 px
   by itself (`taste_phone.spec.js`, #529).
-- **On a tablet each level is laid out beside the levels' stops, not under
-  them.** The stops were made finger-sized there, but the levels left them a
-  mouse's room: EVOLVE's stop stood over PERFORM's SPACE dial and over
-  EVOLVE's second card. PERFORM's dials now also keep the room for their two
-  ends to read on one line, where *still · restless* broke in two. The room
-  comes from the sound's drawing beside them, which is narrower there: 242 px
+- **On a tablet PERFORM's dials keep the room for their two ends to read on
+  one line, where *still · restless* broke in two.** The room comes from the sound's drawing beside them, which is narrower there: 242 px
   from 330 on a 768 px wide tablet, 294 from 356 on an 820 px one
   (`shell_phone.spec.js`, #529).
 - **EVOLVE, TASTE and LEARNING print no keys on a touch screen.** A tablet's
-  small taste map said *⌥4* among its sounds, and EVOLVE's buttons said *1*,
+  small taste map printed its key among its sounds, and EVOLVE's buttons said *1*,
   *←* and *N*. A keyboard you connect still works them
   (`shell_phone.spec.js`, #529).
 

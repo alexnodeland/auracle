@@ -12,10 +12,10 @@ is Alt ↑, and the app shows them that way there.
 PERFORM, PATCH, EVOLVE, TASTE and LEARNING are levels of one space around the
 sound you’re playing: TASTE is zoomed out (the sound among all sounds),
 PATCH zoomed in (what it is made of), LEARNING past TASTE, and EVOLVE beside
-PERFORM. A bar of three places, **Perform**, **Evolve** and **Taste**, shows where you
-are, and a click on one goes there; a switch beside it holds the two halves of
-Perform (**Controls**, **Patch**) and of Taste (**Map**, **Learning**). The app opens at PERFORM, or at the level you were
-at last time.
+PERFORM. A bar of three places, **Perform**, **Evolve** and **Taste**, shows
+where you are, and a click on one goes there; a switch beside it holds the two
+halves of Perform (**Controls**, **Patch**) and of Taste (**Map**,
+**Learning**). The app opens at PERFORM, or at the level you were at last time.
 
 | | |
 |---|---|
@@ -26,7 +26,7 @@ at last time.
 | <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over PATCH's patch, where they zoom the patch itself |
 | Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on PATCH's patch move no level |
 | A click or a tap on a place | The same as its key. The bar is at the foot of a window held upright |
-| Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over the level you’re at. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a touch screen; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, at every level) |
+| Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over the level you’re at. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, at every level) |
 
 They work with a knob or a list focused. A held <kbd>⌥</kbd> shows the model
 view after a moment; a key pressed while it is down (<kbd>⌥↑</kbd>, say) is
@@ -35,9 +35,10 @@ field’s: on a Mac <kbd>⌥←</kbd> there moves by a word, and on Windows and 
 Alt ← is the browser’s Back, so it can leave the page from a field (elsewhere
 the app takes it). With a modal dialog up (the warm start, ⌘K’s list, stage
 mode, a lesson) they do nothing; a panel that leaves the page usable (MIDI,
-**KEYS ⋯**, the scope’s settings, Compare) doesn’t stop them. Clicking a place or a half puts the keyboard in that level. If you reach
-the bar or the switch with <kbd>Tab</kbd>, <kbd>←</kbd> and <kbd>→</kbd> walk
-it, and <kbd>Home</kbd> and <kbd>End</kbd> go to its ends.
+**KEYS ⋯**, the scope’s settings, Compare) doesn’t stop them. Clicking a place
+or a half puts the keyboard in that level. If you reach the bar or the switch
+with <kbd>Tab</kbd>, <kbd>←</kbd> and <kbd>→</kbd> walk it, and <kbd>Home</kbd>
+and <kbd>End</kbd> go to its ends.
 
 A move carries the face of the sound you’re playing from where one level
 draws it to where the next does: PERFORM’s well, the face at **OUT** in
@@ -421,13 +422,14 @@ controls on the first, and the keybed the width of the screen under them,
 with as many octaves as fit with each white key at least 44 px wide.
 
 On a phone held upright the keys bar is out of the way until you ask for it:
-the round button with a keybed on it, beside the places, brings it up under them, the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line and the
-keybed under them, and the same button puts it away. It shows one octave, each
-white key at least 44 px wide, and on a phone narrower than 359 px C to B:
-its top C, C8 too, is the next octave’s lowest key, which the octave’s up
-arrow brings in, and the computer’s keys still play it. **KEYS ⋯** rises from it
-as wide as the screen, its controls in full rows, MIDI among them (beside
-**⇕ TALL**).
+the round button with a keybed on it, beside the places, brings it up over
+them: the octave, the volume, **REC** (its dot) and **KEYS ⋯** on one line and
+the keybed under them, and the same button, in the same spot, puts it away. It
+shows one octave, each white key at least 44 px wide, and on a phone narrower
+than 359 px C to B: its top C, C8 too, is the next octave’s lowest key, which
+the octave’s up arrow brings in, and the computer’s keys still play it. **KEYS
+⋯** rises from it as wide as the screen, its controls in full rows, MIDI among
+them (beside **⇕ TALL**).
 
 ## On a touch screen
 
@@ -441,7 +443,7 @@ What a key does, a finger does like this:
 | <kbd>Space</kbd> | **▶** in the header, before the sound in hand |
 | <kbd>A</kbd>–<kbd>L</kbd> and the row above | The keybed (on a phone, the keybed’s own button first) |
 | <kbd>⌘K</kbd> | The magnifying glass in the header, or on a phone held upright the first row of **⋯** |
-| Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an EVOLVE card, a bank row or TASTE's map; a tap on **MODEL** keeps it up |
+| Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an EVOLVE card, a bank row or TASTE's map; a tap on **MODEL** keeps it up. On a phone held upright, **The model view** in **⋯** keeps it up |
 | <kbd>←</kbd> / <kbd>→</kbd> in EVOLVE | Swipe card A / B up past a third of its height (or tap its **PICK**) |
 | <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Pinch two fingers on the stage / spread them |
 | <kbd>⌥1</kbd>–<kbd>⌥3</kbd> | A tap on a place in the bar, and on the one you’re at for its other half |

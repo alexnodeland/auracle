@@ -46,8 +46,9 @@ draws it to where the next does: PERFORM’s well, the face at **OUT** in
 PATCH, its mark on TASTE’s map, its ring on LEARNING’s, and the card in
 EVOLVE that holds it, if one does. Where a level doesn’t draw it, the face
 fades instead of flying. Played as it flies, the face keeps drawing what you
-hear over it ([while you play it](./faces.md#while-you-play-it)). EVOLVE comes in from the side its place is on. At either end of the zoom the
-bar nods and nothing else moves. With reduced motion set on your system every move is
+hear over it ([while you play it](./faces.md#while-you-play-it)). EVOLVE comes
+in from the side its place is on. At either end of the zoom the bar nods and
+nothing else moves. With reduced motion set on your system every move is
 instant.
 
 The keys work with a knob or a list focused, but not in a text field, where
@@ -57,17 +58,17 @@ Every key and gesture is in [the keyboard map](./keyboard.md#the-levels).
 ## The model view
 
 Hold <kbd>⌥</kbd> for a moment, at any level, and what the model believes
-comes up over it (a light on the header’s **⋯** comes on halfway as you
-press, and fully when the view comes up; <kbd>⌥</kbd> with an arrow or a
-digit moves a level, and the view never shows): each bank row’s guess and the pool in the model’s order,
-TASTE’s halos, EVOLVE’s guess before you pick, PATCH’s belief line and which
-way your taste leans on each module, and which way your taste leans along
-each of PERFORM’s controls, from the sound in your hands (*it leans
-brighter*). Let go and it goes. **The model view** in **⋯** keeps it up until
-you choose it again or press <kbd>Esc</kbd>. On a touch screen **MODEL**, beside
-**⋯**, does both: held, it shows the view while you hold it, and a tap keeps
-it up. [Reading what it learned](./reading-the-model.md#the-model-view)
-says what each mark means.
+comes up over it (a light on the header’s **⋯** comes on halfway as you press,
+and fully when the view comes up; <kbd>⌥</kbd> with an arrow or a digit moves
+a level, and the view never shows): each bank row’s guess and the pool in the
+model’s order, TASTE’s halos, EVOLVE’s guess before you pick, PATCH’s belief
+line and which way your taste leans on each module, and which way your taste
+leans along each of PERFORM’s controls, from the sound in your hands (*it
+leans brighter*). Let go and it goes. **The model view** in **⋯** keeps it up
+until you choose it again or press <kbd>Esc</kbd>. On a tablet, or a phone on
+its side, **MODEL** beside **⋯** does both: held, it shows the view while you
+hold it, and a tap keeps it up. [Reading what it
+learned](./reading-the-model.md#the-model-view) says what each mark means.
 
 ## ⌘K: find anything
 

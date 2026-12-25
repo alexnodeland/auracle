@@ -6,12 +6,12 @@ properly, change it, and aim the next breeding at it.</p>
 
 <!-- film:view-patch --><!-- /film:view-patch -->
 
-PATCH is [the level](../levels.md) zoomed in from PERFORM (**Patch** on Perform’s switch, <kbd>⌥↓</kbd>, or
-<kbd>⌥1</kbd> once more): it shows the sound you’re playing as its patch, every knob
-at its true position, on a rounded canvas: the well. Sound flows left to right, from the
-sources to the amp, out through **OUT** into the sound’s
-[face](../faces.md). It runs live the whole time: turn a knob and you hear it
-on the next note you play.
+PATCH is [the level](../levels.md) zoomed in from PERFORM (**Patch** on
+Perform’s switch, <kbd>⌥↓</kbd>, or <kbd>⌥1</kbd> once more): it shows the sound
+you’re playing as its patch, every knob at its true position, on a rounded
+canvas: the well. Sound flows left to right, from the sources to the amp, out
+through **OUT** into the sound’s [face](../faces.md). It runs live the whole
+time: turn a knob and you hear it on the next note you play.
 
 <figure>
 <img src="../img/play.webp" alt="PATCH: the bank on the left, the patch's head (its name and how many modules and modulators it has) above the well, the modules in signal order across the well, zoomed in, with a map of the whole patch in its corner, and the keybed docked below." loading="eager" width="1440" height="900">
@@ -308,16 +308,16 @@ cover.
 
 ## The model view in PATCH
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and hold
-**MODEL** in the header, and PATCH shows what the model believes about the patch; let go
-and the canvas is exactly as it was. Tap **MODEL**, or choose **The model view** in the header’s **⋯**, to keep it
-up: that is how it stays on while you work, and it is still up after a reload. A tap again
-ends it, and so does <kbd>Esc</kbd> once nothing nearer is waiting for it: in
-PATCH a press first walks out one thing (a menu, a module in hand, the guess
-for a place, the selected module, the catalog), and the view stays. On a
-touch screen, MODEL's press and hold is the model view (a finger held on a
-module opens its menu, as before). Nothing here is shown
-at rest, and every mark is the model's own data:
+Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
+hold **MODEL** in the header, and PATCH shows what the model believes about
+the patch; let go and the canvas is exactly as it was. Tap **MODEL**, or
+choose **The model view** in the header’s **⋯**, to keep it up: that is how it
+stays on while you work, and it is still up after a reload. A tap again ends
+it, and so does <kbd>Esc</kbd> once nothing nearer is waiting for it: in PATCH
+a press first walks out one thing (a menu, a module in hand, the guess for a
+place, the selected module, the catalog), and the view stays. A finger held on
+a module opens its menu, as before. Nothing here is shown at rest, and every
+mark is the model's own data:
 
 **The belief line,** in place of the subtitle's counts, in the model's voice;
 what is happening to the patch (*opening…*, *1 edit waiting*, *2 locked*, a
@@ -449,7 +449,8 @@ tap on them is (a tap on the module itself opens its settings), and a tap
 beside an out ○ picks its cable up; then tap beside a lit ○ to put it in. The
 last module's cable already goes to the amp, so a tap there says that instead.
 Press and hold **MODEL** for [the model view](#the-model-view-in-patch)
-while your finger stays down, or tap it to keep it up.
+while your finger stays down, or tap it to keep it up; on a phone held upright
+**The model view** in **⋯** keeps it up.
 
 ```admonish info collapsible=true title="How it works: edits in order"
 Every knob is live, and every structural edit is a grammar operation, so you

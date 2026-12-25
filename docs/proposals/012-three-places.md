@@ -169,8 +169,10 @@ it shows a direction and not a size. The script is
 
 ## On a phone
 
-- **Upright,** the places and Keys are in the bar at the bottom. **On its
-  side,** they are in the header, since the bottom belongs to the keys.
+- **Upright,** the places and Keys are in the bar at the bottom, and the keys
+  open over it, so that one spot opens and closes them (the maintainer,
+  2026-12-25). **On its side,** they are in the header, since the bottom belongs
+  to the keys.
 - **One sheet at a time.** Opening the sounds or a … menu lowers the keys, and
   closing it brings them back. A sheet with a field in it fits what iOS's own
   keyboard leaves (`visualViewport`, which the app doesn't read today).

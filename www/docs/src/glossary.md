@@ -112,15 +112,16 @@ show with their lower bounds.
 ### Header
 
 The line across the top: the wordmark and its lamp, the sound you’re playing
-(▶, which is <kbd>Space</kbd>, its face and its name), the
-[job slot](#job-slot) while long work runs, **Find or do anything ⌘K**, the
-one list of every command and every sound ([one space](./levels.md#k-find-anything)),
-and **⋯**. The sound’s name opens its sheet: your stars for it, and
-**Save**. **⋯** says which level you’re at and holds what belongs to it:
-**Find or do anything**, **The model view**, the film of that level once it’s
-out, and [**Taught**](#taught). On a touch screen **MODEL** is a button of its
-own beside **⋯**, and on a window under 1000 px wide the bank’s button comes
-first and the lamp is on the corner of the sound’s face.
+(▶, which is <kbd>Space</kbd>, its face and its name), the [job
+slot](#job-slot) while long work runs, **Find or do anything ⌘K**, the one
+list of every command and every sound ([one
+space](./levels.md#k-find-anything)), and **⋯**. The sound’s name opens its
+sheet: your stars for it, and **Save**. **⋯** says which level you’re at and
+holds what belongs to it: **Find or do anything**, **The model view**, the
+film of that level once it’s out, and [**Taught**](#taught). On a tablet, and
+on a phone on its side, **MODEL** is a button of its own beside **⋯**, and on
+a window under 1000 px wide the bank’s button comes first and the lamp is on
+the corner of the sound’s face.
 
 ### Job slot
 
@@ -178,14 +179,14 @@ the end your taste leans to, dashed while it is a guess
 PERFORM, PATCH, EVOLVE, TASTE and LEARNING are **levels** of one space around
 the sound you’re playing: zoom out to TASTE (the sound among all sounds) and
 LEARNING (how it learns), in to PATCH (what the sound is made of), and beside
-it to EVOLVE (what it could become). They are in three places, the bar’s **Perform** (PERFORM and PATCH),
-**Evolve** and **Taste** (TASTE and LEARNING), which shows where you are; click
-a place to go there, or use <kbd>⌥1</kbd>–<kbd>⌥3</kbd>, <kbd>⌥↑</kbd>,
-<kbd>⌥↓</kbd>, <kbd>⌥←</kbd> and <kbd>⌥→</kbd>, <kbd>⌥</kbd> and the wheel, or a
-pinch
-([the keyboard map](./keyboard.md#the-levels), [one space](./levels.md)).
-**⋯** at the end of the header names the level you’re at, and a move carries the sound’s face
-from one level to the next.
+it to EVOLVE (what it could become). They are in three places, the bar’s
+**Perform** (PERFORM and PATCH), **Evolve** and **Taste** (TASTE and LEARNING),
+which shows where you are; click a place to go there, or use
+<kbd>⌥1</kbd>–<kbd>⌥3</kbd>, <kbd>⌥↑</kbd>, <kbd>⌥↓</kbd>, <kbd>⌥←</kbd> and
+<kbd>⌥→</kbd>, <kbd>⌥</kbd> and the wheel, or a pinch ([the keyboard
+map](./keyboard.md#the-levels), [one space](./levels.md)). **⋯** at the end of
+the header names the level you’re at, and a move carries the sound’s face from
+one level to the next.
 
 ### Lock
 
@@ -208,13 +209,14 @@ show in these, it can’t be learned.**
 
 ### Model view
 
-What holding <kbd>⌥</kbd> (or **MODEL** in the header on a touch screen, or **The model view** in **⋯**) shows: what the model
-believes, over whatever level is up. The bank’s guesses and the pool in the
-order the model rates it, TASTE’s halos, EVOLVE’s guess for the pair
-before you pick, in PATCH the belief line, the [leans](#leans), a
-[worth](#worth) chip per kind and the guess's runners-up, and in PERFORM each
-control's lean. A tap on **MODEL**
-keeps it up, across a reload too. See [reading what it learned](./reading-the-model.md#the-model-view).
+What holding <kbd>⌥</kbd> (or **MODEL** in the header on a touch screen, or
+**The model view** in **⋯**) shows: what the model believes, over whatever
+level is up. The bank’s guesses and the pool in the order the model rates it,
+TASTE’s halos, EVOLVE’s guess for the pair before you pick, in PATCH the
+belief line, the [leans](#leans), a [worth](#worth) chip per kind and the
+guess's runners-up, and in PERFORM each control's lean. A tap on **MODEL**, or
+**The model view** in **⋯**, keeps it up, across a reload too. See [reading
+what it learned](./reading-the-model.md#the-model-view).
 
 ### Module, catalog
 

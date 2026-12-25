@@ -99,12 +99,14 @@ EVOLVE is where you teach the model most. It plays you two sounds, A and B,
 on the same phrase, and you pick the one you’d reach for.
 
 PERFORM, PATCH, EVOLVE, TASTE and LEARNING are the levels of one space around
-the sound you’re playing, and a bar of three places shows where you are: **Perform** (PERFORM, and PATCH
-on its switch), **Evolve**, and **Taste** (TASTE, and LEARNING on its switch).
-Click a place to go there, or press <kbd>⌥1</kbd>, <kbd>⌥2</kbd> or
-<kbd>⌥3</kbd> (Alt off a Mac), and <kbd>⌥↑</kbd> and <kbd>⌥↓</kbd> to zoom out
-and in (or hold <kbd>⌥</kbd> and turn the wheel). **⋯** at the end of the header names the level you’re at, and as you move, the face of
-the sound you’re playing travels with you to where the next level draws it.
+the sound you’re playing, and a bar of three places shows where you are:
+**Perform** (PERFORM, and PATCH on its switch), **Evolve**, and **Taste**
+(TASTE, and LEARNING on its switch). Click a place to go there, or press
+<kbd>⌥1</kbd>, <kbd>⌥2</kbd> or <kbd>⌥3</kbd> (Alt off a Mac), and <kbd>⌥↑</kbd>
+and <kbd>⌥↓</kbd> to zoom out and in (or hold <kbd>⌥</kbd> and turn the wheel).
+**⋯** at the end of the header names the level you’re at, and as you move, the
+face of the sound you’re playing travels with you to where the next level draws
+it.
 
 <figure>
 <img src="../img/evolve.webp" alt="EVOLVE: the question Pick the one you’d reach for, with a teaching line and a small TASTE map; two cards side by side, each with its sound’s face large in a well, its name, and PLAY and PICK below it." loading="lazy" width="1440" height="900">

@@ -444,16 +444,15 @@ to a pinned `role="alert"` strip that stays until resolved.
   away ⌘K's hint for SPAN says nothing (the keybed has no width to fit). A
   touch tablet's bar is two lines, the octave and the cluster over a keybed
   the screen's width.
-- **A phone and a narrow window** (#134): every size boots, and the
-  stylesheet alone picks the shape (its last section). At 999 px and under
-  the bank is a sheet from the left behind the first button in the header; on a phone
-  held upright the bank is a sheet from the bottom, the places stand at the
-  foot (`#foot`) with the bank's button before them and the model view's and Keys
-  after, and the keys are a drawer under it; on a short screen they are all on
-  the header's line.
+- **A phone and a narrow window** (#134): every size boots, and the stylesheet
+  alone picks the shape (its last section). At 999 px and under the bank is a
+  sheet from the left behind the first button in the header; on a phone held
+  upright the bank is a sheet from the bottom, the places stand at the foot
+  (`#foot`) with the bank's button before them and Keys after, and the keys
+  are a drawer over it; on a short screen they are all on the header's line.
   `shell.js` (`sheets`) only opens and closes them (`body.bank-open`,
-  `body.keys-open`). The gates that refused a phone and a window under
-  1000 px are gone.
+  `body.keys-open`). The gates that refused a phone and a window under 1000 px
+  are gone.
 - **main.js** is UI + WebAudio: audition plays pre-rendered, LUFS-normalized
   buffers transferred from the worker (never an unvetted patch: the vetting
   gate). The live keys play an edit before its check (a knob as a parameter,
