@@ -62,7 +62,8 @@ the long-form notes are this directory's `README.md`.
   `main.js`, which is being taken apart
   ([Plan-012](../../docs/plans/012-main-js-taken-apart.md)). Code that moves
   out of it moves unchanged, in a commit of its own, and
-  `node tests/web/moved.mjs` shows that it did.
+  `node tests/web/moved.mjs` shows that it did. `tests/main-size.test.mjs`
+  holds `main.js` at its size: when it fails, it says what to write.
 - **`node --check` every script you touch** (a hook does it after each
   edit). There must be **no backtick anywhere inside `PROCESSOR`** in
   `live-audio.js`, not even in a comment: the worklet class is one template
