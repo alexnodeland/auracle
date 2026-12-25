@@ -20,6 +20,9 @@ const NEAR = 4;
 /** More than this from the first control after what runs to the line's end, and
  *  a toast on a phone stands there, in px. */
 const WIDE = 320;
+/** No wider than this, or with Stop standing on it, and a toast is tight: its
+ *  action is on two lines at its end, clear of its words, in px. */
+const TIGHT = 320;
 /** The widest a toast is on a wide window, in px: about 80 letters to a line. */
 const WIDEST = 560;
 
@@ -136,6 +139,9 @@ export function createToastView(host) {
       if (stop) holder.style.setProperty("--beside", `${to - stop.left + NEAR}px`);
       mark("said", over);
       mark("round", stop ? "" : null);
+      // Its shape is the toast's own, and kept as it goes.
+      shown.classList.toggle("tight", !!stop || to - from <= TIGHT);
+      shown.classList.toggle("round", !!stop);
       const now = [over, from, to].join();
       if (i < places.length - 1 && shown.offsetHeight > at.height) continue;
       // Moved under a hand (what runs began or ended): its action waits again.

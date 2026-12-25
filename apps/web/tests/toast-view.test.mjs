@@ -210,6 +210,16 @@ test("what runs coming or going under a toast places it again, and its action wa
   assert.equal(el.classList.contains("fresh"), false);
 });
 
+test("a toast Stop stands on keeps its words clear of it however wide it is, and as it goes", (t) => {
+  // A wider phone, held upright: 400 px from ▶ to the line's end.
+  const v = setup(t, { line: { ...PHONE_RUNS, next: 400, end: 492 }, tall: () => 60 });
+  const el = v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
+  const shape = () => ["tight", "round"].filter((c) => el.classList.contains(c));
+  assert.deepEqual([v.stands(), shape()], [[100, 492], ["tight", "round"]]);
+  v.dropToast(el);
+  assert.deepEqual([v.over(), shape()], [{}, ["tight", "round"]]);
+});
+
 test("under the bank's sheet, ⌘K's list or a lesson Stop is out of reach, and a phone's toast has its room too", (t) => {
   const v = setup(t, { line: PHONE_RUNS, tall: () => 60 });
   v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
