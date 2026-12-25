@@ -110,13 +110,17 @@ const BUILD = window.__aurBuild || await (async () => {
 // `files`, held to what is imported here by tests/start-files.test.mjs): these
 // find them there, and ask again for one that was lost.
 //
-// The modules boot builds a little later (`bootPerform`, `bootExplain`,
-// `bootBooth`, `bootLiveAudio`, `bootMidi`), asked for now, beside the
-// worker, so each is in the module map when its turn comes. A miss
-// here is not one: the import there asks again. PERFORM and the voices are
-// needed (`needed`, #629): lost there too, the start has failed. The rest are
-// not (`spare`).
-for (const m of ["perform", "explain", "booth", "live-audio", "midi"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
+// Two more are needed for the first screen (`needed`, #629: lost there too, the
+// start has failed) and are asked for now, beside the worker, so each is here
+// when its turn comes: the voices (`bootLiveAudio`) and PERFORM
+// (`bootPerform`). A miss here is not one: the import there asks again.
+//
+// What the first screen can do without waits. Everything on its way shares the
+// link, and the veil waits for the engine's binary: MIDI and the presets'
+// faces are asked for once that is in (`engineIn`), and explain and booth mode
+// when they are built (`spare`).
+const engineIn = Promise.resolve(window.__aurWasm).catch(() => {});
+for (const m of ["live-audio", "perform"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
   { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
@@ -739,6 +743,7 @@ let shippedFaces = null; // the file, read (`readPresetFaces`), once it has land
 let shippedFacesWaiting = true; // the file is on its way, and not given up on
 const shippedHeld = new Set(); // preset targets asked for meanwhile
 (async () => {
+  await engineIn; // nothing can render one before then either
   const load = fetch(`./preset-faces.json?v=${BUILD}`)
     .then((r) => (r.ok ? r.json() : null))
     .then((file) => {
@@ -7479,7 +7484,7 @@ async function bootBooth() {
 // ---------- live instrument ----------
 async function bootLiveAudio() {
   const { initLiveAudio } = await needed(import(`./live-audio.js?v=${BUILD}`));
-  live = await needed(initLiveAudio(audioCtx, BUILD, master), (err) => err.lost);
+  live = await needed(initLiveAudio(audioCtx, BUILD, master, engineIn), (err) => err.lost);
   // The faces hear the voices from now on.
   bootLiveFaces();
   // An input opened before the voices existed is connected to them now.
@@ -11905,7 +11910,9 @@ document.addEventListener("visibilitychange", () => {
 // Every preset's tree and makeup as the app ships them (`make
 // perform-wirings`, beside each one's wiring; the same text PERFORM keys its
 // shipped wirings by), by name. Fetched once at boot and never waited for: a
-// preset clicked before it lands opens from memory or from the engine.
+// preset clicked before it lands opens from memory or from the engine. Not
+// held back for the engine's binary: the worker reads the same file, and the
+// first sound's controls come at once only if it has it by then.
 const presetShippedMap = new Map();
 fetch(`./perform-wirings.json?v=${BUILD}`)
   .then((r) => (r.ok ? r.json() : null))
@@ -25760,7 +25767,7 @@ renderTray();
 // which shows them when it is built (`bootPerform`).
 shell.start();
 bootLiveAudio();
-bootMidi();
+engineIn.then(bootMidi);
 // The pool the init asks for, and the veil's line says. Hand the app over at
 // 8 vetted patches and let the other 32 land behind it. A duel needs a bank
 // wide enough to hold an interesting question, not a full one — and 8

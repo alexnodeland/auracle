@@ -1298,9 +1298,10 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   again when the slot comes back into view.
 - **The presets' faces ship with the app** (`apps/web/preset-faces.json`,
   rendered natively by `make preset-faces` through the bindings the worker
-  asks a preset's face by; `shipped-faces.js`). Main fetches it at start
-  (`?v=` stamped, in `WEB_STAMPED`) and draws a preset's slot from it
-  (`shippedKeyOf`, under the key the worker files the face under,
+  asks a preset's face by; `shipped-faces.js`). Main fetches it once the
+  engine's binary is in (`?v=` stamped, in `WEB_STAMPED`) and draws a
+  preset's slot from it (`shippedKeyOf`, under the key the worker files the
+  face under,
   `"<ns>/<render key>"`) with no `faces` request, wherever a preset shows by
   its index: the warm start's cards and the PRESETS rows (`paintFaces`: the
   rows in view at once, the rest from `faceIdleQueue` while the page is
@@ -1637,10 +1638,11 @@ send any of these yet.
 ## The farm on demand
 
 The engine worker asks main for a crew (`farm_want`); main spawns the workers
-from the `WebAssembly.Module` it keeps (`sharedModule`: compiled at boot where
-boot had a farm, otherwise by the first crew; an instantiation per worker
-after that, not a compile) and answers with their ports (`farm_ports`), or
-with none, and the worker then walks the jobs itself. Width is `walkWidth()` in
+from the `WebAssembly.Module` it keeps (`sharedModule`: `index.html` asks for
+it and compiles it as the page opens, and with no farm the engine worker takes
+it too; an instantiation per worker after that, not a compile) and answers
+with their ports (`farm_ports`), or with none, and the worker then walks the
+jobs itself. Width is `walkWidth()` in
 `main.js`: boot's rule (leave the UI and audio threads a core each, at most
 6, at most 2 on a small-memory device), but at least one worker where there
 are two cores, because one worker already takes the walk off the engine
@@ -2159,6 +2161,48 @@ or velocity: the offset the last struck held note's velocity wrote on a knob
 at note-on (`noteStruck`, `velocityOffset`), dropped when the note is let go
 or a write to that knob reaches every voice. Velocity is not a move from
 home: the moved bar asks `movedOn` without it.
+
+## What a start asks for, and when
+
+Everything on its way shares the link, and the deployed site's server sends
+each file an equal share whatever priority it is asked with. The veil waits for
+the engine, so a file the first screen can do without holds the veil up for as
+long as its bytes take. `index.html`'s head and the top of `main.js` ask in
+this order:
+
+1. **The build stamp** (`pkg/build.json`), from a script ahead of the
+   stylesheet. Every address below carries it, and no script after a
+   stylesheet runs until that has come.
+2. **Once the stylesheet is in, together:** `main.js`; every file it waits for
+   before it does anything, and every file one of those waits for (after the
+   import map, which a module asked for first turns off in some browsers); and
+   the engine's binary, compiled as it comes (`__aurWasm`). `main.js` finds
+   each there. The list is `files`, held to what the scripts import by
+   `apps/web/tests/start-files.test.mjs`, which names a missing file and who
+   imports it.
+3. **As `main.js` runs:** the engine's worker; the voices (`live-audio.js`)
+   and, through them, the engine's glue; and what PERFORM shows the first
+   sound with, `perform.js` and the presets' wirings. The worker reads the
+   wirings too, to predict a sound's controls. Held back until the engine was
+   in, they came after the first sound on a fast phone and a slow link, and
+   its controls more than 20 s after the veil, measured by the engine behind
+   the fill.
+4. **Once the engine's binary is in** (`engineIn`): `midi.js` and the presets'
+   faces, while the engine fills the pool. `explain.js` and `booth.js` are
+   asked for when they are built. The voices read the binary's bytes then too:
+   asked for while it was on its way, Safari downloaded it a second time.
+
+An early ask is a head start and nothing more. A module lost there is asked for
+again by `main.js`'s import, and only that import tells the guard below. The
+engine lost there leaves no module to share (`sharedModule`), and each worker
+asks for it itself.
+
+The early asks are imports, and not `modulepreload` links, because of what
+WebKit does with a link that fails (27.2, with a server that reset the file's
+first four requests and then answered): it keeps the failure, and gave it to
+the page the start loads by itself and to RELOAD's without asking the server
+again. A file lost for a moment stayed lost. An import that fails is asked for
+again.
 
 ## A start that fails
 

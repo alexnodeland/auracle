@@ -114,6 +114,8 @@ step moves what it keeps out of `main.js` before it changes it.
   takes to start on the reference profile, before and after. No budget holds
   that yet, and a local server hides what one more file costs, so it is measured
   with the network slowed.
+- `files` in `index.html` has the new file, so that the page asks for it before
+  `main.js` has come (`apps/web/tests/start-files.test.mjs` names it if not).
 - `apps/web/tests/worker-protocol.test.mjs`: a module that sends to the engine
   joins its list of pages, which would otherwise pass over it in silence.
 - The full gate on GitHub (`scripts/ops/check_branch.sh`). A pure rule owes

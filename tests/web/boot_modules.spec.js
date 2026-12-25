@@ -11,8 +11,10 @@
 // second fetch of the same file, kept by the browser on its own terms, so an
 // update could leave an old copy drawing the faces.
 //
-// The engine's binary, the largest file and the last the veil waits for, was
-// asked for later still, once main.js had run. It is asked for beside them.
+// A fourth: all that is on its way at once shares the link, and the veil waits
+// for the engine's binary, the largest file. It was asked for last, behind
+// files the first screen can do without. It is asked for with the modules now,
+// and what can wait for it does (main.js `engineIn`).
 //
 // Each is held where it can be seen: a reply is not sent until what should not
 // wait for it has been asked for. Asked for in turn, it never is, and the wait
@@ -75,4 +77,32 @@ test("the page asks for the engine and the modules main.js waits for while main.
   // (ADR-030).
   const twice = files.filter((name) => byPage.filter((n) => n === name).length !== 1);
   expect(twice, "modules the page asked for more than once").toEqual([]);
+});
+
+test("what the first screen can do without is asked for once the engine is in, and what the first sound's controls need before", async ({ page, app }) => {
+  const NEEDED = ["perform.js", "perform-wirings.json"];
+  const CAN_WAIT = ["explain.js", "booth.js", "midi.js", "preset-faces.json"];
+  const asked = [];
+  let early = null; // of all those, what was asked for before the engine was sent
+  let ran;
+  // main.js has run to its end: it asks for the voices last, and they for the
+  // engine's glue.
+  const mainRan = new Promise((resolve) => { ran = resolve; });
+  page.on("request", (req) => {
+    const name = new URL(req.url()).pathname.slice(1);
+    if ([...NEEDED, ...CAN_WAIT].includes(name)) asked.push(name);
+    if (name === "pkg/auracle_wasm.js") ran(true);
+  });
+  await page.route(/\/auracle_wasm_bg\.wasm/, async (route) => {
+    if (early === null) {
+      const whole = await Promise.race([mainRan, new Promise((resolve) => setTimeout(() => resolve(false), 8_000))]);
+      early = whole ? [...new Set(asked)].sort() : ["main.js did not run to its end"];
+    }
+    await route.continue();
+  });
+
+  await app.boot({ warmed: false, seen: false, wait: false });
+  await app.booted();
+  expect(early).toEqual([...NEEDED].sort());
+  await expect.poll(() => CAN_WAIT.filter((name) => !asked.includes(name)), { message: "never asked for" }).toEqual([]);
 });

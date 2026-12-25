@@ -616,7 +616,10 @@ async function engineFile(name, build, read) {
   }
 }
 
-export async function initLiveAudio(audioCtx, build, dest) {
+/** The live voices, once they can play. `engineIn` settles when the engine's
+ *  binary has come for the page (main.js), or won't: this asks for the same
+ *  file, and asked for while it was on its way, WebKit sent for it twice. */
+export async function initLiveAudio(audioCtx, build, dest, engineIn) {
   const glue = await engineFile("auracle_wasm.js", build, "text");
   const inlined = glue
     .replace(/^export class /gm, "class ")
@@ -627,6 +630,7 @@ export async function initLiveAudio(audioCtx, build, dest) {
   await audioCtx.audioWorklet.addModule(blobUrl);
   URL.revokeObjectURL(blobUrl);
 
+  await engineIn;
   const bytes = await engineFile("auracle_wasm_bg.wasm", build, "arrayBuffer");
 
   // Two inputs, two channels each, a mono device up-mixed to both: the live
