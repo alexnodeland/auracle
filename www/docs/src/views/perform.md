@@ -42,14 +42,10 @@ steps it shows are done, it says what the loop was (*That is the loop. Every
 offer you hear, then take or pass, teaches it what you like.*) and goes; where
 you did the last one on another level, it says so when you are back. It says
 that only once, so a turn it comes back for later just ticks off. Its **×**
-stops it showing. When PERFORM has no other room for a toast (on a phone: with
-the XY pad or HOW IT WORKS filling the well, with an offer in B, with the keys
-up, on a small one or with larger text), the pill steps aside while the toast
-stands in its place, and comes back, **×** and all, when the toast goes. It
-does the same for the model view’s tag, where none of PERFORM’s lines has room
-for it (on a small phone, or scrolled past them in a low window), while the
-tag says what the model believes, unless a toast is up, the pill is saying its
-last line, or it stands over a control. On a phone on its side with less than
+stops it showing. The pill steps aside for the model view’s tag, where none of
+PERFORM’s lines has room for it (on a small phone, or scrolled past them in a
+low window), while the tag says what the model believes, unless the pill is
+saying its last line, or it stands over a control. On a phone on its side with less than
 390 pixels of height (a browser's bars leave about 330) there is no room for
 it and the controls with the keys up: it waits until the keys are down.
 
@@ -693,9 +689,6 @@ with the first steps' pill up) B's face and its label stand alone, and what
 changed is read by a screen reader only. In a well under 160 pixels tall
 BLEND's value (*0% offer*) isn't shown under it. On a tablet the two faces stand under the corner
 while B holds an offer.
-
-A toast keeps off B wherever another place is free of controls, and stands
-over B for its moment before it stands over a control.
 
 - **BLEND**, the slider under the two faces while B holds an offer, sets the
   mix, from *home* at the left to *B* at the right.

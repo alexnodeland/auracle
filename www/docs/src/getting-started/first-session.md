@@ -136,8 +136,8 @@ What you see:
 - **The forecast.** After each pick, the model says what it guessed before you
   picked: *it guessed this · 72% · fairly sure*, or *it guessed the other · 62%
   · leaning*. Its misses are how it learns.
-- **The toast.** *Picked Glass Pad over Soft Wash.*, with **NOT WHAT I MEANT**
-  for seven seconds. <kbd>⌘Z</kbd> (Ctrl Z) does the same.
+- **The toast.** *Picked Glass Pad over Soft Wash.*, at the top of the screen in
+  the place of the sound’s name, with **NOT WHAT I MEANT** for seven seconds. <kbd>⌘Z</kbd> (Ctrl Z) does the same.
 - **The refit.** On the sixth pick the line reads *● learning from your last 6
   picks…*, and the amber lamp after the wordmark lights while the model fits. Then it
   reads *● it just learned: see what changed ▸*, and the link opens TASTE.

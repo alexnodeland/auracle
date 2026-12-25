@@ -269,12 +269,11 @@ test("a refusal said in stage mode is in sight", async ({ page, app }) => {
   const toast = page.locator(".toast.urgent", { hasText: "Nothing to undo here" });
   await expect(toast).toBeVisible({ timeout: 5_000 });
   // It is on top of the stage where it stands, not under it.
-  const onTop = await toast.evaluate((t) => {
+  await expect.poll(() => toast.evaluate((t) => {
     const r = t.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return !!hit && t.contains(hit);
-  });
-  expect(onTop, "the toast is over the stage").toBe(true);
+  }), "the toast is over the stage").toBe(true);
   // …and the stage's own line says it too.
   await expect(stage.locator(".st-hint")).toContainText("Nothing to undo here");
 });

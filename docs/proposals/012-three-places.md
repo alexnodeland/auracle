@@ -226,6 +226,7 @@ Each is drawn and approved before its screen is built:
   directly; those go through the helper first.
 - Seven lists in `main.js` (`LANE_*`, `RAIL_COLUMNS`) keep toasts clear of the
   controls, and measure only what is inside `.stage`. They must learn the bar.
+  (They are gone: since 2026-12-25 a toast stands on the header's line.)
 - [ADR-009](../decisions/009-one-instrument-contracts.md) (undo, printed keys)
   and [ADR-018](../decisions/018-the-pad-keys.md) (N, ↵, ⇧⌫) are amended with
   ADR-017.

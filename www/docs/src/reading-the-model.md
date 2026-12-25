@@ -128,8 +128,8 @@ on, once the tag has said its words. Where a phone has no room for all of them
 it leaves out the stars and the cuts, which TASTE’s line and **Taught** still
 count. On PERFORM, where none of its lines has the room (on a small phone, or
 scrolled past them in a low window), it takes the place of the first steps’
-pill, unless a toast is up, the pill is saying its last line, or it already
-stands over a control. Where the header has no room and nothing there can
+pill, unless the pill is saying its last line, or it already stands over a
+control. A toast at the top of the screen stands over it for its seconds. Where the header has no room and nothing there can
 make way, the tag isn’t shown, as on PATCH while the belief line is up, on
 LEARNING on a small phone on its side, and on PERFORM then, when the pill
 can’t, or is gone. The light on **⋯** (**MODEL**’s on a touch screen) still says the view is up, and a screen

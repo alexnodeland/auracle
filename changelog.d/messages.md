@@ -1,0 +1,14 @@
+### Changed: What Auracle says stands in one place, and covers nothing you press
+
+- **A toast stands at the top of the screen, in the place of the sound's name,**
+  at every level and on every size of screen, and the name is back a few seconds
+  later. It used to come up at the bottom, over the buttons there: after every
+  pick, *Picked Glass Pad over Soft Wash.* lay over **EVOLVE POOL**.
+- **▶ and Stop stay beside it.** You can play, and stop what is running, while a
+  toast is up. If one comes as you press the sound's name, your press still opens
+  it.
+- **Its undo works whatever you have open:** the list of sounds on a phone, what
+  the sound's name or **⋯** opens, and ⌘K.
+- **On a touch screen, swipe a toast up to put it away.**
+- **The number beside a toast is always how many wait behind it.** It kept
+  counting one that had been taken back while it waited.

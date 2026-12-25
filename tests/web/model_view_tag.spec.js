@@ -35,8 +35,10 @@
 //    first steps' pill's place, or aside once they are done, and scrolled
 //    back, on its line;
 //  - the first steps' pill makes way on PERFORM with a small phone's keys up
-//    (the maintainer's call of 2026-11-01), but a toast has that place
-//    first, and the pill's closing line, said once ever, is never unseen.
+//    (the maintainer's call of 2026-11-01), and the pill's closing line,
+//    said once ever, is never unseen;
+//  - a toast on the header's line hides the tag there until it goes, its
+//    words still a status.
 //
 // Where it stands aside its words are still a status. It does so over PATCH
 // wherever the belief line shows, which says what the model makes of the
@@ -141,7 +143,7 @@ const noToasts = (page) => expect(page.locator("#toasts > *"), "the toasts gone"
 /** PERFORM's sound moved from home, so KEEP and BACK are up: Glass Pad, on
  *  the wiring it ships with, a control of it turned from the keyboard the
  *  way it opens. Not the sound boot deals, which may have no control that
- *  turns up, or none at all (#574; toasts_keep_clear.spec.js `moveFromHome`). */
+ *  turns up, or none at all (#574). */
 async function moveFromHome(page, app) {
   const sheet = page.locator("#bank-btn");
   if (await sheet.isVisible()) await sheet.click();
@@ -496,54 +498,53 @@ test.describe("a phone 320 px wide", () => {
   });
 });
 
+test.describe("1440 × 900, a toast", () => {
+  test.use(screen(PLACES["1440 × 900"]));
+
+  test("a toast on the header's line hides the model view's tag there until it goes, its words still a status", async ({ page, app }) => {
+    await app.boot();
+    await app.filled();
+    await noToasts(page);
+    await page.keyboard.down("Alt");
+    await expect.poll(() => page.evaluate(TAG), "the tag, the view held").toEqual({ place: "header", covers: [] });
+    const seen = () => page.locator("#model-tag").evaluate((e) => getComputedStyle(e).opacity);
+    expect(await seen()).toBe("1");
+    await answerFromTheEngine(app);
+    await expect.poll(seen, "the tag under a toast").toBe("0");
+    await expect(page.locator("#model-tag[role=status]")).toHaveText(/\S/);
+    await noToasts(page);
+    await expect.poll(seen, "the toast gone").toBe("1");
+    await page.keyboard.up("Alt");
+  });
+});
+
 // PERFORM with a small phone's keys up has no line: the band under its pads
 // is the first steps' pill's.
 test.describe("375 × 667, PERFORM with the keys up", () => {
   test.use(screen({ width: 375, height: 667, phone: true }));
 
-  /** The pill, and a toast against the tag. */
+  /** The first steps' pill, unseen or not. */
   const PILL = () => {
-    const pill = document.getElementById("guide");
-    const tag = document.getElementById("model-tag");
-    const toast = document.querySelector("#toasts .toast:not(.out)");
-    const [t, r] = [tag, toast].map((e) => e?.getBoundingClientRect());
-    const saying = getComputedStyle(tag).opacity !== "0";
-    return {
-      pill: getComputedStyle(pill).opacity === "0" ? "makes way" : "seen",
-      toast: !!toast,
-      meet: !!r && saying && t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top,
-    };
+    return getComputedStyle(document.getElementById("guide")).opacity === "0" ? "makes way" : "seen";
   };
 
-  test("with a small phone's keys up on PERFORM the first steps' pill makes way for the model view's tag, a toast before it", async ({ page, app }) => {
+  test("with a small phone's keys up on PERFORM the first steps' pill makes way for the model view's tag", async ({ page, app }) => {
     await app.boot();
     await goLevel(page, "perform");
     await page.locator("#keys-toggle").click();
-    // No toast but this test's: the pool whole ("more sounds are still
-    // arriving" stays till then), then the last toast's time.
-    await app.filled();
-    await noToasts(page);
-    expect(await page.evaluate(PILL), "before the view").toEqual({ pill: "seen", toast: false, meet: false });
+    await expect.poll(() => page.evaluate(PILL), "before the view").toBe("seen");
 
     // Tapped on: in the pill's place, and the pill back once it has settled.
     await modelView(page);
     await expect.poll(() => page.evaluate(TAG), "the tag, the view tapped on").toEqual({ place: "the pill", covers: [] });
     await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/);
-    await expect.poll(() => page.evaluate(PILL), "the pill back, the tag settled").toEqual({ pill: "seen", toast: false, meet: false });
+    await expect.poll(() => page.evaluate(PILL), "the pill back, the tag settled").toBe("seen");
     await modelView(page, false);
 
-    // Held, and a toast comes: the tag stands aside for it, unseen and still
-    // a status, and has the place again once the toast has gone.
     await page.keyboard.down("Alt");
     await expect.poll(() => place(page), "the tag, the view held").toBe("the pill");
-    await answerFromTheEngine(app);
-    await expect.poll(() => place(page), "the tag, a toast come").toBe("aside");
-    expect(await page.evaluate(PILL)).toMatchObject({ toast: true, meet: false });
-    await expect(page.locator("#model-tag")).toHaveText(/\S/);
-    await noToasts(page);
-    await expect.poll(() => page.evaluate(TAG), "the tag, the toast gone").toEqual({ place: "the pill", covers: [] });
     await page.keyboard.up("Alt");
-    await expect.poll(() => page.evaluate(PILL), "the pill back, the view down").toEqual({ pill: "seen", toast: false, meet: false });
+    await expect.poll(() => page.evaluate(PILL), "the pill back, the view down").toBe("seen");
   });
 
   // The closing line is up seven seconds, once ever. Held, not tapped: a
