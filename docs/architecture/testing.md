@@ -439,7 +439,8 @@ the engine and the runners planned at 9.5 minutes at most (the hosted
 runners differ in speed by about two times, and each shard's log and the
 run's summary name its CPU). Coverage takes about seven, on one runner
 ([Coverage](#coverage)), and starts with the browser runners; the Doctests
-about one, Web about two, Site under one. So a PR's fast lane is about five minutes for docs,
+about one, Web about two, Site about one, 20 seconds of it the code sent without
+its comments and its boot (#763). So a PR's fast lane is about five minutes for docs,
 and up to about ten when Rust changed (Coverage sets the length), an app
 module's specs run (`patch.js` reaches about 23 test-minutes, on four
 runners) or specs are burned in (*Burn-in*'s runners are planned at about
