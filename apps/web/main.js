@@ -361,6 +361,10 @@ function phraseAnalyser() {
 // outright. A device does not grow a mouse mid-session, and the rack re-renders
 // far too often to keep asking the same question of a media query.
 const COARSE = window.matchMedia("(pointer: coarse)").matches;
+// A phone on its side: too short for the tall keybed, and too wide for a
+// toast to go across. The stylesheet's own query for that screen, asked each
+// time, since a phone is turned with the app open.
+const SHORT_SCREEN = window.matchMedia("(max-height: 500px) and (max-width: 999px)");
 
 const renders = new Map(); // id -> {buffer: AudioBuffer, sexpr}
 // Ids the engine has told us it cannot render. Rendering is lazy in the worker
@@ -5241,7 +5245,6 @@ const LANE_COLUMNS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#ke
 // as on a desk, left of the levels' stops at the right edge. The
 // stylesheet's own queries for those screens.
 const PHONE_SCREEN = window.matchMedia("(max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px)");
-const SHORT_SCREEN = window.matchMedia("(max-height: 500px) and (max-width: 999px)");
 const RAIL_COLUMNS = ["#rail .rail-stop", "#rail .rail-keys"];
 const PHONE_FROM_TOP = new Set(["evolve"]);
 // The narrowest a toast is made to stand inside a picture, in px: a few
