@@ -3879,7 +3879,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
   font-family: var(--font-mono);
   font-size: var(--t-value);
   color: var(--silk);
-  max-width: 320px;
+  max-width: min(320px, 100%); /* its × on the shelf, however narrow */
 }
 .tray-item .ti-head { display: contents; }
 .tray-item .ti-params { order: 1; min-width: 0; }

@@ -9,10 +9,10 @@
 - **Every panel closes with the same round ×,** in one size. There were nine
   kinds, from 11 px across to 44.
 - **A finger still has 44 px to press each of them.** Some had less: the × on
-  the panel that compares two sounds, on a lesson and on a sound set aside,
+  the panel that compares two sounds, on a lesson and on a module set aside,
   and *KEEP AS NEW* and the undo beside it.
-- **TEACH's × is on the screen on a phone.** Its strip was wider than the
-  screen, and the × was past the edge.
+- **Two × are on the screen on a phone** that were past its edge: the one on
+  TEACH's strip, and the one on a module you set aside.
 - **The edit bar fits a small phone,** where its last button ran off the
   screen, and a new patch's ＋ no longer stands on the arrow beside *EVOLVE
   FROM THIS*.

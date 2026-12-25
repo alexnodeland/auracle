@@ -11,7 +11,7 @@
 //   level is scrolled the 8 px to its end.
 // - Its middle is 44 px or more from its nearest neighbor's, and no finger's
 //   room of one lies over another control.
-// - Its Close closes it.
+// - Its Close closes it (the comparison's in bank_lineage.spec.js).
 //
 // parts.spec.js holds the parts themselves, on the page that shows them all,
 // under a mouse too, where a part answers only where it is painted.
@@ -125,6 +125,16 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await look("ARRANGE", "pp-x");
       await press(".pp-x");
       await expect(page.locator(".pp-x")).toBeHidden();
+      // Two sounds compared: a bred sound's row opens it, and its × closes it
+      // (bank_lineage.spec.js). Here it is only shown and measured.
+      const compared = page.locator("#compare");
+      await compared.evaluate((c) => { c.classList.remove("hidden"); c.style.left = "12px"; c.style.top = "50px"; });
+      await look("two sounds compared", "compare-x");
+      await compared.evaluate((c) => c.classList.add("hidden"));
+      await runCommand(page, "Learn: what a filter does");
+      await look("a lesson", "xp-x");
+      await press(".xl .xp-x");
+      await expect(page.locator(".xl")).toBeHidden();
       await press(".pf-stage-btn");
       await look("stage mode", "st-leave");
       await press(".st-leave");
@@ -140,6 +150,19 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await look("a place asked about", "gr-back");
       await press("#guess-read .gr-back");
       await expect(page.locator("#guess-read .gr-back")).toHaveCount(0);
+      // A finger on a module opens its settings.
+      const bare = await page.locator("#rack-svg g:not(.mod-group) > .mod-plate").evaluateAll((plates) => {
+        for (const plate of plates) {
+          const b = plate.getBoundingClientRect();
+          for (let x = b.left + 4; x < b.right; x += 3) for (let y = b.top + 4; y < b.bottom; y += 3) if (document.elementFromPoint(x, y) === plate) return [x, y];
+        }
+        throw new Error("no module's bare panel is in view");
+      });
+      await page.touchscreen.tap(...bare);
+      await expect(page.locator("#module-sheet")).toHaveClass(/\bon\b/);
+      await look("a module's settings", "ms-x");
+      await press(".ms-x");
+      await expect(page.locator("#module-sheet")).not.toHaveClass(/\bon\b/);
       await app.engine((timeout) => expect(page.locator("#pt-teach")).toBeVisible({ timeout }), { ms: 60_000 });
       await press("#pt-teach");
       await look("TEACH", "pt-teach", "pd-fold");
@@ -159,6 +182,22 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await expect(page.locator("#pick-chip")).toBeHidden();
       await press("#nb-collapse");
       await expect(page.locator("#nodebank")).toBeHidden();
+      await page.locator('#rack-svg .rack-controls g[data-kind="filter"] .mod-menu-btn').first().dispatchEvent("click");
+      await page.locator("#ctx-menu .cm-item", { hasText: /^set aside/ }).tap();
+      await app.engine((timeout) => expect(page.locator("#tray-n")).toHaveText("1", { timeout }), { ms: 30_000 });
+      await rackAtRest(page);
+      end = true;
+      await look("a part set aside", "tray-chip");
+      await press("#tray-chip");
+      await look("what is set aside", "t-x");
+      await press("#tray .t-x");
+      await expect(page.locator("#tray .tray-item")).toHaveCount(0);
+      end = false;
+      await press("#patch-new-btn");
+      await expect(page.locator("#nodebank")).toBeVisible();
+      await press("#nb-collapse");
+      await look("a new patch", "pt-add", "patch-clear", "patch-back", "pt-how");
+      await press("#patch-back");
 
       await goLevel(page, "evolve");
       await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 60_000 });
@@ -178,7 +217,7 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
         await press(`#${close}`);
         await expect(page.locator(panel)).toBeHidden();
       }
-      expect(seen.size, [...seen].join(" ")).toBeGreaterThan(25);
+      expect(seen.size, [...seen].join(" ")).toBeGreaterThan(33);
     });
   });
 }
