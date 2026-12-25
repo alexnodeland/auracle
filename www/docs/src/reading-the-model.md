@@ -125,15 +125,16 @@ bar where there’s room; elsewhere it takes the place of the level’s own line
 picks.*), and the line is back when the view goes, or, with the view tapped
 on, once the tag has said its words. Where a phone has no room for all of them
 it leaves out the stars and the cuts, which TASTE’s line and **TAUGHT** still
-count. On PERFORM with a small phone’s keys up, or scrolled past its lines in
-a low window, it takes the place of the first steps’ pill, unless a toast is
-up, the pill is saying its last line, or it already stands over a control.
-Where the menu bar has no room and nothing there can make way, the tag isn’t
-shown, as on PATCH while the belief line is up, and on PERFORM in those two
-cases when the pill can’t, or is gone. **MODEL**’s light still says the view
-is up, and a screen reader still reads the tag. A key pressed while you hold
-<kbd>⌥</kbd> (a level key such as <kbd>⌥↑</kbd>) is that key, and the view
-doesn’t come up; in a text field or under a dialog <kbd>⌥</kbd> is left alone.
+count. On PERFORM, where none of its lines has the room (on a small phone, or
+scrolled past them in a low window), it takes the place of the first steps’
+pill, unless a toast is up, the pill is saying its last line, or it already
+stands over a control. Where the menu bar has no room and nothing there can
+make way, the tag isn’t shown, as on PATCH while the belief line is up, and on
+PERFORM then, when the pill can’t, or is gone. **MODEL**’s light still says
+the view is up, and a screen reader still reads the tag. A key pressed while
+you hold <kbd>⌥</kbd> (a level key such as <kbd>⌥↑</kbd>) is that key, and the
+view doesn’t come up; in a text field or under a dialog <kbd>⌥</kbd> is left
+alone.
 
 It shows only what the engine has:
 

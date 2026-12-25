@@ -162,6 +162,9 @@ const LEVELS_LINE = { perform: "PERFORM's (blurb|status|name)", patch: "aside", 
 const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `menu bar|${places[l]}`]));
 const BAR = Object.fromEntries(LEVELS.map((l) => [l, "menu bar"]));
 const LINE = orTheBar(LEVELS_LINE);
+// Where the status line is not drawn, KEEP and BACK up leave the name's row
+// too little: the first steps' pill makes way with the keys down too.
+const SMALL = { ...LINE, perform: `${LINE.perform}|the pill` };
 const KEYS = orTheBar({ ...LEVELS_LINE, perform: `${LEVELS_LINE.perform}|the pill|aside`, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
 const PLACES = [
   { width: 1440, height: 900, at: BAR, led: true },
@@ -170,12 +173,12 @@ const PLACES = [
   { width: 402, height: 725, phone: true, at: LINE, keys: KEYS },
   { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
   { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
-  { width: 320, height: 568, phone: true, at: LINE, keys: KEYS },
+  { width: 320, height: 568, phone: true, at: SMALL, keys: KEYS },
   { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
   { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
   // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
   // the line's room beside the deck is 1.4 px more than a Mac's need.
-  { width: 667, height: 331, phone: true, wider: "0.15px", at: LINE, keys: { ...KEYS, patch: "menu bar|aside" } },
+  { width: 667, height: 331, phone: true, wider: "0.15px", at: SMALL, keys: { ...KEYS, patch: "menu bar|aside" } },
 ];
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 

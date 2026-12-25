@@ -211,11 +211,13 @@ shell.js's `host.modelTagSettled`). It is unseen by opacity, not `visibility`,
 so nothing moves and it stays in the accessibility tree; a link or a button in
 it is hidden, so nothing unseen can be tabbed to. It returns only as the tag's
 fade ends (`.tag-line`), so the two are never read through each other. On
-PERFORM with a small phone's keys up, or scrolled in a low window until its
-lines are out of sight, no line is left, and the guide pill makes way instead;
-not while a toast is up, which may need the pill's place itself (Toasts,
-below), nor while the pill says its closing line, which it says once ever:
-holding MODEL is its last step, so the two come up together.
+PERFORM no line is left with a small phone's keys up, at 320 × 568, 375 × 547
+and 667 × 331 with KEEP and BACK up (its status line is not drawn there, and
+they stand on the name's row), or scrolled in a low window until its lines are
+out of sight, and the guide pill makes way instead; not while a toast is up,
+which may need the pill's place itself (Toasts, below), nor while the pill
+says its closing line, which it says once ever: holding MODEL is its last
+step, so the two come up together.
 
 The tag stands over no control, word or picture: `tagOnLine` stands it in the
 room between what is above the line and below it, and refuses the line where
@@ -223,19 +225,20 @@ that is too small (`underTheTag` measures every control, picture and word of
 the level but the line's own). With no place, or no line wide enough, it
 stands aside (`.aside`), unseen and still a status: over PATCH wherever the
 belief line shows, which only this view shows and which says what the model
-makes of the sound; over PERFORM, in those two places, once the pill has gone,
-or on a phone 320 px wide, whose pill stands over the pads; while the focus is
-in the line (EVOLVE's *see what changed ▸*); and between two levels. Where a
-line is just too narrow for it, its LED and some of its padding go first
-(`.snug`, 23 px: at 667 × 331 PERFORM's lines have 1.4 px to spare for a Mac's
-text, and 3.5 too few for Linux's). Where its words don't fit whole it leaves
-the stars and the cuts out (`.brief`, `words.modelTagParts`), kept in the
-status for a screen reader. It is placed as the view comes up, as a level is
-left and as the next lands, as a toast comes or goes or the pill's words
-change, on a resize, and a frame after a scroll or after a watched part
-(`TAG_WATCH`) changes size; it takes no pointer, so no hand holds it. It used
-to stand centered under the bar whatever was there: over KEEP and BACK at 1440
-× 900, PERFORM's CONTROLS at 1280 × 720 and each level's title on a phone.
+makes of the sound; over PERFORM, where no line is left, once the pill has
+gone, or where it stands over the pads (a phone 320 px wide with the keys up)
+or is narrower than the tag (568 × 320); while the focus is in the line
+(EVOLVE's *see what changed ▸*); and between two levels. Where a line is just
+too narrow for it, its LED and some of its padding go first (`.snug`, 23 px:
+at 667 × 331 PERFORM's lines have 1.4 px to spare for a Mac's text, and 3.5
+too few for Linux's). Where its words don't fit whole it leaves the stars and
+the cuts out (`.brief`, `words.modelTagParts`), kept in the status for a
+screen reader. It is placed as the view comes up, as a level is left and as
+the next lands, as a toast comes or goes or the pill's words change, on a
+resize, and a frame after a scroll or after a watched part (`TAG_WATCH`)
+changes size; it takes no pointer, so no hand holds it. It used to stand
+centered under the bar whatever was there: over KEEP and BACK at 1440 × 900,
+PERFORM's CONTROLS at 1280 × 720 and each level's title on a phone.
 `model_view_tag.spec.js` holds it. A hold never ends a tapped view. The timer
 starts in the same capture listener as the level keys, under the same rules (a
 text field and a modal dialog keep ⌥), and any other keydown while it counts

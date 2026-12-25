@@ -5899,15 +5899,15 @@ window.addEventListener("resize", () => positionToastLane());
 // TAG_LINES showing. The line is unseen while the tag says its words there
 // (`.under-tag`: nothing moves, and it is still a screen reader's to read)
 // and back once it has: the view down, or a tapped view's words settled
-// away. So two texts never share a place. On PERFORM with the keys up on a
-// small phone no line is left, and the first steps' pill makes way
-// (the maintainer's call of 2026-11-01), unless a toast is up, which may
-// need that place itself.
+// away. So two texts never share a place. On PERFORM on a small phone, with
+// the keys up or KEEP and BACK on the name's row, no line is left, and the
+// first steps' pill makes way (the maintainer's call of 2026-11-01), unless
+// a toast is up, which may need that place itself.
 //
 // With no line to take it stands aside (`.aside`): unseen, its words still a
 // status, and MODEL's lit LED and what the view draws say the view is up. So
 // it does over PATCH, where the belief line, which only this view shows,
-// says what the model makes of the sound; over PERFORM, with the keys up or
+// says what the model makes of the sound; over PERFORM, with no line left or
 // scrolled until its lines are out of sight, once the pill has gone or while
 // it says its closing line; and while the focus is in the line (EVOLVE's *see
 // what changed ▸*), which must not vanish from under it.
