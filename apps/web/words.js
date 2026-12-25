@@ -129,12 +129,33 @@ function tally(reasons) {
   return t;
 }
 
+/** What a generation that kept children says at its end: counts only, the
+ *  names being in the pool's Replaced list (its fold, which a generation's
+ *  first toast's WHAT HAPPENED? points at). `kept` joined and stayed,
+ *  `replaced` is how many older sounds it replaced. `stopped` says a stop
+ *  ended it; `away` the one that was breeding when the page was last closed,
+ *  whose number is not said. */
+export function generationLanded(gen, kept, replaced, { stopped = false, away = false } = {}) {
+  const head = away ? "While you were away" : stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`;
+  return `${head}: ${count(kept, "new sound")}, ${replaced} replaced.`;
+}
+
+/** A generation whose children were all replaced at its end. `n` were bred.
+ *  A stop, or one child, keeps its own sentence (the short one says "none of
+ *  the n"). */
+export function generationNoneRated(gen, n, { stopped = false } = {}) {
+  if (!stopped && n > 1) return `Generation ${gen}: none of the ${n} rated above what it would replace.`;
+  return `Generation ${gen}${stopped ? " stopped" : ""}: ${n} ${n === 1 ? "was" : "were"} bred, but ${n === 1 ? "it didn’t rate above the sound it would replace" : "none rated above the sounds they would replace"}, so the pool is as it was.`;
+}
+
 /** The toast for a generation that put nothing into the pool. `reasons` is
  *  one engine reason per walk that came back without a child: every walk of
  *  a generation that ran to its end, only the walks that came back before a
  *  stop. `replaced` is what the end of the generation replaced (main.js
- *  `madeRoom`, a sentence with a leading space, or ""). At most two
- *  sentences: what happened, then what was replaced or what to try. */
+ *  `madeRoom`, a sentence with a leading space, or ""). One sentence when
+ *  every walk of a generation that ran to its end came back the same way
+ *  and replaced nothing; else what happened, then what was replaced or what
+ *  to try. */
 export function emptyGeneration(gen, reasons, { stopped = false, replaced = "" } = {}) {
   const list = reasons || [];
   const n = list.length;
@@ -150,16 +171,15 @@ export function emptyGeneration(gen, reasons, { stopped = false, replaced = "" }
   const head = stopped ? `Generation ${gen} stopped` : `Generation ${gen}`;
   const before = stopped ? " before it stopped" : "";
   if (t.outside_support === n) {
-    const what = stopped
-      ? `${count(n, "seed")} it picked couldn’t be bred from${before}`
-      : "nothing could be bred, because every seed it picked has a knob on its stop or is deeper than the model scores";
-    return `${head}: ${what}.${tail("Nudge those knobs off their stops.")}`;
+    if (!stopped) return `Generation ${gen} bred nothing: knobs on their stops, or patches too deep.${replaced}`;
+    return `${head}: ${count(n, "seed")} it picked couldn’t be bred from${before}.${tail("Nudge those knobs off their stops.")}`;
   }
   if (t.no_move === n) {
-    const what = stopped ? `${count(n, "walk")} came back unchanged${before}` : "every walk came back unchanged";
-    return `${head}: ${what}.${tail("A few more picks, or ⚡ on a sound you like, gives the next one a direction.")}`;
+    if (!stopped) return `Generation ${gen} changed nothing.${replaced || " Pick more pairs, then retry."}`;
+    return `${head}: ${count(n, "walk")} came back unchanged${before}.${tail("A few more picks, or ⚡ on a sound you like, gives the next one a direction.")}`;
   }
   if (t.not_admitted === n) {
+    if (!stopped && n > 1) return `${generationNoneRated(gen, n)}${replaced}`;
     return `${head}: ${n} ${n === 1 ? "was" : "were"} bred${before}, but ${n === 1 ? "it didn’t rate above the sound it would replace" : "none rated above the sounds they would replace"}.${tail("")}`;
   }
   if (t.duplicate === n) {
@@ -184,7 +204,7 @@ export function evolveRefusal(reason, name, { full = false } = {}) {
   const from = name ? ` from ${name}` : "";
   switch (reason) {
     case "outside_support":
-      return `⚡ can’t start${from}: a knob is on its stop, or the patch is deeper than the model scores. Nudge a knob off its stop, or take a module out, and try again.`;
+      return "⚡ can’t start: a knob is on its stop, or the patch is too deep.";
     case "no_taste":
       return "Nothing to breed toward yet. Make a few picks first, then evolve.";
     case "unknown_seed":
@@ -192,10 +212,10 @@ export function evolveRefusal(reason, name, { full = false } = {}) {
     case "duplicate":
       return `⚡${from} landed on a sound the pool already holds. Try again.`;
     case "not_admitted":
-      return `⚡ bred a new sound${from}, but it didn’t pass the vet or rate above the sound it would replace. Try again.`;
+      return "⚡ bred a sound that failed the vet or rated too low. Try again.";
     default:
-      if (full) return "No empty modulation slot to add to. Unlock a knob or a module, then try again.";
-      return `⚡${from} came back unchanged. Try again, or loosen some locks.`;
+      if (full) return "No empty modulation slot. Unlock a knob or a module first.";
+      return `${name || "⚡"} came back unchanged. Try again, or loosen some locks.`;
   }
 }
 
@@ -262,12 +282,12 @@ export function dealRule(method, rule = null) {
 /** What AUDIO IN says as it asks for an input, is refused one, or loses one.
  *  Plain sentences; the silk labels on the module are `INPUT_SILK`. */
 export const INPUT_SAID = Object.freeze({
-  asking: "AUDIO IN asks the browser for a microphone or an interface. What it hears stays in this browser.",
-  refused: "The browser was refused the input, so AUDIO IN stays in the patch, silent. Allow the microphone in this site’s settings, then press ASK AGAIN.",
-  missing: "No input was found, so AUDIO IN stays in the patch, silent. Plug in a microphone or an interface, then press ASK AGAIN.",
-  failed: "The input didn’t open, so AUDIO IN is silent. Close any app holding it, then press ASK AGAIN.",
+  asking: "The browser will ask for your microphone. What it hears stays here.",
+  refused: "The microphone was refused. Allow it, then press ASK AGAIN.",
+  missing: "No input was found. Plug one in, then press ASK AGAIN.",
+  failed: "The input didn’t open. Close any app using it, then press ASK AGAIN.",
   unsupported: "This browser doesn’t offer its inputs to web pages, so AUDIO IN stays silent.",
-  monitorOn: "Monitoring on: your input plays through the sound at its sustain level, with no key down. Use headphones, or the speakers feed back into the microphone.",
+  monitorOn: "Monitoring on. Use headphones, or the speakers feed back.",
   monitorOff: "Monitoring off: your input reaches the meter, not the speakers.",
   monitorNone: "Nothing to monitor yet: AUDIO IN has no input.",
   clipNone: "Nothing to capture yet: AUDIO IN has no input.",
@@ -285,7 +305,7 @@ export const INPUT_SILK = Object.freeze({
 /** An input that went away, and the same one back. `label` is the browser's
  *  name for the device. */
 export function inputGone(label) {
-  return `${label || "The input"} was unplugged, so AUDIO IN is silent until it’s back.`;
+  return `${label || "The input"} was unplugged, so AUDIO IN is silent.`;
 }
 export function inputBack(label) {
   return `${label || "The input"} is back.`;
@@ -293,11 +313,11 @@ export function inputBack(label) {
 
 /** The clip being captured: `seconds` of `label` (Plan-007's audition clip). */
 export function clipCapturing(label, seconds) {
-  return `Capturing ${seconds} s of ${label || "your input"} as the clip the model hears it through…`;
+  return `Capturing ${seconds} s from ${label || "your input"}…`;
 }
 /** NEW CLIP pressed: the capture waits for the input to carry a signal. */
 export function clipArmed(label, seconds) {
-  return `The next ${seconds} s of ${label || "your input"} become the clip, from the moment it carries a signal. Play into it.`;
+  return `The clip starts when ${label || "your input"} hears you.`;
 }
 
 /** The AUDIO IN module's input line: which input it reads, or why none.
@@ -378,7 +398,7 @@ export const TAKE_TIPS = Object.freeze({
 
 /** What recording says. */
 export const TAKE_SAID = Object.freeze({
-  empty: "Nothing was recorded. Play into the capture’s input while STOP is lit, then try again.",
+  empty: "Nothing was recorded. Play while STOP is lit, then try again.",
   unnamed: "That sound",
   moved: "Recording stopped: you moved to another sound.",
 });
@@ -392,11 +412,11 @@ export const TAKE_ERRORS = Object.freeze({
 /** Why RECORD recorded nothing because its input did not open, by what
  *  audio-in.js's `lend` answered. */
 export const TAKE_INPUT = Object.freeze({
-  refused: "The browser was refused the input, so nothing was recorded. Allow the microphone in this site’s settings, then press RECORD again.",
-  missing: "No input was found for that, so nothing was recorded. Plug in a microphone or an interface, then press RECORD again.",
-  failed: "The input didn’t open, so nothing was recorded. Close any app holding it, then press RECORD again.",
+  refused: "The microphone was refused. Allow it, then press RECORD.",
+  missing: "No input was found. Plug one in, then press RECORD again.",
+  failed: "The input didn’t open. Close any app using it, then press RECORD.",
   unsupported: "This browser doesn’t offer its inputs to web pages, so nothing was recorded.",
-  unplugged: "That input is unplugged, so nothing was recorded. Plug it back in, then press RECORD again.",
+  unplugged: "That input is unplugged. Plug it back in, then press RECORD again.",
 });
 
 /** A CAPTURE's line: how long its take is. */

@@ -168,7 +168,7 @@ const [
 pressBesideFingers();
 const { directionsScale, pullMark } = geom;
 const {
-  count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal,
+  count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal, generationLanded, generationNoneRated,
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
@@ -1923,7 +1923,7 @@ function startFresh() {
   saveBlocked = null;
   alarm(null);
   note(
-    `Starting fresh. The unreadable session is still in this browser under “${copyKey}”, where a newer build may be able to read it.`,
+    "Your last session couldn’t be read. It’s kept here, and this one is new.",
   );
   saveNow();
 }
@@ -2042,7 +2042,7 @@ function announceRepair() {
       try { localStorage.setItem("auracle-held-noted", set); } catch (_) {}
       note(
         r.held > 1
-          ? `${r.held} sounds’ takes couldn’t be read. They’re kept safe until you record them again.`
+          ? `${r.held} sounds’ takes couldn’t be read. Record them again to replace them.`
           : "One sound’s take couldn’t be read. It’s kept safe until you record it again.",
         { urgent: true },
       );
@@ -2053,7 +2053,7 @@ function announceRepair() {
   // behind the boot's own chatter, and a notice that saved evidence changed is
   // not allowed to lose that race.
   note(
-    `Repaired on load: ${series(bits)}. Your taste was refitted from what was mended.`,
+    `Repaired: ${series(bits)}. Your taste was refitted.`,
     { urgent: true },
   );
 }
@@ -3199,7 +3199,7 @@ worker.onmessage = (e) => {
         const placed = adoptLayout(m.id, layout);
         quietBench.add(m.id); // the import's own toast names it
         openOnBench(m.id);
-        note(`Opened the patch file as ${nameOf(m.id)}${placed ? `, with its ${placed}-module layout` : ""}.${madeRoom(evicted)}`, { bank: true });
+        note(`${placed ? `Opened ${nameOf(m.id)} and its layout` : `Opened the patch file as ${nameOf(m.id)}`}.${madeRoom(evicted, true)}`, { bank: true });
         scheduleSave();
       } else if (m.duplicate > 0) {
         // The bank already holds this exact patch. That is not a failure —
@@ -3222,7 +3222,7 @@ worker.onmessage = (e) => {
         // …and the other half of that old sentence, on its own and said
         // plainly. Nothing entered the bank and nothing was displaced.
         note(
-          "That patch didn’t pass the safety vet (it renders silence, runs away, or isn’t audio at all), so the pool didn’t take it.",
+          "That patch is silent, runs away, or isn’t audio, so it wasn’t added.",
           { urgent: true },
         );
       }
@@ -3487,12 +3487,19 @@ worker.onmessage = (e) => {
     case "pool_trimmed": {
       const trimmed = Array.isArray(m.retired) ? m.retired : [];
       applyViews(m.views);
-      // That generation's end: what it replaced, by name.
-      if (trimmed.length) replacedLast = { gen: m.status.generation, names: trimmed.map((id) => knownNames.get(id) || "a sound") };
+      // That generation's end. Its children are in the lineage under its
+      // number: those still in the pool are new, the others it replaced (a
+      // child retired too replaced nothing, as at `refined`).
+      const born = new Set((m.views?.lineage || []).filter((e) => e.generation === m.status.generation && e.kind === "refine").map((e) => e.child_id));
+      const old = trimmed.filter((id) => !born.has(id));
+      const joined = (m.views?.ranked || []).filter((r) => born.has(r.id)).length;
+      if (trimmed.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
       applyStatus(m.status);
       refreshInstruments({ later: true });
       scheduleSave();
-      if (trimmed.length) note(`The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
+      // Counts only, when the lineage says how many joined; else, with
+      // nothing to count, the names as they were.
+      if (trimmed.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : `The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
       break;
     }
     case "refined": {
@@ -3554,20 +3561,10 @@ worker.onmessage = (e) => {
         note(emptyGeneration(m.status.generation, reasons, { stopped: wasStopped, replaced: madeRoom(evicted) }), { bank: evicted.length > 0 });
       } else if (m.born && kept.length === 0) {
         // Bred and admitted, then ranked below the rest at the finish.
-        note(`Generation ${m.status.generation}${wasStopped ? " stopped" : ""}: ${bred.length} ${bred.length === 1 ? "was" : "were"} bred, but none rated above the sounds they would replace, so the pool is as it was.`);
+        note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped }));
       } else if (m.born) {
-        const made = madeRoom(replaced);
-        const n = kept.length;
-        // Two sentences at most: what joined, then what it replaced.
-        const below = dropped
-          ? ` (${dropped} more ${dropped === 1 ? "was" : "were"} bred, then replaced)`
-          : "";
-        note(
-          wasStopped
-            ? `Generation ${m.status.generation} stopped: ${plural(n, "new sound")} kept, at the top of the pool${below}.${made}`
-            : `Generation ${m.status.generation}: ${plural(n, "new sound")} in the pool${below}.${made}`,
-          { ...bankTourOffer(), bank: true },
-        );
+        // Counts only: the names are in the pool's Replaced list.
+        note(generationLanded(m.status.generation, kept.length, replaced.length, { stopped: wasStopped }), { ...bankTourOffer(), bank: true });
       } else {
         note(`Generation ${m.status.generation} bred.`, { bank: true });
       }
@@ -4159,8 +4156,8 @@ worker.onmessage = (e) => {
         // against the twin rather than dropping it, and saying "failed" about
         // a vote that was recorded is the wrong sentence.
         note(m.outcome && m.outcome !== "none"
-          ? "That sound is already in the pool, so nothing new was added. Your pick was recorded."
-          : "Nothing was kept: the pool already holds that sound, or it didn’t pass the safety vet.", { replace: "commit" });
+          ? "The pool already has that sound. Your pick was recorded."
+          : "Not kept: the pool has that sound, or it failed the safety vet.", { replace: "commit" });
         // …and the generation still runs. ⚡ on an edited patch commits *and
         // then* evolves; a commit the bank had no room for is a reason to
         // evolve from the seed instead of a reason to swallow the gesture.
@@ -4247,13 +4244,8 @@ worker.onmessage = (e) => {
         });
         const from = seedName ? ` from ${seedName}` : "";
         if (kept) {
-          const why = {
-            edited: "your edits are still open",
-            opened: `${openedName() || "the sound you opened"} is still the sound in hand`,
-            sounding: "what you’re playing goes on",
-          }[kept];
           note(
-            `⚡ bred ${nameOrKnown(m.childId) || "a new sound"}${from}: it’s at the top of the pool, and ${why}.${madeRoom(evolveEvicted)}`,
+            `⚡ bred ${nameOrKnown(m.childId) || "a new sound"}. It’s at the top of the pool.${madeRoom(evolveEvicted, true)}`,
             { undo: () => openOnBench(m.childId), undoLabel: "open it", replace: "evolve-from", bank: true },
           );
         } else {
@@ -4408,7 +4400,7 @@ worker.onmessage = (e) => {
           // The player opened something else while this was loading: it is in
           // the bank now, and the patch in their hands stays there.
           if (early) unvoiceEarly();
-          note(`${nameOf(m.id)} is in the pool now. You had moved on, so it wasn’t opened.${madeRoom(evicted)}`, { bank: true });
+          note(`${nameOf(m.id)} is in the pool, not opened.${madeRoom(evicted, true)}`, { bank: true });
         } else {
           // Voiced from memory at the click: now it has an id.
           if (early) {
@@ -4417,7 +4409,7 @@ worker.onmessage = (e) => {
           }
           quietBench.add(m.id); // "Opened the preset as …" names it
           openOnBench(m.id);
-          note(`Opened the preset as ${nameOf(m.id)}.${madeRoom(evicted)}`, { bank: true });
+          note(`Opened ${nameOf(m.id)}.${madeRoom(evicted, true)}`, { bank: true });
         }
         scheduleSave();
       } else {
@@ -4889,7 +4881,7 @@ function applyStatus(st) {
     !pref("auracle-warm-reoffered")
   ) {
     setPref("auracle-warm-reoffered", "1");
-    note("Picking 3 sounds you’d reach for teaches it 18 picks at once.", {
+    note("Pick 3 sounds: that teaches it 18 picks.", {
       undo: openWarmStart,
       undoLabel: "pick 3",
     });
@@ -5289,9 +5281,11 @@ function applyViews(next) {
 // passed over however low it rates, so "the sound it rated lowest" was not
 // always true.
 const REPLACED_NAMED = 3;
-function madeRoom(evicted) {
+function madeRoom(evicted, short = false) {
   if (!evicted || evicted.length === 0) return "";
   const names = evicted.slice(0, REPLACED_NAMED).map((id) => knownNames.get(id) || "a sound");
+  // One sound: its name is the whole news (the rows that say it so ask for `short`).
+  if (short && evicted.length === 1) return ` It replaced ${names[0]}.`;
   const more = evicted.length - names.length;
   const list = series(more > 0 ? [...names, `${more} more`] : names);
   return evicted.length === 1
@@ -6345,7 +6339,7 @@ async function bootBooth() {
     booth.setOn(!booth.on);
     paintBooth();
     note(booth.on
-      ? platformKeys("Booth mode: after a minute with nobody at the keys it plays itself. Any touch hands it over; ⇧Esc starts a new visitor.")
+      ? platformKeys("Booth mode: it plays itself after a minute. ⇧Esc starts a new visitor.")
       : "Booth mode off.");
   };
   paintBooth();
@@ -10877,15 +10871,6 @@ function knowPresetFace(name, json, id = null) {
   if (shipped) knowFace(json, shipped);
   else if (id != null) knowFace(json, faceKeyById.get(id), { confirm: true });
 }
-/** The name of the sound the player opened last: a preset on its way (its
- *  name, from the click), a pool sound on its way, or the bench's; null when
- *  a preset clicked is still loading with nothing voiced for it. */
-function openedName() {
-  if (earlyOpen && earlyOpen.id == null) return earlyOpen.label || null;
-  if (presetClicks.size > 0) return null;
-  if (benchPending != null) return nameOrKnown(benchPending);
-  return nameOrKnown(wb.subjectId);
-}
 /** The pool sound in the player's hands: the one the voices took early, or
  *  else the bench's. */
 function inHandId() {
@@ -11740,7 +11725,7 @@ function applyGrid() {
   if (stranded) fitAll(true);
   scheduleSave();
   note(stranded
-    ? `${store.size} modules laid out again from the signal chain and pinned. The old arrangement had spread past anything the frame could show.`
+    ? `${store.size} modules laid out again: they had spread past the frame.`
     : `${store.size} modules pinned to the grid. Drag any of them from here.`);
 }
 
@@ -11769,7 +11754,7 @@ function resetPositions() {
   fitAll(true);
   scheduleSave();
   note(n
-    ? `${n} hand position${n > 1 ? "s" : ""} cleared, and the patch is back on the signal chain. Drag any module to start again.`
+    ? `${n} hand position${n > 1 ? "s" : ""} cleared. Drag a module to start again.`
     : "Nothing was placed by hand: the patch is already on the signal chain.");
 }
 
@@ -15201,7 +15186,7 @@ function bmAdd(rx, ry) {
   // guess from a map with nine numbers on it.
   if (!slot) {
     return note(
-      `All ${BM_MAX} bookmarks on this patch are taken. Shift-click a numbered pip to clear one.`,
+      `All ${BM_MAX} bookmarks are taken. Shift-click a number to clear one.`,
       { urgent: true },
     );
   }
@@ -15767,7 +15752,7 @@ function postParam(q) {
     // The module left the patch in an edit that landed ahead of this turn.
     const p = pendingKnobs.get(q.id);
     if (p && p.seq === q.seq) pendingKnobs.delete(q.id);
-    note("That knob’s module left the patch before the turn could land, so nothing changed.", { urgent: true });
+    note("Nothing changed: that knob’s module had left the patch.", { urgent: true });
     return;
   }
   editInFlight = true;
@@ -16520,7 +16505,7 @@ function duplicateModule(key) {
     return null;
   }, { op: "duplicate", key, kind: rackKindAt(key) });
   if (!ok) return;
-  noteOnLanding(`A second ${name} now sits after the first, with the same settings.`,
+  noteOnLanding(`A second ${name} follows the first, set the same.`,
     { undo: doUndo, undoLabel: "take it out" });
 }
 
@@ -16548,7 +16533,7 @@ function extractModule(key) {
   const uid = doomed ? stageFragment(doomed, false) : null;
   noteOnLanding(
     doomed
-      ? `${capital(what)} is set aside below, and the socket is empty.`
+      ? `${capital(what)} is set aside below. Its socket is empty.`
       : "The socket is empty.",
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" },
   );
@@ -16581,8 +16566,8 @@ function bypassModule(key) {
   const uid = head ? stageFragment(head, false, { rewrap: true, note: "bypassed" }) : null;
   noteOnLanding(
     lost > 1
-      ? `${capital(name)} bypassed. Its ${inNames ? inNames[1] : "second"} branch (${lost} modules) is set aside with it.`
-      : `${capital(name)} bypassed and set aside below with its settings. Drag it back onto a ○ to switch it in again.`,
+      ? `${capital(name)} bypassed, with its ${inNames ? inNames[1] : "second"} branch.`
+      : `${capital(name)} bypassed. It’s set aside below, as it was.`,
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "switch it back in" },
   );
 }
@@ -16671,7 +16656,7 @@ function deleteSource(key) {
   }, { op: "delete_source", key, kind: rackKindAt(key) });
   if (!ok) return;
   const uid = gone ? stageFragment(gone, false) : null;
-  noteOnLanding(`${capital(name)} deleted and set aside below. Its socket is empty.`,
+  noteOnLanding(`${capital(name)} is set aside below. Its socket is empty.`,
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" });
 }
 
@@ -16726,7 +16711,7 @@ function deleteKeeping(key, keep, name) {
   const uid = doomed ? stageFragment(doomed, false) : null;
   noteOnLanding(
     doomed
-      ? `${capital(name)} deleted, and ${droppedName} is set aside below.`
+      ? `${capital(name)} deleted. ${capital(droppedName)} is set aside below.`
       : `${capital(name)} deleted.`,
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" },
   );
@@ -17477,7 +17462,7 @@ function startEvolveFrom(id) {
   // but a commit's duel can end with "…then evolve" while one breeds: the
   // commit stands, and the ⚡ it was on its way to says why it did not go.
   if (breeding || evolvingFrom) {
-    note(`⚡ didn’t start: ${breeding ? "EVOLVE POOL is breeding a generation" : "⚡ is already evolving a sound"}. Press ⚡ again when it finishes.`, { urgent: true, replace: "evolve-from" });
+    note(breeding ? "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it." : "⚡ didn’t start: ⚡ is already evolving a sound. Press ⚡ again when it finishes.", { urgent: true, replace: "evolve-from" });
     return;
   }
   // Said in the job slot (and on the button), not a toast: a toast carries
@@ -19705,14 +19690,14 @@ function pickModule(kind) {
     if (!p.accepts.includes(m.sort)) {
       note(
         p.accepts.includes("mod")
-          ? `${capital(m.name)} is an audio module, and that jack carries control voltage. Pick something from the amber groups, or press Esc to cancel.`
+          ? `${capital(m.name)} carries audio, and that jack takes control. Pick an amber one.`
           : m.sort === "mod"
             ? `${capital(m.name)} moves knobs and carries no audio, so it can’t ${p.mode === "replace" ? "replace" : "go after"} that. It goes in a mod ○.`
             // Same correction as `chipBlockedWhy`: telling someone holding a
             // vco to "pick an audio module" answers a question they did not
             // get wrong. What is missing is an input, not audio.
             : m.sort === "source"
-              ? `${capital(m.name)} has no input: it starts a signal rather than passing one through, so it can’t go into a wire. Replace something with it instead, or press Esc to cancel.`
+              ? `${capital(m.name)} has no input, so it can’t go into a wire.`
               : `${capital(m.name)} can’t ${p.mode === "replace" ? "replace" : "go after"} that. Pick an audio module, or press Esc to cancel.`,
       );
       return;
@@ -20078,7 +20063,7 @@ function placeModule(kind, mode, key) {
     const chain = old && subtreeSize(old) > 1;
     sendStruct(placementOp(kind, mode, key), {
       text: chain
-        ? `${capital(m.name)} took the socket, and the ${subtreeSize(old)}-module chain it replaced is set aside below.`
+        ? `${capital(m.name)} is in. The ${subtreeSize(old)} modules there are set aside.`
         : `${capital(m.name)} took the socket.`,
       opts: undo,
     });
@@ -20175,8 +20160,8 @@ function connectTargets(srcKey, kind) {
     attr: "data-childkey",
     jacks,
     reason: srcKey === "node"
-      ? "This is the last module in the chain: its output already goes to the amp, and there is nowhere further downstream."
-      : "Every socket downstream of this module is fed by it, so plugging it into its own chain would be a loop, and the patch is a tree.",
+      ? "This is the last module: its output already goes to the amp."
+      : "That would make a loop: this module already feeds that one.",
   };
 }
 
@@ -20333,8 +20318,8 @@ function connectMove(srcKey, targetKey) {
   const undo = { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" };
   noteOnLanding(
     doomed
-      ? `${capital(srcName)} now feeds ${ownerName}. The ${hereChain} it displaced is set aside below, and its old socket is empty.`
-      : `${capital(srcName)} now feeds ${ownerName}, and its old socket is empty.`,
+      ? `${capital(srcName)} feeds ${ownerName}. ${capital(hereChain)} is set aside.`
+      : `${capital(srcName)} now feeds ${ownerName}.`,
     undo,
   );
 }
@@ -20364,7 +20349,7 @@ function connectBranch(srcKey, targetKey) {
     return null;
   }, { op: "branch_here", key: srcKey, kind: rackKindAt(srcKey) });
   if (!ok) return;
-  noteOnLanding(`A copy of ${srcName} now mixes with ${hereName} into ${ownerName}.`, { undo: doUndo, undoLabel: "take it out" });
+  noteOnLanding(`A copy of ${srcName} mixes with ${hereName} into ${ownerName}.`, { undo: doUndo, undoLabel: "take it out" });
 }
 
 /** A cable pulled out of an input and dropped on nothing. The socket is left
@@ -20389,7 +20374,7 @@ function unplugCable(childKey) {
   const uid = doomed ? stageFragment(doomed, false) : null;
   noteOnLanding(
     doomed
-      ? `Unplugged: the ${pulled} is set aside below, and the socket is empty.`
+      ? `Unplugged. ${capital(pulled)} is set aside below.`
       : "Unplugged, and the socket is empty.",
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "plug it back in" },
   );
@@ -20420,7 +20405,7 @@ function connectMoveMod(srcKey, targetKey) {
   const uid = doomed ? stageFragment(doomed, true) : null;
   noteOnLanding(
     `${capital(fragLabel(srcMod, true))} → ${dest} on ${kindName(rackKindAt(targetKey))}` +
-    (doomed ? `, and the ${fragLabel(doomed, true)} it replaced is set aside below.` : "."),
+    (doomed ? `. ${capital(fragLabel(doomed, true))} is set aside.` : "."),
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" },
   );
 }
@@ -21204,7 +21189,7 @@ function onWireUp(ev) {
       const chain = old && subtreeSize(old) > 1;
       sendStruct({ op: "replace_tree", key: childKey, node: frag }, {
         text: chain
-          ? `${capital(label)} took the socket, and the ${subtreeSize(old)}-module chain it replaced is set aside below.`
+          ? `${capital(label)} is in. The ${subtreeSize(old)} modules there are set aside.`
           : `${capital(label)} took the socket.`,
         drop: w.item.uid ?? null,
       });
@@ -21522,7 +21507,7 @@ function togglePortTrace(m) {
   renderRack();
   note(
     portTraceOn
-      ? `Probing ${m.title || kindName(m.kind)}: the window on its out ○ is an offline render of the patch cut off here, not a live tap.`
+      ? `Probing ${m.title || kindName(m.kind)}: you see the patch up to here, rendered, not live.`
       : "Output probe off.",
   );
 }
@@ -24268,7 +24253,7 @@ function warmStartDone(m) {
   const firstIdx = [...presetIds].find(([, id]) => id === m.first)?.[0];
   const firstName = m.first == null ? null
     : rowOf(m.first)?.name || (warmRows || presetRows || []).find((r) => r.index === firstIdx)?.name;
-  note(`Your three taught it ${m.n} picks, so it starts out pointed at you. Your three are saved${firstName ? `, and ${firstName} is under your fingers` : ""}.`, {
+  note(`Your three taught it ${m.n} picks.${firstName ? ` ${firstName} is in your hands.` : ""}`, {
     replace: "warm",
     bank: true,
   });
