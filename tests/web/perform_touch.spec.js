@@ -38,8 +38,8 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await glassPad(page, app);
   // No printed key on a pad or in the moved bar under a finger.
   const keyShown = await page.evaluate(() => ({
-    pads: [...document.querySelectorAll(".pf-pad[data-key]")].some((b) => getComputedStyle(b, "::before").display !== "none"),
-    bar: [...document.querySelectorAll(".pf-mv[data-key]")].some((b) => getComputedStyle(b, "::after").display !== "none"),
+    pads: [...document.querySelectorAll(".pf-pads [data-key]")].some((b) => getComputedStyle(b, "::after").content !== '""'),
+    bar: [...document.querySelectorAll(".pf-moved [data-key]")].some((b) => getComputedStyle(b, "::after").content !== '""'),
   }));
   expect(keyShown, "no printed key on a pad or in the moved bar").toEqual({ pads: false, bar: false });
   // The first-steps pill's × is a finger's size.
@@ -71,7 +71,7 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "face");
   // KEEP and BACK are a finger's size, and BACK answers a tap: the sound
   // glides home, and the bar goes.
-  for (const b of await page.locator(".pf-moved .pf-mv").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(40);
+  for (const q of [".pf-keep", ".pf-back"]) expect(Math.min(...(await pressed(page, q))), `${q} answers across, in px`).toBeGreaterThanOrEqual(44);
   await page.locator(".pf-moved .pf-back").tap();
   await expect(page.locator(".pf-moved")).not.toHaveClass(/\bon\b/, { timeout: 10_000 });
   // Moved again from the same corner, KEEP answers a tap.
@@ -121,9 +121,9 @@ test("on a touch screen PEEK held with a finger plays B", { tag: "@slow" }, asyn
   await boot(page, app);
   await glassPad(page, app);
   const OFFER_MS = await app.offerBudget({ waits: 1 });
-  await page.locator(".pf-pad", { hasText: /^Offer$/ }).tap();
+  await page.locator("[data-pad]", { hasText: /^Offer$/ }).tap();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  const peek = await page.locator(".pf-pad", { hasText: "Peek" }).boundingBox();
+  const peek = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
   const at = { x: Math.round(peek.x + peek.width / 2), y: Math.round(peek.y + peek.height / 2) };
   const cdp = await page.context().newCDPSession(page);
   await page.keyboard.down("a");
@@ -131,6 +131,6 @@ test("on a touch screen PEEK held with a finger plays B", { tag: "@slow" }, asyn
   await page.waitForTimeout(HEARD_MS); // held: B must sound for a second while a note does
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.keyboard.up("a");
-  await page.locator(".pf-pad.pf-pass").tap();
+  await page.locator("[data-pad=pass]").tap();
   await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.");
 });

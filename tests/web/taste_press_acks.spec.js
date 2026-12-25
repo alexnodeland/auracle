@@ -36,6 +36,8 @@ const unheardOnMap = (page) =>
  *  its own sound back, and the render waited for never came (#651). */
 const pressAndRead = (page, sel, style = null) =>
   page.evaluate(([sel, style]) => {
+    // The ring: a button's own edge, or an outline round a style's bare ▶.
+    const ring = (e) => { const s = getComputedStyle(e); return [s.borderTopStyle, s.outlineStyle].find((x) => x === "dotted") || "none"; };
     if (style) {
       const T = window.__tap;
       const styles = JSON.parse(JSON.stringify(T.facts.views.styles));
@@ -43,10 +45,10 @@ const pressAndRead = (page, sel, style = null) =>
       T.inject({ type: "styles", styles, observations: (T.facts.status && T.facts.status.observations) || 0 });
     }
     const b = document.querySelector(sel);
-    const before = getComputedStyle(b).outlineStyle;
+    const before = ring(b);
     const t0 = performance.now();
     b.click();
-    return { before, after: getComputedStyle(b).outlineStyle, pending: b.classList.contains("pending"), ms: performance.now() - t0 };
+    return { before, after: ring(b), pending: b.classList.contains("pending"), ms: performance.now() - t0 };
   }, [sel, style]);
 
 /** Let the held replies through, and read `sel` in the same task. */
@@ -75,14 +77,14 @@ test("a ▶ on a sound's card or a style's chip says so at the press, and plays 
   }).toPass({ timeout: 30_000 });
   const id = Number(await plate.getAttribute("data-id"));
   const other = (await unheardOnMap(page)).find((x) => x !== id);
-  const card = await pressAndRead(page, "#taste-plate .util-btn");
+  const card = await pressAndRead(page, "#taste-plate .btn");
   expect(card.before).not.toBe("dotted");
   expect(card.after, "the card's ▶: the dotted ring in the press's task").toBe("dotted");
   expect(card.pending).toBe(true);
   app.budget("the map card's ▶, its sound not here: the press → its ring", card.ms, 100);
   await app.engine(() => heldFor(page, id), { ms: 60_000 });
-  expect(await releaseAndRead(page, "#taste-plate .util-btn"), "it plays in the render reply's own task").toEqual({ playing: true, pending: false });
-  await page.locator("#taste-plate .util-btn").first().click(); // stop it
+  expect(await releaseAndRead(page, "#taste-plate .btn"), "it plays in the render reply's own task").toEqual({ playing: true, pending: false });
+  await page.locator("#taste-plate .btn").first().click(); // stop it
 
   // A style's chip, its exemplar made a sound with nothing heard.
   await goLevel(page, "learning");

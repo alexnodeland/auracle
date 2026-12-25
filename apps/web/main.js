@@ -5178,7 +5178,7 @@ function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
   el.querySelector(".al-msg").textContent = saveBlocked && !own ? `${text} ${SAVING_OFF}.` : text;
   if (action) {
     const b = document.createElement("button");
-    b.className = "toast-undo";
+    b.className = "btn flat caps small toast-undo";
     b.textContent = action.label;
     b.onclick = action.run;
     el.appendChild(b);
@@ -7024,7 +7024,6 @@ $("oct-down").onclick = () => octave(-1);
 $("oct-up").onclick = () => octave(1);
 $("hold-btn").onclick = () => {
   hold = !hold;
-  $("hold-btn").classList.toggle("lit", hold);
   $("hold-btn").setAttribute("aria-pressed", String(hold));
   paintKeysBtn();
   if (!hold) panic();
@@ -7061,7 +7060,6 @@ const perf = {
 
 function sendArp() {
   if (live) live.arp(perf.arp, perf.arpMode, perf.arpDiv, perf.bpm, perf.arpGate, perf.arpOct, perf.arpSwing);
-  $("arp-btn").classList.toggle("lit", perf.arp);
   $("arp-btn").setAttribute("aria-pressed", String(perf.arp));
   // The arp row is the ARP button's drawer: recessed and inert until it
   // runs — for the keyboard as well as the mouse.
@@ -7210,17 +7208,12 @@ document.addEventListener("pointerdown", (e) => {
 }
 function sendSync() {
   if (live && live.sync) live.sync(perf.sync);
-  $("sync-btn").classList.toggle("lit", perf.sync);
   $("sync-btn").setAttribute("aria-pressed", String(perf.sync));
   sendArp();
 }
 function sendUni() {
   if (live) live.unison(perf.uni, 0.4, 0.8);
   const btn = $("uni-btn");
-  btn.classList.toggle("lit", perf.uni);
-  // `.lit` is a colour. A colour is not a state a screen reader can read, and
-  // hold / uni / arp are the three controls that silently change what every
-  // subsequent keypress does.
   btn.setAttribute("aria-pressed", String(perf.uni));
   // UNI silently turns a 4-voice poly synth mono — say so on the control.
   btn.textContent = perf.uni ? "uni ×4 mono" : "uni";
@@ -7265,7 +7258,6 @@ function renderGlideVal() {
 function applyKeybed() {
   if (!KEY_SPANS.includes(perf.keySpan)) perf.keySpan = SPAN_DEFAULT_FINE;
   document.querySelector(".app").classList.toggle("bigkeys", perf.bigKeys);
-  $("bigkeys-btn").classList.toggle("lit", perf.bigKeys);
   $("bigkeys-btn").setAttribute("aria-pressed", String(perf.bigKeys));
   paintTallTitle();
   buildPiano();
@@ -7360,7 +7352,8 @@ $("rec-btn").onclick = () => {
   $("rec-btn").classList.toggle("lit", recording);
   // The mark and the word apart, so a phone's one-row drawer can show the
   // mark alone (#134).
-  $("rec-btn").innerHTML = recording ? '<span class="rec-mark">◼</span> <span class="rec-w">stop</span>' : '<span class="rec-mark">●</span> <span class="rec-w">rec</span>';
+  $("rec-btn").innerHTML = recording ? '<span class="rec-mark"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15v15h-15z"/></svg></span> <span class="rec-w">stop</span>' : '<span class="rec-mark">●</span> <span class="rec-w">rec</span>';
+  $("rec-btn").setAttribute("aria-label", recording ? "◼ stop" : "● rec");
   live.rec(recording);
   // One slot for the recording's toasts, so "saved" replaces "recording" the moment
   // you stop, rather than waiting out its window (2–3 s late on camera).
@@ -7594,18 +7587,20 @@ function renderPlayDuel() {
   // read as a patch called "…". A side that left the pool while its pair
   // stood (`markTableGone`) is named as it was, and said to be replaced.
   const side = (el, letter, id) => {
-    const face = document.createElement("span");
-    el.replaceChildren(`▶ ${letter} · `, face);
+    const who = document.createElement("span"), face = document.createElement("span");
+    who.className = "pd-who";
+    who.append(" · ", face);
+    el.replaceChildren(`▶ ${letter}`, who);
     setFaceSlot(face, "chip", { id });
     if (rowOf(id)) {
-      el.append(nameOf(id));
+      who.append(nameOf(id));
       return;
     }
     const wait = document.createElement("span");
     wait.className = "pd-wait";
     const gone = goneIds.has(id);
     wait.textContent = gone ? `${knownNames.get(id) || "a sound"}, replaced` : "loading…";
-    el.append(wait);
+    who.append(wait);
   };
   side($("pd-a"), "A", currentDuel[0]);
   side($("pd-b"), "B", currentDuel[1]);
@@ -8098,7 +8093,6 @@ function setDuelSelection(side) {
   for (const s of ["a", "b"]) {
     const b = $(`pd-${s}`);
     if (b) {
-      b.classList.toggle("live-sel", side === s);
       b.setAttribute("aria-pressed", String(side === s));
     }
   }
@@ -9125,7 +9119,7 @@ function renderCompare() {
     (exploring ? ` <span class="lin-explore" title="Breeding samples your taste rather than only climbing it: some steps go down so it doesn’t get stuck.">exploring</span>` : "");
   const playBox = $("compare-play");
   const hear = (id, name) =>
-    `<button class="hw-btn small play cmp-hear${hearingNow(`bank:${id}`) ? " playing" : ""}" type="button" data-hear="bank:${id}" data-id="${id}" aria-label="Hear ${esc(name)}">▶ ${esc(name)}</button>`;
+    `<button class="btn flat caps is-yours cmp-hear${hearingNow(`bank:${id}`) ? " playing" : ""}" type="button" data-hear="bank:${id}" data-id="${id}" aria-label="Hear ${esc(name)}">▶ ${esc(name)}</button>`;
   playBox.innerHTML = (seedAlive
     ? hear(ev.parent_id, seedName)
     : `<span class="cmp-gone mono" title="Replaced: only its name is kept">${esc(seedName)} · replaced</span>`) +
@@ -17492,7 +17486,9 @@ function startEvolveFrom(id) {
 function renderEvolveFrom() {
   const btn = $("rack-evolve");
   if (!btn) return;
-  btn.textContent = evolvingFrom ? "⚡ evolving…" : "⚡ evolve from this";
+  const says = evolvingFrom ? "evolving…" : "evolve from this";
+  btn.lastElementChild.textContent = says;
+  btn.setAttribute("aria-label", `⚡ ${says}`);
   btn.classList.toggle("evolving", !!evolvingFrom);
   const hasRack = !!(wb.rack && wb.rack.modules && wb.rack.modules.length > 0);
   btn.disabled = !!evolvingFrom || !!breeding || !hasRack;
@@ -22484,7 +22480,7 @@ $("import-input").onchange = async (e) => {
     },
   );
   const keep = document.createElement("button");
-  keep.className = "toast-undo";
+  keep.className = "btn flat caps small toast-undo";
   keep.textContent = "keep mine";
   keep.onclick = () => alarm(null);
   $("alarm").appendChild(keep);
@@ -22577,7 +22573,7 @@ function askReset() {
     });
   }
   const keep = document.createElement("button");
-  keep.className = "toast-undo";
+  keep.className = "btn flat caps small toast-undo";
   keep.textContent = "keep it";
   keep.onclick = () => alarm(null);
   $("alarm").appendChild(keep);
@@ -24016,8 +24012,6 @@ function renderWarmStart(all) {
       warmPrewarmPump();
       warmCardsSend();
       $("warm-go").disabled = warmPicked.size !== 3;
-      // The third pick lights it: TEACH IT is the next step (#527).
-      $("warm-go").classList.toggle("lit", warmPicked.size === 3);
       $("warm-go").textContent =
         warmPicked.size === 3 ? "teach it"
         : warmPicked.size === 0 ? "pick any three"
@@ -24027,7 +24021,6 @@ function renderWarmStart(all) {
     grid.appendChild(cell);
   });
   $("warm-go").disabled = true;
-  $("warm-go").classList.remove("lit");
   $("warm-go").textContent = "pick any three";
   $("warmstart").classList.remove("hidden");
   // Every deal starts with none picked. The last deal's picks used to stay

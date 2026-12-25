@@ -92,7 +92,7 @@
 // the hood pane for a sound whose controls turn no knob (it has no rows
 // then), or anything at a tablet's size
 // (shell_phone.spec.js and perform_layout.spec.js hold those).
-const { test, expect, goLevel, landed, openKeys } = require("./fixtures");
+const { test, expect, goLevel, landed, STOPS, STOP_NAMES, openKeys } = require("./fixtures");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
@@ -117,10 +117,14 @@ const PRIMARY = {
   learning: [".md-mapp"],
 };
 
+/** For MISFITS: what goes to a level, and the names on it. */
+const ON_THE_WAY = { box: STOPS, names: STOP_NAMES };
+
 /** What on the screen a finger cannot use: a page or a level that scrolls,
  *  a primary control out of sight, a target under 44 px, a label one word
- *  to a line. Empty when nothing. */
-const MISFITS = ({ primary, fits = true, lists = [] }) => {
+ *  to a line. Empty when nothing. `stops` is where the levels' controls
+ *  are, and their names (stops.js). */
+const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
   const out = [];
   const doc = document.documentElement;
   if (fits && doc.scrollHeight > innerHeight + 1) out.push(`the page scrolls: ${doc.scrollHeight} in ${innerHeight}`);
@@ -136,8 +140,8 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     }
   }
   // The bar along the bottom, when the levels are one (upright).
-  const rail = document.getElementById("rail").getBoundingClientRect();
-  const floor = rail.width > innerWidth / 2 ? rail.top : innerHeight;
+  const foot = document.querySelector(stops.box).getBoundingClientRect();
+  const floor = foot.width > innerWidth / 2 ? foot.top : innerHeight;
   // Out of reach: a control in the level off the screen (or under the bar)
   // with nothing between it and the level that scrolls to it.
   const scrolls = (e) => {
@@ -266,7 +270,7 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     if (b.width && (b.left < c.left - 1 || b.right > c.right + 1)) out.push(`${name(e)} runs ${Math.round(Math.max(c.left - b.left, b.right - c.right))} px out of its corner`);
   }
   // Each stop's name in the bar along the bottom is whole.
-  for (const rl of document.querySelectorAll("#rail .rl")) {
+  for (const rl of document.querySelectorAll(stops.names)) {
     if (rl.offsetParent && rl.scrollWidth > rl.clientWidth + 1) out.push(`"${rl.textContent}" is cut: ${rl.scrollWidth} in ${rl.clientWidth}`);
   }
   const bar = document.getElementById("header");
@@ -333,7 +337,7 @@ async function eachLevelFits(page, keys) {
   for (const level of LEVELS) {
     await goLevel(page, level);
     await landed(page);
-    await expect.poll(() => page.evaluate(MISFITS, { primary: keys ? PRIMARY_KEYS[level] : PRIMARY[level], lists: LISTS }), `what does not fit at ${level}${keys ? " with the keys up" : ""}`).toEqual([]);
+    await expect.poll(() => page.evaluate(MISFITS, { primary: keys ? PRIMARY_KEYS[level] : PRIMARY[level], lists: LISTS, stops: ON_THE_WAY }), `what does not fit at ${level}${keys ? " with the keys up" : ""}`).toEqual([]);
   }
 }
 
@@ -352,14 +356,14 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
       await landed(page);
       await page.locator(".pf-xy-btn").tap();
       await expect(page.locator(".pf-xy")).toBeVisible();
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS }), "what does not fit in XY").toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit in XY").toEqual([]);
       await page.locator(".pf-xy-btn").tap();
       // LEARNING's other panes.
       await goLevel(page, "learning");
       await landed(page);
       for (const pane of ["weighs", "forecasts"]) {
         await page.locator(`#view-learning .lv-panes [data-pane="${pane}"]`).tap();
-        await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS }), `what does not fit at LEARNING's ${pane}`).toEqual([]);
+        await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), `what does not fit at LEARNING's ${pane}`).toEqual([]);
       }
       await page.locator('#view-learning .lv-panes [data-pane="map"]').tap();
       // The keys up: every level again.
@@ -379,7 +383,7 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
       await glassPadOnPerform(page, app);
       await page.locator('.lv-panes [data-pane="hood"]').tap();
       await expect(page.locator(".pf-hood-row").first()).toBeVisible();
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS }), "what does not fit under the hood").toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit under the hood").toEqual([]);
     });
 
     test(`the bank's sheet and the keys' drawer are a finger's size at ${width} × ${height}`, async ({ page, app }) => {
@@ -388,13 +392,13 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
       await landed(page);
       await page.locator("#bank-btn").tap();
       await expect(page.locator("body")).toHaveClass(/\bbank-open\b/);
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS }), "what does not fit with the bank up").toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit with the bank up").toEqual([]);
       // Put away as a finger does: a tap on the scrim beside the sheet.
       await page.locator(".sheet-scrim").tap({ position: { x: 8, y: 8 } });
       await expect(page.locator("body")).not.toHaveClass(/\bbank-open\b/);
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS }), "what does not fit with the keys up").toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit with the keys up").toEqual([]);
       // The drawer's controls are one row: each one's middle on one line.
       const row = await page.evaluate(() => {
         return ["oct-down", "oct-label", "oct-up", "vol", "rec-btn", "keys-btn"].map((id) => {
@@ -473,17 +477,17 @@ test.describe("a phone's longest captions, from 360 × 640", () => {
     const fits = async (what) => {
       for (const [width, height] of [[430, 932], [390, 664], [360, 640]]) {
         await page.setViewportSize({ width, height });
-        await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY.perform, lists: LISTS }), `what does not fit at ${width} × ${height}, ${what}`).toEqual([]);
+        await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY.perform, lists: LISTS, stops: ON_THE_WAY }), `what does not fit at ${width} × ${height}, ${what}`).toEqual([]);
         await page.locator(".pf-xy-btn").tap();
         await expect(page.locator(".pf-xy")).toBeVisible();
-        await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS }), `what does not fit in XY at ${width} × ${height}, ${what}`).toEqual([]);
+        await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), `what does not fit in XY at ${width} × ${height}, ${what}`).toEqual([]);
         await page.locator(".pf-xy-btn").tap();
         await expect(page.locator(".pf-xy")).toBeHidden();
       }
       // A 390 px phone with its text at 125%: the level may scroll there, and
       // a caption still splits no name.
       await page.setViewportSize({ width: 312, height: 675 });
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false }), `what is lost at 312 × 675, ${what}`).toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY }), `what is lost at 312 × 675, ${what}`).toEqual([]);
     };
     await onPerform(page, app, "Ask The Dice");
     await app.engine((timeout) => expect.poll(() => captions(page), { timeout }).toEqual(SAID), { ms: 60_000 });
@@ -495,7 +499,7 @@ test.describe("a phone's longest captions, from 360 × 640", () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
-    await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY_KEYS.perform, lists: LISTS }), "what does not fit at 844 × 390 with the keys up, no control one way").toEqual([]);
+    await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY_KEYS.perform, lists: LISTS, stops: ON_THE_WAY }), "what does not fit at 844 × 390 with the keys up, no control one way").toEqual([]);
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeHidden();
     // A line filled to its last character, on a sound with a chorus: "chorus
@@ -517,7 +521,7 @@ test.describe("a phone's longest captions, from 360 × 640", () => {
 async function lostAt(page, level) {
   await goLevel(page, level);
   await landed(page);
-  return () => page.evaluate(MISFITS, { primary: [], fits: false });
+  return () => page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY });
 }
 
 for (const [width, height] of [[568, 320], [667, 375], [667, 331]]) {
@@ -699,7 +703,7 @@ for (const [width, height] of [[768, 1024], [1024, 768]]) {
       // from.
       await glassPadOnPerform(page, app);
       await expect(page.locator(".pf-hood-row").first()).toBeVisible();
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false })).toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY })).toEqual([]);
       const rows = await page.locator(".pf-hood-row").evaluateAll((rs) => rs.map((r) => Math.round(r.getBoundingClientRect().height)));
       expect(rows.filter((h) => h < 44), "rows under 44 px").toEqual([]);
       // The hood shows its heading and at least two rows, never squeezed to

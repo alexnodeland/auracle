@@ -368,7 +368,7 @@ test("a ▶ pressed on a sound's card, or on a style's chip, while a pick's rati
   const plate = page.locator("#taste-plate");
   await cardAt(page, pos[id]);
   await expect(plate).toHaveAttribute("data-id", String(id));
-  const play = plate.locator(".util-btn").first();
+  const play = plate.getByRole("button").first();
   const b = await play.boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();

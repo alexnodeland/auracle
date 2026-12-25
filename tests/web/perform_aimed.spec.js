@@ -76,7 +76,7 @@ test("a search control's offer is aimed the way it was turned, and B says how fa
   // The Offer button passes on it and asks undirected: no control on the
   // request, no direction in B.
   const pressed = await app.now();
-  await page.locator(".pf-pad", { hasText: /^(Offer|Next)/ }).first().click();
+  await page.locator("[data-pad]", { hasText: /^(Offer|Next)/ }).first().click();
   await expect(strip).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await expect(strip.locator(".pf-offer-aim")).toHaveCount(0);
   const plain = await offers(pressed);

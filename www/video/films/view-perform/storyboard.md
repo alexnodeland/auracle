@@ -82,7 +82,7 @@ Grit a search control. The Glass Pad wiring below is the last rehearsal's.
 
 - Named controls: `.pf-knob[data-i='0'…'5']` (Bright, Snap, Motion, Body,
   Grit, Space). Blend is `data-i='6'` and Wander is `data-i='7'`.
-- Pads: `.pf-pad:has-text(…)`, with Offer as `.pf-pad.primary`.
+- Pads: `[data-pad=…]`, by the name each has in `perform.js` (Offer is `offer`).
 - The PERFORM panel:
   - the B strip: `.pf-offer` (`.ready` once an offer is in);
   - the XY pad: `.pf-xy-field`, with its axis selects in `.pf-xy-head select`;

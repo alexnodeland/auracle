@@ -133,7 +133,6 @@
   --pad-off-lo: #15171c;          /* a disabled pad's foot */
   --card-hi: #1f242b;             /* a card: node-bank item, warm-start item, duel cell */
   --card-lo: #15181d;             /*   …and its foot */
-  --pd-side: #191d24;             /* a side of PATCH's duel */
   --pop-hi: #1e232a;              /* a floating surface's top */
   --tray-empty-edge: #1c2027;     /* an empty tray's edge */
   --tray-edge: #3a4048;           /* the tray's dashed edge */
@@ -148,17 +147,11 @@
   --led-off: #2a1512;             /* an unlit red LED */
   --nofit-a: #241b12;             /* a bank pip the model cannot score: stripe */
   --nofit-b: #3a2c1a;             /*   …and the other stripe */
-  --evolve-hi: #ffc978;           /* EVOLVE FROM THIS: top of the amber face */
-  --evolve-lo: #d18f2c;           /*   …bottom */
-  --evolve-edge: #6b4a12;         /*   …edge */
-  --evolve-cast: #3a2708;         /*   …the hard shadow under it */
-  --evolve-ink: #1a1204;          /*   …its label */
+  --evolve-hi: #ffc978;           /* the filled button under a pointer */
+  --evolve-edge: #6b4a12;         /*   …the edge of the key printed on it */
+  --evolve-ink: #1a1204;          /*   …its words */
   --alarm-hi: #ffc774;            /* an alarm toast's amber face: top */
   --alarm-ink: #21160a;           /*   …its words */
-  --ix-go-hi: #3a2a12;            /* an amber go button: top */
-  --ix-go-lo: #241a0c;            /*   …and foot */
-  --ix-go-hover-hi: #4a3517;      /*   …under a pointer: top */
-  --ix-go-hover-lo: #2c200e;      /*   …and foot */
   --bkey-hi: #23262c;             /* a black key: top (the foot is --rack) */
   --bkey-down-hi: #2f7a4d;        /* a black key held: top */
   --bkey-down-lo: #174a2c;        /*   …and foot */
@@ -417,8 +410,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
    YLES", "T RUST", "PATC H". Fractional (unhinted) advances close it, and
    run a few pixels narrower. Only the tracked caps: on running text the same
    switch re-wraps paragraphs, and there is no gap there to close. */
-.panel-label, .tab, .counter-label, .util-btn, .hw-btn, .toggle,
-.pc-cap, .pf-k-name, .pf-pad, .pf-xy-cap, .pf-hood-h,
+.panel-label, .tab, .counter-label, .btn.caps, .toggle,
+.pc-cap, .pf-k-name, .pf-xy-cap, .pf-hood-h,
 .sp-title, .midi-h, .tray-label, .ce-title {
   text-rendering: geometricPrecision;
 }
@@ -674,11 +667,9 @@ body.model-view .model-tag.aside { opacity: 0; }
 .stage .tag-line.under-tag { opacity: 0; pointer-events: none; transition: none; }
 .stage .tag-line.under-tag :is(a, button, [tabindex]) { visibility: hidden; }
 
-
-/* Same physics as .hw-btn at reduced amplitude — a tool, not a web chip.
-   Without the cast and the depress, PLAY read as a web app with a synth
-   pasted in the middle. */
-.util-btn {
+/* PERFORM's round and square buttons, until they are the parts' (Plan-011,
+   step 1d), and a take's RECORD AGAIN, until its row is (1e). */
+.pf-share, .pf-corner > button, .kept-rec {
   font-family: var(--font-silk);
   font-size: var(--t-label);
   letter-spacing: 0.14em;
@@ -692,18 +683,10 @@ body.model-view .model-tag.aside { opacity: 0; }
   box-shadow: var(--lift), 0 2px 0 var(--shadow-ink);
   transition: transform var(--d-press) ease, box-shadow var(--d-press) ease;
 }
-.util-btn:hover { border-color: var(--silk-dim); }
-.util-btn:active {
+@media (hover: hover) { :is(.pf-share, .pf-corner > button, .kept-rec):hover { border-color: var(--silk-dim); } }
+:is(.pf-share, .pf-corner > button, .kept-rec):active {
   transform: translateY(1px);
   box-shadow: inset 0 1px 0 var(--white-05);
-}
-.util-btn.amber { color: var(--phos-b); border-color: var(--phos-b-dim); }
-.util-btn.amber:hover { box-shadow: 0 0 10px var(--phos-b-25); }
-.util-btn:disabled { opacity: 0.4; cursor: default; }
-.util-btn.lit {
-  color: var(--phos-b);
-  border-color: var(--phos-b);
-  box-shadow: 0 0 10px var(--phos-b-30), inset 0 0 6px var(--phos-b-12);
 }
 
 .led-block { display: flex; align-items: center; gap: var(--s1); font-size: var(--t-label); letter-spacing: 0.18em; text-transform: uppercase; color: var(--silk-dim); }
@@ -1415,15 +1398,6 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   border-top-right-radius: 3px; border-bottom-right-radius: 3px;
 }
 .seg .seg-item:hover:not(:disabled) { position: relative; z-index: 1; }
-/* The only filled amber button in the view. Everything else in the head is
-   quiet; this is the act the whole app exists to perform. */
-#rack-evolve:not(:disabled) {
-  color: var(--evolve-ink);
-  background: linear-gradient(180deg, var(--evolve-hi), var(--phos-b) 62%, var(--evolve-lo));
-  border-color: var(--evolve-edge);
-  box-shadow: inset 0 1px 0 var(--white-35), 0 3px 0 var(--evolve-cast), 0 6px 14px var(--phos-b-18);
-}
-#rack-evolve:not(:disabled):hover { filter: brightness(1.06); }
 .tool-sep { width: 1px; height: 18px; background: var(--hairline); margin: 0 2px; }
 .toggle {
   display: flex; align-items: center; gap: var(--s1);
@@ -1900,7 +1874,6 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ev-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s5); }
 .ev-head-words { min-width: 0; display: grid; gap: var(--s2); }
 #view-evolve .ev-title { margin: 0; font-size: clamp(var(--t-title), 3.4vw, var(--t-display)); } /* (1,1,0): over .lv-title's display size, set further down */
-.duel-foot .hw-btn { white-space: nowrap; }
 @media (max-width: 1180px) {
   #view-evolve { padding: var(--s4) var(--s3) var(--s3); gap: var(--s3); }
   #view-evolve .ev-title { font-size: var(--t-title); }
@@ -1967,28 +1940,13 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .duel-well > .readout { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s2); z-index: 2; }
 .duel-well > .style-badge { position: absolute; left: var(--s7); top: var(--s3); z-index: 2; }
 .duel-corner { position: absolute; top: var(--s3); right: var(--s3); display: flex; gap: var(--s2); z-index: 3; }
-.duel-corner .inspect-btn { background: var(--bezel); }
+.duel-corner .btn { font-size: var(--t-value); }
+.dc-arrow { display: contents; } /* one line of text with its word, not a box beside it */
 .duel-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); min-width: 0; }
 .duel-who { min-width: 0; display: grid; gap: var(--s1); }
 .duel-fam { font-family: var(--font-silk); font-size: var(--t-body); color: var(--silk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .duel-cat { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--silk); margin-right: var(--s1); }
 .duel-foot .duel-controls { flex: none; }
-.inspect-btn {
-  font-family: var(--font-mono);
-  font-size: var(--t-value);
-  color: var(--silk-dim);
-  background: none;
-  border: 1px solid var(--hairline);
-  border-radius: 3px;
-  padding: 3px var(--s2);
-  cursor: pointer;
-}
-.inspect-btn:hover:not(:disabled) { color: var(--phos-a); border-color: var(--phos-a-dim); }
-/* Off while the table has no pair (main.js setDuelControlsEnabled): it does
-   not light under the pointer. */
-.inspect-btn:disabled { cursor: default; }
-.inspect-btn kbd { margin-left: var(--s1); padding: 0 var(--s1); border: 1px solid var(--hairline); border-radius: 3px; }
-
 .scope, .crt {
   display: block;
   width: 100%;
@@ -2020,9 +1978,6 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ev-foot .duel-pred { text-align: left; }
 .ev-evolve { display: grid; justify-items: end; gap: var(--s1); }
 #lineage-btn { margin-right: calc(-1 * var(--s2)); } /* its words end at the edge, not its box */
-/* EVOLVE POOL before the model has learned from your picks: dashed amber,
-   a guess (ADR-012), still pressable. */
-#evolve-btn.untaught { background: transparent; border: 1px dashed var(--phos-b-deep); box-shadow: none; }
 .prompt {
   text-align: center;
   font-family: var(--font-voice);
@@ -2031,58 +1986,6 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   line-height: 1.6;
   color: var(--silk-dim);
 }
-
-.hw-btn {
-  flex: 1;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--silk);
-  padding: var(--s2);
-  border-radius: var(--r1);
-  border: 1px solid var(--black);
-  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
-  box-shadow:
-    var(--lift),
-    0 3px 0 var(--shadow-ink),
-    0 5px 8px var(--black-50);
-  cursor: pointer;
-  transition: transform var(--d-press) ease, box-shadow var(--d-press) ease;
-}
-.hw-btn:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 var(--white-06), 0 1px 0 var(--shadow-ink);
-}
-/* Hover is a promise of what a press does: quieter than the press, never a
-   change of size. Only where a pointer can hover — on a booth touchscreen the
-   last touch would otherwise stay "hovered". The view tabs, TASTE tabs, pads,
-   knobs and duel cards get the same treatment further down. */
-@media (hover: hover) {
-  .hw-btn:hover:not(:disabled) { background: linear-gradient(180deg, var(--btn-hover-hi), var(--btn-hover-lo)); }
-}
-.hw-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-.hw-btn kbd {
-  font-family: var(--font-mono);
-  font-size: var(--t-value);
-  color: var(--silk-dim);
-  border: 1px solid var(--hairline);
-  border-radius: 3px;
-  padding: 1px var(--s1);
-  margin-left: var(--s1);
-}
-.hw-btn.play { color: var(--phos-a); }
-.hw-btn.play.playing { box-shadow: inset 0 0 12px var(--phos-a-25), 0 3px 0 var(--shadow-ink); }
-/* Its buffer is still rendering (the scope above says so). Dimmed, not
-   disabled: a press still asks for that buffer first and plays it on arrival,
-   and from the press it wears the bank's dotted ring (`.pending`,
-   main.js `awaitRender`), so the press shows it was taken. */
-.hw-btn.play.rendering { opacity: 0.5; }
-.hw-btn.play.pending { opacity: 1; outline: 1px dotted var(--phos-b); outline-offset: -2px; color: var(--phos-b); }
-.hw-btn.choose { color: var(--phos-b); }
-.hw-btn.small { flex: none; font-size: var(--t-label); padding: var(--s2) var(--s3); color: var(--phos-b); }
-.hw-btn:disabled { opacity: 0.45; cursor: default; }
 
 .lineage-strip {
   position: absolute;
@@ -2443,9 +2346,8 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 }
 .md-chip-play { background: none; border: none; color: var(--phos-a); cursor: pointer; font-size: var(--t-label); padding: 0 2px; }
 .md-chip-play:disabled { color: var(--silk-mute); cursor: default; }
-/* A ▶ pressed before its sound is here (TASTE's card and a style's
-   exemplar): the bank's dotted ring until it plays (main.js `awaitRender`). */
-.md-chip-play.pending, .util-btn.pending { outline: 1px dotted var(--phos-b); outline-offset: -2px; color: var(--phos-b); }
+/* A style's ▶ pressed before its sound is here: the bank's dotted ring until it plays (main.js `awaitRender`). */
+.md-chip-play.pending { outline: 1px dotted var(--phos-b); outline-offset: -2px; color: var(--phos-b); }
 /* A mark sits in a slot every row and chip keeps, left of its label, so the
    label never moves whether the mark shows or not (Plan-005 task 1). */
 .md-mark {
@@ -2506,17 +2408,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .md-row:focus-visible { outline: 1px solid var(--silk-mute); outline-offset: -1px; }
 .md-row.moved .md-word { color: var(--phos-b); }
 .md-replay-at { margin-left: auto; font-family: var(--font-mono); font-size: var(--t-value); color: var(--phos-b-dim); }
-.md-replay { display: inline-flex; align-items: center; gap: var(--s1); }
-.md-replay.on { color: var(--phos-b); border-color: var(--phos-b-dim); }
-.md-replay:disabled { opacity: 0.45; cursor: default; }
-.md-replay kbd {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  color: var(--silk-dim);
-  border: 1px solid var(--hairline);
-  border-radius: 3px;
-  padding: 0 var(--s1);
-}
+.md-replay.on { color: var(--phos-b); }
 .md-val { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); text-align: right; font-variant-numeric: tabular-nums; }
 #md-more { display: none; align-self: flex-start; margin-left: calc(-1 * var(--s2)); }
 .md-scale { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
@@ -2858,8 +2750,7 @@ input, textarea, .bi-rename {
 .boot [hidden] { display: none; }
 .boot-lost { margin: 0; } /* empty until then, and in the page: a live region is read when it changes */
 .boot.lost .boot-lost { margin: var(--s5) 0 var(--s4); font-size: var(--t-body); color: var(--silk); text-wrap: balance; }
-.boot.lost .boot-reload { display: inline-block; min-width: 9em; }
-@media (pointer: coarse) { .boot.lost .boot-reload { min-height: 44px; } }
+.boot-reload { min-width: 9em; }
 
 /* ---- the three banks ---- */
 /* One "?" for both heads. The look was scoped to the bank's head, so the node
@@ -2920,7 +2811,6 @@ input, textarea, .bi-rename {
   align-items: center;
 }
 .bank-tour .tour-nav #tour-next { margin-left: auto; }
-.bank-tour .tour-nav button:disabled { opacity: 0.35; cursor: default; }
 /* The chip the current step is about. */
 /* The catalog's walkthrough reuses the bank tour's panel wholesale — same
    component, same rules, anchored to its own rail. Only the highlight differs,
@@ -3949,9 +3839,6 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
 /* A and B stay side by side at every width — the comparison IS the
    interaction. The previous rule dropped B onto a third grid row inside an
    `overflow: hidden` view, so the cards overprinted the controls. */
-@media (max-width: 1280px) {
-  .util-btn { padding: var(--s1) var(--s2); }
-}
 @media (max-width: 1080px) {
   .bank { width: 228px; flex-basis: 228px; } /* 200px of rows and the faces' column */
   .bank-head { padding: var(--s3) var(--s2) var(--s2); }
@@ -4006,8 +3893,8 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
 .perf-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .perf-glide { display: flex; align-items: center; gap: 3px; font-size: var(--t-value); color: var(--phos-a-dim); }
 .perf-glide input[type="range"] { width: 54px; }
-.midi-ind { font-size: var(--t-value); color: var(--silk-dim); }
-.midi-ind.on { color: var(--phos-a); text-shadow: 0 0 6px var(--phos-a-60); }
+.midi-ind { font-size: var(--t-value); }
+.midi-ind.on { color: var(--phos-a); }
 #rec-btn.lit { color: var(--led-red); border-color: var(--led-red); text-shadow: 0 0 8px var(--led-red-80); }
 
 /* ---------- a style's badge, and the duel's prediction ---------- */
@@ -4020,7 +3907,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
 body.model-view .style-badge { visibility: visible; opacity: 1; }
 .duel-guess {
   position: absolute;
-  top: calc(var(--s3) + 30px);
+  top: calc(var(--s3) + var(--ctl-s) + 2px);
   right: var(--s3);
   padding: 2px var(--s2);
   border: 1px solid var(--phos-b-deep);
@@ -4036,19 +3923,18 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
   z-index: 2;
 }
 .duel-guess:empty, body:not(.model-view) .duel-guess { display: none; }
-/* …which a finger's CIRCUIT and PATCH make taller. */
-@media (pointer: coarse) { .duel-guess { top: calc(var(--s3) + 44px + 2px); } }
 /* A phone on its side: the well can be 80 px tall (330 px of screen in
    Safari), and the guess passed its lower edge. The buttons stand 4 px
    higher, and it stands closer under them, in small type: one line where
    the card holds it, else two. By the card, not the screen: a notch takes
    50 px a side of it, and at 812 px wide the guess lost its first letters. */
 @media (max-height: 500px) and (max-width: 999px) {
+  .duel-controls .btn { padding-inline: var(--s2); }
   .duel-guess { display: grid; align-content: center; min-height: 21px; right: var(--s2); max-width: calc(100% - 2 * var(--s2)); padding: 0 var(--s1); font-size: var(--t-label); line-height: 1; border-radius: var(--r1); }
 }
 @media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
   .duel-corner { top: var(--s2); }
-  .duel-guess { top: calc(var(--s2) + 44px + 1px); }
+  .duel-guess { top: calc(var(--s2) + var(--ctl-s) + 1px); }
 }
 .duel-pred { font-size: var(--t-value); color: var(--silk-dim); text-align: center; min-height: 12px; }
 .duel-pred.hit { color: var(--phos-a); }
@@ -4075,12 +3961,13 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
 }
 .play-duel .pd-label { font-size: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; }
 .pd-side {
-  background: var(--pd-side); border: 1px solid var(--plate-edge); border-radius: 3px;
-  color: var(--phos-a); font: var(--t-value)/1.4 var(--font-mono);
-  padding: 2px var(--s2); cursor: pointer; max-width: 198px; /* 180 px of name, and the face's 14 and its 4 px */
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 44px;
+  max-width: 198px; /* 180 px of name, and the face's 14 and its 4 px */
+  gap: var(--s1);
+  font-size: var(--t-value);
 }
-.pd-side:hover { border-color: var(--phos-a); }
+.pd-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* A name still on its way: dimmed text, not a green "…" that reads as the
    patch's name. */
 .pd-side .pd-wait { color: var(--silk-dim); }
@@ -4187,7 +4074,6 @@ kbd { font-family: var(--font-mono); }
       frame that must scroll says that too. See `claimGesture` in main.js —
       CSS alone doesn't hold in every engine for SVG children. */
 @media (pointer: coarse) {
-  .util-btn, .inspect-btn, .hw-btn { min-height: 30px; min-width: 30px; }
   /* Only the invisible hit circle grows. `.jack circle` hit all three — the
      knurled nut (6.5), the dark bore (3.4) and the hit target (5.5) — and a
      CSS geometry property beats the presentation attribute, so every jack on
@@ -4267,7 +4153,7 @@ kbd { font-family: var(--font-mono); }
    ===================================================================== */
 
 /* ---------- focus ----------
-   Only .hw-btn had a focus ring, on a near-black palette where the UA default
+   Only the raised buttons had a focus ring, on a near-black palette where the UA default
    is invisible, and two rules actively removed outlines. Everything gets one.
    The :where() floor catches any HTML control the list below misses (the
    warm-start ▶, the hood rows, a HELD item's × all showed the browser's own
@@ -4280,9 +4166,8 @@ kbd { font-family: var(--font-mono); }
 /* A level takes focus when its stop on the rail is clicked, so its keys work
    on arrival (shell.js). It is a landmark, not a control: no ring. */
 .view[tabindex="-1"]:focus { outline: none; }
-.util-btn:focus-visible,
+:is(.pf-share, .pf-corner > button, .kept-rec):focus-visible,
 .tab:focus-visible,
-.inspect-btn:focus-visible,
 .nb-item:focus-visible,
 .nb-fold:focus-visible,
 .nb-chip:focus-visible,
@@ -4297,24 +4182,20 @@ kbd { font-family: var(--font-mono); }
 .bi-save:focus-visible,
 .bi-star:focus-visible,
 .bi-cmp:focus-visible,
-.bank-tour button:focus-visible,
 .bank-tour-btn:focus-visible,
-.nextstep:focus-visible,
-.pd-side:focus-visible,
 .btab:focus-visible,
 .wi-play:focus-visible,
 .pf-hood-row:focus-visible,
 .md-chip-pick:focus-visible,
 .md-chip-play:focus-visible,
-.toast-undo:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [data-addr]:focus-visible {
   outline: 2px solid var(--phos-a);
   outline-offset: 2px;
   /* No border-radius here: the ring must follow each element's own shape.
-     A shared 3px radius squared the .nextstep pill and snapped .hw-btn on
-     every keyboard step. */
+     A shared 3px radius squared every round button on each
+     keyboard step. */
 }
 [data-addr]:focus-visible .knob-body { stroke: var(--phos-a); stroke-width: 2; }
 
@@ -4322,25 +4203,8 @@ select:focus-visible,
    Nothing in the app ever answered "what now?". This always does: over
    PATCH's acts, at the head's top right, in a line the head always keeps
    (empty, it holds its height), so nothing moves when it changes. */
-.nextstep {
-  /* One line in a cell that can be narrower than the longest callout; an
-     ellipsis, never a two-line pill that grows the header. */
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--font-silk);
-  font-size: var(--t-body);
-  color: var(--phos-b);
-  background: var(--phos-b-07);
-  border: 1px solid var(--phos-b-deep);
-  border-radius: 999px;
-  padding: var(--s1) var(--s3);
-  cursor: pointer;
-  transition: background var(--d-state) ease, border-color var(--d-state) ease;
-}
-.nextstep:hover { background: var(--phos-b-14); border-color: var(--phos-b); }
-.nextstep.inert { color: var(--silk-dim); border-color: var(--hairline); background: none; cursor: default; }
+#nextstep { color: var(--phos-b); }
+#nextstep.inert { color: var(--silk-dim); cursor: default; }
 
 /* ---------- the live scope ----------
    Sits in the rack's *frame*, so the circuit you are looking at is the thing
@@ -4493,21 +4357,7 @@ select:focus-visible,
   text-align: center;
 }
 .ix-dims.busy { color: var(--silk-dim); }
-/* The only filled control in the panel, because it is the only one that does
-   anything — everything above it just describes what it will do. */
-.ix-go {
-  margin-top: var(--s2);
-  width: 100%;
-  padding: var(--s2) 0;
-  border: 1px solid var(--phos-b-deep); border-radius: 3px;
-  background: linear-gradient(180deg, var(--ix-go-hi), var(--ix-go-lo));
-  color: var(--phos-b);
-  font-family: var(--font-silk); font-size: var(--t-label);
-  letter-spacing: 0.16em; text-transform: uppercase;
-  cursor: pointer;
-}
-.ix-go:hover { border-color: var(--phos-b); background: linear-gradient(180deg, var(--ix-go-hover-hi), var(--ix-go-hover-lo)); }
-.ix-go:disabled { opacity: 0.4; cursor: default; }
+#ix-go { width: 100%; margin-block: var(--s2) var(--s1); }
 .sp-row select:disabled { opacity: 0.45; }
 .sp-row option:disabled { color: var(--silk-mute); }
 
@@ -4651,9 +4501,6 @@ g:hover > .lock-dot, [data-addr]:focus-visible .lock-dot { opacity: 1; }
 /* The same bookkeeping on the duel cards: on request only. */
 html:not(.engineer) .dn-id,
 html:not(.engineer) .dn-sig { display: none; }
-.duel-controls .hw-btn.promote { flex: 0 0 auto; color: var(--phos-a-dim); font-size: var(--t-label); }
-.duel-controls .hw-btn.promote:hover { color: var(--phos-a); }
-
 /* ---------- teaching meter ----------
    The first six votes used to produce no pixel change anywhere. */
 .teach { display: flex; align-items: center; gap: var(--s3); }
@@ -4692,11 +4539,9 @@ html:not(.engineer) .dn-sig { display: none; }
 .evolve-wrap { justify-self: end; display: inline-flex; align-items: center; gap: var(--s2); }
 /* While it breeds its place is kept with nothing to stop yet, or no longer
    (`.hidden` is important, so this is too). */
-.evolve-wrap .evolve-stop.hidden { display: none; }
-.evolve-wrap #evolve-btn.breeding + .evolve-stop.hidden { display: block !important; visibility: hidden; }
+.evolve-wrap #evolve-btn.breeding + .evolve-stop.hidden { display: inline-flex !important; visibility: hidden; }
 /* While it breeds the button is its own progress bar: an amber fill for the
-   share of the generation absorbed, the count over it, full strength rather
-   than the dimmed look of a disabled button — it is working, not unavailable.
+   share of the generation absorbed, and the count over it.
    The wrapper hears the pointer (the "may be replaced" marks). One size from
    its first word to its last: the widest it can say stands unseen in the
    same cell (`.eb-room`, main.js `renderEvolveBtn`). */
@@ -4706,10 +4551,7 @@ html:not(.engineer) .dn-sig { display: none; }
   justify-items: center;
   position: relative;
   overflow: hidden;
-  opacity: 1;
   pointer-events: none;
-  color: var(--phos-b);
-  background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
 }
 #evolve-btn.breeding .eb-fill {
   position: absolute;
@@ -4726,13 +4568,14 @@ html:not(.engineer) .dn-sig { display: none; }
 #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after {
   margin-left: var(--s2);
   font-family: var(--font-mono);
+  font-weight: 400; /* the face a phone has loaded: the heavier came late and moved the bar */
   font-size: var(--t-value);
   letter-spacing: 0;
   text-transform: none;
   color: var(--silk);
 }
 /* On a phone on its side what came back stands under the count, inside the
-   button's 44 px: on one line the bar and STOP took 343 px of the foot, and
+   button's 36 px: on one line the bar and STOP took 343 px of the foot, and
    left a pick's receipt no room between the buttons on an iPhone with a
    notch (630 px between its insets and the levels' stops). */
 @media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
@@ -4740,17 +4583,18 @@ html:not(.engineer) .dn-sig { display: none; }
   #evolve-btn.breeding :is(.eb-line, .eb-room) { display: grid; justify-items: center; }
   #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after { margin-left: 0; }
 }
-/* Upright the bar has its half of the foot beside STOP, whatever it says: 91
-   to 132 px. On one line it was cut off a word after the count, and STOP
-   stood half past the screen's edge. What came back stands under the count
-   there too, over two small lines, in the same 44 px, and
-   STOP is no wider than a finger needs: on a 320 px screen the longest line
-   (rated below) is 73 to 77 px, and beside a wider STOP the bar was 75. */
+/* Upright the bar has its half of the foot beside STOP, whatever it says. On
+   one line it was cut off a word after the count, and STOP stood half past
+   the screen's edge. What came back stands under the count there too, on one
+   small line in the count's own face: the bar is 36 px tall, and in the
+   reading's wider face the longest (rated below the pool) took two lines and
+   was cut. The foot keeps it 124 px or more on the narrowest phone
+   (`.ev-foot`), and STOP is no wider than a finger needs. */
 @media (max-width: 700px) and (min-height: 501px) {
-  .evolve-wrap .evolve-stop { min-width: 44px; padding-left: var(--s1); padding-right: var(--s1); }
+  .evolve-wrap .evolve-stop { padding-inline: var(--s1); }
   #evolve-btn.breeding { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; line-height: 1.1; letter-spacing: 0.02em; }
   #evolve-btn.breeding .eb-line { display: grid; justify-items: center; white-space: normal; text-align: center; text-wrap: balance; }
-  #evolve-btn.breeding .eb-said { margin-left: 0; font-size: var(--t-label); letter-spacing: 0; text-wrap: balance; }
+  #evolve-btn.breeding .eb-said { margin-left: 0; font-family: inherit; font-size: var(--t-label); letter-spacing: 0; }
   #evolve-btn.breeding .eb-room { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #evolve-btn.breeding .eb-fill { transition: none; } }
@@ -4851,8 +4695,6 @@ html:not(.engineer) .dn-sig { display: none; }
   gap: var(--s2);
   margin-top: var(--s3);
 }
-/* Lit while its phrase plays, as ▶ SAMPLE is (`.hw-btn.play.playing`). */
-.compare .cmp-hear { flex: none; color: var(--phos-a); }
 .compare .cmp-gone { font-size: var(--t-value); color: var(--silk-dim); }
 .duel-mid.learning .teach-copy,
 .duel-mid.learned .teach-copy { color: var(--phos-b); }
@@ -4997,18 +4839,6 @@ body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
   box-shadow: 0 8px 26px var(--black-55);
 }
 .alarm .al-icon { font-size: var(--t-body); }
-.alarm .toast-undo {
-  font-size: var(--t-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--alarm-ink);
-  background: none;
-  border: 1px solid var(--black-35);
-  border-radius: 3px;
-  padding: 3px var(--s2);
-  margin: 0;
-  cursor: pointer;
-}
 
 /* ---------- first-run elicitation ---------- */
 .warm {
@@ -5109,9 +4939,10 @@ body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
    phone upright or on its side, and stays centred while it fits: an auto
    margin takes only the room there is. Centred by the flexbox, a card taller
    than a phone on its side had its title above the window and SKIP below it,
-   and neither could be scrolled to. */
-#warmstart { align-items: flex-start; overflow-y: auto; }
-#warmstart > .warm-card { margin: auto; }
+   and neither could be scrolled to; an edit and its original, whose foot is
+   CANCEL and SKIP COMPARING, are the same card. */
+:is(#warmstart, #cduel) { align-items: flex-start; overflow-y: auto; }
+:is(#warmstart, #cduel) > .warm-card { margin: auto; }
 /* Where the card can run past the window (a phone, upright or on its side,
    or a short window), its foot stays at the window's foot while the nine
    scroll above it (#527): SKIP and TEACH IT sat under the fold, with nothing
@@ -5124,13 +4955,13 @@ body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
    moves to below the fold scrolls up clear of the foot and its fade, ring
    and all (the browser stopped it at the window's foot, under the foot),
    and one that Shift+Tab moves to above the top comes down far enough to
-   show its ring. The room is the tallest foot's, a finger's 44 px button on
-   a short screen (s3 above it, s5 below; a phone's is s4 below), with the
+   show its ring. The room is the tallest foot's (its button, s3 above
+   it and s5 below; a phone's is s4 below), with the
    fade's s3 and the ring's 4 px (2 out, 2 wide). The gap above the foot is
    the fade's and the ring's, s4, so the last row's ring clears the fade
    once the cards have scrolled to their end. */
 @media (max-width: 560px), (max-height: 600px) {
-  #warmstart { scroll-padding: var(--s1) 0 calc(var(--s3) + 44px + var(--s5) + var(--s3) + var(--s1)); } /* token-exempt: the foot's height on a short touch screen (its padding and a finger's 44 px button), its fade and the focus ring's 4 px */
+  #warmstart { scroll-padding: var(--s1) 0 calc(var(--s3) + var(--ctl) + var(--s5) + var(--s3) + var(--s1)); }
   #warmstart > .warm-card { padding-bottom: 0; }
   #warmstart .warm-foot {
     position: sticky;
@@ -5154,14 +4985,6 @@ body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
 @media (max-width: 560px) {
   #warmstart .warm-foot { padding-bottom: var(--s4); }
 }
-/* Three picked: TEACH IT is the next step, and it lights as a pad does
-   (`.pf-pad.lit`), an amber edge and glow, where until the third pick it is
-   dim (main.js `renderWarmStart`). Pressed, it is `.hw-btn`'s press. */
-#warm-go.lit:not(:active) {
-  border-color: var(--phos-b);
-  box-shadow: var(--lift), 0 0 12px var(--phos-b-30), 0 3px 0 var(--shadow-ink);
-}
-
 /* ---------- the commit duel ---------- */
 /* Deliberately the warm-start's card, not a new one: it is the same act — the
    instrument asking a question it will learn from — and a second dialect for
@@ -5198,11 +5021,11 @@ body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
   background: var(--black-30);
 }
 .cd-row { display: flex; gap: var(--s2); align-items: center; }
-.cd-play { flex: 1; }
-.cd-pick { flex: 1; }
+.cd-row .btn { flex: 1; }
 .cd-hint { font-size: var(--t-value); }
 @media (max-width: 700px) {
   .cduel-grid { grid-template-columns: 1fr; }
+  .cd-hint { display: none; } /* keys, and CANCEL was cut to make room for them */
 }
 
 /* ---------- boot ---------- */
@@ -5478,14 +5301,8 @@ input[type="range"]::-moz-range-thumb {
 .pd-pred:empty { display: none; }
 .pd-pred.hit { color: var(--phos-a); }
 .pd-pred.miss { color: var(--phos-b); }
-/* Which candidate is sounding must be legible on the strip itself. */
-.pd-side.live-sel {
-  border-color: var(--phos-a);
-  color: var(--phos-a);
-  box-shadow: 0 0 8px var(--phos-a-25);
-}
 #pd-back { display: none; }
-.play-duel.auditioning #pd-back { display: inline-block; }
+.play-duel.auditioning #pd-back { display: inline-flex; }
 
 /* =====================================================================
    Panel pass — stage identity, first-run, empty states, keybar drawers.
@@ -5594,10 +5411,6 @@ input[type="range"]::-moz-range-thumb {
 .app.bigkeys .pkey .hint { bottom: 10px; font-size: var(--t-body); }
 .app.bigkeys .bkey .hint { font-size: var(--t-label); }
 .app.bigkeys .bkey { width: 58%; }
-
-/* No lit-state rule here on purpose: `.util-btn.lit` already says "engaged"
-   for hold / uni / arp, and a fourth toggle in the same row that lit up a
-   different colour would read as a different kind of thing. */
 
 /* The width selector sits in the control grid, spanning the cells the fifth
    column leaves over, with its caption inline so the row stays two deep. */
@@ -5733,28 +5546,7 @@ input[type="range"]::-moz-range-thumb {
 .pf-moved { margin-left: auto; display: flex; align-items: center; gap: var(--s2); visibility: hidden; }
 .pf-moved.on { visibility: visible; }
 .pf-moved-w { font-size: var(--t-value); color: var(--silk-dim); }
-.pf-mv {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--silk);
-  background: var(--panel-hi);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r1);
-  padding: var(--s1) var(--s2);
-  cursor: pointer;
-}
-.pf-mv:hover { border-color: var(--silk-dim); }
-.pf-mv:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-.pf-mv.flash { animation: pf-flash var(--d-move) ease-out; }
-/* A printed key, drawn from `data-key` so a pad's words stay its name. */
-.pf-mv[data-key]::after,
-.pf-pad[data-key]::before,
+/* The printed key of stage mode's button. */
 .pf-kbd {
   font-family: var(--font-mono);
   font-size: var(--t-label);
@@ -5767,12 +5559,9 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 3px;
   color: var(--silk-dim);
 }
-.pf-mv[data-key]::after { content: attr(data-key); }
-@media (pointer: coarse) {
-  .pf-mv[data-key]::after, .pf-pad[data-key]::before, .pf-kbd { display: none; }
-  /* Under a finger, KEEP and BACK are as tall as the pads on a short screen. */
-  .pf-mv { min-height: 44px; padding-inline: var(--s4); }
-}
+@media (pointer: coarse) { .pf-kbd { display: none; } }
+/* A press that came by its key says so on the button. */
+.btn.flash { animation: pf-flash var(--d-move) ease-out; }
 
 /* The well: the sound's face, large, with its glow and the floor's
    reflection (main.js FACE_OPTS, as stage mode draws it), and B beside it
@@ -5896,7 +5685,7 @@ input[type="range"]::-moz-range-thumb {
 .pf-well:not([data-mode="face"]) .pf-scope { display: none; }
 /* The well's corner: XY and stage mode. */
 .pf-corner { position: absolute; top: var(--s3); right: var(--s3); display: flex; gap: var(--s2); z-index: 3; }
-.pf-corner .util-btn { display: inline-flex; align-items: center; gap: var(--s1); }
+.pf-corner > button { display: inline-flex; align-items: center; gap: var(--s1); }
 .pf-xy-btn[aria-pressed="true"] { color: var(--phos-a); border-color: var(--phos-a-deep); }
 /* In booth mode the attract band lies over the top of the well. */
 .pf-marquee { position: absolute; left: var(--s3); right: var(--s3); top: var(--s3); display: grid; justify-items: center; pointer-events: none; z-index: 4; }
@@ -6062,66 +5851,11 @@ input[type="range"]::-moz-range-thumb {
 }
 /* Wander stands beside the pads and the line under them. */
 .pf-pads > .pf-wander { grid-row: 1 / span 2; }
-/* A pad is one line, its name and its printed key, so every pad's name
-   stands on one baseline (#520): PEEK's and TAKE's keys wrapped under their
-   names at 1440 px while OFFER's and PASS's did not. */
-.pf-pad {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px var(--s2);
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--silk);
-  min-height: 52px;
-  padding: var(--s1) var(--s2);
-  border-radius: var(--r2);
-  border: 1px solid var(--black);
-  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
-  box-shadow: var(--lift), 0 3px 0 var(--shadow-ink), 0 5px 8px var(--black-50);
-  cursor: pointer;
-  touch-action: none;
-  transition: transform var(--d-press) ease, box-shadow var(--d-press) ease;
-}
-/* The printed key after the name (`data-key`, drawn before it in the box's
-   order). */
-.pf-pad[data-key]::before { content: attr(data-key); order: 1; }
-.pf-pad:active, .pf-pad.down { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--white-06), 0 1px 0 var(--shadow-ink); }
+/* One line each, a name and its key, all one height (#520); and a press on one
+   is held, never a scroll. */
+.pf-pads .btn { gap: var(--s1); padding-inline: var(--s1); touch-action: none; }
 @media (hover: hover) {
-  .pf-pad:hover:not(:disabled) { background: linear-gradient(180deg, var(--btn-hover-hi), var(--btn-hover-lo)); }
   .pf-knob:not(.search):not(.pending):hover .pf-k-half:not(.closed) { stroke: var(--silk-dim); }
-}
-.pf-pad:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-.pf-pad.lit { color: var(--phos-b); box-shadow: var(--lift), 0 0 12px var(--phos-b-30), 0 3px 0 var(--shadow-ink); }
-.pf-pad.flash { animation: pf-flash var(--d-move) ease-out; }
-/* OFFER is the model's act, and the one gesture no other instrument has:
-   amber, filled, as the specimen sets it. */
-.pf-pad.primary {
-  color: var(--evolve-ink);
-  border-color: var(--phos-b);
-  background: linear-gradient(180deg, var(--evolve-hi), var(--evolve-lo));
-  box-shadow: var(--lift), 0 0 24px -6px var(--phos-b-60), 0 3px 0 var(--shadow-ink);
-}
-.pf-pad.primary[data-key]::before { color: var(--evolve-ink); border-color: var(--evolve-edge); }
-@media (hover: hover) {
-  .pf-pad.primary:hover:not(:disabled) { background: linear-gradient(180deg, var(--evolve-hi), var(--evolve-hi)); }
-}
-.pf-pad.pf-pass { background: none; border-color: transparent; box-shadow: none; color: var(--silk-dim); }
-/* A pad with nothing to act on is *waiting* — at 0.38 it read as broken.
-   Dashed, flat and legible; what PEEK, TAKE and PASS wait for is said once,
-   under OFFER (perform.js `paintPads`). */
-.pf-pad:disabled {
-  cursor: default;
-  transform: none;
-  box-shadow: none;
-  border: 1px dashed var(--plate-edge);
-  background: transparent;
-  color: var(--silk-dim);
 }
 /* What OFFER's press does beyond its name (NEXT · passes on B), or what the
    pads waiting on it wait for (OFFER · then peek, take or pass), on a line
@@ -6163,12 +5897,6 @@ input[type="range"]::-moz-range-thumb {
 .pf-wander.held .pf-k-half { stroke: var(--phos-b); }
 .pf-wander.held svg { filter: drop-shadow(0 0 6px var(--phos-b-45)); }
 .pf-knob.held .pf-k-sub { color: var(--phos-b); }
-/* Beside WANDER (over 1360 px) the four pads are 70 to 84 px wide, and a
-   pad's name and key, on one line, need its inset: Firefox sets Jost wider,
-   and TAKE's ran 5 px past its box at 1440 px. */
-@media (min-width: 1361px) {
-  .pf-pad { gap: 2px var(--s1); padding-inline: var(--s1); }
-}
 /* Narrower, the row takes two lines: Wander across the first, the four pads
    under it (the same order). */
 @media (max-width: 1360px) {
@@ -6302,17 +6030,15 @@ input[type="range"]::-moz-range-thumb {
 .pf-why-body b { color: var(--silk); font-weight: 600; }
 .pf-why-x { position: absolute; top: var(--s3); left: var(--s3); }
 
-/* Under 1180 px the two columns narrow: smaller dials, the pads' sub-words
-   and names in one size, Wander's dial smaller. */
+/* Under 1180 px the two columns narrow, and the dials with them. */
 @media (max-width: 1180px) {
   .pf-grid { gap: var(--s4); }
-  .pf-mv[data-key]::after { display: none; }
   .view.perform { padding: var(--s4) var(--s3) var(--s3); }
   .pf-knob svg { max-width: 68px; }
-  .pf-pad { letter-spacing: 0.1em; padding-inline: var(--s1); }
 }
+@media (max-width: 1180px) and (pointer: fine) { .pf-moved .btn::after { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .pf-pad.flash, .pf-mv.flash { animation: none; }
+  .btn.flash { animation: none; }
   .pf-k-ghost.fade { animation: none; }
   .pf-knob.bump-lo .pf-k-turn, .pf-knob.bump-hi .pf-k-turn { animation: none; }
 }
@@ -6521,8 +6247,6 @@ html.st-on .alarm { z-index: 97; }
 }
 
 /* ===================== MIDI panel ===================== */
-button.midi-ind { background: none; border: 1px solid transparent; border-radius: 3px; cursor: pointer; font: inherit; color: inherit; padding: 1px var(--s1); }
-button.midi-ind:hover, button.midi-ind:focus-visible { border-color: var(--hairline); }
 .midi-panel {
   position: absolute;
   right: 12px;
@@ -6539,12 +6263,9 @@ button.midi-ind:hover, button.midi-ind:focus-visible { border-color: var(--hairl
 .midi-h { font-family: var(--font-silk); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: var(--t-label); color: var(--silk-dim); margin-bottom: var(--s2); }
 /* Why there is nothing to list: no Web MIDI, a prompt, a refusal, or no device. */
 .midi-why { font-size: var(--t-body); line-height: 1.45; color: var(--silk); max-width: 34ch; margin: 0 0 var(--s2); text-wrap: pretty; }
-.midi-why + .util-btn { margin-bottom: var(--s3); }
+.midi-why + .btn { margin-bottom: var(--s3); }
 .midi-rows { display: grid; gap: var(--s1); }
 .midi-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: var(--s2); align-items: center; }
-/* Eight rows of full-height keybar buttons made a panel taller than the knob
-   deck it maps. Slimmer, still a 24px target. */
-.midi-row .util-btn { padding-block: var(--s1); }
 .midi-slot { color: var(--silk); font-family: var(--font-silk); }
 .midi-src { color: var(--phos-a-dim); font-size: var(--t-value); }
 .midi-foot { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); color: var(--silk-dim); font-size: var(--t-value); align-items: center; }
@@ -6582,6 +6303,7 @@ button.midi-ind:hover, button.midi-ind:focus-visible { border-color: var(--hairl
 .keys-say {
   display: none;
   font-family: var(--font-mono);
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -6789,7 +6511,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   .pf-right { gap: var(--s2); }
   .pf-deck { row-gap: var(--s1); }
   .pf-knob svg { max-width: 56px; }
-  .pf-pad { min-height: 44px; }
   /* The hood asks for its room as on a taller screen and gives way to its
      floor here: how much it gives depends on the window, never its rows. */
   .pf-hood { min-height: 3.6em; }
@@ -6917,7 +6638,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .xp-sw button:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
 .xp-say { margin: 0; font-family: var(--font-silk); font-size: var(--t-body); line-height: 1.45; color: var(--silk); }
 .xp-acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.xp-learn { display: inline-flex; align-items: center; gap: var(--s2); }
 .xp-sub { font-family: var(--font-mono); font-size: var(--t-label); letter-spacing: 0; text-transform: none; color: var(--silk-dim); }
 @media (pointer: coarse) { .xp-sw button { height: 40px; } }
 @media (max-width: 700px) {
@@ -6979,22 +6699,12 @@ html.xl-on .alarm { z-index: 62; }
 }
 .xl-filter:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 .xl-list { margin: 0; padding-left: var(--s4); display: grid; gap: var(--s2); font-family: var(--font-silk); font-size: var(--t-body); line-height: 1.45; color: var(--silk); }
-.xl-body .util-btn { justify-self: start; }
+.xl-play { justify-self: start; }
 .xl-nav { display: flex; align-items: center; gap: var(--s3); border-top: 1px solid var(--hairline); padding-top: var(--s3); }
 .xl-pips { display: flex; gap: var(--s1); }
 .xl-pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--plate-edge); }
 .xl-pips i.on { background: var(--phos-a); }
 .xl-count { margin-right: auto; font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-mute); }
-.xl-next { display: inline-flex; align-items: center; gap: var(--s2); }
-.xl-next.primary { color: var(--phos-a); border-color: var(--phos-a-deep); }
-.xl-next kbd {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  color: var(--silk-dim);
-  border: 1px solid var(--hairline);
-  border-radius: 3px;
-  padding: 0 var(--s1);
-}
 @media (pointer: coarse) { .xp kbd, .xl kbd, .xp-chip { display: none; } }
 @media (max-width: 700px) {
   .xl { padding: 0; place-items: end stretch; }
@@ -7267,7 +6977,6 @@ html.xl-on .alarm { z-index: 62; }
 }
 .ms-seg button[aria-checked="true"] { color: var(--phos-a); border-color: var(--phos-a-deep); background: var(--phos-a-06); }
 .ms-foot { flex: none; display: flex; justify-content: flex-end; padding-top: var(--s3); margin-top: var(--s2); border-top: 1px solid var(--hairline); }
-.ms-rm { height: 40px; }
 .ms-rm:hover, .ms-rm:active { color: var(--led-red); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -7292,7 +7001,9 @@ html.xl-on .alarm { z-index: 62; }
   min-width: 0;
 }
 .pt-cap-row { grid-area: cap; display: flex; align-items: baseline; gap: var(--s2); min-height: 24px; }
-.pt-head .nextstep { grid-area: next; justify-self: end; font-size: var(--t-value); padding: 2px var(--s3); }
+/* One line in a cell that can be narrower than the longest of them: an
+   ellipsis, never a line that grows the head. */
+.pt-head .nextstep { grid-area: next; justify-self: end; display: block; max-width: calc(100% + var(--s2)); overflow: hidden; text-overflow: ellipsis; margin-right: calc(-1 * var(--s2)); /* its words end at the edge, not its box */ font-size: var(--t-value); line-height: calc(var(--ctl-s) - 2px); }
 .pt-head .nextstep:empty { visibility: hidden; }
 .pt-cap {
   white-space: nowrap;
@@ -7351,26 +7062,11 @@ html.xl-on .alarm { z-index: 62; }
    next, so its ring (focused, or refused) is clear of its neighbors'. The
    last one's room is past the row's end, and what it paints is at it. */
 @media (max-width: 1399px) and (pointer: coarse) {
-  .pt-headacts .btn, #pt-revert { width: var(--ctl-s); min-width: 0; padding: 0; margin-inline: calc((var(--reach) - var(--ctl-s)) / 2); }
-  .pt-headacts .btn::after, #pt-revert::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
+  .pt-headacts .btn.text, #pt-revert { width: var(--ctl-s); min-width: 0; padding: 0; margin-inline: calc((var(--reach) - var(--ctl-s)) / 2); }
+  .pt-headacts .btn.text::after, #pt-revert::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
   .pt-headacts { margin-right: calc((var(--ctl-s) - var(--reach)) / 2); }
   #pt-revert { margin-right: 0; }
 }
-/* ⚡ EVOLVE FROM THIS and its ▾: one control, amber, the model's act. */
-.pt-evolve { position: relative; display: inline-flex; align-items: stretch; }
-.pt-evolve #rack-evolve { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.pt-evolve-more {
-  width: 28px;
-  border: 1px solid var(--evolve-edge);
-  border-left-color: var(--evolve-cast);
-  border-radius: 0 var(--r1) var(--r1) 0;
-  background: linear-gradient(180deg, var(--evolve-hi), var(--phos-b) 62%, var(--evolve-lo));
-  color: var(--evolve-ink);
-  font-size: var(--t-label);
-  cursor: pointer;
-}
-.pt-evolve-more:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
-@media (pointer: coarse) { .pt-evolve-more { width: 40px; } .pt-evolve #rack-evolve { min-height: 40px; } }
 /* A menu over the head: ⚡'s locks, the camera's layout. */
 .pt-menu {
   position: absolute;
@@ -7969,15 +7665,24 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   z-index: 12;
   margin: 0;
 }
-/* A phone has no room for all of it: the strip swipes under its ×, which
-   stays at the end of it (it was past the well's edge). The narrowest leaves
-   out the pips, which EVOLVE shows too. */
+/* A phone has no room for all of it: A and B are their letters alone, it
+   leaves out the pips, which EVOLVE shows too, and what still runs past the
+   edge is swiped to under the ×, which stays at the end. */
 @media (max-width: 700px) {
   #view-patch .play-duel { left: var(--s1); right: var(--s1); gap: var(--s1); padding: var(--s1) var(--s2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  #view-patch .pd-side { text-overflow: clip; } /* ▶, and its letter where that fits: a name never does */
+  #view-patch .play-duel .btn.small { padding-inline: var(--s2); }
+  .pd-who, .pd-vs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #pd-pips { display: none; }
   #pd-fold { position: sticky; right: 0; margin-left: var(--s1); }
 }
-@media (max-width: 389px) { #pd-pips { display: none; } }
+@media (max-width: 389px) {
+  .play-duel .pd-label { display: none; } /* the chip under it says TEACH */
+  #view-patch :is(#pd-pick-a, #pd-pick-b) { padding-inline: var(--s1); }
+}
+@media (pointer: coarse) {
+  #view-patch .play-duel { padding-block: var(--s2); } /* what scrolls clips a finger's room at its edge */
+  #pd-skip { margin-inline: var(--s2); }
+}
 /* The touch sheet's figure (C2a): the bench's face beside its settings. */
 .msheet .ms-body { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: var(--s3); align-items: start; }
 .ms-fig { margin: 0; position: sticky; top: 0; display: grid; justify-items: center; gap: var(--s1); }
@@ -8287,7 +7992,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-well > .face-slot { inset: var(--s6) var(--s2) var(--s2); }
   .duel-corner { top: var(--s2); right: var(--s2); left: var(--s2); justify-content: flex-end; gap: var(--s1); }
   .duel-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s1); }
-  .duel-controls .hw-btn { min-width: 0; padding-left: var(--s1); padding-right: var(--s1); }
+  .duel-controls .btn { min-width: 0; padding-inline: var(--s1); }
   .ev-foot { flex-wrap: wrap; }
   .ev-map { height: clamp(64px, 11vh, 96px); }
 
@@ -8392,22 +8097,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    finger's size, 44 px (a bank row's acts and stars are as tall, and share
    the row's width, below), and a label stays on one line. */
 @media (pointer: coarse) {
-  .util-btn, .hw-btn, .inspect-btn,
-  .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
-  .pt-evolve-more, .pt-evolve #rack-evolve,
+  .pf-share, .pf-corner > button, .kept-rec,
+  .ts-tog, .ts-tplay, .btab, .bank-tour-btn,
   .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
   .md-chip-pick, .md-chip-name, .md-chip-play {
     min-height: 44px;
   }
-  .util-btn, .ts-tplay, .bank-tour-btn, .pt-evolve-more,
+  .pf-share, .pf-corner > button, .kept-rec, .ts-tplay, .bank-tour-btn,
   .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
-  .inspect-btn, .hw-btn { white-space: nowrap; }
   .pf-actions { min-height: var(--reach); } /* a line of 44 px for the words, under the tabs or beside them: a tablet's column cut what a finger has over them, and 320 px wraps them */
   /* With other controls over or under them, or the end of what scrolls: the
      room a finger has past what they paint. */
-  #lineage-btn, #md-more, .pt-foot .btn, .pt-headacts .btn { margin-block: calc((var(--reach) - var(--ctl-s)) / 2); }
+  #lineage-btn, #md-more, #md-copy, #md-math-btn, .pt-foot .btn, .pt-headacts .btn.text { margin-block: calc((var(--reach) - var(--ctl-s)) / 2); }
+  #skip-duel, .evolve-wrap { margin-block: calc((var(--reach) - var(--ctl)) / 2); }
   .bank-find input, #cmdk-input { min-height: 44px; }
   #vol { min-height: 44px; }
   /* The octave's two keys: a finger wide, and with no keyboard to name, an
@@ -8452,7 +8156,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-row { flex: 1 1 0; min-height: 0; }
   .duel-card { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
   .duel-well { height: auto; min-height: 96px; }
-  .duel-corner .inspect-btn { padding-left: var(--s1); padding-right: var(--s1); }
+  .duel-corner .btn { padding-inline: var(--s2); }
   .ev-map { height: clamp(56px, 9dvh, 96px); }
   /* The foot on one line: another pair and its rule, then EVOLVE POOL and
      what each generation did. */
@@ -8467,11 +8171,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-headacts { flex-wrap: nowrap; gap: 0; }
   .seg-new { gap: 0; }
   .pt-evolve { min-width: 0; flex: 0 1 auto; }
-  .pt-evolve #rack-evolve { white-space: normal; text-wrap: balance; padding-block: 0; }
-  .pt-evolve #rack-evolve { padding-left: var(--s2); padding-right: var(--s2); letter-spacing: 0.06em; }
-  /* A new patch's row has two more acts: closer letters keep ⚡'s words on one
-     line at 375 px. */
-  .pt-headacts:has(#patch-back) #rack-evolve { padding-inline: var(--s1); letter-spacing: 0; }
+  #rack-evolve { white-space: normal; text-wrap: balance; padding-inline: var(--s3) var(--s2); }
+  /* A new patch's row has two more acts: closer letters, and the bolt without
+     the empty edges of its drawing, keep ⚡'s words on one line down to
+     370 px. */
+  .pt-headacts:has(#patch-back) #rack-evolve { gap: var(--s1); padding-inline: var(--s2) var(--s1); letter-spacing: 0; }
+  .pt-headacts:has(#patch-back) #rack-evolve > .sign { margin-inline: calc(var(--s1) / -2); }
   .pt-sub { flex-wrap: wrap; row-gap: 0; }
   #view-patch .pt-sub .subject-meta { white-space: normal; overflow: visible; text-overflow: clip; }
   /* UNDER THE HOOD's rows, in the controls' own scroll here. */
@@ -8888,7 +8593,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-k-line, .pf-k-sub { min-height: 0; }
   /* Whole, never cut: two lines of a length where one will not hold it. */
   .pf-k-sub { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; letter-spacing: 0; }
-  .pf-pads .pf-pad, .pf-pads > button { min-height: 44px; }
   .pf-title { min-height: 0; }
   .pf-well { flex: 1 1 0; height: auto; min-height: 0; }
   .pf-left { flex: 1 1 0; min-height: 64px; }
@@ -9012,7 +8716,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .keys-side { flex: none; }
   .keys-cluster { gap: 2px; }
   #vol { width: 52px; }
-  .keys-cluster .util-btn, .midi-ind { padding-left: var(--s2); padding-right: var(--s2); letter-spacing: 0.04em; }
+  .keys-cluster .btn { padding-inline: var(--s2); letter-spacing: 0.04em; }
   /* LEARNING's math and its JSON, opened, take part of the panel's room. */
   #view-learning :is(.md-math, .md-json) { max-height: 28dvh; overflow: auto; }
 }
@@ -9064,7 +8768,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-pads .pf-wander svg { width: 40px; height: 40px; max-width: none; }
   .pf-pads .pf-wander :is(.pf-k-line, .pf-k-ends) { display: none; }
   .pf-pads .pf-wander .pf-k-name { font-size: var(--t-label); letter-spacing: 0.06em; }
-  .pf-pad { padding-left: var(--s1); padding-right: var(--s1); letter-spacing: 0.06em; }
   /* WANDER's name stands clear of OFFER's edge (it ran into it, #520). */
   .pf-pads .pf-wander { margin-right: var(--s1); }
   .pf-pad-hint { grid-column: 2 / -1; }
@@ -9162,9 +8865,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #rec-btn { position: relative; width: 44px; min-width: 44px; padding: 0; }
   #rec-btn .rec-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #arp-chip { display: none; }
-  button.midi-ind { width: 48px; padding-left: 0; padding-right: 0; font-size: var(--t-value); text-align: center; white-space: nowrap; }
+  .midi-ind { width: 48px; padding: 0; }
   #keys-btn { width: 66px; padding-left: 0; padding-right: 0; }
-  .keys-say { display: grid; justify-items: center; }
+  /* With what the arp is set to under its name, three lines in 36 px; the
+     words say it is on, so no line under them does. */
+  #keys-btn:has(> .keys-say:not(.hidden)) { flex-direction: column; gap: 0; height: var(--ctl); line-height: 1; }
+  #keys-btn:has(> .keys-say:not(.hidden))::before { content: none; }
+  .keys-say { display: grid; justify-items: center; line-height: 1; }
 }
 /* A phone held upright: the keybed the screen's whole width, edge to edge,
    so one octave's white keys are a finger wide down to a 360 px phone
@@ -9212,17 +8919,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    #320) still fits under the header from a 360 × 640 phone up, the arp's
    settings showing. */
 @media (max-width: 700px) and (min-height: 501px) {
-  .keys-pop button.midi-ind {
-    flex: 1 1 auto;
-    min-height: 44px;
-    font-family: var(--font-silk);
-    font-size: var(--t-label);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    background: linear-gradient(180deg, var(--plate-hi), var(--plate-lo));
-    border: 1px solid var(--black);
-    box-shadow: var(--lift), 0 2px 0 var(--shadow-ink);
-  }
+  .keys-pop .midi-ind { flex: 1 1 auto; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
   #arp-ctl.open { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* On its side, two rows to a line (HOLD to SYNC beside GLIDE, the arp's
@@ -9273,16 +8970,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (pointer: coarse) {
   /* A glyph or a word in a fixed square sits in its middle: PERFORM's XY
      and stage buttons stood their glyph at the left. */
-  .pf-corner .util-btn { justify-content: center; padding-left: 0; padding-right: 0; min-width: 44px; }
+  .pf-corner > button { justify-content: center; padding-left: 0; padding-right: 0; min-width: 44px; }
   /* The octave's arrows, in the middle of their 44 px and a thumb's size
      to read. */
   .kcap#oct-down::before, .kcap#oct-up::before { font-size: var(--t-title); line-height: 1; display: block; transform: translateY(3px); }
-}
-/* A finger leaves no hover behind it (iOS keeps :hover on what was last
-   tapped): a button lights only for a real state (lit, pressed, open). */
-@media (hover: none) {
-  .util-btn:hover:not(.lit):not([aria-pressed="true"]):not([aria-expanded="true"]) { border-color: var(--black); }
-  .inspect-btn:hover:not(:disabled):not([aria-pressed="true"]):not([aria-expanded="true"]) { color: var(--silk-dim); border-color: var(--hairline); }
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   /* EVOLVE's card: its letter clear of the corner's buttons. */
@@ -9296,11 +8987,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   /* Each at least its words' width (⇄ CIRCUIT is the longer: in half the
      corner it ran a pixel past its box at 360 px, #520), the rest shared. */
   .duel-corner { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); }
-  .duel-corner .inspect-btn { min-width: 0; padding-left: var(--s1); padding-right: var(--s1); font-size: var(--t-label); letter-spacing: 0; justify-content: center; text-align: center; }
+  .duel-corner .btn { min-width: 0; }
   /* PLAY and PICK the card's width. */
   .duel-foot { flex-direction: column; align-items: stretch; }
   .duel-controls { width: 100%; }
-  .duel-controls .hw-btn { justify-content: center; }
   /* The foot: two columns, each read from its own edge. ANOTHER PAIR over
      how the pair was dealt; EVOLVE POOL over what each generation did. */
   .ev-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--s2); }
@@ -9318,20 +9008,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-side { top: auto; bottom: var(--s2); }
   .duel-corner { left: var(--s2); right: var(--s2); top: var(--s2); }
   /* The guess, under them, whole on two lines: a card is narrower than it. */
-  .duel-guess { top: calc(var(--s2) + 44px + var(--s1)); left: var(--s2); right: var(--s2); max-width: none; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r2); }
+  .duel-guess { top: calc(var(--s2) + var(--ctl-s) + var(--s1)); left: var(--s2); right: var(--s2); max-width: none; white-space: normal; text-align: center; text-wrap: balance; border-radius: var(--r2); }
 }
 /* On a narrow phone the corner stands nearer its card's edges, and under
-   360 px wide (or with larger text) CIRCUIT's and PATCH's arrows stand over
-   their words, as the levels' glyphs do in the bar along the bottom: side
-   by side the two are 135 px in the widest renderer's letters, more than
-   such a card has, and its edge cut ⇄ (#520). */
+   360 px wide (or with larger text) CIRCUIT and PATCH leave out their
+   arrows: with them the two are 135 px in the widest renderer's letters,
+   more than such a card has, and its edge cut ⇄ (#520). */
 @media (max-width: 380px) and (min-height: 501px) {
   .duel-corner { left: var(--s1); right: var(--s1); }
 }
 @media (max-width: 359px) and (min-height: 501px) {
   .duel-corner .dc-arrow { display: none; }
-  .duel-corner .inspect-btn::before { content: "⇄"; display: block; line-height: 1.2; }
-  .duel-corner .inspect-btn.promote::before { content: "↓"; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
   /* Words in the foot wrap as two lines of a length, never one alone. */
@@ -9360,7 +9047,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open .pf-knob svg { width: clamp(44px, 8dvh, 64px); height: clamp(44px, 8dvh, 64px); }
   /* EVOLVE: CIRCUIT and PATCH on a row of their own at the well's top, the
      face under them, never under the buttons. */
-  .duel-well > .face-slot { inset: calc(44px + 2 * var(--s2)) var(--s2) var(--s2); }
+  .duel-well > .face-slot { inset: calc(var(--ctl-s) + 2 * var(--s2)) var(--s2) var(--s2); }
   /* The foot, each line whole: ANOTHER PAIR and EVOLVE POOL side by side,
      then how the pair was dealt, then what each generation did. */
   .ev-foot { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "deal evolve" "rule rule" "lineage lineage"; row-gap: 2px; }
@@ -9393,12 +9080,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   /* EVOLVE's foot, one block: ANOTHER PAIR and EVOLVE POOL the same height
      on one row; under them how the pair was dealt beside what each
-     generation did, each in its half, with no band between. */
-  .ev-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "deal evolve" "rule lineage" "pred pred"; row-gap: var(--s1); column-gap: var(--s2); align-items: center; }
-  .ev-foot #skip-duel, .ev-foot .evolve-wrap, .ev-foot #evolve-btn { min-height: 44px; height: 44px; }
-  .ev-foot #skip-duel { justify-self: stretch; justify-content: center; }
+     generation did, each in its half (EVOLVE POOL's no less than its bar and
+     STOP take, 172 px), with no band between. */
+  .ev-foot { grid-template-columns: minmax(0, 1fr) minmax(172px, 1fr); grid-template-areas: "deal evolve" "rule lineage" "pred pred"; row-gap: var(--s1); column-gap: var(--s2); align-items: center; }
+  .ev-foot #skip-duel { justify-self: stretch; }
   .ev-foot .evolve-wrap { justify-self: stretch; display: flex; }
-  .ev-foot #evolve-btn { flex: 1 1 auto; justify-content: center; }
+  .ev-foot #evolve-btn { flex: 1 1 auto; }
   .ev-foot .duel-rule { grid-area: rule; white-space: normal; text-wrap: balance; align-self: center; }
   .ev-foot .duel-pred { grid-area: pred; justify-self: start; }
   .ev-foot .duel-pred:empty { display: none; }
@@ -9427,25 +9114,27 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* ---------- PATCH's head and well where there is little room ----------
-   What to do next is a finger's size, its words on two lines, on a phone
+   What to do next says its words on two lines or three, on a phone
    beside the sound's name in a column that keeps its width with or without
    them, so the well under it never moves when a refit or a generation
    changes them. */
 @media (pointer: coarse) {
-  .pt-head .nextstep { min-height: 44px; margin-top: calc(-1 * var(--s3)); }
+  .pt-head .nextstep { overflow: visible; margin-bottom: var(--s2); } /* a finger's room, not cut, and clear of the acts' under it */
+}
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  .pt-head .nextstep { margin-bottom: 0; } /* the acts are over it there */
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pt-head .nextstep {
     justify-self: stretch;
     align-self: center;
-    margin-top: 0;
-    padding: 2px var(--s2);
-    border-radius: var(--r2);
+    display: inline-flex;
+    justify-content: flex-end;
+    height: auto;
+    text-align: right;
+    line-height: 1.2;
     white-space: normal;
     text-wrap: balance;
-    text-overflow: clip;
-    line-height: 1.2;
-    letter-spacing: 0;
   }
   .pt-cap-row { min-height: 0; }
   /* Under the model view what adds up to the belief line reads under it, on
@@ -9783,7 +9472,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-well { --pf-corner-w: 104px; --pf-beside: calc(var(--s3) + var(--pf-corner-w) + var(--s3)); }
   @media (pointer: coarse) {
     .pf-well { --pf-corner-w: calc(2 * var(--pf-corner-h) + var(--s2)); }
-    .pf-corner .util-btn { width: var(--pf-corner-h); min-width: 0; min-height: var(--pf-corner-h); padding-left: 0; padding-right: 0; }
+    .pf-corner > button { width: var(--pf-corner-h); min-width: 0; min-height: var(--pf-corner-h); padding-left: 0; padding-right: 0; }
   }
   .pf-well .pf-faces, .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); bottom: calc(var(--s7) + var(--s2)); }
   /* Set closer, so an aimed offer's (B · BRIGHTER) keeps to B's column. */
@@ -9935,7 +9624,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   @container pf-column (max-width: 355.5px) {
     .pf-moved-w { display: none; }
-    .pf-mv { padding-inline: var(--s2); }
+    .pf-moved .btn { padding-inline: var(--s2); }
     .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
   }
 }

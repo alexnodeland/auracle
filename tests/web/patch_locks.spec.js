@@ -173,7 +173,7 @@ async function lockThenOffer(page, app) {
   await pick(page, "#lock-knobs");
   await expect(page.locator("#rack-meta")).toContainText("locked");
   await app.level("perform");
-  await page.locator(".pf-pad.primary").click();
+  await page.locator("[data-pad=offer]").click();
   const since = () => app.sent("perform_offer", { after: t0 });
   await expect.poll(async () => (await since()).length).toBeGreaterThan(0);
   return since();

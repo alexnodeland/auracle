@@ -24,7 +24,7 @@ const { test, expect, PERFORM_SEED } = require("./fixtures");
  *  long that took in the page's own clock. */
 async function pressOffer(page) {
   return page.evaluate(async () => {
-    const pad = document.querySelector(".pf-pad.primary");
+    const pad = document.querySelector("[data-pad=offer]");
     const sent = window.__tap.sent;
     const n0 = sent.length;
     const asked = () => sent.slice(n0).filter((q) => q.type === "perform_offer" && !q.m.bg).length;
@@ -52,7 +52,7 @@ function expectHandedOver(app, r, what) {
 const HEARD_MS = 1_800;
 
 async function peek(page) {
-  const b = await page.locator(".pf-pad", { hasText: "Peek" }).boundingBox();
+  const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(HEARD_MS);
@@ -78,10 +78,10 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   await expect.poll(() => spares(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(1);
   const first = await pressOffer(page);
   expectHandedOver(app, first, "the first offer");
-  await expect(page.locator(".pf-pad.primary")).toHaveText("Next");
+  await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
   // What NEXT does beyond its name, on the line under the pads that is its
   // description.
-  await expect(page.locator(".pf-pad.primary")).toHaveAccessibleDescription("passes on B");
+  await expect(page.locator("[data-pad=offer]")).toHaveAccessibleDescription("passes on B");
   const bFirst = await page.locator(".pf-offer-body").textContent();
 
   // Heard, and a second spare grows while B holds the first.
@@ -110,7 +110,7 @@ test("the second offer is as fast as the first, and a pass says what it did and 
 
   // An unheard B passed on says it was not counted, and can come back.
   const bUnheard = await page.locator(".pf-offer-body").textContent();
-  await page.locator(".pf-pad", { hasText: "Next" }).click();
+  await page.locator("[data-pad]", { hasText: "Next" }).click();
   const skipped = page.locator(".toast", { hasText: "Skipped B. Not counted: you hadn’t heard it." });
   await expect(skipped).toBeVisible({ timeout: 5_000 });
   await skipped.locator(".toast-undo").click();

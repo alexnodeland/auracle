@@ -262,7 +262,7 @@ test("after a pass, Blend comes home", async ({ page, app }) => {
   await boot(page, app);
   await app.openOnPerform("Glass Pad", { wired: true });
   const OFFER_MS = await app.offerBudget({ waits: 1 });
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   // Blend, the slider under the two faces, toward B.
   const blend = page.locator('.pf-blend[data-i="6"] input');
@@ -271,8 +271,8 @@ test("after a pass, Blend comes home", async ({ page, app }) => {
   expect(Number(await blend.getAttribute("aria-valuenow"))).toBeGreaterThan(0.5);
   // NEXT (Offer, while B holds one) is a pass: B empties, and Blend glides
   // home.
-  await expect(page.locator(".pf-pad.primary")).toHaveText("Next");
-  await page.locator(".pf-pad", { hasText: "Next" }).click();
+  await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
+  await page.locator("[data-pad]", { hasText: "Next" }).click();
   await expect(blend).toHaveAttribute("aria-valuenow", "0.00", { timeout: 2_000 });
   await expect(page.locator('.pf-blend[data-i="6"] .pf-blend-v')).toHaveText(/^(no offer yet|0% offer)$/);
 });
@@ -439,7 +439,7 @@ test("after the engine crashes, PERFORM asks it nothing more: no spare grows, an
   await app.quiet(Math.max(0, quietUntil - (await app.now())));
   expect(await walks(), "a spare asked of the crashed engine").toBe(0);
   // Asked for, an offer is not sent either, and B says why.
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await expect(page.locator(".pf-offer")).toContainText("the engine crashed: reload to continue", { timeout: 5_000 });
   expect(await walks(), "an offer sent to the crashed engine").toBe(0);
 });
@@ -480,7 +480,7 @@ test("an offer whose walk crashed the engine says the engine crashed, even answe
   // Slowed, so the offer is still growing when its replies are dispatched.
   await boot(page, app, { slow: 4 });
   await app.openOnPerform("Glass Pad", { wired: true });
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   // The offer growing for B: this press's, or a spare it claimed.
   const offers = await app.sent({ type: "perform_offer" });
   const req = offers.length ? offers[offers.length - 1].req : null;

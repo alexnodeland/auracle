@@ -64,12 +64,12 @@ const records = async (app) => (await app.sent({ type: "perform_record" })).map(
 const HEARD_MS = 1_800;
 
 async function grow(page, ms) {
-  await page.locator(".pf-pad", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
 }
 
 async function peek(page, ms = HEARD_MS) {
-  const b = await page.locator(".pf-pad", { hasText: "Peek" }).boundingBox();
+  const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(ms);
@@ -112,7 +112,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   // Passed (heard): a copy of B folds back into the face; B empties.
   await peek(page);
   n0 = (await anims(page)).length;
-  await page.locator(".pf-pad", { hasText: "Next" }).click();
+  await page.locator("[data-pad]", { hasText: "Next" }).click();
   await expect(page.locator("#toasts")).toContainText("Passed on B.", { timeout: 10_000 });
   // The copy folds a frame after the press, into the face as it stands once
   // the well has reflowed (NEXT keeps B's room while the next grows).
@@ -127,7 +127,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await peek(page);
   n0 = (await anims(page)).length;
-  await page.locator(".pf-pad.pf-pass").click();
+  await page.locator("[data-pad=pass]").click();
   await expect(page.locator("#toasts")).toContainText("Passed on B.", { timeout: 10_000 });
   await foldOf(n0);
   const passed = (await anims(page)).slice(n0).find((a) => /ghost/.test(a.cls) && a.moment === "folded");
@@ -140,7 +140,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await peek(page);
   n0 = (await anims(page)).length;
   const before = await page.locator(".pf-name").textContent();
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   await expect(page.locator(".pf-offer")).toHaveAttribute("data-moment", "taken");
   // Taken, B leaves the well and the face stands alone again: B goes into
   // the face where it stands then.
@@ -165,7 +165,7 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
   const p0 = await picks();
   // Unheard (no note sounding, no PEEK): TAKE is there, and takes it.
   await grow(page, OFFER_MS);
-  const take = page.locator(".pf-pad", { hasText: "Take" });
+  const take = page.locator("[data-pad]", { hasText: "Take" });
   await expect(take).toBeEnabled();
   const name = await page.locator(".pf-name").textContent();
   await take.click();
@@ -201,7 +201,7 @@ test("a sound kept as new while a Take waits out its window is not judged by tha
   await page.keyboard.down("a");
   await grow(page, OFFER_MS);
   await peek(page);
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   await page.keyboard.up("a");
   await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(name, { timeout }), { ms: 60_000 });
   // Inside the window: PATCH, KEEP AS NEW, and the comparison skipped.

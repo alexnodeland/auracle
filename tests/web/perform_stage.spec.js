@@ -29,7 +29,7 @@
 //
 // It reads the output level through an analyser on everything the app
 // connects to the destination, as space_after_a_click.spec.js does.
-const { test, expect, PERFORM_SEED, bankTab } = require("./fixtures");
+const { test, expect, PERFORM_SEED, atLevel, bankTab } = require("./fixtures");
 
 const INIT = `(() => {
   const connect = AudioNode.prototype.connect;
@@ -210,7 +210,7 @@ test("⇧F is stage mode in PERFORM only; in PATCH it is the accented F", async 
   await boot(page, app);
   // PATCH: ⇧F plays F, harder, and no stage opens.
   await app.level("patch");
-  await expect(page.locator('.rail-stop[data-level="patch"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "patch");
   await silent(page, app);
   await page.keyboard.down("Shift");
   await page.keyboard.down("F");

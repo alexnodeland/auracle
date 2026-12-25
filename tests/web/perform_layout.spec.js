@@ -29,7 +29,7 @@ async function turnUp(page, presses = 8) {
 }
 
 async function grow(page, ms) {
-  await page.locator(".pf-pad", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
 }
 
@@ -37,7 +37,7 @@ async function grow(page, ms) {
 const HEARD_MS = 1_600;
 
 async function peek(page) {
-  const b = await page.locator(".pf-pad", { hasText: "Peek" }).boundingBox();
+  const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(HEARD_MS);
@@ -64,8 +64,8 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
           return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height };
         };
         // The row's controls (the line under them is OFFER's description).
-        const pads = [...document.querySelectorAll(".pf-pads > :is(.pf-knob, .pf-pad)")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
-        const cut = [...document.querySelectorAll(".pf-pads .pf-pad, .pf-pads .pf-k-name, .pf-ctlhead button, .pf-cap")]
+        const pads = [...document.querySelectorAll(".pf-pads > :is(.pf-knob, [data-pad])")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
+        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-ctlhead button, .pf-cap")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
         // A hood value is cut by a pixel too: 56 px in 55 read "1.78 k…".
@@ -131,7 +131,7 @@ test("Freeze is a tap on Wander, or Enter on it, and Wander says so", async ({ p
   await app.openOnPerform("Glass Pad");
   const wander = page.locator(".pf-pads .pf-wander");
   await expect(wander).toHaveAttribute("data-frozen", "false");
-  await expect(page.locator(".pf-pad", { hasText: /^Freeze$/ })).toHaveCount(0);
+  await expect(page.locator("[data-pad]", { hasText: /^Freeze$/ })).toHaveCount(0);
   await wander.click();
   await expect(wander).toHaveAttribute("data-frozen", "true");
   await expect(wander).toHaveClass(/\bheld\b/);
@@ -175,7 +175,7 @@ test("Blend shows only while B holds an offer, and PASS passes on B without grow
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 2 });
   const slot = page.locator(".pf-blend-slot");
-  const pass = page.locator(".pf-pad.pf-pass");
+  const pass = page.locator("[data-pad=pass]");
   await expect(slot).toBeHidden();
   await expect(pass).toBeDisabled();
   // An offer: Blend under the two faces, and PASS ready.
@@ -195,7 +195,7 @@ test("Blend shows only while B holds an offer, and PASS passes on B without grow
   // No offer was asked for: a pass, not a Next (an offer is asked in the
   // press itself, so none by now is none).
   expect(await asked(app), "PASS grows nothing").toBe(before);
-  await expect(page.locator(".pf-pad.primary")).toHaveText("Offer");
+  await expect(page.locator("[data-pad=offer]")).toHaveText("Offer");
   // UNDO brings B back, heard as it was, and nothing is recorded.
   await page.locator("#toasts .toast-undo", { hasText: "undo" }).last().click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/);

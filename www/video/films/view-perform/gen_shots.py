@@ -94,8 +94,8 @@ def word_t(line, word=None):
 # Knob selectors.
 K = lambda i: f".pf-knob[data-i='{i}']"  # noqa: E731
 BRIGHT, SNAP, MOTION, BODY, GRIT, SPACE, BLEND, WANDER = (K(i) for i in range(8))
-PAD = lambda name: f".pf-pad:has-text('{name}')"  # noqa: E731
-OFFER = ".pf-pad.primary"
+PAD = lambda name: f"[data-pad={name.lower()}]"  # noqa: E731
+OFFER = "[data-pad=offer]"
 
 
 def hold(at, keys, ms=None, until=None, snap=None):

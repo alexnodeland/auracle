@@ -468,7 +468,7 @@ test("during a generation PERFORM is answered: a new patch is measured and a pre
   // Offer at once, before a spare can grow: the engine starts it while the
   // generation still runs (asserted once it ends), its time a budget.
   const pressed = await app.now();
-  await page.locator(".pf-pad", { hasText: "Offer" }).click();
+  await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await app.engine((timeout) => expect.poll(async () => latencies(await app.log({ after: pressed }), "perform_offer", "busy").length, { timeout }).toBeGreaterThan(0), { ms: 30_000 });
   const started = latencies(await app.log({ after: pressed }), "perform_offer", "busy");
   console.log(`Offer started ${JSON.stringify(started)} ms after it was sent`);

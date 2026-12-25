@@ -6,7 +6,7 @@
 // stars ★ folds out stay out for that click, so tapping the fifth star rates
 // five and cannot press cut, which sits under it. Under the model view, which
 // a mouse sees the actions of only on approach, a finger still has them.
-const { test, expect, bankTab, modelView } = require("./fixtures");
+const { test, expect, atLevel, bankTab, modelView } = require("./fixtures");
 
 // A tablet: a coarse pointer and touch, wide enough to have no gate.
 test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: true });
@@ -18,7 +18,6 @@ async function boot(page, app) {
   await app.boot({ reuseRenders: true });
   await app.poolRows(40);
 }
-const at = (page, level) => expect(page.locator(`.rail-stop[data-level="${level}"]`)).toHaveAttribute("aria-current", "location");
 // The bank redraws as the engine answers, so a row's node can be swapped
 // mid-scroll: the scroll is retried on the row as it is then.
 const toRow = (row) => expect(async () => { await row.scrollIntoViewIfNeeded({ timeout: 2_000 }); }).toPass({ timeout: 15_000 });
@@ -26,7 +25,7 @@ const toRow = (row) => expect(async () => { await row.scrollIntoViewIfNeeded({ t
 test("on a touch screen a pool row's and a preset's actions show at rest and answer a tap without opening the row", async ({ page, app }) => {
   await boot(page, app);
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "a coarse pointer").toBe(true);
-  await at(page, "perform");
+  await atLevel(page, "perform");
   // A preset's ▶, at rest, hears it without opening it. (First, while
   // nothing sounds: a ▶ pressed while another phrase plays stops it, and the
   // row's ▶ below may be pressed while the preset's still sounds.)
@@ -37,7 +36,7 @@ test("on a touch screen a pool row's and a preset's actions show at rest and ans
   await expect(preset.locator(".bi-hear")).toBeVisible();
   await preset.locator(".bi-hear").tap();
   await expect.poll(async () => (await app.sent({ type: "load_preset", index, preview: true, open: false })).length).toBeGreaterThan(0);
-  await at(page, "perform");
+  await atLevel(page, "perform");
   // It joins the pool (the bank redraws for it), and its phrase sounds: its
   // ▶ is lit. Joining says only that the load came back; the render it then
   // waits on is still on its way, and a ▶ tapped in that gap is a different
@@ -57,13 +56,13 @@ test("on a touch screen a pool row's and a preset's actions show at rest and ans
   // is still sounding, and the row is not opened.
   await row.locator(".bi-hear").tap();
   await app.engine((timeout) => expect(row.locator(".bi-hear")).toHaveClass(/\b(playing|pending)\b/, { timeout }), { ms: 30_000 });
-  await at(page, "perform");
+  await atLevel(page, "perform");
   await expect(row).not.toHaveClass(/\blive\b|\bopening\b/);
   // ★ opens the stars in place, still without opening the row.
   await row.locator(".bi-star").tap();
   await expect(row).toHaveClass(/\brating\b/);
   await expect(row.locator('.star[data-s="3"]')).toBeVisible();
-  await at(page, "perform");
+  await atLevel(page, "perform");
 });
 
 test("under the model view a touch screen's rows still show their actions at rest", async ({ page, app }) => {

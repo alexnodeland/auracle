@@ -23,7 +23,7 @@
 // (`app.holdRequests`), counted (`app.sentCount`), and its offers read.
 const fs = require("fs");
 const path = require("path");
-const { test, expect, PERFORM_SEED, bankTab } = require("./fixtures");
+const { test, expect, PERFORM_SEED, stopOf, bankTab } = require("./fixtures");
 
 // Acid Line as the app keys its wiring (`wireKey`: the tree's JSON with its
 // uids dropped), from the shipped file.
@@ -44,19 +44,19 @@ test("a patch measured once is playable at once, even after a reload", { tag: "@
     // it, by its own mark.
     const at = await app.now();
     const ms = await app.engine(() =>
-      page.evaluate(async (name) => {
+      page.evaluate(async ([name, go]) => {
         const live = () =>
           document.querySelector(".pf-name")?.textContent === name &&
           /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
           ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"));
         const t0 = performance.now();
-        document.querySelector('.rail-stop[data-level="perform"]').click();
+        document.querySelector(go).click();
         for (;;) {
           if (live()) return Math.round(performance.now() - t0);
           if (performance.now() - t0 > 120_000) return Infinity;
           await new Promise((r) => setTimeout(r, 2));
         }
-      }, name),
+      }, [name, stopOf("perform")]),
       { ms: 120_000 },
     );
     const how = await wiredHow(app, name, at);
@@ -123,11 +123,11 @@ test("a preset opened before plays at once after a reload, however busy the engi
   await app.reload();
   await bankTab(page, "presets");
   await app.holdRequests();
-  const { ms, live } = await page.evaluate(async (limit) => {
+  const { ms, live } = await page.evaluate(async ([limit, go]) => {
     const row = [...document.querySelectorAll(".bank-item")].find((e) => e.querySelector(".bi-name")?.textContent === "Acid Line");
     const t0 = performance.now();
     row.click();
-    document.querySelector('.rail-stop[data-level="perform"]').click();
+    document.querySelector(go).click();
     const live = () =>
       document.getElementById("live-label")?.textContent === "Acid Line" &&
       document.querySelector(".pf-name")?.textContent === "Acid Line" &&
@@ -135,7 +135,7 @@ test("a preset opened before plays at once after a reload, however busy the engi
       ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"));
     while (!live() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 2));
     return { ms: performance.now() - t0, live: live() };
-  }, LIVE_WAIT_MS);
+  }, [LIVE_WAIT_MS, stopOf("perform")]);
   console.log(`click → PERFORM wired, with the engine held: ${ms.toFixed(0)} ms`);
   expect(live, "wired without the engine").toBe(true);
   app.budget("after a reload, with the engine held: the click → PERFORM wired", ms, 1500);
@@ -167,11 +167,11 @@ test("a preset opened, or a patch measured, just before a reload is remembered a
   const fromMemory = async (name, perform) => {
     await app.holdRequests();
     return page.evaluate(
-      async ({ name, perform, limit }) => {
+      async ({ name, perform, limit, go }) => {
         const row = [...document.querySelectorAll(".bank-item")].find((e) => e.querySelector(".bi-name")?.textContent === name);
         const t0 = performance.now();
         row.click();
-        if (perform) document.querySelector('.rail-stop[data-level="perform"]').click();
+        if (perform) document.querySelector(go).click();
         const live = () =>
           document.getElementById("live-label")?.textContent === name &&
           (!perform ||
@@ -181,7 +181,7 @@ test("a preset opened, or a patch measured, just before a reload is remembered a
         while (!live() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 2));
         return { ms: Math.round(performance.now() - t0), live: live() };
       },
-      { name, perform, limit: LIVE_WAIT_MS },
+      { name, perform, limit: LIVE_WAIT_MS, go: stopOf("perform") },
     );
   };
 
@@ -250,7 +250,7 @@ test("an offer grown ahead lands the moment Offer is pressed", { tag: "@slow" },
   // Steady, hands off: the spare grows, behind the shipped wiring's re-check.
   await expect.poll(spares, { timeout: OFFER_MS }).toBeGreaterThanOrEqual(1);
   const { ms, sync, asked } = await page.evaluate(async () => {
-    const pad = document.querySelector(".pf-pad.primary");
+    const pad = document.querySelector("[data-pad=offer]");
     const sent = window.__tap.sent;
     const n0 = sent.length;
     const t0 = performance.now();
@@ -292,16 +292,16 @@ test("a kept wiring from another build's DSP plays at once and is re-measured", 
   // The rack holds it before PERFORM is shown.
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("Acid Line", { timeout }), { ms: 60_000 });
   const shown = await app.now();
-  const { ms, live } = await page.evaluate(async (limit) => {
+  const { ms, live } = await page.evaluate(async ([limit, go]) => {
     const live = () =>
       document.querySelector(".pf-name")?.textContent === "Acid Line" &&
       /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
       ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"));
     const t0 = performance.now();
-    document.querySelector('.rail-stop[data-level="perform"]').click();
+    document.querySelector(go).click();
     while (!live() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 2));
     return { ms: performance.now() - t0, live: live() };
-  }, LIVE_WAIT_MS);
+  }, [LIVE_WAIT_MS, stopOf("perform")]);
   console.log(`a kept wiring from another build, wired in ${ms.toFixed(0)} ms`);
   expect(live, "played from the kept wiring").toBe(true);
   expect(await wiredHow(app, "Acid Line", shown), "wired from the player's cache").toBe("cached");

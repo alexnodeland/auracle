@@ -20,7 +20,7 @@
 // every call into the wasm that takes over 5 ms is posted to main as a
 // `wirestat` message (its export, when it started and how long it took), so
 // the run says what the worker did until the measurement landed.
-const { test, expect, PERFORM_SEED, bankTab } = require("./fixtures");
+const { test, expect, PERFORM_SEED, stopOf, bankTab } = require("./fixtures");
 
 const SLOW = Number(process.env.WIRE_SLOW || 0);
 const TAKES = Number(process.env.WIRE_TAKES || 3);
@@ -71,10 +71,10 @@ async function take(page, app, at) {
   const opening = (await app.replies("bench_opening", { after: clicked })).pop();
   const predicted = !!(opening && opening.first && opening.first.predicted);
   const since = await app.now();
-  const r = await page.evaluate(async ([name, limit]) => {
+  const r = await page.evaluate(async ([name, limit, go]) => {
     const t0 = performance.now();
     const wired = () => performance.getEntriesByName("auracle:perform-wired").find((e) => e.startTime >= t0 && e.detail?.name === name);
-    document.querySelector('.rail-stop[data-level="perform"]').click();
+    document.querySelector(go).click();
     const said = document.querySelector(".pf-status")?.textContent || "";
     while (!wired() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 5));
     const mark = wired();
@@ -86,7 +86,7 @@ async function take(page, app, at) {
       how: mark ? mark.detail.how : null,
       said,
     };
-  }, [name, LIMIT_MS]);
+  }, [name, LIMIT_MS, stopOf("perform")]);
   // The measurement PERFORM asked for, and when its reply landed: at once
   // for a sound measured before, in the background behind a guess.
   const asked = (await app.sent({ type: "perform_wire" }, { after: since })).pop();
@@ -212,9 +212,9 @@ test("a predicted panel plays the controls the gate passes and listens on the re
   const opening = (await app.replies("bench_opening", { after: since })).pop();
   const predicted = opening.first.predicted.wiring.map((w) => w.index).sort((a, b) => a - b);
   // PERFORM shown, and the panel read in the task its wiring is marked in.
-  const shown = await page.evaluate(async (name) => {
+  const shown = await page.evaluate(async ([name, go]) => {
     const t0 = performance.now();
-    document.querySelector('.rail-stop[data-level="perform"]').click();
+    document.querySelector(go).click();
     const wired = () => performance.getEntriesByName("auracle:perform-wired").find((e) => e.startTime >= t0 && e.detail?.name === name);
     // Wired from the guess in the show's own task, as a rule; bounded, so a
     // sound that is never wired fails here and not at the test's timeout.
@@ -230,7 +230,7 @@ test("a predicted panel plays the controls the gate passes and listens on the re
         said: k.getAttribute("aria-description"),
       })),
     };
-  }, name);
+  }, [name, stopOf("perform")]);
   expect(shown.how, "PERFORM wired the sound from its prediction").toBe("predicted");
   const turning = shown.knobs.filter((k) => k.guess);
   const listening = shown.knobs.filter((k) => !k.guess);
@@ -397,12 +397,12 @@ test("a Take from a sound on a guess carries the guess over as a guess", { tag: 
   await app.level("perform");
   await app.stalled();
   await expect(page.locator(".pf-knob.guess").first(), "it plays on its guess").toBeAttached();
-  await page.locator(".pf-pad", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await app.engine((timeout) => expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout }));
   // The taken sound's measurement is kept too.
   await app.stall("perform_wire");
   const takenAt = await app.now();
-  await page.locator(".pf-pad", { hasText: "Take" }).click();
+  await page.locator("[data-pad]", { hasText: "Take" }).click();
   await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: takenAt })).length, { timeout, message: "the taken sound's measurement was asked for" }).toBeGreaterThan(0));
   await expect(page.locator(".pf-knob.guess").first(), "carried over as a guess").toBeAttached();
   await expect(page.locator(".pf-knob.guess").first()).toHaveAttribute("aria-description", "not measured yet");

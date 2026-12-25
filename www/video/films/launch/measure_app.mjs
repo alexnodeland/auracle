@@ -20,6 +20,7 @@ const OUT = process.argv[2] || path.join(ROOT, "www/video/out/launch/measure");
 fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(path.join(ROOT, "tests/web/package.json"));
 const { chromium } = require("playwright");
+const { pressTo } = require("./stops");
 // The film's own seeded session, as its shots open it.
 const INIT = JSON.parse(fs.readFileSync(path.join(HERE, "shots.json"), "utf8")).init;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png" };
@@ -45,7 +46,7 @@ const preset = async (name) => {
   await page.locator(".bank-item.preset-item").filter({ has: nm }).first().click();
   await page.waitForFunction((n) => (document.getElementById("rack-subject")?.textContent || "").includes(n), name, { timeout: 90000 });
 };
-const view = (v) => page.locator(`.rail-stop[data-level="${v}"]`).click();
+const view = (v) => pressTo(page, v);
 const M = () =>
   page.evaluate(() => {
     const R = (e) => {
@@ -99,7 +100,7 @@ await page.waitForTimeout(1500);
 await page.mouse.move(1916, 1076);
 out.perform = await M();
 await page.screenshot({ path: path.join(OUT, "m-perform.png") });
-await page.locator(".pf-pad.primary").click();
+await page.locator("[data-pad=offer]").click();
 await page.waitForFunction(() => document.querySelector(".pf-well")?.classList.contains("offered") && document.querySelector(".pf-offer .face"), null, { timeout: 90000 }).catch(() => console.log("no offer face"));
 await page.waitForTimeout(2500);
 await page.mouse.move(1916, 1076);

@@ -214,12 +214,12 @@ spec = {
                 WIRING,
                 QUIET,
             ],
-            "marks": {"rail": "#bank-list", "deck": ".pf-deck", "keep": ".pf-pad:has-text('Keep')", "back": ".pf-pad:has-text('Back')", "name": ".pf-name"},
+            "marks": {"rail": "#bank-list", "deck": ".pf-deck", "keep": "[data-pad=keep]", "back": "[data-pad=back]", "name": ".pf-name"},
             "actions": [
                 {"at": 0.2, "op": "hold", "keys": ["a", "d", "g"], "ms": "end"},
-                {"at": "scenes1:Keep", "op": "click", "sel": ".pf-pad:has-text('Keep')"},
+                {"at": "scenes1:Keep", "op": "click", "sel": "[data-pad=keep]"},
                 {"at": "scenes1:home", "op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -60, "ms": 700},
-                {"at": "scenes1:glides", "op": "click", "sel": ".pf-pad:has-text('Back')"},
+                {"at": "scenes1:glides", "op": "click", "sel": "[data-pad=back]"},
                 {"at": "scenes2:step-0.3", "op": "eval", "js": "document.activeElement && document.activeElement.blur()"},
                 {"at": "scenes2:step", "op": "key", "key": "[", "ms": 120},
                 {"at": "scenes2:step+0.2", "op": "seq", "steps": [
