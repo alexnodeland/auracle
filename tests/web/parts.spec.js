@@ -553,6 +553,8 @@ test.describe("a sheet", () => {
         await page.keyboard.press("ArrowDown");
         await expect(row(name), "one row at a time").toBeFocused();
       }
+      await page.evaluate(() => window.P.openSheet(document.getElementById("more"), document.getElementById("dots")));
+      await expect(row("Share"), "asked for while it is up, it stays as it is").toBeFocused();
       await menu.getByText("Close").click();
       await expect(menu).toBeHidden();
       await expect(more).toHaveAttribute("aria-expanded", "false");
@@ -580,23 +582,25 @@ test.describe("a sheet", () => {
     });
   }
 
-  test("opened from a row of another, it stands where that one stood, and Esc gives the keyboard to that one's button", async ({ page }) => {
-    const { more, menu, row } = await openMenu(page), was = await menu.boundingBox();
-    await page.evaluate(() => {
-      document.body.insertAdjacentHTML("beforeend", '<dialog class="sheet" id="second" aria-label="Share"><button class="row" type="button">Picture</button></dialog>');
-      const share = [...document.querySelectorAll("#more .row")].find((r) => r.textContent.startsWith("Share"));
-      share.onclick = () => window.P.openSheet(document.getElementById("second"), share);
+  for (const [how, first] of [["while that one is up", false], ["once the row has closed that one", true]]) {
+    test(`opened from a row of another ${how}, it stands where that one stood, and Esc gives the keyboard to that one's button`, async ({ page }) => {
+      const { more, menu, row } = await openMenu(page), was = await menu.boundingBox();
+      await page.evaluate((first) => {
+        document.body.insertAdjacentHTML("beforeend", '<dialog class="sheet" id="second" aria-label="Share"><button class="row" type="button">Picture</button></dialog>');
+        const share = [...document.querySelectorAll("#more .row")].find((r) => r.textContent.startsWith("Share"));
+        share.onclick = () => { if (first) window.P.closeSheet(); window.P.openSheet(document.getElementById("second"), share); };
+      }, first);
+      await row("Share").click();
+      const second = page.locator("#second");
+      await expect(second).toBeFocused();
+      await expect(menu).toBeHidden();
+      expect(await second.boundingBox()).toMatchObject({ x: was.x, y: was.y });
+      await page.keyboard.press("Escape");
+      await expect(second).toBeHidden();
+      await expect(more).toBeFocused();
+      await expect(more).toHaveAttribute("aria-expanded", "false");
     });
-    await row("Share").click();
-    const second = page.locator("#second");
-    await expect(second).toBeFocused();
-    await expect(menu).toBeHidden();
-    expect(await second.boundingBox()).toMatchObject({ x: was.x, y: was.y });
-    await page.keyboard.press("Escape");
-    await expect(second).toBeHidden();
-    await expect(more).toBeFocused();
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-  });
+  }
 
   test("its button gone, it stays where it is as the window changes, and gives the keyboard to what is beside where the button was", async ({ page }) => {
     const { more, menu } = await openMenu(page), was = await menu.boundingBox();

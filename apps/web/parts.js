@@ -80,11 +80,11 @@ export function besideButton(b, sheet, page, gap = 8) {
 
 const shown = (e) => !!e?.getClientRects().length;
 
-let up = null; // the sheet that is up: its dialog, its button, and `shut`
+let last = null; // the sheet that is up, or was last: its dialog, its button, and `shut`
 
 /** Close whichever sheet is up. */
 export function closeSheet() {
-  up?.shut();
+  last?.shut();
 }
 
 /** Open a sheet (a <dialog>) from a button. On a wide page it stands beside
@@ -100,8 +100,9 @@ export function closeSheet() {
  *  keyboard given to something else, so it is heard only for what closes a
  *  dialog without asking here (Esc). */
 export function openSheet(dialog, from) {
-  if (up?.dialog.contains(from)) from = up.from; // a row, which goes with its sheet
-  up?.shut();
+  if (last?.dialog.contains(from)) from = last.from; // a row, which goes with its sheet
+  if (dialog.open && last?.dialog === dialog && last.from === from) return;
+  last?.shut();
   const stop = new AbortController();
   const on = (t, k, f) => t?.addEventListener(k, f, { signal: stop.signal });
   const around = []; // the button, and all that holds it, should it go
@@ -110,8 +111,7 @@ export function openSheet(dialog, from) {
   const home = () => (shown(from) ? from : around.flatMap((e) => [...e.querySelectorAll("button, a[href], input, select, textarea")]).find((e) => shown(e) && !e.disabled));
 
   const shut = () => {
-    if (up?.shut !== shut) return;
-    up = null;
+    if (stop.signal.aborted) return;
     stop.abort();
     if (dialog.open) dialog.close();
     dialog.style.transform = "";
@@ -121,7 +121,7 @@ export function openSheet(dialog, from) {
     const has = document.activeElement;
     if (!has || has === document.body || dialog.contains(has)) home()?.focus({ preventScroll: true });
   };
-  up = { dialog, from, shut };
+  last = { dialog, from, shut };
   on(dialog, "close", () => { if (!dialog.open) shut(); });
 
   dialog.tabIndex = -1;
