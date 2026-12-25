@@ -2199,6 +2199,23 @@ this order:
    asked for when they are built. The voices read the binary's bytes then too:
    asked for while it was on its way, Safari downloaded it a second time.
 
+Measured for #741, a first visit over HTTP/2 with every file sent an equal
+share, against `main` as it was. The change is the median of the paired runs,
+with its 95% interval:
+
+| | The engine ready | The veil lifts | First sound playable |
+| --- | --- | --- | --- |
+| Reference profile, 1.6 Mbit/s and 150 ms, 16 pairs | 12.17 → 11.48 s | 14.58 → 14.21 s; −0.51 (−0.62 to −0.38) | 14.64 → 14.31 s; −0.51 (−0.66 to −0.37) |
+| Reference profile, 10 Mbit/s and 40 ms, 24 pairs | 2.45 → 2.16 s | 7.59 → 7.33 s; −0.30 (−0.79 to +0.21), so not shown to be sooner | 7.73 → 7.48 s; −0.28 (−0.76 to +0.31), the same |
+| Safari 26 on a simulated iPhone 17, 1.6 Mbit/s and 150 ms, 3 pairs | not read | 18.7 → 12.9 s | not read; the voices are sent it within 0.05 s of the veil, before and after |
+
+Asking for the modules early does little by itself: the link is full either
+way, and the engine was ready 0.09 s sooner on the slow one (5 rounds). What
+goes ahead of the engine's binary is what counts. The cost of the order is that
+`main.js`, which now shares the link with the rest, runs 3.2 s later on the
+slow link and starts the worker 1.3 s later; the worker then has its binary at
+once.
+
 An early ask is a head start and nothing more. A module lost there is asked for
 again by `main.js`'s import, and only that import tells the guard below. The
 engine lost there leaves no module to share (`sharedModule`), and each worker
