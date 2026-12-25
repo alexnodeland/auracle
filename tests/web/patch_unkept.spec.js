@@ -23,6 +23,11 @@
 //   are as they were, and the start after is clean.
 // - An edit there as the engine crashed, in other work or as its sound was
 //   opened, comes back once more, and not after a second crash running.
+// - An edit is laid back on the sound it is an edit of, never on another that
+//   has its id: two tabs give one id to two sounds, and one of them may be on a
+//   build that saves no edit. It goes, the start says so, and that sound opens
+//   as it is. An edit saved without its sound's own tree is laid back by its id.
+// - A save already due comes while the knobs keep turning.
 // - A sound the player opens while the start is still opening the edit's
 //   stands, and never gets that edit.
 // - A reset that keeps a saved sound keeps no edit of it, and booth mode's New
@@ -38,6 +43,7 @@ test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: fa
 
 const bar = (page) => page.locator("#pt-editbar");
 const subject = (page) => page.locator("#rack-subject");
+const SOUND_GONE = /^Your last edit couldn’t come back: its sound is no longer in the pool\.$/;
 /** What the browser has saved under `key`, or null. */
 const saved = (page, key) => page.evaluate((key) => new Promise((ok, no) => {
   const req = indexedDB.open("auracle", 1);
@@ -363,9 +369,92 @@ test("a sound opened while the start is still opening the edit's stands, and nev
   await expect.poll(() => savedEdit(again)).toBeNull();
 });
 
+/** The name the saved session has for the sound `id`. */
+const nameInSession = async (app, id) => JSON.parse((await saved(app.page, "state")).session).bank.find((e) => Number(e.id) === id)?.name;
+
+/** The page as a build from before an edit was saved: its saves leave that key. */
+const beforeEdits = (page) => page.addInitScript(() => {
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (value, key) { return key === "state-edit" ? this.get(key) : put.call(this, value, key); };
+});
+
+for (const [when, order, set] of [
+  ["closed before it", ["theirs", "ours"], async () => {}],
+  ["on a build that saves no edit", ["ours", "theirs"], beforeEdits],
+]) test(`an edit isn't laid on another tab's sound that has its id, that tab ${when}`, async ({ app, context }) => {
+  await app.boot();
+  await app.filled();
+  await openSaved(app, "Glass Pad");
+  // Two tabs on one session, each with a sound of its own under the next id.
+  const other = await openApp(await context.newPage());
+  await set(other.page);
+  await other.boot();
+  await opened(other);
+  await openPreset(app, "Reese");
+  const id = await onBench(app);
+  await app.engine((timeout) => expect.poll(() => nameInSession(app, id), { timeout }).toBe("Reese"));
+  // This tab goes before its next save, so the session is the other's.
+  await app.holdRequests("save");
+  const does = {
+    theirs: async () => {
+      await openPreset(other, "Anvil");
+      expect(await onBench(other), "one id, two sounds").toBe(id);
+      await other.engine((timeout) => expect.poll(() => nameInSession(other, id), { timeout }).toBe("Anvil"));
+      await other.page.close();
+    },
+    ours: async () => {
+      await edit(app);
+      const turned = await benchTree(app);
+      await expect.poll(async () => (await savedEdit(app))?.tree).toBe(turned);
+    },
+  };
+  for (const who of order) await does[who]();
+  expect((await savedEdit(app)).of).toBe(id);
+  const again = await nextVisit(app, context);
+  await opened(again);
+  await expect(subject(again.page)).toHaveText("Anvil");
+  await again.toast(SOUND_GONE);
+  await expect(bar(again.page)).toBeHidden();
+  expect(await again.sentCount("edit_set_tree")).toBe(0);
+  await expect.poll(() => savedEdit(again)).toBeNull();
+});
+
+test("an edit saved before its sound's own tree was is still laid back, and has it from then on", async ({ page, app }) => {
+  await app.boot();
+  await openSaved(app, "Glass Pad");
+  await edit(app);
+  await expect.poll(async () => (await savedEdit(app))?.own).toBeTruthy();
+  const edited = await benchTree(app);
+  await rewriteSaved(page, { own: undefined });
+  await app.reload();
+  await opened(app);
+  expect(await benchTree(app)).toBe(edited);
+  await expect(subject(page)).toHaveText("Glass Pad (edited)");
+  await expect.poll(async () => (await savedEdit(app))?.own).toBeTruthy();
+});
+
+test("a save already due comes while the knobs keep turning", async ({ page, app }) => {
+  await app.boot();
+  await app.filled();
+  await openSaved(app, "Glass Pad");
+  const t = await app.now();
+  for (let i = 0; i < 14; i++) {
+    await edit(app);
+    // eslint-disable-next-line playwright/no-wait-for-timeout -- a hand that turns, and turns again before 2.5 s are up
+    await page.waitForTimeout(300);
+  }
+  const last = (await app.sent("edit_param", { after: t })).pop()._n;
+  await expect.poll(async () => (await app.sent("save", { after: t }))[0]?._n ?? Infinity).toBeLessThan(last);
+});
+
+/** The sound 99 999 was never asked for, and the start says why the edit is not
+ *  there. */
+async function soundGone(app) {
+  await app.toast(SOUND_GONE);
+  expect((await app.sent("edit_begin")).map((m) => m.id)).not.toContain(99_999);
+}
 for (const [what, change, heard] of [
-  // Said by nothing: the app has no words for it yet that are always true.
-  ["whose sound has left the pool", { of: 99_999 }, async (app) => expect((await app.toasts()).filter((t) => /edit/.test(t))).toEqual([])],
+  ["whose sound has left the pool", { of: 99_999 }, soundGone],
   ["this build's engine refuses", { tree: '{"root":{"NoSuchModule":{}}}' }, (app) => app.toast(/^That edit to Glass Pad didn’t happen: /)],
 ]) test(`an edit ${what} is lost alone: the start and the session are as they were`, async ({ page, app }) => {
   await app.boot();
@@ -425,7 +514,7 @@ for (const [when, op, laid] of [
   visit = await crashes(await crashes(visit));
   // Two running: the start after goes without it, whole.
   visit = await nextVisit(visit, context);
-  await visit.toast(/^That edit to Glass Pad didn’t happen: the engine crashed/);
+  await visit.toast(/^Your last edit was dropped: the engine crashed twice with it open\.$/);
   await visit.filled();
   await opened(visit);
   expect(await visit.sentCount("edit_set_tree")).toBe(0);

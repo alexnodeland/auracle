@@ -7,10 +7,11 @@
  *  nothing open, nothing changed, or the tree back as its sound has it
  *  (`own`), as undo leaves it. `tree` is the engine's own text, never made
  *  here. Its makeup goes along only where the edit passed its vet, so a
- *  runaway is never handed to the voices ahead of the check. */
+ *  runaway is never handed to the voices ahead of the check. `own` goes along
+ *  to say which sound it is an edit of: two tabs can give one id to two. */
 export function editOf({ of, dirty, tree, own, makeup, vetOk, why, locks = [], holes = [] }) {
   if (!dirty || of == null || !tree || tree === "null" || tree === own) return null;
-  return { of, tree, makeup: vetOk && makeup > 0 ? makeup : null, why: why || null, locks: [...locks], holes: [...holes] };
+  return { of, own: own || null, tree, makeup: vetOk && makeup > 0 ? makeup : null, why: why || null, locks: [...locks], holes: [...holes] };
 }
 
 /** What was saved, as an edit, or null: there may be none, and one of another
@@ -21,6 +22,7 @@ export function readEdit(saved) {
   const list = (v, type) => (Array.isArray(v) ? v.filter((x) => typeof x === type) : []);
   return {
     of: saved.of,
+    own: typeof saved.own === "string" && saved.own ? saved.own : null, // none from before it was saved
     tree: saved.tree,
     makeup: Number.isFinite(saved.makeup) && saved.makeup > 0 ? saved.makeup : null,
     why: typeof saved.why === "string" && saved.why ? saved.why : null,
@@ -49,5 +51,5 @@ export const crashesStarts = (edit) => (edit.crashes || 0) >= 2;
 export function sameEdit(a, b) {
   if (!a || !b) return !a && !b;
   const same = (x = [], y = []) => x.length === y.length && x.every((v, i) => v === y[i]);
-  return a.of === b.of && a.tree === b.tree && a.makeup === b.makeup && a.why === b.why && same(a.locks, b.locks) && same(a.holes, b.holes) && (a.crashes || 0) === (b.crashes || 0);
+  return a.of === b.of && a.own === b.own && a.tree === b.tree && a.makeup === b.makeup && a.why === b.why && same(a.locks, b.locks) && same(a.holes, b.holes) && (a.crashes || 0) === (b.crashes || 0);
 }

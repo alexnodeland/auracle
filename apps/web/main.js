@@ -2160,24 +2160,36 @@ function editMoved() {
  *  session is back and still has it, or the top of the pool. An edit that was
  *  there as the last two starts crashed is dropped, and said. */
 function firstSound() {
-  let here = editBack && editBack.tick == null && savedSession === "back" && views.ranked.some((r) => r.id === editBack.edit.of);
-  if (here && crashesStarts(editBack.edit)) {
-    note(`That edit to ${nameOf(editBack.edit.of)} didn’t happen: the engine crashed`, { urgent: true });
-    here = false;
+  if (editBack && (editBack.tick != null || savedSession !== "back")) editBack = null;
+  if (editBack && !views.ranked.some((r) => r.id === editBack.edit.of)) editSoundGone();
+  if (editBack && crashesStarts(editBack.edit)) {
+    note("Your last edit was dropped: the engine crashed twice with it open.", { urgent: true });
+    editBack = null;
   }
-  if (!here) editBack = null;
-  return here ? editBack.edit.of : views.ranked[0].id;
+  return editBack ? editBack.edit.of : views.ranked[0].id;
+}
+/** The sound the saved edit is of is not here: it has left the pool, or its id
+ *  is another sound's (two tabs, or a session saved before it joined). The edit
+ *  goes, from what is saved too (`editMoved`), and the pool's sound opens as it
+ *  is. */
+function editSoundGone() {
+  editBack = null;
+  note("Your last edit couldn’t come back: its sound is no longer in the pool.", { urgent: true });
 }
 /** A reply about the bench while a saved edit is on its way back. Its sound
  *  open: the edit is laid on it as a redo, so ⌘Z and ↺ take it off again and
  *  its locks and empty sockets come with it. Another sound opened meanwhile
- *  (the tick has moved): that one stands, and the edit is left behind. */
+ *  (the tick has moved): that one stands, and the edit is left behind. Its id
+ *  opened, and not the sound it was (`own`): laid on that one, it would go by
+ *  its name, and undo to it. */
 function layEditBack(m) {
   const { edit, tick, sent } = editBack;
   if (sent) {
     if (m.edited === "restore") editBack = null; // on the bench
   } else if (m.subject !== edit.of || tick !== benchPendingTick || !wb.tree) {
     editBack = null;
+  } else if (m.own === false) {
+    editSoundGone();
   } else {
     editBack.sent = true;
     const { tree, locks, holes, why, makeup } = edit;
@@ -4303,7 +4315,8 @@ worker.onmessage = (e) => {
       // way: benching a pool patch first would start PERFORM measuring the
       // wrong patch, and the worker would measure it before the right one.
       if (wb.subjectId == null && benchPending == null && presetClicks.size === 0 && views.ranked && views.ranked.length > 0) {
-        openOnBench(firstSound(), { auto: true });
+        const first = firstSound();
+        openOnBench(first, { auto: true, own: editBack?.edit.own });
         if (editBack) editBack.tick = benchPendingTick;
         broughtBack = editBack?.edit ?? null;
       } else if (editBack && editBack.tick == null && views.ranked?.length) {
@@ -12293,7 +12306,7 @@ function voicePoolEarly(id) {
  *  the player moving on, so it must not void a preset click still loading —
  *  counting it did exactly that, and a preset clicked during boot never
  *  opened. */
-function openOnBench(id, { auto = false } = {}) {
+function openOnBench(id, { auto = false, own = null } = {}) {
   if (!auto) benchSeq += 1;
   // Another sound asked for: a face still flying is not this one's.
   takeUpOff(id);
@@ -12329,7 +12342,7 @@ function openOnBench(id, { auto = false } = {}) {
   // No separate `explain` request any more: the bench reply carries the
   // decomposition of the tree it is describing, so the readout can never name
   // a patch other than the one on screen. See `renderBelief`.
-  send({ type: "edit_begin", id });
+  send({ type: "edit_begin", id, ...(own && { own }) });
   // Said at once, on the row and over the rack, until the rack is this patch:
   // a bench open is a render, and a click that shows nothing gets clicked
   // again or given up on.
