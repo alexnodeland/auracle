@@ -19,7 +19,7 @@ const KEEPING = "keeping your edit first…";
 /** The keep's wait is over: the slot says something else, or nothing. */
 const keepGone = (page) =>
   expect.poll(() => page.evaluate((k) => !document.getElementById("job-slot").classList.contains("hidden") && document.getElementById("job-text").textContent === k, KEEPING), { message: "the slot still says the keep waits" }).toBe(false);
-/** The job slot and the lamp, as the menu bar shows them. */
+/** The job slot and the lamp, as the header shows them. */
 const slot = (page) =>
   page.evaluate(() => ({
     shown: !document.getElementById("job-slot").classList.contains("hidden"),

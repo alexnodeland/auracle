@@ -1,4 +1,4 @@
-// What long work runs, and what the menu bar says of it: a store (ADR-030),
+// What long work runs, and what the header says of it: a store (ADR-030),
 // with no page. It counts the requests in flight, one count per kind of job,
 // and holds the files on their way. Starting a job, ending it and stopping the
 // one that is said go through its verbs, and it has the slot drawn again after
@@ -28,7 +28,7 @@ export function createJobs(host) {
   function fileWaiting(kind) {
     return fileWaits.has(kind);
   }
-  // Long work has one home: the slot in the menu bar, left of the sound in hand. It
+  // Long work has one home: the slot in the header, beside the sound in hand. It
   // shows only while something long runs — "⚡ breeding 3/10 · about 40 s",
   // "⚡ evolving Glass Pad", "refitting your taste map…" — with **stop** where
   // the job can be stopped, and the lamp after the wordmark is lit exactly while the
@@ -52,11 +52,6 @@ export function createJobs(host) {
     return lampJobs.has(job);
   }
 
-  /** A stoppable job's sentence for its title, naming the STOP it has in the
-   *  slot and the one where the slot has no room for it: `[here, there]`. */
-  function stopSays([here, there], does) {
-    return { stopHere: `${here} ${does}`, stopThere: `${there} ${does}` };
-  }
 
   /** What the generation still owes, counted down from the worker's last
    *  estimate. */
@@ -66,11 +61,10 @@ export function createJobs(host) {
   }
 
   /** The job the slot shows, most important first, or null. Each says its
-   *  words (`text`), a word for a bar with no room for them (`short`), and
+   *  words (`text`), a word for a line with no room for them (`short`), and
    *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
-   *  `fitJobSlot` chooses among; and a job that can be stopped, what its stop
-   *  does, said of the slot's STOP (`stopHere`) and of the one it keeps where
-   *  the slot has no room for STOP (`stopThere`). `ticks`: it is said again
+   *  header.js chooses among; and a job that can be stopped, what its Stop
+   *  does (`stopSays`). `ticks`: it is said again
    *  every second, as a generation is once it has an estimate, which counts
    *  down between the worker's updates. */
   function slotJob() {
@@ -108,7 +102,7 @@ export function createJobs(host) {
         ticks,
         stop: total > 0,
         title: "EVOLVE POOL is breeding a generation beside you, so keep playing.",
-        ...stopSays(["Stop", "EVOLVE POOL’s stop, at EVOLVE,"], "ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end."),
+        stopSays: "Stop ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end.",
       };
     }
     if (lampJobs.has("refine_from")) {
@@ -122,7 +116,7 @@ export function createJobs(host) {
         title: e.stoppable
           ? "⚡ evolve from this is breeding from the sound you’re playing."
           : "⚡ evolve from this is breeding from the sound you’re playing, in the engine itself, where it can’t be stopped.",
-        ...stopSays(["Stop", "Stop evolving, in ⚡’s ▾ at PATCH,"], "drops the walk, and nothing is added."),
+        stopSays: "Stop drops the walk, and nothing is added.",
       };
     }
     if (lampJobs.has("fit")) {
@@ -131,7 +125,7 @@ export function createJobs(host) {
     return null;
   }
 
-  /** Stop the job the slot shows, from the slot's STOP or the sheet's. */
+  /** Stop the job the slot shows, from the slot's Stop. */
   function stopSlotJob() {
     const job = slotJob();
     if (!job) return;

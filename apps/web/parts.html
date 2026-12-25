@@ -125,6 +125,12 @@ const places = (on = 0) => `<nav class="places" aria-label="Places">${["Perform"
 const capsule = (name = "Soft Pad") => `<button type="button" class="capsule" aria-haspopup="dialog"><svg class="pic fig" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="name">${name}</span>${I.down}</button>`;
 const running = (what, time) => `<button type="button" class="running" aria-label="Stop ${what.toLowerCase()}"><i class="mark" aria-hidden="true"></i><span>${what}</span><span class="time">${time}</span><span class="stop">Stop</span></button>`;
 
+// The same two as a box round buttons of their own: ▶ and the name, and what
+// runs with no Stop, or with how much of it is done.
+const I_PLAY = `<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 .8v12.4L11.4 7z"/></svg>`;
+const both = (name = "Soft Pad") => `<div class="capsule" role="group" aria-label="The sound in hand"><button type="button" class="play" aria-label="Play ${name}">${I_PLAY}</button><button type="button" class="open" aria-haspopup="dialog"><svg class="pic fig" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="name">${name}</span>${I.down}</button></div>`;
+const job = (words, done, stop = true) => `<div class="running" style="--done:${done}%"><span class="done" aria-hidden="true"></span><span class="time">${words}</span>${stop ? `<button type="button" class="stop" aria-label="Stop breeding">Stop</button>` : ""}</div>`;
+
 const toggle = (label, on, cls = "") => `<input class="toggle-in ${cls}" type="checkbox" role="switch" aria-label="${label}"${on ? " checked" : ""}>`;
 const close = btn("", "close", 'aria-label="Close"');
 const field = '<input class="field" type="text" placeholder="Find" aria-label="Find">';
@@ -147,6 +153,7 @@ for (const [k, name] of [["dark", "the background"], ["green", "solid green"], [
     <div class="group">${seg("Hear", "Yours", "Offer", 0, ["is-yours", "is-offer"])}${seg("Hear", "Yours", "Offer", 1, ["is-yours", "is-offer"])}</div>
     <div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}${no("Evolve pool")}</div>
     ${running("Recording", "0:12")}
+    <div class="group">${both()}${job("⚡ 3/8", 38)}</div>
     <div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"')}</div>
     ${sheet()}
   </section>`));
@@ -163,8 +170,8 @@ const states = [
   ["two halves", seg("How deep", "Controls", "Patch") + seg("How deep", "Pair", "Pool", 1) + seg("How deep", "Map", "Learning")],
   ["whose sound", seg("Hear", "Yours", "Offer", 0, ["is-yours", "is-offer"]) + seg("Hear", "Yours", "Offer", 1, ["is-yours", "is-offer"])],
   ["places", places(0) + places(1)],
-  ["the sound in hand", capsule() + capsule("Soft Bell 2, brighter and longer")],
-  ["running", running("Recording", "0:12") + running("Evolving", "3 of 8")],
+  ["the sound in hand", capsule() + capsule("Soft Bell 2, brighter and longer") + both() + both("Soft Bell 2, brighter and longer")],
+  ["running", running("Recording", "0:12") + running("Evolving", "3 of 8") + job("⚡ breeding 3/8", 38) + job("refitting…", 0, false)],
   ["on, off", toggle("Hold", true) + toggle("Hold", false) + toggle("Learning", true, "model")],
   ["a field", `<div style="width: 260px">${field}</div>`],
 ];

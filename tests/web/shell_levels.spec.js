@@ -420,6 +420,7 @@ test("KEYS ⋯ reaches every control that left the bar, and the bar keeps VOL, M
   await page.locator("#hold-btn").click();
   await expect(page.locator("#arp-chip")).toBeHidden();
   await expect(page.locator("#keys-btn")).not.toHaveClass(/\blit\b/);
-  await page.locator("#where").click();
+  const find = await page.locator("#cmdk-btn").boundingBox();
+  await page.mouse.click(find.x - 40, find.y + find.height / 2);
   await expect(page.locator("#keys-pop")).toBeHidden();
 });

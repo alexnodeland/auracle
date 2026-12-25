@@ -8,7 +8,7 @@
 //   preset's category), and its subtitle is the rack's own count: modules in
 //   the audio path (not the amp, not an empty socket) and modulators, "in
 //   signal order" for the chain.
-// - The face at OUT is the bench's face (the menu bar's chip shows the same
+// - The face at OUT is the bench's face (the header's chip shows the same
 //   one), stands past the amp, and a click on it plays the sound.
 // - The edit bar shows only once the bench is edited, counts the undo steps
 //   since the open, and KEEP AS NEW keeps the edit as a new sound; "undo to

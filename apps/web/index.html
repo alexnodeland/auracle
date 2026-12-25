@@ -23,11 +23,6 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAllBMVEUAAAANDRENDRAMDRAODhENDRANDRALDRAMDRAKDhEMDRAQFBVEb1VzwI+J56pyv45EblUbJiF2xpOO8LF1xZMaJSF6zJg0U0ISGBg1VEN6zZgPExQUGxoUHBt7zplDbVQTEhJ+XDB9WzA1VUNyvo6I5qr/tFQTGRmI5al8WjATGhk2V0V7z5lDbVM2VkR0xJEZJCBxvY2YHAK6AAAACnRSTlMATMr5S1DLyfhKeVT+GQAAAKhJREFUGNNVj9kSgjAMRcOiSFhEUnZZLLuC6P//nKUyo9yHTOekaU8AFFXDLZqqAyi4ywGOolq247pnzxJHA8T9i08yLEA8gej7FEZxnKTEMkQBbAqv63heUCmBQxFWN15hTY0ELcXIu45jT8M/GPG+AYcSrPhY4WMb8SjN5aMTzRJYjIq6758TLeu3QixgX7HltYqt6lnZtMN7zqS6vl/OBNCN3/qGCR969BD9CTRaTAAAAABJRU5ErkJggg==">
 <link rel="preload" href="fonts/jost-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plexmono-400.woff2" as="font" type="font/woff2" crossorigin>
-<!-- MODEL's key hint alone in the menu bar is in the 600 (not drawn under a
-     finger). Without this it came in after the bar was drawn, and MODEL and
-     TAUGHT moved by as much as this computer's own monospace is narrower or
-     wider: 3 px on Linux, where it is half an em a letter to Plex's 0.6. -->
-<link rel="preload" href="fonts/plexmono-600.woff2" as="font" type="font/woff2" crossorigin media="not all and (pointer: coarse)">
 <!-- A start that fails: a file the app cannot do without did not arrive (the
      stylesheet, one of main.js's modules or main.js itself, heard below; the
      engine's worker or the engine, which main.js hears, `startLost`). Inline,
@@ -198,8 +193,8 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   // of those waits for. Held to what they import by
   // tests/start-files.test.mjs, which names one that is missing.
   var files = (
-    "audio-in bank-find cables clips deal dom faces guide hand ink job-slot jobs keybed knobs layout levels live-face live-paint marks modules num " +
-    "params patch reach refit shell shipped-faces strain support takes taps taste taste-geom toast-view toasts tree unkept vessel warm words"
+    "audio-in bank-find cables clips deal dom faces guide hand header ink jobs keybed knobs layout levels live-face live-paint marks modules num " +
+    "params parts patch reach refit shell shipped-faces strain support takes taps taste taste-geom toast-view toasts tree unkept vessel warm words"
   ).split(" ");
   var start = function (build) {
     if (window.__aurStart.failed()) return; // a stylesheet was lost
@@ -292,87 +287,62 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
 <body>
 <div class="app">
 
-  <!-- ===================== menu bar ===================== -->
-  <header class="menubar">
+  <!-- ===================== the header (header.js, RFC-012) ===================== -->
+  <!-- One line over every level: the wordmark and its lamp, the sound in hand,
+       what is running with its Stop, Find, and the place's … menu. Its parts
+       are parts.css's. Each width has one layout (style.css), so nothing on
+       it moves because of what it shows. -->
+  <header class="header" id="header">
     <!-- The bank, on a window too narrow to keep it beside the stage (999 px
          and under: a tablet, a phone, a narrow window): it opens as a sheet
          over the stage and goes away as you choose a sound (shell.js,
          `sheets`). Hidden wherever the bank has its own column. -->
-    <button class="bank-btn" id="bank-btn" type="button" aria-controls="bank" aria-expanded="false" aria-label="The bank: your sounds" title="The bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></button>
+    <button class="btn round" id="bank-btn" type="button" aria-controls="bank" aria-expanded="false" aria-label="The bank: your sounds" title="The bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></button>
     <!-- The wordmark and its lamp. The lamp is lit exactly while the model
-         works (a generation, ⚡, a refit): job-slot.js, `renderJobSlot`, which
-         also gives it the job's words as its title. The word goes to
-         PERFORM, the level at rest. Where the job slot has no room for the
-         job's words and its STOP (a phone held upright: job-slot.js
-         `fitJobSlot`'s ⚡ alone, or nothing), the lit lamp is a button too
-         (`#lamp-btn`, 44 px, over the lamp and the end of the word, out of
-         the flow, so nothing moves as it comes and goes): it opens the job
-         sheet (`#job-sheet`, below the bar), the job's words and its STOP.
-         A sibling of the link, not inside it. -->
-    <div class="brand-box">
-      <a class="brand" href="./#perform" aria-label="Auracle"><span class="word">AURACLE</span><span class="lamp" id="wm-lamp"></span></a>
-      <button class="lamp-btn hidden" id="lamp-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="job-sheet"></button>
-    </div>
-    <!-- Where you are: the level's name and what it is (shell.js). A polite
-         live region, so a level key says where it went. -->
-    <div class="where" id="where" aria-live="polite"><span class="where-n">Perform</span><span class="where-d">the sound, under your hands</span></div>
-    <!-- The film of the level you are at (main.js, pointFilmChip). The first
-         time you open a level it says so in words, then it folds to a small
-         ▶ film. publish.py writes the published films' lengths into
-         data-films and un-hides it; until a level's film is out, that level
-         shows nothing, and nothing asks the site whether it exists. -->
-    <div class="film-chip hidden" id="film-chip" data-films="{}">
-      <a class="fc-link" id="fc-link" href="https://auracle.alexnodeland.com/docs/films.html" target="_blank" rel="noopener"><span class="fc-play" aria-hidden="true">▶</span> <span class="fc-text" id="fc-text">film</span></a>
-      <button class="btn close fc-close" id="fc-close" type="button" title="Fold this away" aria-label="Fold the film note away"></button>
+         works (a generation, ⚡, a refit: header.js), and has the job's words
+         as its title. The word goes to PERFORM, the level at rest. Where the
+         line has no room for the word, the lamp is in the sound's capsule. -->
+    <a class="brand" href="./#perform" aria-label="Auracle"><span class="word">AURACLE</span><span class="lamp" id="wm-lamp"></span></a>
+    <!-- The sound in hand: ▶, which is Space (ADR-016), and its face and its
+         name (what the keys play), which open its sheet: its stars and Save.
+         ▶ is first, so no name moves it. It plays the patch as it stands; one
+         waiting for an edit still on its way has a dotted ring, and the wait
+         is said in the name's place (main.js, paintLiveLabel; `#live-wait` is
+         a polite live region of its own). -->
+    <div class="capsule" id="inhand" role="group" aria-label="The sound in hand">
+      <button class="play" id="inhand-play" type="button" data-hear="inhand" title="Play · Space" aria-label="Play the sound in hand" disabled><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6l9.3-5.8z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.6"/></svg></button>
+      <button class="open" id="sound-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="sound-sheet"><span class="lamp" aria-hidden="true"></span><span class="inhand-face" id="inhand-face" aria-hidden="true"></span><span class="name" id="live-label">no sound</span><svg class="chev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg></button>
+      <span class="live-wait mono" id="live-wait" role="status" aria-live="polite"></span>
     </div>
     <!-- The job slot: long work, only while it runs (a generation, ⚡ evolve
-         from this, a refit), with stop where it can be stopped. Between the
-         level's name and the sound in hand, so at rest the bar is the
-         mock's. Not a live region: its estimate changes every second. Where
-         the bar has no room for its words it shows a word or its mark
-         (`job-short`, job-slot.js `fitJobSlot`), or, with room for neither,
-         stands aside for the wordmark's lamp; `job-text` keeps the words
-         for a screen reader. Its mark alone, or the lamp, has no stop: the
-         slot's title names the one the job keeps elsewhere, and the lit
-         lamp opens the job sheet, the words and STOP (`#lamp-btn`). -->
-    <div class="job-slot hidden" id="job-slot">
-      <span class="job-fill" id="job-fill" aria-hidden="true"></span>
-      <span class="job-text mono" id="job-text"></span>
-      <span class="job-short mono" id="job-short" aria-hidden="true"></span>
-      <button class="job-stop hidden" id="job-stop" type="button">stop</button>
+         from this, a refit, a file), with Stop where it can be stopped. Not a
+         live region: its estimate changes every second. Where the line has no
+         room for its words it shows a word or its mark (`#job-short`), and
+         `#job-text` keeps the words for a screen reader; the sound's sheet
+         says them too. -->
+    <div class="running hidden" id="job-slot">
+      <span class="done" aria-hidden="true"></span>
+      <span class="time" id="job-text"></span>
+      <span class="time" id="job-short" aria-hidden="true"></span>
+      <svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.6h5.6L9.5 21.5 19 9.9h-6.2z"/></svg>
+      <button class="stop hidden" id="job-stop" type="button">Stop</button>
     </div>
-    <!-- The sound in hand: its face, its name (what the keys play), and ▶,
-         which is Space (ADR-016): the patch as it stands, waiting for an
-         edit still on its way, with ▶'s dotted ring and the wait said in
-         the name's place (main.js, paintLiveLabel; `#live-wait` is a polite
-         live region of its own, so the name's ellipsis cannot clip it). On
-         a phone the pill is its face and ▶ alone: the ring shows the wait,
-         and `#live-wait` still says it to a screen reader (style.css, the
-         menu bar on a phone). -->
-    <div class="inhand" role="group" aria-label="The sound in hand">
-      <span class="inhand-face" id="inhand-face"></span>
-      <div class="live-slot">
-        <div class="live-label" id="live-label">no sound</div>
-        <div class="live-wait mono" id="live-wait" role="status" aria-live="polite"></div>
-      </div>
-      <button class="inhand-play" id="inhand-play" type="button" data-hear="inhand" title="Play · Space" aria-label="Play the sound in hand" disabled><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6l9.3-5.8z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.6"/></svg></button>
-    </div>
-    <!-- TAUGHT: everything it learned from (picks, stars and cuts), its
-         tooltip split by kind (main.js, renderTaught). -->
-    <span class="counter taught" id="taught" title="0 picks · 0 stars · 0 cuts"><span class="counter-label">taught</span> <span id="duel-count">0</span></span>
-    <!-- MODEL: the model view (shell.js, ADR-017). Held (the pill, or ⌥ for
-         220 ms) it shows while you hold; tapped it stays until tapped again
-         or Esc. Its LED is lit while the view is up; pressed (`aria-pressed`)
-         only while tapped on. -->
-    <button class="model-btn" id="model-btn" type="button" aria-pressed="false" aria-keyshortcuts="Alt" aria-label="The model view: what it believes about every sound. Hold, or hold Alt (Option); a tap keeps it" title="The model view · hold ⌥"><span class="led" aria-hidden="true"></span><span class="mb-word">model</span><kbd data-off-apple="Alt">⌥</kbd></button>
-    <!-- ⌘K: the one list of every command, with its key, and every sound,
-         by its face (shell.js, Plan-008 §2.4). Ctrl K off Apple platforms;
-         ? opens it too, wherever no control is there to ask about. What the
-         ⋯ menu held are its commands (the ? card's key map is the guide's
-         keyboard page, its Keys and gestures); the two files it opens wait
-         here, and the two panels it shows (below, after the list) stand
-         under its button. -->
-    <button class="cmdk-btn" id="cmdk-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmdk" aria-keyshortcuts="Meta+K Control+K" aria-label="Find or do anything" title="Find or do anything · ⌘K"><svg class="cmdk-glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="M19.5 19.5l-4.4-4.4"/></svg><span class="cmdk-word">Find or do anything</span><kbd data-off-apple="Ctrl K">⌘K</kbd></button>
+    <!-- ⌘K: the one list of every command, with its key, and every sound, by
+         its face (shell.js, Plan-008 §2.4). Ctrl K off Apple platforms; ?
+         opens it too, wherever no control is there to ask about. On a phone
+         held upright it is the first row of … alone. The two files it opens
+         wait here. -->
+    <button class="btn" id="cmdk-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmdk" aria-keyshortcuts="Meta+K Control+K" aria-label="Find or do anything" title="Find or do anything · ⌘K"><svg class="cmdk-glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="M19.5 19.5l-4.4-4.4"/></svg><span class="cmdk-word">Find or do anything</span><kbd data-off-apple="Ctrl K">⌘K</kbd></button>
+    <!-- MODEL: the model view (shell.js, ADR-017), on a touch screen, which has
+         no ⌥ to hold. Held it shows while you hold; tapped it stays until
+         tapped again or Esc. Its LED is lit while the view is up; pressed
+         (`aria-pressed`) only while tapped on. With a mouse it is a row of …,
+         whose LED it is then. -->
+    <button class="btn caps model-btn" id="model-btn" type="button" aria-pressed="false" aria-label="The model view: what it believes about every sound. Hold it, or tap to keep it" title="The model view · hold, or tap to keep it"><span class="led" aria-hidden="true"></span><span class="mb-word">model</span></button>
+    <button class="btn round" id="more-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="more-sheet" aria-label="More" title="More"><svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg><span class="led" aria-hidden="true"></span></button>
+    <!-- Where you are: the level's name and what it is (shell.js), said by a
+         polite live region as you move. … shows both. -->
+    <div class="sr-only" id="where" aria-live="polite"><span class="where-n">Perform</span> <span class="where-d">the sound, under your hands</span></div>
     <!-- Open a taste file… and Open a patch file…: the pickers ⌘K's two
          commands open. One import for a patch's three kinds of file: the
          .json sidecar, and the .png/.svg that carry the very same sidecar
@@ -380,21 +350,26 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
     <input id="import-input" type="file" accept=".json" hidden>
     <input id="patch-import-input" type="file" accept=".json,.png,.svg" hidden>
   </header>
-  <!-- The menu bar's two key hints in this platform's own words from the
-       first frame (#521): main.js writes every key the page prints through
-       words.js `platformKeys`, but only once its modules have loaded (about
-       0.4 s), and off Apple platforms MODEL's ⌥ becoming Alt and ⌘K's
-       becoming Ctrl K widened both buttons and pushed the sound in hand 42 px
-       left after the bar was drawn. Each hint carries what `platformKeys`
-       makes of it (`data-off-apple`, held to it by tests/words.test.mjs), and
-       this runs as the bar is parsed, before anything is drawn; the platform
-       test is `onApple`'s. -->
+  <!-- Find's key in this platform's own words from the first frame (#521):
+       main.js writes every key the page prints through words.js
+       `platformKeys`, but only once its modules have loaded (about 0.4 s), and
+       off Apple platforms ⌘K becoming Ctrl K widened its button after the
+       header was drawn. The hint carries what `platformKeys` makes of it
+       (`data-off-apple`, held to it by tests/words.test.mjs), and this runs as
+       the header is parsed, before anything is drawn; the platform test is
+       `onApple`'s. -->
   <script>
   (function () {
-    var nav = navigator;
+    var nav = navigator, plain = null;
+    // Glass, or plain (parts.css): your own choice (*Plain controls* in ⌘K),
+    // else plain in Firefox, until glass has been timed on an old Mac
+    // (RFC-012), and wherever the browser can't blur. parts.js changes it.
+    try { plain = localStorage.getItem("auracle-plain"); } catch (e) { /* a private window: no choice kept */ }
+    var blurs = window.CSS && CSS.supports && CSS.supports("(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))");
+    if (blurs && (plain ? plain === "0" : !/firefox/i.test(nav.userAgent))) document.documentElement.classList.add("glass");
     var p = (nav.userAgentData && nav.userAgentData.platform) || nav.platform || "";
     if (/mac|iphone|ipad|ipod/i.test(p)) return;
-    var hints = document.querySelectorAll(".menubar kbd[data-off-apple]");
+    var hints = document.querySelectorAll("#header kbd[data-off-apple]");
     for (var i = 0; i < hints.length; i++) hints[i].textContent = hints[i].getAttribute("data-off-apple");
   })();
   </script>
@@ -594,7 +569,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <button class="pt-edge l" id="pt-edge-l" type="button" hidden><span aria-hidden="true">‹</span><b></b></button>
               <button class="pt-edge r" id="pt-edge-r" type="button" hidden><b></b><span aria-hidden="true">›</span></button>
               <!-- The face at OUT: the bench's measured face, the same as the
-                   menu bar's chip, past the amp's OUT jack and moved with the
+                   header's capsule, past the amp's OUT jack and moved with the
                    camera (main.js `placeOutFace`). It is the rack's ▶: a
                    press plays the sound. Over it, dashed, the face of the
                    patch without the selected module, measured
@@ -1116,18 +1091,36 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   <div class="cmp-play" id="compare-play"></div>
 </div>
 
-<!-- The job sheet (#521): the lit lamp's, where the menu bar has no room
-     for the job's words and its STOP (job-slot.js `setJobSheet`). Under the bar,
-     from the lamp: the job's words, what it is (the slot's tooltip, which a
-     touch screen never shows), and STOP while the job can be stopped (the
-     slot's own STOP's). A tap elsewhere or Esc closes it, and Esc hands the
-     focus back to the lamp. Out of the menu bar, which clips what hangs off
-     it. -->
-<div class="job-sheet hidden" id="job-sheet" role="dialog" aria-labelledby="job-sheet-words" aria-describedby="job-sheet-says" tabindex="-1">
-  <p class="job-sheet-words mono" id="job-sheet-words"></p>
-  <p class="job-sheet-says" id="job-sheet-says"></p>
-  <button class="job-sheet-stop hidden" id="job-sheet-stop" type="button">stop</button>
-</div>
+<!-- The header's two sheets (header.js; how one opens and closes is
+     parts.js's). The sound in hand's: your stars for it and Save, and while
+     something runs, what it is in full, which the line may have no room for. -->
+<dialog class="sheet" id="sound-sheet" aria-modal="true" aria-labelledby="sound-name">
+  <button class="grab" type="button" data-close aria-label="Close" tabindex="-1"></button>
+  <div class="head"><h2 id="sound-name">no sound</h2><button class="btn close" type="button" data-close title="Close" aria-label="Close"></button></div>
+  <div class="sheet-says" id="sound-job" hidden><p id="sound-job-words"></p><p class="dim" id="sound-job-says"></p></div>
+  <div class="sound-acts">
+    <div class="group" id="sound-stars" role="group" aria-label="Rate the sound in hand"><button class="btn round" type="button" data-stars="1" aria-pressed="false" aria-label="1 star" title="1★ teaches the model, and doesn’t save the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg></button><button class="btn round" type="button" data-stars="2" aria-pressed="false" aria-label="2 stars" title="2★ teaches the model, and doesn’t save the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg></button><button class="btn round" type="button" data-stars="3" aria-pressed="false" aria-label="3 stars" title="3★ teaches the model, and doesn’t save the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg></button><button class="btn round" type="button" data-stars="4" aria-pressed="false" aria-label="4 stars" title="4★ teaches the model, and doesn’t save the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg></button><button class="btn round" type="button" data-stars="5" aria-pressed="false" aria-label="5 stars" title="5★ teaches the model, and doesn’t save the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg></button></div>
+    <button class="btn" id="sound-save" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.6 2.2h8L13.4 5v8.2a1.2 1.2 0 0 1-1.2 1.2H3.8a1.2 1.2 0 0 1-1.2-1.2V3.4a1.2 1.2 0 0 1 1.2-1.2z" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="5.4" y="2.2" width="4.6" height="3.9" fill="currentColor"/><rect x="4.6" y="8.6" width="6.8" height="5.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="sound-save-w">Save</span></button>
+  </div>
+</dialog>
+
+<!-- The place's …: Find first (a phone has no ⌘K), then what the header has no
+     room for until the place's own screen has it (Plan-011): the model view
+     with a mouse, the level's film and what it learned from. The film shows
+     once it is published: publish.py writes the published films' lengths into
+     data-films, and nothing asks the site whether one exists. -->
+<dialog class="sheet" id="more-sheet" aria-modal="true" aria-labelledby="more-name" aria-describedby="more-line">
+  <button class="grab" type="button" data-close aria-label="Close" tabindex="-1"></button>
+  <div class="head"><h2 id="more-name">Perform</h2><button class="btn close" type="button" data-close title="Close" aria-label="Close"></button></div>
+  <p class="sheet-says dim" id="more-line">the sound, under your hands</p>
+  <button class="row" id="more-find" type="button">Find or do anything <span class="end"><kbd>⌘K</kbd></span></button>
+  <button class="row" id="more-model" type="button" aria-pressed="false" title="The model view · hold ⌥">The model view <span class="end"><span id="more-model-on"></span><kbd>⌥</kbd></span></button>
+  <a class="row hidden" id="film-row" data-films="{}" href="https://auracle.alexnodeland.com/docs/films.html" target="_blank" rel="noopener"><span id="film-row-w">film</span> <span class="end"><span class="mono" id="film-row-len"></span><span aria-hidden="true">↗</span></span></a>
+  <hr class="rule">
+  <!-- Everything it learned from (picks, stars and cuts), split by kind
+       (main.js, renderTaught). -->
+  <div class="taught" id="taught" title="0 picks · 0 stars · 0 cuts"><span class="taught-w">Taught</span> <span class="mono" id="duel-count">0</span><span class="dim" id="taught-by">0 picks · 0 stars · 0 cuts</span></div>
+</dialog>
 
 <!-- The model view's tag (shell.js): while ⌥ is held or MODEL is on, what
      it believes and from how many picks, in the model's voice; a tapped view
@@ -1223,10 +1216,9 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
 </section>
 
 <!-- The scope's own panel (⌘K's Scope & analyzer…). It stands under the
-     menu bar's ⌘K rather than growing a second gear icon on the rack, and
+     header's Find rather than growing a second gear icon on the rack, and
      everything in it is persisted: a scope you have to re-aim on every
-     reload is a scope you stop configuring. Out of the menu bar, which
-     clips what hangs off it (it keeps to one row). -->
+     reload is a scope you stop configuring. -->
 <div class="scope-panel hidden" id="scope-panel" role="dialog" aria-label="Scope and analyzer settings">
   <div class="sp-head">
     <span class="sp-title">scope &amp; analyzer</span>

@@ -103,7 +103,7 @@ html.glass {
   user-select: none;
   white-space: nowrap;
 }
-.btn:focus-visible, .capsule:focus-visible, .running:focus-visible,
+.btn:focus-visible, .capsule:focus-visible, .running:focus-visible, div.capsule > button:focus-visible, div.running > .stop:focus-visible,
 .segment button:focus-visible, .places button:focus-visible, .row:focus-visible, .toggle-in:focus-visible, .field:focus-visible, .grab:focus-visible {
   outline: 2px solid var(--silk);
   outline-offset: 2px;
@@ -272,6 +272,25 @@ html.glass {
 .running .mark { width: 8px; height: 8px; border: 4px solid currentColor; border-radius: 1px; }
 .running .time { font: var(--t-value) var(--font-mono); }
 
+/* Each also comes as a box round buttons of its own (a `div`), in the same
+   shape and size. The capsule then holds ▶ at its start, which no name can
+   move, and beside it the button that opens the sound's sheet. */
+div.capsule, div.running { cursor: default; }
+div.capsule { gap: 0; padding: 0; }
+div.capsule:active, div.running:active { transform: none; }
+div.capsule > button, div.running > .stop { border: 0; background: none; box-shadow: var(--ring); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+div.capsule > button { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: var(--s2); height: 100%; padding: 0; border-radius: 999px; }
+div.capsule > .play { width: calc(var(--ctl) - 2px); color: var(--phos-a); }
+div.capsule > .open { flex: 1 1 auto; min-width: 0; justify-content: flex-start; padding: 0 var(--s3) 0 var(--s1); }
+div.capsule > .open > svg:last-child { margin-left: auto; }
+/* What runs says its words, and its Stop is there only while it can be
+   stopped. The Stop is still pressed anywhere on it: its area is the box's. */
+div.running > .stop { flex: none; height: 100%; padding: 0 0 0 var(--s2); border-left: 1px solid var(--white-18); border-radius: 0; font-weight: 500; }
+div.running > .stop::after { content: ""; position: absolute; inset: 0; border-radius: 999px; }
+/* How much is done (--done), as a line under the words: amber, the model's.
+   Behind them it would take their contrast on glass. */
+.running .done { position: absolute; inset: auto var(--s3) 4px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--phos-b) var(--done, 0%), var(--white-18) 0); }
+
 /* ── a menu, or a sheet: rows, one control each ── */
 .sheet {
   position: fixed;
@@ -390,6 +409,14 @@ html.glass {
     inset: calc((var(--ctl) - var(--reach)) / 2 - 1px);
   }
   .btn:is(.small, .close)::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
+  /* The buttons in a box have the box's area between them: ▶ to its start, and
+     the other from where ▶'s ends. */
+  div.capsule::after, div.running::after { content: none; }
+  div.capsule > button::after { content: ""; position: absolute; inset: calc((var(--ctl) - var(--reach)) / 2 - 1px) 0; }
+  div.capsule > .play { z-index: 1; } /* its area, over the other's box */
+  div.capsule > .play::after { left: calc((var(--ctl) - var(--reach)) / 2 - 1px); right: -5px; } /* token-exempt: 44 px, with what is left of the button before its name */
+  div.capsule > .open::after { left: 5px; right: calc((var(--ctl) - var(--reach)) / 2 - 1px); }
+  div.running > .stop::after { inset: calc((var(--ctl) - var(--reach)) / 2 - 1px); }
   /* Nothing is drawn round its words, so its width can be a finger's own, and
      two of them can stand side by side. */
   .btn.text { min-width: var(--reach); }

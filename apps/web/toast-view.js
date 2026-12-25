@@ -240,8 +240,8 @@ export function createToastView(host) {
     const nav = $("rail") ? $("rail").getBoundingClientRect() : null;
     const navTop = nav && nav.height > 0 && nav.width > window.innerWidth / 2 && nav.bottom >= window.innerHeight - 1 ? nav.top - LANE_GAP : window.innerHeight - 16;
     const floor = Math.min(br && br.height > 0 ? br.top - LANE_GAP : window.innerHeight - 16, navTop);
-    const menubar = document.querySelector(".menubar");
-    const ceiling = (menubar ? menubar.getBoundingClientRect().bottom : 0) + 6;
+    const header = document.getElementById("header");
+    const ceiling = (header ? header.getBoundingClientRect().bottom : 0) + 6;
     // A banner on a phone held upright; elsewhere a toast as wide as its words.
     const phone = PHONE_SCREEN.matches && !host.SHORT_SCREEN.matches;
     // Where it may stand: on a phone on its side, left of the levels' stops at

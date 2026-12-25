@@ -119,11 +119,6 @@ export const MORPH = {
 export const MORPH_GONE = 0.45;
 export const MORPH_SHOWN = 0.4;
 
-/** Where the header's new name comes from, `[dx, dy]` in px: zooming in it
- *  rises from below, out it drops from above, aside it slides in from the
- *  side you went. */
-export const WHERE_SLIDE = { in: [0, 10], out: [0, -10], left: [-14, 0], right: [14, 0] };
-
 /** How far the rail nods at the end of the axis, in px. */
 export const NOD_PX = 6;
 

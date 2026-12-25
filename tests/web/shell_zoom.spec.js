@@ -34,8 +34,8 @@
 //   where that level draws it (PERFORM's well face, within 2 px).
 // - Opening a sound from the bank flies one face into the well (#522),
 //   watched frame by frame through the open: the face leaves its row in the
-//   click's own task, while PERFORM's title and the menu bar's name already
-//   name the sound the keys play (#306); the well and the menu bar's chip
+//   click's own task, while PERFORM's title and the header's name already
+//   name the sound the keys play (#306); the well and the header's chip
 //   keep the face they had until it lands, and show the new one, drawn
 //   whole, the frame it is gone. No frame shows the well or the chip empty,
 //   more than one face in the well, or the new face at rest in the hand
@@ -44,14 +44,14 @@
 //   doesn't hold, opened from PRESETS, flies the same way while the engine
 //   loads it. A face on an
 //   EVOLVE card opened by its body, or by ↓ patch as the levels move to
-//   PATCH, flies from the card the same way, into the menu bar's chip.
+//   PATCH, flies from the card the same way, into the header's chip.
 // - A second sound opened while the first still flies (40 or 120 ms later)
 //   flies alone: the first is put down unseen, and the well and the chip
 //   show only the face they had and then the second's, never the first's.
 // - However late the engine says faces (a slow engine, seconds after the
 //   sound itself), the face flies in the click's task: it is the row's,
 //   already here. At PATCH, where the rack is still the patch being left
-//   until the engine has opened the new one, it flies to the menu bar's
+//   until the engine has opened the new one, it flies to the header's
 //   chip, and the face at OUT changes with the rack: no frame shows the
 //   rack's head naming the new sound over OUT's old face, and OUT ends
 //   drawing the chip's face.
@@ -75,7 +75,7 @@ const FACES_LATE_MS = 4_000;
 // second) and watch the hand through it, frame by frame. What the click's
 // own task left (`task`), then each animation frame for at least `watch` ms
 // and until the face in flight has been gone three frames. Each of
-// PERFORM's well, the menu bar's chip and PATCH's face at OUT is "old" (the
+// PERFORM's well, the header's chip and PATCH's face at OUT is "old" (the
 // picture it drew before the click), "new" (another, drawn whole) or "none"
 // (no picture, or one not decoded yet: an empty frame). Reduced in the
 // page: how many frames showed the well or the chip empty, more than one
@@ -198,7 +198,7 @@ function boxOf(page, sel) {
 }
 
 /** Box `a` lies within box `b` (a face drawn in a small slot of fixed size,
- *  the menu bar's chip, whose vessel the slot places by its own rule). */
+ *  the header's chip, whose vessel the slot places by its own rule). */
 function inside(a, b) {
   expect(a, "a box").toBeTruthy();
   expect(b, "a box").toBeTruthy();
@@ -216,7 +216,7 @@ function near(a, b, px = 2) {
 }
 
 /** Boot at PATCH, the level saved last time, and wait for the face of the
- *  sound you're playing at OUT and in the menu bar. At PERFORM the faces
+ *  sound you're playing at OUT and in the header. At PERFORM the faces
  *  wait behind its first measurement of the sound (the faces lane is below
  *  it, worker.js); at PATCH there is none, and the face lands at once. */
 async function bootWithFaces(app, opts) {
@@ -530,10 +530,10 @@ test("opening a sound from the bank flies one face into the well, and the well i
   // now play (#306).
   expect(seen.task.flying, "the face flies in the click's own task").toBe(true);
   expect([seen.task.well, seen.task.chip], "the hand keeps its face while the new one flies").toEqual(["old", "old"]);
-  expect([seen.task.title, seen.task.name], "PERFORM's title and the menu bar's name, in the click's task").toEqual([name, name]);
+  expect([seen.task.title, seen.task.name], "PERFORM's title and the header's name, in the click's task").toEqual([name, name]);
   // Frame by frame through the open.
   expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
-  expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+  expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.manyInWell, "frames with more than one face in the well").toBe(0);
   expect(seen.twice, "frames with the new face at rest in the hand while it still flies").toBe(0);
   expect(seen.landed, "the frame the flight is gone, the well and the chip show the new face").toEqual({ well: "new", chip: "new" });
@@ -561,9 +561,9 @@ test("a sound picked in ⌘K's list flies from its bank row into the well the sa
   const seen = await watchOpen(page, "#cmdk-list .cmdk-it");
   expect(seen.task.flying, "the face flies in the pick's own task").toBe(true);
   expect([seen.task.well, seen.task.chip], "the hand keeps its face while the new one flies").toEqual(["old", "old"]);
-  expect([seen.task.title, seen.task.name], "PERFORM's title and the menu bar's name, in the pick's task").toEqual([name, name]);
+  expect([seen.task.title, seen.task.name], "PERFORM's title and the header's name, in the pick's task").toEqual([name, name]);
   expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
-  expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+  expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.manyInWell, "frames with more than one face in the well").toBe(0);
   expect(seen.twice, "frames with the new face at rest in the hand while it still flies").toBe(0);
   expect(seen.landed, "the frame the flight is gone, the well and the chip show the new face").toEqual({ well: "new", chip: "new" });
@@ -588,7 +588,7 @@ test("a second sound opened while the first still flies flies alone, and the han
     expect(seen.twice, `${gap} ms: frames with a face at rest in the hand other than the old one while a face flies`).toBe(0);
     expect(seen.pictures, `${gap} ms: the well and the chip show the face they had and then the second's, never the first's`).toEqual({ well: 2, chip: 2 });
     expect(seen.emptyWell, `${gap} ms: frames with the well empty, of ${seen.frames}`).toBe(0);
-    expect(seen.emptyChip, `${gap} ms: frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+    expect(seen.emptyChip, `${gap} ms: frames with the header's chip empty, of ${seen.frames}`).toBe(0);
     expect(seen.manyInWell, `${gap} ms: frames with more than one face in the well`).toBe(0);
     expect(seen.landed, `${gap} ms: the frame the flight is gone, the well and the chip show the new face`).toEqual({ well: "new", chip: "new" });
     expect(seen.last.name, `${gap} ms: the second sound in hand`).toBe(nameB);
@@ -613,9 +613,9 @@ test("a preset not in the pool, opened from PRESETS, flies its face from its row
   const seen = await watchOpen(page, `#bank-list .preset-item[data-index="${index}"]`);
   expect(seen.task.flying, "the face flies in the click's own task").toBe(true);
   expect([seen.task.well, seen.task.chip], "the hand keeps its face while the new one flies").toEqual(["old", "old"]);
-  expect([seen.task.title, seen.task.name], "PERFORM's title and the menu bar's name, in the click's task").toEqual([name, name]);
+  expect([seen.task.title, seen.task.name], "PERFORM's title and the header's name, in the click's task").toEqual([name, name]);
   expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
-  expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+  expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.manyInWell, "frames with more than one face in the well").toBe(0);
   expect(seen.twice, "frames with the new face at rest in the hand while it still flies").toBe(0);
   expect(seen.landed, "the frame the flight is gone, the well and the chip show the new face").toEqual({ well: "new", chip: "new" });
@@ -628,7 +628,7 @@ test("a preset not in the pool, opened from PRESETS, flies its face from its row
   await expect(page.locator("#view-perform .pf-faces > .pf-face > img.face")).toHaveCount(1);
 });
 
-test("an EVOLVE card opened by its body flies its face from the card into the menu bar's chip, which is never empty", async ({ page, app }) => {
+test("an EVOLVE card opened by its body flies its face from the card into the header's chip, which is never empty", async ({ page, app }) => {
   await bootWithFaces(app);
   await app.fullPool();
   await goLevel(page, "evolve");
@@ -646,7 +646,7 @@ test("an EVOLVE card opened by its body flies its face from the card into the me
   const seen = await watchOpen(page, `#duel-${side}`);
   expect(seen.task.flying, "the face flies in the click's own task").toBe(true);
   expect(seen.task.chip, "the chip keeps its face while the new one flies").toBe("old");
-  expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+  expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.twice, "frames with the new face at rest in the hand while it still flies").toBe(0);
   expect(seen.landed?.chip, "the frame the flight is gone, the chip shows the new face").toBe("new");
   const [taken] = await app.marks("taken-up", { after: t0 });
@@ -654,7 +654,7 @@ test("an EVOLVE card opened by its body flies its face from the card into the me
   inside(taken.detail.flew, await boxOf(page, "#inhand-face"));
 });
 
-test("↓ patch flies the card's face into the menu bar's chip as the levels move to PATCH, and the chip is never empty", async ({ page, app }) => {
+test("↓ patch flies the card's face into the header's chip as the levels move to PATCH, and the chip is never empty", async ({ page, app }) => {
   await bootWithFaces(app);
   await app.fullPool();
   await goLevel(page, "evolve");
@@ -669,7 +669,7 @@ test("↓ patch flies the card's face into the menu bar's chip as the levels mov
   const seen = await watchOpen(page, `#promote-${side}`);
   expect(seen.task.flying, "the face flies in the click's own task").toBe(true);
   expect(seen.task.chip, "the chip keeps its face while the new one flies").toBe("old");
-  expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+  expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.twice, "frames with the new face at rest in the hand while it still flies").toBe(0);
   expect(seen.landed?.chip, "the frame the flight is gone, the chip shows the new face").toBe("new");
   await landed(page);
@@ -679,7 +679,7 @@ test("↓ patch flies the card's face into the menu bar's chip as the levels mov
   inside(taken.detail.flew, await boxOf(page, "#inhand-face"));
 });
 
-test("a sound opened from the bank flies in the click's task however late the engine says faces; at PATCH into the menu bar's chip, and OUT changes with the rack", async ({ page, app }) => {
+test("a sound opened from the bank flies in the click's task however late the engine says faces; at PATCH into the header's chip, and OUT changes with the rack", async ({ page, app }) => {
   await bootWithFaces(app);
   await app.fullPool();
   await goLevel(page, "patch");
@@ -690,19 +690,19 @@ test("a sound opened from the bank flies in the click's task however late the en
   // Watched until the rack's head names the sound: the engine has opened it.
   const seen = await watchOpen(page, `#bank-list .bank-item[data-id="${id}"]`, name);
   expect(seen.task.flying, "the face flies in the click's own task, whatever the engine").toBe(true);
-  expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+  expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.twice, "frames with the new face at rest in the hand while it still flies").toBe(0);
   expect(seen.landed?.chip).toBe("new");
   const [taken] = await app.marks("taken-up", { after: t0 });
   expect(taken.detail.level).toBe("patch");
   // The rack is still the patch being left when the face flies: it lands
-  // on the sound in hand in the menu bar.
+  // on the sound in hand in the header.
   inside(taken.detail.flew, await boxOf(page, "#inhand-face"));
   // OUT is the rack's face: it changes with the rack's head, once the
   // engine has opened the sound, whether or not the face has landed.
   expect(seen.last.head, "the rack is the sound opened").toMatch(new RegExp(`^${name}`));
   expect(seen.outBehind, `frames with the rack's head naming the new sound over OUT's old face, of ${seen.frames}`).toBe(0);
-  // And it draws the face the menu bar's chip draws: both slots pointed at
+  // And it draws the face the header's chip draws: both slots pointed at
   // the one face, and each showing a picture of it, whole, in place of the
   // one before.
   await expect.poll(() => page.evaluate((was) => ["out-face", "inhand-face"].map((id, i) => {
@@ -710,13 +710,13 @@ test("a sound opened from the bank flies in the click's task however late the en
     return !!img && img.complete && img.naturalWidth > 0 && img.src !== was[i];
   }), [seen.before.out, seen.before.chip])).toEqual([true, true]);
   const [out, chip] = await page.evaluate(() => ["out-face", "inhand-face"].map((id) => (document.getElementById(id).dataset.drawn || "").split("|")[0]));
-  expect(out, "OUT is pointed at the face the menu bar's chip is").toBe(chip);
+  expect(out, "OUT is pointed at the face the header's chip is").toBe(chip);
 });
 
 test.describe("under reduced motion, an open", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("puts the new face in the well and the menu bar's chip in place of the old, never an empty frame, and nothing flies", async ({ page, app }) => {
+  test("puts the new face in the well and the header's chip in place of the old, never an empty frame, and nothing flies", async ({ page, app }) => {
     await performWithFaces(app);
     const { row, name } = await rowToOpen(page);
     const id = await row.getAttribute("data-id");
@@ -728,7 +728,7 @@ test.describe("under reduced motion, an open", () => {
     expect([seen.task.well, seen.task.chip], "a face in the well and the chip in the click's task").not.toContain("none");
     expect([seen.task.title, seen.task.name]).toEqual([name, name]);
     expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
-    expect(seen.emptyChip, `frames with the menu bar's chip empty, of ${seen.frames}`).toBe(0);
+    expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
     expect(seen.manyInWell).toBe(0);
     expect([seen.last.well, seen.last.chip]).toEqual(["new", "new"]);
     await expect(page.locator(".zoom-face")).toHaveCount(0);

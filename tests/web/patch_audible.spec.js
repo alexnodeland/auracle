@@ -230,7 +230,11 @@ const LISTEN = `(() => {
       if (dock.length && dock[dock.length - 1].text === text) return;
       const r = el.getBoundingClientRect();
       const p = document.getElementById("piano").getBoundingClientRect();
+      // A press goes through it to the sound's button under it; what is drawn
+      // on top is asked with that off.
+      el.style.pointerEvents = "auto";
       const hit = text ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      el.style.pointerEvents = "";
       dock.push({
         t: performance.now(), text,
         live: el.getAttribute("role") === "status" && el.getAttribute("aria-live") === "polite",

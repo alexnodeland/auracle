@@ -1,4 +1,4 @@
-/* AURACLE — a full instrument: menu bar, bank, staged views, keyboard dock.
+/* AURACLE — a full instrument: header, bank, staged views, keyboard dock.
    Two-phosphor language: green = audio, amber = the model's mind.
 
    The token layer below is load-bearing and has three laws:
@@ -70,7 +70,7 @@
   /* shared shades: one value, used on more than one surface */
   --rack-lo: #0a0b0e;   /* below the rack: the landing page's foot, the docs' sidebar */
   --panel-lo: #12151a;  /* the foot of a raised panel; the docs' quotes and search results */
-  --pop-lo: #14161a;    /* the foot of a floating surface and of the menu bar; the docs' pop-ups */
+  --pop-lo: #14161a;    /* the foot of a floating surface; the docs' pop-ups */
   --recess-hi: #14171b; /* the top of a recessed panel (bank, node bank); a screw's shadow; an empty tile */
   --lifted: #1a1e24;    /* a lifted strip: a held tray item's top, a table's header row */
   --amber-off: #1a1410; /* an unlit amber cell: pips, lock dots */
@@ -134,14 +134,13 @@
   --card-hi: #1f242b;             /* a card: node-bank item, warm-start item, duel cell */
   --card-lo: #15181d;             /*   …and its foot */
   --pd-side: #191d24;             /* a side of PATCH's duel */
-  --menubar-hi: #1c2026;          /* the menu bar's top */
   --pop-hi: #1e232a;              /* a floating surface's top */
   --toast-hi: #21262e;            /* a toast's top */
   --tray-empty-edge: #1c2027;     /* an empty tray's edge */
   --tray-edge: #3a4048;           /* the tray's dashed edge */
   --kbd-edge: #333a45;            /* a printed key's edge: Z and X on the keys bar */
   --plate-edge: #2c313a;          /* the edge of a plate or well; the scrollbar's thumb */
-  --screw-rim: #30343c;           /* a screw's rim on the menu bar and the dock */
+  --screw-rim: #30343c;           /* a screw's rim on the dock */
   --knob-ring: #343a44;           /* a rack knob's ring */
   --knob-tick: #3a4049;           /* a knob's scale ticks */
   --port-rim: #3a3f48;            /* a module port's rim */
@@ -361,7 +360,7 @@
      bar takes its height from this (`min-height`), and type_scale.spec.js
      measures that it does: at 44px it was 49px tall, and the alarm placed
      under it overlapped it. */
-  --menubar-h: 56px;
+  --header-h: 56px;
   --keybar-h: 78px;
 
   /* Never let the UA leak someone else's design system: dark form controls,
@@ -434,7 +433,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   height: 100vh;
   display: grid;
   grid-template-areas: "bar bar" "bank stage" "keys keys";
-  grid-template-rows: var(--menubar-h) minmax(0, 1fr) var(--keybar-h);
+  grid-template-rows: var(--header-h) minmax(0, 1fr) var(--keybar-h);
   grid-template-columns: auto minmax(0, 1fr);
   /* Cut, never scrolled: `hidden` can still be scrolled by the browser as
      something takes the focus, and the whole screen stood 4 px aside from
@@ -443,38 +442,46 @@ button, input, select, textarea { font: inherit; color: inherit; }
   overflow: clip;
 }
 .deck { display: contents; }
-.menubar { grid-area: bar; }
+.header { grid-area: bar; }
 .bank { grid-area: bank; }
 .stage { grid-area: stage; }
 .keybar { grid-area: keys; }
 
-/* ---- the bar ----
-   One row at every width: the wordmark and its lamp, where you are, the film
-   of this level, long work while it runs, the sound in hand, TAUGHT, and
-   ? and ⋯ (until the ⌘K list takes them in, Plan-008 PR D). What gives way
-   on a narrower window: the film's greeting at 1320, TAUGHT's word at 1240,
-   the level's line and the sound's name at 980, the level at 560. */
-.menubar {
+/* ---- the header (header.js) ----
+   One line at every width, of the parts (parts.css), over the page itself with
+   no ground or edge of its own. Each width has one layout, and nothing on the
+   line moves because of what it shows: the capsule is one width whatever the
+   name, and what runs has a box of one width for each length of its words, its
+   Stop at its end. What gives way on a narrower window: Find's words under
+   1240 px; the wordmark's word under 1000, whose lamp is then in the capsule;
+   MODEL's word and then what runs' long words where the line has under 776 and
+   716 px inside its margins, and its short ones under 574 (header.js
+   `wordsFor`). There the capsule fills the line, and what runs
+   takes its room from the end of the name. */
+.header {
   position: relative;
   z-index: 5;
-  height: var(--menubar-h);
+  height: var(--header-h);
   display: flex;
   align-items: center;
-  gap: var(--s5);
+  gap: calc(var(--reach) - var(--ctl)); /* 44 px from one middle to the next */
   min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
-  padding: 0 var(--s4) 0 var(--s5);
-  border-bottom: 1px solid var(--hairline);
-  background: var(--panel);
+  --edge: var(--s4);
+  padding: 0 calc(var(--edge) + env(safe-area-inset-right, 0px)) 0 calc(var(--edge) + env(safe-area-inset-left, 0px)); /* clear of a phone's notch, on its side */
+  container: header / inline-size;
 }
-/* The wordmark's box: the link, and the lamp's button over its end. */
-.brand-box { flex: none; position: relative; display: flex; align-items: center; }
+.header > * { flex: none; }
+.header .btn svg { fill: none; stroke: currentColor; }
+.header #more-btn svg { fill: currentColor; stroke: none; }
+#bank-btn { display: none; }
+#bank-btn svg { width: 18px; height: 18px; stroke-width: 2; stroke-linecap: round; }
+
 .brand {
-  flex: none;
   display: flex;
   align-items: center;
   gap: var(--s2);
+  margin-right: var(--s3);
   color: var(--silk);
   text-decoration: none;
 }
@@ -488,9 +495,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   letter-spacing: 0.34em;
   margin-right: -0.34em;
 }
-/* The model's lamp: dark amber at rest, lit while it works (job-slot.js,
-   `renderJobSlot`: a generation, ⚡, a refit), breathing while lit. */
+/* The model's lamp: dark amber at rest, lit while it works (header.js: a
+   generation, ⚡, a refit), breathing while lit. After the wordmark, or in
+   the sound's capsule where the line has no room for the word. */
 .lamp {
+  flex: none;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -504,189 +513,130 @@ button, input, select, textarea { font: inherit; color: inherit; }
   animation: listen 1.1s ease-in-out infinite; /* token-exempt: a loop's period, not a transition */
 }
 @keyframes listen { 50% { opacity: 0.55; } }
-/* The lit lamp as a button (#521), where the job slot has no room for the
-   job's words and its STOP (job-slot.js `fitJobSlot`, `.hidden` otherwise): a
-   finger's 44 px over the lamp and the end of the word, out of the flow, so
-   nothing in the bar moves as it comes and goes, and drawn as nothing but
-   its focus ring: the lamp under it is what shows. It opens the job sheet
-   (`setJobSheet`). On the smallest phones, where the word is gone, it is
-   the whole wordmark while a job runs; the wordmark's PERFORM is the
-   levels' first stop. */
-.lamp-btn { display: none; }
-.lamp-btn:not(.hidden) {
-  display: block;
-  position: absolute;
-  top: 50%;
-  right: 0;
-  width: 44px;
-  height: 44px;
-  transform: translateY(-50%);
-  padding: 0;
-  border: 0;
-  border-radius: var(--r2);
-  background: transparent;
-  cursor: pointer;
-}
-.lamp-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
 
-/* Where you are (shell.js): the level's name in silk caps, and what it is. */
-.where {
-  flex: 0 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--s2);
-  height: 22px;
-  margin-left: var(--s2);
-  padding-left: var(--s5);
-  border-left: 1px solid var(--hairline);
-}
-.where-n {
-  flex: none;
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--silk);
-  text-rendering: geometricPrecision;
-}
-.where-d {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--t-value);
-  color: var(--silk-dim);
-}
-/* What the level is, gone while a job's words need its room (main.js
-   `fitJobSlot`): out of sight and taking no room, but still in the row, whose
-   baseline it sets (the name would move up without it), and still a screen
-   reader's, which a live region would else say again as it came back. */
-.where.named .where-d {
-  flex: none;
-  width: 1px;
-  margin-left: calc(-1px - var(--s2));
-  clip-path: inset(50%);
-}
-
-/* The sound in hand: its face, its name, and ▶ (Space). Never narrower
-   than what it holds (#521): it used to shrink for the job slot until ▶
-   stood outside it, over TAUGHT. The name keeps to its own measure; what
-   gives way for a job is what the level is (`.named`), then the job's words
-   (job-slot.js `fitJobSlot`). */
-.inhand {
-  flex: none;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  height: 38px;
-  padding: 3px var(--s3) 3px var(--s1);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: var(--rack);
-}
-/* The face's own size (main.js FACE_SIZE.inhand) from the first frame: it
-   was 30 px wide until main.js set 20, and the pill moved as it did. */
+/* The sound in hand: ▶ (Space), then its face and its name, which open its
+   sheet. Its face has its own size (main.js FACE_SIZE.inhand) from the first
+   frame, whatever is drawn in it. */
+#inhand { width: 230px; }
+#inhand .lamp { display: none; }
+#inhand .open { gap: var(--s1); }
+#inhand .name { flex: 0 1 auto; }
+#inhand .chev { color: var(--float-ink); }
 .inhand-face { flex: none; display: grid; place-items: center; width: 20px; height: 30px; }
-.inhand .live-slot { min-width: 0; }
-.inhand .live-label {
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--t-body);
-  font-weight: 500;
-  color: var(--silk);
-}
-/* Space waiting for an edit outside PATCH (main.js `paintLiveLabel`): said in
-   the name's place, in the amber of ▶'s waiting ring, whole: the chip grows
-   to the left for it, and nothing right of it moves. */
-.inhand .live-slot.waiting .live-label { display: none; }
-.live-wait { font-size: var(--t-value); color: var(--phos-b); white-space: nowrap; }
-.live-wait:empty { display: none; }
-.inhand-play {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: none;
-  color: var(--phos-a);
-  cursor: pointer;
-}
-.inhand-play svg { width: 24px; height: 24px; fill: currentColor; }
-.inhand-play .i-stop { display: none; }
-.inhand-play.playing .i-play { display: none; }
-.inhand-play.playing .i-stop { display: block; }
-.inhand-play:hover:not(:disabled) { background: var(--plate-hi); }
-.inhand-play:disabled { color: var(--silk-mute); cursor: default; }
+#inhand-play svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+#inhand-play .i-stop { display: none; }
+#inhand-play.playing .i-play { display: none; }
+#inhand-play.playing .i-stop { display: block; }
+#inhand-play:disabled { color: var(--float-no); cursor: default; }
 /* Waiting for an edit to land, as the rack's ▶ does (`.xport.pending`). */
-.inhand-play.pending { border: 1px dotted var(--phos-b); color: var(--phos-b); }
+#inhand-play.pending { color: var(--phos-b); }
+#inhand-play.pending::before { content: ""; position: absolute; inset: 4px; border: 1px dotted currentColor; border-radius: 50%; }
+/* Space waiting for an edit outside PATCH (main.js `paintLiveLabel`): said in
+   the place of the face and the name, in the amber of ▶'s ring, whole. */
+#sound-btn.waiting > :not(.lamp) { visibility: hidden; }
+.live-wait { position: absolute; left: calc(var(--ctl) + var(--s1)); font-size: var(--t-value); color: var(--phos-b); pointer-events: none; }
+.live-wait:empty { display: none; }
 
-/* TAUGHT: the word in silk caps, the count in the model's amber. */
-.counter { font-family: var(--font-mono); font-size: var(--t-body); font-weight: 500; color: var(--phos-b); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.counter-label { color: var(--silk-dim); font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-right: var(--s1); }
-.taught { flex: none; }
+/* The job slot: long work, only while it runs. Its words are in three lengths
+   (header.js `fit`), each with a box of its own size while it can be
+   stopped; the longest is "⚡ breeding 10/10 · almost done". */
+#job-slot > .time { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+#job-slot { max-width: 300px; }
+#job-slot.stops { width: 300px; }
+#job-slot.stops[data-form="short"] { width: 160px; }
+#job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 78px; justify-content: center; gap: var(--s1); padding: 0 var(--s2); }
+#job-slot > .zap { display: none; width: 14px; height: 14px; fill: currentColor; }
+#job-slot[data-form="icon"] > .zap { display: block; }
+/* A phone under 340 px: Stop alone, the lamp lit in the capsule beside it, so
+   the sound's name keeps a finger's 44 px. */
+@container header (width < 316px) {
+  #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 60px; }
+  #job-slot[data-form="icon"] > .zap { display: none; }
+}
+#job-slot:is([data-form="short"], [data-form="icon"]) > #job-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+#job-slot:not([data-form="short"]) > #job-short { display: none; }
+/* A job with no mark, where only a mark has the room: its words are a screen
+   reader's, and the lamp is lit. */
+#job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 
-/* No keys under a finger: MODEL's ⌥ hint goes, as the other key hints do. */
-@media (pointer: coarse) { .model-btn kbd { display: none; } }
-/* MODEL: the model view's pill (shell.js). Its LED is the model's amber,
-   dark at rest and lit while the view is up, however it came up (held or
-   tapped); tapped on, the pill is pressed too. */
-.model-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  height: 30px;
-  padding: 0 var(--s2) 0 var(--s3);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: none;
-  cursor: pointer;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-  text-rendering: geometricPrecision;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  transition: color var(--d-state), border-color var(--d-state);
-}
-.model-btn:hover { color: var(--silk); border-color: var(--plate-edge); }
-.model-btn .led {
-  width: 7px;
-  height: 7px;
-  background: var(--phos-b-deep);
-  box-shadow: none;
-  transition: background var(--d-state), box-shadow var(--d-state);
-}
-.model-btn kbd {
+/* ⌘K: a glass, the words, its key. */
+#cmdk-btn { margin-left: auto; color: var(--float-ink); font-weight: 400; }
+#cmdk-btn[aria-expanded="true"] { color: var(--silk); border-color: var(--white-35); }
+.cmdk-glass { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.cmdk-hint kbd, .cmdk-foot kbd {
   font-family: var(--font-mono);
   font-size: var(--t-label);
-  letter-spacing: 0;
   color: var(--silk-dim);
   padding: 0 var(--s1);
   border: 1px solid var(--hairline);
   border-radius: 3px;
-  line-height: 1.3;
+  line-height: 1.4;
 }
-.model-btn[aria-pressed="true"], body.model-view .model-btn { color: var(--phos-b); border-color: var(--phos-b-deep); }
-.model-btn[aria-pressed="true"] .led, body.model-view .model-btn .led { background: var(--phos-b); box-shadow: 0 0 10px var(--phos-b-60); }
-/* ⌥ (or MODEL) held, not yet for long enough to raise the view: the LED
-   half-lit, from the keydown (shell.js `arming`). */
-.model-btn.arming .led { background: var(--phos-b-60); }
+@media (max-width: 1239px) {
+  #cmdk-btn { width: var(--ctl); padding: 0; }
+  #cmdk-btn > :not(svg) { display: none; }
+}
+@media (pointer: coarse) { .header kbd, .sheet .row kbd, .cmdk-hint kbd, .cmdk-foot > span:not(.cmdk-fine) { display: none; } }
+
+/* MODEL: the model view (shell.js), a button of its own on a touch screen; with
+   a mouse it is ⌥ held, and a row of …, whose button has the LED then. The LED
+   is the model's amber: lit while the view is up, however it came up, and half
+   lit from the keydown (`model-arming`) until the hold is long enough. */
+.header .led { width: 7px; height: 7px; border-radius: 50%; background: var(--phos-b-deep); box-shadow: none; transition: background var(--d-state), box-shadow var(--d-state); }
+body.model-arming .header .led { background: var(--phos-b-60); }
+body.model-view .header .led { background: var(--phos-b); box-shadow: 0 0 10px var(--phos-b-60); }
+.model-btn { display: none; -webkit-touch-callout: none; }
+.model-btn[aria-pressed="true"], body.model-view .model-btn { color: var(--float-offer); border-color: var(--phos-b-dim); }
+#more-btn .led { display: none; position: absolute; top: 5px; right: 5px; }
+body:is(.model-arming, .model-view) #more-btn .led { display: block; }
+@media (pointer: coarse) {
+  .model-btn { display: inline-flex; }
+  #more-model, body:is(.model-arming, .model-view) #more-btn .led { display: none; }
+}
+@container header (width < 776px) {
+  .model-btn { width: var(--ctl); padding: 0; }
+  .model-btn .mb-word { display: none; }
+}
+
+@media (max-width: 999px) {
+  #bank-btn { display: inline-flex; }
+  .brand { display: none; }
+  #inhand .lamp { display: block; margin: 0 var(--s1); }
+  .live-wait { left: calc(var(--ctl) + 3 * var(--s1) + 9px); } /* after the lamp */
+}
+@media (max-width: 599px) {
+  .header { --edge: var(--s3); }
+  #inhand { flex: 1 1 0; width: auto; min-width: 0; max-width: none; }
+  #cmdk-btn { display: none; }
+  /* While something runs beside it the name takes the chevron's room, too. */
+  .header:has(#job-slot:not(.hidden, [data-form="none"])) .chev { display: none; }
+  /* What waits is ▶'s ring, and its words are said, not shown. */
+  #sound-btn.waiting > * { visibility: visible; }
+  .live-wait { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ---- the header's two sheets ---- */
+.sheet-says { padding: 0 var(--s3) var(--s3); font-size: var(--t-body); line-height: 1.4; }
+.sheet .dim { color: var(--float-ink); }
+#sound-job-words { font-family: var(--font-mono); font-size: var(--t-value); overflow-wrap: anywhere; }
+.sound-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding: var(--s1) var(--s3) var(--s2); }
+#sound-stars svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+/* Filled up to the stars you gave, and the line under the last of them. */
+#sound-stars .lit, #sound-stars [aria-pressed="true"] { color: var(--phos-b); }
+#sound-stars .lit svg { fill: currentColor; }
+#sound-stars [aria-pressed="true"] { border-color: var(--phos-b-dim); }
+#more-line { padding-bottom: var(--s2); }
+.sheet a.row { text-decoration: none; }
+.taught { display: flex; align-items: baseline; gap: var(--s2); padding: var(--s1) var(--s3); font-size: var(--t-control); }
+.taught #duel-count { color: var(--phos-b); font-variant-numeric: tabular-nums; }
+.taught .dim { margin-left: auto; font-size: var(--t-value); }
+
 /* The model view's tag: what it believes, in the model's voice, while the
    view is up, where main.js places it (below). A tapped view says it once
    and the tag settles away (`model-quiet`); the amber stays. */
 .model-tag {
   position: fixed;
-  top: calc(var(--menubar-h) + var(--s2));
+  top: calc(var(--header-h) + var(--s2));
   left: 50%;
   z-index: 31;
   display: flex;
@@ -707,7 +657,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .model-tag .mt-voice { font-family: var(--font-voice); font-style: italic; font-size: var(--t-voice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.model-view .model-tag { opacity: 1; transform: translate(-50%, 0); }
 body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, -4px); }
-/* Where it stands is main.js's (`placeModelTag`, #525): in the menu bar
+/* Where it stands is main.js's (`placeModelTag`, #525): in the header
    where that has the room, else in the place of the level's own line, which
    is unseen meanwhile (`.under-tag`) and back once the tag has faded. By
    opacity, so it keeps its place and stays a screen reader's; its link or
@@ -722,212 +672,6 @@ body.model-view .model-tag.aside { opacity: 0; }
 .stage .tag-line.under-tag { opacity: 0; pointer-events: none; transition: none; }
 .stage .tag-line.under-tag :is(a, button, [tabindex]) { visibility: hidden; }
 
-
-/* ⌘K in the bar (the mock's): a glass, the words, its key. The words go
-   under 1240 px, as the mock's do, and the key on a touch screen. */
-.cmdk-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  height: 34px;
-  padding: 0 var(--s2) 0 var(--s3);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r2);
-  background: var(--rack);
-  color: var(--silk-dim);
-  font-size: var(--t-value);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--d-state), border-color var(--d-state);
-}
-.cmdk-btn:hover, .cmdk-btn[aria-expanded="true"] { color: var(--silk); border-color: var(--plate-edge); }
-.cmdk-glass { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.cmdk-btn kbd, .cmdk-hint kbd, .cmdk-foot kbd {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  color: var(--silk-dim);
-  padding: 0 var(--s1);
-  border: 1px solid var(--hairline);
-  border-radius: 3px;
-  line-height: 1.4;
-}
-@media (max-width: 1240px) { .cmdk-btn .cmdk-word { display: none; } }
-@media (pointer: coarse) { .cmdk-btn kbd, .cmdk-hint kbd, .cmdk-foot > span:not(.cmdk-fine) { display: none; } }
-
-/* The job slot: long work, only while it runs. Amber, because it is the
-   model's work; the fill is the share done; stop is a small raised button.
-   It stands just left of the sound in hand. */
-.job-slot {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  flex: none;
-  max-width: 340px;
-  margin-left: auto;
-  padding: 3px var(--s1) 3px var(--s2);
-  border: 1px solid var(--phos-b-deep);
-  border-radius: 999px;
-  color: var(--phos-b);
-  font-size: var(--t-label);
-  white-space: nowrap;
-}
-.job-slot:not(.hidden):not([data-form="none"]) + .inhand { margin-left: 0; }
-.job-slot.hidden { display: none; }
-.job-slot .job-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 0;
-  background: var(--phos-b-12);
-  transition: width var(--d-move) ease;
-  pointer-events: none;
-}
-.job-slot > .job-text, .job-slot > .job-stop { position: relative; }
-.job-slot .job-text, .job-slot .job-short { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Where the bar has no room for the job's words, a word (`short`) or ⚡'s
-   mark (`icon`), never a word cut short (#521, job-slot.js `fitJobSlot`). The
-   slot is as wide as what it holds, up to its `max-width`; words longer than
-   that have no room either. With room for neither (a phone, a refit), the
-   slot stands aside (`none`) and the lamp after the wordmark, lit while the
-   job runs, is its sign. The whole words stay the slot's text for a screen
-   reader, and its title says them. ⚡ alone, or none, takes no STOP (nor a
-   tab stop for one unseen): the lit lamp's job sheet has it (`.lamp-btn`,
-   `.job-sheet`), and so do EVOLVE POOL's own STOP and PATCH's ⚡ menu, which
-   the slot's title names. */
-.job-slot .job-short { display: none; position: relative; }
-.job-slot[data-form="short"] .job-short, .job-slot[data-form="icon"] .job-short { display: block; }
-.job-slot[data-form="short"] .job-text, .job-slot[data-form="icon"] .job-text, .job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.job-slot[data-form="none"] { padding: 0; border: 0; margin: 0; }
-.job-slot[data-form="icon"] { padding-left: var(--s1); }
-.job-slot[data-form="icon"] .job-stop, .job-slot[data-form="none"] .job-stop { display: none; }
-.job-slot .job-stop {
-  flex: none;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--silk);
-  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
-  border: 1px solid var(--shadow-ink);
-  border-radius: 999px;
-  padding: 3px var(--s2);
-  cursor: pointer;
-}
-.job-slot .job-stop.hidden { display: none; }
-.job-slot .job-stop:hover { color: var(--phos-b); }
-.job-slot .job-stop:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .job-slot .job-fill { transition: none; } }
-@media (max-width: 1240px) { .job-slot { max-width: 270px; } }
-
-/* The job sheet (#521): the lit lamp's, under the menu bar from the lamp
-   (job-slot.js `setJobSheet` places it), in the scope panel's shell. The job's
-   words in the slot's amber mono, what it is, and STOP as the slot draws
-   it. Among the popovers (40–45): over the toasts and the bank's sheet,
-   under ⌘K's scrim. */
-.job-sheet {
-  position: fixed;
-  top: calc(var(--menubar-h) + 6px);
-  left: var(--s3);
-  z-index: 44;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s2);
-  width: max-content;
-  max-width: min(320px, calc(100vw - 2 * var(--s3)));
-  padding: var(--s3);
-  border-radius: var(--r1);
-  border: 1px solid var(--hairline);
-  background: var(--panel);
-  box-shadow: var(--shadow-pop);
-  text-align: left;
-}
-.job-sheet.hidden { display: none; }
-.job-sheet:focus { outline: none; }
-.job-sheet-words { margin: 0; font-size: var(--t-value); color: var(--phos-b); overflow-wrap: anywhere; }
-.job-sheet-says { margin: 0; font-size: var(--t-label); line-height: 1.5; color: var(--silk-dim); }
-.job-sheet-says:empty { display: none; }
-.job-sheet-stop {
-  min-width: 44px;
-  min-height: 44px;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--silk);
-  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
-  border: 1px solid var(--shadow-ink);
-  border-radius: 999px;
-  padding: 0 var(--s3);
-  cursor: pointer;
-}
-.job-sheet-stop.hidden { display: none; }
-.job-sheet-stop:hover { color: var(--phos-b); }
-.job-sheet-stop:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-
-/* The film of this level (main.js, pointFilmChip), folded after the level's
-   name. Folded, a quiet "▶ film"; open, on a level's first visit, the one
-   line a newcomer needs, in the phosphor of sound, with a way to fold it. */
-.film-chip { display: flex; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0; margin-left: calc(-1 * var(--s3)); }
-.fc-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--s1);
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: var(--t-value);
-  color: var(--silk-dim);
-  text-decoration: none;
-  white-space: nowrap;
-  padding: 3px var(--s2);
-  border: 1px solid transparent;
-  border-radius: 3px;
-}
-.fc-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.fc-play { color: var(--phos-a-dim); }
-.fc-link:hover, .fc-link:focus-visible { color: var(--phos-a); border-color: var(--phos-a-dim); }
-.fc-link:hover .fc-play, .fc-link:focus-visible .fc-play { color: var(--phos-a); }
-.film-chip.open .fc-link {
-  color: var(--phos-a);
-  border-color: var(--phos-a-dim);
-  background: var(--phos-a-06);
-  box-shadow: 0 0 10px var(--phos-a-12);
-  animation: fc-arrive var(--d-move) ease-out;
-}
-.film-chip.open .fc-play { color: var(--phos-a); }
-.fc-lead { color: var(--silk); }
-.fc-close { display: none; margin-left: var(--s2); }
-.film-chip.open .fc-close { display: inline-flex; }
-@keyframes fc-arrive { from { opacity: 0; transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .film-chip.open .fc-link { animation: none; } }
-/* A narrower bar keeps the film's name and length and drops the greeting. */
-@media (max-width: 1320px) { .fc-lead { display: none; } }
-
-/* The prototype's own narrow rules, on the bar's one row. */
-@media (max-width: 1240px) {
-  .menubar { gap: var(--s4); }
-  .taught .counter-label { display: none; }
-  /* The mock's narrow MODEL: the LED and ⌥. */
-  .model-btn .mb-word { display: none; }
-}
-@media (max-width: 980px) {
-  .menubar { gap: var(--s3); padding: 0 var(--s3) 0 var(--s4); }
-  .where-d, .inhand .live-label { display: none; }
-  /* The name gone, its slot takes no room in the pill until Space waits
-     there; out of the flow, never gone, so #live-wait still speaks. */
-  .inhand .live-slot:not(.waiting) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (max-width: 560px) {
-  /* A phone: the bar keeps the wordmark, the sound in hand, its count and
-     ⌘K (its glass alone). */
-  .where { display: none; }
-  .menubar { gap: var(--s2); }
-}
 
 /* Same physics as .hw-btn at reduced amplitude — a tool, not a web chip.
    Without the cast and the depress, PLAY read as a web app with a synth
@@ -2178,7 +1922,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ev-map:hover { border-color: var(--silk-mute); }
 .ev-map:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 .ev-map-cap { position: absolute; left: var(--s2); bottom: var(--s1); font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--silk-dim); }
-/* These levels print no key under a finger, as the menu bar and ⌘K print
+/* These levels print no key under a finger, as the header and ⌘K print
    none: there is no keyboard to press it on, and on the small map the hint
    stood among the sounds. */
 @media (pointer: coarse) { :is(#view-evolve, #view-taste, #view-learning) kbd { display: none; } }
@@ -2386,6 +2130,9 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
    task 2) may take it for every level. */
 /* EVOLVE's cap line: the level, and its generations. */
 .ev-cap { flex: none; display: flex; align-items: baseline; gap: var(--s4); padding: 0 var(--s1); }
+/* How many generations: its word, then the count in the model's amber. */
+.counter { font-family: var(--font-mono); font-size: var(--t-body); font-weight: 500; color: var(--phos-b); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.counter-label { color: var(--silk-dim); font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-right: var(--s1); }
 .lv-eyebrow {
   font-family: var(--font-silk);
   font-size: var(--t-label);
@@ -4672,15 +4419,15 @@ select:focus-visible,
 }
 
 /* ---------- the scope's settings panel ----------
-   Under ⌘K's button at the menu bar's right end, fixed to the window: the
-   menu bar clips what hangs inside it (it keeps to one row), and a panel
+   Under Find at the header's right end, fixed to the window: the header is
+   one row, and a panel
    inside it was cut to the bar's height, its first field scrolled out of
    reach as it took the focus. A dialog on the ladder (55, the MIDI panel's
    step), so under ⌘K's scrim (60): one left open when the list opens is
    covered by it, and a click there closes the list, as anywhere else. */
 .scope-panel {
   position: fixed;
-  right: var(--s4); top: calc(var(--menubar-h) + 6px);
+  right: var(--s4); top: calc(var(--header-h) + 6px);
   z-index: 55;
   width: 300px;
   max-height: 70vh;
@@ -5208,7 +4955,7 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
 .alarm {
   position: fixed;
   left: 50%;
-  top: calc(var(--menubar-h) + var(--s2));
+  top: calc(var(--header-h) + var(--s2));
   transform: translateX(-50%);
   z-index: 58;
   display: flex;
@@ -7886,7 +7633,7 @@ body.model-view .guess-read { max-width: 42%; }
 .face-slot.face-out .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .out-play:hover:not(:disabled) > .face-slot { filter: brightness(1.15); }
 .out-play:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-/* Sounding: the face lit, as the menu bar's ▶ is. Waiting for an edit: ▶'s
+/* Sounding: the face lit, as the header's ▶ is. Waiting for an edit: ▶'s
    dotted amber ring. */
 .out-play.playing { box-shadow: 0 0 0 1px var(--phos-a-45), 0 0 24px var(--phos-a-18); }
 .out-play.pending { outline: 1px dotted var(--phos-b); outline-offset: 2px; }
@@ -8259,7 +8006,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    shell.js (`sheets`) only opening and closing them (`body.bank-open`,
    `body.keys-open`):
    - 999 px and under: the bank leaves its column and is a sheet from the
-     left, opened by BANK at the start of the menu bar;
+     left, opened by its button at the start of the header;
    - a phone held upright (700 px and under, taller than 500): the bank is
      a sheet from the bottom, the cross is the bar along the bottom (the
      levels in to out, EVOLVE beside them, then KEYS), and the keys are a
@@ -8267,25 +8014,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    - a short screen (a phone on its side, 500 px and under): the cross
      stays at the right edge with KEYS under it, and the keys are a drawer.
    Above 999 px nothing here applies, but for these four hidden things. */
-.bank-btn, .sheet-grab, .rail-keys, .rail .rl, .sheet-scrim { display: none; }
+.sheet-grab, .rail-keys, .rail .rl, .sheet-scrim { display: none; }
 
-.bank-btn {
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  padding: 0;
-  margin-left: calc(-1 * var(--s2));
-  border: 1px solid var(--hairline);
-  border-radius: var(--r2);
-  background: none;
-  color: var(--silk-dim);
-  cursor: pointer;
-}
-.bank-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.bank-btn:hover, .bank-btn[aria-expanded="true"] { color: var(--silk); border-color: var(--plate-edge); }
-.bank-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 .sheet-scrim { position: fixed; inset: 0; z-index: 41; background: var(--scrim-82); }
 
 @media (max-width: 999px) {
@@ -8299,13 +8029,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
   }
-  .bank-btn { display: grid; }
   /* The bank, a sheet from the left over the stage: above a level's lifted
      controls (35), under the dialogs (55+), as the ladder at `.toasts`
      places popovers. Hidden while away, so its rows take no tab stop. */
   .bank {
     position: fixed;
-    top: var(--menubar-h);
+    top: var(--header-h);
     bottom: 0;
     left: 0;
     z-index: 42;
@@ -8339,17 +8068,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   :root {
     /* The bar along the bottom, and a phone's home indicator under it. */
     --nav-h: calc(58px + env(safe-area-inset-bottom, 0px));
-    --menubar-h: 52px;
+    --header-h: 52px;
   }
   .app {
     grid-template-areas: "bar" "stage" "keys" "nav";
-    grid-template-rows: var(--menubar-h) minmax(0, 1fr) auto var(--nav-h);
+    grid-template-rows: var(--header-h) minmax(0, 1fr) auto var(--nav-h);
   }
   .stage { --rail-w: 0px; }
-  .menubar { gap: var(--s2); padding: 0 var(--s3); }
-  .bank-btn { margin-left: 0; }
-  .where { display: none; }
-  .cmdk-btn { padding: 0 var(--s2); }
 
   /* The bank: a sheet from the bottom, its handle at the top. */
   .bank {
@@ -8485,8 +8210,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* ---- a short screen: a phone on its side ---- */
 @media (max-height: 500px) and (max-width: 999px) {
-  .app { grid-template-rows: var(--menubar-h) minmax(0, 1fr) auto; }
-  .where { display: none; }
+  .app { grid-template-rows: var(--header-h) minmax(0, 1fr) auto; }
   .rail-keys {
     display: grid;
     place-items: center;
@@ -8511,9 +8235,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* A finger: what is pressed is the size of one, and a field is read at a
    size iOS does not zoom into. */
 @media (pointer: coarse) {
-  .bank-btn, .cmdk-btn { min-width: 44px; height: 44px; }
   .bank-find input, #cmdk-input { font-size: 16px; } /* token-exempt: under 16 px iOS Safari zooms the page into a focused field */
-  .menubar kbd { display: none; }
 }
 
 /* ---- each level on a phone held upright (#134) ----
@@ -8578,7 +8300,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    Every level scrolls where it runs past the screen, its headline at a
    title's size, and EVOLVE's pair keeps PLAY and PICK in reach. */
 @media (max-height: 500px) and (max-width: 999px) {
-  :root { --menubar-h: 46px; }
+  :root { --header-h: 46px; }
   .view.perform, #view-patch, #view-evolve { padding: var(--s3); }
   #view-evolve, #view-taste { overflow-y: auto; }
   #view-evolve .ev-title, #view-patch .pt-title, #view-taste .lv-title, #view-learning .lv-title { font-size: var(--t-title); }
@@ -8589,29 +8311,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .md { grid-template-rows: auto auto; }
 }
 
-/* The narrower phones: the wordmark gives the sound in hand its room, and
-   the bar's names their width. Under 440 px, not 400 (#521): the sound in
-   hand's pill keeps its size now, and with the word, the lamp, the pill,
-   TAUGHT, MODEL and ⌘K in one row, a TAUGHT of 10 or more ran the bar past
-   the window at 412 px (by 8 px, and at 100 ⌘K was cut); under 440 TAUGHT
-   has room for four figures. */
-@media (max-width: 439px) {
-  .brand .word { display: none; }
-  /* The film's link is its mark alone, which its title and its hidden word
-     name: "film" was cut to "f". Its note, open, is over the empty end of the
-     wordmark's box, and the bar is set closer until it folds: its × is a
-     finger's width from the link and clear of the sound in hand. */
-  .fc-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-  .fc-link { min-width: var(--ctl-s); justify-content: center; flex: none; }
-  .menubar:has(.film-chip.open) { gap: var(--s1); }
-  .film-chip.open { flex: none; margin-left: calc(-1 * var(--s6)); }
-  .fc-close { margin-inline: 14px var(--s1); } /* token-exempt: a finger's 44 px, less half of each and the gap */
-}
-/* Under 375 px four 44 px controls, the pill and the note leave TAUGHT's
-   number no room: it stands aside while the note is open, 15 s at most. */
-@media (max-width: 374px) {
-  .menubar:has(.film-chip.open) .taught { display: none; }
-}
 @media (max-width: 380px) and (min-height: 501px) {
   /* Each column at least its name's width, the rest shared: LEARNING is the
      longest, and in six equal columns at 312 px it was cut. */
@@ -8667,14 +8366,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    finger's size, 44 px (a bank row's acts and stars are as tall, and share
    the row's width, below), and a label stays on one line. */
 @media (pointer: coarse) {
-  .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn,
+  .util-btn, .hw-btn, .inspect-btn,
   .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
   .pt-evolve-more, .pt-evolve #rack-evolve,
   .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
   .md-chip-pick, .md-chip-name, .md-chip-play {
     min-height: 44px;
   }
-  .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-evolve-more,
+  .util-btn, .ts-tplay, .bank-tour-btn, .pt-evolve-more,
   .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
@@ -8784,7 +8483,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .stage { --rail-w: 96px; }
   .pf-hood-row { min-height: 44px; }
   /* The catalog the screen's height, not the short well's. */
-  .nodebank { position: fixed; top: calc(var(--menubar-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
+  .nodebank { position: fixed; top: calc(var(--header-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
 }
 
 @media (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
@@ -8843,7 +8542,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* With the keys' drawer up on a phone on its side the stage can be shorter
    than the five stops and the lines between them (about 270 px; 242 at 640 × 360):
-   the lines give up the difference, so no stop stands over the menu bar's
+   the lines give up the difference, so no stop stands over the header's
    buttons or the drawer's. */
 @media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
   body.keys-open .rail { top: 0; bottom: 0; transform: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
@@ -8885,17 +8584,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    line rather than one of them being squeezed out of sight. */
 @media (max-width: 359px) and (min-height: 501px) {
   .pt-headacts { flex-wrap: wrap; }
-}
-
-/* The sound in hand's pill holds its ▶ at a finger's size, and on the
-   narrowest phones the menu bar packs closer so the pill keeps its face
-   and the count beside it is not squeezed (#134). */
-@media (pointer: coarse) {
-  .inhand { height: auto; min-height: 46px; padding-top: 0; padding-bottom: 0; }
-}
-@media (max-width: 340px) {
-  .menubar { gap: var(--s1); padding-left: var(--s2); padding-right: var(--s2); }
-  .inhand { flex: none; gap: var(--s1); padding-left: 2px; padding-right: var(--s1); }
 }
 
 /* A control's two ends, its line and EVOLVE's rule for the pair: on one
@@ -9456,7 +9144,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .app.bigkeys .pkey { border-right-width: 1px; }
 }
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
-  .app { grid-template-rows: var(--menubar-h) minmax(0, 1fr) auto; }
+  .app { grid-template-rows: var(--header-h) minmax(0, 1fr) auto; }
   .keybar { flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); padding: var(--s1) var(--s4) var(--s2); }
   .keys-side { width: auto; flex-direction: row; align-items: center; gap: var(--s3); }
   .keys-cluster { margin-left: auto; }
@@ -9512,7 +9200,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .piano { margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); border-left: 0; border-right: 0; border-radius: 0; }
 }
 
-/* KEYS ⋯ never runs up past the menu bar: where its rows do not fit over
+/* KEYS ⋯ never runs up past the header: where its rows do not fit over
    the keys it scrolls to the rest (main.js `fitKeysPop` bounds it). */
 .keys-pop { overflow-y: auto; overscroll-behavior: contain; }
 /* KEYS ⋯ on a touch screen: every control in it a finger tall, GLIDE's and
@@ -9547,7 +9235,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* Held upright, a row each, top to bottom: HOLD, UNI, ARP and SYNC; the
    arp's settings while it runs, three to a row; GLIDE; and MIDI (a button
    saying its state), ⇕ TALL, SPAN and ◼ SILENCE. A row more (the voices',
-   #320) still fits under the menu bar from a 360 × 640 phone up, the arp's
+   #320) still fits under the header from a 360 × 640 phone up, the arp's
    settings showing. */
 @media (max-width: 700px) and (min-height: 501px) {
   .keys-pop button.midi-ind {
@@ -9682,23 +9370,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 @media (max-width: 700px) and (min-height: 501px) {
   /* MIDI's panel, opened from its row in KEYS ⋯, stands over the screen
-     under the menu bar, whole, rather than off its top edge. */
-  .keys-pop .midi-panel { position: fixed; top: calc(var(--menubar-h) + var(--s2)); left: var(--s2); right: var(--s2); bottom: auto; width: auto; max-height: 60dvh; overflow-y: auto; }
-}
-
-/* The menu bar on a phone (#134): every control 44 px tall on one centre
-   line, the same gap between each, the count whole beside MODEL, and the
-   sound in hand's pill its face and ▶, nothing between them: Space waiting
-   for an edit is ▶'s dotted ring, and its words are said, not shown
-   (#live-wait, out of the flow). The room left is the job slot's (#521). */
-@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  .menubar { align-items: center; gap: var(--s2); }
-  .menubar > * { margin-top: 0; margin-bottom: 0; align-self: center; }
-  .bank-btn, .cmdk-btn, .model-btn { height: 44px; min-height: 44px; min-width: 44px; margin: 0; }
-  .model-btn { width: 44px; padding: 0; justify-content: center; border-radius: var(--r2); }
-  .inhand { height: 44px; min-height: 44px; padding-right: var(--s1); }
-  .inhand .live-slot, .inhand .live-slot.waiting { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .menubar .taught { flex: none; min-width: max-content; margin: 0; position: relative; z-index: 1; }
+     under the header, whole, rather than off its top edge. */
+  .keys-pop .midi-panel { position: fixed; top: calc(var(--header-h) + var(--s2)); left: var(--s2); right: var(--s2); bottom: auto; width: auto; max-height: 60dvh; overflow-y: auto; }
 }
 
 /* With the keys up a phone too short for the well gives its room to the
@@ -9735,9 +9408,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      own height (and the guide pill's room), the well the rest. */
   body.keys-open .view.perform .pf-right { flex: none; }
 }
-@media (max-width: 340px) {
-  .menubar { gap: var(--s1); }
-}
 
 /* Nothing on a phone's levels is cut with an ellipsis (#134): a control's
    line, a name and a tab say their words whole, on two lines of a length
@@ -9767,17 +9437,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pf-k-sub[data-short] { font-size: 0; }
   .pf-k-sub[data-short]::after { content: attr(data-short); font-size: var(--t-label); }
-}
-@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  /* The menu bar's square buttons are one box (BANK's), their glyphs in
-     their middles, and the bar's two sides the same margin. */
-  .menubar { padding-left: calc(var(--s3) + env(safe-area-inset-left, 0px)); padding-right: calc(var(--s3) + env(safe-area-inset-right, 0px)); }
-  .cmdk-btn { width: 44px; padding: 0; gap: 0; justify-content: center; background: none; border-color: var(--hairline); }
-  .cmdk-btn > :not(svg) { display: none; }
-  .bank-btn, .cmdk-btn, .model-btn { display: grid; place-items: center; }
-}
-@media (max-width: 340px) {
-  .menubar { padding-left: var(--s2); padding-right: var(--s2); }
 }
 @media (max-height: 500px) and (max-width: 999px) {
   /* On its side the column has no room for the line over the controls:
@@ -9892,7 +9551,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      to. */
   #view-patch .pt-title .edited { display: none; }
   /* With the keys up it has a row of its own, and the head goes up behind the
-     menu bar by exactly the row above it (main.js `holdWell`). */
+     header by exactly the row above it (main.js `holdWell`). */
   body.keys-open .pt-editbar { margin: var(--s2) 0 0; }
   /* What is short of room here scrolls to the well's foot; the strips are as
      low as what a finger presses in them lets them be, and the rack keeps

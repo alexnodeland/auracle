@@ -86,7 +86,7 @@ Before each shot the guide pill's first steps are closed with its own ×
 A shot of a broken app is worse than no shot, and the app logs its own failures
 loudly, so any page error or `console.error` stops the run before the next
 frame. Toasts are waited out rather than removed, the pointer is parked in the
-menu bar, a style name too long for its chip on LEARNING is reported, and `rects.json`
+header, a style name too long for its chip on LEARNING is reported, and `rects.json`
 beside the frames records where each crop's subject landed.
 
 ## Encode

@@ -248,9 +248,9 @@ step moves what it keeps out of `main.js` before it changes it.
 
 - **What runs, and the drawing of it, are two modules.** `jobs.js` is a store
   with no page: the requests in flight, the files on their way, which job is
-  said and in what words, and its Stop. `job-slot.js` is the part that draws it:
+  said and in what words, and its Stop. `job-slot.js` was the part that drew it:
   the slot, the lamp and the lamp's sheet. Plan-011's step 2a draws a running
-  job another way and says the same of it. 32 statements, 238 lines of code.
+  job another way and says the same of it (`header.js`, in its place). 32 statements, 238 lines of code.
 - **The toasts on the page are `toast-view.js`,** beside `toasts.js` and not in
   it: the queue's rules load in Node with no page, and this side reads the
   stylesheet as it loads. 38 statements, 367 lines of code.

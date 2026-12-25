@@ -109,20 +109,30 @@ amber at its place; **what goes here?** (a module's **⋯**, or <kbd>Q</kbd>)
 asks it for that module's place, and under the model view its two runners-up
 show with their lower bounds.
 
+### Header
+
+The line across the top: the wordmark and its lamp, the sound you’re playing
+(▶, which is <kbd>Space</kbd>, its face and its name), the
+[job slot](#job-slot) while long work runs, **Find or do anything ⌘K**, the
+one list of every command and every sound ([one space](./levels.md#k-find-anything)),
+and **⋯**. The sound’s name opens its sheet: your stars for it, and
+**Save**. **⋯** says which level you’re at and holds what belongs to it:
+**Find or do anything**, **The model view**, the film of that level once it’s
+out, and [**Taught**](#taught). On a touch screen **MODEL** is a button of its
+own beside **⋯**, and on a window under 1000 px wide the bank’s button comes
+first and the lamp is beside ▶.
+
 ### Job slot
 
-The place in the menu bar where long work shows while it runs, just left of
+The place in the header where long work shows while it runs, just right of
 the sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*), ⚡
-evolve from this, or a refit. It has **STOP** where the job can be stopped and
-the menu bar has the room. The amber lamp after the wordmark is lit exactly
-while long work runs. The words come first: what the level is, beside its
-name, makes way for them and is back once the work is done. Where the menu bar
-has no room for them even so, it shows a shorter one (*⚡ 3/10*, *refitting…*),
-then ⚡ alone, with no **STOP**; on a phone held upright a refit, a file or an
-edit you kept is the lamp alone, and on one 320 px wide ⚡ is too. Then the lit
-lamp is a button: tap it, or press <kbd>Enter</kbd> on it, and a small sheet
-under the menu bar says the job’s words and what it is, with **STOP** while
-the job can be stopped; a tap anywhere else or <kbd>Esc</kbd> closes it.
+evolve from this, or a refit, with **Stop** at its end where the job can be
+stopped. A line along its foot fills as a generation’s walks come back, and
+the amber lamp is lit exactly while long work runs. Where the header has less
+room it shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone held
+upright ⚡ and **Stop** alone; a refit, a file or an edit you kept is the lit
+lamp alone there. The sheet that opens from the sound’s name says the job’s
+words and what it is, at every size.
 **EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ on PATCH, are
 there too. The words are its tooltip, and a screen reader reads them.
 
@@ -140,7 +150,7 @@ a cut. Its own card doesn’t count, nor do stars
 ### ⌘K
 
 The one list of every command, with its key, and every sound, by its face:
-<kbd>⌘K</kbd> (Ctrl K), **Find or do anything** in the menu bar, or
+<kbd>⌘K</kbd> (Ctrl K), **Find or do anything** in the header, or
 <kbd>?</kbd> away from PERFORM’s controls. Type part of what you want, choose
 with the arrows, and press <kbd>↵</kbd>. It took in the old ⋯ menu; the old ?
 card’s key map is [the keyboard page](./keyboard.md) ([one
@@ -173,7 +183,7 @@ where you are; click a stop to go there, or use <kbd>⌥↑</kbd>, <kbd>⌥↓</
 <kbd>⌥←</kbd>, <kbd>⌥→</kbd> and <kbd>⌥1</kbd>–<kbd>⌥5</kbd>, <kbd>⌥</kbd>
 and the wheel, or a pinch
 ([the keyboard map](./keyboard.md#the-levels), [one space](./levels.md)).
-The menu bar names the level you’re at, and a move carries the sound’s face
+**⋯** at the end of the header names the level you’re at, and a move carries the sound’s face
 from one level to the next.
 
 ### Lock
@@ -195,17 +205,9 @@ The 44 numbers the model hears each sound through: 18 of the standard render’s
 sound, and 26 counts of how the patch is built. **If a taste of yours doesn’t
 show in these, it can’t be learned.**
 
-### Menu bar
-
-The row across the top: the wordmark and its lamp, the level you’re at and
-what it is, the film of that level, the job slot while long work runs, the
-sound you’re playing (its face, its name and ▶, which is <kbd>Space</kbd>),
-**TAUGHT**, **MODEL** (the model view), and **Find or do anything ⌘K**, the
-one list of every command and every sound ([one space](./levels.md#k-find-anything)).
-
 ### Model view
 
-What holding <kbd>⌥</kbd> (or **MODEL** in the menu bar) shows: what the model
+What holding <kbd>⌥</kbd> (or **MODEL** in the header on a touch screen, or **The model view** in **⋯**) shows: what the model
 believes, over whatever level is up. The bank’s guesses and the pool in the
 order the model rates it, TASTE’s halos, EVOLVE’s guess for the pair
 before you pick, in PATCH the belief line, the [leans](#leans), a
@@ -267,7 +269,7 @@ instrument, not a demo: play the sound from the keybed to judge it.
 ### Pick
 
 Any choice between two sounds: an EVOLVE pair, a PERFORM take or pass of an offer you heard, the
-warm start, or keep as new. **TAUGHT** counts picks, stars, and cuts.
+warm start, or keep as new. **Taught**, in **⋯**, counts picks, stars, and cuts.
 
 ### Pickup
 
@@ -347,10 +349,10 @@ until you name it. A sound is rated by the style that likes it most, which is
 how you can like several unrelated kinds of sound at once. Up to five; a style
 claiming almost none of the pool is idle.
 
-### TAUGHT
+### Taught
 
-The counter in the menu bar: everything the model learned from. Its tooltip
-splits it (*52 picks · 4 stars · 2 cuts*).
+The count in the header’s **⋯** menu: everything the model learned from,
+split beside it (*52 picks · 4 stars · 2 cuts*).
 
 ### Vetting
 

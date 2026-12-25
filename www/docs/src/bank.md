@@ -33,7 +33,7 @@ The **?** at the end of the find row walks you through the three tabs and
 what a generation is, starting at the tab you’re on.
 
 On a window under 1000 px wide the bank is not on the left: the button of
-three lines, at the start of the menu bar, opens it as a sheet over the level (from the left, or
+three lines, at the start of the header, opens it as a sheet over the level (from the left, or
 on a phone held upright from the bottom). A sound chosen in it opens and the
 sheet goes; a row's **▶**, **★**, save and cut leave it up. A tap beside it,
 <kbd>Esc</kbd>, that button again, or on a phone its handle pulled down, puts it
@@ -55,7 +55,7 @@ preset is found by that preset’s too. Typing in the field plays no notes.
 1. Click a row to open it as the sound you’re playing. You stay at the level
    you’re at, and its face flies from the row at once to where that level
    shows it (PERFORM’s well, its mark on TASTE’s map), or to the sound in
-   hand in the menu bar (from EVOLVE, and from PATCH, whose rack follows once
+   hand in the header (from EVOLVE, and from PATCH, whose rack follows once
    the sound has opened). The well keeps the face it had until the new one
    lands; with reduced motion set, the new face is simply there.
 2. Point at a row (or put the bank’s cursor on it) and its actions appear on
@@ -163,8 +163,8 @@ never lost to one.
 
 ## What the model thinks of each: hold ⌥
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms), or press and hold **MODEL** in
-the menu bar, and the bank shows [the model view](./reading-the-model.md#the-model-view):
+Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and hold
+**MODEL** in the header, and the bank shows [the model view](./reading-the-model.md#the-model-view):
 
 - **A percentage** at each row’s end: the model’s guess, roughly how likely you
   are to pick this sound in a pair. Its tooltip adds the word for how sure that

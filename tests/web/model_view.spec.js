@@ -114,22 +114,25 @@ test("⌥ and an arrow move a level and never flash the model view", async ({ pa
   await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
 });
 
-test("⌥ pressed lights MODEL's LED half at the keydown, without the view, and an arrow after it puts it out", async ({ page, app }) => {
+test("⌥ pressed lights the header's LED half at the keydown, without the view, and an arrow after it puts it out", async ({ page, app }) => {
   await boot(page, app);
   await page.locator("#warm-skip").click();
-  const led = (page) => page.evaluate(() => getComputedStyle(document.querySelector("#model-btn .led")).backgroundColor);
+  // With a mouse the LED is …'s, whose menu has the model view's row.
+  const led = (page) => page.evaluate(() => getComputedStyle(document.querySelector("#more-btn .led")).backgroundColor);
+  await expect(page.locator("#more-btn .led"), "at rest … has no LED").toBeHidden();
   const rest = await led(page);
-  // The keydown and what MODEL shows, in its own task (#305): half-lit, and
+  // The keydown and what the header shows, in its own task (#305): half-lit, and
   // no view yet (that waits for the hold).
   const down = await page.evaluate(() => {
     const at = document.activeElement || document.body;
     const t0 = performance.now();
     at.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", code: "AltLeft", altKey: true, bubbles: true, cancelable: true }));
     // Read with transitions off, as the end state they are heading to.
-    const dot = document.querySelector("#model-btn .led");
+    const dot = document.querySelector("#more-btn .led");
     dot.style.transition = "none";
     const out = {
       led: getComputedStyle(dot).backgroundColor,
+      shown: dot.getClientRects().length > 0,
       view: document.body.classList.contains("model-view"),
       ms: performance.now() - t0,
     };
@@ -137,8 +140,9 @@ test("⌥ pressed lights MODEL's LED half at the keydown, without the view, and 
     return out;
   });
   expect(down.view, "the view waits for the hold").toBe(false);
-  expect(down.led, "MODEL's LED changed at the keydown").not.toBe(rest);
-  app.budget("⌥ down → MODEL's LED half-lit", down.ms, 100);
+  expect(down.shown, "the LED came up at the keydown").toBe(true);
+  expect(down.led, "half-lit").not.toBe(rest);
+  app.budget("⌥ down → the LED half-lit", down.ms, 100);
   // Held: the view, and the LED full.
   await expect(body(page)).toHaveClass(/\bmodel-view\b/);
   await expect.poll(() => led(page), { message: "held: the LED full" }).not.toBe(down.led);
@@ -150,55 +154,60 @@ test("⌥ pressed lights MODEL's LED half at the keydown, without the view, and 
     const at = document.activeElement || document.body;
     const send = (type, key, code) => at.dispatchEvent(new KeyboardEvent(type, { key, code, altKey: true, bubbles: true, cancelable: true }));
     send("keydown", "Alt", "AltLeft");
-    const armed = document.getElementById("model-btn").classList.contains("arming");
+    const armed = document.body.classList.contains("model-arming");
     send("keydown", "ArrowUp", "ArrowUp");
-    return { armed, after: document.getElementById("model-btn").classList.contains("arming") };
+    return { armed, after: document.body.classList.contains("model-arming") };
   });
   expect(chord).toEqual({ armed: true, after: false });
   await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt", code: "AltLeft", bubbles: true, cancelable: true })));
-  await expect(page.locator("#model-btn .led")).toHaveCSS("background-color", rest);
+  await expect(page.locator("#more-btn .led")).toBeHidden();
 });
 
-test("a tap on MODEL keeps the model view until a second tap or Esc; a press held on it shows it only while held", async ({ page, app }) => {
-  await boot(page, app);
-  await page.locator("#warm-skip").click();
-  const btn = page.locator("#model-btn");
-  await btn.click();
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
-  await expect(btn).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#model-tag .mt-voice")).toHaveText(/^still guessing · /);
-  // A held ⌥ and its release do not end a view that was tapped on.
-  await page.mouse.move(700, 450);
-  await page.keyboard.down("Alt");
-  // eslint-disable-next-line playwright/no-wait-for-timeout -- ⌥ held past the model view's hold, a gesture
-  await page.waitForTimeout(ALT_HELD_MS);
-  await page.keyboard.up("Alt");
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
-  await btn.click();
-  await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
-  await expect(btn).toHaveAttribute("aria-pressed", "false");
-  // Esc in a text field is the field's: Find a sound clears, and the view
-  // stays. Esc elsewhere ends it.
-  await btn.click();
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
-  await page.locator("#bank-find").fill("warm");
-  await page.locator("#bank-find").press("Escape");
-  await expect(page.locator("#bank-find")).toHaveValue("");
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
-  await page.locator("#bank-find").blur();
-  await page.keyboard.press("Escape");
-  await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
-  // Pressed and held: up while held, gone when let go, and that release is
-  // not also a tap.
-  const box = await btn.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
-  await expect(btn).toHaveAttribute("aria-pressed", "false");
-  await page.mouse.up();
-  await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
-  await app.quiet();
-  await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
+// A touch screen has no ⌥ to hold: MODEL is a button of its own there.
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("a tap on MODEL keeps the model view until a second tap or Esc; a press held on it shows it only while held", async ({ page, app }) => {
+    await boot(page, app);
+    await page.locator("#warm-skip").click();
+    const btn = page.locator("#model-btn");
+    await btn.click();
+    await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+    await expect(btn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#model-tag .mt-voice")).toHaveText(/^still guessing · /);
+    // A held ⌥ and its release do not end a view that was tapped on.
+    await page.mouse.move(700, 450);
+    await page.keyboard.down("Alt");
+    // eslint-disable-next-line playwright/no-wait-for-timeout -- ⌥ held past the model view's hold, a gesture
+    await page.waitForTimeout(ALT_HELD_MS);
+    await page.keyboard.up("Alt");
+    await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+    await btn.click();
+    await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
+    await expect(btn).toHaveAttribute("aria-pressed", "false");
+    // Esc in a text field is the field's: Find a sound clears, and the view
+    // stays. Esc elsewhere ends it.
+    await btn.click();
+    await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+    await page.locator("#bank-find").fill("warm");
+    await page.locator("#bank-find").press("Escape");
+    await expect(page.locator("#bank-find")).toHaveValue("");
+    await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+    await page.locator("#bank-find").blur();
+    await page.keyboard.press("Escape");
+    await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
+    // Pressed and held: up while held, gone when let go, and that release is
+    // not also a tap.
+    const box = await btn.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+    await expect(btn).toHaveAttribute("aria-pressed", "false");
+    await page.mouse.up();
+    await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
+    await app.quiet();
+    await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
+  });
 });
 
 test("a text field and a modal dialog keep ⌥, and the window going away ends a held model view", async ({ page, app }) => {
@@ -349,8 +358,7 @@ test("in PATCH Esc closes what is nearer before it ends a tapped model view, and
   await page.locator(".bank-item", { hasText: "Reese" }).first().click();
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("Reese", { timeout }), { ms: 60_000 });
   const btn = page.locator("#model-btn");
-  await btn.click();
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+  await modelView(page);
   // The selection goes first, the view stays. The press is aimed at the
   // rack at rest: the name changes as Reese lands, while the camera is
   // still on its way from the last sound's fit and that sound's plates are
@@ -376,9 +384,8 @@ test("in PATCH Esc closes what is nearer before it ends a tapped model view, and
   await page.keyboard.press("Escape");
   await expect(body(page)).not.toHaveClass(/\bmodel-view\b/);
   expect(await page.evaluate(() => localStorage.getItem("auracle-model-view"))).toBe("0");
-  // Tapped on, and the page reloaded: still up, as a tap (MODEL pressed).
-  await btn.click();
-  await expect(body(page)).toHaveClass(/\bmodel-view\b/);
+  // Kept on, and the page reloaded: still up, as a tap (MODEL pressed).
+  await modelView(page);
   await app.reload();
   await expect(body(page)).toHaveClass(/\bmodel-view\b/);
   await expect(btn).toHaveAttribute("aria-pressed", "true");
