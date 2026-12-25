@@ -280,9 +280,8 @@ changed under your hands since the press: you're still on the sound ⚡
 started from, unedited, you haven't opened another, and nothing is sounding
 (no notes held or latched by HOLD or the arp, no ▶ phrase playing, no input
 you're monitoring).
-Otherwise it waits at the top of the bank, and its toast says why (*your
-edits are still open*, *Soft Pad is still the sound in hand*, *what you’re
-playing goes on*) with an **OPEN IT** button.
+Otherwise it waits at the top of the bank, and its toast says so (*⚡ bred
+Glass Pad II. It’s at the top of the pool.*) with an **OPEN IT** button.
 
 ⚡ and **EVOLVE POOL** take turns. While a generation breeds, ⚡ is disabled
 and its tooltip says why; while ⚡ walks, EVOLVE POOL waits the same way.
