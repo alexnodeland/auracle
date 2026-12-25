@@ -36,6 +36,8 @@ const unheardOnMap = (page) =>
  *  its own sound back, and the render waited for never came (#651). */
 const pressAndRead = (page, sel, style = null) =>
   page.evaluate(([sel, style]) => {
+    // The ring: a button's own edge, or an outline round a style's bare ▶.
+    const ring = (e) => { const s = getComputedStyle(e); return [s.borderTopStyle, s.outlineStyle].find((x) => x === "dotted") || "none"; };
     if (style) {
       const T = window.__tap;
       const styles = JSON.parse(JSON.stringify(T.facts.views.styles));
@@ -43,10 +45,10 @@ const pressAndRead = (page, sel, style = null) =>
       T.inject({ type: "styles", styles, observations: (T.facts.status && T.facts.status.observations) || 0 });
     }
     const b = document.querySelector(sel);
-    const before = getComputedStyle(b).outlineStyle;
+    const before = ring(b);
     const t0 = performance.now();
     b.click();
-    return { before, after: getComputedStyle(b).outlineStyle, pending: b.classList.contains("pending"), ms: performance.now() - t0 };
+    return { before, after: ring(b), pending: b.classList.contains("pending"), ms: performance.now() - t0 };
   }, [sel, style]);
 
 /** Let the held replies through, and read `sel` in the same task. */

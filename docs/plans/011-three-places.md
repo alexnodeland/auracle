@@ -31,7 +31,7 @@ alone until then.
 | 0 | Specs, film scripts and screenshots change level through one helper; toast lanes come from one list | No spec outside the navigation ones names `.rail-stop`; nothing a player sees changes |
 | 1a | The parts, plain and glass, on a specimen page of their own, with the frame-time page | The parts pass the checks below; the app is untouched |
 | 1b | The text buttons and every Close, from the parts | Six near-copies and eight Closes are one each: `.btn.text` and `.btn.close` in `parts.css`, held by `small_buttons.spec.js` and `one-close.test.mjs`. Their words keep their capitals (`.btn.caps`) until their screen's own step |
-| 1c | The raised and outlined buttons | Each paints at most 36 px |
+| 1c | The raised and outlined buttons | Each paints 28 to 36 px and answers a finger over 44, and one at most is filled on a screen: `.btn.flat`, `.btn.go` and `.btn.split` in `parts.css`, held by `raised_buttons.spec.js` and `one-button.test.mjs`. The four old kinds are gone; XY, stage mode and share keep their look until 1d, RECORD AGAIN until 1e |
 | 1d | The round buttons and segmented switches | |
 | 1e | The rows in the sounds list | |
 | 2a | The header: the sound's capsule, what is running with its Stop, Find, the … menus | The menu bar is gone, and each of its rows has its new home |

@@ -1,5 +1,6 @@
 // What a screen's buttons paint and what a finger has of each, read in the
-// page, for the specs that hold them (small_buttons, raised_buttons).
+// page, for the specs that hold them (small_buttons, raised_buttons), and of a
+// panel's controls whatever they are (keys_touch).
 // Not a spec: `playwright.config.js` matches `*.spec.js` only.
 
 /** What is wrong with the buttons on the screen now, which there are, and which
@@ -11,9 +12,21 @@ const SMALL = () => {
   const middle = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   /** The panel it is in: what floats over the page, or the page. */
   const panel = (e) => { let p = e.parentElement; while (p && !["fixed", "absolute"].includes(getComputedStyle(p).position)) p = p.parentElement; return p; };
-  /** On the screen, and no sheet, nor what each generation did, over any of
-   *  what is painted. */
+  /** Whether what it stands in is scrolled past part of it: it is to be scrolled
+   *  to first, and looked at there. */
+  const scrolledPast = (e) => {
+    const r = e.getBoundingClientRect();
+    for (let p = e.parentElement; p; p = p.parentElement) {
+      if (p.scrollHeight <= p.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
+      const q = p.getBoundingClientRect();
+      if (r.bottom > q.bottom + 0.5 || r.top < q.top - 0.5) return true;
+    }
+    return false;
+  };
+  /** On the screen, whole, and no sheet, nor what each generation did, over
+   *  any of what is painted. */
   const shown = (e) => {
+    if (scrolledPast(e)) return false;
     if (!e.getClientRects().length || !e.contains(document.elementFromPoint(...middle(e)))) return false;
     const r = e.getBoundingClientRect(), [x, y] = middle(e);
     const sheet = (o) => { while (o && getComputedStyle(o).position !== "fixed" && o.id !== "lineage-pop") o = o.parentElement; return o; };
@@ -72,4 +85,17 @@ const SMALL = () => {
   };
 };
 
-module.exports = { SMALL };
+/** Which of the controls on the screen that `q` names answer a finger over
+ *  less than 44 px, across or down, through their middles, each scrolled to
+ *  first: by where a press lands, not by the box, which a small control
+ *  answers round (parts.css). A press is taken to a whole pixel, so 43 of the
+ *  44 is all of it. */
+const UNDER_A_FINGER = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).flatMap((e) => {
+  e.scrollIntoView({ block: "nearest" });
+  const r = e.getBoundingClientRect(), [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+  const run = (dx, dy) => { let n = 0; while (n < 44 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n += 0.5; return n; };
+  const [across, down] = [run(1, 0) + run(-1, 0), run(0, 1) + run(0, -1)];
+  return across < 43 || down < 43 ? [`${e.id ? `#${e.id}` : e.className} answers ${across} × ${down} px`] : [];
+});
+
+module.exports = { SMALL, UNDER_A_FINGER };

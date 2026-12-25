@@ -178,9 +178,13 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await goLevel(page, "learning");
       await page.locator('#view-learning [role=tab][data-pane="weighs"]').tap();
       await look("LEARNING", "md-math-btn");
-      for (const [label, panel, close] of [["Scope & analyzer…", "#scope-panel", "scope-close"], ["Download as a picture…", "#image-panel", "image-close"]]) {
+      for (const [label, panel, close, ...foot] of [["Scope & analyzer…", "#scope-panel", "scope-close"], ["Download as a picture…", "#image-panel", "image-close", "ix-go"]]) {
         await runCommand(page, label);
         await look(label, close);
+        // A short screen shows the panel's head, and scrolls to the rest.
+        await page.locator(panel).evaluate((p) => p.scrollTo({ top: p.scrollHeight, behavior: "instant" }));
+        await look(`${label} its foot`, ...foot);
+        await page.locator(panel).evaluate((p) => p.scrollTo({ top: 0, behavior: "instant" }));
         await press(`#${close}`);
         await expect(page.locator(panel)).toBeHidden();
       }

@@ -204,14 +204,15 @@ html.glass {
 .btn.go.untaught { background: none; border: 1px dashed var(--phos-b-dim); color: var(--phos-b); box-shadow: var(--ring); }
 /* At work: its own progress bar, whose fill its screen draws. */
 .btn.go.breeding { background: var(--panel-hi); border: 1px solid var(--white-13); color: var(--phos-b); }
-.btn:is([aria-pressed="true"], .playing) { color: var(--phos-a); border-color: var(--phos-a-dim); }
+.btn:is([aria-pressed="true"], .playing, .lit) { color: var(--phos-a); border-color: var(--phos-a-dim); }
 /* Its sound is still rendering; and pressed while it is: it plays when it
    comes. */
 .btn.rendering { color: var(--phos-a-dim); }
 .btn.pending { color: var(--phos-b); border: 1px dotted var(--phos-b); }
-/* The line under a button that is on, plays or has opened something, a half
+/* The line under a button that is on (`.lit`: what it opens holds something
+   that is), plays or has opened something, a half
    that is pressed and the place you are at: 3:1 against everything behind it. */
-.btn:is([aria-pressed="true"], .playing)::before, .btn:not(.fold)[aria-expanded="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
+.btn:is([aria-pressed="true"], .playing, .lit)::before, .btn:not(.fold)[aria-expanded="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -221,7 +222,7 @@ html.glass {
   border-top: 2px solid currentColor;
   border-radius: 1px;
 }
-.btn:not(.text, .small):is([aria-pressed="true"], [aria-expanded="true"], .playing)::before { bottom: 4px; }
+.btn:not(.text, .small):is([aria-pressed="true"], [aria-expanded="true"], .playing, .lit)::before { bottom: 4px; }
 /* style.css lifts what holds a state over the app's toasts. A part stays in
    the layer its screen puts it in. */
 .btn[aria-pressed], .segment button[aria-pressed] { z-index: auto; }
@@ -433,11 +434,11 @@ html.glass {
   .btn:is(.small, .close)::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
   /* On a panel a word is a finger wide itself, so two can stand side by side. */
   .btn:is(.flat, .go):not(.round) { min-width: var(--reach); }
-  .btn:is(.flat, .go):not(.round)::after { inset-inline: -1px; }
+  .btn:is(.flat, .go):not(.round)::after { inset-inline: 0; }
   /* Nothing is drawn round its words, so its width can be a finger's own, and
      two of them can stand side by side. */
   .btn.text { min-width: var(--reach); }
-  .btn.text::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px) -1px; }
+  .btn.text::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px) 0; }
   .btn kbd { display: none; }
   .group:has(> .btn:is(.small, .close)) { gap: calc(var(--reach) - var(--ctl-s)); }
   .segment button::after, .places button::after {

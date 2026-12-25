@@ -81,8 +81,12 @@ for (const [device, [width, height], use] of sizes) {
       await press("#hold-btn");
       await look("how the keys play", await page.evaluate(() => { const b = document.querySelector(".pf-pads .btn.go"), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) ? "Next" : "");
       expect(await page.locator("#hold-btn").evaluate((e) => getComputedStyle(e, "::before").borderTopStyle), "the line under what is on").toBe("solid");
+      await press("#keys-btn");
+      expect(await page.locator("#keys-btn").evaluate((e) => getComputedStyle(e, "::before").borderTopStyle), "the line under KEYS ⋯, shut, while HOLD is on").toBe("solid");
+      await press("#keys-btn");
       await press("#hold-btn");
       await keysPanel(page, phone, false);
+      expect(await page.locator("#keys-btn").evaluate((e) => getComputedStyle(e, "::before").content), "no line under it with nothing on").toBe("none");
 
       await goLevel(page, "patch");
       await rackAtRest(page);

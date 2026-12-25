@@ -67,9 +67,8 @@ engine's record of that breeding, so it shows at rest. Edit the sound and it
 goes, since the patch is no longer the one that was bred; **undo to as
 opened** brings it back.
 
-**What to do next,** a small amber line at the head's top right (a button 44 px
-tall on a touch screen, beside the name on a phone), and pressing it does the
-step it names:
+**What to do next,** a small amber line at the head's top right (beside the
+name on a phone), and pressing it does the step it names:
 
 - *Teach it your taste: 6 quick picks ▸* before your first pick, and *3 more
   picks and it refits ▸* until the first refit, both taking you to EVOLVE.

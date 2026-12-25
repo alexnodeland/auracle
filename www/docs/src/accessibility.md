@@ -261,14 +261,15 @@ On a phone held upright:
   **TAUGHT** at four figures. Nothing in the bar overlaps, and nothing in
   it moves as the instrument starts, as a job starts or ends, or as the
   sheet opens.
-- In the levels, the bank and the keys, every button, tab and field is at
-  least 44 px each way, a finger's size. Two things are the exception: what is
-  drawn on the rack at its zoom (a tapped module opens its settings in a
-  sheet), and a bank row's actions and stars, which are 44 px tall and as wide
-  as the row can share among them: down to 39 px for a row's four and 31 px for
-  a bred sound's five on a tablet in its narrowest bank, and 32 px for a
-  phone's five stars, so a name keeps some room. The octave's two keys are arrows (a phone has no Z and X to
-  print).
+- In the levels, the bank and the keys, every button, tab and field answers a
+  finger over at least 44 px each way, and the next one's middle is as far
+  away; a button is drawn smaller than that, 28 to 36 px tall. Two things are
+  the exception: what is drawn on the rack at its zoom (a tapped module opens
+  its settings in a sheet), and a bank row's actions and stars, which are 44 px
+  tall and as wide as the row can share among them: down to 39 px for a row's
+  four and 31 px for a bred sound's five on a tablet in its narrowest bank, and
+  32 px for a phone's five stars, so a name keeps some room. The octave's two
+  keys are arrows (a phone has no Z and X to print).
 
 On a phone on its side, the levels stay at the right edge with the keys'
 button (a small keybed) under them, and the keys come up from the bottom in

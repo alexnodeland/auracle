@@ -2195,7 +2195,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .duel-well > .readout { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s2); z-index: 2; }
 .duel-well > .style-badge { position: absolute; left: var(--s7); top: var(--s3); z-index: 2; }
 .duel-corner { position: absolute; top: var(--s3); right: var(--s3); display: flex; gap: var(--s2); z-index: 3; }
-.duel-corner .btn { font-size: var(--t-value); }
+.duel-corner .btn { gap: var(--s1); font-size: var(--t-value); line-height: 1.2; } /* its arrow and its word on one line */
 .duel-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); min-width: 0; }
 .duel-who { min-width: 0; display: grid; gap: var(--s1); }
 .duel-fam { font-family: var(--font-silk); font-size: var(--t-body); color: var(--silk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4819,13 +4819,14 @@ html:not(.engineer) .dn-sig { display: none; }
 #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after {
   margin-left: var(--s2);
   font-family: var(--font-mono);
+  font-weight: 400; /* the face a phone has loaded: the heavier came late and moved the bar */
   font-size: var(--t-value);
   letter-spacing: 0;
   text-transform: none;
   color: var(--silk);
 }
 /* On a phone on its side what came back stands under the count, inside the
-   button's 44 px: on one line the bar and STOP took 343 px of the foot, and
+   button's 36 px: on one line the bar and STOP took 343 px of the foot, and
    left a pick's receipt no room between the buttons on an iPhone with a
    notch (630 px between its insets and the levels' stops). */
 @media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
@@ -4833,17 +4834,18 @@ html:not(.engineer) .dn-sig { display: none; }
   #evolve-btn.breeding :is(.eb-line, .eb-room) { display: grid; justify-items: center; }
   #evolve-btn.breeding .eb-said, #evolve-btn.breeding .eb-room::after { margin-left: 0; }
 }
-/* Upright the bar has its half of the foot beside STOP, whatever it says: 91
-   to 132 px. On one line it was cut off a word after the count, and STOP
-   stood half past the screen's edge. What came back stands under the count
-   there too, over two small lines, in the same 44 px, and
-   STOP is no wider than a finger needs: on a 320 px screen the longest line
-   (rated below) is 73 to 77 px, and beside a wider STOP the bar was 75. */
+/* Upright the bar has its half of the foot beside STOP, whatever it says. On
+   one line it was cut off a word after the count, and STOP stood half past
+   the screen's edge. What came back stands under the count there too, on one
+   small line in the count's own face: the bar is 36 px tall, and in the
+   reading's wider face the longest (rated below the pool) took two lines and
+   was cut. The foot keeps it 124 px or more on the narrowest phone
+   (`.ev-foot`), and STOP is no wider than a finger needs. */
 @media (max-width: 700px) and (min-height: 501px) {
   .evolve-wrap .evolve-stop { padding-inline: var(--s1); }
   #evolve-btn.breeding { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0; line-height: 1.1; letter-spacing: 0.02em; }
   #evolve-btn.breeding .eb-line { display: grid; justify-items: center; white-space: normal; text-align: center; text-wrap: balance; }
-  #evolve-btn.breeding .eb-said { margin-left: 0; font-size: var(--t-label); letter-spacing: 0; text-wrap: balance; }
+  #evolve-btn.breeding .eb-said { margin-left: 0; font-family: inherit; font-size: var(--t-label); letter-spacing: 0; }
   #evolve-btn.breeding .eb-room { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #evolve-btn.breeding .eb-fill { transition: none; } }
@@ -6515,6 +6517,7 @@ html.st-on .alarm { z-index: 97; }
 .keys-say {
   display: none;
   font-family: var(--font-mono);
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -8426,7 +8429,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-row { flex: 1 1 0; min-height: 0; }
   .duel-card { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
   .duel-well { height: auto; min-height: 96px; }
-  .duel-corner .btn { padding-inline: var(--s1); }
+  .duel-corner .btn { padding-inline: var(--s2); }
   .ev-map { height: clamp(56px, 9dvh, 96px); }
   /* The foot on one line: another pair and its rule, then EVOLVE POOL and
      what each generation did. */
@@ -8688,7 +8691,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .toast {
     max-width: 100%;
     flex-wrap: wrap;
-    gap: var(--s1) var(--s2);
     padding: var(--s1) var(--s3);
     border-radius: var(--r2);
     font-size: var(--t-value);
@@ -8704,7 +8706,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     overflow: hidden;
     text-wrap: pretty;
   }
-  .toast-undo { margin-left: auto; }
+  /* A finger's room round the action, inside the banner: a browser gives a
+     touch some 10 px toward a button near it, so with the action close under
+     one line of words a swipe on the words was the action's. */
+  .toast { gap: var(--s2); }
+  .toast-undo { margin: 3px 0 3px auto; }
   .toast-stack { flex: none; }
   /* The counter keeps to the words' row where it has room (the words keep
      9em beside the action): on a row of its own it made the banner a row
@@ -9194,7 +9200,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #arp-chip { display: none; }
   .midi-ind { width: 48px; padding: 0; }
   #keys-btn { width: 66px; padding-left: 0; padding-right: 0; }
-  .keys-say { display: grid; justify-items: center; }
+  /* With what the arp is set to under its name, three lines in 36 px; the
+     words say it is on, so no line under them does. */
+  #keys-btn:has(> .keys-say:not(.hidden)) { flex-direction: column; gap: 0; height: var(--ctl); line-height: 1; }
+  #keys-btn:has(> .keys-say:not(.hidden))::before { content: none; }
+  .keys-say { display: grid; justify-items: center; line-height: 1; }
 }
 /* A phone held upright: the keybed the screen's whole width, edge to edge,
    so one octave's white keys are a finger wide down to a 360 px phone
@@ -9421,8 +9431,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   /* EVOLVE's foot, one block: ANOTHER PAIR and EVOLVE POOL the same height
      on one row; under them how the pair was dealt beside what each
-     generation did, each in its half, with no band between. */
-  .ev-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "deal evolve" "rule lineage" "pred pred"; row-gap: var(--s1); column-gap: var(--s2); align-items: center; }
+     generation did, each in its half (EVOLVE POOL's no less than its bar and
+     STOP take, 172 px), with no band between. */
+  .ev-foot { grid-template-columns: minmax(0, 1fr) minmax(172px, 1fr); grid-template-areas: "deal evolve" "rule lineage" "pred pred"; row-gap: var(--s1); column-gap: var(--s2); align-items: center; }
   .ev-foot #skip-duel { justify-self: stretch; }
   .ev-foot .evolve-wrap { justify-self: stretch; display: flex; }
   .ev-foot #evolve-btn { flex: 1 1 auto; }
@@ -9471,6 +9482,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    changes them. */
 @media (pointer: coarse) {
   .pt-head .nextstep { overflow: visible; margin-bottom: var(--s2); } /* a finger's room, not cut, and clear of the acts' under it */
+}
+@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
+  .pt-head .nextstep { margin-bottom: 0; } /* the acts are over it there */
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .pt-head .nextstep {
