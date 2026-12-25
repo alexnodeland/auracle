@@ -33,8 +33,8 @@ name: CI
 #   (mutants.yml), puts the PR in the merge queue (.mergify.yml's queue
 #   conditions). It is not the whole gate.
 # - The merge queue's run (Mergify's draft PR, from a branch under
-#   mergify/merge-queue/: .mergify.yml) is the FULL GATE, about twelve
-#   minutes: everything, the browser tier on twelve runners, but for the
+#   mergify/merge-queue/: .mergify.yml) is the FULL GATE, about fourteen
+#   minutes: everything, the browser tier on sixteen runners or so, but for the
 #   browser tier and Coverage where these files already passed them (#581). It
 #   tests the tree that lands, up to three queued PRs at once (a release PR
 #   alone), and its `Full gate` job is the check the queue merges on.
@@ -194,11 +194,12 @@ jobs:
           # The merge base has to be reachable to diff against it.
           fetch-depth: 0
 
-      # Main's browser times, which size a PR's burn-in (tests/web/burnin.mjs):
-      # the cache the Browser job deals from (.github/actions/browser-timings).
-      # None (evicted, the first run) weighs every test the same.
-      - name: Main's browser times, for the burn-in
-        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'mergify/merge-queue/')
+      # Main's browser times, which size the browser tier (tests/web/shard.mjs
+      # `size`) and a PR's burn-in (tests/web/burnin.mjs): the cache the
+      # Browser job deals from (.github/actions/browser-timings). None
+      # (evicted, the first run) is sixteen runners, and weighs every test the
+      # same.
+      - name: Main's browser times, to count the runners by
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -217,7 +218,10 @@ jobs:
         run: |
           set -euo pipefail
           one='["1/1"]'
-          twelve='["1/12","2/12","3/12","4/12","5/12","6/12","7/12","8/12","9/12","10/12","11/12","12/12"]'
+          runners() { echo "[$(seq 1 "$1" | sed "s#.*#\"&/$1\"#" | paste -sd, -)]"; }
+          # The whole browser tier, on as many runners as main's times ask
+          # for (tests/web/shard.mjs `size`), or sixteen if it can't say.
+          whole="$(runners "$(cd tests/web && node shard.mjs size --timings timings-fast.json || echo 16)")"
           # Every lane writes every output. The browser job's matrix is read
           # even when the job is skipped, and an empty one is an error.
           full() {
@@ -229,7 +233,7 @@ jobs:
               echo "smoke=false"
               echo "worker=true"
               echo "specs="
-              echo "browser_matrix=$twelve"
+              echo "browser_matrix=$whole"
               echo "burnin=false"
               echo "burnin_specs="
               echo "burnin_matrix=$one"
@@ -269,7 +273,7 @@ jobs:
                   echo "smoke=false"
                   echo "worker=false"
                   echo "specs="
-                  echo "browser_matrix=$twelve"
+                  echo "browser_matrix=$whole"
                   echo "burnin=false"
                   echo "burnin_specs="
                   echo "burnin_matrix=$one"
@@ -400,8 +404,8 @@ jobs:
               [ "$n" -gt 4 ] && n=4
             fi
           fi
-          matrix="[$(seq 1 "$n" | sed "s#.*#\"&/$n\"#" | paste -sd, -)]"
-          burnin_matrix="[$(seq 1 "$bn" | sed "s#.*#\"&/$bn\"#" | paste -sd, -)]"
+          matrix="$(runners "$n")"
+          burnin_matrix="$(runners "$bn")"
 
           {
             echo "rust=$rust"
@@ -1089,15 +1093,18 @@ jobs:
   # @quarantine, against the engine What changed built or restored; in a
   # PR's fast lane, only the specs the change reaches (the changes job).
   #
-  # About 75 minutes of test time in one worker (main at 42bd322, 284 tests,
-  # a fresh boot each). tests/web/shard.mjs deals them to twelve runners by
-  # main's last timings, longest first, so each is planned at about 6
-  # minutes: with Playwright's own split by count, five runners took from 9
-  # to 19. Twelve, not eight: simulated with the runners' observed spread of
-  # speeds, eight finish the tier in a median 13.1 minutes and twelve in 9.4
-  # (#177 § 3.1). The count is fixed and raised by hand. The queue's run at
-  # its widest holds 18 runners, in its first minutes (these twelve,
-  # Coverage, Site, Worker protocol, Lint, Web and the Doctests), then 13
+  # About 150 minutes of test time in one worker (895 tests on 2026-12-25, a
+  # fresh boot each). tests/web/shard.mjs deals them to its runners by
+  # main's last timings, longest first, so they end together: with
+  # Playwright's own split by count, five runners took from 9 to 19 minutes.
+  # What changed counts the runners by the same timings (shard.mjs `size`):
+  # as many as keep each under nine and a half planned minutes, sixteen
+  # then, twenty at most. The count was twelve, raised by hand, until the
+  # tier doubled in December 2026: each was planned at 12.5 minutes and took
+  # 10 to 15, by the machine it drew, against a cut at 14, and #738 left the
+  # queue with no test failed. The queue's run at
+  # its widest holds 22 runners, in its first minutes (these sixteen,
+  # Coverage, Site, Worker protocol, Lint, Web and the Doctests), then 17
   # once the short ones are done; a PR's fast lane holds at most four
   # browser runners, thirteen in all (testing.md § CI tiers, Runners, does
   # the sums).
@@ -1122,7 +1129,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.changes.outputs.playwright }}-noble
       options: --ipc=host --init
-    # The planned ~6 minutes and room. AURACLE_GLOBAL_TIMEOUT_MIN is
+    # The planned 9.5 minutes at most and room. AURACLE_GLOBAL_TIMEOUT_MIN is
     # Playwright's global timeout (tests/web/playwright.config.js), five
     # minutes under the job's limit for the setup (the image's pull, which
     # only this limit bounds, and npm ci, cut at three) and the upload. A
@@ -1136,7 +1143,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Twelve, or in a PR's fast lane one per spec file the change
+        # The whole tier's (sixteen or so), or in a PR's fast lane one per spec file the change
         # reaches, up to four (the changes job).
         shard: ${{ fromJSON(needs.changes.outputs.browser_matrix) }}
     steps:
@@ -1344,7 +1351,7 @@ jobs:
 
       # A record of each class of job that passed in full on these inputs
       # (#581), named by its key (What changed's keys step): Lint, the
-      # Doctests and Coverage (`rust`); the whole browser tier, all twelve
+      # Doctests and Coverage (`rust`); the whole browser tier, all its
       # runners and not a fast lane's few specs (`browser`); Worker protocol
       # (`worker`); Web (`web`); Site (`site`); and all of them (`tree`).
       # From a PR's own run and the queue's, from this repository; what a

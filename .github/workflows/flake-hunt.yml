@@ -42,7 +42,7 @@ name: Flake hunt
 # `max-parallel`, in dev-check):
 #
 # 1. the engine, one runner;
-# 2. the hunt's twelve runners, three at a time: about 70 minutes;
+# 2. the hunt's twelve runners, three at a time: about two and a half hours;
 # 3. the hunt's report, then the flakes it files (two at a time) beside
 #    what no test accounts for;
 # 4. the speed budgets' thirteen runners, three at a time: about 70
@@ -50,7 +50,9 @@ name: Flake hunt
 # 5. their report, Touch in WebKit and the audio thread's budget, side by
 #    side, then the budgets' filing.
 #
-# About two and a half hours from the engine to the last job, on the job
+# About four hours from the engine to the last job since the fast tier
+# doubled in December 2026 (a hunt's runner is planned at about 37 minutes);
+# before that two and a half, on the job
 # times of 2026-11-01 (the hunt's runners 14 to 22 minutes each, the
 # budgets' 11 to 19, Touch in WebKit 8, about 25 since shell_phone took on
 # more sizes in 2026-12), and longer on a night a stage
@@ -110,11 +112,12 @@ jobs:
           tier: perf
           seed: fast slow
 
-  # The gate's twelve shards, each run three times over: about seventeen
-  # minutes a shard (14 to 22 on 2026-11-01), so the job limit leaves room
+  # The gate's tests in twelve shards, each run three times over: planned at
+  # about 37 minutes a shard (895 tests on 2026-12-25; 15 to 24 the night
+  # before, when there were 528), so the job limit leaves room
   # for a slow runner. Three at a time (`max-parallel`), the workflow's
-  # whole share (the header says why): four rounds, about 70 minutes. Wider
-  # would be over sooner but hold more of the account's 20 while PRs are
+  # whole share (the header says why): four rounds, about two and a half
+  # hours. Wider would be over sooner but hold more of the account's 40 while PRs are
   # queued (slow-suite.yml counts the lanes'). Search health's three long
   # jobs (cron 04:20 UTC, as late as this one) can run beside its first hour
   # on a night main moved; the Slow suite's nightly run (04:23 UTC, about
@@ -133,9 +136,9 @@ jobs:
     # shard interrupts the run a minute before it, so a shard that runs long
     # still reports its tests and the one it was running (ci.yml's browser
     # job says why). The two numbers move together.
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
-      AURACLE_GLOBAL_TIMEOUT_MIN: 40
+      AURACLE_GLOBAL_TIMEOUT_MIN: 60
     strategy:
       fail-fast: false
       max-parallel: 3
