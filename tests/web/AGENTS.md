@@ -84,10 +84,11 @@ make browser-slow   # --grep "@slow|@quarantine"
 On a workstation, run the specs your change reaches and let CI run the rest:
 the merge queue's run is the gate, and it runs them twelve wide. `make
 browser-changed` runs the specs changed against `origin/main`, the specs of
-a changed helper (or of data one requires, such as `profiles.json`), and the
-specs named for a changed app module, as a PR's
-fast lane in CI picks them (`changed.mjs`). Locally it also follows the
-views (`changed.mjs --views`):
+a changed helper (or of data one requires, such as `profiles.json`), the
+specs named for a changed app module, and for a helper every view is made with
+(`dom.js`, `ink.js`, `num.js`) each view's sample and `boot_modules.spec.js`,
+as a PR's fast lane in CI picks them (`changed.mjs`). Locally it also follows
+the views (`changed.mjs --views`):
 
 - **`main.js`:** the specs of each view its changed lines are drawn in
   (PERFORM, PATCH, EVOLVE, TASTE, the bank, the shell), told by the section
@@ -554,5 +555,6 @@ misread the fixture's own names, and their fixes would break the test:
 
 Never run `eslint --fix` over the specs wholesale: a fix rewrites code no
 one has read. The `.mjs` files (`shard.mjs`, `changed.mjs` and its tests,
-the lint's own) are Node tools: parsed, and held to the comment rules, and
+`moved.mjs`, which shows that code moved out of `main.js` only moved, the
+lint's own) are Node tools: parsed, and held to the comment rules, and
 nothing else.

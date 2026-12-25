@@ -9,10 +9,10 @@
 // the same file, kept by the browser on its own terms, so an update could
 // leave an old copy drawing the faces.
 //
-// The first is held where it can be seen: taste-geom.js is the first module
-// main.js asks for, and its reply is not sent until words.js, the second, has
-// been asked for. Asked one at a time, words.js is never asked for while
-// taste-geom.js waits, and the wait runs out.
+// The first is held where it can be seen: taste-geom.js's reply is not sent
+// until words.js, the next in main.js's list, has been asked for. Asked one at
+// a time, words.js is never asked for while taste-geom.js waits, and the wait
+// runs out.
 const { test, expect } = require("./fixtures");
 
 test("boot asks for its modules together, and each once under the build's stamp", async ({ page, app }) => {
