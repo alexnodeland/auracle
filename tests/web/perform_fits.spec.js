@@ -308,7 +308,8 @@ const LISTENING_MEETS = () => {
 /** The names in the row over PERFORM's controls (its two tabs, ARRANGE and
  *  HOW IT WORKS) that are cut: by their own box, or by the column's edge. The
  *  words are measured, not what scrolls: that counts a small button's touch
- *  area, which is past its box by design (parts.css). */
+ *  area, which is past its box by design (parts.css). A line stands 2 px or more
+ *  taller than its capitals. */
 const HEAD_CUT = () => {
   const edge = document.querySelector(".pf-right").getBoundingClientRect().right;
   const out = [];
@@ -317,7 +318,7 @@ const HEAD_CUT = () => {
     const box = b.getBoundingClientRect(), words = document.createRange();
     words.selectNodeContents(b);
     const w = words.getBoundingClientRect();
-    if (w.left < box.left - 0.5 || w.right > box.right + 0.5 || w.height > box.height + 0.5 || w.right > edge + 0.5) out.push(`${b.textContent}: ${Math.round(w.width)} × ${Math.round(w.height)} in ${Math.round(box.width)} × ${Math.round(box.height)}, to ${Math.round(w.right)} of ${Math.round(edge)}`);
+    if (w.left < box.left - 0.5 || w.right > box.right + 0.5 || w.height > box.height + 2 || w.right > edge + 0.5) out.push(`${b.textContent}: ${Math.round(w.width)} × ${Math.round(w.height)} in ${Math.round(box.width)} × ${Math.round(box.height)}, to ${Math.round(w.right)} of ${Math.round(edge)}`);
   }
   return out;
 };
