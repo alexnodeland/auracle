@@ -25,7 +25,7 @@
 // - One thing at a time has the well's top line there, whole at its start:
 //   what is in hand, else the answer for a place asked about, else the
 //   selected module, else the model's guess. What a finger presses on it (the
-//   two ✕, and ▶ of what is in hand) answers 44 px each way around where it is
+//   two ×, and ▶ of what is in hand) answers 44 px each way around where it is
 //   drawn, with nothing scrolled to bring it there, and the price of what is
 //   in hand is whole beside them.
 // - The model's guess is a live region whatever has that line, so a new one is
@@ -47,6 +47,7 @@
 const { test, expect, goLevel, modelView } = require("./fixtures");
 const { LONG_CHAIN, openPatchFile, openPreset, rackAtRest, drawnGuess, onTopLine } = require("./patch_page");
 const { SCREENS, TOUCH, MOUSE } = require("./screens");
+const { pressed } = require("./pressed");
 
 /** A session that has learned something, with a patch far wider than the
  *  well on the bench and the model's guess drawn. */
@@ -258,19 +259,6 @@ async function withKeys(page, [width, height]) {
   return { ...up, next: !!next && next.height >= 44 };
 }
 
-/** How far a press reaches the control `q`, in px across and down through its
- *  middle, where it is drawn now: nothing is scrolled to bring it in, as
- *  Playwright's own click would. 0 where something else is there. */
-const pressed = (page, q) => page.evaluate((sel) => {
-  const e = document.querySelector(sel);
-  const r = e?.getBoundingClientRect();
-  if (!r?.width) return [0, 0];
-  const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-  const hit = (dx, dy) => e.contains(document.elementFromPoint(x + dx, y + dy));
-  const run = (dx, dy) => { let n = 0; while (n < 100 && hit(dx * n, dy * n)) n += 0.5; return n; };
-  return [[1, 0], [0, 1]].map(([dx, dy]) => Math.round(run(dx, dy) + run(-dx, -dy) - 0.5));
-}, q);
-
 /** Press it there, as a finger or a mouse would. */
 async function pressAt(page, q) {
   expect(Math.min(...(await pressed(page, q))), `${q} answers a press where it is drawn, in px`).toBeGreaterThan(0);
@@ -279,7 +267,7 @@ async function pressAt(page, q) {
 }
 
 /** Whether words of what is in hand are drawn whole: on its line, before its
- *  ✕, and not cut in their own box. */
+ *  ×, and not cut in their own box. */
 const whole = (page, q) => page.evaluate((sel) => {
   const [e, line] = [document.querySelector(sel), document.getElementById("pick-chip")];
   const [r, l] = [e.getBoundingClientRect(), line.getBoundingClientRect()];

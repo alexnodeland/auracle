@@ -71,8 +71,9 @@ browser spec by name, a film.
   `npm ci` in `tests/web` once (it says so when that is missing).
 - A user-visible change also needs its descriptions updated (`truth-pass`)
   and a changelog entry as `changelog.d/<topic>.md` (`changelog`).
-- `apps/web/style.css` or `main.js` changed: nothing to bump. The site and
-  the bundle stamp them with their content hashes (`www/stamppage.py`).
+- `apps/web/style.css`, `parts.css` or `main.js` changed: nothing to bump. The
+  site and the bundle stamp them with their content hashes
+  (`www/stamppage.py`).
 
 ## Reporting
 

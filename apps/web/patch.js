@@ -728,12 +728,12 @@ export function createPatch(host) {
     // keyboard's is Esc on the ghost); not the ghost's ×, which skips its
     // kind of module for that place.
     const back = () => el("button", {
-      class: "gr-back", type: "button",
+      class: "btn close gr-back", type: "button",
       "aria-label": "Back to the guess for the output", title: "Back to the output’s guess · Esc",
       onclick: (ev) => { ev.stopPropagation(); clearHere(); },
-    }, "✕");
+    });
     // The line above the rack: GUESS · FILTER and the model's reason, in
-    // its live region (`.gr-line`, kept), and the ✕ beside it, outside.
+    // its live region (`.gr-line`, kept), and the × beside it, outside.
     const line = read && read.querySelector(".gr-line");
     const why = g ? W.guessLine(g, guess.data.against, host.niceName) : say;
     const says = JSON.stringify([g && nameOfKind(g.kind), here && g && placeWords(g), why, !!here]);
@@ -758,7 +758,7 @@ export function createPatch(host) {
         read.hidden = true;
       }
       // The live region itself stays in place (one moved is a new region,
-      // which a screen reader may not read): only the ✕ comes and goes.
+      // which a screen reader may not read): only the × comes and goes.
       // While a place is asked about it is one button: an answer landing
       // between a press and its release would take it from under the finger.
       const x = read.querySelector(":scope > .gr-back");
@@ -1042,13 +1042,13 @@ export function createPatch(host) {
     // (the toolbar keeps its rows), and the button is named by its
     // aria-label and its tooltip.
     const btn = (id, glyph, label, title, on, extra) => {
-      const b = el("button", { class: "pt-act", id, type: "button", title, "aria-label": title, ...extra });
+      const b = el("button", { class: "btn text caps", id, type: "button", title, "aria-label": title, ...extra });
       const svg = document.createElementNS(SVG_NS, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("class", "pt-ic");
       svg.innerHTML = GLYPHS[glyph];
-      b.append(svg, el("span", { class: "pt-act-l", text: label }));
+      b.append(svg, el("span", { class: "pt-words", text: label }));
       b.disabled = !on;
       return b;
     };
@@ -1174,7 +1174,7 @@ export function createPatch(host) {
       el("div", { class: "ms-title" },
         el("span", { class: "ms-name", text: name }),
         sub ? el("span", { class: "ms-sub", text: sub }) : null),
-      el("button", { class: "ms-x", type: "button", "aria-label": "Close", onclick: closeSheet, text: "✕" }));
+      el("button", { class: "btn close ms-x", type: "button", "aria-label": "Close", onclick: closeSheet }));
     // Anything but the amp, an empty socket, or a link deep in a modulation
     // chain (which comes out with the modulator in its slot).
     const removable = m.kind !== "amp" && m.kind !== "silence" && (!m.is_mod || m.key.endsWith("/m"));

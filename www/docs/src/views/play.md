@@ -242,7 +242,7 @@ module's slot), and draws its guess there, saying where (*GUESS · DELAY ·
 AFTER THE MIX*) with its reason. While it listens, the line says *hearing the
 modules that fit at the mix…*. Click it or press <kbd>Enter</kbd> to add it,
 **×** to skip it (the next for that place shows), and <kbd>Esc</kbd> on it, or
-the **✕** that starts its line, to go back to the guess for the output, which
+the **×** that starts its line, to go back to the guess for the output, which
 also comes back after any change to the patch's structure. Asked with
 <kbd>Q</kbd>, the guess takes the keyboard's focus when it lands, unless you
 have gone into a module's knobs since. Before the warm start it says *no guess yet: it needs
@@ -262,7 +262,7 @@ line is about it instead: its name, *in hand*, its price (what the model
 expects it to be worth: it prices what you are adding, not where, the same at
 every lit socket), **▶** to hear it at the socket under the pointer (with that
 socket's scope), how many sockets are lit, and what happens at the socket
-under the pointer (*insert after filter*). **✕** or <kbd>Esc</kbd> puts it
+under the pointer (*insert after filter*). **×** or <kbd>Esc</kbd> puts it
 down. [Adding a module](../wiring.md).
 
 **The foot.** Along the well's bottom, a strip of its own under the rack, as
@@ -394,7 +394,7 @@ to read: the guess itself is what <kbd>Enter</kbd> adds.
 **ADD MODULE** (or <kbd>/</kbd> from anywhere in PATCH) opens the catalog over
 the well's left: its search (*grit*, *vowel*), what is set aside, what is in
 this patch, then every module by group, each with what it does to a signal and
-its cables. **✕** or <kbd>Esc</kbd> closes it. While it is open the patch is
+its cables. **×** or <kbd>Esc</kbd> closes it. While it is open the patch is
 fitted beside it. Hold <kbd>⌥</kbd> (the model view), or press **model**, to
 see which way your taste leans on each module: its bar in the list, a line in
 its description, and in the card that stands beside the catalog while the
@@ -409,7 +409,7 @@ well, so you can pick without leaving PATCH. Until the first refit it counts
 the picks still to go (*TEACH · 3 PICKS ▸*); the head's next step leaves that
 count to it. **▶ A** and **▶ B** put each sound under your keys, and then
 **PICK A**, **PICK B**, or **↻** for another pair; **← BACK** returns to the
-sound you were playing. **✕** or <kbd>Esc</kbd> folds it.
+sound you were playing. **×** or <kbd>Esc</kbd> folds it.
 
 ## First steps
 

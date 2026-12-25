@@ -361,7 +361,7 @@ const NAMES_WRONG = () => {
     return range.getBoundingClientRect();
   };
   const col = document.querySelector(".pf-right").getBoundingClientRect();
-  const heads = [...document.querySelectorAll(".pf-ctlhead [role=tab], .pf-actions .pf-disclose")].filter((e) => e.getClientRects().length);
+  const heads = [...document.querySelectorAll(".pf-ctlhead [role=tab], .pf-actions .btn")].filter((e) => e.getClientRects().length);
   const names = [...document.querySelectorAll(".pf-deck .pf-k-name")].map((e) => ({ says: e.textContent, box: text(e) }));
   return [
     ...(heads.length === 4 ? [] : [`${heads.length} names over the controls`]),

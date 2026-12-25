@@ -4,7 +4,7 @@
 // What this claims:
 //
 // - The catalog is closed at rest. ADD MODULE opens it (and closes it), / opens
-//   it with the search focused, Esc and ✕ close it; a new patch opens it.
+//   it with the search focused, Esc and × close it; a new patch opens it.
 // - Its search finds modules by sound ("grit" finds distortion and bitcrush).
 // - A module clicked is in hand: its sockets light, and the well's top line
 //   names it with its price ("prices what, not where") and ▶ to hear it at a
@@ -16,7 +16,7 @@
 // - θ, what the model thinks of a module, shows only under the model view.
 // - What is set aside is the catalog's first group, and SET ASIDE n at the
 //   well's foot opens the shelf it can be dragged back from.
-// - A pointer's ✕ (on the catalog, on TEACH) leaves the focus nowhere, so
+// - A pointer's × (on the catalog, on TEACH) leaves the focus nowhere, so
 //   Space plays; the keyboard's goes back to the chip that opened it.
 // - Which way your taste leans on a module shows under the model view only:
 //   the longer description and the keyboard's card leave it out at rest.
@@ -55,7 +55,7 @@ async function liftLowest(page) {
   return from;
 }
 
-test("ADD MODULE and / open the catalog, and ✕ and Esc close it", async ({ page, app }) => {
+test("ADD MODULE and / open the catalog, and × and Esc close it", async ({ page, app }) => {
   await app.boot();
   await openPreset(app, "Glass Pad");
   await expect(cat(page)).toBeHidden();
@@ -82,7 +82,7 @@ test("ADD MODULE and / open the catalog, and ✕ and Esc close it", async ({ pag
   await expect(page.locator("#nb-q")).not.toBeFocused();
   await page.keyboard.press("Escape");
   await expect(cat(page)).toBeHidden();
-  // ✕ closes it too.
+  // × closes it too.
   await page.locator("#pt-add").click();
   await page.locator("#nb-collapse").click();
   await expect(cat(page)).toBeHidden();
@@ -298,7 +298,7 @@ test("θ shows under the model view only, and what is set aside is the catalog's
   await expect(page.locator("#tray")).toBeHidden();
 });
 
-test("a pointer's ✕ on the catalog or on TEACH leaves the focus nowhere, so Space plays; the keyboard's goes back to the chip", async ({ page, app }) => {
+test("a pointer's × on the catalog or on TEACH leaves the focus nowhere, so Space plays; the keyboard's goes back to the chip", async ({ page, app }) => {
   await app.boot();
   await openPreset(app, "Reese");
   await page.locator("#pt-add").click();
@@ -314,14 +314,14 @@ test("a pointer's ✕ on the catalog or on TEACH leaves the focus nowhere, so Sp
     return b.classList.contains("playing") || b.classList.contains("pending");
   })).toBe(true);
   await expect(page.locator("#nodebank")).toBeHidden();
-  // The keyboard: ADD MODULE, then ✕ from the keyboard, and the focus is back.
+  // The keyboard: ADD MODULE, then × from the keyboard, and the focus is back.
   await page.locator("#pt-add").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#nb-q")).toBeFocused();
   await page.locator("#nb-collapse").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#pt-add")).toBeFocused();
-  // TEACH, once a pair is dealt: the pointer's ✕ lets the focus go too.
+  // TEACH, once a pair is dealt: the pointer's × lets the focus go too.
   await app.engine((timeout) => expect(page.locator("#pt-teach")).toBeVisible({ timeout }), { ms: 90_000 });
   await page.locator("#pt-teach").click();
   await expect(page.locator("#play-duel")).toBeVisible();

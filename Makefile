@@ -1009,7 +1009,7 @@ site-play: $(if $(filter 1,$(WASM_PREBUILT)),wasm-prebuilt,wasm)
 	mkdir -p site/play
 	cp -r apps/web/. site/play/
 	# serve.py is for local development; Pages is the server here, and it
-	# caches: the page's style.css and main.js get their content hashes.
+	# caches: each page's stylesheets and scripts get their content hashes.
 	rm -f site/play/serve.py
 	# The scripts and stylesheets go out without their comments, more than half
 	# of what a first visit downloaded in them; nothing else in them changes,

@@ -24,7 +24,7 @@
   beside the camera's buttons. It reads along the well's top now, with the keys
   up too, and fades where there is more of it to swipe to.
 - **What is in your hand can be put down on every phone.** On a small one the
-  ✕ and ▶ beside a module from the catalog were cut off, or pushed past the
+  × and ▶ beside a module from the catalog were cut off, or pushed past the
   screen's edge. Each answers a finger's width around it now, and the module's
   price is whole beside them.
 - **The first turn of a knob no longer moves the patch on a phone on its
@@ -33,7 +33,7 @@
   model view. It was a note over the well that covered the
   names of modules, on a laptop too. The line scrolls: by the wheel, a swipe,
   or <kbd>PageDown</kbd> with the module in focus.
-- **The ✕ back from *what goes here?* stays where it is** while the model's
+- **The × back from *what goes here?* stays where it is** while the model's
   answer arrives. It starts the line now; it stood at the end, moved as the
   words changed, and a press it moved from under was lost.
 - **A module you reach with Tab is brought into view** by the camera, whole
