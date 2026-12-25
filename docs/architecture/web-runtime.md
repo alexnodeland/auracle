@@ -3026,7 +3026,8 @@ capsule is one width whatever the name (230 px), and the job slot has a box of
 one width for each length of its words while the job can be stopped, so its
 Stop stays where it is as an estimate counts down. Nothing measures the line's
 parts against each other. What gives way on a narrower window, by CSS: Find's
-words under 1240 px; the wordmark under 1000, whose lamp is then a mark on the
+words under 1240 px (1320 with a finger, where MODEL is on the line); the
+wordmark under 1080, whose lamp is then a mark on the
 corner of the capsule's face; Find itself under 600 (a phone held upright), where it is the first
 row of …. There the capsule fills the line, with ▶ first and the slot at its
 end, so what a job takes comes out of the end of the name, which no control is
