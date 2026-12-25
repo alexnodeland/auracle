@@ -129,7 +129,7 @@ engine that traps on demand.
 | `tests/worker/locks.test.mjs` | ⚡ under PATCH's locks (#668), from a picked sound on a taught session: after LOCK KNOBS (the page's own rule, `lockKnobsAddrs`) a child comes back with every module and every locked knob as they were, something added, and other samples; with every address locked it answers `no_move`; with every knob locked and no module, as a session saved before #668 asks, a child is never the seed's own sound |
 | `tests/worker/rack.test.mjs` | The patch's tree and the rack's layout as the page has them (`apps/web/tree.js`, `apps/web/layout.js`) against the engine, on eight sounds it deals and a patch with every kind of branch: the walk gives each module the key the engine does; what each rewrite of the tree leaves opens as the page left it; a patch at each ceiling opens and one past it is refused, at the ceiling and with the counts the page works out; no plate covers another in any layout |
 | `tests/worker/modules.test.mjs` | The page's module table (`apps/web/modules.js`) against the engine: every module a structural edit may place, and none it may not; each one's fragment opens as the module the table says it is, with nothing the page wrote dropped; its inputs in the table's order; and a mod slot where the table names one, and nowhere else |
-| `tests/worker/knobs.test.mjs` | What a knob reads as (`apps/web/knobs.js`) against the knobs the engine says each module has: every one reads as something all along its travel, and the ones with a unit have it at the engine's address |
+| `tests/worker/knobs.test.mjs` | What a knob reads as (`apps/web/knobs.js`) against the knobs the engine says each module has: every one reads as something all along its travel, the ones with a unit have it at the engine's address, and the ones that read as a count (EUCLID's steps, the sequencer's length, the vocoder's bands) count what the voices are heard to play, at both ends of every count |
 
 ## The local loop
 
@@ -269,7 +269,7 @@ added rows apart, so two PRs that each add one conflict here:
 scripts/ops/rows_resolve.py keeps both. -->
 | Tier | Where | Runs | Gates merging |
 | --- | --- | --- | --- |
-| Fast | `.github/workflows/ci.yml`, the `CI` check, in two lanes ([ADR-023](../decisions/023-the-gate-runs-in-the-queue.md)) | The voice check and the changelog's (`scripts/changelog.py --check` and its tests), in *What changed*, on every run; Lint; Web (`make web-check`, then `make -j4 -O dev-check`, its parts side by side); the engine for the browser, once per run, in *What changed*'s last steps (a wasm32 build under `-Dwarnings` when a crate, the Cargo files or the Makefile changed, main's cached build otherwise); Site (built with that engine); the worker-protocol tests (`make worker-test`, against the same engine); the Rust tests not named slow, instrumented for coverage (built, run and reported on one runner: [Coverage](#coverage)); the doctests; every browser spec not tagged `@slow` or `@quarantine` (twelve runners, dealt by time). That is the full gate, the merge queue's run. A PR's own run is the fast lane, the part of it the change reaches, with Browser smoke (`make smoke`'s two specs) in place of the browser specs it can't pick (*The two lanes*, below) | Yes. The branch ruleset requires `CI` on a PR's head (the fast lane); the queue merges on the full gate's `Full gate` |
+| Fast | `.github/workflows/ci.yml`, the `CI` check, in two lanes ([ADR-023](../decisions/023-the-gate-runs-in-the-queue.md)) | The voice check and the changelog's (`scripts/changelog.py --check` and its tests), in *What changed*, on every run; Lint; Web (`make web-check`, then `make -j4 -O dev-check`, its parts side by side); the engine for the browser, once per run, in *What changed*'s last steps (a wasm32 build under `-Dwarnings` when a crate, the Cargo files or the Makefile changed, main's cached build otherwise); Site (built with that engine); the worker-protocol tests (`make worker-test`, against the same engine); the Rust tests not named slow, instrumented for coverage (built, run and reported on one runner: [Coverage](#coverage)); the doctests; every browser spec not tagged `@slow` or `@quarantine` (sixteen runners or so, counted and dealt by time). That is the full gate, the merge queue's run. A PR's own run is the fast lane, the part of it the change reaches, with Browser smoke (`make smoke`'s two specs) in place of the browser specs it can't pick (*The two lanes*, below) | Yes. The branch ruleset requires `CI` on a PR's head (the fast lane); the queue merges on the full gate's `Full gate` |
 | PR checks | `.github/workflows/pr-checks.yml`, the `PR checks` check, on every change to a PR's title, body or commits (not the queue's draft PRs) | The PR checks gate above on the PR's own title, body and files. On merge, its *Issues on merge* job comments on each `Refs` issue, closes each `Closes` issue GitHub didn't, tells each closed issue's parent its count of sub-issues closed, and ticks each box in another open issue that names an issue that closed, once every issue the box names is closed as completed | Yes. Mergify's queue conditions require it (`.mergify.yml`), so a PR enters the queue only once it is green; not the ruleset, and not the queue's merge conditions |
 | Slow | `.github/workflows/slow-suite.yml`, *Slow suite* | The search floor (`make test-search-floor`); the other slow Rust tests (`make test-slow-rest`), each leg building the tests (`make test-build`) in a step of its own before it runs them ([The Rust legs](#ci-tiers)); every `@slow` browser spec (six runners, three at a time, dealt by time); then the `@quarantine` ones on a runner of their own, whose failures are said on each test's issue and never turn the run red ([Flakes](#flakes)). On `main`, a push that changes what they cover, and nightly unless the newest run on `main` that tested anything (a night's, a push's or one by hand) tested `main`'s head green ([When the slow tier runs](#ci-tiers)); on a PR only with the `full-ci` label; by hand, always | No |
 | Flake hunt | `.github/workflows/flake-hunt.yml`, nightly, even when `main` has not moved (it boots unseeded, so the same commit can show a new flake) | The fast tier's browser specs three times each, against main, on twelve runners three at a time, the workflow's whole share ([Runners](#ci-tiers)); each test that fails is filed on its own `Flaky:` issue, and the runs that pass refresh the fast tier's timings ([Flakes](#flakes)) | No |
@@ -431,10 +431,10 @@ scripts/ops/rows_resolve.py keeps both. -->
     job reached its limit in the 300 runs from 6 October to 1 November.
 - A push to `main` and a run by hand are the full gate too.
 
-**How long.** The fast tier's browser tests are about seventy-five minutes
-of test time in one worker (284 tests at `42bd322`, each a fresh boot), so
-they set the full gate's length: about twelve minutes, *What changed* with
-the engine and twelve runners planned at about six minutes each (the hosted
+**How long.** The fast tier's browser tests are about 150 minutes
+of test time in one worker (895 tests on 2026-12-25, each a fresh boot), so
+they set the full gate's length: about fourteen minutes, *What changed* with
+the engine and the runners planned at 9.5 minutes at most (the hosted
 runners differ in speed by about two times, and each shard's log and the
 run's summary name its CPU). Coverage takes about seven, on one runner
 ([Coverage](#coverage)), and starts with the browser runners; the Doctests
@@ -457,12 +457,15 @@ setup and teardown 0.5%, and waiting for the pool to fill after the veil
 equal count, which left one of five runners with twice another's work.
 `tests/web/shard.mjs` weighs each test by its time on main's last run and
 deals the longest first, each to the emptiest runner, so the runners finish
-together. The deal is a partition only if every runner reads the same
+together. How many there are is by the same times (`shard.mjs size`, which
+*What changed* asks): as many as keep each under nine and a half planned
+minutes, from twelve to twenty, sixteen on 2026-12-25. The run warns when
+twenty are too few. The deal is a partition only if every runner reads the same
 timings, so *What changed* reads them once per run (from the Actions cache)
 and uploads them as an artifact every runner downloads, a re-run's included;
 each runner prints the plan's hash, the same on every runner of a run. A
 test with no time yet weighs the median; with no timings the split is by
-count. `node shard.mjs plan --shards 12 -- --grep-invert "@slow|@quarantine"`
+count. `node shard.mjs plan --shards 16 -- --grep-invert "@slow|@quarantine"`
 in `tests/web` prints a split without running it.
 
 **One report.** Each runner keeps a blob report, uploaded whatever its
@@ -532,7 +535,7 @@ inputs were those of a run that had passed it: the queue ran those jobs
 again on the same files. So
 `CI`, in a PR's own run and in the queue's, keeps a record of each class of
 job that passed in full: `rust` (Lint, the Doctests and Coverage), `browser`
-(the whole tier, all twelve runners, never a fast lane's few specs),
+(the whole tier, all its runners, never a fast lane's few specs),
 `worker`, `web`, `site`, and `tree` (all of them). Each is an artifact,
 `ci-record-<class>-<key>`, kept 14 days, its key a hash of the files the
 class reads (`python3 scripts/changes.py keys`): their git blob ids in the
@@ -687,10 +690,11 @@ deciding (the checkout, the API, an answer it can't read, the time) is a
 run, never a skip and never red (`scripts/ci_skip.py`; the *Off-gate skips*
 gate above).
 
-**Runners.** The account runs at most 20 jobs at once.
-- **The queue's run** at its widest holds 18, for its first minute or two:
-  twelve browser runners, Coverage, Site, Worker protocol, Lint, Web and the
-  Doctests. Then 13, the browser runners and Coverage, until they end. One
+**Runners.** The account runs at most 40 jobs at once (GitHub Pro's; 36 ran
+side by side on 2026-12-24).
+- **The queue's run** at its widest holds 22 (26 with the most browser
+  runners it may take), for its first minute or two: sixteen browser runners, Coverage, Site, Worker protocol, Lint, Web and the
+  Doctests. Then 17, the browser runners and Coverage, until they end. One
   batch is tested at a time.
 - **A PR's fast lane** holds at most thirteen: four browser runners and
   three *Burn-in* runners, Coverage, Site (then Browser smoke, which waits
@@ -714,19 +718,14 @@ gate above).
   Rust. A PR enters the queue only once it ends. *Mutants weekly* holds two
   on Saturdays, for about eleven hours from 09:17 UTC.
 
-So the queue's run and the *Slow suite* together are 22, two over: a merge
-starts the *Slow suite* just as the queue starts its next batch, and that
-batch can wait a few minutes for a runner. A PR's fast lane beside a queue
-run fits when it is small (a docs or app PR) and waits for a few runners
-when it is wide. Before two lanes, every PR's run was the full gate at 19
-(the two plain Test runners as well), and a second PR in CI could not fit
-beside it. *Mutants* adds a runner for each crate PR in flight: a crate
-PR's fast lane (six) and its *Mutants* job are seven, two such PRs
-fourteen, and a queue run beside two crate PRs' *Mutants* jobs, once their
-fast lanes are done, twenty. On Saturdays the weekly run's two leave
-eighteen: a queue run just fits beside it, and a *Mutants* job or a crate
-PR's fast lane then waits for runners. At night the *Flake hunt* workflow
-holds at most three for about two and a half hours (#582): GitHub starts
+So the queue's run, the *Slow suite* that a merge starts beside it and
+main's own `CI` are 28 together, and one branch tested before its PR
+(`scripts/ops/check_branch.sh`, a full gate's 22 at its widest) makes them
+50 for the first minute or two, 40 after: a few jobs wait until others end.
+On 2026-12-24 a browser runner waited 0.1 minutes in the median, 5.5 at the
+90th percentile and 17.2 at most, with up to two branches tested at once.
+At night the *Flake hunt* workflow
+holds at most three for about four hours (#582): GitHub starts
 its cron (05:41 UTC) 4 to 6.5 hours late, from about 09:45 to 12:00 UTC,
 when PRs are being queued, so its jobs run in stages one after another:
 the hunt's twelve runners three at a time, its report and filing, the
@@ -986,8 +985,8 @@ survive*, naming its part.
 it names instead of a part, and `parallel` sets how many at once (two by
 default, at most twelve). Each shard uploads its own outcomes as it ends, so
 its survivors can be killed while the others still run. Twelve runners leave
-the queue's full gate eight, so a batch waits for runners while a wide
-burn-down runs. Run from a branch, it files nothing, and it puts no
+the queue's full gate its 22 and little more, so a branch's own runs wait
+while a wide burn-down does. Run from a branch, it files nothing, and it puts no
 `Mutants in the changed code` on the branch's PR; the burn-down's PRs carry
 the survivors (#181), each judged by its own run.
 
@@ -1192,7 +1191,7 @@ from it ([Rules](#rules)).
 | `shell_levels.spec.js` | The levels (Plan-008, ADR-017): the app opens at PERFORM; the rail's stops, ⌥↑/⌥↓, ⌥←/⌥→ and ⌥1–5 and the arrows on a focused stop move between them, one section `.on` once each move has landed, its stop alone `aria-current`, `#where` naming it; a text field and a modal (⌘K's list) keep ⌥ and the arrows, and ⌥ alone is taken; pointing at the levels puts no names over the stage (pointed at each stop, the cross's boxes span the width they span at rest and its styles draw no more `content`), each stop holding its icon alone, its name and key its tooltip and its name, line and key its `aria-label` and `aria-keyshortcuts`; Space plays the sound in hand at every level and the menu bar's ▶ lights; a reload, a level's hash and a saved `"play"` open the right level; KEYS ⋯ reaches every control that left the bar, is lit while one plays differently, and folds on Esc or a press outside the dock; the stops cover no control at any level at 1000, 1080 and 1440 px |
 | `shell_zoom.spec.js` | The zoom (Plan-008 C3): however soon a second move follows (0, 40, 120, 300 ms), once landed one level is `.on` with nothing left on any section, both moves say they landed and the last whole, and with no gap the first says it was cut; the face's flight ends within 2 px of PERFORM's well face and PATCH's face at OUT as drawn; under reduced motion a move is instant in the click's task and no `.zoom-face` or puck is made; with the engine's faces held the levels move and nothing flies; ctrl and the wheel over the rack zoom its camera and leave the level, ⌥ and the wheel move a level over the rack too, one a turn, and ctrl and the wheel elsewhere move one; at 1000×600, ⌥ and the wheel scroll PERFORM where it can scroll that way, under the model view, which stays, and move a level where it can't; two touch fingers spread zoom in and closed zoom out, and over the rack move nothing; at the end of the axis a level key nods the rail; a pool row clicked at PERFORM or at LEARNING opens its sound there with no move, and its face flies from the row to that level (to PERFORM's well face within 2 px); an open from the bank at PERFORM, sampled every animation frame (#522): the face is flying in the click's own task while PERFORM's title and the menu bar's name already name the sound, the well and the menu bar's chip keep their face until it lands and show the new one, decoded, the frame it is gone, and no frame shows either empty, two faces in the well, or the new face at rest in the hand while it flies; a sound picked in ⌘K's list flies the same way from its bank row, which the bank shows whole; a preset the pool doesn't hold, opened from PRESETS, flies the same way into the well while the engine loads it; an EVOLVE card opened by its body flies its face from the card into the chip the same way, and so does ↓ patch as the levels move to PATCH; a second row opened 40 or 120 ms after the first, while its face flies, flies alone: one face lands, and the well and the chip show only the picture they had and then the second's, never the first's; one clicked at PATCH, with every faces request 4 s late (`app.delay`), flies in the click's task to the menu bar's chip, no frame shows the rack's head naming the new sound over OUT's old face, and OUT ends showing a new picture, decoded, of the chip's face; under reduced motion nothing flies and the well and the chip are never empty, the new face in place of the old; a toast up during a move (the page's clock stopped, `page.clock`) stands, once the move lands, where the level reached at rest puts it |
 | `cmdk.spec.js` | ⌘K, the one list (Plan-008 §2.4): ⌘K and Ctrl K open it at any level, the focus in its combobox, This level (the level's own commands), Anywhere and Sounds in that order, the first row chosen and named by `aria-activedescendant`, and ⌘K again closes it; opening and filtering are budgets (100 ms, ADR-025), read inside one `page.evaluate` from the key or the letter to the task after the frame that shows it (the slower of two letters typed in turn); the key draws the rows in sight in its own task (the first chosen, each row's `aria-posinset` of `aria-setsize`, the foot inside the dialog) and the rest after, the list's box and scroll the same while it fills as whole, ↑ from the first row choosing the last and a wheel drawing the rest at once; at TASTE, a letter typed in the same task as twenty ↓ puts the list back at its top, its first row chosen and in sight, and the next frame holds only the rows in sight; typing ranks a label's start first (*patch* puts PATCH's level ahead of *Download this patch*, the letters marked), ↓ and ↵ run the row chosen, and with nothing found ↵ runs nothing and leaves the list open with the query; at PATCH, *undo* finds *Undo an edit* first with its ⌘Z, and ↵ on it takes back the last of two knob edits and not the first; Esc closes it, gives the focus back (to MODEL) and leaves a tapped model view up, Tab walks the field and the foot's two links and stays in the list, and opened with a click it leaves no focus; a file's command opens its picker on ↵ and on a click; while it is open a note key plays nothing, ⌥↑ moves no level and ⌘Z says nothing, and closed the keys play again; every item ⋯ held and every KEYS ⋯ setting is a command, *Show measurements* and *Booth mode* carry the ⋯ items' tooltips, a setting says *on* and runs, a panel a command opens (the scope's, the picture's) takes the focus whole under the menu bar (the point at its centre its own, the bar unscrolled), and ⌘K over it puts it under the list's scrim, Esc giving the focus back into it; *Freeze Wander* freezes WANDER and then says *frozen*, and at PATCH *How the catalog works* opens the catalog's walkthrough; with no query five sounds, each with its face's slot, and a sound picked is in hand at the level it was picked at; a preset the pool lacks is listed with the face the app ships for it, and none is asked of the engine; ? over a PERFORM control opens its answer and elsewhere the list, ? typed in the field is a letter, and *What does BRIGHT do?*, which prints no key, opens BRIGHT's answer |
-| `parts.spec.js` | The parts the screens' controls are to be made of (`apps/web/parts.html`, no engine booted): each paints 28 to 36 px, a switch in a row 24, and under a mouse answers only where it is painted; under a finger, at Safari's four sizes, neighbors' centers are at least 44 px apart and each control answers across 44 px of its own, a menu's row and a field that tall themselves, all but a sheet's handle, held to its 24 px; read off the painted pixels over the background and solid green, amber and white, in plain and in glass, every word holds 4.5:1 and every mark of state 3:1, a refused part's dashed edge among them; each state has a shape and not only a color, and forced colors keep it; glass moves and resizes nothing, and with forced colors or more contrast every part is painted as plain, to its edge and shadow. That is glass asked for and legible; that its blur is painted is held in Chromium only (a hard edge behind a button comes through soft), since Playwright's WebKit and headless Firefox paint no backdrop blur on any page, whatever `getComputedStyle` says, and Safari's is looked at in the iOS Simulator; text 25% larger, alone or by the page's zoom, is not cut; Tab reaches every part, shows where it is and never lands under the page's header; a menu's arrows walk every row, a switch's too, and Esc, its Close, a tap outside and a pull down put it away; a press on the main action means what the button said as it began, by a mouse, a finger, Enter and Space, and a button that changed by itself takes no new press for 300 ms (the slot's clock is the spec's); let go off the button it means nothing, then or later; it acts once though the action holds the page up, a key is held, or its click lands on the menu it opened; a second finger presses it while the first holds a key (two real touches, Chromium), where no click comes at all, and once with `taps.js`'s rule at work too, which does send one while the first finger slides; and the page's timing prints no row for glass when there is none to time. `apps/web/tests/parts.test.mjs` runs `wireSlot` through every order of five events (a finger, a pen, a mouse, keys, a screen reader, the button changing, the 300 ms passing) against the same rule reckoned apart |
+| `parts.spec.js` | The parts the screens' controls are to be made of (`apps/web/parts.html`, no engine booted): each paints 28 to 36 px, a switch in a row 24, and under a mouse answers only where it is painted; under a finger, at Safari's four sizes, neighbors' centers are at least 44 px apart and each control answers across 44 px of its own, a menu's row and a field that tall themselves, all but a sheet's handle, held to its 24 px; read off the painted pixels over the background and solid green, amber and white, in plain and in glass, every word holds 4.5:1 and every mark of state 3:1, a refused part's dashed edge among them (in glass over the background, and over the white keys as a phone's sheet dims them, the brightest thing that passes behind one); the keyboard's ring shows over white; each state has a shape and not only a color, and forced colors keep it; glass moves and resizes nothing, and with forced colors or more contrast every part is painted as plain, to its edge and shadow. That is glass asked for and legible; that its blur is painted is held in Chromium only (a hard edge behind a button comes through soft), since Playwright's WebKit and headless Firefox paint no backdrop blur on any page, whatever `getComputedStyle` says, and Safari's is looked at in the iOS Simulator; text 25% larger, alone or by the page's zoom, is not cut; Tab reaches every part, shows where it is and never lands under the page's header; a menu's arrows walk every row, a switch's too, and Esc, its Close, a tap outside and a pull down put it away; closed and opened again in one go it works as it did, it takes the keyboard back only when nothing else has it, opened from another's row it stands where that one stood, and with its button gone it stays where it is, and either way the keyboard comes back to a control that is there; a press on the main action means what the button said as it began, by a mouse, a finger, Enter and Space, and a button that changed by itself takes no new press for 300 ms (the slot's clock is the spec's); let go off the button it means nothing, then or later; it acts once though the action holds the page up, a key is held, or its click lands on the menu it opened; a second finger presses it while the first holds a key (two real touches, Chromium), where no click comes at all, and once with `taps.js`'s rule at work too, which does send one while the first finger slides; and the page's timing prints no row for glass when there is none to time. `apps/web/tests/parts.test.mjs` runs `wireSlot` through every order of five events (a finger, a pen, a mouse, keys, a screen reader, the button changing, the 300 ms passing) against the same rule reckoned apart |
 | `type_scale.spec.js` | The type scale in the browser: no text in the page under 11 px on any view or ⌘K's list, pseudo-elements and the minimap's bookmark numbers included (the rack's SVG and a lone glyph aside); no canvas font under 12 px on the scopes and on LEARNING's forecast strip, whose labels keep their descenders inside it; the menu bar one row, as tall as `--menubar-h`, at 1440, 1000, 860 and 390 px, ⌘K's button on screen in it; and `--d-press`, `--d-state`, `--d-move` and `--d-zoom` all 0 under reduced motion |
 | `text_fits.spec.js` | Text the type scale enlarged still fits: the warm start's cards inside a 390 and a 360 px phone's screen, and their words inside the cards; at 1000 and 1280 px every PERFORM control caption state whole (no ellipsis, no clamp, nothing past its box), with the knob row one height whatever the captions say |
 
@@ -1398,13 +1397,13 @@ them.
 | The fast lane's `CI` answer, a web PR (the app or its specs) | 12 min | the design: up to about 10 | not measured yet |
 | The fast lane's `CI` answer, a Rust PR (with the Makefile, setup.sh) | 12 min | the design: up to about 10 | not measured yet |
 | The fast lane's `CI` answer, a CI PR (a workflow or an action) | 15 min | the design: about 12 | not measured yet |
-| The queue's run: created to `Full gate` and `CI` done | 15 min | the design: about 12 | not measured yet |
+| The queue's run: created to `Full gate` and `CI` done | 18 min | the design: about 14 | not measured yet on sixteen runners |
 | Coverage: the *Coverage* job, start to end (before #580, *Coverage build*'s start to the report's end) | 9 min | the design: about 7 (its build's and its tests' times on three runners, the queue's 45 runs to Nov 1) | not measured yet |
-| The browser fast tier, a shard: each `Browser (k/12)` runner | 11 min | measured: 7.6 / 8.4 / 9.8 min | 228 shards |
+| The browser fast tier, a shard: each `Browser (k/N)` runner | 13 min | the design: 9.5 min of tests at most and 1 of setup, against a cut at 14 min of tests | not measured yet; on twelve runners 10.2 to 15.2 min (2026-12-24, four runs) |
 | The browser fast tier in total: the first shard's start to the last one's end | 19 min | measured: 12.4 / 15.7 / 19.0 min | 19 runs |
-| The browser fast tier in total: runner-minutes a run | 108 | measured: 86.4 / 89.9 / 94.0 | 19 runs |
+| The browser fast tier in total: runner-minutes a run | 185 | the design: about 160 | not measured yet; on twelve runners 142 to 152 (2026-12-24, four runs) |
 | The *Slow suite*: a green run, created to its last job done | 67 min | measured: 33.2 / 55.2 / 77.8 min | 7 runs |
-| The nightly *Flake hunt* workflow, its *Speed budgets* with it: created to its last job done | 182 min | the design: about 168 min on 2026-11-01's job times, its stages one after another three runners at a time: the hunt's twelve runners (about 70 min), its report and filing (about 2), the budgets' thirteen (about 70), then *Touch in WebKit* beside their report (about 25) | not run yet |
+| The nightly *Flake hunt* workflow, its *Speed budgets* with it: created to its last job done | 280 min | the design: about 250 min, the hunt on 2026-12-25's tests and the rest on 2026-11-01's job times, its stages one after another three runners at a time: the hunt's twelve runners (about 150 min), its report and filing (about 2), the budgets' thirteen (about 70), then *Touch in WebKit* beside their report (about 25) | not run yet |
 | The nightly *Speed budgets*, a runner: each `Speed budgets (<browser> k/N)` | 38 min | the design: about 28 min of tests and 3 of setup, against a cut at 39 min of tests | not run yet |
 
 Measured figures are median / p90 / max. The kinds of PR are ci.yml's

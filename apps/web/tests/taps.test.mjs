@@ -76,7 +76,7 @@ function screen() {
     up(id, { over = on.get(id).target, takes = false } = {}) { const t = on.get(id); on.delete(id); under = over; send("touchend", { changedTouches: [t], touches: touches() }, takes); },
     /** Its key is redrawn under it: the page never hears this finger lift. */
     lost(id) { on.delete(id); },
-    click: (x, y) => send("click", { clientX: x, clientY: y }),
+    click: (x, y, detail = 1) => send("click", { clientX: x, clientY: y, detail }),
     names: () => clicks.map(([n]) => n),
   };
   return page;
@@ -172,6 +172,7 @@ test("a click the browser sends for that tap after all is stopped, once, there, 
   assert.equal(s.click(203, 52).defaultPrevented, false, "the second is a press of its own");
   const eats = (then) => { eatTapClick(200, 50, s.win); then(); return s.click(200, 50).defaultPrevented; };
   assert.equal(eats(() => s.click(400, 50)), true, "a click elsewhere is let by, and does not end it");
+  assert.equal(eats(() => assert.equal(s.click(200, 50, 0).defaultPrevented, false, "a key's")), true, "nor does a key's");
   assert.equal(eats(() => s.down(3, s.thing("another"))), false, "a new press ends it");
   const [ms, end] = (eatTapClick(200, 50, s.win), s.timers.at(-1));
   assert.equal(ms, 800);
