@@ -98,7 +98,7 @@ export const MODULES = {
 };
 // The helpers every view is made with (ADR-030): a change to one runs each
 // view's sample, in CI too, and the start they are asked for in.
-export const APP_HELPERS = ["apps/web/ink.js", "apps/web/num.js"];
+export const APP_HELPERS = ["apps/web/dom.js", "apps/web/ink.js", "apps/web/num.js"];
 export const EVERYWHERE = /^(apps\/web\/(main\.js|worker\.js|index\.html|style\.css)|crates\/|Cargo\.(toml|lock)$)/;
 
 // The views main.js draws: the spec-name prefixes that exercise each, and

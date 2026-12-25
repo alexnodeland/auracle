@@ -3,9 +3,6 @@
 // (AudioWorklet synthesis via live-audio.js). All engine compute (rendering,
 // MCMC, evolution) lives in worker.js; candidates are addressed by stable id.
 
-const $ = (id) => document.getElementById(id);
-const SVG_NS = "http://www.w3.org/2000/svg";
-
 // Version-stamp the worker and all wasm fetches so a stale browser cache can
 // never pair an old engine with a newer UI.
 //
@@ -55,7 +52,8 @@ const BUILD = window.__aurBuild || await (async () => {
 // each waited on its predecessor's reply, and the engine's worker (below) did
 // not start until the last had come. Each is pure or a factory, so the order
 // they arrive in is no order at all, and the browser fetches them side by side.
-//  - ink.js: the design tokens for what a script paints or moves (`tok`,
+//  - dom.js: `$`, `esc` and the maker of an SVG element (`svgEl`);
+//    ink.js: the design tokens for what a script paints or moves (`tok`,
 //    `INK`, `motionMs`); num.js: small arithmetic (`clamp`).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
@@ -106,7 +104,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
+  { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
@@ -116,7 +114,7 @@ const [
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
-  import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
+  import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
@@ -6273,22 +6271,6 @@ function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
     b.onclick = action.run;
     el.appendChild(b);
   }
-}
-
-// Names are the one thing on this surface the user (or a *file*) writes, and
-// every list on the surface is built by interpolating them into `innerHTML`.
-// Raw, that executed: renaming a patch to `<img src=x onerror=…>` ran the
-// handler, and because the name persists in `BankEntry.name` it came back on
-// every reload. The sink is also fed by imported patch JSON — the app's share
-// format — so opening a patch someone sent you was script execution in your
-// session, with your whole taste log in reach.
-//
-// Prefer `textContent` wherever the node allows it. `esc` is for the templates
-// that cannot be rewritten that way, and covers `"` and `'` because two of
-// them interpolate into *attributes* (the style chip's value/placeholder).
-const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
 }
 
 // Adopt a new `views` and report anything the pool quietly destroyed doing it.
@@ -13459,13 +13441,6 @@ function moduleLockAddrs(mod) {
 function isModuleLocked(mod) {
   const addrs = moduleLockAddrs(mod);
   return addrs.length > 0 && addrs.every(isLockedAddr);
-}
-
-function svgEl(tag, attrs, cls) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
-  if (cls) el.setAttribute("class", cls);
-  return el;
 }
 
 // ---------- touch ----------
