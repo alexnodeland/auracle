@@ -14,7 +14,7 @@
 // approved wordings of #786 were written for 237 px, the room there was while
 // the bank's button stood on the line; at the foot (#782) it leaves 281.
 // There every message was counted again on the page: the guess was off by one
-// for two of 257, neither of them near three.
+// for two of 263, neither of them near three.
 // Kerning only makes the page's words narrower than the sum of their
 // characters.
 //
@@ -212,7 +212,7 @@ export function writtenMessages() {
       const to = endOfArgument(src, from);
       // A button comes with it where the options give an `undo`.
       const options = m[0].startsWith("text") ? src.slice(to, to + 400) : src.slice(to, closing(src, from - 1));
-      const button = /undoLabel|\bundo\b(?!-)|bankTourOffer|\bopts: (?:undo|\{ undo)/.test(options);
+      const button = /undoLabel|\bundo\b(?!-)|whatHappened|\bopts: (?:undo|\{ undo)/.test(options);
       for (const a of alternatives(src, from, to)) {
         if (a.words && a.text.split(" ").length >= 4) found.push({ file, text: a.text.trim(), button });
       }
@@ -226,10 +226,14 @@ export function writtenMessages() {
 const EXAMPLES = () => {
   const out = [];
   const say = (...texts) => texts.forEach((text) => out.push({ file: "words.js", text, button: false }));
+  // A generation's message carries WHAT HAPPENED? (a button narrows its first two lines).
+  const sayWithButton = (...texts) => texts.forEach((text) => out.push({ file: "words.js", text, button: true }));
   say(...Object.values(W.INPUT_SAID), ...Object.values(W.TAKE_SAID), ...Object.values(W.TAKE_ERRORS), ...Object.values(W.TAKE_INPUT));
   say(W.inputGone("MacBook Air Microphone"), W.inputGone(null), W.clipCapturing("MacBook Air Microphone", 6), W.clipArmed("MacBook Air Microphone", 6), W.clipArmed(null, 6));
+  sayWithButton(W.generationLanded(3, 10, 10, { away: true }), W.generationLanded(3, 3, 0, { away: true }));
   for (const stopped of [false, true]) {
-    say(W.generationLanded(3, 4, { stopped }), W.generationLanded(3, 4, { stopped, made: " It replaced the 2 lowest-rated sounds it could: Soft Wash and Tin Bell.", dropped: 2 }), W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
+    sayWithButton(W.generationLanded(3, 4, 4, { stopped }), W.generationLanded(3, 4, 0, { stopped }), W.generationLanded(3, 1, 1, { stopped }), W.generationLanded(12, 10, 10, { stopped }));
+    say(W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
     for (const reasons of [[], ["no_move"], ["duplicate"], ["not_admitted"], ["outside_support"], ["no_move", "duplicate", "not_admitted", "outside_support"], ["mystery"], Array(4).fill("not_admitted")]) {
       for (const replaced of ["", " It replaced Soft Wash."]) say(W.emptyGeneration(3, reasons, { stopped, replaced }));
     }
@@ -249,7 +253,7 @@ const EXAMPLES = () => {
 // written here.
 const UNLISTED = "Not in the approved list (#786): kept as it was.";
 const LONG = [
-  { re: /^The generation that was breeding when you left has ended\./, why: "The fallback when the lineage does not say how many sounds joined: the approved \"While you were away: 3 new sounds, 3 replaced.\" needs that count." },
+  { re: /^The generation that was breeding when you left has ended\./, why: "The fallback when the lineage does not hold that generation, so how many sounds joined is not known: \"While you were away: 3 new sounds, 3 replaced.\" needs that count. It would take the worker's pool_trimmed reply carrying the generation's born ids." },
   { re: /^⚡ bred .*\. It’s at the top of the pool\. It replaced /, why: "The listed ⚡ message with the one sound it replaced named, as the rule says; with a full pool that is the usual case." },
   { re: /^\S.* replaced the .* on .* → .*, and the old one is set aside below\./, why: UNLISTED },
   // words.js: the sentences of a generation the list gave no wording for.

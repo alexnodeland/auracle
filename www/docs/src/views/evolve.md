@@ -241,9 +241,9 @@ moves up into its place in New. A child the pool won’t take buds beside its se
 set to reduce motion nothing moves, and the button, the row, and the line
 under New say the same.
 
-When the generation ends, its toast says what joined and what was replaced,
-and **REPLACED · GENERATION 1** at the foot of the pool lists the replaced
-sounds by name. It never replaces a sound of the pair on the table, nor of a
+When the generation ends, its toast counts what joined and what was replaced,
+and its **WHAT HAPPENED?** opens **REPLACED · GENERATION 1** at the foot of the
+pool, which lists the replaced sounds by name. It never replaces a sound of the pair on the table, nor of a
 pick you can still take back. Only if it ends in the moment a new pair goes
 up can it replace one of that pair’s sounds, and then the pair stays where
 it is: that card dims, its ▶, ⇄ and ↓ PATCH go off, and its line reads
@@ -282,8 +282,7 @@ waiting for its first pick
 ([the bank](../bank.md#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)),
 nor on the table or in a pick you can still take back.
 When the generation ends, the lowest-rated sounds it can replace then
-are replaced to bring the pool back to its size, and the toast names them
-(the first three, then *and N more*). A sound you save before then is never
+are replaced to bring the pool back to its size, and the toast counts them, with **WHAT HAPPENED?** for the names. A sound you save before then is never
 among them, even while the generation is still running. A child bred early
 can rank below one bred after it, and then it’s the one replaced.
 
