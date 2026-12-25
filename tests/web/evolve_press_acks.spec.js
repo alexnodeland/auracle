@@ -74,10 +74,10 @@ test("a duel side's ▶ pressed before its sound is here says so at the press, a
   // press there was none.
   const pressA = await page.evaluate(() => {
     const btn = document.querySelector("#play-a");
-    const before = getComputedStyle(btn).outlineStyle;
+    const before = getComputedStyle(btn).borderTopStyle;
     const t0 = performance.now();
     btn.click();
-    return { before, after: getComputedStyle(btn).outlineStyle, busy: btn.getAttribute("aria-busy"), ms: performance.now() - t0 };
+    return { before, after: getComputedStyle(btn).borderTopStyle, busy: btn.getAttribute("aria-busy"), ms: performance.now() - t0 };
   });
   expect(pressA.before, "▶ A wore the ring before it was pressed").not.toBe("dotted");
   expect(pressA.after, "▶ A pressed: the dotted ring in the press's task").toBe("dotted");
@@ -96,9 +96,9 @@ test("a duel side's ▶ pressed before its sound is here says so at the press, a
   expect(b2).not.toBe(b);
   const pressB = await page.evaluate(() => {
     const btn = document.querySelector("#play-b");
-    const before = getComputedStyle(btn).outlineStyle;
+    const before = getComputedStyle(btn).borderTopStyle;
     document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "2", code: "Digit2", bubbles: true }));
-    return { before, after: getComputedStyle(btn).outlineStyle };
+    return { before, after: getComputedStyle(btn).borderTopStyle };
   });
   expect(pressB.before).not.toBe("dotted");
   expect(pressB.after, "2 pressed: ▶ B's ring in the key's task").toBe("dotted");

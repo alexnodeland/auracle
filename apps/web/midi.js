@@ -459,7 +459,7 @@ export function createMidi(host) {
       if (where !== "unsupported" && where !== "ready") {
         const retry = document.createElement("button");
         retry.type = "button";
-        retry.className = "util-btn";
+        retry.className = "btn flat caps small";
         retry.textContent = where === "elsewhere" ? "play midi here" : "connect midi";
         retry.onclick = () => (where === "elsewhere" ? claim() : connect(true));
         panel.append(retry);
@@ -488,7 +488,7 @@ export function createMidi(host) {
                 : "·";
       const learn = document.createElement("button");
       learn.type = "button";
-      learn.className = "util-btn";
+      learn.className = "btn flat caps small";
       learn.textContent = state.learning === i ? "cancel" : "learn";
       learn.onclick = () => {
         state.learning = state.learning === i ? null : i;
@@ -501,7 +501,7 @@ export function createMidi(host) {
       if (bound) {
         clear = document.createElement("button");
         clear.type = "button";
-        clear.className = "util-btn";
+        clear.className = "btn flat caps small";
         clear.textContent = "clear";
         clear.onclick = () => {
           state.map.delete(bound[0]);

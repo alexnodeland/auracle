@@ -335,7 +335,7 @@ export function createTakes(host) {
       note.textContent = h.note || "";
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "kept-rec util-btn";
+      b.className = "kept-rec";
       b.tabIndex = -1;
       b.dataset.id = String(h.id);
       b.textContent = W.TAKE_SILK.again;

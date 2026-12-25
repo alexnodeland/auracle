@@ -11,7 +11,7 @@ const page = read("index.html").replace(/<!--[\s\S]*?-->/g, "");
 const rules = [read("style.css"), read("parts.css"), ...page.match(/<style>[\s\S]*?<\/style>/g) || []].join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Named for a script or a spec to find, with no look of their own. */
-const HOOKS = ["bt-w", "cmdk-word", "evolve-slot", "fh-copy", "lbl", "md-copy", "pt-cat", "pt-ed-pick", "pt-evmenu", "rec-mark", "taught-w", "ts-head", "voice", "where-d", "where-n"];
+const HOOKS = ["bt-w", "cd-pick", "cd-play", "cmdk-word", "evolve-slot", "fh-copy", "lbl", "md-copy", "pt-cat", "pt-ed-pick", "pt-evmenu", "rec-mark", "taught-w", "ts-head", "voice", "where-d", "where-n"];
 
 test("every class the page uses has a rule, or is listed as a hook with none", () => {
   const used = new Set([...page.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)));

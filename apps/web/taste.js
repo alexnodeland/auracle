@@ -490,11 +490,11 @@ export function createTaste(host) {
     const acts = document.createElement("div");
     acts.className = "ts-pl-acts";
     const playBtn = document.createElement("button");
-    playBtn.className = "util-btn";
+    playBtn.className = "btn flat caps small is-yours";
     playBtn.textContent = words.TASTE_LABELS.play;
     playBtn.onclick = () => { if (plateId != null) host.play(plateId, playBtn); };
     const openBtn = document.createElement("button");
-    openBtn.className = "util-btn";
+    openBtn.className = "btn flat caps small";
     openBtn.textContent = words.TASTE_LABELS.open;
     openBtn.title = words.TASTE_LABELS.openTitle;
     openBtn.onclick = () => { if (plateId != null) host.open(plateId); };

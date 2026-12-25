@@ -106,6 +106,8 @@
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
 // enough for `pointer: coarse`.
 const { test, expect, openKeys, commandRow, openFind, notch } = require("./fixtures");
+const { UNDER_A_FINGER } = require("./button_sizes");
+const { pressed } = require("./pressed");
 const { recordNotes, notesPlayed } = require("./keys_page");
 
 /** A phone's screen: a touch screen, in Chromium's mobile mode too. */
@@ -157,7 +159,6 @@ const SHEET = () => {
   const modes = ["hold-btn", "uni-btn", "arp-btn", "sync-btn"].map((id) => box(document.getElementById(id)));
   const midi = pop.querySelector("#midi-ind");
   const ms = midi ? getComputedStyle(midi) : null;
-  const shown = [...pop.querySelectorAll("button, select, input, label.perf-glide")].filter((e) => e.getClientRects().length && !e.closest(".hidden, #arp-ctl:not(.open)"));
   return {
     pop: { left: p.left, right: p.right, top: p.top, bottom: p.bottom },
     bar: { left: bar.left, right: bar.right, top: bar.top },
@@ -165,11 +166,13 @@ const SHEET = () => {
     modeTops: modes.map((r) => Math.round(r.top)),
     modesSpan: { left: modes[0].left - p.left, right: p.right - modes[3].right },
     padding: parseFloat(getComputedStyle(pop).paddingLeft),
-    midi: midi && { tag: midi.tagName, text: midi.textContent.trim(), border: ms.borderTopColor, background: ms.backgroundImage },
-    short: shown.filter((e) => e.getBoundingClientRect().height < 44).map((e) => `${e.id || e.className} ${Math.round(e.getBoundingClientRect().height)} px`),
+    midi: midi && { tag: midi.tagName, text: midi.textContent.trim(), border: ms.borderTopColor, background: ms.backgroundColor },
     arpShown: document.getElementById("arp-ctl").classList.contains("open"),
   };
 };
+
+/** What in KEYS ⋯ answers a finger over less than 44 px. */
+const shortInKeys = (page) => page.evaluate(UNDER_A_FINGER, "#keys-pop :is(button, select, input)");
 
 /** What SPAN offers: each span, and "not offered" where it is disabled. */
 const SPAN_OFFERS = () => [...document.querySelectorAll("#key-span option")].map((o) => `${o.value}${o.disabled ? " not offered" : ""}`);
@@ -199,7 +202,7 @@ test.describe("a touch tablet", () => {
     for (const id of ["oct-down", "oct-up", "vol", "keys-btn"]) {
       const c = page.locator(`#${id}`);
       await expect(c, `${id} on the screen`).toBeInViewport({ ratio: 1 });
-      expect((await c.boundingBox()).height, `${id}'s height`).toBeGreaterThanOrEqual(44);
+      expect((await pressed(page, `#${id}`))[1], `${id} answers down, in px`).toBeGreaterThanOrEqual(44);
     }
     // SPAN offers what fits and says what is shown.
     await openKeys(page);
@@ -307,8 +310,8 @@ for (const [width, height] of [[390, 844], [375, 667], [360, 640]]) {
       expect(s.midi?.tag).toBe("BUTTON");
       expect(s.midi.text).toMatch(/^midi [?·●○]/);
       expect(s.midi.border, "MIDI's border is drawn").not.toBe("rgba(0, 0, 0, 0)");
-      expect(s.midi.background, "MIDI wears a button's plate").not.toBe("none");
-      expect(s.short, "what in KEYS ⋯ is under 44 px tall").toEqual([]);
+      expect(s.midi.background, "MIDI wears a button's plate").not.toBe("rgba(0, 0, 0, 0)");
+      expect(await shortInKeys(page), "what in KEYS ⋯ a finger has too little of").toEqual([]);
       // SPAN offers what fits the drawer's width, one octave, and says it.
       expect(await page.evaluate(SPAN_OFFERS), "SPAN's offers").toEqual(ONE_OCTAVE);
       await expect(page.locator("#key-span")).toHaveValue("12");
@@ -318,7 +321,7 @@ for (const [width, height] of [[390, 844], [375, 667], [360, 640]]) {
       await expect(page.locator("#arp-ctl")).toBeVisible();
       const arp = await page.evaluate(SHEET);
       expect(arp.arpShown).toBe(true);
-      expect(arp.short, "what in KEYS ⋯ is under 44 px tall, the arp's settings showing").toEqual([]);
+      expect(await shortInKeys(page), "what in KEYS ⋯ a finger has too little of, the arp's settings showing").toEqual([]);
       expect(arp.pop.top - arp.header, "room over KEYS ⋯ for a row more").toBeGreaterThanOrEqual(44 + 8);
     });
   });
@@ -389,7 +392,7 @@ test.describe("a phone on its side, 844 × 390", () => {
     await expect(page.locator("#arp-ctl")).toBeVisible();
     const s = await sheetUp(page);
     expect(s.pop.top, "KEYS ⋯ under the header").toBeGreaterThanOrEqual(s.header);
-    expect(s.short, "what in KEYS ⋯ is under 44 px tall").toEqual([]);
+    expect(await shortInKeys(page), "what in KEYS ⋯ a finger has too little of").toEqual([]);
   });
 });
 
@@ -560,8 +563,13 @@ async function arpTakesNothing(page, { whites }) {
   await expect(keysBtn).toHaveClass(/\blit\b/);
   await expect(keysBtn).toHaveAccessibleName("keys ⋯ arp 1/8 120");
   expect(await sideRow(page), "the keys' row with ARP on").toEqual(rest);
-  const box = await keysBtn.boundingBox();
-  expect(Math.min(box.width, box.height), `KEYS ⋯'s size, ${JSON.stringify(box)}`).toBeGreaterThanOrEqual(44);
+  expect(Math.min(...(await pressed(page, "#keys-btn"))), "KEYS ⋯ answers across, in px").toBeGreaterThanOrEqual(44);
+  expect(await keysBtn.evaluate((b) => {
+    // Each line by its letters' height, not by the taller box its font has.
+    const r = b.getBoundingClientRect(), words = document.createRange(), em = parseFloat(getComputedStyle(b).fontSize) / 2;
+    words.selectNodeContents(b);
+    return [...words.getClientRects()].filter((w) => w.width && (w.left < r.left || w.right > r.right || (w.top + w.bottom) / 2 - em < r.top || (w.top + w.bottom) / 2 + em > r.bottom)).length;
+  }), "lines of its words that run out of it").toBe(0);
   // Its settings are a tap on it away.
   await keysBtn.tap();
   await page.locator("#arp-div").selectOption({ label: "1/16" });

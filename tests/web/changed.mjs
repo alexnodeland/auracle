@@ -118,7 +118,7 @@ export const MODULES = {
   // all. Every screen loads the styles (PAGE, below), and draws its text
   // buttons and its Closes from them; the header is the first to load the script.
   "apps/web/parts.js": ["parts", "header"],
-  "apps/web/parts.css": ["parts", "small_buttons", "header"],
+  "apps/web/parts.css": ["parts", "raised_buttons", "small_buttons", "header"],
   "apps/web/parts.html": ["parts"],
 };
 // The helpers every view is made with (ADR-030): a change to one runs each
@@ -140,7 +140,7 @@ export const VIEWS = {
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "header", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
       "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
-      "words_clear", "header", "second_finger", "small_buttons",
+      "words_clear", "header", "second_finger", "small_buttons", "raised_buttons",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },
