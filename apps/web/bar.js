@@ -6,11 +6,8 @@
 // going there the shell's (`host.show`), as it is for the keys, a link and the
 // zoom: those move the bar by `paint`, whoever moved.
 //
-// The places are one element with two homes: on the header's line, and along
-// the foot of a window held upright, where a thumb is. The stylesheet says
-// which, and what stands beside them there and in what order (`--holds` on
-// the foot): an element is moved, and not drawn twice, so what is under a
-// finger or has the keyboard is always the one there is.
+// Where it stands is the page's own (index.html's `dock`, as the first frame
+// has it): on the header's line, or along the foot of a window held upright.
 const stamp = new URL(import.meta.url).search;
 const { $ } = await import(`./dom.js${stamp}`);
 const { NOD_PX, placeOf, pressPlace } = await import(`./levels.js${stamp}`);
@@ -19,32 +16,7 @@ const { NOD_PX, placeOf, pressPlace } = await import(`./levels.js${stamp}`);
  *  - `at()`: the level shown;
  *  - `show(level, {chosen, focus})`: go there. */
 export function createBar(host) {
-  const places = $("places"), depth = $("depth"), foot = $("foot");
-
-  // ---------- where it stands ----------
-  const homes = new Map(); // what has stood in the foot -> the mark it left on the line
-  /** Put on the foot what the stylesheet says it holds, and the rest back
-   *  where it came from. What has the keyboard keeps it: moved, it would
-   *  lose it. */
-  function dock() {
-    const style = getComputedStyle(foot);
-    const holds = style.display === "none" ? [] : style.getPropertyValue("--holds").replace(/["']/g, "").split(/\s+/).filter(Boolean).map($);
-    const now = [...foot.children];
-    if (holds.length === now.length && holds.every((el, i) => el === now[i])) return;
-    const had = document.activeElement;
-    for (const el of now) if (!holds.includes(el)) homes.get(el).replaceWith(el);
-    for (const el of holds) {
-      if (el.parentElement !== foot) {
-        const mark = document.createComment(el.id);
-        el.replaceWith(mark);
-        homes.set(el, mark);
-      }
-      foot.append(el);
-    }
-    if (had && had !== document.activeElement && had.isConnected) had.focus({ preventScroll: true });
-  }
-  dock();
-  window.addEventListener("resize", dock);
+  const places = $("places"), depth = $("depth"), where = $("where");
 
   // ---------- where you are ----------
   /** Say that `level` is where you are: its place, and the half of it. */
@@ -56,6 +28,9 @@ export function createBar(host) {
     }
     for (const half of depth.children) half.classList.toggle("on", half.dataset.place === at);
     for (const b of depth.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.level === level));
+    // Said as you move, in the words the bar shows: "Perform, Patch".
+    const said = [...places.children, ...depth.querySelectorAll("button")].filter((b) => b.dataset.place === at || b.dataset.level === level).map((b) => b.textContent).join(", ");
+    if (where.textContent !== said) where.textContent = said;
   }
 
   /** At the end of the zoom the bar nods toward it. `len` 0 is no motion. */

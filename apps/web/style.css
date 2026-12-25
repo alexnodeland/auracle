@@ -510,7 +510,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* The sound in hand: ▶ (Space), then its face and its name, which open its
    sheet. Its face has its own size (main.js FACE_SIZE.inhand) from the first
    frame, whatever is drawn in it. */
-#inhand { width: 230px; }
+#inhand { width: 230px; container: inhand / inline-size; }
 #inhand .lamp { display: none; }
 #inhand .open { gap: var(--s1); }
 #inhand .name { flex: 0 1 auto; }
@@ -608,12 +608,20 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   #cmdk-btn { display: none; }
   /* While something runs beside it the name takes the chevron's room, too. */
   .header:has(#job-slot:not(.hidden, [data-form="none"])) .chev { display: none; }
-  /* What waits is ▶'s ring, and its words are said, not shown. */
+}
+/* Too narrow for Space's wait: what waits is ▶'s ring, and its words are said,
+   not shown. */
+@container inhand (width < 212px) {
   #sound-btn.waiting > * { visibility: visible; }
   .live-wait { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Under 40 px of the name says no more than its first letter: the face alone,
+   and the name is a screen reader's and the button's title. */
+@container inhand (width < 116px) {
+  #inhand .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 
-/* ---- the bar: the places, the switch and Keys (bar.js) ----
+/* ---- the bar: the places, the switch and Keys (bar.js; index.html's `dock`) ----
    On the line, everything after what runs is set from its end, so nothing
    there moves as a job comes and goes. On a wide window the places stand over
    the stage, and the switch by Find. A place without halves keeps the switch's
@@ -646,13 +654,11 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
     height: var(--foot-h);
     padding: 0 var(--s3);
   }
-  .header > .places { display: none; } /* until bar.js has moved them */
   .header > .depth { margin-left: auto; }
 }
 /* On a phone what opens from the foot stands there too: the bank, and Keys. */
 @media (max-width: 700px) and (min-height: 501px), (max-width: 599px) {
   .foot { --holds: "bank-btn places model-btn keys-toggle"; --words: 12px; } /* token-exempt: as above */
-  .header > :is(#bank-btn, #model-btn) { display: none; }
   .header > .depth { margin-left: 0; }
   #keys-toggle { display: inline-flex; }
   body:not(.keys-open) .app { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -686,6 +692,9 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   html:root { --header-h: 92px; } /* over the phone's own, below; token-exempt: two of the line's, 44 px from middle to middle */
   .header { flex-wrap: wrap; align-content: center; }
   .header > .depth { order: 1; flex: 1 0 100%; justify-content: center; }
+  /* A message may grow down over it, as over the line. */
+  .header[data-said] > .depth { opacity: 0; }
+  .header[data-over] > .depth button { pointer-events: none; }
   .foot { --holds: "bank-btn places keys-toggle"; --words: 7px; } /* token-exempt: as above */
 }
 
@@ -6476,6 +6485,8 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .guide .pips i.done { background: var(--phos-a); }
 .guide .pf-step { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .guide .pf-step.all { color: var(--phos-a); }
+/* A button that has a sign and no word, drawn as it is (guide.js). */
+.guide .pf-step svg { width: 16px; height: 16px; margin: 0 1px; vertical-align: -3px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
 @media (max-width: 1180px) {
   .guide { left: var(--s3); bottom: var(--s3); max-width: calc(50% - var(--s3)); }
   .guide .next { font-size: var(--t-value); gap: var(--s2); padding-left: var(--s3); }

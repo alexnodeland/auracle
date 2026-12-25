@@ -51,12 +51,12 @@ test("a level's keys, from where you are: its place's, twice for a deeper half e
   assert.equal(keysTo("perform", "play"), "");
 });
 
-test("a move has a direction: in, out, or aside", () => {
+test("a move has a direction: in, out, or aside, to the side the place is on in the bar", () => {
   assert.equal(dirOf("perform", "patch"), "in");
   assert.equal(dirOf("perform", "taste"), "out");
   assert.equal(dirOf("learning", "patch"), "in");
-  assert.equal(dirOf("patch", "evolve"), "left");
-  assert.equal(dirOf("evolve", "taste"), "right");
+  assert.deepEqual([dirOf("perform", "evolve"), dirOf("patch", "evolve"), dirOf("evolve", "taste")], ["right", "right", "right"]);
+  assert.deepEqual([dirOf("evolve", "perform"), dirOf("taste", "evolve"), dirOf("learning", "evolve")], ["left", "left", "left"]);
   assert.equal(dirOf("taste", "taste"), null);
   assert.equal(dirOf("taste", "nowhere"), null);
 });

@@ -12,8 +12,7 @@ playing it: you reach for *brighter*, not for a filter’s cutoff, and the
 instrument works out which of this patch’s knobs make it brighter. It plays
 the sound already under your fingers, and the keybed below is the same one
 every level shares. It is the middle of [the levels](../levels.md), where the
-app opens: zoom out (<kbd>⌥↑</kbd>) to TASTE, in (<kbd>⌥↓</kbd>) to PATCH, or
-step beside it (<kbd>⌥←</kbd>) to EVOLVE.
+app opens: zoom out (<kbd>⌥↑</kbd>) to TASTE, in (<kbd>⌥↓</kbd>) to PATCH, or go along the bar (<kbd>⌥→</kbd>) to EVOLVE.
 
 ## Play it
 
@@ -90,8 +89,8 @@ On a phone on its side the well is on the left and the controls one row of
 six on the right; with the keys up the well gives its room to them, and
 **WANDER** stands at the head of the pads' row. Six across, a control's line
 shows only its one-way arrow; the knobs it turns are under **under the hood**
-and in its tooltip. The keys come up with **KEYS** at the end of the bar along
-the bottom; held upright, while they are up, a phone shorter than 800 px gives the
+and in its tooltip. The keys come up with the round button that has a keybed on
+it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps them), and they
 come back when the keys go.
 

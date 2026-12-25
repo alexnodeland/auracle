@@ -124,8 +124,7 @@ center on the computer keyboard’s octave, so what you see matches what your
 keys play. The height and width persist.
 
 On a touch tablet the octave and the controls sit on a line of their own,
-with the keybed the width of the screen under them. On a phone the keys are a
-drawer (**KEYS**, in the bar along the bottom), and **KEYS ⋯** rises from it,
+with the keybed the width of the screen under them. On a phone the keys are a drawer (the round button with a keybed on it), and **KEYS ⋯** rises from it,
 as wide as the screen. On a phone on its side the drawer is one row, and
 **⇕ TALL** leaves it so, which keeps PERFORM's pads above it in reach. It
 says *Taller keys need a taller screen*, and keeps your choice for when you

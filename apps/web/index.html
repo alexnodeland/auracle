@@ -364,9 +364,9 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
          whose LED it is then. -->
     <button class="btn caps model-btn" id="model-btn" type="button" aria-pressed="false" aria-label="The model view: what it believes about every sound. Hold it, or tap to keep it" title="The model view · hold, or tap to keep it"><span class="led" aria-hidden="true"></span><span class="mb-word">model</span></button>
     <button class="btn round" id="more-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="more-sheet" aria-label="More" title="More"><svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></svg><span class="led" aria-hidden="true"></span></button>
-    <!-- Where you are: the level's name and what it is (shell.js), said by a
-         polite live region as you move. … shows both. -->
-    <div class="sr-only" id="where" aria-live="polite"><span class="where-n">Perform</span> <span class="where-d">the sound, under your hands</span></div>
+    <!-- Where you are, said as you move: the place, and the half of it (bar.js,
+         a polite live region). … shows the level's name and its line. -->
+    <div class="sr-only" id="where" aria-live="polite">Perform, Controls</div>
     <!-- Open a taste file… and Open a patch file…: the pickers ⌘K's two
          commands open. One import for a patch's three kinds of file: the
          .json sidecar, and the .png/.svg that carry the very same sidecar
@@ -975,10 +975,35 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
            bottom left of the stage, with × to stop showing them. -->
       <div class="guide hidden" id="guide"></div>
     </main>
-    <!-- The foot of a window held upright, over the keys: bar.js puts the
-         places here, and on a phone the round buttons beside them, as
-         style.css says (`.foot`, `--holds`). -->
+    <!-- The foot of a window held upright, over the keys: the places stand
+         here then, and on a phone the round buttons beside them. style.css says
+         which, and in what order (`.foot`, `--holds`). Each is one element with
+         two homes, moved and not drawn twice, so what is under a finger or has
+         the keyboard is always the one there is. Moved here as the page is
+         parsed, before anything is drawn, or the line would be drawn with them
+         and then without; and again as the window turns. -->
     <div class="foot" id="foot"></div>
+    <script id="dock">
+    (function () {
+      var foot = document.getElementById("foot"), marks = {}; // where each came from on the line
+      var dock = function () {
+        var style = getComputedStyle(foot), says = style.display === "none" ? "" : style.getPropertyValue("--holds");
+        var holds = says.replace(/["']/g, "").split(/\s+/).filter(Boolean).map(function (id) { return document.getElementById(id); });
+        var now = Array.prototype.slice.call(foot.children);
+        if (holds.length === now.length && holds.every(function (el, i) { return el === now[i]; })) return;
+        var had = document.activeElement;
+        now.forEach(function (el) { if (holds.indexOf(el) < 0) marks[el.id].replaceWith(el); });
+        holds.forEach(function (el) {
+          if (el.parentElement !== foot) el.replaceWith(marks[el.id] = document.createComment(el.id));
+          foot.appendChild(el);
+        });
+        // Moved, what had the keyboard has lost it.
+        if (had && had !== document.activeElement && had.isConnected) had.focus({ preventScroll: true });
+      };
+      dock();
+      window.addEventListener("resize", dock);
+    })();
+    </script>
   </div>
 
   <!-- ===================== keyboard dock ===================== -->

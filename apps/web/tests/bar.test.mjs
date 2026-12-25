@@ -1,20 +1,26 @@
-// bar.js: what the bar paints for each level, what a press on it asks for, how
-// the arrows walk it, and what stands on the foot, the keyboard kept through
-// the move. Where a press leads is levels.js's (tests/levels.test.mjs); how it
+// bar.js: what the bar paints for each level, what a press on it asks for and
+// how the arrows walk it; and the page's own `dock` (index.html): what stands on
+// the foot, the keyboard kept through the move. Where a press leads is levels.js's (tests/levels.test.mjs); how it
 // looks and what a finger reaches are the browser specs'.
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { fakePage } from "./fake-page.mjs";
 import { ALL } from "../levels.js";
 import { createBar } from "../bar.js";
+
+// Inline, so it has run before the first frame: lifted out of the page here.
+const dock = new Function(readFileSync(new URL("../index.html", import.meta.url), "utf8").match(/<script id="dock">([\s\S]*?)<\/script>/)[1]);
+
+const WORDS = { "place-perform": "Perform", "place-evolve": "Evolve", "place-taste": "Taste", "half-of-perform": "Controls", "half-of-patch": "Patch", "half-of-taste": "Map", "half-of-learning": "Learning" };
 
 /** The bar on a page at `level`, its foot holding `holds` (none: not drawn). */
 function bar(t, { level = "perform", holds = "" } = {}) {
   const page = fakePage(t), $ = page.getElementById;
   const at = { level, went: [] };
   const line = page.el("header"), foot = page.el("foot");
-  const button = (row, data, name) => { const b = page.el(name, { tag: "button", in: row }); Object.assign(b.dataset, data); return b; };
+  const button = (row, data, name) => { const b = page.el(name, { tag: "button", in: row }); Object.assign(b.dataset, data); b.textContent = WORDS[name]; return b; };
   page.el("bank-btn", { tag: "button", in: line });
   const places = page.el("places", { in: line });
   for (const p of ["perform", "evolve", "taste"]) button(places, { place: p }, `place-${p}`);
@@ -25,8 +31,10 @@ function bar(t, { level = "perform", holds = "" } = {}) {
     for (const l of [p, d]) button(half, { level: l }, `half-of-${l}`);
   }
   page.el("keys-toggle", { tag: "button", in: line });
+  page.el("where");
   const lay = (ids) => { foot.computed = { display: ids ? "flex" : "none", getPropertyValue: () => `"${ids}"` }; };
   lay(holds);
+  dock();
   const part = createBar({ at: () => at.level, show: (to, how) => { at.went.push([to, how]); at.level = to; part.paint(to); } });
   part.paint(level);
   return {
@@ -52,6 +60,11 @@ test("each level is one place, its switch and the half pressed; EVOLVE has no sw
     taste: { place: ["taste"], halves: ["taste"], pressed: ["taste"] },
     learning: { place: ["taste"], halves: ["taste"], pressed: ["learning"] },
   });
+});
+
+test("a move is said in the bar's own words, the place and the half of it", (t) => {
+  const b = bar(t);
+  assert.deepEqual(ALL.map((l) => { b.paint(l); return b.$("where").textContent; }), ["Taste, Learning", "Taste, Map", "Perform, Controls", "Perform, Patch", "Evolve"]);
 });
 
 test("a press on a place goes there, and on your own opens its other half", (t) => {

@@ -187,6 +187,14 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     for (const s of here) pips.append(make("i", done.has(s.id) ? "done" : ""));
     const i = here.indexOf(now);
     const text = make("span", "pf-step now", now.text());
+    // A button it names that has a sign and no word (`sign`: the name, and the
+    // sign's svg) is drawn as it is; the name is a screen reader's.
+    const [name, sign] = now.sign?.() ?? [];
+    if (name) {
+      const [before, after] = now.text().split(name);
+      text.textContent = "";
+      text.append(before, sign.cloneNode(true), make("span", "sr-only", name), after);
+    }
     text.dataset.step = now.id;
     // The whole step where a narrow pill cuts it, and how far along it is.
     text.title = `${now.text()} (step ${i + 1} of ${here.length})`;

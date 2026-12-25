@@ -5376,7 +5376,7 @@ const SPACE_WAITS = "▶ waiting for the edit…";
 function paintLiveLabel() {
   const label = $("live-label");
   label.textContent = liveLabelText;
-  label.title = liveLabelText;
+  label.parentElement.title = liveLabelText;
   const waits = playOnSettle && currentView !== "patch";
   const sign = $("live-wait");
   const play = $("inhand-play");

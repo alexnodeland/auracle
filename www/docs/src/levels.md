@@ -17,34 +17,37 @@ breed what it could become. ⌘K finds anything in any of them.</p>
 | [PATCH](./views/play.md) | Zoomed in | What the sound is made of |
 | [EVOLVE](./views/evolve.md) | Beside PERFORM | What it could become |
 
-The levels at the right edge of the stage draw this as a cross: a stop for
-each level, out at the top, in at the bottom, and EVOLVE’s stop branching
-left of PERFORM’s. The stop you’re at is lit. The app opens at PERFORM, or at
+Three places hold them, in one bar: **Perform**, **Evolve** and **Taste**. It
+is at the top of the screen, and in a window held upright (a phone, a tablet)
+at the foot of it. Two places have two halves, on a switch at the top:
+**Controls** and **Patch** in Perform (PERFORM and PATCH), **Map** and
+**Learning** in Taste (TASTE and LEARNING). A line under its word marks the
+place you’re at, and the half. The app opens at PERFORM, or at
 the level you were at last time, and a link that ends in a level’s name
 (`…/play/#taste`) opens that level.
 
 ## Move between them
 
-1. Click a stop on the levels.
+1. Click a place in the bar. From another place it opens on its first half
+   (PERFORM, TASTE); click the place you’re at for its other half, and again
+   to come back. EVOLVE has one half. Or click a half on the switch.
 2. Or press <kbd>⌥↑</kbd> to zoom out and <kbd>⌥↓</kbd> to zoom in,
-   <kbd>⌥←</kbd> to go beside it to EVOLVE and <kbd>⌥→</kbd> to come back.
-   From EVOLVE, out goes to TASTE and in to PATCH.
-3. Or press <kbd>⌥1</kbd> to <kbd>⌥5</kbd> to go straight to PERFORM, PATCH,
-   EVOLVE, TASTE or LEARNING (Alt off Apple platforms).
+   and <kbd>⌥←</kbd> and <kbd>⌥→</kbd> to go along the bar. From EVOLVE, out
+   goes to TASTE and in to PATCH.
+3. Or press <kbd>⌥1</kbd>, <kbd>⌥2</kbd> or <kbd>⌥3</kbd> for Perform, Evolve
+   or Taste (Alt off Apple platforms). Each does what a click on its place
+   does, so <kbd>⌥1</kbd> pressed twice from TASTE is PATCH.
 4. Or hold <kbd>⌥</kbd> and turn the wheel, one level a turn; a trackpad’s
    pinch does the same, except over PATCH’s patch, which it zooms instead.
 5. On a touch screen, spread two fingers to zoom in and pinch to zoom out.
-6. On a phone held upright the levels are the bar along the bottom: tap a
-   stop to go there.
 
 As you move, the face of the sound you’re playing flies from where one level
 draws it to where the next does: PERFORM’s well, the face at **OUT** in
 PATCH, its mark on TASTE’s map, its ring on LEARNING’s, and the card in
 EVOLVE that holds it, if one does. Where a level doesn’t draw it, the face
 fades instead of flying. Played as it flies, the face keeps drawing what you
-hear over it ([while you play it](./faces.md#while-you-play-it)). A light travels along the levels from the stop you
-left to the one you reach, and at either end of the zoom the levels nod and
-nothing moves. With reduced motion set on your system every move is
+hear over it ([while you play it](./faces.md#while-you-play-it)). EVOLVE comes in from the side its place is on. At either end of the zoom the
+bar nods and nothing else moves. With reduced motion set on your system every move is
 instant.
 
 The keys work with a knob or a list focused, but not in a text field, where

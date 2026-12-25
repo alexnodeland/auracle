@@ -12,8 +12,8 @@ one level up, in [LEARNING](./learning.md).
 
 1. Make a few picks in [EVOLVE](./evolve.md). The glows light once the model
    first fits: at the sixth pick, or right after the warm start.
-2. Go to **TASTE**: its stop above PERFORM’s, <kbd>⌥↑</kbd> from PERFORM, or
-   <kbd>⌥4</kbd> ([the levels](../levels.md)).
+2. Go to **TASTE**: **Taste** in the bar, <kbd>⌥3</kbd>, or <kbd>⌥↑</kbd> from
+   PERFORM ([the levels](../levels.md)).
 3. Point at a sound to see its card, and click it to open it.
 
 On the way, the face of the sound you’re playing flies to its mark on the

@@ -18,7 +18,7 @@ export const PLACES = ["perform", "evolve", "taste"];
 export const DEEPER = { perform: "patch", taste: "learning" };
 /** Every level, in the order ⌘K lists them: each place, then its deeper half. */
 export const LISTED = PLACES.flatMap((p) => (DEEPER[p] ? [p, DEEPER[p]] : [p]));
-/** Each level's name and the line under it in the header (`#where`). */
+/** Each level's name and its line, as … and ⌘K show them. */
 export const WHERE = {
   learning: ["Learning", "how it learns your taste"],
   taste: ["Taste", "the sound among all sounds"],
@@ -63,11 +63,11 @@ export function keysTo(cur, level) {
 }
 
 /** Which way a move from `a` to `b` goes: "in" toward PATCH, "out" toward
- *  LEARNING, "left" into EVOLVE, "right" back out of it; null for no move. */
+ *  LEARNING; to or from EVOLVE, "left" or "right" as the bar has them; null for
+ *  no move. */
 export function dirOf(a, b) {
   if (a === b || !isLevel(b)) return null;
-  if (b === ASIDE) return "left";
-  if (a === ASIDE) return "right";
+  if (b === ASIDE || a === ASIDE) return PLACES.indexOf(placeOf(b)) > PLACES.indexOf(placeOf(a)) ? "right" : "left";
   return LEVELS.indexOf(b) > LEVELS.indexOf(a) ? "in" : "out";
 }
 

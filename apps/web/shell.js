@@ -1,15 +1,15 @@
 // The shell: which level you are at, and the ways you move between them
-// (Plan-008). It owns the level registry, `show`, the header's `#where`, the
-// level keys (ADR-017: ⌥↑/⌥↓ zoom, ⌥1 to ⌥3 go to the bar's places, ⌥← and
-// ⌥→ walk them), ⌥ and the wheel and a two-finger pinch, the move between
-// levels (the morph, the face it carries) and a sound taken up from the bank
-// (`takeUp`), the model view (hold ⌥, or MODEL), and ⌘K, the one list of every
-// command and every sound (`cmd`). The bar itself, its places and their halves,
-// is bar.js's.
+// (Plan-008). It owns the level registry, `show`, the level keys (ADR-017:
+// ⌥↑/⌥↓ zoom, ⌥1 to ⌥3 go to the bar's places, ⌥← and ⌥→ walk them), ⌥ and
+// the wheel and a two-finger pinch, the move between levels (the morph, the
+// face it carries) and a sound taken up from the bank (`takeUp`), the model
+// view (hold ⌥, or MODEL), and ⌘K, the one list of every command and every
+// sound (`cmd`). The bar itself, its places and their halves, and what a move
+// says to a screen reader, is bar.js's.
 // main.js creates it with a host and keeps every side effect of a move in
 // `host.levelChanged(prev, next)` and of the model view in
 // `host.modelViewChanged(on)`: the shell does the DOM (the section shown,
-// `body[data-level]`, `#where`, the bar's `paint`, the saved level
+// `body[data-level]`, the bar's `paint`, the saved level
 // and the hash; `body.model-view`, MODEL's LED and the tag). The rules for
 // which level a key or a hash leads to, and of the move itself, are
 // levels.js's, unit-tested.
@@ -323,18 +323,6 @@ export function createShell(host = {}) {
     } catch { /* a sandboxed frame can refuse; the saved level still holds */ }
   }
 
-  /** The level's name and line, said as you move (a live region; the … menu
-   *  shows them). */
-  function paintWhere(level) {
-    const box = document.getElementById("where");
-    if (!box) return;
-    const [name, line] = WHERE[level];
-    const n = box.querySelector(".where-n");
-    const d = box.querySelector(".where-d");
-    if (n) n.textContent = name;
-    if (d) d.textContent = line;
-  }
-
   /** An easing token's curve (`--e-settle`, `--e-swap`), for a script's
    *  animation, as a transition would use it. */
   function easing(name) {
@@ -431,7 +419,6 @@ export function createShell(host = {}) {
     }
     newEl.classList.add("on");
     document.body.dataset.level = level;
-    paintWhere(level);
     bar.paint(level);
     save(level);
     writeHash(level);

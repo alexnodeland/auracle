@@ -4740,9 +4740,13 @@ export function createPerform(host) {
     return !!t && getComputedStyle(t).display !== "none" && t.getAttribute("aria-expanded") !== "true";
   };
   const STEPS = [
-    // On a phone the keys are a drawer, under KEYS in the bar along the
-    // bottom (#134): the step says where they are.
-    { id: "play", text: () => (keysInDrawer() ? "Tap KEYS, then play the keybed" : coarse() ? "Play it: tap the keybed" : "Play a key: A to L, or tap the keybed") },
+    // On a phone the keys are a drawer, opened by Keys beside the places
+    // (#134): the step shows its sign.
+    {
+      id: "play",
+      text: () => (keysInDrawer() ? "Tap Keys, then play the keybed" : coarse() ? "Play it: tap the keybed" : "Play a key: A to L, or tap the keybed"),
+      sign: () => (keysInDrawer() ? ["Keys", document.querySelector("#keys-toggle svg")] : null),
+    },
     // Left out while the sound in hand is one no control reaches (#480):
     // the pips and the closing line count the steps left, and it is back
     // with a sound a control turns (done after the closing line was said,

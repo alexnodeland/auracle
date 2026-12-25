@@ -6,9 +6,8 @@ EVOLVE POOL grows new sounds toward your picks.</p>
 
 <!-- film:view-evolve --><!-- /film:view-evolve -->
 
-EVOLVE is [the level](../levels.md) beside PERFORM: <kbd>⌥←</kbd> (or
-<kbd>⌥3</kbd>, or the stop left of PERFORM’s) goes there, and <kbd>⌥→</kbd>
-comes back. Zooming from it is measured from PERFORM: <kbd>⌥↑</kbd> goes to
+EVOLVE is [the level](../levels.md) beside PERFORM, and the middle place in the
+bar: **Evolve**, or <kbd>⌥2</kbd>, goes there from anywhere. Zooming from it is measured from PERFORM: <kbd>⌥↑</kbd> goes to
 TASTE, <kbd>⌥↓</kbd> to PATCH.
 
 <figure>

@@ -178,10 +178,11 @@ the end your taste leans to, dashed while it is a guess
 PERFORM, PATCH, EVOLVE, TASTE and LEARNING are **levels** of one space around
 the sound you’re playing: zoom out to TASTE (the sound among all sounds) and
 LEARNING (how it learns), in to PATCH (what the sound is made of), and beside
-it to EVOLVE (what it could become). The cross at the stage’s right edge shows
-where you are; click a stop to go there, or use <kbd>⌥↑</kbd>, <kbd>⌥↓</kbd>,
-<kbd>⌥←</kbd>, <kbd>⌥→</kbd> and <kbd>⌥1</kbd>–<kbd>⌥5</kbd>, <kbd>⌥</kbd>
-and the wheel, or a pinch
+it to EVOLVE (what it could become). They are in three places, the bar’s **Perform** (PERFORM and PATCH),
+**Evolve** and **Taste** (TASTE and LEARNING), which shows where you are; click
+a place to go there, or use <kbd>⌥1</kbd>–<kbd>⌥3</kbd>, <kbd>⌥↑</kbd>,
+<kbd>⌥↓</kbd>, <kbd>⌥←</kbd> and <kbd>⌥→</kbd>, <kbd>⌥</kbd> and the wheel, or a
+pinch
 ([the keyboard map](./keyboard.md#the-levels), [one space](./levels.md)).
 **⋯** at the end of the header names the level you’re at, and a move carries the sound’s face
 from one level to the next.

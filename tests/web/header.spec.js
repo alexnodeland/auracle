@@ -17,9 +17,9 @@
 //   tab has the room, else clipped away, with POOL's tooltip saying it.
 // - With a long name in hand, ⚡ evolve from this running (its walk held from
 //   the engine, and said stoppable as the worker says it) and then a refit's
-//   words in the slot, no control moves but the end of the sound's name on a
-//   phone held upright, where ⚡ and its Stop take their room from it; ▶ and
-//   the name's start never do. Nothing overlaps or runs past the window, and
+//   words in the slot, no control moves, the places and the switch among them,
+//   but the end of the sound's name on a phone, where Stop takes its room from
+//   it; ▶ and the name's start never do. Nothing overlaps or runs past the window, and
 //   no word is cut but the name, with an ellipsis. The Stop is there whole at
 //   every size, painted 28 to 36 px, and answers a finger over 44 px; it stops
 //   the walk, once. The sound's sheet says the job's words in full, which a
@@ -82,7 +82,7 @@ async function lateFonts(page) {
 /** The header's boxes at the first frame, and the largest layout shift of any
  *  part of the header or the bank's tabs, in px. */
 const WATCH = `(() => {
-  const WHOLE = ["#bank-btn", ".brand", "#inhand", "#inhand-play", "#sound-btn", "#cmdk-btn", "#model-btn", "#more-btn"];
+  const WHOLE = ["#bank-btn", ".brand", "#inhand", "#inhand-play", "#sound-btn", "#places", "#depth", "#keys-toggle", "#cmdk-btn", "#model-btn", "#more-btn"];
   const LEFT = ["#bank-tab-pool-w", "#bank-tab-saved-w", "#bank-tab-presets-w"];
   const half = (v) => Math.round(v * 2) / 2;
   window.__barBoxes = () => {
@@ -99,7 +99,7 @@ const WATCH = `(() => {
         for (const s of e.sources || []) {
           const n = s.node && (s.node.nodeType === 1 ? s.node : s.node.parentElement);
           // The face is drawn in its box, and the name comes, as the sound does.
-          if (!n || !n.closest("#header, .bank-tabs") || n.closest("#sound-btn > *")) continue;
+          if (!n || !n.closest("#header, #foot, .bank-tabs") || n.closest("#sound-btn > *")) continue;
           const a = s.previousRect, b = s.currentRect;
           const moved = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top));
           window.__barShift.most = Math.max(window.__barShift.most, moved);
@@ -155,36 +155,40 @@ const FRESH = () => {
 // what the slot shows there of ⚡ evolve from this.
 const SIZES = [
   { width: 1440, height: 900, form: "" },
-  { width: 1280, height: 720, form: "" },
-  { width: 1180, height: 746, touch: true, form: "" },
-  { width: 820, height: 1106, touch: true, fresh: true, form: "" },
-  { width: 874, height: 330, touch: true, fresh: true, form: "" },
-  { width: 667, height: 331, touch: true, fresh: true, form: "short" },
+  { width: 1280, height: 720, form: "short" },
+  { width: 1180, height: 746, touch: true, form: "short" },
+  { width: 820, height: 1106, touch: true, fresh: true, form: "short" },
+  { width: 874, height: 330, touch: true, fresh: true, form: "icon" },
+  { width: 667, height: 331, touch: true, fresh: true, form: "icon" },
   { width: 402, height: 725, touch: true, fresh: true, form: "icon" },
   { width: 375, height: 547, touch: true, fresh: true, form: "icon" },
 ];
 const LONG_NAME = "Glass Pad of the Northern Lights";
 
-/** The header as it is drawn: each control's box, to half a pixel, and what is
- *  wrong with the line: a control past the window, one over another, words cut
+/** The header as it is drawn, and the foot of a window held upright, where some
+ *  of its controls stand: each control's box, to half a pixel, and what is
+ *  wrong with either line: a control past its end, one over another, words cut
  *  that are not the name's, one painted under 28 px or over 36; and with a
  *  finger (`touch`), one that answers over less than 44 px, or is nearer than
  *  that to the next. */
 const LINE = (touch) => {
   const half = (v) => Math.round(v * 2) / 2;
-  const header = document.getElementById("header"), bar = header.getBoundingClientRect();
-  const all = [".brand", "#bank-btn", "#inhand-play", "#sound-btn", "#job-stop", "#cmdk-btn", "#model-btn", "#more-btn"];
-  const seen = all.map((q) => [q, document.querySelector(q)]).filter(([, e]) => e.getClientRects().length);
+  const header = document.getElementById("header");
+  const all = [".brand", "#bank-btn", "#inhand-play", "#sound-btn", "#job-stop", "#places button", ".segment.on button", "#keys-toggle", "#cmdk-btn", "#model-btn", "#more-btn", "#job-slot"];
+  // Which line it is on: the switch has one of its own under 350 px.
+  const on = (e) => (e.closest("#foot") ? 2 : innerWidth < 350 && e.closest("#depth") ? 1 : 0);
+  const seen = all.flatMap((q) => [...document.querySelectorAll(`:is(#header, #foot) ${q}`)].map((e) => ({ q: e.dataset.place ? `the place ${e.dataset.place}` : e.dataset.level ? `the half ${e.dataset.level}` : q, e, line: on(e), r: e.getBoundingClientRect() })))
+    .filter(({ r }) => r.width >= 2).sort((a, b) => a.line - b.line || a.r.left - b.r.left);
   const boxes = {}, wrong = [];
   let last = null;
-  for (const [q, e] of [...seen, ["#job-slot", document.getElementById("job-slot")]]) {
-    const r = e.getBoundingClientRect();
-    if (r.width < 2) continue;
+  for (const { q, e, line, r } of seen) {
+    const bar = e.closest("#header, #foot").getBoundingClientRect();
     boxes[q] = [r.left, r.top, r.width, r.height].map(half).join(" ");
-    if (r.left < bar.left - 0.5 || r.right > bar.right + 0.5 || r.top < bar.top - 0.5 || r.bottom > bar.bottom + 0.5) wrong.push(`${q} runs past the header`);
+    if (r.left < bar.left - 0.5 || r.right > bar.right + 0.5 || r.top < bar.top - 0.5 || r.bottom > bar.bottom + 0.5) wrong.push(`${q} runs past its line`);
     if (q === ".brand" || q === "#job-slot") continue;
-    const painted = e.closest(".capsule, .running, .btn").getBoundingClientRect().height;
+    const painted = e.closest(".capsule, .running, .btn, .places, .segment").getBoundingClientRect().height;
     if (painted < 27.5 || painted > 36.5) wrong.push(`${q} is painted ${painted} px tall`);
+    if (last?.line !== line) last = null;
     if (last && last.r.right > r.left + 0.5) wrong.push(`${last.q} runs into ${q}`);
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (touch) {
@@ -193,11 +197,18 @@ const LINE = (touch) => {
       if (across < 43 || down < 43) wrong.push(`${q} answers ${across} × ${down} px`);
       if (last && x - last.x < 43.5) wrong.push(`${q} is ${x - last.x} px from ${last.q}`);
     }
-    last = { q, r, x };
+    last = { q, r, x, line };
   }
-  for (const e of header.querySelectorAll(".word, .time, .stop, .cmdk-word, .mb-word, kbd")) {
+  for (const e of document.querySelectorAll(":is(#header, #foot) :is(.word, .time, .stop, .cmdk-word, .mb-word, kbd)")) {
     const r = e.getBoundingClientRect();
     if (r.width > 1.5 && e.scrollWidth > e.clientWidth + 0.5 && getComputedStyle(e).display !== "inline") wrong.push(`"${e.textContent}" is cut`);
+  }
+  // A place's or a half's, by the letters: its reach is wider than its box.
+  for (const { q, e, r } of seen.filter(({ e }) => e.closest(".places, .segment"))) {
+    const letters = document.createRange();
+    letters.selectNodeContents(e);
+    const w = letters.getBoundingClientRect();
+    if (w.left < r.left + 1 || w.right > r.right - 1) wrong.push(`"${q}" is cut`);
   }
   if (header.scrollWidth > header.clientWidth) wrong.push(`the line holds ${header.scrollWidth} px in ${header.clientWidth}`);
   const lamp = [...header.querySelectorAll(".lamp")].filter((l) => l.getClientRects().length);
@@ -226,9 +237,9 @@ const noToast = (page) => expect(page.locator("#toasts .toast"), "no toast on th
 /** A press on `q`, a finger's or a mouse's. */
 const pressBy = (page, touch) => (q) => (touch ? page.locator(q).tap() : page.locator(q).click());
 
-/** The boxes that stay as a job comes: every one, but that where the slot has
- *  its mark alone the end of the sound's name makes its room, so of that only
- *  where it starts. */
+/** The boxes that stay as a job comes: every one, but that on a phone, where
+ *  the slot is its Stop alone, the end of the sound's name makes its room, so of
+ *  that only where it starts. */
 function staying({ "#job-slot": _slot, "#job-stop": _stop, ...boxes }, form) {
   return form === "icon" ? { ...boxes, "#sound-btn": boxes["#sound-btn"].split(" ")[0] } : boxes;
 }
@@ -322,7 +333,8 @@ test.describe("every width", () => {
       await expect.poll(line, `the header at ${width} px`).toEqual({ width, wrong: [], stop: true });
       forms.add(await page.locator("#job-slot").getAttribute("data-form"));
     }
-    expect([...forms], "its words, a word, the mark").toEqual(["", "short", "icon"]);
+    // Under 1000 px the places leave the line, and the words have their room.
+    expect([...forms], "a word, its words, then a phone's Stop alone").toEqual(["short", "", "icon"]);
   });
 
   test("Space's wait for an edit is said whole inside the sound's capsule, in the place of the face, its lamp and the name, wherever there is room for its words", async ({ page, app }) => {
@@ -371,11 +383,11 @@ test.describe("a desk, 1440 × 900", () => {
     await app.boot();
     await page.evaluate(() => document.activeElement.blur());
     const went = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 10; i++) {
       await page.keyboard.press(tabKey(browserName));
-      went.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className));
+      went.push(await page.evaluate(() => { const e = document.activeElement; return e.id || e.dataset.place || e.dataset.level || e.className; }));
     }
-    expect(went).toEqual(["brand", "inhand-play", "sound-btn", "cmdk-btn", "more-btn"]);
+    expect(went).toEqual(["brand", "inhand-play", "sound-btn", "perform", "evolve", "taste", "perform", "patch", "cmdk-btn", "more-btn"]);
   });
 
   test("each of the header's sheets opens within 100 ms, takes the arrows, and one Esc closes it alone; the keyboard goes back only to a button it came from", async ({ page, app }) => {

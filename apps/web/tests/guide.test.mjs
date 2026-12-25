@@ -175,6 +175,20 @@ function performGuide(visit, none, more = {}) {
   return g;
 }
 
+test("a step that names a button with only a sign shows the sign in the name's place, and keeps the name for a screen reader", (t) => {
+  const visit = onPage(t).load();
+  const g = createGuide({ el: visit.el });
+  g.setLevel("perform");
+  let drawer = true;
+  g.add({ id: "play", text: () => (drawer ? "Tap Keys, then play" : "Play a key"), sign: () => (drawer ? ["Keys", { cloneNode: () => "the sign" }] : null) });
+  const step = () => visit.el.children[0].children[1];
+  assert.deepEqual(step().children.map((c) => (c.className ? [c.className, c.textContent] : c)), ["Tap ", "the sign", ["sr-only", "Keys"], ", then play"]);
+  assert.match(step().title, /^Tap Keys, then play/);
+  drawer = false;
+  g.refresh();
+  assert.deepEqual([step().textContent, step().children], ["Play a key", []]);
+});
+
 test("the closing line is said once: the turn done on a later sound ticks off without it", (t) => {
   const page = onPage(t);
   const pill = page.load();

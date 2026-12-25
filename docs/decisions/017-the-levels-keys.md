@@ -1,5 +1,5 @@
 ---
-title: "The levels' keys: ⌥ and an arrow, ⌥1–5, hold ⌥, ⌘K"
+title: "The levels' keys: ⌥ and an arrow, ⌥1–3, hold ⌥, ⌘K"
 number: 17
 status: accepted
 author: Claude Code
@@ -17,6 +17,13 @@ Accepted by the maintainer (Plan-008, §6 Q1). It amends one point of
 ADR-009 stands, and [ADR-016](016-space-plays-everywhere.md) (Space plays the
 sound you're playing everywhere) is unchanged.
 
+*Amended 2026-12-25* by [RFC-012](../proposals/012-three-places.md) (Decided 1
+and 6, the maintainer's, 2026-12-24), as Plan-011's bar shipped: three places
+took the rail's place, so ⌥1–3 are theirs, pressed again for the deeper half,
+⌥← and ⌥→ walk the bar, and ⌥4 and ⌥5 are gone. *Decision* below is as it
+stands now; *Context* and *Options Considered* are as they were in October,
+when the levels had a rail and five digits.
+
 ## Context
 
 RFC-006 makes the five views one space around the sound in hand: TASTE zoomed
@@ -33,9 +40,14 @@ everything, and `-` and `=` to zoom.
 - **⌥↑ zooms out and ⌥↓ zooms in** along PATCH, PERFORM, TASTE, LEARNING. At
   an end of the axis the key does nothing. From EVOLVE a step is measured from
   PERFORM, the level it sits beside.
-- **⌥← goes to EVOLVE, and ⌥→ goes back** to PERFORM from it.
-- **⌥1–5 go straight to** PERFORM, PATCH, EVOLVE, TASTE and LEARNING. The digit
-  is read from the key's code, since ⌥1 types a character on a Mac.
+- **⌥← and ⌥→ walk the bar**, Perform, Evolve, Taste, each at its first half
+  (PERFORM, EVOLVE, TASTE), whichever half of the place you leave you were at.
+  At its ends they do nothing.
+- **⌥1, ⌥2 and ⌥3 go to** Perform, Evolve and Taste, in the bar's order. From
+  another place each lands on the first half. Pressed where you are, ⌥1 and ⌥3
+  change to the other half, PATCH or LEARNING, and back; ⌥2 does nothing yet.
+  A press on the place in the bar does what its key does. So PATCH from
+  elsewhere is ⌥1 twice, which is how ⌘K prints it (*⌥1 ⌥1*). The digit is read from the key's code, since ⌥1 types a character on a Mac.
 - **They come first.** They are taken before any focused control (a knob turns
   on the arrows, a list walks on them), except in a text field, where on a Mac ⌥ and an
   arrow move by word (on Windows and Linux Alt ← there is the browser's Back,
@@ -72,8 +84,8 @@ Rejected for the clash with PATCH's camera keys.
 
 ## Consequences
 
-- The keymap in `www/docs/src/keyboard.md` and the ? card say these keys, and
-  the rail's stops carry their digit (`aria-keyshortcuts`, and the title).
-- `apps/web/levels.js` holds the rules (`levelForKey`), unit-tested;
+- The keymap in `www/docs/src/keyboard.md` and the ? card say these keys, and the bar's places carry their digit (`aria-keyshortcuts`, and the title).
+- `apps/web/levels.js` holds the rules (`levelForKey`, `pressPlace`, `walkPlaces`,
+  `keysTo`), unit-tested;
   `apps/web/shell.js` takes the keys.
 - `apps/web/AGENTS.md`'s keymap line points here as well.

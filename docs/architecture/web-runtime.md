@@ -78,9 +78,8 @@ PERFORM, PATCH, EVOLVE, TASTE and LEARNING are levels of one space
 unit-tested (`tests/levels.test.mjs`):
 
 - **`show(level, {chosen, focus})`** puts one level's section `.on` (the
-  others are `display: none`), sets `body[data-level]`, names it in the
-  header's `#where` (a visually hidden polite live region), lights its stop on the rail
-  (`aria-current=location`),
+  others are `display: none`), sets `body[data-level]`, says the place and its half in the header's `#where` (a visually hidden polite
+  live region: *Perform, Patch*), has the bar paint them (below),
   saves it as `auracle-view` and puts it in the address's hash
   (`history.replaceState`, so Back still leaves the instrument). Then it calls
   `host.levelChanged(prev, next, {chosen})`, where main keeps every side effect
@@ -95,7 +94,8 @@ unit-tested (`tests/levels.test.mjs`):
   shows them when it is built.
 - **The keys** (ADR-017) are taken in the capture phase, before any control's
   own handler: ⌥↑/⌥↓ step along the axis (from EVOLVE, measured from
-  PERFORM), ⌥← goes to EVOLVE and ⌥→ back, ⌥1–5 by `event.code`. A text field
+  PERFORM), ⌥← and ⌥→ walk the places, and ⌥1–3 go to them by `event.code`, or to the
+  other half of the one you are at (`pressPlace`). A text field
   keeps them (`typing`), and so does any modal dialog showing (`host.blocked`:
   a connected, visible `[aria-modal="true"]`, which is the warm start, the
   commit pair, ⌘K's list, PERFORM's stage mode and explain's lesson); a
@@ -103,8 +103,26 @@ unit-tested (`tests/levels.test.mjs`):
   keyup, or Firefox and Edge on Windows open the window's menu. The wordmark's
   click is a move like the others (`show("perform")`, the address replaced),
   its `href` kept for a middle click.
-  A focused stop walks the rail with the plain arrows and Home/End, taken on
-  the rail so EVOLVE's ←/→ never hear them.
+  - **The bar** (`bar.js`, RFC-012) is the three places (`#places`) and the
+  switch between a place's two halves (`#depth`, one `.segment` a place, all in
+  one grid cell, so EVOLVE, which has none yet, keeps the room and nothing on
+  the line moves). It paints (`paint(level)`: `aria-current="location"` on the
+  place, `aria-pressed` on the half) in the same task as `show`, before the
+  level is laid out, and asks (`host.show`); which level a press leads to is
+  `levels.js`'s. A pointer's press gives the level the focus; the plain arrows
+  and Home/End walk either row and keep it, taken there so EVOLVE's ←/→ never
+  hear them. The buttons are plain clicks, so beside a held key `taps.js`
+  supplies them.
+- **Where the bar stands** is the stylesheet's to say: on the header's line, or
+  in a window held upright under 1000 px wide on `#foot`, over the keys, with
+  what its `--holds` names (on a phone the bank's button, the places, the model
+  view's and Keys, in that order). Each is one element, moved: the header is a
+  container and, in glass, a backdrop, and either would hold a fixed child. The
+  script that moves them is inline, right after `#foot` (`dock` in
+  `index.html`), so the first frame has them where they stay, and it runs again
+  as the window turns, the keyboard kept on what it moves. `.stage` ends above
+  the foot (`--foot-h`), so nothing drawn or measured is under it and Tab never
+  lands there.
 - **A move carries the sound's face** (Plan-008 §2.3, the specimen's morph).
   `show` reads where the level being left draws the sound you're playing,
   puts the new level `.on` at opacity 0 and the old one `.leaving` (still on,
@@ -113,16 +131,16 @@ unit-tested (`tests/levels.test.mjs`):
   where it draws the sound, then animates both sections for `--d-zoom`
   (`levels.js` `MORPH`: in, out or aside; the old gone by 45%, the new from
   40%) while the face flies on one fixed canvas over the page
-  (`.zoom-face`, under the toasts), the header's name slides in the way the
-  move went and a puck travels the rail's stops (`railPath`). Each move is
+  (`.zoom-face`, under the toasts), and EVOLVE's slide is from the side its place is on in the bar (`dirOf`). Each
+  move is
   numbered: a move in flight is landed (`settle`) before the next starts (a
   wheel's or a pinch's step while one is in flight moves nothing), and
   `settle` leaves exactly one
   section `.on` with no transform, fade or `inert` on any; a page running no
   frames lands it on a timer. Each animated move leaves the mark
   `level-landed` (`{from, to, dir, cut, flew}`, `flew` the box the face was
-  last drawn at). At the end of the axis a level key or gesture nods the rail
-  (its `translate`). Under reduced motion `--d-zoom` is 0: the swap is
+  last drawn at). At the end of the axis a level key or gesture nods the bar
+  (`bar.nod`, its `translate`). Under reduced motion `--d-zoom` is 0: the swap is
   instant and no canvas or puck is ever made.
 - **Which face, and where** (ADR-012). The face is the bench's own render's
   (`heldFace`: `faceOf` on `benchTreeJson`, the engine's `face_of_key`),
@@ -316,7 +334,8 @@ in a text field, and neither key under another modal dialog (`host.blocked`).
   `title` may be functions, read each time the list draws (a setting's
   *on*); `when()` false leaves one out; `title` is the row's tooltip, where
   a label can't say what the command does (*Show measurements*, *Booth
-  mode*, *New visitor*: the ⋯ items' tooltips). The shell registers the levels (their `⌥1`–`⌥5`) and the
+  mode*, *New visitor*: the ⋯ items' tooltips). The shell registers the levels (their keys from where you are, `keysTo`: PATCH
+  is `⌥1` at PERFORM and `⌥1 ⌥1` from elsewhere) and the
   model view; main.js the rest of Anywhere (the sound in hand, `⌘Z` through
   `undoKey`, `[ ]`, Z/X, VOL, MIDI, ● REC, every KEYS ⋯ setting, what ⋯
   held, the bank tour, the film of the level shown when publish.py has

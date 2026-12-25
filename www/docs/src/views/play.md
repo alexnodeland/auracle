@@ -6,8 +6,8 @@ properly, change it, and aim the next breeding at it.</p>
 
 <!-- film:view-patch --><!-- /film:view-patch -->
 
-PATCH is [the level](../levels.md) zoomed in from PERFORM (<kbd>⌥↓</kbd>,
-or <kbd>⌥2</kbd>): it shows the sound you’re playing as its patch, every knob
+PATCH is [the level](../levels.md) zoomed in from PERFORM (**Patch** on Perform’s switch, <kbd>⌥↓</kbd>, or
+<kbd>⌥1</kbd> once more): it shows the sound you’re playing as its patch, every knob
 at its true position, on a rounded canvas: the well. Sound flows left to right, from the
 sources to the amp, out through **OUT** into the sound’s
 [face](../faces.md). It runs live the whole time: turn a knob and you hear it
