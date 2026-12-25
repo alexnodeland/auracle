@@ -76,11 +76,11 @@ export const MODULES = {
   "apps/web/marks.js": ["bank_lineage", "bank_kept"],
   "apps/web/params.js": ["session_seed"],
   "apps/web/warm.js": ["first_run", "faces", "text_fits"],
-  // What long work runs and the job the menu bar says: a generation, ⚡, a
+  // What long work runs and the job the header says: a generation, ⚡, a
   // refit, a file on its way, an edit kept first.
-  "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
-  // The slot that says it, as wide as the bar has room for, and the lamp.
-  "apps/web/job-slot.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
+  "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "header", "patch_press_acks", "taste_press_acks"],
+  // The slot that says it, the lamp, and the sheets of the sound and of ….
+  "apps/web/header.js": ["header", "small_buttons", "evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "header", "patch_press_acks", "taste_press_acks"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
   "apps/web/midi.js": ["midi_announced"],
@@ -116,9 +116,9 @@ export const MODULES = {
   "apps/web/taps.js": ["second_finger", "evolve_truth", "keys_touch", "perform_touch", "touch_gestures", "patch_touch", "patch_camera", "shell_zoom", "bank_swipe", "parts"],
   // The parts the screens' controls are made of, and the page that shows them
   // all. Every screen loads the styles (PAGE, below), and draws its text
-  // buttons and its Closes from them; none loads the script yet.
-  "apps/web/parts.js": ["parts"],
-  "apps/web/parts.css": ["parts", "small_buttons"],
+  // buttons and its Closes from them; the header is the first to load the script.
+  "apps/web/parts.js": ["parts", "header"],
+  "apps/web/parts.css": ["parts", "small_buttons", "header"],
   "apps/web/parts.html": ["parts"],
 };
 // The helpers every view is made with (ADR-030): a change to one runs each
@@ -137,10 +137,10 @@ export const VIEWS = {
   bank: { specs: ["bank_"], sample: ["bank_row"] },
   shell: {
     specs: [
-      "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "film_chip", "text_fits", "type_scale",
+      "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "header", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
       "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
-      "words_clear", "menu_bar_still", "second_finger", "small_buttons",
+      "words_clear", "header", "second_finger", "small_buttons",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },
@@ -175,7 +175,7 @@ export const SECTIONS = [
     /^undo\/redo|workbench|bench|freeform|FREEFORM|^touch$|readout flash|cable|differential flow|flow animation|MOTION|focus retention|CANVAS|level of detail|silkscreen|fits and moves|minimap|pointer and wheel|plate|auto-pan|frame changed|structural edits|^locks|tree rewrites|sockets|SOCKETS|structure menu|destructive verbs|floating menu|knob geometry|rack keyboard|patch-tree|held modules|NODE BANK|AUDITION|catalog|CONNECTION GRAMMAR|PICK-MODE|wire drawing|SCOPE|scope|IMAGE EXPORT|^selection$|^fonts$|style inlining|PNG tEXt|^an open reaches the voices/,
     ["patch"],
   ],
-  [/^the levels$|^the face carried between the levels|^a sound taken up from the bank|toast|^next step$|job slot|^the films and the guide$|^⌘K|engine failing/, ["shell"]],
+  [/^the levels$|^the face carried between the levels|^a sound taken up from the bank|toast|^next step$|^the header$|^the films and the guide$|^⌘K|engine failing/, ["shell"]],
 ];
 // The files whose section headings say which views a change reaches.
 export const SECTIONED = ["apps/web/main.js"];

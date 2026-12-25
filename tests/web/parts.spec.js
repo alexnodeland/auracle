@@ -43,7 +43,7 @@ const PHONES = [[402, 725], [375, 547], [874, 330], [667, 331]];
 // themselves: an area drawn outside a box is clipped inside what scrolls, and
 // a field can have none.
 const PAINTED = {
-  button: [36], "small button": [28], "text button": [28], close: [28], "round button": [36], "filled button": [36], capsule: [36], running: [36],
+  button: [36], "small button": [28], "text button": [28], close: [28], "round button": [36], "filled button": [36], capsule: [36], "part of a capsule": [34], running: [36],
   "segmented switch": [36], half: [28], "bar of places": [36], place: [28], "on/off switch": [24], field: [36], row: [36],
 };
 const PAINTED_TOUCH = { ...PAINTED, field: [44], row: [44] };
@@ -54,22 +54,25 @@ const PAINTED_UPRIGHT = { ...PAINTED_TOUCH, handle: [24] };
 const READERS = () => {
   const KINDS = [
     ["half", ".segment button"], ["place", ".places button"], ["segmented switch", ".segment"], ["bar of places", ".places"],
-    ["capsule", ".capsule"], ["running", ".running"], ["text button", ".btn.text"], ["close", ".btn.close"], ["small button", ".btn.small"], ["round button", ".btn.round"],
+    ["part of a capsule", "div.capsule > button"], ["capsule", ".capsule"], ["running", ".running, div.running > .stop"], ["text button", ".btn.text"], ["close", ".btn.close"], ["small button", ".btn.small"], ["round button", ".btn.round"],
     ["filled button", ".btn.go"], ["button", ".btn"], ["on/off switch", ".toggle-in"], ["field", ".field"], ["row", ".row"], ["handle", ".grab"],
   ];
   const kind = (e) => KINDS.find(([, q]) => e.matches(q))[0];
   const name = (e) => `${kind(e)} ${(e.ariaLabel || e.placeholder || e.textContent).trim().replace(/\s+/g, " ").slice(0, 24)}`;
   const shown = (e) => e.getClientRects().length > 0;
   const all = () => [...document.querySelectorAll(KINDS.map(([, q]) => q).join())].filter(shown);
-  // What a press lands on: not the bar round its halves, nor a switch in a
-  // row, whose row is pressed. A sheet's handle is pulled: its height is held.
-  const targets = () => all().filter((e) => !e.matches(".segment, .places, .row .toggle-in, .grab"));
+  // What a press lands on: not the bar round its halves, nor the box round ▶
+  // and a name, nor what runs with no Stop, nor a switch in a row, whose row
+  // is pressed. A sheet's handle is pulled: its height is held.
+  const targets = () => all().filter((e) => !e.matches(".segment, .places, div.capsule, div.running, .row .toggle-in, .grab"));
   const owns = (e, x, y) => { const t = document.elementFromPoint(x, y); return !!t && e.contains(t); };
-  const center = (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r }; };
+  // A Stop in what runs is pressed anywhere on it.
+  const boxOf = (e) => (e.closest("div.running") ?? e).getBoundingClientRect();
+  const center = (e) => { const r = boxOf(e); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r }; };
   const round = (x) => Math.round(x * 10) / 10;
   const heights = () => {
     const by = {};
-    for (const e of all()) (by[kind(e)] ||= new Set()).add(round(e.getBoundingClientRect().height));
+    for (const e of all()) (by[kind(e)] ||= new Set()).add(round(boxOf(e).height));
     return Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [...v].sort((a, b) => a - b)]));
   };
 
@@ -477,7 +480,7 @@ test.describe("the keyboard", () => {
     const stops = await tabBack(page, browserName);
     expect(stops.at(-1).first, "back at the page's first control").toBe(true);
     const parts = stops.filter((s) => s.kind !== "DIALOG"); // a sheet that scrolls is a stop of its own in some browsers
-    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["button", "capsule", "close", "field", "filled button", "half", "on/off switch", "place", "round button", "row", "running", "small button", "text button"]);
+    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["button", "capsule", "close", "field", "filled button", "half", "on/off switch", "part of a capsule", "place", "round button", "row", "running", "small button", "text button"]);
     expect(parts.filter((s) => !s.ring), "no ring").toEqual([]);
     expect(parts.filter((s) => s.covered), "under the header, or past the window's end").toEqual([]);
   });

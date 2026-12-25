@@ -17,7 +17,7 @@
 // `navigator.userAgentData` before the app runs, so the spec reads the same
 // on a Mac and on CI's Linux. What it does not claim: what the keys do
 // (evolve_truth.spec.js holds ⌘Z, and Ctrl Z is the same handler).
-const { test, expect, goLevel, commandRow, runCommand, listWhole } = require("./fixtures");
+const { test, expect, goLevel, commandRow, openFind, runCommand, listWhole } = require("./fixtures");
 
 const as = (platform, uaPlatform) => `(() => {
   Object.defineProperty(Navigator.prototype, "platform", { configurable: true, get: () => ${JSON.stringify(platform)} });
@@ -55,7 +55,7 @@ async function listKeys(page, keys) {
   await expect(keysOf(page, "Redo an edit")).toHaveText(keys.redo);
   await page.keyboard.press("Escape");
   await runCommand(page, "Booth mode");
-  await page.locator("#cmdk-btn").click();
+  await openFind(page);
   await expect(keysOf(page, "New visitor")).toHaveText(keys.visitor);
   // Every key the list prints: the list drawn whole first.
   await listWhole(page);

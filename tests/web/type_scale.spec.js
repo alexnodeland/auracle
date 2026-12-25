@@ -10,7 +10,7 @@
 //   the 10 px the scopes and TASTE used too small for their job. The duel
 //   scopes' "0 dBFS" and LEARNING's forecast strip are drawn and read, and the
 //   strip's labels keep their descenders inside the canvas.
-// - The menu bar is one row as tall as `--menubar-h`, which what opens under
+// - The header is one row as tall as `--header-h`, which what opens under
 //   it (the alarm) is placed by, at every width.
 // - Under prefers-reduced-motion all four durations on the scale are 0, so a
 //   transition built on one is instant; without it, it plays.
@@ -137,23 +137,23 @@ test("a canvas draws its text at the canvas floor, 12 px, or larger, and the for
   expect(last.y, `the strip's labels, at ${last.y} of ${last.h}, keep their descenders inside it`).toBeLessThanOrEqual(last.h - 4 * last.dpr);
 });
 
-test("the menu bar is one row as tall as --menubar-h, which the alarm is placed under, at every width", async ({ newContext }) => {
+test("the header is one row as tall as --header-h, which the alarm is placed under, at every width", async ({ newContext }) => {
   // One row at every width (Plan-008): what gives way on a narrower window
-  // is words (TAUGHT's, the level's line, the sound's name, then the level),
-  // never a second row, and ⌘K's button stays on screen, on a phone too.
+  // is words (Find's, the wordmark's, the job's, the sound's name), never a
+  // second row, and …, whose first row is Find, stays on screen.
   for (const [width, height, mobile] of [[1440, 900, false], [1000, 800, false], [860, 800, false], [390, 844, true]]) {
     const context = await newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.locator(".menubar")).toBeVisible();
+    await expect(page.locator("#header")).toBeVisible();
     const got = await page.evaluate(() => [
-      document.querySelector(".menubar").getBoundingClientRect().height,
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--menubar-h")),
+      document.getElementById("header").getBoundingClientRect().height,
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")),
     ]);
-    expect(got[0], `the menu bar's height at ${width} px, against --menubar-h`).toBe(got[1]);
-    const k = await page.locator("#cmdk-btn").boundingBox();
-    expect(k.x + k.width, `⌘K on screen at ${width} px`).toBeLessThanOrEqual(width);
-    expect(k.y + k.height, `⌘K in the bar's one row at ${width} px`).toBeLessThanOrEqual(got[1]);
+    expect(got[0], `the header's height at ${width} px, against --header-h`).toBe(got[1]);
+    const k = await page.locator("#more-btn").boundingBox();
+    expect(k.x + k.width, `… on screen at ${width} px`).toBeLessThanOrEqual(width);
+    expect(k.y + k.height, `… in the header's one row at ${width} px`).toBeLessThanOrEqual(got[1]);
     await context.close();
   }
 });

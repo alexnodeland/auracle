@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {
   LEVELS, ASIDE, HOME, BY_DIGIT, WHERE, ALL,
   isLevel, digitKey, dirOf, step, railPath, savedLevel, hashLevel, startLevel, levelForKey,
-  MORPH, MORPH_GONE, MORPH_SHOWN, WHERE_SLIDE, flightEnds, easeInOut, flightAt,
+  MORPH, MORPH_GONE, MORPH_SHOWN, flightEnds, easeInOut, flightAt,
   WHEEL_STEP, WHEEL_IDLE_MS, WHEEL_LOCK_MS, wheelStep, wheelOwner, PINCH_IN, PINCH_OUT, pinchStep,
   rank, fuzzy, hitMarks, cmdkList, SOUNDS_SHOWN,
   cmdkLines, cmdkFirst, cmdkRestPx, CMDK_ROW_PX, CMDK_ROW_TOUCH_PX, CMDK_GROUP_PX, CMDK_TALL,
@@ -109,10 +109,6 @@ test("every direction moves both sections, the arriving one from the other side"
   assert.equal(MORPH.right[0][1], "translateX(-14%)");
   // The old one is gone before the new one is most of the way in.
   assert.ok(MORPH_SHOWN < MORPH_GONE && MORPH_GONE < 1);
-  // The name: in rises from below, out drops from above, aside slides.
-  assert.deepEqual(WHERE_SLIDE.in, [0, 10]);
-  assert.deepEqual(WHERE_SLIDE.out, [0, -10]);
-  assert.ok(WHERE_SLIDE.left[0] < 0 && WHERE_SLIDE.right[0] > 0);
 });
 
 test("the face flies between the two places a level draws it, and makes up none", () => {

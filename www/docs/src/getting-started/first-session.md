@@ -62,8 +62,8 @@ third pick it reads **TEACH IT** and lights up amber: that’s the next step. On
 a phone the cards scroll, and **SKIP** and the button stay at the bottom of
 the screen.
 
-When you press it, PERFORM opens on your first pick, and **TAUGHT** in the
-menu bar reads 18. The toast says what happened: *Your three taught it 18
+When you press it, PERFORM opens on your first pick, and **Taught**, in
+**⋯** at the end of the header, reads 18. The toast says what happened: *Your three taught it 18
 picks, so it starts out pointed at you. Your three are saved, and Glass Pad is
 under your fingers.*
 
@@ -104,7 +104,7 @@ you are: TASTE and LEARNING above PERFORM, PATCH below it, and EVOLVE beside
 it. Click a stop to go there, or press <kbd>⌥←</kbd> for EVOLVE,
 <kbd>⌥↑</kbd> and <kbd>⌥↓</kbd> to zoom out and in (or hold <kbd>⌥</kbd> and
 turn the wheel), and <kbd>⌥1</kbd>–<kbd>⌥5</kbd> for each level (Alt off a
-Mac). The menu bar names the level you’re at, and as you move, the face of
+Mac). **⋯** at the end of the header names the level you’re at, and as you move, the face of
 the sound you’re playing travels with you to where the next level draws it.
 
 <figure>
@@ -169,9 +169,9 @@ The model takes the ten sounds it rates highest and walks a short way from
 each, toward what it has learned. Hover **EVOLVE POOL** before you press it,
 and the bank marks those ten **SEED**. **EVOLVE POOL** becomes its own
 progress bar, saying each walk as it comes back (**WALK 3 OF 10** *joined the
-pool*), with **STOP** beside it, and the job slot in the menu bar shows it
-at every level, counting the walks where it has the room (on a phone held
-upright, ⚡ alone). A generation takes from under a minute to a few,
+pool*), with **STOP** beside it, and the job slot in the header shows it
+at every level with a **Stop** of its own, counting the walks where it has the
+room (on a phone held upright, ⚡ and **Stop**). A generation takes from under a minute to a few,
 depending on the machine, and the instrument keeps answering while it breeds.
 
 Each child appears the moment it’s bred, at the top of the bank under **NEW ·
