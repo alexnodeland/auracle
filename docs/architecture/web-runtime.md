@@ -192,23 +192,67 @@ unit-tested (`tests/levels.test.mjs`):
 
 ### The model view
 
-Holding ⌥ (220 ms, `MODEL_HOLD_MS`) or pressing **MODEL** (`#model-btn`,
-280 ms for a hold) raises what the model believes over whatever level shows
+Holding ⌥ (220 ms, `MODEL_HOLD_MS`) or pressing **MODEL** (`#model-btn`, 280
+ms for a hold) raises what the model believes over whatever level shows
 (Plan-008 §2.5). `shell.js` owns the gesture and the DOM: `body.model-view`,
 MODEL's `aria-pressed` (true only for a tapped view), and the tag
-(`#model-tag`, a status; its words are `host.modelTag()`, `words.modelTag`
-from the counts TASTE's line uses). A hold never ends a tapped view. The
-timer starts in the same capture listener as the level keys, under the same
-rules (a text field and a modal dialog keep ⌥), and any other keydown while it
-counts cancels it, so ⌥↑ never flashes the view; while it counts (and while
-MODEL is pressed, not yet held) MODEL's LED is half-lit (`.arming`), from the
-keydown, so the press shows it was taken (#305); a level key while ⌥ holds the
-view up ends it before moving. ⌥'s keyup, the window's `blur` and Esc end it
-(Esc any view, held or tapped, once nothing nearer took the press: the shell
-hears Esc last, on the window in the bubble phase, and leaves a press a
-closer used, which says so with `preventDefault` or stops it on its way; at
-every level, a bank row's ★, PATCH's chain, PERFORM's well modes, ⌘K's list,
-the scope and picture panels and TASTE's selected point among them). Main does the rest in
+(`#model-tag`, a status; its words are `host.modelTag()`,
+`words.modelTagParts` from the counts TASTE's line uses). Where the tag stands
+is main.js's (`placeModelTag`, #525): in the menu bar, in the gap between its
+parts nearest its middle with the bar's own gap on each side, where one is
+wide enough (every level at 1440 × 900 and on a phone on its side at 874 ×
+330); else in the place of the level's own line, the first of `TAG_LINES`
+showing (EVOLVE's pips and question, TASTE's and LEARNING's count or, with a
+phone's keys up, their title, PERFORM's blurb, its status line or, on a narrow
+phone on its side at a sound with no blurb, its name and share button, PATCH's
+name). The line takes `.under-tag` while the tag says its words there and
+gives it up once it has (the view down, or a tapped view's words settled away:
+shell.js's `host.modelTagSettled`). It is unseen by opacity, not `visibility`,
+so nothing moves and it stays in the accessibility tree; a link or a button in
+it is hidden, so nothing unseen can be tabbed to. It returns only as the tag's
+fade ends (`.tag-line`), so the two are never read through each other. On
+PERFORM no line is left with a small phone's keys up, at 320 × 568, 375 × 547
+and 667 × 331 with KEEP and BACK up (its status line is not drawn there, and
+they stand on the name's row), or scrolled in a low window until its lines are
+out of sight, and the guide pill makes way instead; not while a toast is up,
+which may need the pill's place itself (Toasts, below), nor while the pill
+says its closing line, which it says once ever: holding MODEL is its last
+step, so the two come up together.
+
+The tag stands over no control, word or picture: `tagOnLine` stands it in the
+room between what is above the line and below it, and refuses the line where
+that is too small (`underTheTag` measures every control, picture and word of
+the level but the line's own). With no place, or no line wide enough, it
+stands aside (`.aside`), unseen and still a status: over PATCH wherever the
+belief line shows, which only this view shows and which says what the model
+makes of the sound; over PERFORM, where no line is left, once the pill has
+gone, or where it stands over the pads (a phone 320 px wide with the keys up)
+or is narrower than the tag (568 × 320); over LEARNING on a phone on its side
+667 px wide, whose title and line have 246 px beside the three tabs and the
+tag needs 261; while the focus is in the line (EVOLVE's *see what changed ▸*);
+and between two levels. Where a line is just too narrow for it, its LED and
+some of its padding go first (`.snug`, 23 px: at 667 × 331 PERFORM's lines
+have 1.4 px to spare for a Mac's text, and 3.5 too few for Linux's). Where its
+words don't fit whole it leaves the stars and the cuts out (`.brief`,
+`words.modelTagParts`), kept in the status for a screen reader. It is placed
+as the view comes up, as a level is left and as the next lands, as a toast
+comes or goes or the pill's words change, on a resize, and a frame after a
+scroll or after a watched part (`TAG_WATCH`) changes size; it takes no
+pointer, so no hand holds it. It used to stand centered under the bar whatever
+was there: over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720
+and each level's title on a phone. `model_view_tag.spec.js` holds it. A hold
+never ends a tapped view. The timer starts in the same capture listener as the
+level keys, under the same rules (a text field and a modal dialog keep ⌥), and
+any other keydown while it counts cancels it, so ⌥↑ never flashes the view;
+while it counts (and while MODEL is pressed, not yet held) MODEL's LED is
+half-lit (`.arming`), from the keydown, so the press shows it was taken
+(#305); a level key while ⌥ holds the view up ends it before moving. ⌥'s
+keyup, the window's `blur` and Esc end it (Esc any view, held or tapped, once
+nothing nearer took the press: the shell hears Esc last, on the window in the
+bubble phase, and leaves a press a closer used, which says so with
+`preventDefault` or stops it on its way; at every level, a bank row's ★,
+PATCH's chain, PERFORM's well modes, ⌘K's list, the scope and picture panels
+and TASTE's selected point among them). Main does the rest in
 `host.modelViewChanged(on)` (`modelViewChanged`), engine facts only:
 
 - **The bank** redraws through `flipBank` (and holds still under the hand:
@@ -2822,15 +2866,109 @@ the voices' input in the worklet, and each input's clip in the engine.
 
 ## The job slot
 
-Long work has one home, in the menu bar just left of the sound in hand:
-"⚡ breeding 3/10 · about 40 s", "⚡ evolving Glass Pad", "refitting your
-taste map…", with **stop** where the job can be stopped. It shows only while
-such a job runs, and the round lamp after the wordmark (`#wm-lamp`) is lit
-exactly while it shows: both are drawn from `lampJobs` (`lampOn`/`lampOff`,
-one count per job kind) in `renderJobSlot`. The estimate counts down from the
-worker's last one (`breedLeft`), in words.js's words (`jobEta`). GENERATIONS
+Long work has one home, in the menu bar just left of the sound in hand: "⚡
+breeding 3/10 · about 40 s", "⚡ evolving Glass Pad", "refitting your taste
+map…", with **stop** where the job can be stopped. It holds a job only while
+one runs, and the round lamp after the wordmark (`#wm-lamp`) is lit exactly
+while it holds one: both are drawn from `lampJobs` (`lampOn`/`lampOff`, one
+count per job kind) in `renderJobSlot`. The estimate counts down from the
+worker's last one (`breedLeft`), in words.js's words (`jobEta`). The words
+come before what the level is (*the sound, under your hands*): where the bar
+is short, that line goes (`.where.named`, clipped and taking no room but still
+in the row, so the name keeps its place, a screen reader keeps the line and
+the live region does not say it again), whole or not at all, and is back with
+the job over. It goes once and comes back once: the words grow and shrink as
+the estimate counts down, and what they have taken they keep (`slotHeld`), the
+line until no job runs or the bar changes width, and a shorter form of theirs
+until another job has the slot or another part of the bar changes size (a
+sound with a shorter name gives them their room back). Where the bar has no
+room for the words beside the level's name either, the slot shows a word
+(`short`: *⚡ 3/10*, *⚡ evolving*, *refitting…*, *keeping…*, *Opening…*,
+*Downloading…*, the words voice.md's table holds),
+then ⚡ alone for ⚡'s and a generation's jobs (`icon`), and with no room for
+that either, or for a job with no mark, it stands aside (`none`) and the lamp
+is the sign: never words cut short (#521). Neither of the last two has STOP,
+nor a tab stop for one unseen: EVOLVE POOL's STOP and STOP EVOLVING in PATCH's
+⚡ menu have it, and the slot's title names that one (`stopThere`) where it
+would name its own (`stopHere`). `fitJobSlot` tries each form longest first,
+with the level's line and then without, in one task, and keeps the first that
+cuts nothing and leaves ⌘K at the bar's end; it measures, so it holds for
+whatever a font or a platform's key names make of the widths (Alt and Ctrl K
+are 35 px more than ⌥ and ⌘K). It measures the level's name by its layout
+(`offsetWidth`), not by what its box could scroll: as EVOLVE is left the name
+slides in from 14 px to its right (`WHERE_SLIDE`), which a scroll width
+counts, and nothing measured it again once it stood, so a refit's words were
+gone until it was over, and ⚡'s with its STOP. It fits again whenever the
+bar's other parts change size and on a resize; the words stay the slot's text,
+for a screen reader, and its title.
+
+With either of the last two, the lit lamp is a button (`#lamp-btn`,
+`lampAsks`; the maintainer's call of 2026-11-01: state stays in sight, and
+the job and its STOP one tap away in the bar). It is 44 px, absolutely
+placed over the lamp and the end of the wordmark in the wordmark's box
+(`.brand-box`), a sibling of the link and not inside it, so it comes and
+goes with no change to the bar's flow; it is named by the job's words, with
+`aria-haspopup="dialog"` and `aria-expanded`. Its tap, or Enter or Space on
+it, opens the job sheet (`#job-sheet`, `setJobSheet`): a non-modal dialog
+outside the menu bar (which clips what hangs off it), fixed under the bar
+from the lamp and inside the window, named by the job's words and described
+by what the job is (the slot's title, which a touch screen never shows), with
+STOP while the job can be stopped (`stopSlotJob`, the slot's own STOP's).
+The focus goes into it, so a screen reader says the dialog: opened from the
+keyboard, to its STOP; with a tap or a click, to the sheet itself, since a
+click parks the focus on no button (main.js's click rule: Space on a STOP
+holding the focus would stop the job rather than play). A press anywhere but the sheet
+and the lamp closes it (a capture listener, as KEYS ⋯'s), and so do Esc
+(`escFloats`, the focus back on the lamp, the model view left as it is),
+Shift+Tab in it (the focus back on the lamp), Tab past its last stop (STOP,
+or the sheet itself for a job with none), which hands the focus to the lamp
+and lets the browser's Tab go on from there to what follows it in the bar,
+as if the sheet stood after the lamp (it is the page's last part, so Tab
+past STOP used to leave the page with the sheet still open), and the focus
+moving to anything else but the lamp. A focus moving to nothing does not
+close it: main.js's click rule takes the focus off a STOP just pressed,
+which leaves the sheet up until the job ends, and a click on a button that
+takes no focus (Safari's and Firefox's on a Mac, the lamp's own) moves it
+nowhere. Its words follow the job in
+place (the estimate counts down in it), so its STOP is never rebuilt under
+a finger; a STOP that goes while it has the focus hands it to the sheet;
+the job over, or its words back in the slot with their STOP, the button and
+the sheet go, the focus, if it was in the sheet, to the wordmark.
+The sound in hand's pill never narrows for it (`flex: none`): on a phone it
+shrank to 47 px with its ▶ over TAUGHT. On a phone the pill is its face and
+▶ only, Space's waiting words said to a screen reader and not shown, so at
+412 × 915, 390 × 844 and 375 × 667 a refit is the lamp and ⚡ a chip of its
+own (at 320 × 640, the lamp too). Under 440 px the wordmark keeps its lamp
+and drops its word (it used to under 400): with the pill keeping its size,
+the word, the lamp, the pill, TAUGHT, MODEL and ⌘K ran the bar past a
+412 px window by 8 px once TAUGHT reached 10, and cut ⌘K at 100; under 440
+TAUGHT has room for four figures. GENERATIONS
 (`#gen-count`) is on EVOLVE's cap line.
 EVOLVE POOL is its own progress bar while it breeds, with a stop beside it.
+
+The menu bar is laid out at its final size from the first frame (#521).
+MODEL's and ⌘K's key hints are written for the platform as the bar is parsed,
+by a classic script in `index.html` from each hint's `data-off-apple`
+(`platformKeys`' words, held to it by `tests/words.test.mjs`); main.js writes
+every other key later, in places not yet drawn. Every face the bar is first
+drawn in is preloaded, Plex Mono's 600 for MODEL's hint alone (not under a
+finger, where no hint shows): a face that came in after the bar was drawn
+moved MODEL and TAUGHT by as much as the computer's own monospace differs from
+it, 3 px on CI's Linux. The sound in hand's face has its drawn size
+(`FACE_SIZE.inhand`) in the stylesheet, and the bank's tab counts are two
+figures wide before they are written, POOL's *+N* out of the flow. The *+N*
+shows only where it ends inside POOL's own tab (`fitFillHint`, again when the
+tabs or POOL's count change size): in a bank column (228 or 263 px) the three
+tabs' words and counts leave it no room, and it would fall over SAVED's tab
+(at 228 px over its word), so there it is clipped, kept in the tab's name, and
+POOL's title says the sentence (`fillSays`). Off Apple platforms the hints
+used to arrive with main.js, about 0.4 s in, and widen both buttons, pushing
+the sound in hand 42 px left. A page whose fonts are slower than its
+stylesheet still shows the swap. `menu_bar_still.spec.js` holds the bar's
+boxes at the first frame against the boot's end and against the *+N* up, the
+bar inside the window with TAUGHT at 1280, and the lamp's button and sheet at
+five sizes with the bar's boxes the same before a job, during it, with the
+sheet open and after it.
 
 ## Toasts
 

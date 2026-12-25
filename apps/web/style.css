@@ -468,6 +468,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--hairline);
   background: var(--panel);
 }
+/* The wordmark's box: the link, and the lamp's button over its end. */
+.brand-box { flex: none; position: relative; display: flex; align-items: center; }
 .brand {
   flex: none;
   display: flex;
@@ -502,6 +504,30 @@ button, input, select, textarea { font: inherit; color: inherit; }
   animation: listen 1.1s ease-in-out infinite; /* token-exempt: a loop's period, not a transition */
 }
 @keyframes listen { 50% { opacity: 0.55; } }
+/* The lit lamp as a button (#521), where the job slot has no room for the
+   job's words and its STOP (main.js `fitJobSlot`, `.hidden` otherwise): a
+   finger's 44 px over the lamp and the end of the word, out of the flow, so
+   nothing in the bar moves as it comes and goes, and drawn as nothing but
+   its focus ring: the lamp under it is what shows. It opens the job sheet
+   (`setJobSheet`). On the smallest phones, where the word is gone, it is
+   the whole wordmark while a job runs; the wordmark's PERFORM is the
+   levels' first stop. */
+.lamp-btn { display: none; }
+.lamp-btn:not(.hidden) {
+  display: block;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r2);
+  background: transparent;
+  cursor: pointer;
+}
+.lamp-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -2px; }
 
 /* Where you are (shell.js): the level's name in silk caps, and what it is. */
 .where {
@@ -531,11 +557,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: var(--t-value);
   color: var(--silk-dim);
 }
+/* What the level is, gone while a job's words need its room (main.js
+   `fitJobSlot`): out of sight and taking no room, but still in the row, whose
+   baseline it sets (the name would move up without it), and still a screen
+   reader's, which a live region would else say again as it came back. */
+.where.named .where-d {
+  flex: none;
+  width: 1px;
+  margin-left: calc(-1px - var(--s2));
+  clip-path: inset(50%);
+}
 
-/* The sound in hand: its face, its name, and ▶ (Space). */
+/* The sound in hand: its face, its name, and ▶ (Space). Never narrower
+   than what it holds (#521): it used to shrink for the job slot until ▶
+   stood outside it, over TAUGHT. The name keeps to its own measure; what
+   gives way for a job is what the level is (`.named`), then the job's words
+   (main.js `fitJobSlot`). */
 .inhand {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: none;
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -546,7 +585,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: 999px;
   background: var(--rack);
 }
-.inhand-face { flex: none; display: grid; place-items: center; width: 30px; height: 30px; }
+/* The face's own size (main.js FACE_SIZE.inhand) from the first frame: it
+   was 30 px wide until main.js set 20, and the pill moved as it did. */
+.inhand-face { flex: none; display: grid; place-items: center; width: 20px; height: 30px; }
 .inhand .live-slot { min-width: 0; }
 .inhand .live-label {
   max-width: 150px;
@@ -640,9 +681,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ⌥ (or MODEL) held, not yet for long enough to raise the view: the LED
    half-lit, from the keydown (shell.js `arming`). */
 .model-btn.arming .led { background: var(--phos-b-60); }
-/* The model view's tag: what it believes, in the model's voice, under the
-   bar while the view is up. A tapped view says it once and the tag settles
-   away (`model-quiet`); the amber stays. */
+/* The model view's tag: what it believes, in the model's voice, while the
+   view is up, where main.js places it (below). A tapped view says it once
+   and the tag settles away (`model-quiet`); the amber stays. */
 .model-tag {
   position: fixed;
   top: calc(var(--menubar-h) + var(--s2));
@@ -666,6 +707,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .model-tag .mt-voice { font-family: var(--font-voice); font-style: italic; font-size: var(--t-voice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.model-view .model-tag { opacity: 1; transform: translate(-50%, 0); }
 body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, -4px); }
+/* Where it stands is main.js's (`placeModelTag`, #525): in the menu bar
+   where that has the room, else in the place of the level's own line, which
+   is unseen meanwhile (`.under-tag`) and back once the tag has faded. By
+   opacity, so it keeps its place and stays a screen reader's; its link or
+   button is out of reach, as it is out of sight. With no line to take, the
+   tag stands aside, unseen, its words still a status. */
+body.model-view .model-tag.aside { opacity: 0; }
+/* Its LED and some of its padding go before any of its words does. */
+.model-tag.snug { padding-inline: var(--s2); }
+.model-tag.snug .led { display: none; }
+.model-tag.brief .mt-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stage .tag-line { transition-property: opacity; transition-delay: var(--d-state); }
+.stage .tag-line.under-tag { opacity: 0; pointer-events: none; transition: none; }
+.stage .tag-line.under-tag :is(a, button, [tabindex]) { visibility: hidden; }
 
 
 /* ⌘K in the bar (the mock's): a glass, the words, its key. The words go
@@ -709,8 +764,7 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: none;
   max-width: 340px;
   margin-left: auto;
   padding: 3px var(--s1) 3px var(--s2);
@@ -720,7 +774,7 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
   font-size: var(--t-label);
   white-space: nowrap;
 }
-.job-slot:not(.hidden) + .inhand { margin-left: 0; }
+.job-slot:not(.hidden):not([data-form="none"]) + .inhand { margin-left: 0; }
 .job-slot.hidden { display: none; }
 .job-slot .job-fill {
   position: absolute;
@@ -731,7 +785,23 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
   pointer-events: none;
 }
 .job-slot > .job-text, .job-slot > .job-stop { position: relative; }
-.job-slot .job-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.job-slot .job-text, .job-slot .job-short { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Where the bar has no room for the job's words, a word (`short`) or ⚡'s
+   mark (`icon`), never a word cut short (#521, main.js `fitJobSlot`). The
+   slot is as wide as what it holds, up to its `max-width`; words longer than
+   that have no room either. With room for neither (a phone, a refit), the
+   slot stands aside (`none`) and the lamp after the wordmark, lit while the
+   job runs, is its sign. The whole words stay the slot's text for a screen
+   reader, and its title says them. ⚡ alone, or none, takes no STOP (nor a
+   tab stop for one unseen): the lit lamp's job sheet has it (`.lamp-btn`,
+   `.job-sheet`), and so do EVOLVE POOL's own STOP and PATCH's ⚡ menu, which
+   the slot's title names. */
+.job-slot .job-short { display: none; position: relative; }
+.job-slot[data-form="short"] .job-short, .job-slot[data-form="icon"] .job-short { display: block; }
+.job-slot[data-form="short"] .job-text, .job-slot[data-form="icon"] .job-text, .job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.job-slot[data-form="none"] { padding: 0; border: 0; margin: 0; }
+.job-slot[data-form="icon"] { padding-left: var(--s1); }
+.job-slot[data-form="icon"] .job-stop, .job-slot[data-form="none"] .job-stop { display: none; }
 .job-slot .job-stop {
   flex: none;
   font-family: var(--font-silk);
@@ -751,6 +821,53 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
 .job-slot .job-stop:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .job-slot .job-fill { transition: none; } }
 @media (max-width: 1240px) { .job-slot { max-width: 270px; } }
+
+/* The job sheet (#521): the lit lamp's, under the menu bar from the lamp
+   (main.js `setJobSheet` places it), in the scope panel's shell. The job's
+   words in the slot's amber mono, what it is, and STOP as the slot draws
+   it. Among the popovers (40–45): over the toasts and the bank's sheet,
+   under ⌘K's scrim. */
+.job-sheet {
+  position: fixed;
+  top: calc(var(--menubar-h) + 6px);
+  left: var(--s3);
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  width: max-content;
+  max-width: min(320px, calc(100vw - 2 * var(--s3)));
+  padding: var(--s3);
+  border-radius: var(--r1);
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  text-align: left;
+}
+.job-sheet.hidden { display: none; }
+.job-sheet:focus { outline: none; }
+.job-sheet-words { margin: 0; font-size: var(--t-value); color: var(--phos-b); overflow-wrap: anywhere; }
+.job-sheet-says { margin: 0; font-size: var(--t-label); line-height: 1.5; color: var(--silk-dim); }
+.job-sheet-says:empty { display: none; }
+.job-sheet-stop {
+  min-width: 44px;
+  min-height: 44px;
+  font-family: var(--font-silk);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--silk);
+  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
+  border: 1px solid var(--shadow-ink);
+  border-radius: 999px;
+  padding: 0 var(--s3);
+  cursor: pointer;
+}
+.job-sheet-stop.hidden { display: none; }
+.job-sheet-stop:hover { color: var(--phos-b); }
+.job-sheet-stop:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
 
 /* The film of this level (main.js, pointFilmChip), folded after the level's
    name. Folded, a quiet "▶ film"; open, on a level's first visit, the one
@@ -812,6 +929,9 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
 @media (max-width: 980px) {
   .menubar { gap: var(--s3); padding: 0 var(--s3) 0 var(--s4); }
   .where-d, .inhand .live-label { display: none; }
+  /* The name gone, its slot takes no room in the pill until Space waits
+     there; out of the flow, never gone, so #live-wait still speaks. */
+  .inhand .live-slot:not(.waiting) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 560px) {
   /* A phone: the bar keeps the wordmark, the sound in hand, its count and
@@ -920,19 +1040,30 @@ body.model-view.model-quiet .model-tag { opacity: 0; transform: translate(-50%, 
 }
 .btab:hover { color: var(--silk); }
 .btab[aria-selected="true"] { background: var(--plate-hi); color: var(--silk); }
-/* How many are in a bank you are not looking at. */
+/* How many are in a bank you are not looking at. Two figures wide from the
+   first frame, before the count is written, so the pool filling from 8 to
+   40 never moves the tab's word or its neighbours' (#521). */
 .btab .bt-n {
+  display: inline-block;
+  min-width: 2ch;
   font-family: var(--font-mono);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--silk-dim);
 }
+/* POOL's count and its "+N": the "+N" hangs after the count, out of the
+   flow, so its coming and going moves nothing. */
+.btab .bt-c { position: relative; display: inline-flex; }
 /* SAVED at the save cap: the one state of the budget worth seeing without
    hovering (its title says the numbers). */
 .btab .bt-n.cap { color: var(--phos-b); }
-/* POOL's "+N": sounds still on their way in (`renderFillHint`). */
-.btab .bt-fresh { font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; color: var(--phos-a-dim); }
+/* POOL's "+N": sounds still on their way in (`renderFillHint`). Where it
+   would end outside POOL's own tab (a bank column: over SAVED's tab, at
+   228 px over its word), it is clipped away (`tight`, `fitFillHint`): still
+   in the tab's name for a screen reader, and POOL's tooltip says it. */
+.btab .bt-fresh { position: absolute; top: 0; left: calc(100% + var(--s1)); font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; color: var(--phos-a-dim); }
 .btab .bt-fresh:empty { display: none; }
+.btab .bt-fresh.tight { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* The tab the walkthrough's step is about. */
 .btab.tour-lit { box-shadow: 0 0 0 1px var(--phos-b), 0 0 0 3px var(--phos-b-25); }
 
@@ -8649,9 +8780,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .md { grid-template-rows: auto auto; }
 }
 
-/* The narrowest phones: the wordmark gives the sound in hand its room, and
-   the bar's names their width. */
-@media (max-width: 400px) {
+/* The narrower phones: the wordmark gives the sound in hand its room, and
+   the bar's names their width. Under 440 px, not 400 (#521): the sound in
+   hand's pill keeps its size now, and with the word, the lamp, the pill,
+   TAUGHT, MODEL and ⌘K in one row, a TAUGHT of 10 or more ran the bar past
+   the window at 412 px (by 8 px, and at 100 ⌘K was cut); under 440 TAUGHT
+   has room for four figures. */
+@media (max-width: 439px) {
   .brand .word { display: none; }
 }
 @media (max-width: 380px) and (min-height: 501px) {
@@ -9717,13 +9852,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* The menu bar on a phone (#134): every control 44 px tall on one centre
    line, the same gap between each, the count whole beside MODEL, and the
-   sound in hand's pill taking what is left. */
+   sound in hand's pill its face and ▶, nothing between them: Space waiting
+   for an edit is ▶'s dotted ring, and its words are said, not shown
+   (#live-wait, out of the flow). The room left is the job slot's (#521). */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   .menubar { align-items: center; gap: var(--s2); }
   .menubar > * { margin-top: 0; margin-bottom: 0; align-self: center; }
   .bank-btn, .cmdk-btn, .model-btn { height: 44px; min-height: 44px; min-width: 44px; margin: 0; }
   .model-btn { width: 44px; padding: 0; justify-content: center; border-radius: var(--r2); }
-  .inhand { height: 44px; min-height: 44px; }
+  .inhand { height: 44px; min-height: 44px; padding-right: var(--s1); }
+  .inhand .live-slot, .inhand .live-slot.waiting { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .menubar .taught { flex: none; min-width: max-content; margin: 0; position: relative; z-index: 1; }
 }
 

@@ -31,25 +31,27 @@ step beside it (<kbd>⌥←</kbd>) to EVOLVE.
    its own.
 
 Until you have done five first steps once, a pill at the bottom left shows
-them one at a time, with a pip for each, and ticks each off as you do it:
-the first three above, then zoom out to [TASTE](./taste.md)
-(<kbd>⌥↑</kbd>, or a pinch on a touch screen), and hold <kbd>⌥</kbd>
-(**MODEL** on a touch screen) to see what the model believes. Its second
-step names a control that turns on this sound (*Turn BRIGHT: drag up or
-down*), never one it can’t reach. On a sound none of the controls reach
-(every one amber), the pill leaves that step out, pip and all, and asks for
-it again on a sound one of them turns. When the steps it shows are done, it
-says what the loop was (*That is the loop. Every offer you hear, then take or
-pass, teaches it what you like.*) and goes; where you did the last one on
-another level, it says so when you are back. It says that only once, so a
-turn it comes back for later just ticks off. Its **×** stops it showing. When
-PERFORM has no other room for a toast (on a phone: with the XY pad or HOW
-IT WORKS filling the well, with an offer in B, with the keys up, on a small
-one or with larger text), the pill steps aside while the toast stands in its
-place, and comes back, **×** and all, when the toast goes. On a phone on its
-side with less than 390 pixels of height (a browser's bars leave about 330)
-there is no room for it and the controls with the keys up: it waits until the
-keys are down.
+them one at a time, with a pip for each, and ticks each off as you do it: the
+first three above, then zoom out to [TASTE](./taste.md) (<kbd>⌥↑</kbd>, or a
+pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen)
+to see what the model believes. Its second step names a control that turns on
+this sound (*Turn BRIGHT: drag up or down*), never one it can’t reach. On a
+sound none of the controls reach (every one amber), the pill leaves that step
+out, pip and all, and asks for it again on a sound one of them turns. When the
+steps it shows are done, it says what the loop was (*That is the loop. Every
+offer you hear, then take or pass, teaches it what you like.*) and goes; where
+you did the last one on another level, it says so when you are back. It says
+that only once, so a turn it comes back for later just ticks off. Its **×**
+stops it showing. When PERFORM has no other room for a toast (on a phone: with
+the XY pad or HOW IT WORKS filling the well, with an offer in B, with the keys
+up, on a small one or with larger text), the pill steps aside while the toast
+stands in its place, and comes back, **×** and all, when the toast goes. It
+does the same for the model view’s tag, where none of PERFORM’s lines has room
+for it (on a small phone, or scrolled past them in a low window), while the
+tag says what the model believes, unless a toast is up, the pill is saying its
+last line, or it stands over a control. On a phone on its side with less than
+390 pixels of height (a browser's bars leave about 330) there is no room for
+it and the controls with the keys up: it waits until the keys are down.
 
 ## What you see
 

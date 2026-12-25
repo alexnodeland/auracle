@@ -19,6 +19,7 @@ import {
   fittedFrom,
   nothingYet,
   modelTag,
+  modelTagParts,
   pairGuess,
   mapFoot,
   haloLegend,
@@ -350,6 +351,18 @@ test("a key chord is written in the platform's own words", () => {
   assert.equal(onApple({ platform: "Linux x86_64" }), false);
   assert.equal(onApple({ userAgentData: { platform: "macOS" }, platform: "" }), true);
   assert.equal(onApple({ userAgentData: { platform: "Windows" }, platform: "Win32" }), false);
+});
+
+test("the menu bar's key hints, written before main.js loads, are what platformKeys makes of them", () => {
+  // index.html writes MODEL's and ⌘K's hints for the platform as the bar is
+  // parsed (#521), from each hint's `data-off-apple`, so they never widen
+  // after the bar is drawn. Those words, and the platform test, are words.js's.
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const hints = [...html.matchAll(/<kbd data-off-apple="([^"]*)">([^<]*)<\/kbd>/g)];
+  assert.equal(hints.length, 2, "MODEL's and ⌘K's");
+  for (const [, off, mac] of hints) assert.equal(off, platformKeys(mac, false), `${mac} off Apple platforms`);
+  assert.match(onApple.toString(), /\/mac\|iphone\|ipad\|ipod\/i/);
+  assert.ok(html.includes("if (/mac|iphone|ipad|ipod/i.test(p)) return;"), "the page asks onApple's question");
 });
 
 test("TASTE and LEARNING say what the model was fitted from, or how far it is", () => {
@@ -742,6 +755,16 @@ test("CAPTURE says how long its take is, and what recording did, in the voice", 
     assert.match(s, /nothing was recorded/);
   }
   assert.match(TAKE_INPUT.refused, /refused/);
+});
+
+test("where the model view's tag has no room for the stars and the cuts, what it leaves out is only those, and never leaves it saying 0 picks", () => {
+  const parts = (k) => modelTagParts({ fitted: true, ...k });
+  assert.deepEqual(parts({ picks: 1280, stars: 114, cuts: 112 }), ["what it believes, from 1280 picks", ", 114 stars, and 112 cuts"]);
+  assert.deepEqual(parts({ picks: 1, stars: 2 }), ["what it believes, from 1 pick", modelTag({ fitted: true, picks: 1, stars: 2 }).slice("what it believes, from 1 pick".length)]);
+  assert.deepEqual(parts({ picks: 18 }), ["what it believes, from 18 picks", ""]);
+  assert.deepEqual(parts({ picks: 0, stars: 3 }), [modelTag({ fitted: true, stars: 3 }), ""]);
+  assert.deepEqual(modelTagParts({ fitted: false, left: 4 }), [modelTag({ fitted: false, left: 4 }), ""]);
+  for (const k of [{ picks: 3, stars: 1, cuts: 2 }, { picks: 2, cuts: 1 }]) assert.equal(parts(k).join(""), modelTag({ fitted: true, ...k }));
 });
 
 test("the model view's tag says what it believes, from the counts TASTE's line uses, or that it is still guessing", () => {
