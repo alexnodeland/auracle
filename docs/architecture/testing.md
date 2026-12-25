@@ -128,7 +128,7 @@ engine that traps on demand.
 | `tests/worker/faces.test.mjs` | A pool member's face asked for during PERFORM's measurement is answered from the engine's memo, with nothing left pending, before the measurement's next render |
 | `tests/worker/locks.test.mjs` | ⚡ under PATCH's locks (#668), from a picked sound on a taught session: after LOCK KNOBS (the page's own rule, `lockKnobsAddrs`) a child comes back with every module and every locked knob as they were, something added, and other samples; with every address locked it answers `no_move`; with every knob locked and no module, as a session saved before #668 asks, a child is never the seed's own sound |
 | `tests/worker/modules.test.mjs` | The page's module table (`apps/web/modules.js`) against the engine: every module a structural edit may place, and none it may not; each one's fragment opens as the module the table says it is, with nothing the page wrote dropped; its inputs in the table's order; and a mod slot where the table names one, and nowhere else |
-| `tests/worker/knobs.test.mjs` | What a knob reads as (`apps/web/knobs.js`) against the knobs the engine says each module has: every one reads as something all along its travel, and the ones with a unit have it at the engine's address |
+| `tests/worker/knobs.test.mjs` | What a knob reads as (`apps/web/knobs.js`) against the knobs the engine says each module has: every one reads as something all along its travel, the ones with a unit have it at the engine's address, and the ones that read as a count (EUCLID's steps, the sequencer's length, the vocoder's bands) count what the voices are heard to play, at both ends of every count |
 
 ## The local loop
 
