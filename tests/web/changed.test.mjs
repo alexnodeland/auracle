@@ -89,8 +89,8 @@ test("the parts' script and page each run the parts' spec, and nothing else", ()
 });
 
 test("the parts' styles run the parts' spec and the small buttons', and with --views, as every screen loads them, every view's sample too", () => {
-  assert.deepEqual(pick(["apps/web/parts.css"]).specs, ["parts.spec.js", "small_buttons.spec.js"]);
-  assert.deepEqual(pick(["apps/web/parts.css"], { views: true }).specs, ["parts.spec.js", "small_buttons.spec.js", ...samples].sort());
+  assert.deepEqual(pick(["apps/web/parts.css"]).specs, ["parts.spec.js", "raised_buttons.spec.js", "small_buttons.spec.js"]);
+  assert.deepEqual(pick(["apps/web/parts.css"], { views: true }).specs, ["parts.spec.js", "raised_buttons.spec.js", "small_buttons.spec.js", ...samples].sort());
 });
 
 test("with --views, a change in one of main.js's views runs that view's specs and no other's", () => {
