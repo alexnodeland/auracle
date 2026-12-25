@@ -120,7 +120,7 @@ const [
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
-  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
+  { socketMeant, edgePull, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
@@ -17223,20 +17223,22 @@ function rackSpaceUp() {
 }
 
 // ---------- auto-pan while a cable is out ----------
-// The inverse of the hover-scroll that was just removed: the canvas moves when
-// the *player* drags something to the edge, and only then. VCV's rule.
+// The canvas moves when the *player* drags something to the edge, and only
+// then: VCV's rule. What counts as going to one is reach.js's (`edgePull`).
 let edgePan = null; // {x, y, cx, cy}
 let edgeRaf = null;
 
 function edgePanFrom(clientX, clientY) {
   const f = $("rack-svg").getBoundingClientRect();
-  const m = 46;
-  // Only from inside: dragging *to* the edge asks for more canvas, and a
-  // pointer parked out in the node bank is not asking for anything.
-  if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom) return stopEdgePan();
-  const vel = (d) => (d < m ? -((m - Math.max(d, 0)) / m) * 13 : 0);
-  const x = vel(clientX - f.left) - vel(f.right - clientX);
-  const y = vel(clientY - f.top) - vel(f.bottom - clientY);
+  // Only on the rack: past the well's edge a drag asks for nothing, nor over
+  // the catalog, which lies on the well from its top to its foot (a module
+  // taken from low in it used to move the rack for as long as the hand
+  // rested there, #739). What is small enough to stand at an edge (‹ 2, the
+  // map, a toast) doesn't stop a drag that goes there.
+  if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom
+    || document.elementFromPoint(clientX, clientY)?.closest("#nodebank")) return stopEdgePan();
+  const { x, y, far } = edgePull(f, clientX, clientY, wire.far);
+  wire.far = far;
   if (x === 0 && y === 0) return stopEdgePan();
   edgePan = { x, y, cx: clientX, cy: clientY };
   if (edgeRaf != null) return;
@@ -22888,6 +22890,7 @@ function startWireDrag(spec, ev) {
   // accident. A drag that began in the node bank has no rack anchor: the chip
   // it came from really is at a fixed place on the screen.
   if ($("rack-svg").contains(ev.target)) wire.anchor = clientToRack(ev.clientX, ev.clientY);
+  edgePanFrom(ev.clientX, ev.clientY); // from here on it counts what it goes to
   redrawWireBand();
   document.addEventListener("pointermove", onWireMove);
   document.addEventListener("pointerup", onWireUp, { once: true });

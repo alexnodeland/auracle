@@ -98,6 +98,7 @@ The camera's controls sit quietly in the well's bottom-left corner: **FIT**,
 | <kbd>Ctrl</kbd> and the wheel, or pinch | Zoom at the pointer |
 | The wheel, or a drag on bare canvas | Pan |
 | <kbd>Space</kbd> and drag, or a middle-button drag | Pan from anywhere on the canvas |
+| A module or a cable dragged to an edge of the well | Pan that way, for as long as you hold it there |
 | ‹ *n* and *n* › at the well's edges | How many modules lie past each side; a press brings the nearest in |
 | **MAP** | Show the minimap, over the corner |
 | <kbd>Shift</kbd>-click the minimap | Bookmark a spot |
