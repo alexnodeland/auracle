@@ -3,79 +3,6 @@
 // (AudioWorklet synthesis via live-audio.js). All engine compute (rendering,
 // MCMC, evolution) lives in worker.js; candidates are addressed by stable id.
 
-const $ = (id) => document.getElementById(id);
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-// Canvas and SVG attributes have no access to CSS custom properties, so the
-// painted surfaces (scopes, taste map, lineage, the rack's defs) read the token
-// layer through `tok`, once per name. Every colour comes from
-// www/brand/tokens.json by way of style.css, or the painted surfaces drift
-// away from the styled ones every time the palette moves; `make dev-check`
-// fails on a colour written here.
-const TOKENS = new Map();
-function tok(name) {
-  let v = TOKENS.get(name);
-  if (v === undefined) {
-    v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    if (v) TOKENS.set(name, v);
-  }
-  return v;
-}
-const INK = {
-  silk: tok("--silk"),
-  silkDim: tok("--silk-dim"),
-  green: tok("--phos-a"),
-  greenDim: tok("--phos-a-dim"),
-  amber: tok("--phos-b"),
-  amberDim: tok("--phos-b-dim"),
-  amberDeep: tok("--phos-b-deep"),
-};
-// Canvas text is set at the canvas floor, `--t-canvas` (12 px; TA20 found the
-// 10 px it had too small), in the mono family, scaled by the pixel ratio. A
-// canvas cannot read a custom property, and `make dev-check` counts a size
-// written into a `.font` string here.
-const CANVAS_PX = parseFloat(tok("--t-canvas"));
-const canvasFont = (dpr) => `${CANVAS_PX * dpr}px ${tok("--font-mono")}`;
-// A motion token's length in ms (`--d-press`, `--d-state`, `--d-move`,
-// `--d-zoom`), read when a motion starts rather than once: the reduced-motion
-// rule sets them to 0, and the setting can change with the app open. A
-// script's tween takes its length here, so it keeps the same four speeds, and
-// the same rule, as a CSS transition; `make dev-check` counts an animation's
-// literal `duration:`.
-const motionMs = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
-// Two phosphors and silk, and nothing else: every other colour the canvases
-// and the inline styles use is made *from* these tokens, so no third hue can
-// creep in as a literal and the whole instrument moves when the palette does.
-const inkRgb = (hex) => {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim());
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
-};
-// A token at an opacity (`inkAlpha(INK.amber, 0.05)`), for washes and trails.
-function inkAlpha(hex, a) {
-  const c = inkRgb(hex);
-  return c ? `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})` : hex;
-}
-// A token `t` of the way toward another, as hex: shades between two inks.
-function inkMix(a, b, t) {
-  const x = inkRgb(a);
-  const y = inkRgb(b);
-  if (!x || !y) return a;
-  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
-}
-// A token as [hue°, saturation %, lightness %], for ramps that turn around it.
-function inkHsl(hex) {
-  const c = inkRgb(hex) || [0, 0, 0];
-  const [r, g, b] = c.map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  const d = max - min;
-  if (d === 0) return [0, 0, l * 100];
-  const s = d / (1 - Math.abs(2 * l - 1));
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [(h * 60 + 360) % 360, s * 100, l * 100];
-}
-
 // Version-stamp the worker and all wasm fetches so a stale browser cache can
 // never pair an old engine with a newer UI.
 //
@@ -109,8 +36,8 @@ function mark(name, detail, { once = false } = {}) {
 mark("boot-start");
 
 // index.html read the stamp before it started this module (`window.__aurBuild`:
-// it needs it for the import map that keeps one copy of faces.js and vessel.js
-// under the stamp's URL). Opened any other way, the stamp is read here.
+// it needs it for the import map that keeps one copy of faces.js, vessel.js
+// and num.js under the stamp's URL). Opened any other way, the stamp is read here.
 const BUILD = window.__aurBuild || await (async () => {
   try {
     const r = await fetch("./pkg/build.json", { cache: "no-cache" });
@@ -125,6 +52,9 @@ const BUILD = window.__aurBuild || await (async () => {
 // each waited on its predecessor's reply, and the engine's worker (below) did
 // not start until the last had come. Each is pure or a factory, so the order
 // they arrive in is no order at all, and the browser fetches them side by side.
+//  - dom.js: `$`, `esc` and the maker of an SVG element (`svgEl`);
+//    ink.js: the design tokens for what a script paints or moves (`tok`,
+//    `INK`, `motionMs`); num.js: small arithmetic (`clamp`).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -176,6 +106,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
+  { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
@@ -185,6 +116,7 @@ const [
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn },
 ] = await Promise.all([
+  import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
@@ -6357,22 +6289,6 @@ function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
   }
 }
 
-// Names are the one thing on this surface the user (or a *file*) writes, and
-// every list on the surface is built by interpolating them into `innerHTML`.
-// Raw, that executed: renaming a patch to `<img src=x onerror=…>` ran the
-// handler, and because the name persists in `BankEntry.name` it came back on
-// every reload. The sink is also fed by imported patch JSON — the app's share
-// format — so opening a patch someone sent you was script execution in your
-// session, with your whole taste log in reach.
-//
-// Prefer `textContent` wherever the node allows it. `esc` is for the templates
-// that cannot be rewritten that way, and covers `"` and `'` because two of
-// them interpolate into *attributes* (the style chip's value/placeholder).
-const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
-}
-
 // Adopt a new `views` and report anything the pool quietly destroyed doing it.
 //
 // The prev/now diff used to live inside the `refined` handler alone, so three
@@ -10532,12 +10448,6 @@ const ORIGIN_TITLE = {
   preset: "▤ hand-made preset",
 };
 
-// Absolute scale, not min–max across the visible bank: the old normalisation
-// made the worst patch always read 0% and the best always 100%, so the widget
-// could never say "it likes none of these". The logistic of the posterior mean
-// is a fixed, monotone map.
-const sq = (u) => 1 / (1 + Math.exp(-u));
-
 // Find a sound (`#bank-find`): what is typed, lowercased and trimmed. Held
 // here, not read from the field at render time, and the field sits outside
 // the list, so the bank's many redraws (and the rename guard's deferred one)
@@ -13569,13 +13479,6 @@ function isModuleLocked(mod) {
   return addrs.length > 0 && addrs.every(isLockedAddr);
 }
 
-function svgEl(tag, attrs, cls) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
-  if (cls) el.setAttribute("class", cls);
-  return el;
-}
-
 // ---------- touch ----------
 // Take a gesture away from the browser before it takes it away from us.
 // The rack frame scrolls on touch, and a pan beats a control every time: a
@@ -15989,7 +15892,6 @@ const FIT_MIN = 0.22;
 // The one hard stop, and it is arithmetic rather than taste: a zero or negative
 // zoom is a division by zero in every transform on this page.
 const ZOOM_ABS_MIN = 0.02;
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 // The floor `applyView` actually enforces. `FIT_MIN` until a fit needs to go
 // lower, and back up the moment a fit that does not need to lands.

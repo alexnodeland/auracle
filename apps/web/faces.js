@@ -15,6 +15,7 @@
 // narrow where it has less. A face changes only when its render does or when
 // the bank's mean or spread does (a sound added, replaced or cut): nothing
 // here moves by itself (ADR-012).
+import { sq } from "./num.js";
 
 /** The engine's encoding (`auracle_features::face`): keep in step. */
 export const FACE_BANDS = 40;
@@ -223,8 +224,6 @@ export function smooth(a, k, out = new Float64Array(a.length)) {
   return out;
 }
 
-const sig = (x) => 1 / (1 + Math.exp(-x));
-
 /** The vessel's outline: frequency up the box (low at the base), mirrored
  *  about its center, half-width `R · σ(1.4 v) · scale` for a band `v` spreads
  *  from the bank's mean (half the box at the mean), as the specimen draws it.
@@ -235,7 +234,7 @@ export function vesselPoints(dev, box, scale = 1) {
   const cx = box.x + box.w / 2;
   const R = box.w / 2;
   const half = [];
-  for (let i = 0; i < n; i++) half.push([R * sig(dev[i] * 1.4) * scale, box.y + box.h - (i / (n - 1)) * box.h]);
+  for (let i = 0; i < n; i++) half.push([R * sq(dev[i] * 1.4) * scale, box.y + box.h - (i / (n - 1)) * box.h]);
   return half.map(([w, y]) => [cx + w, y]).concat(half.slice().reverse().map(([w, y]) => [cx - w, y]));
 }
 
