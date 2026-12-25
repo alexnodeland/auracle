@@ -17,6 +17,13 @@
 //   node shard.mjs plan --shards 12 [--timings t.json] [--files "…"] [--listing l.json] [-- <playwright options>]
 //       print how the tests would split, and run nothing (`--listing`: from a
 //       listing saved from `npx playwright test --list --reporter=json`)
+//   node shard.mjs size [--timings t.json]
+//       print how many runners the whole tier wants, by the times it took:
+//       enough that each is planned at under nine and a half minutes, from 12
+//       to 20. CI's full gate asks (ci.yml's What changed), so a tier that
+//       grows takes more runners, not longer ones: on a count raised by hand,
+//       it grew past its cut and a batch left the queue with no test failed
+//       (#738)
 //
 // Spec files go in --files, not after `--`: Playwright ORs its positional
 // filters, so a whole file passed beside a runner's `file:line` selectors
@@ -525,6 +532,22 @@ function cmdPlan(opts, pass) {
   return 0;
 }
 
+/** The runners a tier of these times wants (`size`, above). The hosted
+ *  machines differ in speed by about half around the times' median, so nine
+ *  and a half minutes planned is up to thirteen on a slow one, against the
+ *  cut at fourteen. No times (the cache evicted): the count that was enough
+ *  when this was written. */
+const PLANNED_S = 9.5 * 60;
+const [FEWEST, MOST, UNTIMED] = [12, 20, 16];
+function cmdSize(opts) {
+  const times = Object.values(readTimings(opts.timings));
+  const total = times.reduce((a, b) => a + b, 0);
+  const n = times.length ? Math.ceil(total / PLANNED_S) : UNTIMED;
+  if (n > MOST) console.error(`::warning::The browser tier is ${minutes(total)} of tests, more than ${MOST} runners can hold at ${minutes(PLANNED_S)} each. Raise MOST in tests/web/shard.mjs (docs/architecture/testing.md § CI tiers, Runners, does the sums) or move tests down to Node.`);
+  console.log(Math.min(MOST, Math.max(FEWEST, n)));
+  return 0;
+}
+
 function cmdTimings(opts) {
   if (!opts.out) throw new Error("timings wants --out");
   const timings = readTimings(opts.out);
@@ -704,9 +727,9 @@ function cmdBudgets(opts) {
 }
 
 const { cmd, opts, pass } = parseArgs(process.argv.slice(2));
-const commands = { run: cmdRun, plan: cmdPlan, timings: cmdTimings, budgets: cmdBudgets, cut: cmdCut };
+const commands = { run: cmdRun, plan: cmdPlan, size: cmdSize, timings: cmdTimings, budgets: cmdBudgets, cut: cmdCut };
 if (!commands[cmd]) {
-  console.error("usage: node shard.mjs run|plan|timings|budgets|cut … (see the header)");
+  console.error("usage: node shard.mjs run|plan|size|timings|budgets|cut … (see the header)");
   process.exit(2);
 }
 try {

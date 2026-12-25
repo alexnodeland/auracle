@@ -38,7 +38,7 @@ on:
         required: false
         default: ""
       parallel:
-        description: "Shards at once (1 to 12); the account runs 20 jobs, and the queue's full gate takes about 18 at its widest"
+        description: "Shards at once (1 to 12); the account runs 40 jobs, and the queue's full gate takes about 22 at its widest"
         required: false
         default: "2"
 

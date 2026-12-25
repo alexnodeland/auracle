@@ -15,8 +15,8 @@
 # from the branch. A run by hand leaves out what only a PR gets
 # (Burn-in, PR checks, Mutants) and the Slow suite, and runs Chromium only.
 #
-# At most two such runs go at once: GitHub gives the account about twenty
-# runners, one run asks for more than half of them, and the merge queue
+# At most two such runs go at once: GitHub gives the account forty
+# runners, one run asks for about half of them, and the merge queue
 # needs some too. A third waits here for its turn (two that look in the same
 # moment can both take the last place). An older run of the same
 # branch is cancelled first, since nothing reads it any more, and a copy a
