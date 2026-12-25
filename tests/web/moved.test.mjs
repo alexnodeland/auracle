@@ -138,6 +138,102 @@ test("a part's code arrives inside its createX, and a name that now comes throug
   assert.deepEqual(around, [1, 2, 3, 11]);
 });
 
+// main.js with one function to move into `createHold`, one variable it reads
+// and one it owns; `hand` is the call's list, `body` what the function says
+// there, `take` what main.js does with what comes back.
+const HOLDS = [
+  "let held = null;",
+  "function take(id) { held = id; }",
+  "function note(text, more) { return [text, more]; }",
+  "let on = 0;",
+  "function hold(id) { on += 1; return held ? note(id, on) : { held }; }",
+  "document.title = hold(1) + on;",
+];
+function part({ hand = "note, held: () => held", body = "on += 1; return host.held() ? host.note(id, on) : { held: host.held() };", frame = "", give = "hold, on: () => on", take = "const { hold, on } = ", use = "document.title = hold(1) + on();", head = "createHold(host)", more = "" } = {}) {
+  return run({ "main.js": HOLDS }, {
+    "main.js": ["const { createHold } = await import(\"./hold.js\");", ...HOLDS.slice(0, 3), `${take}createHold({ ${hand} });`, use, more],
+    "hold.js": [`export function ${head} {`, frame, "  let on = 0;", `  function hold(id) { ${body} }`, `  return { ${give} };`, "}"],
+  });
+}
+
+test("a part is handed each name as what it was, in any of the ways there are, and what it owns is asked for", () => {
+  for (const way of [
+    {},
+    { hand: "note: (text, more) => note(text, more), get held() { return held; }", body: "on += 1; return host.held ? host.note(id, on) : { held: host.held };" },
+    { hand: "note: (...a) => { return note(...a); }, held: () => held", head: "createHold(io)", body: "on += 1; return io.held() ? io.note(id, on,) : { held: io.held() };" },
+    { head: "createHold({ note, held })", body: "on += 1; return held() ? note(id, on) : { held: held() };" },
+    { take: "const keys = ", use: "document.title = keys.hold(1) + keys.on;", give: "hold, get on() { return on; }" },
+    { take: "let keys;\nkeys = ", use: "document.title = keys.hold(1) + keys.on();" },
+    // Handed on to another part, it goes as the function it is.
+    { more: "createHold({ note, held: () => held, on });" },
+  ]) {
+    const r = part(way);
+    assert.deepEqual([r.faults, clean(r)], [[], true], report(r));
+    assert.deepEqual([...get(r, "hold").through].sort(), ["held", "note"]);
+  }
+});
+
+test("a name handed over as another thing than main.js read is a fault", () => {
+  const asks = "on += 1; return host.held ? host.note(id, on) : { held: host.held };";
+  for (const [way, says] of [
+    [{ hand: "note, held", body: asks }, /hands createHold the value `held` has then, and it goes on changing/],
+    [{ hand: "note, held: () => held", body: asks }, /hold \(hold\.js:4\) reads `host\.held`, which is a function whatever `held` is/],
+    [{ hand: "held: () => held" }, /main\.js:5 doesn't hand createHold `note`, which hold\.js asks for/],
+    [{ hand: "note" }, /doesn't hand createHold `held`/],
+    [{ hand: "note: take, held: () => held" }, /hands createHold, as `note`, what isn't its `note`: note: take/],
+    [{ hand: "note, held: () => held ?? 1" }, /as `held`, what isn't its `held`/],
+    [{ hand: "note: () => note, held: () => held" }, /a function that gives `note`, where hold \(hold\.js:4\) calls `note` itself/],
+    [{ hand: "note: (text) => note(text), held: () => held" }, /gives `host\.note` 2 arguments, and main\.js:5 passes on 1/],
+    [{ frame: "const held = host.held();", body: asks.replaceAll("host.held", "held") }, /`held` was main\.js's, and is another one there/],
+    [{ hand: "note, get held() { return held; }", frame: "const { held } = host;", body: asks.replaceAll("host.held", "held") }, /has `held` from the host as it was once/],
+    [{ hand: "...all" }, /something that isn't written out there/],
+    [{ take: "const { hold, on } = other.", more: "const other = { createHold() { return {}; } };" }, /createHold is where hold arrived, and main\.js never makes it/],
+  ]) {
+    const r = part(way);
+    assert.match(r.faults.join("\n"), says, report(r));
+    assert.equal(clean(r), false);
+  }
+  // A name it does without is no fault, unless main.js had it there.
+  assert.deepEqual(part({ frame: "const now = host.now ?? Date.now; host.ready?.();" }).faults, []);
+  assert.match(part({ hand: "note", body: asks.replaceAll("host.held", "host.held?.()") }).faults.join("\n"), /doesn't hand createHold `held`/);
+});
+
+test("what main.js takes from a part is returned, is what left, and is no copy of what the part goes on changing", () => {
+  const still = "document.title = hold(1) + on;";
+  for (const [way, says] of [
+    [{ give: "hold, on", use: still }, /main\.js:6 has `on` from createHold as it was once, and hold\.js goes on changing it/],
+    [{ give: "hold, get on() { return on; }", use: still }, /has `on` from createHold as it was once/],
+    [{ use: still }, /main\.js:6 reads `on`, which createHold returns as a function that gives it/],
+    [{ take: "const keys = ", use: "document.title = keys.hold(1) + keys.on;" }, /main\.js:6 reads `keys\.on`, which/],
+    [{ give: "on: () => on" }, /main\.js:6 takes `hold` from createHold, which returns no such name/],
+    [{ give: "hold: take, on: () => on", frame: "function take() {}" }, /as `hold`, what isn't the `hold` that left: hold: take/],
+    [{ give: "hold: () => hold, on: () => on" }, /reads `hold`, which createHold returns as a function that gives it/],
+    [{ take: "let { hold, on } = ", more: "function off() { on = 0; }" }, /main\.js:7 gives `on` a value, and it is createHold's/],
+    [{ take: "const keys = ", use: "document.title = keys.hold(1) + keys.on();", more: "keys.on = 0;" }, /gives `keys\.on` a value/],
+    [{ take: "let on = 0;\nconst { hold } = ", use: still }, /main\.js still declares `on`, and createHold \(hold\.js\) has one of its own/],
+    [{ give: "..." + "all" }, /what createHold returns isn't written out/],
+  ]) assert.match(part(way).faults.join("\n"), says, report(part(way)));
+});
+
+test("what crosses is said by name, both ways, with what is new, what is never used and what is never taken", () => {
+  const r = part({ hand: "note, held: () => held, spare: 1, beep: () => note(\"beep\")", frame: "host.beep(); help(host);", give: "hold, on: () => on, off() { on = 0; }" });
+  assert.match(report(r), new RegExp(`main\\.js:5 hands createHold \\(hold\\.js\\):
+    as it is: note
+    asked for: held
+    of its own: spare: 1
+    of its own: beep: \\(\\) => note\\("beep"\\)
+    passed on whole, and not followed there: hold\\.js:2
+    never used there: spare
+  and takes back:
+    as it is: hold
+    asked for: on
+    returned, and never taken: off
+`));
+  // What main.js says now where it said `on`, with enough to tell which.
+  assert.match(report(r), /- on;\n +\+ on\(\);/);
+  assert.deepEqual(part({ frame: "const extra = 1;" }).crossings.map((c) => c.name), ["createHold"]);
+});
+
 test("the host taken apart, as it is handed over or inside, is the host", () => {
   for (const open of [
     ["export function createHold({ note, wb, LIMIT }) {"],
@@ -150,6 +246,13 @@ test("the host taken apart, as it is handed over or inside, is the host", () => 
     assert.deepEqual([...get(r, "hold").through].sort(), ["LIMIT", "note", "wb"], report(r));
     assert.deepEqual(r.faults, []);
   }
+});
+
+test("a constant that starts at one of the host's is its own, and a parameter called host is no host", () => {
+  const was = ["const GRID = 4;", "const EDGE = GRID;", "function put(host) { return host.x + EDGE; }", "document.title = put({ x: GRID });"];
+  const now = (body) => run({ "main.js": was }, { "main.js": [was[0], "import { createPut } from \"./put.js\";", "const { put } = createPut({ GRID });", was[3]], "put.js": ["export function createPut(host) {", "  const EDGE = host.GRID;", `  function put(host) { return ${body}; }`, "  return { put };", "}"] });
+  assert.equal(clean(now("host.x + EDGE")), true, report(now("host.x + EDGE")));
+  assert.equal(clean(now("host.x + host.EDGE")), false);
 });
 
 test("a name that means nothing where the code now is, or something else, is a fault", () => {
@@ -277,6 +380,32 @@ test("what runs as its file loads and has another turn is listed, in any file, a
   assert.deepEqual(again(split(main[3], main[2])), [3]);
 });
 
+test("a name a file no longer exports, and another still takes, is a fault, whoever takes it", () => {
+  const num = ["export const clamp = (v) => v;", "export const near = 1;"];
+  const now = (user, files = { "num.js": num[1], "edge.js": num[0] }) => compare({
+    before: (f) => app({ "main.js": "", "num.js": num, "user.js": user })[f] ?? null,
+    after: (f) => app({ "main.js": "", "user.js": user, ...files })[f] ?? null,
+    changed: ["apps/web/num.js", "apps/web/edge.js"], scripts: ["main.js", "user.js", "num.js"].map((f) => `apps/web/${f}`), from: "apps/web/num.js",
+  }).faults;
+  const gone = ["user.js takes `clamp` from num.js, which no longer exports it"];
+  assert.deepEqual(now("import { clamp } from \"./num.js\";"), gone);
+  assert.deepEqual(now("async function f() { const { clamp } = await import(\"./num.js\"); }"), gone);
+  assert.deepEqual(now("import * as N from \"./num.js\";\nN.clamp(N.near);"), gone);
+  assert.deepEqual(now("import { near } from \"./num.js\";"), []);
+});
+
+test("what an honest hand writes on the way is no difference: a comma, a file's first comment, a property in full", () => {
+  const was = ["const EDGE = 2;", "function at(x) { return [x, { EDGE }, Math.max(x, 1)]; }"];
+  const now = (lines) => run({ "main.js": was }, { "main.js": "", "at.js": lines });
+  const r = now(["// Where it is.", "export const EDGE = 2;", "export function at(x) { return [x, { EDGE: EDGE }, Math.max(", "  x,", "  1,", "),]; }"]);
+  assert.equal(clean(r), true, report(r));
+  assert.deepEqual(r.rest.map((x) => x.what), ["a comment, new: Where it is."]);
+  assert.equal(clean(now([was[0], was[1].replace("[x,", "[x,,")])), false, "a hole in an array is not one");
+  const said = run({ "main.js": ["// Its reason.", ...was] }, { "main.js": "", "at.js": ["// Where it is.", "// Its reason.", ...was] });
+  assert.equal(clean(said), true, report(said));
+  assert.equal(clean(run({ "main.js": ["// Its reason.", ...was] }, { "main.js": "", "at.js": ["// Where it is.", ...was] })), false, "its own is gone");
+});
+
 test("two that run as their file loads keep their order, where one needs the other", () => {
   const was = ["const T = { a: 1 };", "T.b = T.a;", "const U = [1].map(() => T.b);", "const GAP = 3;", "function read() { return T.b; }", "document.title = U + GAP + read();"];
   const now = (...lines) => run({ "main.js": was }, { "main.js": ["import { U, GAP, read } from \"./t.js\";", was[5]], "t.js": lines }).faults.join("\n");
@@ -294,7 +423,8 @@ test("a name main.js still uses after it left is a fault", () => {
 
 test("a variable that stayed behind and is given a value: a verb is a difference to read, a field is a fault", () => {
   const was = ["let held = null;", "function drop() { held = null; }"];
-  const now = (body) => run({ "main.js": was }, { "main.js": was.slice(0, 1), "hold.js": [`export function createHold(host) { function drop() { ${body} } }`] });
+  const made = "import(\"./hold.js\").then((m) => m.createHold({ letGo: () => { held = null; } }));";
+  const now = (body) => run({ "main.js": was }, { "main.js": [was[0], made], "hold.js": [`export function createHold(host) { function drop() { ${body} } }`] });
   const verb = now("host.letGo();");
   assert.deepEqual(verb.faults, []);
   assert.deepEqual(get(verb, "drop").differences.map((d) => [d.was, d.now]), [["held = null", "host.letGo()"]]);
@@ -398,6 +528,10 @@ test("from git: two commits, or the files as they are; 0 for a move, 1 for more,
     assert.match(said.at(-1), /2 arrived, 2 of them unchanged/);
     put({ "ink.js": INK.map((l) => l.replace("+ name", "+ 1")) });
     assert.equal(go(base), 1);
+    assert.equal(go("--pr", base), 0, "in a PR's run what changed on the way is only said");
+    put({ "ink.js": INK.map((l) => l.replace("export ", "")) });
+    assert.equal(go("--pr", base), 1, "and what can't be right is a failure");
+    put({ "ink.js": INK });
     assert.equal(go(base, "HEAD"), 0, "a commit is read, not the files");
     assert.equal(go("--from", "apps/web/ink.js", "HEAD"), 0, "and any script can be the one things leave");
     assert.throws(() => go("nosuch"));
