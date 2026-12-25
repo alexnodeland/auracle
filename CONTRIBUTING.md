@@ -106,15 +106,16 @@ make site-tools     # install the pinned doc toolchain (once)
 make site           # build all four sections into site/
 make site-serve     # http://localhost:8643 — the whole site, as published
 make site-check     # every link, asset and anchor must resolve
+make site-boot      # the instrument in it starts in a browser (make smoke-tools once)
 make docs-serve     # live-reloading authoring loop for the guide
 make reference-serve
 ```
 
-CI runs `make site` and `make site-check` on every PR, because the site's
-failure modes are invisible to `make check`: an undefined KaTeX macro is a
-build *warning*, a cross-section link only exists once four sections are
-assembled, and a root-absolute path works at a domain root and 404s under a
-project subpath or from a `file://` copy.
+CI runs `make site`, `make site-check` and `make site-boot` on every PR,
+because the site's failure modes are invisible to `make check`: an undefined
+KaTeX macro is a build *warning*, a cross-section link only exists once four
+sections are assembled, and a root-absolute path works at a domain root and
+404s under a project subpath or from a `file://` copy.
 
 - **Tests run in release mode.** The grammar/features/session suites render
   real audio sample-by-sample; debug DSP is ~20× slower.
@@ -132,6 +133,11 @@ project subpath or from a `file://` copy.
   the root is the landing page. Nothing in the app assumes its own path (every
   asset reference is relative), and `make site-check` is what keeps it that
   way.
+- **The published scripts and stylesheets have no comments**, and are
+  otherwise the files in `apps/web`, line for line (`www/leanplay.mjs`, run by
+  `make site` with the packages `make setup` installs in `tests/web`). So
+  comment freely: a player downloads none of it, and an error a player sends
+  you names the line to open.
 
 ## Quality bar
 

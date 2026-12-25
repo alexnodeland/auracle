@@ -1,8 +1,12 @@
 // An app script read as code, by the parser the specs' lint brings (ESLint's
 // own): what moved.mjs compares and what main.js's size is counted from
-// (apps/web/tests/main-size.test.mjs). apps/web has no build step and no
-// packages, so the parser is reached from here.
+// (apps/web/tests/main-size.test.mjs), and what tells a comment from the code
+// around it when the site's copy goes out without them (www/leanplay.mjs).
+// apps/web and www have no packages, so the parsers are reached from here.
 import { Linter } from "eslint";
+
+/** A stylesheet's tokens in order, comments and white space among them. */
+export { tokenize as cssTokens } from "@csstools/css-tokenizer";
 
 /** A module's source as ESLint reads it: `ast`, its tokens and comments, and
  *  `scopeManager`, which says what each name in it is. Throws on source that
