@@ -30,7 +30,7 @@
 // What it does not claim: the queue's order and its count (toasts.test.mjs),
 // how long a press stays the line's (toast-view.test.mjs), or the page in the
 // two other browsers' own drawing (this file passes in all three).
-const { test, expect, goLevel } = require("./fixtures");
+const { test, expect, goLevel, stopUp } = require("./fixtures");
 
 const LEVELS = ["evolve", "perform", "patch", "taste", "learning"];
 const SIZES = [
@@ -126,7 +126,7 @@ async function breed(page, app) {
   await goLevel(page, "evolve");
   await page.locator("#evolve-btn").click();
   await app.inject({ type: "refine_progress", generation: 1, done: 3, total: 10, eta: 54_000, farm: true });
-  await expect(page.locator("#job-stop")).toBeVisible();
+  await stopUp(page);
 }
 
 for (const size of SIZES) {
