@@ -7,7 +7,9 @@
 // - the pill stands over no control, and the well not over the tabs under it;
 // - every control can be brought whole into sight, dial and name, and a press
 //   at its middle reaches it: where they do not all fit, the level scrolls
-//   and the pads stay at its foot;
+//   and the pads stay at its foot. With the keys up a toast may stand over
+//   the names for its moment, never over a dial's middle (web-runtime.md
+//   § Toasts), so there a name is asked past a toast, and a dial is not;
 // - nothing runs off sideways, nor scrolls the controls' column sideways;
 // - with the keys down, the well holds a face to look at, and with the pill
 //   gone too nothing scrolls.
@@ -58,7 +60,10 @@ const SHOWN = `window.__shown = (e) => {
   return b.right - b.left > 1 && b.bottom - b.top > 1 ? b : null;
 };
 window.__meets = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-window.__hit = (e, r) => { const at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (at === e || e.contains(at)); };`;
+window.__hit = (e, r, { pastToast = false } = {}) => {
+  const at = document.elementsFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2).find((x) => !(pastToast && x.closest("#toasts")));
+  return !!at && (at === e || e.contains(at));
+};`;
 
 const WRONG = () => {
   const { __shown: shown, __meets: meets, __hit: hit } = window;
@@ -95,16 +100,21 @@ const UNDER_THE_RECEIPT = () => {
     .map((c) => c.getAttribute("aria-label") || c.textContent.trim());
 };
 
-/** The controls that cannot be brought whole into sight. */
-const OUT_OF_REACH = () => {
+/** The controls that cannot be brought whole into sight and pressed, dial and
+ *  name. With the keys up (`keysUp`) a name is asked past a toast: which
+ *  names one stands over turns on how long its words are and on whether it is
+ *  coming, standing or going, so on how fast the machine is, and the layout is
+ *  what is asked here (#730). Read once, not until it holds: a layout that
+ *  came late is a fault, not a wait. */
+const OUT_OF_REACH = ({ keysUp = false } = {}) => {
   const { __shown: shown, __hit: hit } = window;
   const out = [];
   for (const knob of document.querySelectorAll(".pf-deck .pf-knob")) {
     knob.scrollIntoView({ block: "nearest" });
-    for (const part of [knob.querySelector("svg"), knob.querySelector(".pf-k-name")]) {
+    for (const [says, part] of [["dial", knob.querySelector("svg")], ["name", knob.querySelector(".pf-k-name")]]) {
       const r = part.getBoundingClientRect();
       const b = shown(part);
-      if (!b || b.bottom < r.bottom - 1 || b.top > r.top + 1 || !hit(knob, r)) out.push(`${knob.getAttribute("aria-label")}'s ${part.tagName === "svg" ? "dial" : "name"}`);
+      if (!b || b.bottom < r.bottom - 1 || b.top > r.top + 1 || !hit(knob, r, { pastToast: keysUp && says === "name" })) out.push(`${knob.getAttribute("aria-label")}'s ${says}`);
     }
   }
   document.querySelector("#view-perform").scrollTo(0, 0);
@@ -193,7 +203,7 @@ for (const { width, height, minWell, minFace } of [
       await keys.tap();
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
       await expect.poll(() => page.evaluate(WRONG), "the keys up, the pill up").toEqual([]);
-      expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the keys up").toEqual([]);
+      expect(await page.evaluate(OUT_OF_REACH, { keysUp: true }), "the controls out of reach, the keys up").toEqual([]);
       await keys.tap();
       await expect(pill, "the pill, the keys down again").toBeVisible();
       await pill.getByRole("button", { name: "Stop showing these" }).tap();
@@ -202,7 +212,7 @@ for (const { width, height, minWell, minFace } of [
       await keys.tap();
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
       await expect.poll(() => page.evaluate(WRONG), "the keys up, the pill gone").toEqual([]);
-      expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the keys up, the pill gone").toEqual([]);
+      expect(await page.evaluate(OUT_OF_REACH, { keysUp: true }), "the controls out of reach, the keys up, the pill gone").toEqual([]);
       // With the keys down and the pill gone it is one screen: nothing to scroll.
       await keys.tap();
       await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
