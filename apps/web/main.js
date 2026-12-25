@@ -1272,6 +1272,18 @@ function faceBoxOf(el) {
   return box ? { box, key } : null;
 }
 
+/** A large face as it is drawn: its vessel's box (`FACE_OPTS`, the same for
+ *  every sound) in its picture, which is whole in its slot, `r`, at its own
+ *  proportions (`object-fit: contain`): in a slot taller than it needs, the
+ *  well over it is empty. A small one's box is its slot. */
+function vesselIn(r, kind) {
+  if (!FACE_FLUID.has(kind)) return r;
+  const [w, h] = FACE_SIZE[kind];
+  const { box } = FACE_OPTS[kind]();
+  const k = Math.min(r.width / w, r.height / h);
+  return new DOMRect(r.left + (r.width - w * k) / 2 + box.x * k, r.top + (r.height - h * k) / 2 + box.y * k, box.w * k, box.h * k);
+}
+
 /** The face of the sound you're playing, by its render key: the one filed
  *  for the bench's tree (`benchTreeJson`). For a sound just opened,
  *  unedited, that is the face its row drew, filed as the bench's reply
@@ -5538,19 +5550,7 @@ function laneObstacles() {
     return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true;
   };
   const rect = (el) => restingRect(el);
-  // A large face as it is drawn: its vessel's box (`FACE_OPTS`, the same for
-  // every sound) in its picture, which is whole in its slot at its own
-  // proportions (`object-fit: contain`): in a slot taller than it needs, the
-  // well over it is empty.
-  const vessel = (img) => {
-    const r = rect(img);
-    const kind = img.parentElement.dataset.kind;
-    if (!FACE_FLUID.has(kind)) return r;
-    const [w, h] = FACE_SIZE[kind];
-    const { box } = FACE_OPTS[kind]();
-    const k = Math.min(r.width / w, r.height / h);
-    return new DOMRect(r.left + (r.width - w * k) / 2 + box.x * k, r.top + (r.height - h * k) / 2 + box.y * k, box.w * k, box.h * k);
-  };
+  const vessel = (img) => vesselIn(rect(img), img.parentElement.dataset.kind);
   const all = (sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown);
   const strips = [...all(LANE_STRIPS), ...all(LANE_COLUMNS)].map(rect);
   const html = document.documentElement;
