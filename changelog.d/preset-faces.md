@@ -40,6 +40,6 @@
   same style.** The leans read your largest style and the chips the one
   that rates the patch highest, so a solid chip could sit under *no settled
   lean on anything in this patch yet* (`patch_model_view.spec.js`, #153).
-- **The ✕ that takes the guess back to the output's sits beside the
+- **The × that takes the guess back to the output's sits beside the
   guess's line, not in it,** so a screen reader no longer reads its label
   each time the line changes (`patch_facts.spec.js`, #153).

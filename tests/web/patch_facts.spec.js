@@ -12,8 +12,8 @@
 // - What goes here?: the selection's ⋯ (or Q on a module) asks the model's
 //   guess for that module's place (`guess`'s `at`, which the page never sent
 //   before); its ghost is drawn there with where it goes and its reason on
-//   the well's top line, Enter takes it, Esc on it (or the line's ✕) goes
-//   back to the output's, and it never takes the focus from a knob. The ✕
+//   the well's top line, Enter takes it, Esc on it (or the line's ×) goes
+//   back to the output's, and it never takes the focus from a knob. The ×
 //   is one button for as long as the place is asked about: a press the
 //   answer lands under goes back.
 //
@@ -136,7 +136,7 @@ async function hereRanked(app, at, after, timeout = 120_000) {
   return found;
 }
 
-test("the ✕ back from a place asked about takes a press that the answer lands under", async ({ page, app }) => {
+test("the × back from a place asked about takes a press that the answer lands under", async ({ page, app }) => {
   await app.boot({ warmed: false });
   await app.warmStart();
   await openPreset(app, "Reese");
@@ -195,7 +195,7 @@ test("What goes here? asks the model's guess for a module's place, draws it ther
   await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "guess", at: false }, { after: t1 })).length, { timeout }).toBeGreaterThan(0), { ms: 30_000 });
 
   // Q on a VCO, then straight into its knobs: the ghost lands without taking
-  // the focus from the knob. The pointer's way back is the line's ✕ (the
+  // the focus from the knob. The pointer's way back is the line's × (the
   // ghost's own × skips that kind of module for the place).
   const vcoKey = await keyOf("vco");
   await page.locator('#rack-svg .rack-controls g.mod-group[data-kind="vco"]').first().focus();
@@ -207,7 +207,7 @@ test("What goes here? asks the model's guess for a module's place, draws it ther
   await hereRanked(app, vcoKey, tv);
   await app.engine((timeout) => expect(ghost).toHaveAttribute("data-at", vcoKey, { timeout }), { ms: 30_000 });
   expect(await onKnob(), "the focus stayed on the knob").toBe(true);
-  // The ✕ is beside the line's live region, not in it, so its label is not
+  // The × is beside the line's live region, not in it, so its label is not
   // read out with every update of the line (#153).
   await expect(page.locator('#guess-read [role="status"]')).toHaveText(/^guess · /);
   await expect(page.locator('#guess-read [role="status"] .gr-back')).toHaveCount(0);

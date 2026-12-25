@@ -55,7 +55,7 @@ queues behind them), and does two pieces of grooming — both removing test
 debris rather than dressing up the product:
 
 - **Empty the HELD tray.** Automated runs leave held modules in it; a real
-  session has a handful at most. Each `.tray-item` goes with its `✕`.
+  session has a handful at most. Each `.tray-item` goes with its `×`.
 - **Pick a patch that shows the rack.** The camera auto-fits, so an 18-module
   patch fits at a zoom where `detail auto` has already dropped every knob, and
   a 1-module patch shows nothing. 6–10 modules is the range where plates,

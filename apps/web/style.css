@@ -901,19 +901,8 @@ body.model-view .model-tag.aside { opacity: 0; }
 }
 .film-chip.open .fc-play { color: var(--phos-a); }
 .fc-lead { color: var(--silk); }
-.fc-close {
-  display: none;
-  background: none;
-  border: none;
-  border-radius: 3px;
-  color: var(--silk-dim);
-  font-size: var(--t-body);
-  line-height: 1;
-  padding: 2px var(--s1);
-  cursor: pointer;
-}
-.film-chip.open .fc-close { display: inline-block; }
-.fc-close:hover, .fc-close:focus-visible { color: var(--silk); }
+.fc-close { display: none; margin-left: var(--s2); }
+.film-chip.open .fc-close { display: inline-flex; }
 @keyframes fc-arrive { from { opacity: 0; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .film-chip.open .fc-link { animation: none; } }
 /* A narrower bar keeps the film's name and length and drops the greeting. */
@@ -970,7 +959,6 @@ body.model-view .model-tag.aside { opacity: 0; }
   border-color: var(--phos-b);
   box-shadow: 0 0 10px var(--phos-b-30), inset 0 0 6px var(--phos-b-12);
 }
-.util-btn.sq { width: 30px; padding: var(--s1) 0; text-align: center; position: relative; }
 
 .led-block { display: flex; align-items: center; gap: var(--s1); font-size: var(--t-label); letter-spacing: 0.18em; text-transform: uppercase; color: var(--silk-dim); }
 .led {
@@ -2285,26 +2273,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .ev-foot .duel-deal { flex-wrap: wrap; min-width: 0; }
 .ev-foot .duel-pred { text-align: left; }
 .ev-evolve { display: grid; justify-items: end; gap: var(--s1); }
-.ev-lineage-btn {
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-  background: none;
-  border: 0;
-  padding: var(--s1);
-  cursor: pointer;
-}
-.ev-lineage-btn::before { content: "›"; display: inline-block; margin-right: var(--s1); transition: transform var(--d-state) var(--e-settle); }
-.ev-lineage-btn[aria-expanded="true"]::before { transform: rotate(90deg); }
-.ev-lineage-btn:hover, .ev-lineage-btn[aria-expanded="true"] { color: var(--silk); }
-.ev-lineage-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
+#lineage-btn { margin-right: calc(-1 * var(--s2)); } /* its words end at the edge, not its box */
 /* EVOLVE POOL before the model has learned from your picks: dashed amber,
    a guess (ADR-012), still pressable. */
 #evolve-btn.untaught { background: transparent; border: 1px dashed var(--phos-b-deep); box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .ev-lineage-btn::before { transition: none; } }
 .prompt {
   text-align: center;
   font-family: var(--font-voice);
@@ -2383,7 +2355,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 }
 .lineage-strip.hidden { display: none; }
 .lineage-strip .panel-label { display: flex; align-items: center; gap: var(--s2); }
-.lineage-x { margin-left: auto; }
+#lineage-x { margin-left: auto; }
 .lineage-body { display: flex; gap: var(--s4); align-items: stretch; }
 #lineage-spark {
   flex: 0 0 240px;
@@ -2797,7 +2769,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   padding: 0 var(--s1);
 }
 .md-val { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); text-align: right; font-variant-numeric: tabular-nums; }
-.md-more { display: none; align-self: flex-start; }
+#md-more { display: none; align-self: flex-start; margin-left: calc(-1 * var(--s2)); }
 .md-scale { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
 .md-scale span { grid-column: 3; grid-row: 1; white-space: nowrap; }
 .md-scale span:nth-child(1) { justify-self: start; }
@@ -2831,20 +2803,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .md-skill { margin: 0; font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); }
 .md-skill:empty { display: none; }
 .md-foot { display: grid; gap: var(--s2); }
-.md-footrow { display: flex; align-items: center; gap: var(--s3); }
-.md-disclose, .md-more {
-  background: none;
-  border: 0;
-  padding: var(--s1) 0;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-  cursor: pointer;
-}
-.md-disclose::before, .md-more::before { content: "›"; display: inline-block; margin-right: var(--s1); transition: transform var(--d-state); }
-.md-disclose[aria-expanded="true"]::before, .md-more[aria-expanded="true"]::before { transform: rotate(90deg); }
+.md-footrow { display: flex; align-items: center; gap: var(--s1); }
 .md-math { padding: var(--s3); background: var(--panel); border: 1px solid var(--hairline); border-radius: var(--r2); }
 .md-math code { display: block; margin-bottom: var(--s2); font-family: var(--font-mono); font-size: var(--t-value); color: var(--phos-b); }
 .md-math p { margin: 0 0 var(--s1); font-family: var(--font-silk); font-size: var(--t-body); line-height: 1.45; color: var(--silk-dim); max-width: 62ch; }
@@ -2881,7 +2840,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
   .md-map { height: 200px; flex: none; }
   .md-bars { overflow: visible; }
   .md-bars.collapsed .md-row.extra { display: none; }
-  .md-more { display: inline-flex; }
+  #md-more { display: inline-flex; }
 }
 
 /* ===================== keyboard dock ===================== */
@@ -3316,20 +3275,6 @@ input, textarea, .bi-rename {
 }
 .nodebank[hidden] { display: none; }
 .nodebank .nb-body { width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.nb-collapse {
-  margin-left: var(--s1);
-  width: 24px;
-  height: 24px;
-  border: 1px solid transparent;
-  border-radius: var(--r1);
-  background: none;
-  color: var(--silk-dim);
-  cursor: pointer;
-  font-size: var(--t-label);
-  transition: color var(--d-press) ease-out;
-}
-.nb-collapse:hover, .nb-collapse:focus-visible { color: var(--silk); border-color: var(--hairline); }
-@media (pointer: coarse) { .nb-collapse { width: 40px; height: 40px; } }
 /* θ, what the model thinks of a module, is the model view's (⌥). */
 body:not(.model-view) #nodebank .ni-theta { display: none; }
 
@@ -3884,7 +3829,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
    unplugged the rack gave up those 64px and refitted smaller — at 1280×800
    the frame fell to 118px. Everything a held module needs is on one line: its
    jack (the drag source), its name, what it will bring with it (clipped, the
-   whole strip in its tooltip) and ✕. */
+   whole strip in its tooltip) and ×. */
 .tray {
   flex: 0 0 36px;
   display: flex;
@@ -3920,7 +3865,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
 /* A staged module is a small faceplate, not a name tag: its jack, its name,
    and the parameters it will bring with it — in a row, so the strip stays one
    line. The head's three parts join the row (`display: contents`) with the
-   parameters slotted in before the ✕. */
+   parameters slotted in before the ×. */
 .tray-item {
   position: relative;
   flex: 0 0 auto;
@@ -3934,7 +3879,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
   font-family: var(--font-mono);
   font-size: var(--t-value);
   color: var(--silk);
-  max-width: 320px;
+  max-width: min(320px, 100%); /* its × on the shelf, however narrow */
 }
 .tray-item .ti-head { display: contents; }
 .tray-item .ti-params { order: 1; min-width: 0; }
@@ -3964,11 +3909,6 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
   border-color: var(--phos-b);
   box-shadow: 0 0 6px var(--phos-b-35);
 }
-.tray-item .t-x {
-  background: none; border: none; color: var(--silk-dim);
-  font-size: var(--t-label); cursor: pointer; padding: 0 2px;
-}
-.tray-item .t-x:hover { color: var(--led-red); }
 /* On its way into the patch: it stays on the shelf until the engine has taken
    it (a shelf that empties on a promise is how a held chain got lost), but it
    is inert while it waits, so it cannot be placed twice. */
@@ -4153,11 +4093,6 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
   border-radius: 3px;
   padding: 0 3px;
 }
-.pick-chip-x {
-  background: none; border: none; padding: 0 2px; cursor: pointer;
-  color: var(--silk-dim); font-size: var(--t-label); line-height: 1;
-}
-.pick-chip-x:hover { color: var(--led-red); }
 
 /* The chooser's second line: what this row will do to the patch, in the
    patch's own words, before it happens. */
@@ -4586,7 +4521,7 @@ kbd { font-family: var(--font-mono); }
    Only .hw-btn had a focus ring, on a near-black palette where the UA default
    is invisible, and two rules actively removed outlines. Everything gets one.
    The :where() floor catches any HTML control the list below misses (the
-   warm-start ▶, the hood rows, a HELD item's ✕ all showed the browser's own
+   warm-start ▶, the hood rows, a HELD item's × all showed the browser's own
    ring), at zero specificity so every control-specific rule still wins. SVG
    is left out: the rack draws its own focus (.plate-focus, knob bodies). */
 :where(button, a[href], summary, label[tabindex], div[tabindex], canvas[tabindex], [role="button"]):focus-visible {
@@ -4603,7 +4538,6 @@ kbd { font-family: var(--font-mono); }
 .nb-fold:focus-visible,
 .nb-chip:focus-visible,
 .nb-inline:focus-visible,
-.nb-collapse:focus-visible,
 .cm-item:focus-visible,
 .warm-item:focus-visible,
 .bank-item:focus-visible,
@@ -4621,7 +4555,6 @@ kbd { font-family: var(--font-mono); }
 .btab:focus-visible,
 .wi-play:focus-visible,
 .pf-hood-row:focus-visible,
-.tray-item .t-x:focus-visible,
 .md-chip-pick:focus-visible,
 .md-chip-play:focus-visible,
 .toast-undo:focus-visible,
@@ -5126,17 +5059,6 @@ html:not(.engineer) .dn-sig { display: none; }
   text-transform: uppercase;
   color: var(--silk);
 }
-.compare .cmp-x {
-  min-width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: var(--t-body);
-  color: var(--silk-dim);
-}
-.compare .cmp-x:hover { color: var(--silk); }
 .compare .cmp-fig {
   display: block;
   width: 100%;
@@ -6205,23 +6127,7 @@ input[type="range"]::-moz-range-thumb {
   text-transform: uppercase;
   color: var(--silk);
 }
-.pf-actions { display: flex; align-items: center; gap: var(--s3); }
-.pf-disclose {
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-  background: none;
-  border: 0;
-  padding: var(--s1);
-  cursor: pointer;
-}
-.pf-disclose::before { content: "›"; display: inline-block; margin-right: var(--s1); transition: transform var(--d-state) var(--e-settle); }
-.pf-disclose[aria-expanded="true"]::before { transform: rotate(90deg); }
-.pf-disclose:hover, .pf-disclose[aria-expanded="true"] { color: var(--silk); }
-.pf-disclose:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
+.pf-actions { display: flex; align-items: center; gap: var(--s3); margin-right: calc(-1 * var(--s2)); } /* the last word ends at the edge, not its box */
 /* The status line keeps two lines' room whatever it says (one line at
    boot, two once "re-checking" joins it), so the controls under it never
    move when a measurement starts or lands (#526). A hyphenated word in it
@@ -6625,7 +6531,6 @@ input[type="range"]::-moz-range-thumb {
   .pf-pad.flash, .pf-mv.flash { animation: none; }
   .pf-k-ghost.fade { animation: none; }
   .pf-knob.bump-lo .pf-k-turn, .pf-knob.bump-hi .pf-k-turn { animation: none; }
-  .pf-disclose::before { transition: none; }
 }
 
 /* ---------- PERFORM: the palette, How it works, the offer's moments ---------- */
@@ -6814,7 +6719,7 @@ html.st-on { overflow: hidden; }
 .st-cat { font-size: var(--t-value); color: var(--silk-dim); }
 .st-hint { position: absolute; left: 50%; bottom: var(--s6); transform: translateX(-50%); font-size: var(--t-value); color: var(--silk-dim); white-space: nowrap; pointer-events: none; }
 .st-kbd { font-family: var(--font-mono); font-size: var(--t-label); color: var(--silk); padding: 0 var(--s1); border: 1px solid var(--plate-edge); border-radius: 3px; line-height: 1.3; }
-.st-leave { position: absolute; right: var(--s5); top: var(--s5); width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.st-leave { position: absolute; right: var(--s5); top: var(--s5); }
 /* A refusal said while the stage is on stays in sight: urgent toasts and the
    alarm are lifted over it. A receipt is not news on stage: it is hidden,
    and expires unseen behind it. A refusal's words are also said in the
@@ -7060,8 +6965,8 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   align-items: center;
   gap: var(--s3);
   max-width: 100%;
-  height: 36px;
-  padding: 0 var(--s2) 0 var(--s4);
+  height: var(--ctl);
+  padding: 0 3px 0 var(--s4); /* its × as far from the pill's end as from its edges */
   border: 1px solid var(--plate-edge);
   border-radius: 999px;
   background: var(--panel-hi);
@@ -7075,14 +6980,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .guide .pips i.done { background: var(--phos-a); }
 .guide .pf-step { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .guide .pf-step.all { color: var(--phos-a); }
-.guide .x { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--silk-dim); cursor: pointer; }
-.guide .x:hover { color: var(--silk); background: var(--plate-edge); }
-.guide .x:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
-/* Under a finger, the pill and its × are a finger's size. */
-@media (pointer: coarse) {
-  .guide .next { height: 44px; }
-  .guide .x { width: 40px; height: 40px; }
-}
 @media (max-width: 1180px) {
   .guide { left: var(--s3); bottom: var(--s3); max-width: calc((100% - var(--rail-w)) / 2 - var(--s3)); }
   .guide .next { font-size: var(--t-value); gap: var(--s2); padding-left: var(--s3); }
@@ -7209,20 +7106,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .xp[data-side="left"]::before { right: -6px; top: calc(var(--cy) - 5px); border-bottom: 0; border-left: 0; }
 .xp-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .xp-title { font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--silk); }
-.xp-x {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: none;
-  border: 0;
-  color: var(--silk-mute);
-  font-size: var(--t-body);
-  cursor: pointer;
-}
-.xp-x:hover { color: var(--silk); background: var(--plate-hi); }
-.xp-x:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
 .xp-fig {
   display: block;
   width: 100%;
@@ -7376,7 +7259,7 @@ html.xl-on .alarm { z-index: 62; }
   gap: var(--s3);
 }
 .guess-read[hidden] { display: none; }
-/* The words, the live region: laid out as the line was before the ✕ moved
+/* The words, the live region: laid out as the line was before the × moved
    out of it. */
 .guess-read .gr-line {
   flex: 0 1 auto;
@@ -7408,20 +7291,7 @@ html.xl-on .alarm { z-index: 62; }
 /* The way back from a place asked about to the output's guess. */
 /* It starts the line: the words after it change as the answer lands, and a
    finger on its way to it is not left pressing something else. */
-.gr-back {
-  order: -1;
-  flex: none;
-  align-self: center;
-  border: 0;
-  background: none;
-  padding: 0 var(--s1);
-  font-size: var(--t-label);
-  line-height: 1;
-  color: var(--silk-dim);
-  cursor: pointer;
-}
-.gr-back:hover, .gr-back:focus-visible { color: var(--silk); }
-@media (pointer: coarse) { .gr-back { min-width: 44px; min-height: 44px; } }
+.gr-back { order: -1; align-self: center; }
 /* "What goes here?": where the guess asked for a place goes (after the
    drive, on the filter's cutoff, in the empty socket). */
 .gr-at {
@@ -7570,15 +7440,10 @@ html.xl-on .alarm { z-index: 62; }
   }
 }
 .ms-grab { flex: none; width: 40px; height: 4px; border-radius: 2px; background: var(--hairline); margin: var(--s2) auto; touch-action: none; }
-.ms-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); touch-action: none; }
+.ms-head { flex: none; min-height: var(--reach); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); touch-action: none; }
 .ms-title { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; }
 .ms-name { font-family: var(--font-silk); font-size: var(--t-title); font-weight: 500; color: var(--silk); }
 .ms-sub { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ms-x {
-  flex: none; width: 44px; height: 44px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: none; border: 0; color: var(--silk-dim); font-size: var(--t-body); cursor: pointer;
-}
 .ms-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; padding-bottom: var(--s1); }
 .ms-says { margin: var(--s1) 0 var(--s2); font-size: var(--t-body); line-height: 1.35; color: var(--silk-dim); }
 .ms-rows { display: grid; gap: var(--s2); }
@@ -7698,51 +7563,23 @@ html.xl-on .alarm { z-index: 62; }
 .pt-sub .budget:empty { display: none; }
 .pt-headacts { grid-area: acts; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); }
 .pt-editbar { grid-area: edit; justify-self: end; }
-/* The head's acts: silk caps, a glyph, quiet until approached. */
-.pt-act {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  height: 32px;
-  padding: 0 var(--s3);
-  border: 1px solid transparent;
-  border-radius: var(--r2);
-  background: none;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--d-press) ease, border-color var(--d-press) ease, background var(--d-press) ease;
-}
-.pt-act:hover:not(:disabled) { color: var(--silk); border-color: var(--hairline); background: var(--panel-hi); }
-.pt-act:disabled { color: var(--silk-mute); cursor: default; }
-.pt-act[aria-expanded="true"] { color: var(--phos-a); }
-.pt-act:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
 .pt-ic { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pt-act kbd {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--silk-mute);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r1);
-  padding: 0 var(--s1);
-}
-@media (pointer: coarse) { .pt-act kbd { display: none; } .pt-act { height: 40px; min-width: 40px; justify-content: center; } }
 .seg-new { gap: var(--s1); }
 .seg-new:empty { display: none; }
 .seg-new > * { display: inline-flex; }
-#patch-clear:hover:not(:disabled) { color: var(--led-red); }
 /* Narrower, the acts keep their glyphs and give up their words (each is
    named by its aria-label and its title); ⚡ keeps its words. */
 @media (max-width: 1399px) {
-  .pt-act .pt-act-l, .pt-act kbd { display: none; }
-  .pt-act { padding: 0 var(--s2); }
+  .pt-headacts :is(.pt-words, kbd) { display: none; }
+}
+/* A glyph alone, under a finger: painted round and small, 44 px from the
+   next, so its ring (focused, or refused) is clear of its neighbors'. The
+   last one's room is past the row's end, and what it paints is at it. */
+@media (max-width: 1399px) and (pointer: coarse) {
+  .pt-headacts .btn, #pt-revert { width: var(--ctl-s); min-width: 0; padding: 0; margin-inline: calc((var(--reach) - var(--ctl-s)) / 2); }
+  .pt-headacts .btn::after, #pt-revert::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
+  .pt-headacts { margin-right: calc((var(--ctl-s) - var(--reach)) / 2); }
+  #pt-revert { margin-right: 0; }
 }
 /* ⚡ EVOLVE FROM THIS and its ▾: one control, amber, the model's act. */
 .pt-evolve { position: relative; display: inline-flex; align-items: stretch; }
@@ -7802,8 +7639,9 @@ html.xl-on .alarm { z-index: 62; }
   display: flex;
   align-items: center;
   gap: var(--s1);
-  height: 32px;
-  padding: 0 var(--s1) 0 var(--s3);
+  height: var(--ctl);
+  margin-bottom: calc(-1 * var(--s1)); /* its line is 32 px: 36 made the rack's frame 4 px less, and the view was fitted again at the first edit */
+  padding: 0 3px 0 var(--s3); /* its last button as far from the end as from the edges */
   border: 1px solid var(--phos-a-deep);
   border-radius: 999px;
   background: var(--panel-hi);
@@ -7811,31 +7649,12 @@ html.xl-on .alarm { z-index: 62; }
 .pt-editbar[hidden] { display: none; }
 .pt-ed-n { font-size: var(--t-value); color: var(--phos-a); margin-right: var(--s1); white-space: nowrap; }
 .pt-ed-sep { color: var(--silk-mute); }
-.pt-ed-btn {
-  border: 0;
-  background: none;
-  padding: var(--s1) var(--s2);
-  border-radius: 999px;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--silk);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.pt-ed-btn:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--plate-hi); }
-.pt-ed-btn:disabled,
-.pt-ed-btn[aria-disabled="true"] { color: var(--silk-mute); cursor: default; }
-.pt-ed-btn:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
 .pt-editbar .toggle { gap: var(--s1); padding: 0 var(--s1); white-space: nowrap; }
-@media (pointer: coarse) { .pt-editbar { height: 40px; } .pt-ed-btn { min-height: 40px; } }
 /* Narrow, "undo to as opened" keeps its glyph (named by its aria-label). */
-.pt-ed-g { display: none; font-size: var(--t-body); }
+.pt-glyph { display: none; font-size: var(--t-body); }
 @media (max-width: 1399px) {
-  .pt-ed-l { display: none; }
-  .pt-ed-g { display: inline; }
+  #pt-revert .pt-words { display: none; }
+  .pt-glyph { display: inline; }
 }
 
 /* HOW TO READ THIS, over the well's foot. */
@@ -7893,7 +7712,7 @@ html.xl-on .alarm { z-index: 62; }
 /* Under 1600 px HOW TO READ THIS keeps its glyph only, and ADD MODULE its
    word without the printed key, so the name keeps the head's room. */
 @media (max-width: 1599px) {
-  #pt-how .pt-act-l, #pt-add kbd { display: none; }
+  #pt-how .pt-words, #pt-add kbd { display: none; }
 }
 
 /* ---- the well: the rack on its rounded canvas (C2a) ----
@@ -8267,11 +8086,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { opacity: 0; pointer-events: none; }
 .rack-frame:has(.pick-chip:not(.hidden)) :is(.pt-worth, .gr-back) { visibility: hidden; }
 #view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
-/* A finger's: ✕ is the line's own end, 44 px of it, whatever comes before
-   it, and ▶ is pressed 11 px around what is drawn of it. */
+/* A finger's: × stays at the line's own end, whatever comes before it, and ▶
+   is pressed 11 px around what is drawn of it. */
 @media (pointer: coarse) {
-  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: the width of the ✕ that is pinned there, not spacing */
-  .pick-chip-x { position: absolute; inset: -1px -1px -1px auto; width: 44px; }
+  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: what the × pinned there answers across, not spacing */
+  .pick-chip-x { position: absolute; right: var(--s2); top: calc(50% - var(--ctl-s) / 2); }
   .pv-play { position: relative; }
   .pv-play::after { content: ""; position: absolute; inset: -12px; }
 }
@@ -8330,27 +8149,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* ---- the camera's corner (C2a): fit · − · + · map · layout ▾ ---- */
 .pt-corner { gap: 2px; }
-.pt-cam {
-  min-width: 28px;
-  height: 28px;
-  padding: 0 var(--s2);
-  border: 1px solid transparent;
-  border-radius: var(--r1);
-  background: none;
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.pt-cam:hover, .pt-cam:focus-visible { color: var(--silk); border-color: var(--hairline); background: var(--panel-hi); }
-.pt-cam:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
-.pt-cam[aria-pressed="true"], .pt-cam[aria-expanded="true"] { color: var(--phos-a); }
-#pt-zoom-out, #pt-zoom-in { font-family: var(--font-mono); font-size: var(--t-value); letter-spacing: 0; }
-@media (pointer: coarse) { .pt-cam { min-width: 40px; height: 40px; } }
 .pt-layout { position: relative; display: inline-flex; }
 /* The corner's menu opens upward, from its left. */
 .pt-laymenu { top: auto; bottom: calc(100% + var(--s1)); left: 0; right: auto; min-width: 240px; }
@@ -8365,8 +8163,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 #view-patch .fit-hint { left: var(--s2); top: auto; bottom: var(--s2); transform: none; }
 
 /* ---- set aside (C2a): the chip at the foot, the shelf over it ---- */
-.pt-aside b { font-weight: 600; color: var(--phos-a); margin-left: var(--s1); }
-.pt-aside[hidden] { display: none; }
+#tray-chip { gap: var(--s1); }
+#tray-chip b { font-weight: inherit; color: var(--phos-a); }
 .pt-shelf {
   position: absolute;
   left: var(--s2);
@@ -8381,14 +8179,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .nb-aside-list .tray-item { max-width: none; }
 /* A finger needs more than the jack's 13 px to start a cable. */
 @media (pointer: coarse) {
+  .tray-item { min-height: var(--reach); }
   .tray-item .t-jack { position: relative; }
   .tray-item .t-jack::before { content: ""; position: absolute; inset: -14px; }
-  .tray-item .t-x { min-width: 40px; min-height: 40px; }
 }
 
 /* ---- TEACH (C2a): a chip at the foot, the strip over it ---- */
-.pt-teach { margin-left: auto; color: var(--phos-b); }
-.pt-teach[hidden] { display: none; }
+#pt-teach { margin-left: auto; color: var(--phos-b); }
 #view-patch .play-duel {
   position: absolute;
   left: var(--s2);
@@ -8397,8 +8194,15 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   z-index: 12;
   margin: 0;
 }
-.pd-fold { margin-left: var(--s1); }
-@media (pointer: coarse) { .pd-fold { min-width: 40px; min-height: 40px; } }
+/* A phone has no room for all of it: the strip swipes under its ×, which
+   stays at the end of it (it was past the well's edge). The narrowest leaves
+   out the pips, which EVOLVE shows too. */
+@media (max-width: 700px) {
+  #view-patch .play-duel { left: var(--s1); right: var(--s1); gap: var(--s1); padding: var(--s1) var(--s2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #view-patch .pd-side { text-overflow: clip; } /* ▶, and its letter where that fits: a name never does */
+  #pd-fold { position: sticky; right: 0; margin-left: var(--s1); }
+}
+@media (max-width: 389px) { #pd-pips { display: none; } }
 /* The touch sheet's figure (C2a): the bench's face beside its settings. */
 .msheet .ms-body { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: var(--s3); align-items: start; }
 .ms-fig { margin: 0; position: sticky; top: 0; display: grid; justify-items: center; gap: var(--s1); }
@@ -8750,7 +8554,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-patch .pt-title { font-size: var(--t-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pt-sub { min-height: 0; }
   .pt-headacts { justify-content: flex-start; flex-wrap: wrap; }
-  .pt-editbar { justify-self: start; }
+  .pt-editbar { justify-self: start; margin-bottom: 0; }
+  /* …and packs closer than it does beside the name: it ran past the screen
+     on a phone 375 px wide. */
+  .tt + .pt-ed-sep { display: none; }
+  .pt-ed-n { margin-right: 0; }
+  #rack-commit { padding: 0 var(--s1); }
   /* The catalog: the well's width. With a module in hand it folds to its
      head and its status line at the well's foot, so the lit sockets above
      can be tapped (a socket chosen first keeps the list: a module is still
@@ -8788,6 +8597,20 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    has room for four figures. */
 @media (max-width: 439px) {
   .brand .word { display: none; }
+  /* The film's link is its mark alone, which its title and its hidden word
+     name: "film" was cut to "f". Its note, open, is over the empty end of the
+     wordmark's box, and the bar is set closer until it folds: its × is a
+     finger's width from the link and clear of the sound in hand. */
+  .fc-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .fc-link { min-width: var(--ctl-s); justify-content: center; flex: none; }
+  .menubar:has(.film-chip.open) { gap: var(--s1); }
+  .film-chip.open { flex: none; margin-left: calc(-1 * var(--s6)); }
+  .fc-close { margin-inline: 14px var(--s1); } /* token-exempt: a finger's 44 px, less half of each and the gap */
+}
+/* Under 375 px four 44 px controls, the pill and the note leave TAUGHT's
+   number no room: it stands aside while the note is open, 15 s at most. */
+@media (max-width: 374px) {
+  .menubar:has(.film-chip.open) .taught { display: none; }
 }
 @media (max-width: 380px) and (min-height: 501px) {
   /* Each column at least its name's width, the rest shared: LEARNING is the
@@ -8844,18 +8667,22 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    finger's size, 44 px (a bank row's acts and stars are as tall, and share
    the row's width, below), and a label stays on one line. */
 @media (pointer: coarse) {
-  .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn, .pf-disclose, .md-disclose,
-  .ev-lineage-btn, .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
-  .pt-act, .pt-cam, .pt-evolve-more, .pt-evolve #rack-evolve, .guide .x,
-  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
-  .md-chip-pick, .md-chip-name, .md-chip-play, .md-more {
+  .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn,
+  .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
+  .pt-evolve-more, .pt-evolve #rack-evolve,
+  .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
+  .md-chip-pick, .md-chip-name, .md-chip-play {
     min-height: 44px;
   }
-  .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-act, .pt-cam, .pt-evolve-more, .guide .x,
-  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
+  .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-evolve-more,
+  .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
-  .inspect-btn, .hw-btn, .pt-cam, .pf-disclose { white-space: nowrap; }
+  .inspect-btn, .hw-btn { white-space: nowrap; }
+  .pf-actions { min-height: var(--reach); } /* a line of 44 px for the words, under the tabs or beside them: a tablet's column cut what a finger has over them, and 320 px wraps them */
+  /* With other controls over or under them, or the end of what scrolls: the
+     room a finger has past what they paint. */
+  #lineage-btn, #md-more, .pt-foot .btn, .pt-headacts .btn { margin-block: calc((var(--reach) - var(--ctl-s)) / 2); }
   .bank-find input, #cmdk-input { min-height: 44px; }
   #vol { min-height: 44px; }
   /* The octave's two keys: a finger wide, and with no keyboard to name, an
@@ -8908,11 +8735,18 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-foot .duel-deal { flex: 1 1 0; }
   .ev-evolve { flex: none; }
 
-  /* PATCH: the acts on one line, the words of what it is made of read
-     whole (on two lines, if it takes two). */
-  .pt-headacts { flex-wrap: nowrap; gap: var(--s1); }
+  /* PATCH: the acts on one line, each as wide as a finger, and ⚡'s words on
+     two where a new patch's one more leaves them no room (it stood on ⚡'s
+     ▾); the words of what it is made of read whole (on two lines, if it
+     takes two). */
+  .pt-headacts { flex-wrap: nowrap; gap: 0; }
+  .seg-new { gap: 0; }
   .pt-evolve { min-width: 0; flex: 0 1 auto; }
+  .pt-evolve #rack-evolve { white-space: normal; text-wrap: balance; padding-block: 0; }
   .pt-evolve #rack-evolve { padding-left: var(--s2); padding-right: var(--s2); letter-spacing: 0.06em; }
+  /* A new patch's row has two more acts: closer letters keep ⚡'s words on one
+     line at 375 px. */
+  .pt-headacts:has(#patch-back) #rack-evolve { padding-inline: var(--s1); letter-spacing: 0; }
   .pt-sub { flex-wrap: wrap; row-gap: 0; }
   #view-patch .pt-sub .subject-meta { white-space: normal; overflow: visible; text-overflow: clip; }
   /* UNDER THE HOOD's rows, in the controls' own scroll here. */
@@ -8974,7 +8808,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-foot .duel-pred::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
   .ev-foot .duel-rule { grid-area: rule; justify-self: start; max-width: none; line-height: 1.2; text-align: left; }
   .ev-evolve .evolve-wrap { grid-area: ends; }
-  .ev-lineage-btn { grid-area: lineage; justify-self: end; padding-top: 0; line-height: 1.3; text-align: right; text-wrap: balance; }
+  #lineage-btn { grid-area: lineage; justify-self: end; white-space: normal; text-align: left; text-wrap: balance; }
 }
 
 /* The shortest (an iPhone in Safari with its bars, 330 px tall; 568 × 320):
@@ -8990,14 +8824,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-height: 500px) and (min-width: 501px) and (max-width: 639px) {
   .ev-map { width: 160px; }
 }
-/* What each generation did stands at the top of its 44 px, on the guess's
-   line: at their middle the screen's edge cut its words. On a narrow one it
-   goes on two lines, beside the guess at its longest. */
+/* What each generation did stands on the guess's lines, so of its 44 px a
+   finger has the 4 over it, up to EVOLVE POOL's edge, and the rest below: at
+   their middle the screen's edge cut its words. */
 @media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
-  .ev-lineage-btn { padding-bottom: calc(44px - 1.3em); } /* token-exempt: a finger's 44 px, less its line */
-}
-@media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 659px) {
-  .ev-lineage-btn { padding-bottom: calc(44px - 2.6em); } /* token-exempt: the same, less its two lines */
+  #lineage-btn { margin-block: 0; margin-right: 0; padding-right: 0; }
+  #lineage-btn::after { top: calc(-1 * var(--s1) - 1px); bottom: calc(var(--ctl-s) + var(--s1) - var(--reach) - 1px); }
 }
 
 /* A touch tablet, and a phone on its side: the cross's stops a finger's
@@ -9052,7 +8884,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* Narrower than a 360 px phone (or larger text): PATCH's acts take a second
    line rather than one of them being squeezed out of sight. */
 @media (max-width: 359px) and (min-height: 501px) {
-  .pt-headacts { flex-wrap: wrap; row-gap: var(--s1); }
+  .pt-headacts { flex-wrap: wrap; }
 }
 
 /* The sound in hand's pill holds its ▶ at a finger's size, and on the
@@ -9275,7 +9107,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-ctlcap { display: none; }
   .pf-ctlhead { gap: var(--s2); }
   .pf-ctlhead .lv-panes { flex: 1 1 auto; }
-  .pf-actions { gap: var(--s1); }
+  .pf-actions { gap: var(--s1); margin-right: 0; }
   #view-perform[data-pane="controls"] .pf-hood { display: none; }
   #view-perform[data-pane="hood"] :is(.pf-deck, .pf-pads, .pf-status) { display: none; }
   #view-perform[data-pane="hood"] .pf-hood { container-name: pf-hood-pane; flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
@@ -9313,7 +9145,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   /* The first weights and *all 44 weights*, as in a window as narrow: a
      large phone on its side (874 px in Safari) listed all of them. */
   #view-learning .md-bars.collapsed .md-row.extra { display: none; }
-  #view-learning .md-more { display: inline-flex; }
+  #md-more { display: inline-flex; }
 }
 /* A phone too short for LEARNING and the keys' drawer both: the level
    scrolls to its foot. */
@@ -9510,7 +9342,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-deck { gap: var(--s2) var(--s1); }
   .pf-ctlhead { flex-wrap: nowrap; }
   .pf-ctlhead .lv-panes [role="tab"] { font-size: var(--t-label); }
-  .pf-actions .pf-disclose { letter-spacing: 0.06em; padding-left: var(--s1); padding-right: var(--s1); }
+  .pf-actions .btn { padding: 0 var(--s1); }
   .pf-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.keys-open .pf-knob svg { width: 44px; height: 44px; }
   /* The keys' drawer on one row: the octave, the volume, MIDI, REC and
@@ -9754,7 +9586,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-height: 500px) and (max-width: 999px) {
   .duel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (max-width: 339px) {
+/* The tabs and the two words take 333 px side by side, set close: 344 are there
+   at 360 px, and under 350 the words go below the tabs. */
+@media (max-width: 374px) {
+  .pf-ctlhead { gap: var(--s1); }
+  .pf-actions { gap: 0; }
+}
+@media (max-width: 349px) {
   .pf-ctlhead { flex-wrap: wrap; }
 }
 
@@ -9807,7 +9645,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-foot .duel-deal { flex-direction: column; align-items: flex-start; gap: 2px; }
   .ev-foot .duel-rule { max-width: 100%; text-align: left; }
   .ev-evolve { justify-items: end; }
-  .ev-lineage-btn { letter-spacing: 0.06em; text-align: right; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
   /* PATCH's head: no empty line where its cap was. */
@@ -9837,7 +9674,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   /* Words in the foot wrap as two lines of a length, never one alone. */
   .ev-foot .duel-rule { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
-  .ev-lineage-btn { text-wrap: balance; }
 }
 @media (pointer: coarse) {
   /* Every other fader a finger tall keeps its 4 px track through its
@@ -9887,7 +9723,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-foot .duel-pred { grid-area: lineage; justify-self: start; align-self: center; }
   .ev-evolve { display: contents; }
   .ev-evolve .evolve-wrap { grid-area: evolve; justify-self: end; }
-  .ev-lineage-btn { grid-area: lineage; justify-self: end; white-space: nowrap; text-wrap: nowrap; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
   /* While the guide pill is up PERFORM ends above it, in room kept for it at
@@ -9923,7 +9758,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-foot .duel-rule { grid-area: rule; white-space: normal; text-wrap: balance; align-self: center; }
   .ev-foot .duel-pred { grid-area: pred; justify-self: start; }
   .ev-foot .duel-pred:empty { display: none; }
-  .ev-lineage-btn { grid-area: lineage; justify-self: end; white-space: normal; text-wrap: balance; letter-spacing: 0.04em; min-height: 44px; }
+  #lineage-btn { grid-area: lineage; justify-self: end; width: min-content; white-space: normal; text-align: left; } /* two lines: a no-break space holds the second together */
 }
 
 /* A half-closed control's line on a phone: the arrow and its end's word
@@ -9999,8 +9834,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      two lines beside them. */
   .pt-foot { gap: var(--s1); padding: 0 var(--s1); }
   .pt-foot .pt-corner { gap: 0; }
-  .pt-foot .pt-cam { padding: 0 var(--s1); letter-spacing: 0.04em; }
-  .pt-foot .pt-teach, .pt-foot .pt-aside { max-width: 76px; white-space: normal; text-align: left; line-height: 1.2; }
+  .pt-foot .btn { padding: 0 var(--s1); }
+  #pt-teach { max-width: 76px; white-space: normal; text-align: left; }
 }
 /* On a touch screen the top line is one row that scrolls: under the model
    view the chips first, then the guess's line, each read whole. */
@@ -10048,11 +9883,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     column-gap: var(--s3);
     row-gap: 0;
   }
-  /* Its row is tall enough for the edit bar beside it, which takes the gap
-     under it too: the first edit moves nothing under it. */
+  /* Its row is tall enough for the edit bar beside it, and for a finger's
+     room over it, clear of the acts: the first edit moves nothing under it. */
   .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-areas: "cap next acts" "title next acts" "sub sub edit"; }
-  .pt-editbar { margin-bottom: calc(-1 * var(--s1)); }
-  .pt-sub { min-height: 36px; }
+  .pt-editbar { align-self: end; margin-bottom: 0; }
+  .pt-sub { min-height: 40px; }
   /* …and the bar says it is edited, so the name doesn't take a second line
      to. */
   #view-patch .pt-title .edited { display: none; }
@@ -10134,7 +9969,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
   .pt-read.patch .pr-line { -webkit-line-clamp: 3; line-height: 14px; }
   .pt-read.patch .pr-says { font-size: var(--t-value); }
-  /* What is in hand has the whole of the line too: its ✕ stays where it is
+  /* What is in hand has the whole of the line too: its × stays where it is
      as a price lands before it. */
   .rack-frame .pick-chip { right: 0; }
   .rack-frame:not(.cat-open) .pick-chip { left: 0; }
@@ -10414,16 +10249,22 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    px wide with no notch. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-left, .pf-right { container: pf-column / inline-size; }
-  .pf-actions .pf-disclose { letter-spacing: 0.06em; padding-left: var(--s1); padding-right: var(--s1); }
+  .pf-actions { gap: 0; margin-right: 0; }
+  .pf-actions .btn { padding: 0 var(--s1); }
   @container pf-column (max-width: 355.5px) {
     .pf-ctlhead { gap: var(--s1); }
     .pf-ctlhead .lv-panes { min-width: max-content; }
     .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
-    .pf-actions { flex: 0 1 auto; min-width: 0; gap: 0; }
-    .pf-actions .pf-disclose { display: inline-flex; align-items: center; min-width: min-content; text-align: left; letter-spacing: 0.02em; white-space: normal; line-height: 1.2; }
+    .pf-actions { flex: 0 1 auto; min-width: 0; }
+    .pf-actions .btn { flex-shrink: 1; min-width: min-content; padding: 0; letter-spacing: 0.02em; text-align: left; white-space: normal; }
     /* Six names over 42 px cells: spaced as elsewhere they ran together
        ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
     .pf-deck .pf-k-name { letter-spacing: 0.02em; }
+  }
+  /* The narrowest (a 667 px phone's, 269 px): *how it works* is on two lines,
+     and the room past the shorter one keeps the arrows off their words. */
+  @container pf-column (max-width: 300px) {
+    .pf-actions { margin-right: calc(-1 * var(--s2)); }
   }
 }
 /* With the keys up on its side the pads stand s1 under the controls: a

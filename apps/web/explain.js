@@ -911,7 +911,7 @@ export function createExplain(host) {
     const head = el("div", "xp-head");
     const title = el("span", "xp-title", explainTitle(c.name));
     title.id = "xp-title";
-    const x = el("button", "xp-x", "×");
+    const x = el("button", "btn close xp-x");
     x.type = "button";
     x.setAttribute("aria-label", UI.close);
     x.onclick = close;
@@ -1605,7 +1605,7 @@ export function createExplain(host) {
     const nav = el("div", "xl-nav");
     nav.append(pips, el("span", "xl-count", stepOf(L.step, steps.length)), back, next);
     const top = el("div", "xl-top");
-    const x = el("button", "xp-x", "×");
+    const x = el("button", "btn close xp-x");
     x.type = "button";
     x.setAttribute("aria-label", UI.close);
     x.onclick = closeLesson;
