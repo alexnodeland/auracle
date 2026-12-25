@@ -179,7 +179,7 @@ export function createJobSlot(host) {
   /** Open the sheet, the focus in it so a screen reader says the dialog (the
    *  job's words, what it is, STOP): opened from the keyboard (`keys`), on its
    *  STOP; with a tap or a click, on the sheet itself, as a click parks the
-   *  focus on no button (the click rule below `escSteps`: Space there would
+   *  focus on no button (main.js's click rule, below `escSteps`: Space there would
    *  press STOP, not play). Or close it; closed with the focus inside, the
    *  focus goes back to the lamp, or with the lamp gone, to the wordmark
    *  beside it. */
