@@ -2195,7 +2195,8 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .duel-well > .readout { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s2); z-index: 2; }
 .duel-well > .style-badge { position: absolute; left: var(--s7); top: var(--s3); z-index: 2; }
 .duel-corner { position: absolute; top: var(--s3); right: var(--s3); display: flex; gap: var(--s2); z-index: 3; }
-.duel-corner .btn { gap: var(--s1); font-size: var(--t-value); line-height: 1.2; } /* its arrow and its word on one line */
+.duel-corner .btn { font-size: var(--t-value); }
+.dc-arrow { display: contents; } /* one line of text with its word, not a box beside it */
 .duel-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); min-width: 0; }
 .duel-who { min-width: 0; display: grid; gap: var(--s1); }
 .duel-fam { font-family: var(--font-silk); font-size: var(--t-body); color: var(--silk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

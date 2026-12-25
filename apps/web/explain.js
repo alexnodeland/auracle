@@ -1583,7 +1583,7 @@ export function createExplain(host) {
     body.append(trouble);
     body.append(el("p", "xl-try", s.try));
     if (L.step < 2) {
-      const play = el("button", "xl-play btn flat caps is-yours", lessonPlay(L.name, L.step === 1, L.playing));
+      const play = el("button", "xl-play btn flat caps small is-yours", lessonPlay(L.name, L.step === 1, L.playing));
       play.type = "button";
       play.onclick = (e) => {
         togglePlay();
@@ -1594,11 +1594,11 @@ export function createExplain(host) {
     const pips = el("div", "xl-pips");
     pips.setAttribute("aria-hidden", "true");
     steps.forEach((_, i) => pips.append(el("i", i <= L.step ? "on" : null)));
-    const back = el("button", "xl-back btn flat caps", UI.back);
+    const back = el("button", "xl-back btn flat caps small", UI.back);
     back.type = "button";
     back.disabled = L.step === 0;
     back.onclick = () => go(L.step - 1);
-    const next = el("button", "xl-next btn flat caps", L.step < steps.length - 1 ? UI.next : UI.done);
+    const next = el("button", "xl-next btn flat caps small", L.step < steps.length - 1 ? UI.next : UI.done);
     next.type = "button";
     if (L.step < steps.length - 1) next.append(el("kbd", null, "↵"));
     next.onclick = () => (L.step < steps.length - 1 ? go(L.step + 1) : closeLesson());
