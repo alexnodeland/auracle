@@ -111,12 +111,12 @@ export function pressedOn(button, now) {
   };
 }
 
-/** The click a finger's tap makes after its lift, at (x, y), when the tap
- *  has already been answered: taken, once; the next press, or a moment,
- *  lets it go. */
+/** The click a press makes after its release at (x, y), when the press has
+ *  already been answered: taken, once, wherever it lands; the next press, or a
+ *  moment, lets it go. A click with no count is a key's, or the app's own. */
 export function eatTapClick(x, y, win = window) {
   const eat = (c) => {
-    if (Math.hypot(c.clientX - x, c.clientY - y) > 10) return;
+    if (!c.detail || Math.hypot(c.clientX - x, c.clientY - y) > SLOP_PX) return;
     c.stopPropagation();
     c.preventDefault();
     done();

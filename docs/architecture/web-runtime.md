@@ -1020,8 +1020,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
 (`buildRack`), so every hook on it (`g.mod-group[data-key]`, `[data-addr]`,
 `.jack`, the motion system's records) is unchanged:
 
-- **The plates** are drawn at the specimen's scale: `PLATE_W` steps 84–240
-  with one row of up to four knobs (`PLATE_COLS`), a 30-unit head
+- **The plates** are drawn at the specimen's scale (their sizes and places
+  are `layout.js`'s): `PLATE_W` steps 84–240 with one row of up to four knobs (`PLATE_COLS`), a 30-unit head
   (`PLATE_HEAD`), 56-unit rows (`KNOB_ROW`), 22-unit knobs (`KNOB_R` 11),
   56 units between layers (`LAYER_GAP`), and a fit that stops at 1.25×
   (`FIT_MAX`), so a four-module patch opens near 1× at 1440 px and its rack
@@ -1138,6 +1138,13 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   module's (its sheet): ⋯ and the lock do not reach over a plate, and the
   faceplate has a click listener so a touch screen's own aim, which moves a
   tap onto the nearest thing that answers one, keeps a tap on it there.
+  A drag moves the rack while it is held near an edge of the well
+  (`edgePanFrom`), by reach.js's rule (`edgePull`): only an edge the drag has
+  gone *to*. One that comes in over an edge (a module off the shelf or out of
+  the catalog) or starts beside one (a cable from a jack there) asks for
+  nothing until it has been clear of it or turns back to it, and over the
+  catalog, which lies on the well, no drag asks for anything (#739). The zone
+  is 46 px, and at most a quarter of the well.
   ⋯'s and the lock's own pads are 44 units across and 22 tall, on the
   pocket's line, and never grown with the camera, so they stay off a
   neighbour's sockets and their own module's name (patch_fit checks each at

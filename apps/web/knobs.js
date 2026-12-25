@@ -171,9 +171,10 @@ const KNOB_UNITS = {
   // not a fraction of a voltage.
   erate: (x) => `${Math.round(60 * RATE_HZ.erate(x))} bpm`,
   hrate: (x) => `${Math.round(60 * RATE_HZ.hrate(x))} bpm`,
-  // The compiler gives up the two shortest patterns so one CV floor serves
-  // every step count — see map::euclid_steps.
-  esteps: (x) => `${Math.round(4 + x * 12)} steps`,
+  // quiver counts `2 + ⌊cv · 14.99⌋`, and the compiler gives up the two
+  // shortest patterns so one CV floor serves every count: 4 to 16
+  // (map::euclid_steps).
+  esteps: (x) => `${2 + Math.floor((0.14 + 0.86 * x) * 14.99)} steps`,
   epulses: (x) => `${Math.round((0.25 + 0.74 * x) * 100)}% full`,
   // Both quantizer plates carry their selection in the label already
   // (`scale · minor`), so the value slot shows the raw position rather than

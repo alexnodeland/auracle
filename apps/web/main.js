@@ -61,6 +61,9 @@ const BUILD = window.__aurBuild || await (async () => {
 //    units (`heardUnit`; tests/knobs.test.mjs).
 //  - cables.js: where a cable runs between two plates (`wirePathD`), and what
 //    a modulation cable says (tests/cables.test.mjs).
+//  - layout.js: how big a plate is, and where each stands
+//    (tests/layout.test.mjs); tree.js: the patch's tree, walked by its keys,
+//    and how near it is to the engine's ceilings (tests/tree.test.mjs).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -116,17 +119,25 @@ const [
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
   { KNOB_R, arcPath, silkLabel, stepCount, addrLabel, knobUnit, hoodKnob, heardUnit, enumDisplay, enumShown },
   { audioInkStops, MOD_TAB_H, modTab, wirePathD, cableRate, modCableText, cableSpeaksFor },
+  {
+    GUTTER, GRID, RACK_OFF_X, RACK_OFF_Y, snapL, moduleBox, plateSetting, bodyKnobs, bodyBottom, isLaneKnob, laneGeom, knobPitch, knobPos,
+    isEmptySocket, midOf, layout, layoutFlow, FF_MIN_COVERAGE, ffCoverage, sprawlOf, SPRAWL_HINT, SPRAWL_RESEED,
+  },
+  {
+    nodeTag, childFields, nodeChildrenJSON, nodeAtIn, setNodeAtIn, walkTreeKeys, keysOfNodes, keyInside, socketOwnerKey, subtreeSize, modEntry,
+    placeholderNode, uidOfJSON, headFragment, bypassIn, emptyIn, unplugIn, treeSounds, wrapMod, treeBudget, refusedCeilings, budgetState,
+  },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
-  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
+  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
-  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
+  { socketMeant, edgePull, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
-  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`),
+  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`), import(`./tree.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
@@ -9163,54 +9174,15 @@ function beliefParts() {
 // `MAX_MOD_DEPTH` had become 6 and 3, which is exactly the drift this closes.
 let BUDGET = { size: 24, depth: 6, mod: 3 };
 
-/** ModNode depth, mirroring `ModNode::depth` exactly — an `Op` wraps its
- *  input, a `Pair` takes the deeper of two, everything else is a leaf. */
-function modDepthOf(m) {
-  if (!m || m === "None") return 0;
-  const tag = nodeTag(m);
-  const v = m[tag];
-  if (tag === "Op") return 1 + modDepthOf(v && v.input);
-  if (tag === "Pair") return 1 + Math.max(modDepthOf(v && v.a), modDepthOf(v && v.b));
-  return 1;
-}
-
-/** `{size, depth, mod}` of the bench tree, in the engine's own terms: audio
- *  nodes only for size and depth (a modulator is not a module in the ceiling's
- *  sense), deepest modulation term for mod. */
-function treeBudget(tree) {
-  let size = 0;
-  let depth = 0;
-  let mod = 0;
-  walkTreeKeys(tree, (n, key) => {
-    size += 1;
-    depth = Math.max(depth, keyIndices(key).length + 1);
-    const v = n[nodeTag(n)];
-    if (v) mod = Math.max(mod, modDepthOf(v.modulation));
-  });
-  return { size, depth, mod };
-}
-
 // A ceiling an edit was just refused at (#530): its count turns red while the
 // refusal is said (`TOAST_MS`), the one time a budget is danger. Full at rest
 // is not: the patch is merely as big as breeding searches, so a full count is
 // amber, as the model's own marks are, the whole count where a tight one
 // lights only its number.
 const budgetRefused = { cells: new Set(), timer: 0 };
-/** An edit was refused: if at a ceiling, redden that one. The grammar's
- *  `StructError::TooBig` ("would pass its limits (25 modules, depth 6)")
- *  carries the size and the depth the patch would have had, so the ceiling
- *  is the one its count passes; `ModTooDeep` ("modulation chain would exceed
- *  depth") is the mod depth's. */
+/** An edit was refused: if at a ceiling, redden that one. */
 function budgetRefusal(error) {
-  const big = /pass its limits \((\d+) modules, depth (\d+)\)/.exec(error || "");
-  let cells = [];
-  if (big) {
-    if (Number(big[1]) > BUDGET.size) cells.push("size");
-    if (Number(big[2]) > BUDGET.depth) cells.push("depth");
-    // Counts that pass neither are the ceilings themselves, as an engine
-    // before #530 said them: either may be the one.
-    if (!cells.length) cells = ["size", "depth"];
-  } else if (/modulation chain would exceed depth/.test(error || "")) cells = ["mod"];
+  const cells = refusedCeilings(error, BUDGET);
   if (!cells.length) return;
   budgetRefused.cells = new Set(cells);
   clearTimeout(budgetRefused.timer);
@@ -9223,9 +9195,6 @@ function renderBudget() {
   if (!el) return;
   if (!wb.tree) { el.innerHTML = ""; return; }
   const b = treeBudget(wb.tree);
-  // "Tight" one short of the ceiling, not at it: told at the ceiling the
-  // player has already spent the room the warning was about.
-  const state = (n, max) => (n >= max ? "full" : n >= max - 1 ? "tight" : "");
   const cells = [
     [b.size, BUDGET.size, "modules", "size"],
     [b.depth, BUDGET.depth, "depth", "depth"],
@@ -9240,9 +9209,9 @@ function renderBudget() {
     // …and a ceiling an edit was just refused at is shown, in red, however
     // far the patch is from it now: a chain dropped deep in a patch can pass
     // a depth it was nowhere near.
-    .filter(([n, max, , id]) => engineerMode || state(n, max) || budgetRefused.cells.has(id))
+    .filter(([n, max, , id]) => engineerMode || budgetState(n, max) || budgetRefused.cells.has(id))
     .map(([n, max, label, id]) => {
-      const st = state(n, max);
+      const st = budgetState(n, max);
       const refused = budgetRefused.cells.has(id) ? " refused" : "";
       return `<span class="bg-cell ${st}${refused}"><b>${n}</b>/${max} ${label}</span>`;
     });
@@ -12563,112 +12532,6 @@ function settlePlay() {
   if (playOnSettle && benchSettled()) playBench();
 }
 
-// Layout constants.
-// Sized around the rack type tokens in style.css: the plate has to fit a
-// 10px knob label and a 9px unit readout at zoom 1, not just at zoom 2.
-//
-// Width is content-driven now, the way height already was. Every plate being
-// 168 units wide meant a one-knob drive wore the same faceplate as a
-// four-knob filter: half of the rack was empty plate, an eight-module chain
-// overflowed a 1700px frame for no reason, and the panel read as a flowchart
-// rather than as gear — real racks have a wide/narrow HP rhythm you can see
-// from across the room. Three steps, because two is not a rhythm and four is
-// noise at this plate count.
-//
-// PATCH's canvas (Plan-008 C2a) draws them at the specimen's scale: a plate
-// about as wide as the mock's at the fit a four-module patch opens at, so its
-// name, its setting and every knob's value and label print at their tokens'
-// sizes there rather than under the silkscreen floor. Widths step with the
-// knobs a plate carries (one row of up to four); a plate with a lane (steps,
-// AUDIO IN, CAPTURE) takes the widest, which its lane was drawn against.
-const PLATE_W = [84, 128, 172, 204, 240];
-// Knobs per row, indexed the same as PLATE_W: about 50-64 units a knob, what
-// a 10px label and an 11px readout ("-0.9 dB") need side by side.
-const PLATE_COLS = [1, 2, 3, 4, 3];
-// The plate's head: its name on the left, its setting on the right.
-const PLATE_HEAD = 30;
-// Row pitch: the knob and its travel ring, its readout, then its label.
-const KNOB_ROW = 56;
-const PLATE_FOOT = 4;
-// The horizontal space between layers: room for a cable to curve and carry
-// its level mark between two plates.
-const LAYER_GAP = 56;
-
-// One gutter serves two jobs: the horizontal space between layers, and the
-// vertical clearance a branch input departs the spine by. Keeping them the
-// same number is what makes the arrangement read as a grid rather than as two
-// unrelated spacings that happen to be near each other.
-const GUTTER = 30;
-// Two plates stacked inside one layer: clear of the lower one's ⋯ and lock,
-// which sit above its top edge.
-const STACK_GAP = 36;
-
-// An enum chip is a 62-unit plate, not a 30-unit knob, so it costs two slots.
-// Without that a vco's `wave` and `octave` chips sat on a 56-unit pitch and
-// overlapped by 6 units on every single patch — the collision the SILK
-// abbreviation table was papering over one label at a time.
-function plateStep(mod) {
-  // A step lane is eight bars wide, and eight bars want the widest plate: at
-  // 240 units each bar gets a 26-unit slot, about the pitch of a fingertip.
-  if (hasStepLane(mod) || mod.kind === "audio_in" || mod.kind === "capture") return PLATE_W.length - 1;
-  // One slot a knob, a setting printed as its value included; the setting
-  // that names the module's kind (`plateSetting`) is in the head instead.
-  const head = plateSetting(mod);
-  const slots = mod.knobs.filter((k) => k !== head).length;
-  const step = Math.max(0, Math.min(3, slots - 1));
-  // A binary node's two input labels are content too: `a` and `b` printed
-  // inside the narrowest plate land on top of the one knob it has. Two named
-  // sockets buy a step.
-  return MOD_BY_KIND[mod.kind]?.ins === 2 ? Math.max(1, step) : step;
-}
-
-/** Is this rack module an empty socket? One predicate, asked by the renderer,
- *  the layout and the bank, so the three cannot disagree about what is and is
- *  not there. A `silence` module is one by its kind, on any rack (a duel mini
- *  included: it is silent there too). `placeholders` is a set of **uids** (see
- *  `placeholderUids`) for the stand-ins older saves recorded; the amp is not a
- *  node and modulators are never holes. */
-/** The setting that says which kind of this module it is (a VCO's wave, a
- *  filter's mode): the specimen prints it in the plate's head, right of the
- *  name, and it is the control there. The sheet and the readout name it the
- *  same way (patch.js `renderSheet`, `renderSpecDock`). */
-function plateSetting(mod) {
-  return (mod.knobs || []).find((k) => k.kind.t === "enum" && /^(mode|wave|kind|color|table|type)$/i.test(k.label)) || null;
-}
-/** The knobs a plate's body draws, in order: all of them but the head's. */
-function bodyKnobs(mod) {
-  const head = plateSetting(mod);
-  return mod.knobs.map((k, i) => ({ k, i })).filter(({ k, i }) => k !== head && !isLaneKnob(mod, i));
-}
-
-function isEmptySocket(mod, placeholders) {
-  if (!mod || mod.is_mod || mod.kind === "amp") return false;
-  if (mod.kind === "silence") return true;
-  return !!mod.uid && !!placeholders && placeholders.has(mod.uid);
-}
-
-/** Plate geometry for one module: width, height, and its knob grid.
- *
- *  A hole is the exception, and p5 is the reason: it was inheriting the plate
- *  of whatever it replaced, so unplugging a three-knob filter left a 240×164
- *  dashed box with a control well in it — the most visual weight on the panel
- *  given to the thing that is *not* there. It draws nothing but a title and a
- *  hint, so it takes the narrowest plate in the set and one row's height. The
- *  socket still reads as a socket; it just stops shouting. */
-function moduleBox(mod, isEmpty) {
-  if (isEmpty) return { w: PLATE_W[0], h: PLATE_HEAD + KNOB_ROW + PLATE_FOOT, perRow: 1 };
-  const step = plateStep(mod);
-  const perRow = PLATE_COLS[step];
-  const rows = Math.max(1, Math.ceil(bodyKnobs(mod).length / perRow));
-  // AUDIO IN's lane (audio-in.js `drawLane`): its input, meter, MONITOR and
-  // NEW CLIP, under its three settings; CAPTURE's (takes.js): RECORD and the
-  // length of its recording.
-  const lane = hasStepLane(mod) ? STEP_LANE_H
-    : mod.kind === "audio_in" ? INPUT_LANE_H
-    : mod.kind === "capture" ? TAKE_LANE_H : 0;
-  return { w: PLATE_W[step], h: PLATE_HEAD + rows * KNOB_ROW + PLATE_FOOT + lane, perRow };
-}
-
 // ---- the step lane ----
 // A `steps` module has eleven sites and a four-knob faceplate budget. Its rate,
 // length and glide are dials like any other; its eight step values are drawn
@@ -12677,30 +12540,7 @@ function moduleBox(mod, isEmpty) {
 // ordinary continuous knobs in `mod.knobs` (describe.rs puts them there and
 // says which with `lane`), so locks, the keyboard, undo and the live path all
 // treat a bar exactly as they treat a dial.
-const STEP_LANE_H = 62;
 const STEP_BAR_H = 44;
-
-/** Does this module draw a step lane? The ghost of a module not yet placed
- *  has no `lane` (it is read off a fragment), so the kind answers for it. */
-function hasStepLane(mod) {
-  return !!mod.lane || mod.kind === "steps";
-}
-/** Where a plate's knob rows end and its lane (if any) begins. */
-function bodyBottom(mod, box) {
-  return PLATE_HEAD + Math.max(1, Math.ceil(bodyKnobs(mod).length / box.perRow)) * KNOB_ROW + 2;
-}
-/** Is knob `i` one of the lane's bars? */
-function isLaneKnob(mod, i) {
-  return !!mod.lane && i >= mod.lane.first && i < mod.lane.first + mod.lane.count;
-}
-/** Where the lane sits on its plate, and each bar's slot within it. */
-function laneGeom(mod, box) {
-  const count = mod.lane ? mod.lane.count : 8;
-  const top = bodyBottom(mod, box);
-  const inset = 14;
-  const slot = (box.w - 2 * inset) / count;
-  return { top, inset, slot, barW: Math.max(8, slot - 7), count };
-}
 
 /** Bring one bar's fill, readout and ARIA state in line with `knob.value`.
  *  Bipolar, like the output it sets: the fill grows up from the 0 V line for
@@ -12830,27 +12670,6 @@ function attachStepDrag(el, kg, knob) {
   });
 }
 
-// Knob pitch: the plate's width shared by a full row. A short last row
-// centres itself, so a four-knob module on a three-wide plate puts its orphan
-// knob in the middle instead of hard against the left edge. `i` is the knob's
-// index in `mod.knobs`; its slot is its place among the body's knobs.
-function knobPitch(mod, i, box) {
-  return box.w / box.perRow;
-}
-
-function knobPos(mod, i, box) {
-  const body = bodyKnobs(mod);
-  const slot = Math.max(0, body.findIndex((b) => b.i === i));
-  const row = Math.floor(slot / box.perRow);
-  const inRow = Math.min(box.perRow, body.length - row * box.perRow);
-  const pitch = box.w / box.perRow;
-  const off = (box.w - inRow * pitch) / 2;
-  return {
-    x: off + pitch * ((slot % box.perRow) + 0.5),
-    y: PLATE_HEAD + 17 + row * KNOB_ROW,
-  };
-}
-
 // Which arrangement the rack draws in. Persisted, because it is a reading
 // preference rather than a property of the patch — the mode you can read is
 // the mode you want back after a reload. One button in the rack chrome for
@@ -12860,354 +12679,6 @@ const LAYOUT_MODES = ["chain", "compact", "freeform"];
 let layoutMode = LAYOUT_MODES.includes(pref("auracle-layout"))
   ? pref("auracle-layout")
   : "chain";
-
-// The freeform grid, and the fixed inset `buildRack` lays content out at.
-// Both are needed by the snap: the dot grid is painted in *rack* coordinates
-// (`#dotGrid`, 24px, origin 0) while `layout` works in an un-inset space, so a
-// plate snapped to a multiple of 24 in layout space would land 15px off the
-// dots it is visibly aiming at. `snapL` does the round trip once, in one
-// place, so the hand and the offered-slot placer agree.
-const GRID = 24;
-const RACK_OFF_X = 15;
-const RACK_OFF_Y = 12;
-const snapL = (v, off) => Math.round((v + off) / GRID) * GRID - off;
-
-// ---------- layout ----------
-// The seam. Cables, plates and knobs were already pure consumers of a
-// `key → box` map; this pulls the map out of the renderer so that a new
-// arrangement is a new y-assignment rather than a second copy of buildRack.
-//
-// Two modes ship now:
-//   chain   — the reading mode. The trunk is one straight horizontal run and
-//             every departure from it means something: up is a second audio
-//             input, down is modulation. Nothing else is allowed to bend it.
-//   compact — the same layering packed tight. This is the mode a screenshot
-//             or an export wants, where bounding box beats legibility.
-//
-//   freeform — the hand's mode. Positions come from the player, keyed by node
-//             identity, and everything the player has *not* placed is offered
-//             a slot next to the neighbour it is wired to. Chain is its seed,
-//             so a patch that arrives from evolution with no layout at all
-//             opens readable rather than in a heap at the origin.
-//
-// The layering itself is not recomputed: `RackModule.column` out of
-// describe.rs is already a correct longest-path-from-sink, and re-deriving it
-// in JS would be a second implementation of the same fact that can disagree
-// with the engine.
-//
-// `places` is the freeform store — `Map<mid,{x,y}>` in layout space. It is
-// passed in rather than read from module scope because `layout` is also the
-// duel minis' arrangement function, and a mini draws a *different patch* than
-// the one whose hand positions are on file.
-// `holes` is the empty-socket set (uids), passed rather than read from module
-// scope for the same reason `places` is: this is also the duel minis' and the
-// export stage's arrangement function, and which sockets are empty is a fact
-// about *one* patch. A caller drawing another passes nothing and gets full
-// plates, which is the honest answer about a patch nobody has unplugged.
-function layout(rack, mode, places, holes) {
-  if (mode === "freeform") return layoutFree(rack, layoutFlow(rack, "chain", holes), places);
-  return layoutFlow(rack, mode, holes);
-}
-
-// The two flow arrangements: layered, and derived entirely from the term.
-function layoutFlow(rack, mode, holes) {
-  const box = new Map();
-  const byKey = new Map();
-  for (const m of rack.modules) {
-    box.set(m.key, moduleBox(m, isEmptySocket(m, holes)));
-    byKey.set(m.key, m);
-  }
-  const maxCol = Math.max(...rack.modules.map((m) => m.column));
-  // Flip the column so signal flows left to right and the amp — the anchor of
-  // the whole mental model — sits at the right edge where the ear expects it.
-  const layerOf = (k) => maxCol - byKey.get(k).column;
-  const layers = [];
-  for (let l = 0; l <= maxCol; l++) layers.push([]);
-  for (const m of rack.modules) layers[maxCol - m.column].push(m.key);
-
-  // A node's parent is one layer to the right, always: every wire runs from a
-  // child to its consumer and `column` is the distance from the sink.
-  const parent = new Map();
-  for (const w of rack.wires) parent.set(w.from, w.to);
-  const kidsOf = (k) =>
-    (k === "amp" ? ["node"] : [`${k}/0`, `${k}/1`, `${k}/m`]).filter((c) => byKey.has(c));
-
-  // 2×2 alternating median sweeps. The term is a strict tree (term.rs is
-  // `Box<AudioNode>` — one parent per node), so the downward sweep alone
-  // already converges on a zero-crossing order and the upward one only
-  // centres a parent over its children; both are cheap and they are what
-  // compact mode reads its stacking order from.
-  const indexIn = (l) => {
-    const m = new Map();
-    layers[l].forEach((k, i) => m.set(k, i));
-    return m;
-  };
-  const median = (xs) => {
-    if (!xs.length) return null;
-    const s = xs.slice().sort((a, b) => a - b);
-    return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-  };
-  // A node with no neighbour in the fixed layer holds its current position
-  // rather than being swept to one end — the standard barycentre treatment,
-  // and here it means a leaf keeps the engine's depth-first order, which is
-  // the order the player built the patch in.
-  const orderBy = (keys, weight) =>
-    keys
-      .map((k, i) => ({ k, i, w: weight(k) }))
-      .map((e) => (e.w == null ? { ...e, w: e.i } : e))
-      .sort((a, b) => a.w - b.w || a.i - b.i)
-      .map((e) => e.k);
-  for (let pass = 0; pass < 2; pass++) {
-    for (let l = maxCol - 1; l >= 0; l--) {
-      const above = indexIn(l + 1);
-      layers[l] = orderBy(layers[l], (k) => above.get(parent.get(k)) ?? null);
-    }
-    for (let l = 1; l <= maxCol; l++) {
-      const below = indexIn(l - 1);
-      layers[l] = orderBy(layers[l], (k) =>
-        median(kidsOf(k).map((c) => below.get(c)).filter((v) => v != null)));
-    }
-  }
-
-  const cy = new Map(); // centre y, before normalisation
-  const pinned = new Set(); // the spine: never moved by the overlap pass
-
-  if (mode === "compact") {
-    // Minimum bounding box: pack every layer from a shared top edge. No spine,
-    // because straightening the trunk costs vertical space and an export is
-    // being read as a picture, not traced with a finger.
-    for (const keys of layers) {
-      let y = 0;
-      for (const k of keys) {
-        const b = box.get(k);
-        cy.set(k, y + b.h / 2);
-        y += b.h + STACK_GAP;
-      }
-    }
-  } else {
-    // SPINE RULE. Walk the repeated `/0` chain down from the sink and pin every
-    // module on it to one shared baseline. That run is the signal path; a
-    // player traces it with a finger, and a staircase makes them stop and
-    // re-read at every step.
-    const root = byKey.has("amp") ? "amp" : layers[maxCol][0];
-    for (let k = root; k && byKey.has(k); k = k === "amp" ? "node" : `${k}/0`) {
-      if (byKey.get(k).is_mod) break;
-      pinned.add(k);
-    }
-    // Audio: `/0` continues the local baseline, `/1` is the deliberate
-    // departure. The sign is fixed upward rather than the plan's ±, because
-    // modulation owns "below" — if a branch could also go down, the two kinds
-    // of departure would look identical at a glance, which is the one thing
-    // this rule exists to prevent.
-    const placeAudio = (key, y) => {
-      cy.set(key, y);
-      const h = box.get(key).h;
-      const kids = key === "amp" ? ["node"] : [`${key}/0`, `${key}/1`];
-      kids.forEach((c, i) => {
-        if (!byKey.has(c) || byKey.get(c).is_mod) return;
-        const ch = box.get(c).h;
-        placeAudio(c, i === 0 ? y : y - (h / 2 + GUTTER + ch / 2));
-      });
-    };
-    placeAudio(root, 0);
-
-    // Modulation gets its own band under the whole audio field. Chains are
-    // packed into rows by the layers they span — two modulators that never
-    // share a column share a row — so the band costs the least height it can
-    // while still never colliding, and a chain never has to kink to dodge a
-    // neighbour the way a per-layer push-down would make it.
-    let audioBottom = -Infinity;
-    for (const [k, y] of cy) audioBottom = Math.max(audioBottom, y + box.get(k).h / 2);
-    const chains = [];
-    for (const m of rack.modules) {
-      if (!m.is_mod || !m.key.endsWith("/m")) continue;
-      const rel = new Map();
-      (function walk(key, y) {
-        rel.set(key, y);
-        const h = box.get(key).h;
-        [`${key}/0`, `${key}/1`].forEach((c, i) => {
-          if (!byKey.has(c)) return;
-          walk(c, i === 0 ? y : y + (h / 2 + GUTTER + box.get(c).h / 2));
-        });
-      })(m.key, 0);
-      const ch = { rel, top: Infinity, bot: -Infinity, l0: Infinity, l1: -Infinity };
-      for (const [k, y] of rel) {
-        ch.top = Math.min(ch.top, y - box.get(k).h / 2);
-        ch.bot = Math.max(ch.bot, y + box.get(k).h / 2);
-        ch.l0 = Math.min(ch.l0, layerOf(k));
-        ch.l1 = Math.max(ch.l1, layerOf(k));
-      }
-      chains.push(ch);
-    }
-    const rows = [];
-    for (const ch of chains) {
-      let r = rows.findIndex((row) => row.every((c) => c.l1 < ch.l0 || c.l0 > ch.l1));
-      if (r < 0) r = rows.push([]) - 1;
-      rows[r].push(ch);
-    }
-    // Clearance is a gutter plus the `→ cut` label the mod jack prints under
-    // the plate it belongs to; without the second term the band lands on top
-    // of the very text that says what it modulates.
-    let top = audioBottom + GUTTER + 18;
-    for (const row of rows) {
-      for (const c of row) for (const [k, y] of c.rel) cy.set(k, top + (y - c.top));
-      top += Math.max(...row.map((c) => c.bot - c.top)) + STACK_GAP;
-    }
-  }
-
-  // Priority method: the spine is immovable and everything else yields around
-  // it. A layer is resolved outward from its pinned plate in both directions
-  // and never through it — resolving a layer top-down would bend the trunk,
-  // which is the whole thing we just spent the y-assignment straightening.
-  for (const keys of layers) {
-    const ord = keys.slice().sort((a, b) => cy.get(a) - cy.get(b));
-    const p = ord.findIndex((k) => pinned.has(k));
-    const anchor = p >= 0 ? p : 0;
-    for (let i = anchor - 1; i >= 0; i--) {
-      const lim =
-        cy.get(ord[i + 1]) - box.get(ord[i + 1]).h / 2 - STACK_GAP - box.get(ord[i]).h / 2;
-      if (cy.get(ord[i]) > lim) cy.set(ord[i], lim);
-    }
-    for (let i = anchor + 1; i < ord.length; i++) {
-      const lim =
-        cy.get(ord[i - 1]) + box.get(ord[i - 1]).h / 2 + STACK_GAP + box.get(ord[i]).h / 2;
-      if (cy.get(ord[i]) < lim) cy.set(ord[i], lim);
-    }
-  }
-
-  // Layer bands are as wide as their widest plate, and plates are right-
-  // aligned inside them so every `out` jack in a layer departs from the same
-  // x. Cables then read as a bundle rather than as a ragged fan.
-  const bandW = layers.map((keys) => Math.max(...keys.map((k) => box.get(k).w)));
-  const xs = [];
-  let x = 0;
-  for (let l = 0; l < layers.length; l++) {
-    xs[l] = x;
-    x += bandW[l] + LAYER_GAP;
-  }
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const m of rack.modules) {
-    const b = box.get(m.key);
-    minY = Math.min(minY, cy.get(m.key) - b.h / 2);
-    maxY = Math.max(maxY, cy.get(m.key) + b.h / 2);
-  }
-  const pos = new Map();
-  for (const m of rack.modules) {
-    const b = box.get(m.key);
-    const l = maxCol - m.column;
-    pos.set(m.key, {
-      x: xs[l] + bandW[l] - b.w,
-      y: cy.get(m.key) - b.h / 2 - minY,
-      w: b.w,
-      h: b.h,
-      perRow: b.perRow,
-    });
-  }
-  return { pos, natW: x - LAYER_GAP, natH: maxY - minY };
-}
-
-// ---------- freeform ----------
-// Everything above is a function of the term. This is the one arrangement that
-// is not: it is a function of what the player did with their hands, and the
-// term only gets a say about the modules the player has not touched yet.
-//
-// Two rules do all the work.
-//
-//   1. A stored position is honoured exactly. Not "as a hint", not "as a seed
-//      for a relaxation pass" — a hand position that a layout pass is allowed
-//      to improve is not a hand position. This is why relayout is a *command*
-//      (WS-4 §3): switching to chain is a thing you ask for, never a thing the
-//      renderer decides for you because the patch grew.
-//
-//   2. A module with no stored position is offered a slot beside the neighbour
-//      it is wired to — upstream of its consumer for audio, under it for
-//      modulation — and then slid down the grid until it is clear of anything
-//      already placed. That is what "an evolved child does not appear at 0,0"
-//      means in practice: a generation of ⚡ typically keeps most of the tree
-//      (uids are inherited, WS-4 §6), so the two or three genuinely new
-//      modules arrive next to the modules they feed.
-//
-// Placement runs right to left — the sink first — so a consumer is on the
-// board before the thing that feeds it asks where the consumer went.
-function layoutFree(rack, seed, places) {
-  const store = places || new Map();
-  const pos = new Map();
-  const placed = [];
-  // The consumer of each module, which is the anchor an unplaced module wants.
-  const parent = new Map();
-  for (const w of rack.wires) parent.set(w.from, w.to);
-
-  // A hair over the gutter: two plates that merely touch read as one wide
-  // plate, and the offered slot should never produce that by itself.
-  const CLEAR = 12;
-  const hits = (x, y, w, h) =>
-    placed.some((b) =>
-      x < b.x + b.w + CLEAR && x + w + CLEAR > b.x &&
-      y < b.y + b.h + CLEAR && y + h + CLEAR > b.y);
-  const put = (m, x, y) => {
-    const s = seed.pos.get(m.key);
-    // Layout space has an origin, and the camera's content box starts there.
-    // Clamping here rather than normalising afterwards is deliberate: a
-    // normalising pass would shift *every* plate the moment the leftmost one
-    // moved, so a stored position would silently stop meaning what it said.
-    const b = { x: Math.max(0, x), y: Math.max(0, y), w: s.w, h: s.h, perRow: s.perRow };
-    pos.set(m.key, b);
-    placed.push(b);
-  };
-
-  for (const m of rack.modules) {
-    const p = store.get(midOf(m));
-    if (p) put(m, p.x, p.y);
-  }
-
-  // Keys whose position is a hand position or descends from one. Only these
-  // are worth anchoring to; see below.
-  const rooted = new Set(pos.keys());
-  const rest = rack.modules
-    .filter((m) => !pos.has(m.key))
-    .sort((a, b) => seed.pos.get(b.key).x - seed.pos.get(a.key).x);
-  for (const m of rest) {
-    const s = seed.pos.get(m.key);
-    const pk = parent.get(m.key);
-    // The consumer is only worth chasing if it is *rooted* in a hand position
-    // — placed by the player, or placed relative to something that was.
-    // Anchoring to it unconditionally would mean the first plate dropped in an
-    // untouched patch re-derived every other position in the rack, and a hand
-    // edit that reflows everything it did not touch is the thing §3 forbids.
-    // So the default is the seed, unrounded: with nothing placed, freeform is
-    // the chain layout to the pixel, and entering the mode changes nothing
-    // until you do something. Rootedness is transitive so that a whole new
-    // *chain* — a duplicate and the modulator that came with it — arrives
-    // beside the module it feeds rather than at its flow-layout coordinates,
-    // which describe an arrangement this rack is no longer in.
-    const pb = pk && rooted.has(pk) ? pos.get(pk) : null;
-    let ax = s.x;
-    let ay = s.y;
-    if (pb) {
-      rooted.add(m.key);
-      // Modulation goes under the module it drives — the mod jack is on the
-      // bottom edge, so anywhere else means a cable across a faceplate.
-      // Audio goes upstream, left, on the consumer's own centreline.
-      ax = m.is_mod ? pb.x + (pb.w - s.w) / 2 : pb.x - s.w - GUTTER;
-      ay = m.is_mod ? pb.y + pb.h + GUTTER + 18 : pb.y + (pb.h - s.h) / 2;
-      ax = Math.max(0, snapL(ax, RACK_OFF_X));
-      ay = Math.max(0, snapL(ay, RACK_OFF_Y));
-    }
-    // Clear of anything already on the board, either way: a plate the player
-    // has not placed must never be the one that ends up hidden.
-    for (let n = 0; n < 80 && hits(ax, ay, s.w, s.h); n++) ay += GRID;
-    put(m, ax, ay);
-  }
-
-  let natW = 0;
-  let natH = 0;
-  for (const b of pos.values()) {
-    natW = Math.max(natW, b.x + b.w);
-    natH = Math.max(natH, b.y + b.h);
-  }
-  return { pos, natW, natH };
-}
 
 // ---------- freeform positions, kept ----------
 // `Map<subject, Map<mid,{x,y}>>`, in layout space (WS-4 §8). Keyed by subject
@@ -13229,66 +12700,12 @@ function ffKey() {
   return wb.subjectId == null ? "bench" : String(wb.subjectId); // voice: name
 }
 
-// How much of the current rack a stored layout has to actually place before it
-// counts as this patch's arrangement rather than as a leftover. Two thirds,
-// and both ends of that were measured rather than picked: a fossil layout
-// reproduced from the panel's failure places 3 of 18 nodes (0.17) and is
-// refused; a commit keeps every identity (1.00) and a generation of ⚡ keeps
-// 0.8–0.95, and neither is touched. That gap matters more than the exact
-// number — freeform's first rule is that a stored position is honoured
-// exactly, and this must never be the thing that quietly moves one.
-const FF_MIN_COVERAGE = 0.67;
-
-/** The fraction of the rack's *nodes* a stored layout has a position for.
- *  The amp is excluded for the reason `ffPlaces` gives below: `kamp` is in
- *  every patch in the bank, so counting it would let any layout claim any
- *  patch. */
-function ffCoverage(store) {
-  if (!store || !wb.rack) return 1;
-  const nodes = wb.rack.modules.filter((m) => m.uid);
-  if (!nodes.length) return 1;
-  let hit = 0;
-  for (const m of nodes) if (store.has(midOf(m))) hit += 1;
-  return hit / nodes.length;
-}
-
-/** How many times *bigger* the chain arrangement would draw this patch than
- *  the arrangement currently on screen does. 1 is "no better".
- *
- *  Measured as a ratio of fit zooms rather than of areas, and the first attempt
- *  at this got it wrong in a way worth recording: a 19-module patch stacked in
- *  one 96-unit-wide, 6600-unit-tall column has a *smaller* bounding area than
- *  its chain layout and would have scored 0.65 — "tighter than the chain" —
- *  while fitting on screen at 0.049× and being completely unreadable. Fit is
- *  set by the worse of the two axes, so the thing to compare is the fit, which
- *  is exactly what the player is suffering.
- *
- *  Measured on the reproduced stranding: 0.049× drawn against 0.249× from the
- *  chain at 1280×900, and 0.080× against 0.403× at 1700×1000 — 5.0 either way,
- *  which is also the reassuring part. It is a ratio of two fits in the same
- *  frame, so it does not move with the window. A hand layout that spreads a
- *  patch out to breathe sits nearer 1.5–2.5. */
+/** How much smaller the arrangement on screen draws the patch than the chain
+ *  would (layout.js `sprawlOf`); 1 with nothing drawn. */
 function layoutSprawl() {
   if (!wb.rack || !rackBoxes.size) return 1;
-  const { w, h } = frameSize();
-  const fitOf = (bw, bh) => Math.min(w / Math.max(1, bw), h / Math.max(1, bh));
-  const drawn = contentBox();
-  const chain = layoutFlow(wb.rack, "chain", placeholderSet());
-  const zd = fitOf(drawn.w, drawn.h);
-  if (!(zd > 0)) return 1;
-  return fitOf(chain.natW + 30, chain.natH + 24) / zd;
+  return sprawlOf(wb.rack, contentBox(), frameSize(), placeholderSet());
 }
-// Two thresholds, because the two consumers are not asking the same question.
-//
-// The frame hint only *offers* a way out; being wrong costs a sentence the
-// player can ignore, so it is set low enough to catch a stranding that is only
-// half as bad as the one on record. `applyGrid`'s re-seed **rewrites every
-// position in the patch**, and being wrong there costs a hand arrangement, so
-// it wants to be sure. 5.0 is the measured stranding; 4 leaves the re-seed a
-// quarter of margin under it and stays well clear of the 1.5–2.5 an airy hand
-// layout scores.
-const SPRAWL_HINT = 3;
-const SPRAWL_RESEED = 4;
 
 /** The store for the current subject, creating it on first write. */
 function ffStore(create) {
@@ -13372,7 +12789,7 @@ function ffPlaces() {
     // column. Below the threshold the layout is not a hand arrangement any
     // more, it is a fossil, and dropping it wholesale gives the chain seed
     // back rather than the column.
-    if (ffCoverage(mine) >= FF_MIN_COVERAGE) { ffLast = k; return mine; }
+    if (ffCoverage(wb.rack, mine) >= FF_MIN_COVERAGE) { ffLast = k; return mine; }
     ffLayouts.delete(k);
     if (ffLast === k) ffLast = null;
     scheduleSave();
@@ -13399,7 +12816,7 @@ function ffPlaces() {
   // generation of ⚡ typically keeps 80-95%), so the same floor the subject's
   // own entry answers to applies here. Below it the chain layout is not a
   // consolation prize, it is the correct answer.
-  if (ffCoverage(src) < FF_MIN_COVERAGE) return null;
+  if (ffCoverage(wb.rack, src) < FF_MIN_COVERAGE) return null;
   const copy = new Map(src);
   ffLayouts.set(k, copy);
   ffLast = k;
@@ -13753,14 +13170,6 @@ function paintEnvFig(fig, m) {
   const x3 = x2 + hold;
   const x4 = Math.min(W, x3 + r);
   fig.setAttribute("d", `M 0 ${H} L ${x1.toFixed(1)} 0 L ${x2.toFixed(1)} ${sy.toFixed(1)} L ${x3.toFixed(1)} ${sy.toFixed(1)} L ${x4.toFixed(1)} ${H}`);
-}
-
-/** A module's identity as the motion system spells it. `uid` is the real
- *  answer (WS-4 §6); the amp has none — it is the envelope, not a node — and
- *  a tree that has not been settled yet has none either, so both fall back to
- *  the position, which is exactly as stable as the old behaviour was. */
-function midOf(m) {
-  return m && m.uid ? `u${m.uid}` : `k${m ? m.key : "?"}`;
 }
 
 // What the rack on screen was built from: the rack object its handlers hold,
@@ -17246,20 +16655,22 @@ function rackSpaceUp() {
 }
 
 // ---------- auto-pan while a cable is out ----------
-// The inverse of the hover-scroll that was just removed: the canvas moves when
-// the *player* drags something to the edge, and only then. VCV's rule.
+// The canvas moves when the *player* drags something to the edge, and only
+// then: VCV's rule. What counts as going to one is reach.js's (`edgePull`).
 let edgePan = null; // {x, y, cx, cy}
 let edgeRaf = null;
 
 function edgePanFrom(clientX, clientY) {
   const f = $("rack-svg").getBoundingClientRect();
-  const m = 46;
-  // Only from inside: dragging *to* the edge asks for more canvas, and a
-  // pointer parked out in the node bank is not asking for anything.
-  if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom) return stopEdgePan();
-  const vel = (d) => (d < m ? -((m - Math.max(d, 0)) / m) * 13 : 0);
-  const x = vel(clientX - f.left) - vel(f.right - clientX);
-  const y = vel(clientY - f.top) - vel(f.bottom - clientY);
+  // Only on the rack: past the well's edge a drag asks for nothing, nor over
+  // the catalog, which lies on the well from its top to its foot (a module
+  // taken from low in it used to move the rack for as long as the hand
+  // rested there, #739). What else stands at an edge (‹ 2, the map, the
+  // legend, a toast) doesn't stop a drag that goes there.
+  if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom
+    || document.elementFromPoint(clientX, clientY)?.closest("#nodebank")) return stopEdgePan();
+  const { x, y, far } = edgePull(f, clientX, clientY, wire.far);
+  wire.far = far;
   if (x === 0 && y === 0) return stopEdgePan();
   edgePan = { x, y, cx: clientX, cy: clientY };
   if (edgeRaf != null) return;
@@ -17907,26 +17318,11 @@ let placeholderUids = new Set();
 let placeholderPending = null;      // Set<trace key>, awaiting the minted uids
 const holeStore = new Map();        // subject key → Set<uid>
 
-/** The node an unplugged socket holds: the grammar's `Silence` leaf, in the
- *  externally tagged form every tree node takes on the wire. No `uid` field —
- *  the engine mints one on the way in (see above). */
-function placeholderNode() { return { Silence: {} }; }
-
 /** Is this *tree JSON* node a hole? By kind for a `Silence` leaf, by the uid
  *  set for a stand-in an older save recorded. */
 function isHoleJSON(n) {
   if (!n || typeof n === "string") return false;
   return nodeTag(n) === "Silence" || (placeholderUids.size > 0 && placeholderUids.has(uidOfJSON(n)));
-}
-
-/** The uid on a *tree JSON* node, or 0 for one the engine has not settled.
- *  `Uid` is `#[serde(transparent)]`, so it is a bare number in the wire tree,
- *  and `skip_serializing_if = "Uid::is_new"` means an unsettled node has no
- *  field at all. */
-function uidOfJSON(n) {
-  if (!n || typeof n === "string") return 0;
-  const v = n[nodeTag(n)];
-  return v && typeof v.uid === "number" ? v.uid : 0;
 }
 
 /** Is the module at this trace key an empty socket? Asked by every surface
@@ -18227,18 +17623,6 @@ function parentOfKey(key) {
 // something bigger than they thought, and hunting for a keystroke is not the
 // moment to learn one.
 
-/** A module without the chain under it: its primary input is swapped for a
- *  bare source, which `insert_tree`'s graft overwrites with whatever socket it
- *  is dropped into. So a head put on the shelf comes back with its own
- *  parameters and lands *in* a wire rather than over it. */
-function headFragment(node) {
-  const tag = nodeTag(node);
-  const f = childFields(MOD_BY_TAG[tag] || {});
-  const clone = JSON.parse(JSON.stringify(node));
-  if (f.length > 0) clone[tag][f[0]] = SEED_VCO();
-  return clone;
-}
-
 /** A second one in series, same settings. The clone's own copy of the input is
  *  thrown away and the *original* node is spliced under it, so this costs one
  *  module (plus a binary's second branch), not a whole second chain. */
@@ -18291,55 +17675,6 @@ function extractModule(key) {
       : "The socket is empty.",
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" },
   );
-}
-
-// The rewrites the structure menu's verbs make, on a tree you hold (a clone):
-// each mutates `tree` and returns null, or why it cannot. Shared by the verbs
-// and by "without this module" (`withoutTree`), so the face drawn at OUT for
-// a module's absence is the patch the verb would leave.
-
-/** ⋯ › bypass: the module's first input passed straight through to what it
- *  fed (a two-input module keeps that side). */
-function bypassIn(tree, key) {
-  const node = nodeAtIn(tree, key);
-  if (!node) return "That module has moved. Try again.";
-  const tag = nodeTag(node);
-  const ff = childFields(MOD_BY_TAG[tag] || {});
-  if (ff.length === 0) return "A source makes the signal, so there is nothing to pass through it.";
-  const through = node[tag][ff[0]];
-  if (!through) return "Nothing is plugged into it to pass through.";
-  if (!setNodeAtIn(tree, key, through)) return "That module has moved. Try again.";
-  return null;
-}
-
-/** ⋯ › set aside: the module and what is under it out, its socket empty. */
-function emptyIn(tree, key, hole = placeholderNode()) {
-  if (!nodeAtIn(tree, key)) return "That module has moved. Try again.";
-  if (!setNodeAtIn(tree, key, hole)) return "That module has moved. Try again.";
-  return null;
-}
-
-/** ⋯ › unplug this modulator: the slot of the module at `ownerKey` empty
- *  (the engine's `set_mod` with `none`, which the verb sends). */
-function unplugIn(tree, ownerKey) {
-  const node = nodeAtIn(tree, ownerKey);
-  if (!node || typeof node === "string") return "That module has moved. Try again.";
-  const v = node[nodeTag(node)];
-  if (!v || v.modulation == null || v.modulation === "None") return "Nothing is plugged in to modulate it.";
-  v.modulation = "None";
-  return null;
-}
-
-/** Does any source reach the output: a leaf that is not an empty socket.
- *  (A binary's second input counts; the render's vet says the rest.) */
-function treeSounds(tree) {
-  const walk = (n) => {
-    if (!n) return false;
-    const kids = nodeChildrenJSON(n);
-    if (!kids.length) return nodeTag(n) !== "Silence";
-    return kids.some(walk);
-  };
-  return walk(tree && tree.root);
 }
 
 /** Bypass, the verb every DAW user reaches for, as a client-side rewrite: the
@@ -19731,119 +19066,10 @@ function syncFitHint() {
 $("fh-reseed").onclick = () => resetPositions();
 syncLayoutBtn();
 
-
-/** The palette entry a modulation fragment came from, Op/Pair included. */
-function modEntry(frag) {
-  const tag = nodeTag(frag);
-  if (tag === "Op" || tag === "Pair") {
-    return MOD_BY_KIND[String(frag[tag].kind).toLowerCase()] || null;
-  }
-  return MOD_BY_TAG[tag] || null;
-}
-
 // ---------- patch-tree JSON utils (serde externally-tagged AudioNode) ----------
-function nodeTag(n) {
-  return typeof n === "string" ? n : Object.keys(n)[0];
-}
-
-/** The serde field names holding a module's children, in `/0`, `/1` order.
- *  Binary nodes do not agree on them — a mixer has `a`/`b`, a ducker has
- *  `input`/`key`, a vocoder has `carrier`/`modulator` — so the walker reads
- *  them from the table rather than assuming. */
-function childFields(m) {
-  return m.fields || (m.ins === 2 ? ["a", "b"] : m.ins === 1 ? ["input"] : []);
-}
-
-function nodeChildrenJSON(n) {
-  const tag = nodeTag(n);
-  const v = n[tag];
-  const m = MOD_BY_TAG[tag];
-  if (!m || !v) return [];
-  return childFields(m).map((f) => v[f]).filter(Boolean);
-}
-
-/** The child indices in a trace key: `node/0/1` → `[0, 1]`. */
-function keyIndices(key) {
-  return key === "node" ? [] : key.slice(5).split("/").map(Number);
-}
-
 function nodeAtKey(key) {
   if (!wb.tree) return null;
   return nodeAtIn(wb.tree, key);
-}
-
-/** `nodeAtKey`, but against a tree you are *holding* rather than the bench's.
- *  Every rewrite works on a clone, so it needs the walk without the global. */
-function nodeAtIn(tree, key) {
-  let cur = tree.root;
-  for (const i of keyIndices(key)) {
-    const ch = nodeChildrenJSON(cur);
-    if (!ch[i]) return null;
-    cur = ch[i];
-  }
-  return cur;
-}
-
-/** Put `node` at `key`. The parent's serde field name comes from the module
- *  table for the same reason `nodeChildrenJSON` reads it there: the binaries
- *  do not agree on their field names (`a`/`b`, `input`/`key`,
- *  `carrier`/`modulator`), and guessing one silently writes a field the
- *  engine will not deserialize. */
-function setNodeAtIn(tree, key, node) {
-  const path = keyIndices(key);
-  if (path.length === 0) { tree.root = node; return true; }
-  let cur = tree.root;
-  for (let d = 0; d < path.length - 1; d++) {
-    cur = nodeChildrenJSON(cur)[path[d]];
-    if (!cur) return false;
-  }
-  const tag = nodeTag(cur);
-  const field = childFields(MOD_BY_TAG[tag] || {})[path[path.length - 1]];
-  if (!field || !cur[tag]) return false;
-  cur[tag][field] = node;
-  return true;
-}
-
-/** Every audio node in a tree, with the key it sits at *now*. */
-function walkTreeKeys(tree, visit) {
-  const rec = (n, key) => {
-    visit(n, key);
-    const tag = nodeTag(n);
-    const v = n[tag];
-    if (!v) return;
-    childFields(MOD_BY_TAG[tag] || {}).forEach((f, i) => {
-      if (v[f]) rec(v[f], `${key}/${i}`);
-    });
-  };
-  if (tree && tree.root) rec(tree.root, "node");
-}
-
-/** Where a set of *node objects* ended up, as keys. A rewrite moves subtrees
- *  by reference, so object identity is the only handle on "the same node"
- *  that survives one — keys are positions and the positions are what moved.
- *  (A real `uid` is WS-4 §6; this is what there is until then.) */
-function keysOfNodes(tree, nodes) {
-  const out = new Set();
-  if (!nodes || nodes.length === 0) return out;
-  walkTreeKeys(tree, (n, key) => { if (nodes.includes(n)) out.add(key); });
-  return out;
-}
-
-/** Is `k` the key `root`, or a key inside its subtree? This is the cycle test:
- *  the term is a tree, so a module cannot be plugged into itself or into
- *  anything it already feeds. */
-function keyInside(k, root) {
-  return k === root || k.startsWith(`${root}/`);
-}
-
-/** The key of the module a socket is drawn on: an input jack `node/0/1` hangs
- *  off the plate at `node/0`. The root's socket is the exception — the tree's
- *  root is `node` and the plate that carries its jack is the amp, whose rack
- *  key is `amp` and is not a trace address at all. */
-function socketOwnerKey(childKey) {
-  if (childKey === "node") return "amp";
-  const i = childKey.lastIndexOf("/");
-  return i < 0 ? childKey : childKey.slice(0, i);
 }
 
 function modAtKey(key) {
@@ -19856,10 +19082,6 @@ function modAtKey(key) {
   if (!MOD_BY_TAG[tag]?.modTarget) return null;
   const m = n[tag].modulation;
   return m === "None" ? null : m;
-}
-
-function subtreeSize(n) {
-  return 1 + nodeChildrenJSON(n).reduce((s, c) => s + subtreeSize(c), 0);
 }
 
 // ---------- held modules (unplugged chains, waiting to go back) ----------
@@ -22018,17 +21240,6 @@ function logPriceOutcome(p, accepted, key) {
   );
 }
 
-/** A shaper's fragment, with whatever is already in the slot as its input.
- *  Leaves, and shapers landing on an empty slot, keep their own defaults. */
-function wrapMod(m, existing) {
-  const frag = m.frag();
-  if (!existing || (m.modSort !== "op" && m.modSort !== "pair")) return frag;
-  const tag = nodeTag(frag);
-  if (tag === "Op") frag.Op.input = existing;
-  else if (tag === "Pair") frag.Pair.a = existing;
-  return frag;
-}
-
 /** A click on a lit socket while something is armed. */
 function nbSocketClick(jack) {
   if (!armed) return false;
@@ -22911,6 +22122,7 @@ function startWireDrag(spec, ev) {
   // accident. A drag that began in the node bank has no rack anchor: the chip
   // it came from really is at a fixed place on the screen.
   if ($("rack-svg").contains(ev.target)) wire.anchor = clientToRack(ev.clientX, ev.clientY);
+  edgePanFrom(ev.clientX, ev.clientY); // from here on it counts what it goes to
   redrawWireBand();
   document.addEventListener("pointermove", onWireMove);
   document.addEventListener("pointerup", onWireUp, { once: true });
