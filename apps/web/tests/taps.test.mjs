@@ -115,7 +115,7 @@ test("nothing is pressed by a finger that lifts elsewhere, on what is disabled, 
   s.down(2, s.thing("disabled", { disabled: true })); s.up(2);
   s.down(2, s.thing("pad"), TAKES); s.up(2);
   s.down(2, s.thing("rack knob"), { takes: "touchstart" }); s.up(2);
-  s.down(2, s.thing("a slot's button")); s.up(2, { takes: true }); // parts.js: it acts on its release and prevents the touchend
+  s.down(2, s.thing("a slot's button")); s.up(2, { takes: true }); // a press on release: it answers, and prevents the touchend
   s.down(2, s.thing("card gone", { plain: true })); s.up(2, { over: other });
   assert.deepEqual(s.names(), []);
 });
@@ -162,7 +162,15 @@ test("a press means what it was for as it began, through a key's repeats and a d
   hear("pointerdown"); up = "fifth";
   assert.equal(click(1, false), "fourth", "a second finger's, which this file sends");
   hear("pointerdown"); hear("pointercancel"); up = "sixth";
-  assert.equal(click(0), "sixth", "a press the browser took back");
+  assert.equal(click(1), "sixth", "a press the browser took back, and then a screen reader's");
+  hear("keydown", { key: " " });
+  assert.equal(click(0, false), "sixth", "the app's own while Space is down");
+  up = "seventh";
+  assert.equal(click(0), "sixth", "and Space, let go, is still for what was up as it went down");
+  hear("keydown", { key: " " }); up = "eighth";
+  assert.equal(click(0, false), "eighth", "a key down is not the app's own click");
+  hear("blur"); up = "ninth";
+  assert.equal(click(0), "ninth", "nor anyone's once the keyboard has left with it");
 });
 
 test("a click the browser sends for that tap after all is stopped, once, there, and only until the next press or 800 ms", () => {

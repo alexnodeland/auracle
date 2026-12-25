@@ -9,7 +9,8 @@
 //   answers only where it is painted;
 // - contrast, read off the painted pixels: a word 4.5:1 and a mark of state
 //   3:1, over the background and over solid green, amber and white, in plain
-//   and in glass; that glass is asked for, put away with everything it changes
+//   and in glass (but for a refused button's edge on glass: the background and
+//   the dimmed white keys); that glass is asked for, put away with everything it changes
 //   when a system wants plain, and in Chromium that its blur is painted
 //   (Playwright's WebKit and its Firefox without a window paint none on any
 //   page, whatever the computed style says);
@@ -736,6 +737,28 @@ for (const [by, use, how] of [["a mouse", DESK, "click"], ["a finger", phone(402
     await expect.poll(did).toEqual(["Offer", "held", "held", "Take it", "Take it"]);
   });
 
+  test(`does what it said though the button shrinks from under it, and the page hears each press as one click on it, by ${by}`, async ({ page }) => {
+    const { button, did } = await openSlot(page);
+    await page.evaluate(() => {
+      // The app's own rule, which reads clicks: a pressed button gives the
+      // keyboard up, so Space plays the sound (main.js).
+      window.heard = [];
+      document.addEventListener("click", (e) => { window.heard.push([e.target.id, e.detail]); if (e.detail) e.target.closest("button")?.blur(); });
+      window.show("Evolve from this one");
+      document.getElementById("time").addEventListener("pointerdown", () => window.show("Stop"), { once: true });
+    });
+    const { width } = await button.boundingBox();
+    await button[how]({ position: { x: width - 12, y: 18 } });
+    await expect(button).toHaveText("Stop");
+    expect((await button.boundingBox()).width).toBeLessThan(width - 24);
+    await expect.poll(did).toEqual(["Evolve from this one"]);
+    await button[how]();
+    await expect.poll(did).toEqual(["Evolve from this one", "Stop"]);
+    await page.keyboard.press("Space");
+    await expect.poll(() => page.evaluate(() => window.heard)).toEqual([["time", 1], ["time", 1]]);
+    await expect.poll(did).toEqual(["Evolve from this one", "Stop"]);
+  });
+
   test(`that opens a menu leaves it open, and the menu's own Close still works, by ${by}`, async ({ page }) => {
     const { button, did } = await openSlot(page, "opens a menu"), menu = page.locator("#more");
     await button[how]();
@@ -799,10 +822,10 @@ test.describe("a key on the main action", () => {
     test(`${key} held does not press what its action has put the keyboard on`, async ({ page }) => {
       const { button, did } = await openSlot(page, "opens a menu on its Close"), menu = page.locator("#more");
       await button.focus();
-      await page.keyboard.down(key);
-      await expect(menu.getByText("Close")).toBeFocused();
-      await page.keyboard.down(key); // held: a repeat, on Close
+      await page.keyboard.down(key); // Enter acts here, and Space as it comes up
+      await page.keyboard.down(key); // held: a repeat, on Close where that has the keyboard
       await page.keyboard.up(key);
+      await expect(menu.getByText("Close")).toBeFocused();
       await expect(menu).toBeVisible();
       await page.keyboard.press(key);
       await expect(menu).toBeHidden();
@@ -839,15 +862,15 @@ test.describe("a second finger on the main action", () => {
     await expect.poll(did).toEqual(["Offer", "Offer"]);
     await touch("touchStart", first, second);
     await touch("touchStart", first, second, third);
-    // The press is the second finger's: the third's release is not its end.
-    await touch("touchEnd", third);
-    await expect.poll(() => page.evaluate(() => [window.sent.filter((t) => t === "pointerup on time").length, window.did.length])).toEqual([3, 2]);
+    // The press is the last finger's on it: the second's release is not its end.
     await touch("touchEnd", second);
+    await expect.poll(() => page.evaluate(() => [window.sent.filter((t) => t === "pointerup on time").length, window.did.length])).toEqual([3, 2]);
+    await touch("touchEnd", third);
     await expect.poll(did).toEqual(["Offer", "Offer", "Offer"]);
     await touch("touchEnd");
-    // Why it can't wait for a click: with the first finger down there is none.
+    // Each click is the press's own: with the first finger down the browser sends none.
     await expect.poll(() => page.evaluate(() => window.sent.at(-1))).toBe("pointerup on the key");
-    await expect.poll(() => page.evaluate(() => window.sent.filter((t) => /click|cancel/.test(t)))).toEqual([]);
+    await expect.poll(() => page.evaluate(() => window.sent.filter((t) => /click|cancel/.test(t)))).toEqual(Array(3).fill("click on time"));
     await expect.poll(did).toEqual(["Offer", "Offer", "Offer"]);
   });
 
@@ -885,6 +908,32 @@ test.describe("a second finger on the main action", () => {
     // The slide is the hard half: the slot can't stop that release, so the
     // rule sends it a click.
     await expect.poll(() => page.evaluate(() => window.unstoppable)).toContain("time");
+  });
+
+  test("presses every other part by the app's own rule too: a half, a menu's button, a switch in its row, and its Close", async ({ page, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
+    test.skip(browserName !== "chromium", "two fingers at once are the browser's own touches (CDP, Chromium)");
+    await openParts(page);
+    await page.evaluate(async () => (await import("/taps.js")).pressBesideFingers());
+    const cdp = await page.context().newCDPSession(page), menu = page.locator("#more");
+    const touch = (type, ...points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+    const first = { id: 1, x: 200, y: 12 }; // at rest on the page's header
+    const second = async (part) => {
+      const r = await part.boundingBox(), p = { id: 2, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      await touch("touchStart", first, p);
+      await touch("touchEnd", p);
+    };
+    await touch("touchStart", first);
+    await second(page.getByRole("button", { name: "Glass" }));
+    await expect(page.locator("html")).toHaveClass("glass");
+    await page.locator("#dots").evaluate((b) => b.scrollIntoView({ block: "center" }));
+    await second(page.locator("#dots"));
+    await expect(menu).toBeVisible();
+    await second(menu.getByRole("switch"));
+    await expect(menu.getByRole("switch")).not.toBeChecked();
+    await second(menu.getByText("Close"));
+    await expect(menu).toBeHidden();
+    await touch("touchEnd");
   });
 });
 

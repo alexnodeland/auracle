@@ -136,8 +136,11 @@ too much. Not every browser reports the first of those, so *Plain controls* is
 a setting in ⌘K as well.
 
 **Contrast.** Text on a floating control holds 4.5:1 and a mark of state 3:1,
-over solid green, amber and white, not only over the background. By the
-mock-up's own colors it doesn't yet: a place's name falls to about 2.2:1 over
+over solid green, amber and white, not only over the background. One mark is
+held to less: the edge of a refused button on glass is 3:1 over the background
+and over the white keys as a sheet dims them, the brightest thing that passes
+behind one. Over solid white it made the button you can't use the loudest. By
+the mock-up's own colors it doesn't yet: a place's name falls to about 2.2:1 over
 green, and the pill behind the current place is about 1.5:1 against the bar.
 
 **No light behind the page.** The mock-up brightened the whole page with the
