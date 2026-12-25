@@ -2196,8 +2196,12 @@ this order:
    the fill.
 4. **Once the engine's binary is in** (`engineIn`): `midi.js` and the presets'
    faces, while the engine fills the pool. `explain.js` and `booth.js` are
-   asked for when they are built. The voices read the binary's bytes then too:
-   asked for while it was on its way, Safari downloaded it a second time.
+   asked for when they are built. The voices compile the binary for themselves,
+   on the audio thread, from the same download's bytes (`__aurWasmBytes`: a
+   copy of the reply, taken before the compiler reads it). They used to
+   ask for it themselves. While it was on its way, Safari then downloaded it
+   twice; and asked for after it, a browser that keeps no files had the app up
+   and its keys silent until the second had come.
 
 Measured for #741, a first visit over HTTP/2 with every file sent an equal
 share, against `main` as it was. The change is the median of the paired runs,
@@ -2248,7 +2252,8 @@ which comes before the first file it hears of):
     the files it starts from (`engineFile`: the glue, the binary, and
     `words.js`, which names a rack's knobs) when one did not arrive;
   - the modules it waits for later and cannot do without (`needed`:
-    `live-audio.js` with the engine's two files it reads for the voices, and
+    `live-audio.js` with the engine's two files the voices start from, the
+    binary asked for again there only if the page's own was lost, and
     `perform.js`).
 
   MIDI, explain and booth mode are not needed to play, and their loss fails

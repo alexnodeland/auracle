@@ -231,12 +231,19 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
     // The engine's binary, the largest file of the start and the last the
     // veil waits for: asked for now, and compiled as it comes, on no thread of
     // the page's. main.js shares what comes of it with every worker
-    // (`sharedModule`), and says so if nothing does. In a `then`, so that a
-    // browser with no `compileStreaming` is one more thing that went wrong
-    // there, and not here.
-    window.__aurWasm = Promise.resolve().then(function () {
-      return WebAssembly.compileStreaming(fetch("./pkg/auracle_wasm_bg.wasm?v=" + build));
+    // (`sharedModule`), and says so if nothing does. Each in a `then`, so that
+    // main.js is asked for first, and a browser with no `compileStreaming` is
+    // one more thing that went wrong there, and not here.
+    // The voices compile it for themselves, on the audio thread, from its
+    // bytes: the same download's (live-audio.js), read off a copy of the reply
+    // that is taken before the compiler has begun on it.
+    var engine = Promise.resolve().then(function () { return fetch("./pkg/auracle_wasm_bg.wasm?v=" + build); });
+    window.__aurWasmBytes = engine.then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.clone().arrayBuffer();
     });
+    window.__aurWasm = engine.then(function (r) { return WebAssembly.compileStreaming(r); });
+    window.__aurWasmBytes.catch(function () {});
     window.__aurWasm.catch(function () {});
     // An import, not a script element: its one promise hears main.js lost, a
     // module main.js waits for lost, and main.js stopping part way.

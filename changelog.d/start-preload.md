@@ -11,6 +11,6 @@
 
 - **On a first visit, Safari no longer downloads the engine twice.** The page
   and the voices each asked for it while it was still on its way, a megabyte
-  both times, and the loading screen waited on both. The voices now wait for the
-  first copy. Over the same slow connection, Safari on a simulated iPhone 17
+  both times, and the loading screen waited on both. They now share one
+  download. Over the same slow connection, Safari on a simulated iPhone 17
   shows the first two sounds after about 13 s, where it took 18 to 19.

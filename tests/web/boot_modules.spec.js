@@ -107,33 +107,16 @@ test("what the first screen can do without is asked for once the engine is in, a
   await expect.poll(() => CAN_WAIT.filter((name) => !asked.includes(name)), { message: "never asked for" }).toEqual([]);
 });
 
-test("the voices don't ask for the engine while the page's own copy is on its way", async ({ page, app }) => {
-  // WebKit doesn't join the two, and Safari downloaded a megabyte twice with
-  // the veil waiting on both. The voices ask once their processor is in, so
-  // the page's copy is held back until it is, and a few turns more.
-  await page.addInitScript(() => {
-    const add = AudioWorklet.prototype.addModule;
-    AudioWorklet.prototype.addModule = function (...args) {
-      const done = add.apply(this, args);
-      done.then(() => { window.__processorIn = true; });
-      return done;
-    };
-  });
+test("the engine is downloaded once, and the voices play from the same bytes", async ({ page, app }) => {
+  // The page and the voices each asked for it. WebKit doesn't join two asks
+  // for one file, so Safari downloaded a megabyte twice with the veil waiting
+  // on both; and asked for once the first was in, a browser that keeps no
+  // files (this server tells it to keep none) had the app up and its keys
+  // silent until the second had come.
   let asks = 0;
-  let meanwhile = null;
   page.on("request", (req) => { if (/\/auracle_wasm_bg\.wasm/.test(req.url())) asks++; });
-  await page.route(/\/auracle_wasm_bg\.wasm/, async (route) => {
-    if (meanwhile === null) {
-      meanwhile = "the voices' processor never came";
-      const came = await page.waitForFunction(() => window.__processorIn, null, { timeout: 8_000 }).then(() => true, () => false);
-      if (came) for (let i = 0; i < 3; i++) await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
-      if (came) meanwhile = asks;
-    }
-    await route.continue();
-  });
-
   await app.boot({ warmed: false, seen: false, wait: false });
   await app.booted();
-  expect(meanwhile, "asks for the engine before the first was answered").toBe(1);
-  await expect.poll(() => asks, { message: "the voices ask for it once it is in" }).toBeGreaterThan(1);
+  await page.waitForFunction(() => (window.__aurLog || []).some((m) => m.type === "ready"));
+  expect(asks, "downloads of the engine").toBe(1);
 });

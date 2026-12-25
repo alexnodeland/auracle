@@ -7484,7 +7484,7 @@ async function bootBooth() {
 // ---------- live instrument ----------
 async function bootLiveAudio() {
   const { initLiveAudio } = await needed(import(`./live-audio.js?v=${BUILD}`));
-  live = await needed(initLiveAudio(audioCtx, BUILD, master, engineIn), (err) => err.lost);
+  live = await needed(initLiveAudio(audioCtx, BUILD, master, window.__aurWasmBytes), (err) => err.lost);
   // The faces hear the voices from now on.
   bootLiveFaces();
   // An input opened before the voices existed is connected to them now.
