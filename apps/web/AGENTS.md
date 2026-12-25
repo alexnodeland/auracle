@@ -74,6 +74,10 @@ the long-form notes are this directory's `README.md`.
   edit). There must be **no backtick anywhere inside `PROCESSOR`** in
   `live-audio.js`, not even in a comment: the worklet class is one template
   literal, and the failure is a worklet that silently never registers.
+- **A name a script uses, it declares or imports.** `make app-lint` (in
+  `make web-check`) finds one that means nothing there, which the browser
+  finds only when the line runs, and one that is the window's own by accident
+  (`status`, `name`, `event`), which it never does.
 - **Every worker request gets a reply,** carrying its number (`re`), except
   the few never answered by design: the fixture's `UNANSWERED`, listed in
   [web-runtime.md § The worker's replies](../../docs/architecture/web-runtime.md#the-workers-replies)

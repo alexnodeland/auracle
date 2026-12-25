@@ -110,6 +110,21 @@ test("a Node tool (.mjs) is not read as Playwright code", async () => {
   assert.deepEqual(await broken("const describe = (p) => p;\nexport const s = describe(1);\n", "tool.mjs"), []);
 });
 
+test("the app's scripts: a name that means nothing, or is the window's by accident, in the page and in a worker", async () => {
+  const app = join(here, "../../apps/web");
+  const lint = new ESLint({ cwd: app, overrideConfigFile: join(here, "eslint.app.config.mjs") });
+  const says = async (code, name = "main.js") => (await lint.lintText(code, { filePath: join(app, name) }))[0].messages.map((m) => m.ruleId);
+  assert.deepEqual(await says("export function f() { document.title = shown; }\n"), ["no-undef"]);
+  assert.deepEqual(await says("export function f() { status.on = name; }\n"), ["no-restricted-globals", "no-restricted-globals"]);
+  assert.deepEqual(await says("const status = {}; export function f(name) { status.on = name; }\n"), []);
+  assert.deepEqual(await says("const a = 1; a = 2;\n"), ["no-const-assign"]);
+  assert.deepEqual(await says("export function f() { return 1; f(); }\n"), ["no-unreachable"]);
+  // A worker has no page, and the page is no worker.
+  assert.deepEqual(await says("self.postMessage(document.title);\n", "worker.js"), ["no-undef"]);
+  assert.deepEqual(await says("importScripts(\"a.js\");\n"), ["no-undef"]);
+  assert.deepEqual(await says("export const inWorker = self instanceof DedicatedWorkerGlobalScope || !document;\n", "live-paint.js"), []);
+});
+
 test("suppressions: a key with no file is stale", () => {
   assert.deepEqual(stale({ "a.spec.js": {}, "b.spec.js": {} }, (f) => f === "a.spec.js").length, 1);
 });
