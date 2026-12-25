@@ -10220,11 +10220,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-ctlhead { gap: var(--s1); }
     .pf-ctlhead .lv-panes { min-width: max-content; }
     .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
-    .pf-actions { flex: 0 1 auto; min-width: 0; gap: var(--s1); margin-right: calc(-1 * var(--s2)); }
+    .pf-actions { flex: 0 1 auto; min-width: 0; gap: var(--s1); }
     .pf-actions .btn { flex-shrink: 1; min-width: min-content; padding: 0; letter-spacing: 0.02em; text-align: left; white-space: normal; }
     /* Six names over 42 px cells: spaced as elsewhere they ran together
        ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
     .pf-deck .pf-k-name { letter-spacing: 0.02em; }
+  }
+  /* The narrowest (a 667 px phone's, 269 px): *how it works* is on two lines,
+     and the room past the shorter one keeps the arrows off their words. */
+  @container pf-column (max-width: 300px) {
+    .pf-actions { margin-right: calc(-1 * var(--s2)); }
   }
 }
 /* With the keys up on its side the pads stand s1 under the controls: a

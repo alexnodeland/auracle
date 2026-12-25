@@ -1,11 +1,11 @@
-### Changed: The text buttons are smaller, and every × is the same
+### Changed: The text buttons are smaller, and every panel closes with the same ×
 
 - **The buttons that are only words** (*HOW IT WORKS* and *ARRANGE* at PERFORM;
   *ADD MODULE*, *NEW PATCH*, *FIT*, *MAP*, *CHAIN*, *TEACH* and the edit bar's
   two at PATCH; *WHAT EACH GENERATION DID* at EVOLVE; *THE MATH* at LEARNING)
   are drawn one way and one size, 28 px tall where a touch screen drew most of
-  them 40 or 44. One that opens something has the same small arrow everywhere,
-  and one that can't be pressed now has a dashed edge.
+  them 40 or 44. The ones that unfold something where they stand share one
+  small arrow, and one that can't be pressed now has a dashed edge.
 - **Every panel closes with the same round ×,** in one size. There were nine
   kinds, from 11 px across to 44.
 - **A finger still has 44 px to press each of them.** Some had less: the × on
