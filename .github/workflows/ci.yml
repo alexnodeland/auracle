@@ -730,25 +730,35 @@ jobs:
       - run: make -j4 -O dev-check
       # For a PR that changes main.js: what left it, whether it arrived as it
       # was, and what crosses `host` (tests/web/moved.mjs, Plan-012), for the
-      # PR's reader. Most such PRs move nothing, and what one takes out of
-      # main.js or changes on the way is only said. Red is for its list WRONG,
-      # which is of the code as it now is: a name nothing has where it is
-      # used, or that isn't what it was in code that moved word for word. None
-      # of the last 60 commits to main.js had one (#734). In a PR's own run
-      # alone, so no record another run looks up depends on it.
+      # PR's reader. It never fails the job: over a whole PR a mistake in a move
+      # can't be told from a change that was meant. Of the last 63 commits to
+      # main.js 19 don't pass as a move alone. None has anything on its list
+      # WRONG, but two honest ones did until the rules were narrowed by them
+      # (#734), so that list is a warning. In a PR's own run alone, so no
+      # record another run looks up depends on it.
       - name: What left main.js, and what crosses to its parts
         if: ${{ !cancelled() && steps.units.outcome != 'skipped' && github.event_name == 'pull_request' && needs.changes.outputs.lane == 'fast' }}
         run: |
           git diff --quiet HEAD^1 HEAD -- apps/web/main.js && exit 0
           s=0
-          node tests/web/moved.mjs --pr HEAD^1 HEAD > "$RUNNER_TEMP/moved.txt" 2>&1 || s=$?
+          node tests/web/moved.mjs HEAD^1 HEAD > "$RUNNER_TEMP/moved.txt" 2>&1 || s=$?
           cat "$RUNNER_TEMP/moved.txt"
-          { echo '### What left `main.js`'; echo; echo '```'; cat "$RUNNER_TEMP/moved.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          case "$s" in
-            0) ;;
-            1) echo "::error::Code that left main.js, or what crosses to its parts, can't be right: the list WRONG in this run's summary says where. Run it here with: node tests/web/moved.mjs"; exit 1 ;;
-            *) echo "::warning::tests/web/moved.mjs could not read this change, so nothing says that what left main.js only moved." ;;
-          esac
+          {
+            echo '### What left main.js, and what crosses to its parts'
+            echo
+            echo "<details><summary>$(sed -n 2p "$RUNNER_TEMP/moved.txt")</summary>"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/moved.txt"
+            echo '```'
+            echo
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$s" -gt 1 ]; then
+            echo "::warning::tests/web/moved.mjs could not read this change, so nothing says whether what left main.js only moved."
+          elif grep -q '^WRONG:' "$RUNNER_TEMP/moved.txt"; then
+            echo "::warning::Something that left main.js, or crosses to one of its parts, isn't what it was: the list WRONG in this run's summary."
+          fi
       # Uploaded once the unit tests passed, whatever dev-check said: the
       # numbers are the tests', not the job's. The queue's run uploads
       # nothing and keeps the lcov for main's (the codecov-main job).

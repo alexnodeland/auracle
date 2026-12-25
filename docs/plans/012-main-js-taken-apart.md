@@ -102,8 +102,8 @@ half of the flow* cut `buildRack` in two, which is step 6's.
 
 ### 4. The shared state, one owner each
 
-The 80 variables of step 3's table, and the 41 objects whose contents are changed
-from elsewhere, one store at a time, readers moved first and then writers. The first is
+The 143 variables changed from elsewhere, and the 41 objects whose contents
+are, one store at a time, readers moved first and then writers. The first is
 tried on a small state library and by hand, and the maintainer chooses
 (ADR-030). The large ones are the sound in hand; the pair on the table; the bank
 and its rows; the rack's selection, locks and camera; what is played (octave,
@@ -149,8 +149,10 @@ step moves what it keeps out of `main.js` before it changes it.
   What crosses is printed by name, to be looked over.
 - What it can't show is read. That is its list *Not the move*. It has nothing to
   say of what runs earlier or later than it did, which the start's specs do.
-- A PR that changes `main.js` has it run by CI's Web job, over the whole PR, its
-  report in the run's summary. The job fails only for the list *WRONG*.
+- CI's Web job runs it on a PR that changes `main.js`, over the whole PR, and puts
+  the report in the run's summary. It never fails the job: over a whole PR a
+  mistake can't be told from a change that was meant. On the move's own commit it
+  can, so that is where it has to exit 0.
 - `tests/web/changed.mjs` names the module's specs (a helper reaches every
   view), and its section rules lose the headings that left.
 - `boot_modules.spec.js`, a start with the new file lost, and how long the app
