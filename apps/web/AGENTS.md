@@ -6,6 +6,10 @@ whole repo are in [`../../AGENTS.md`](../../AGENTS.md); the runtime design is
 [`docs/architecture/web-runtime.md`](../../docs/architecture/web-runtime.md);
 the long-form notes are this directory's `README.md`.
 
+The site publishes the scripts and stylesheets without their comments and
+otherwise as they are written ([`www/AGENTS.md`](../../www/AGENTS.md)), so a
+comment costs a player nothing.
+
 ## Where things are
 
 | File | Runs on | Holds |

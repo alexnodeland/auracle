@@ -133,7 +133,7 @@ WASM_RUSTFLAGS := RUSTFLAGS="$(RUSTFLAGS) -C link-arg=-zstack-size=$(WASM_STACK)
         closed-loop walk-payload offer-census revalidate bench-render \
         wasm wasm-dev pkg-reuse wasm-prebuilt wasm-stamp perform-wirings preset-faces serve doc bundle clean \
         site site-clean site-landing site-play site-docs site-reference \
-        site-fonts site-brand site-api site-extras site-serve site-check \
+        site-fonts site-brand site-api site-extras site-serve site-check site-boot \
         site-tools brand-rasters docs-serve reference-serve \
         film-sounds film-voice film film-rehearse film-record film-publish \
         film-record-all film-preview dev-check tokens sound help install-hooks \
@@ -354,7 +354,7 @@ sound:
 ## target/js-cov/web.lcov
 web-check: js-check app-lint spec-lint
 	$(JS_COV_MKDIR)
-	node --test $(call NODE_COV,web) apps/web/tests/*.test.mjs tests/web/flakes.test.mjs tests/web/shard.test.mjs tests/web/changed.test.mjs tests/web/burnin.test.mjs tests/web/profile.test.mjs tests/web/moved.test.mjs .github/actions/file-issue/file-issue.test.mjs
+	node --test $(call NODE_COV,web) apps/web/tests/*.test.mjs tests/web/flakes.test.mjs tests/web/shard.test.mjs tests/web/changed.test.mjs tests/web/burnin.test.mjs tests/web/profile.test.mjs tests/web/moved.test.mjs www/leanplay.test.mjs .github/actions/file-issue/file-issue.test.mjs
 
 # COVERAGE=1: Node's own coverage of the lines of apps/web that web-check's
 # unit tests and worker-test run (apps/web/tests and the generated pkg/ left
@@ -381,10 +381,10 @@ JS_COV_MKDIR = $(if $(COVERAGE),@mkdir -p $(JS_COV_DIR))
 ## and every test tagged @quarantine naming its issue (flakes.mjs check).
 ## tests/web/AGENTS.md § The lint. Run from tests/web, where the
 ## suppressions are; needs tests/web's packages (npm ci there).
-LINT_PACKAGES := .bin/eslint eslint-plugin-playwright @eslint-community/eslint-plugin-eslint-comments
+LINT_PACKAGES := .bin/eslint eslint-plugin-playwright @eslint-community/eslint-plugin-eslint-comments @csstools/css-tokenizer
 define LINT_HERE
 	@for p in $(LINT_PACKAGES); do test -e tests/web/node_modules/$$p || { \
-		printf '  ESLint is not installed in tests/web (no %s): run  cd tests/web && npm ci\n' "$$p"; exit 1; }; done
+		printf '  tests/web is missing a package (%s): run  cd tests/web && npm ci\n' "$$p"; exit 1; }; done
 endef
 spec-lint:
 	$(LINT_HERE)
@@ -1011,6 +1011,13 @@ site-play: $(if $(filter 1,$(WASM_PREBUILT)),wasm-prebuilt,wasm)
 	# serve.py is for local development; Pages is the server here, and it
 	# caches: the page's style.css and main.js get their content hashes.
 	rm -f site/play/serve.py
+	# The scripts and stylesheets go out without their comments, more than half
+	# of what a first visit downloaded in them; nothing else in them changes,
+	# or this stops. Before the stamps, which are over what is published. Its
+	# parsers are among tests/web's packages.
+	@test -e tests/web/node_modules/.bin/eslint -a -e tests/web/node_modules/@csstools/css-tokenizer || \
+		(cd tests/web && npm ci --no-audit --no-fund)
+	node www/leanplay.mjs apps/web site/play
 	python3 www/stamppage.py site/play
 
 ## site-docs: the product guide
@@ -1083,6 +1090,13 @@ site-serve:
 ## site-check: every relative link and asset in site/ must resolve
 site-check:
 	python3 www/checklinks.py site
+
+## site-boot: boot the instrument in a browser as site/play has it, which no
+## other browser test reads: they run the files as they are written. After
+## `make site-play`; CI runs it on the site it deploys (`make smoke-tools` once)
+site-boot:
+	@test -f site/play/index.html || { printf '  no site/play: run  make site-play  first\n'; exit 1; }
+	cd tests/web && npm run --silent published
 
 ## brand-rasters: re-render www/brand's committed PNGs from mark.svg
 # The PNGs are committed so that neither CI nor a contributor needs a renderer

@@ -6,7 +6,7 @@ hard-refresh when the server sends no cache headers (the heuristic cache
 keeps worker.js / pkg/*), which desyncs the UI from the engine protocol.
 `Cache-Control: no-store` makes every reload pick up the current build.
 
-Usage: python3 serve.py [port]   (default 8642)
+Usage: python3 serve.py [port] [directory]   (default 8642, and this one)
 """
 
 import http.server
@@ -32,7 +32,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8642
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    os.chdir(sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.abspath(__file__)))
     with Server(("", port), NoCacheHandler) as httpd:
         print(f"serving Auracle on http://localhost:{port} (no-store)")
         httpd.serve_forever()
