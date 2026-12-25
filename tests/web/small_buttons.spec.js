@@ -110,6 +110,13 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await page.addStyleTag({ content: "#toasts { display: none !important; } * { scrollbar-width: none !important; }" });
 
       await look("PERFORM", "pf-why-btn", "pf-arrange", "x");
+      // The film's note, as main.js opens it once the films are published.
+      await page.locator("#film-chip").evaluate((c) => { c.classList.remove("hidden"); c.classList.add("open"); c.querySelector("#fc-text").textContent = "take the tour · 2:31"; });
+      await look("the film's note", "fc-close");
+      expect(await page.evaluate(() => document.querySelector(".inhand").getBoundingClientRect().left - document.getElementById("fc-close").getBoundingClientRect().right), "its × clear of the sound in hand").toBeGreaterThan(0);
+      await press("#fc-close");
+      await expect(page.locator("#film-chip")).not.toHaveClass(/\bopen\b/);
+      await page.locator("#film-chip").evaluate((c) => c.classList.add("hidden"));
       await press(".pf-why-btn");
       await look("how it works", "pf-why-x");
       await press(".pf-why-x");

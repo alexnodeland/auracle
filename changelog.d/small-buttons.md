@@ -9,8 +9,8 @@
 - **Every panel closes with the same round ×,** in one size. There were nine
   kinds, from 11 px across to 44.
 - **A finger still has 44 px to press each of them.** Some had less: the × on
-  the first-launch film's chip, on the panel that compares two sounds, on a
-  lesson and on a sound set aside, and *KEEP AS NEW* and the undo beside it.
+  the panel that compares two sounds, on a lesson and on a sound set aside,
+  and *KEEP AS NEW* and the undo beside it.
 - **TEACH's × is on the screen on a phone.** Its strip was wider than the
   screen, and the × was past the edge.
 - **The edit bar fits a small phone,** where its last button ran off the

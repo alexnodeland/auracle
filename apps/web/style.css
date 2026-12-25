@@ -8189,6 +8189,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    out the pips, which EVOLVE shows too. */
 @media (max-width: 700px) {
   #view-patch .play-duel { left: var(--s1); right: var(--s1); gap: var(--s1); padding: var(--s1) var(--s2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #view-patch .pd-side { text-overflow: clip; } /* ▶, and its letter where that fits: a name never does */
   #pd-fold { position: sticky; right: 0; margin-left: var(--s1); }
 }
 @media (max-width: 389px) { #pd-pips { display: none; } }
@@ -8586,6 +8587,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    has room for four figures. */
 @media (max-width: 439px) {
   .brand .word { display: none; }
+  /* The film's note, open: until it folds, TAUGHT's number stands aside and
+     its link is over the empty end of the wordmark's box, so its × is clear of
+     the sound in hand and a finger's width from the link. */
+  .menubar:has(.film-chip.open) .taught { display: none; }
+  .film-chip.open { margin-left: calc(-1 * var(--s5)); }
+  .film-chip.open .fc-link { min-width: 32px; justify-content: center; }
+  .fc-close { margin-left: var(--s3); }
 }
 @media (max-width: 380px) and (min-height: 501px) {
   /* Each column at least its name's width, the rest shared: LEARNING is the
