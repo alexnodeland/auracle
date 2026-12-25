@@ -3487,12 +3487,19 @@ worker.onmessage = (e) => {
     case "pool_trimmed": {
       const trimmed = Array.isArray(m.retired) ? m.retired : [];
       applyViews(m.views);
-      // That generation's end: what it replaced, by name.
-      if (trimmed.length) replacedLast = { gen: m.status.generation, names: trimmed.map((id) => knownNames.get(id) || "a sound") };
+      // That generation's end. Its children are in the lineage under its
+      // number: those still in the pool are new, the others it replaced (a
+      // child retired too replaced nothing, as at `refined`).
+      const born = new Set((m.views?.lineage || []).filter((e) => e.generation === m.status.generation && e.kind === "refine").map((e) => e.child_id));
+      const old = trimmed.filter((id) => !born.has(id));
+      const joined = (m.views?.ranked || []).filter((r) => born.has(r.id)).length;
+      if (trimmed.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
       applyStatus(m.status);
       refreshInstruments({ later: true });
       scheduleSave();
-      if (trimmed.length) note(`The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
+      // Counts when the lineage says how many joined; with nothing to count
+      // from (the lineage does not hold that generation), the names as they were.
+      if (trimmed.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : `The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { ...whatHappened(old.length), bank: true });
       break;
     }
     case "refined": {
@@ -3551,13 +3558,12 @@ worker.onmessage = (e) => {
         // it cannot start from. The sentence says which, and how many; it
         // used to say "no move was accepted" for all of them.
         const reasons = Array.isArray(m.reasons) ? m.reasons : [];
-        note(emptyGeneration(m.status.generation, reasons, { stopped: wasStopped, replaced: madeRoom(evicted) }), { bank: evicted.length > 0 });
+        note(emptyGeneration(m.status.generation, reasons, { stopped: wasStopped, replaced: madeRoom(evicted) }), { ...(replaced.length ? whatHappened(replaced.length) : {}), bank: evicted.length > 0 });
       } else if (m.born && kept.length === 0) {
         // Bred and admitted, then ranked below the rest at the finish.
-        note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped }));
+        note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped }), replaced.length ? whatHappened(replaced.length) : {});
       } else if (m.born) {
-        // Names with it while WHAT HAPPENED? does not lead to them (`generationLanded`).
-        note(generationLanded(m.status.generation, kept.length, { stopped: wasStopped, made: madeRoom(replaced), dropped }), { ...bankTourOffer(), bank: true });
+        note(generationLanded(m.status.generation, kept.length, replaced.length, { stopped: wasStopped }), { ...whatHappened(replaced.length), bank: true });
       } else {
         note(`Generation ${m.status.generation} bred.`, { bank: true });
       }
@@ -9628,9 +9634,12 @@ function appendReplaced(frag) {
   frag.appendChild(bankBelow("Rated lowest when it ended. Only their names are kept."));
   const names = document.createElement("div");
   names.className = "replaced-names";
-  names.setAttribute("role", "presentation");
+  names.setAttribute("role", "list");
+  names.setAttribute("aria-label", `Replaced in generation ${rep.gen}`);
+  names.tabIndex = -1; // WHAT HAPPENED? puts the focus here
   for (const name of rep.names) {
     const n = document.createElement("span");
+    n.setAttribute("role", "listitem");
     n.textContent = name;
     names.appendChild(n);
   }
@@ -10637,16 +10646,32 @@ $("tour-skip").onclick = endBankTour;
 // It rides on the generation's own toast, as that toast's button: a toast of
 // its own came first and held "Gen 1: 10 new patches" back for its whole
 // window, so the result of the press arrived seven seconds after it happened.
-// Returns the toast options to add, or nothing after the first time.
-function bankTourOffer() {
-  if (pref("auracle-bank-toured")) return {};
-  setPref("auracle-bank-toured", "1");
-  // `note` takes `undo`/`undoLabel`, not `label`/`run` — that is `alarm`'s
-  // shape. Passing the wrong one rendered a bare toast with no button, so the
-  // single designed entry point to the walkthrough was consumed silently and
-  // never offered again. The action here is not an undo, but the toast's one
-  // action slot is what it is; the label carries the meaning.
-  return { undoLabel: "what happened?", undo: () => startBankTour(2) };
+// Returns the toast options to add: the button, on the first generation ever
+// (it starts the walkthrough) and on any that replaced sounds (it opens the
+// names).
+function whatHappened(replaced) {
+  const first = !pref("auracle-bank-toured");
+  if (first) setPref("auracle-bank-toured", "1");
+  if (!first && !replaced) return {};
+  // `note` takes `undo`/`undoLabel`, not `label`/`run` (that is `alarm`'s
+  // shape). The press is a receipt's, not an undo: no `takeBack`, so ⌘Z
+  // never runs it, and it takes the undo window's seconds as any button does.
+  return { undoLabel: "what happened?", undo: () => { showReplaced(); if (first) startBankTour(2); } };
+}
+
+/** WHAT HAPPENED?: POOL with the REPLACED fold open and its names in view
+ *  (on a phone, the bank's sheet), the focus on the names. It shows what the
+ *  fold holds now, under its own generation's heading. */
+function showReplaced() {
+  if (!replacedLast || !replacedLast.names.length) return;
+  shell.showBank();
+  bankQuery = "";
+  $("bank-find").value = "";
+  replacedOpen = true;
+  selectBank("pool");
+  const names = document.querySelector("#bank-list .replaced-names");
+  names?.scrollIntoView({ block: "nearest" });
+  names?.focus();
 }
 
 // ---------- presets ----------

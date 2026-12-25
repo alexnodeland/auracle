@@ -224,11 +224,13 @@ test("a stopped generation counts only the walks that came back, never \"every w
 });
 
 test("a generation that kept children says counts only, whose names are in the pool's Replaced list", () => {
-  assert.equal(generationLanded(3, 4), "Generation 3: 4 new sounds in the pool.");
-  // The names stay in the toast while WHAT HAPPENED? does not lead to them.
-  const made = " It replaced the 2 lowest-rated sounds it could: Soft Wash and Tin Bell.";
-  assert.equal(generationLanded(3, 4, { made, dropped: 2 }), `Generation 3: 4 new sounds in the pool (2 more were bred, then replaced).${made}`);
-  assert.equal(generationLanded(3, 1, { made, stopped: true }), `Generation 3 stopped: 1 new sound kept, at the top of the pool.${made}`);
+  assert.equal(generationLanded(3, 4, 4), "Generation 3: 4 new sounds, 4 replaced.");
+  assert.equal(generationLanded(3, 2, 2, { stopped: true }), "Generation 3, stopped: 2 new sounds, 2 replaced.");
+  assert.equal(generationLanded(3, 3, 3, { away: true }), "While you were away: 3 new sounds, 3 replaced.");
+  // Nothing replaced: the second half is left out; one child is singular.
+  assert.equal(generationLanded(3, 4, 0), "Generation 3: 4 new sounds.");
+  assert.equal(generationLanded(3, 2, 0, { stopped: true }), "Generation 3, stopped: 2 new sounds.");
+  assert.equal(generationLanded(3, 1, 1), "Generation 3: 1 new sound, 1 replaced.");
   assert.equal(generationNoneRated(3, 4), "Generation 3: none of the 4 rated above what it would replace.");
   // One child and a stopped one keep a sentence of their own: "none of the 1" is not English.
   assert.equal(generationNoneRated(3, 1), "Generation 3: 1 was bred, but it didn’t rate above the sound it would replace, so the pool is as it was.");

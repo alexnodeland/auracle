@@ -276,8 +276,11 @@ sounds it can to bring it back to 40: not a saved sound, nor one you kept as
 new that is still waiting for its first pick
 ([above](#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)), nor
 the pair on EVOLVE’s table or a pick you can still take back. The
-toast names them: *Generation 3: 4 new sounds in the pool. It replaced the 4
-lowest-rated sounds it could: Bell Jar, Soft Wash, Glass Rain, and 1 more.*
+toast counts them: *Generation 3: 4 new sounds, 4 replaced.* (*Generation 3,
+stopped: …* for one you stopped, *While you were away: …* for one that ended
+while the page was closed). A child bred and then replaced in the same
+generation is in neither count; **POOL** says how many under **NEW**. Press the
+message’s **WHAT HAPPENED?** to see the names.
 
 1. Hover **EVOLVE POOL** in EVOLVE (or move the focus to it). The ten sounds
    the next generation would breed from get a solid amber rail and **SEED**;
@@ -313,8 +316,11 @@ lowest-rated sound it can replace other than its seed, if the pool is full and
 the child rates high enough to join it.
 
 When a generation ends, **REPLACED · GENERATION 3** at the foot of **POOL**
-counts what it replaced. Click it for their names. Names are all that’s kept:
-a replaced sound can’t be played or brought back.
+counts what it replaced. Click it for their names, or press **WHAT HAPPENED?**
+on the generation’s message: it opens **POOL** (on a phone, the bank’s sheet)
+with this list open, and the focus on it. If a later generation has replaced
+sounds by then, the list shows that one, under its own number. Names are all
+that’s kept: a replaced sound can’t be played or brought back.
 
 Saves are capped at a quarter of the pool, 10 of 40, so the pool always has
 room for new sounds. The engine’s own default pool is 48; the app asks for 40,

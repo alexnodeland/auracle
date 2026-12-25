@@ -223,10 +223,14 @@ export function writtenMessages() {
 const EXAMPLES = () => {
   const out = [];
   const say = (...texts) => texts.forEach((text) => out.push({ file: "words.js", text, button: false }));
+  // A generation's message carries WHAT HAPPENED? (a button narrows its first two lines).
+  const sayWithButton = (...texts) => texts.forEach((text) => out.push({ file: "words.js", text, button: true }));
   say(...Object.values(W.INPUT_SAID), ...Object.values(W.TAKE_SAID), ...Object.values(W.TAKE_ERRORS), ...Object.values(W.TAKE_INPUT));
   say(W.inputGone("MacBook Air Microphone"), W.inputGone(null), W.clipCapturing("MacBook Air Microphone", 6), W.clipArmed("MacBook Air Microphone", 6), W.clipArmed(null, 6));
+  sayWithButton(W.generationLanded(3, 10, 10, { away: true }), W.generationLanded(3, 3, 0, { away: true }));
   for (const stopped of [false, true]) {
-    say(W.generationLanded(3, 4, { stopped }), W.generationLanded(3, 4, { stopped, made: " It replaced the 2 lowest-rated sounds it could: Soft Wash and Tin Bell.", dropped: 2 }), W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
+    sayWithButton(W.generationLanded(3, 4, 4, { stopped }), W.generationLanded(3, 4, 0, { stopped }), W.generationLanded(3, 1, 1, { stopped }), W.generationLanded(12, 10, 10, { stopped }));
+    say(W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
     for (const reasons of [[], ["no_move"], ["duplicate"], ["not_admitted"], ["outside_support"], ["no_move", "duplicate", "not_admitted", "outside_support"], ["mystery"], Array(4).fill("not_admitted")]) {
       for (const replaced of ["", " It replaced Soft Wash."]) say(W.emptyGeneration(3, reasons, { stopped, replaced }));
     }
@@ -246,7 +250,7 @@ const EXAMPLES = () => {
 // written here.
 const UNLISTED = "Not in the approved list (#786): kept as it was.";
 const LONG = [
-  { re: /^The generation that was breeding when you left has ended\./, why: "The fallback when the lineage does not say how many sounds joined: the approved \"While you were away: 3 new sounds, 3 replaced.\" needs that count." },
+  { re: /^The generation that was breeding when you left has ended\./, why: "The fallback when the lineage does not hold that generation, so how many sounds joined is not known: \"While you were away: 3 new sounds, 3 replaced.\" needs that count. It would take the worker's pool_trimmed reply carrying the generation's born ids." },
   { re: /^Kept .* as new/, why: `${UNLISTED} KEEP AS NEW's receipt, with the long replaced clause (a listed message's short one is for one sound, said by the rows of the list).` },
   { re: /^⚡ bred .*\. It’s at the top of the pool\. It replaced /, why: "The listed ⚡ message with the one sound it replaced named, as the rule says; with a full pool that is the usual case." },
   { re: /^The .* didn’t happen: the module it was for left the patch/, why: UNLISTED },
@@ -259,6 +263,7 @@ const LONG = [
   { re: /^Generation \d+: 1 was bred, but/, why: "One child: the approved \"none of the 4\" is not true for one." },
   { re: /^Generation \d+ stopped/, why: `${UNLISTED} A stopped generation's walks, counted walk by walk.` },
   { re: /^Generation \d+ put nothing new in the pool/, why: `${UNLISTED} Walks that came back in different ways, counted each.` },
+  { re: /^Generation \d\d, stopped: \d\d new sounds, \d\d replaced\./, why: "The approved wording, as a stopped two-digit generation with two-digit counts says it beside its button: three lines by the count, two without the button." },
   { re: /^Generation \d+.* It replaced /, why: "A generation that bred nothing yet replaced sounds (a pool restored over its size): the long clause, names and all, as before." },
 ];
 
