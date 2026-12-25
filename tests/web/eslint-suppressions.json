@@ -60,10 +60,10 @@
       "count": 4
     },
     "playwright/no-conditional-expect": {
-      "count": 6
+      "count": 5
     },
     "playwright/no-conditional-in-test": {
-      "count": 6
+      "count": 5
     },
     "playwright/no-wait-for-selector": {
       "count": 1

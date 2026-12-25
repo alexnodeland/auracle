@@ -129,18 +129,18 @@ function tally(reasons) {
   return t;
 }
 
-/** What a generation that kept children says at its end, as it was before
- *  #786: the sounds it replaced by name (`made`, main.js `madeRoom`, a sentence
- *  with a leading space or ""), and `dropped` children bred and replaced at
- *  the end too. The maintainer approved a counts-only wording for it
- *  (*Generation 3: 4 new sounds, 4 replaced.*) on the footing that WHAT
- *  HAPPENED? opens the list of what was replaced. It does not (the button is
- *  offered once, and starts a tour step), so the names stay here. */
-export function generationLanded(gen, kept, { stopped = false, made = "", dropped = 0 } = {}) {
-  const below = dropped ? ` (${dropped} more ${dropped === 1 ? "was" : "were"} bred, then replaced)` : "";
-  return stopped
-    ? `Generation ${gen} stopped: ${count(kept, "new sound")} kept, at the top of the pool${below}.${made}`
-    : `Generation ${gen}: ${count(kept, "new sound")} in the pool${below}.${made}`;
+/** What a generation that kept children says at its end, by count:
+ *  *Generation 3: 4 new sounds, 4 replaced.* (`stopped`: *Generation 3,
+ *  stopped: …*; `away`, the generation that ended as the session came back:
+ *  *While you were away: …*). `kept` is the children now in the pool, and
+ *  `replaced` the older sounds they displaced; with none replaced the second
+ *  half is left out. A child bred and replaced in the same generation is in
+ *  neither (the bank says how many under NEW: `belowNote`). The names of what
+ *  was replaced are in the pool's REPLACED fold, which the message's WHAT
+ *  HAPPENED? button opens. */
+export function generationLanded(gen, kept, replaced, { stopped = false, away = false } = {}) {
+  const head = away ? "While you were away" : stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`;
+  return `${head}: ${count(kept, "new sound")}${replaced ? `, ${replaced} replaced` : ""}.`;
 }
 
 /** A generation whose children were all replaced at its end. `n` were bred.

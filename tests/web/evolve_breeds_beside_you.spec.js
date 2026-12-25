@@ -288,10 +288,11 @@ test("EVOLVE POOL breeds beside you: children land in order at the top of the ba
   const retired = refined.retired || [];
   console.log(`receipt: ${receipt} (retired ${JSON.stringify(retired)})`);
   expect(receipt).toBeTruthy();
-  // It counts the children kept, names what they replaced, and only now did
-  // those leave the bank.
+  // It counts the children kept and the sounds they replaced (the names are in
+  // the pool's Replaced list), and only now did those leave the bank.
   expect(receipt).toContain(`Generation ${refined.status.generation}: ${survivors.length} new sound`);
-  if (retired.some((id) => !born.includes(id))) expect(receipt).toMatch(/it could: [^.]*\S\./);
+  const replacedN = retired.filter((id) => !born.includes(id)).length;
+  expect(receipt).toBe(`Generation ${refined.status.generation}: ${survivors.length} new sound${survivors.length === 1 ? "" : "s"}${replacedN ? `, ${replacedN} replaced` : ""}.`);
   for (const id of retired) expect(after).not.toContain(id);
   await expect(page.locator("#job-slot")).toBeHidden();
   // ⚡'s turn: the generation is over.
@@ -386,10 +387,10 @@ test("stop ends with what's bred, and replaced patches leave only then", { tag: 
   for (const id of refined.retired) expect(ids).not.toContain(id);
   const receipt = await app.toast(/^Generation \d+/, { since: mark, timeout: 15_000 });
   console.log(`receipt: ${receipt}`);
-  expect(receipt, "the receipt does not say it was stopped").toMatch(/^Generation \d+ stopped/);
+  expect(receipt, "the receipt does not say it was stopped").toMatch(/^Generation \d+,? stopped/);
   // It counts what stayed: a child can rank below the rest and be retired.
   const kept = born.filter((id) => !refined.retired.includes(id));
-  if (kept.length) expect(receipt).toContain(`stopped: ${kept.length} new sound`);
+  if (kept.length) expect(receipt).toContain(`, stopped: ${kept.length} new sound`);
   await expect(page.locator("#job-slot")).toBeHidden();
   // Children that land after the stop are nobody's: nothing more arrives,
   // over the five seconds it was always watched (a walk on the farm lands
