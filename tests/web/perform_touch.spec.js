@@ -132,5 +132,5 @@ test("on a touch screen PEEK held with a finger plays B", { tag: "@slow" }, asyn
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.keyboard.up("a");
   await page.locator("[data-pad=pass]").tap();
-  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick for what you had.");
+  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.");
 });

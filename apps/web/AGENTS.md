@@ -101,7 +101,9 @@ comment costs a player nothing.
   rack never rebuilds a knob under a held pointer.
 - **Toasts follow the lane's rules** (the comments in `toasts.js`). They stand
   on the header's line and nothing on a level makes room for one; a toast's
-  words are two short lines on a phone. A later
+  words are two short lines on a phone, which `tests/message-lines.test.mjs`
+  counts for every message the code writes (a new one over two lines at 375 px
+  fails it, or is listed there with its reason). A later
   word on the same thing replaces the earlier one (`replace: key`), a refusal
   says why and jumps the queue (`urgent`), and an undo retires the receipt of
   what it undid. A confirmation must not queue behind stale news. A toast

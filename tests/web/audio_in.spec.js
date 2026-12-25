@@ -207,7 +207,7 @@ test("the browser is asked for an input only when AUDIO IN is added", async ({ p
   await placeAudioIn(page);
   await expect.poll(() => calls(page), { timeout: 10_000 }).toBe(1);
   // On screen while the question is, not queued behind the sound's news.
-  await expect(page.locator(".toast-msg").first()).toContainText("AUDIO IN asks the browser for a microphone or an interface", { timeout: 2_000 });
+  await expect(page.locator(".toast-msg").first()).toContainText("The browser will ask for your microphone", { timeout: 2_000 });
   await app.engine((timeout) => expect(lane(page)).toBeVisible({ timeout }), { ms: 30_000 });
   await expect(lane(page).locator(".ain-dev-text")).toHaveText("asking…");
   await shot(page, "permission-ask");
@@ -230,7 +230,7 @@ test("a refused input keeps AUDIO IN in the patch, silent, and ASK AGAIN asks ag
   await openPreset(page, app, "Glass Pad");
   await page.evaluate(() => { window.__pwMic.refuse = true; });
   await placeAudioIn(page);
-  await app.toast("The browser was refused the input, so AUDIO IN stays in the patch, silent.", { timeout: 15_000 });
+  await app.toast("The microphone was refused. Allow it, then press ASK AGAIN.", { timeout: 15_000 });
   // The module stays, says why it has no input, and offers to ask again.
   await app.engine((timeout) => expect(lane(page)).toHaveAttribute("data-state", "refused", { timeout }), { ms: 30_000 });
   await expect(page.locator("#rack-svg g.mod-group[data-kind='audio_in']")).toHaveCount(1);
@@ -324,7 +324,7 @@ test("the input is heard with no key down once MONITOR is on, and not at all whi
   // says to use headphones.
   await mon.click();
   await expect(mon).toHaveAttribute("aria-pressed", "true");
-  await app.toast("Use headphones, or the speakers feed back into the microphone.", { timeout: 20_000 });
+  await app.toast("Use headphones, or the speakers feed back.", { timeout: 20_000 });
   await expect.poll(() => loudest(page, 440, 600), { timeout: 15_000 }).toBeGreaterThan(-60);
   const on = await loudest(page, 440, 1500);
   await plateShot(page, "monitor-on");
@@ -370,7 +370,7 @@ test("the first listen captures a clip of that input, and the engine measures it
   await expect.poll(async () => (await state(page)).captures, { timeout: 15_000 }).toEqual({ 0: "rolling" });
   await expect(lane(page).locator(".ain-clip")).toHaveClass(/\bon\b/);
   await expect(page.locator(".toast-msg").first())
-    .toHaveText("Capturing 6 s of Fake Mic A as the clip the model hears it through…", { timeout: 2_000 });
+    .toHaveText("Capturing 6 s from Fake Mic A…", { timeout: 2_000 });
   await expect.poll(() => clips(page), { timeout: 20_000 }).toBe(1);
   const sent = await page.evaluate(() => window.__pwClips[0]);
   const rate = await page.evaluate(() => window.__aur.audioCtx.sampleRate);
@@ -420,7 +420,7 @@ test("each input's first listen captures its own clip, and a module's NEW CLIP c
   // 1 keeps the one it has.
   await page.evaluate(() => window.__pwLevel("mic-b", true));
   await expect(page.locator(".toast-msg").first())
-    .toHaveText("Capturing 6 s of Fake Interface B as the clip the model hears it through…", { timeout: 15_000 });
+    .toHaveText("Capturing 6 s from Fake Interface B…", { timeout: 15_000 });
   await expect(meterOnly.locator(".ain-clip")).toHaveClass(/\bon\b/);
   await shot(page, "clip-each-input-rolling");
   const two = await app.reply("audition_clip", { where: { ok: true, slot: 1 }, timeout: 40_000 });
@@ -436,8 +436,8 @@ test("each input's first listen captures its own clip, and a module's NEW CLIP c
   const said = (await app.toasts()).length;
   await expect(meterOnly.locator(".ain-clip")).not.toHaveClass(/\boff\b/);
   await meterOnly.locator(".ain-clip").click();
-  await app.toast("The next 6 s of Fake Interface B become the clip", { since: said });
-  await app.toast("Capturing 6 s of Fake Interface B as the clip the model hears it through…", { since: said, timeout: 15_000 });
+  await app.toast("The clip starts when Fake Interface B hears you.", { since: said });
+  await app.toast("Capturing 6 s from Fake Interface B…", { since: said, timeout: 15_000 });
   const again = await app.reply("audition_clip", { where: { ok: true, slot: 1 }, after: t0, timeout: 40_000 });
   expect(await clipSlots(page)).toEqual([0, 1, 1]);
   expect(again.clips[1].id, "NEW CLIP captured nothing new for input 2").not.toBe(two.clips[1].id);
@@ -532,7 +532,7 @@ test("an unplugged input silences its module and says so, and plays again when i
   await expect.poll(() => loudest(page, 440, 600), { timeout: 15_000 }).toBeGreaterThan(-60);
 
   await page.evaluate(() => window.__pwUnplug("mic-a"));
-  await app.toast("Fake Mic A was unplugged, so AUDIO IN is silent until it’s back.", { timeout: 20_000 });
+  await app.toast("Fake Mic A was unplugged, so AUDIO IN is silent.", { timeout: 20_000 });
   await expect(lane(page)).toHaveAttribute("data-state", "unplugged");
   await expect(lane(page).locator(".ain-dev-text")).toHaveText("1 · Fake Mic A · unplugged");
   expect(await page.evaluate(() => window.__pwLiveTracks())).toEqual({});

@@ -326,7 +326,7 @@ test("trim: a remark about the player's sounds is never cut, nor counted against
 test("trim: with no plain remark waiting it cuts the undo nearest the front, passing over a remark about the player's sounds", (t) => {
   const l = setup(t);
   l.say("live");
-  const preset = "Opened the preset as First Bass. It replaced the lowest-rated sound it could: Tine.";
+  const preset = "Opened First Bass. It replaced Tine.";
   l.say(preset, { bank: true });
   for (const n of [1, 2, 3, 4]) l.say(`undo ${n}`, { undo: () => {} });
   assert.deepEqual(l.waiting(), [preset, "undo 2", "undo 3", "undo 4"]);
@@ -348,7 +348,7 @@ test("stale: a plain remark still goes stale beside a remark about the player's 
 
 // #129. Measured on a fast machine (bank_kept.spec.js): the warm start's
 // result was on screen, then "Saved …", "Kept … as new. It replaced …" and
-// "Opened the preset as …. It replaced …" were said 1.7, 2.3 and 3.0 s after
+// "Opened …. It replaced …" were said 1.7, 2.3 and 3.0 s after
 // it, each a plain remark. The last reached the head of the queue 10.5 s
 // after it was said, and was dropped as stale: the player was never told
 // which sound the preset replaced.
@@ -360,7 +360,7 @@ test("a remark about the player's sounds waits its turn behind other remarks, ho
   l.wait(600);
   l.say("Kept Noisy Pluck as new. It replaced the lowest-rated sound it could: Woodblock.", { bank: true });
   l.wait(700);
-  const replaced = "Opened the preset as First Bass. It replaced the lowest-rated sound it could: Tine.";
+  const replaced = "Opened First Bass. It replaced Tine.";
   l.say(replaced, { bank: true });
   l.wait(REMARK * 3);
   assert.ok(REMARK * 3 - 3000 > TOAST_STALE_MS, "it waited longer than the stale age");
@@ -431,10 +431,10 @@ test("replace: a remark about the player's sounds still takes the place of an ea
 // (`replace: "evolve-from"`), and took that toast and its button down at once.
 test("urgent: a refusal on its key interrupts a remark about the player's sounds; it comes back with its button and a fresh window", (t) => {
   const l = setup(t);
-  const bred = "⚡ bred Glass 2 from Glass Pad: it’s at the top of the pool, and your edits are still open. It replaced the lowest-rated sound it could: Tine.";
+  const bred = "⚡ bred Glass 2. It’s at the top of the pool. It replaced Tine.";
   l.say(bred, { undo: () => {}, undoLabel: "open it", replace: "evolve-from", bank: true });
   l.wait(3000);
-  const refused = "⚡ didn’t start: EVOLVE POOL is breeding a generation. Press ⚡ again when it finishes.";
+  const refused = "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it.";
   l.say(refused, { urgent: true, replace: "evolve-from" });
   assert.equal(l.onScreen(), refused);
   assert.deepEqual(l.waiting(), [bred]);
@@ -456,10 +456,10 @@ test("urgent: a refusal on its key leaves a waiting remark about the player's so
   const pick = "Picked Glass Pad over Soft Wash.";
   l.say(pick, { undo: () => {}, replace: "vote" });
   l.wait(1000);
-  const bred = "⚡ bred Glass 2 from Glass Pad: it’s at the top of the pool, and your edits are still open. It replaced the lowest-rated sound it could: Tine.";
+  const bred = "⚡ bred Glass 2. It’s at the top of the pool. It replaced Tine.";
   l.say(bred, { undo: () => {}, undoLabel: "open it", replace: "evolve-from", bank: true });
   l.wait(1000);
-  const refused = "⚡ didn’t start: EVOLVE POOL is breeding a generation. Press ⚡ again when it finishes.";
+  const refused = "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it.";
   l.say(refused, { urgent: true, replace: "evolve-from" });
   assert.equal(l.onScreen(), refused);
   assert.deepEqual(l.waiting(), [pick, bred]);
@@ -472,7 +472,7 @@ test("urgent: a refusal on its key leaves a waiting remark about the player's so
   assert.deepEqual(l.shown, [pick, refused, pick, bred]);
 });
 
-// "Opened the preset as … It replaced Tine." waits behind a pick's undo, and
+// "Opened First Bass. It replaced Tine." waits behind a pick's undo, and
 // three cuts follow (each an undo and a remark about the player's sounds).
 // The trim, finding no plain remark, cut the one nearest the front: the
 // preset's.
@@ -480,7 +480,7 @@ test("trim: a remark about the player's sounds waiting behind an undo isn't cut 
   const l = setup(t);
   const pick = "Picked Glass Pad over Soft Wash.";
   l.say(pick, { undo: () => {}, replace: "vote" });
-  const preset = "Opened the preset as First Bass. It replaced the lowest-rated sound it could: Tine.";
+  const preset = "Opened First Bass. It replaced Tine.";
   l.say(preset, { bank: true });
   const cuts = ["Bell Jar", "Soft Wash", "Glass Rain"].map((n) => `Cut ${n}. It won’t be dealt again.`);
   for (const c of cuts) l.say(c, { undo: () => {}, bank: true });

@@ -64,8 +64,7 @@ the screen.
 
 When you press it, PERFORM opens on your first pick, and **Taught**, in
 **⋯** at the end of the header, reads 18. The toast says what happened: *Your three taught it 18
-picks, so it starts out pointed at you. Your three are saved, and Glass Pad is
-under your fingers.*
+picks. Glass Pad is in your hands.*
 
 Your three are **saved**, so no generation will replace them. They take 3 of
 your 10 save slots; release any of them from its row if you want the room.

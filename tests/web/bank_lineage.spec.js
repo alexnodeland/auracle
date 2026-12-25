@@ -766,7 +766,8 @@ test("a generation's children land in New with their seed and what changed, and 
     status: { ...s.status, generation: gen },
     born: [kidA, kidB], reasons: ["no_move"], retired: [...gone, kidB], stopped: false, bench: null,
   });
-  // Its toast says what joined and what it replaced.
+  // Its toast says what joined and what it replaced, by name (WHAT HAPPENED?
+  // does not lead to the Replaced list, so the toast keeps the names).
   const said = await app.toast(`Generation ${gen}: 1 new sound in the pool (1 more was bred, then replaced).`, { since: mark });
   for (const id of gone) expect(said).toContain(nameOf(id));
   // New holds the child kept; the one replaced is counted under it.

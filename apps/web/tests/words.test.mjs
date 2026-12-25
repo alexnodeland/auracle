@@ -11,6 +11,8 @@ import {
   taughtSentence,
   kindsInLog,
   emptyGeneration,
+  generationLanded,
+  generationNoneRated,
   evolveRefusal,
   series,
   leanSentence,
@@ -175,7 +177,7 @@ test("a taste file's log is counted by kind", () => {
 
 test("a generation whose children were refused says so, not that no move was accepted", () => {
   const s = emptyGeneration(4, ["not_admitted", "not_admitted", "not_admitted"]);
-  assert.equal(s, "Generation 4: 3 were bred, but none rated above the sounds they would replace.");
+  assert.equal(s, "Generation 4: none of the 3 rated above what it would replace.");
   assert.ok(!/no move was accepted/.test(s));
   // The bar is the sound it would replace, never the parent.
   assert.ok(!/parent/.test(s));
@@ -185,7 +187,7 @@ test("a generation whose children were refused says so, not that no move was acc
 
 test("a generation whose walks came back unchanged says that, and what to try", () => {
   assert.equal(emptyGeneration(3, Array(10).fill("no_move")),
-    "Generation 3: every walk came back unchanged. A few more picks, or ⚡ on a sound you like, gives the next one a direction.");
+    "Generation 3 changed nothing. Pick more pairs, then retry.");
 });
 
 test("a generation that bred only sounds the pool holds says that", () => {
@@ -201,7 +203,7 @@ test("a mixed generation counts each outcome, in one sentence", () => {
 
 test("a generation that could not start from its seeds says how to fix it", () => {
   assert.equal(emptyGeneration(7, ["outside_support", "outside_support"]),
-    "Generation 7: nothing could be bred, because every seed it picked has a knob on its stop or is deeper than the model scores. Nudge those knobs off their stops.");
+    "Generation 7 bred nothing: knobs on their stops, or patches too deep.");
 });
 
 test("a stopped generation counts only the walks that came back, never \"every walk\"", () => {
@@ -219,6 +221,17 @@ test("a stopped generation counts only the walks that came back, never \"every w
   for (const r of [["no_move"], ["outside_support"], ["no_move", "duplicate"]]) {
     assert.ok(!/every walk|every seed/.test(emptyGeneration(5, r, { stopped: true })));
   }
+});
+
+test("a generation that kept children says counts only, whose names are in the pool's Replaced list", () => {
+  assert.equal(generationLanded(3, 4), "Generation 3: 4 new sounds in the pool.");
+  // The names stay in the toast while WHAT HAPPENED? does not lead to them.
+  const made = " It replaced the 2 lowest-rated sounds it could: Soft Wash and Tin Bell.";
+  assert.equal(generationLanded(3, 4, { made, dropped: 2 }), `Generation 3: 4 new sounds in the pool (2 more were bred, then replaced).${made}`);
+  assert.equal(generationLanded(3, 1, { made, stopped: true }), `Generation 3 stopped: 1 new sound kept, at the top of the pool.${made}`);
+  assert.equal(generationNoneRated(3, 4), "Generation 3: none of the 4 rated above what it would replace.");
+  // One child and a stopped one keep a sentence of their own: "none of the 1" is not English.
+  assert.equal(generationNoneRated(3, 1), "Generation 3: 1 was bred, but it didn’t rate above the sound it would replace, so the pool is as it was.");
 });
 
 test("a stopped generation that bred nothing says the pool is as it was, unless something was replaced", () => {
@@ -256,14 +269,16 @@ test("every generation outcome is at most two sentences, in the voice", () => {
 
 test("⚡'s refusals name the sound and the true bar", () => {
   const s = evolveRefusal("not_admitted", "Glass Pad");
-  assert.equal(s, "⚡ bred a new sound from Glass Pad, but it didn’t pass the vet or rate above the sound it would replace. Try again.");
+  assert.equal(s, "⚡ bred a sound that failed the vet or rated too low. Try again.");
   assert.ok(!/parent/.test(s));
   assert.match(evolveRefusal("duplicate", "Glass Pad"), /already holds/);
-  assert.match(evolveRefusal("no_move", "Glass Pad"), /came back unchanged/);
+  assert.equal(evolveRefusal("no_move", "Glass Pad"), "Glass Pad came back unchanged. Try again, or loosen some locks.");
+  assert.equal(evolveRefusal("no_move", null), "⚡ came back unchanged. Try again, or loosen some locks.");
+  assert.equal(evolveRefusal("outside_support", "Glass Pad"), "⚡ can’t start: a knob is on its stop, or the patch is too deep.");
   assert.match(evolveRefusal("unknown_seed", "Glass Pad"), /^Glass Pad isn’t in the pool any more/);
   // With everything locked and no empty slot, going again can't help: only a
   // walk that found nothing says so, and every other reason keeps its words.
-  assert.equal(evolveRefusal("no_move", "Glass Pad", { full: true }), "No empty modulation slot to add to. Unlock a knob or a module, then try again.");
+  assert.equal(evolveRefusal("no_move", "Glass Pad", { full: true }), "No empty modulation slot. Unlock a knob or a module first.");
   for (const r of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted"]) {
     assert.equal(evolveRefusal(r, "Glass Pad", { full: true }), evolveRefusal(r, "Glass Pad"));
   }
@@ -748,11 +763,12 @@ test("CAPTURE says how long its take is, and what recording did, in the voice", 
   // nothing was recorded or changed.
   assert.deepEqual(Object.keys(TAKE_ERRORS).sort(), ["failed", "no_capture"]);
   for (const s of Object.values(TAKE_ERRORS)) assert.match(s, /nothing (was recorded|changed)/);
-  // An input that didn't open says so, and that nothing was recorded.
+  // An input that didn't open says what to do about RECORD (and the one with
+  // nothing to do, that nothing was recorded).
   for (const s of Object.values(TAKE_INPUT)) {
     voiced(s);
     assert.ok(s.split(/[.…] /).length <= 2, s);
-    assert.match(s, /nothing was recorded/);
+    assert.match(s, /RECORD|nothing was recorded/);
   }
   assert.match(TAKE_INPUT.refused, /refused/);
 });

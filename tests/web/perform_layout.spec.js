@@ -191,7 +191,7 @@ test("Blend shows only while B holds an offer, and PASS passes on B without grow
   await pass.click();
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
   await expect(slot).toBeHidden();
-  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick for what you had.");
+  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.");
   // No offer was asked for: a pass, not a Next (an offer is asked in the
   // press itself, so none by now is none).
   expect(await asked(app), "PASS grows nothing").toBe(before);

@@ -3115,6 +3115,12 @@ one came and each time the page changed under it. A small phone has no such
 spot (#517, #604), and one toast cost 150 to 190 measured boxes and 3 to 14
 layouts.
 
+A message is held to two lines at 375 px by `apps/web/tests/message-lines.test.mjs`:
+the width of its words, a character at a time in the toast's font, wrapped in the
+widest place a phone gives it (the `line` row below), for every message the
+source writes in a `note(`, and the sentences words.js builds. It is not a
+browser's count, and is held to the page's in the comment that opens it.
+
 `placesOn` in toast-view.js (pure, unit-tested) says which stretches of the line
 a toast may have, from the least it covers to the most, over the line as
 `stretch` in header.js finds it, and `place` takes the first that holds the

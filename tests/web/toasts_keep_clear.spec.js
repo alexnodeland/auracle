@@ -115,7 +115,9 @@ const receipt = (page) => page.locator("#toasts .toast:not(.out)", { hasText: /^
  *  the engine's own. */
 const say = (app, words) => app.inject({ type: "engine_error", request: "a test", message: words });
 const SAID = "a test";
-/** The longest the app says: ⚡ refused, with the sound's name. */
+/** Longer than any message the app says now (the longest fits two lines at
+ *  375 px: apps/web/tests/message-lines.test.mjs), so that the toast must grow. It was
+ *  ⚡ refused, with the sound's name. */
 const LONGEST = "a knob is on its stop, or the patch is deeper than the model scores. Nudge a knob off its stop, or take a module out, and try again.";
 
 /** A generation that began and has not ended: its request never reaches the
