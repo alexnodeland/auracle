@@ -197,8 +197,8 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   // of those waits for. Held to what they import by
   // tests/start-files.test.mjs, which names one that is missing.
   var files = (
-    "audio-in bank-find cables clips deal dom faces guide hand ink keybed knobs layout levels live-face live-paint marks modules num " +
-    "params patch reach refit shell shipped-faces strain support takes taps taste taste-geom toasts tree unkept vessel warm words"
+    "audio-in bank-find cables clips deal dom faces guide hand ink job-slot jobs keybed knobs layout levels live-face live-paint marks modules num " +
+    "params patch reach refit shell shipped-faces strain support takes taps taste taste-geom toast-view toasts tree unkept vessel warm words"
   ).split(" ");
   var start = function (build) {
     if (window.__aurStart.failed()) return; // the stylesheet was lost
@@ -299,10 +299,10 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
          `sheets`). Hidden wherever the bank has its own column. -->
     <button class="bank-btn" id="bank-btn" type="button" aria-controls="bank" aria-expanded="false" aria-label="The bank: your sounds" title="The bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></button>
     <!-- The wordmark and its lamp. The lamp is lit exactly while the model
-         works (a generation, ⚡, a refit): main.js, `renderJobSlot`, which
+         works (a generation, ⚡, a refit): job-slot.js, `renderJobSlot`, which
          also gives it the job's words as its title. The word goes to
          PERFORM, the level at rest. Where the job slot has no room for the
-         job's words and its STOP (a phone held upright: main.js
+         job's words and its STOP (a phone held upright: job-slot.js
          `fitJobSlot`'s ⚡ alone, or nothing), the lit lamp is a button too
          (`#lamp-btn`, 44 px, over the lamp and the end of the word, out of
          the flow, so nothing moves as it comes and goes): it opens the job
@@ -329,7 +329,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
          level's name and the sound in hand, so at rest the bar is the
          mock's. Not a live region: its estimate changes every second. Where
          the bar has no room for its words it shows a word or its mark
-         (`job-short`, main.js `fitJobSlot`), or, with room for neither,
+         (`job-short`, job-slot.js `fitJobSlot`), or, with room for neither,
          stands aside for the wordmark's lamp; `job-text` keeps the words
          for a screen reader. Its mark alone, or the lamp, has no stop: the
          slot's title names the one the job keeps elsewhere, and the lit
@@ -1116,7 +1116,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
 </div>
 
 <!-- The job sheet (#521): the lit lamp's, where the menu bar has no room
-     for the job's words and its STOP (main.js `setJobSheet`). Under the bar,
+     for the job's words and its STOP (job-slot.js `setJobSheet`). Under the bar,
      from the lamp: the job's words, what it is (the slot's tooltip, which a
      touch screen never shows), and STOP while the job can be stopped (the
      slot's own STOP's). A tap elsewhere or Esc closes it, and Esc hands the

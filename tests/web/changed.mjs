@@ -76,6 +76,11 @@ export const MODULES = {
   "apps/web/marks.js": ["bank_lineage", "bank_kept"],
   "apps/web/params.js": ["session_seed"],
   "apps/web/warm.js": ["first_run", "faces", "text_fits"],
+  // What long work runs and the job the menu bar says: a generation, ⚡, a
+  // refit, a file on its way, an edit kept first.
+  "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
+  // The slot that says it, as wide as the bar has room for, and the lamp.
+  "apps/web/job-slot.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
   "apps/web/midi.js": ["midi_announced"],
@@ -91,8 +96,11 @@ export const MODULES = {
   // Both workers open the render cache's store through it, at boot; the
   // fixture writes and reads the store through it too (`reuseRenders`).
   "apps/web/render-store.js": ["faces", "farm_close", "evolve_breeds_beside_you", "evolve_generation_timing", "fixture_renders"],
-  // The toast lane's queue: main.js's `note` hands it every toast.
+  // The toast lane's queue: toast-view.js's `note` hands it every toast.
   "apps/web/toasts.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear"],
+  // A toast on the page and where the lane stands, and the lists of what is on
+  // a level, which the model view's tag keeps clear of too.
+  "apps/web/toast-view.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear", "taste_toast", "model_view_tag"],
   // What waits for the hand: a refit's views over the bank and the maps,
   // and a measurement over PERFORM's controls (`heldOrTouched`).
   "apps/web/hand.js": ["evolve_refit", "taste_marks", "taste_hold", "bank_row", "perform_recentre", "perform_wire_time"],

@@ -488,7 +488,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   letter-spacing: 0.34em;
   margin-right: -0.34em;
 }
-/* The model's lamp: dark amber at rest, lit while it works (main.js,
+/* The model's lamp: dark amber at rest, lit while it works (job-slot.js,
    `renderJobSlot`: a generation, ⚡, a refit), breathing while lit. */
 .lamp {
   width: 9px;
@@ -505,7 +505,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @keyframes listen { 50% { opacity: 0.55; } }
 /* The lit lamp as a button (#521), where the job slot has no room for the
-   job's words and its STOP (main.js `fitJobSlot`, `.hidden` otherwise): a
+   job's words and its STOP (job-slot.js `fitJobSlot`, `.hidden` otherwise): a
    finger's 44 px over the lamp and the end of the word, out of the flow, so
    nothing in the bar moves as it comes and goes, and drawn as nothing but
    its focus ring: the lamp under it is what shows. It opens the job sheet
@@ -572,7 +572,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    than what it holds (#521): it used to shrink for the job slot until ▶
    stood outside it, over TAUGHT. The name keeps to its own measure; what
    gives way for a job is what the level is (`.named`), then the job's words
-   (main.js `fitJobSlot`). */
+   (job-slot.js `fitJobSlot`). */
 .inhand {
   flex: none;
   margin-left: auto;
@@ -787,7 +787,7 @@ body.model-view .model-tag.aside { opacity: 0; }
 .job-slot > .job-text, .job-slot > .job-stop { position: relative; }
 .job-slot .job-text, .job-slot .job-short { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Where the bar has no room for the job's words, a word (`short`) or ⚡'s
-   mark (`icon`), never a word cut short (#521, main.js `fitJobSlot`). The
+   mark (`icon`), never a word cut short (#521, job-slot.js `fitJobSlot`). The
    slot is as wide as what it holds, up to its `max-width`; words longer than
    that have no room either. With room for neither (a phone, a refit), the
    slot stands aside (`none`) and the lamp after the wordmark, lit while the
@@ -823,7 +823,7 @@ body.model-view .model-tag.aside { opacity: 0; }
 @media (max-width: 1240px) { .job-slot { max-width: 270px; } }
 
 /* The job sheet (#521): the lit lamp's, under the menu bar from the lamp
-   (main.js `setJobSheet` places it), in the scope panel's shell. The job's
+   (job-slot.js `setJobSheet` places it), in the scope panel's shell. The job's
    words in the slot's amber mono, what it is, and STOP as the slot draws
    it. Among the popovers (40–45): over the toasts and the bank's sheet,
    under ⌘K's scrim. */
@@ -7039,7 +7039,7 @@ g.performed .knob-value { fill: var(--phos-b); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
 /* Where a level has no other room for a toast (PERFORM on a small phone, or
    with the XY pad or HOW IT WORKS filling the well), the pill gives way
-   while the toast stands over it, its place kept (main.js `laneOverGuide`):
+   while the toast stands over it, its place kept (toast-view.js `laneOverGuide`):
    unseen and out of the pointer's way, its × out of reach, and its step
    still a status a screen reader hears as it comes up (hidden whole, it
    left the accessibility tree, and a step that came up then went unsaid). */
@@ -9147,7 +9147,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* A word on a phone held upright is a banner across the screen, in the
-   free band of the level nearest its foot (main.js `positionToastLane` sets
+   free band of the level nearest its foot (toast-view.js `positionToastLane` sets
    its top, and over a picture its sides): as wide as its words up to the
    screen's, on one or two lines with the action beside them (or under them
    when they need the room). The lane shows one at a time (toasts.js), so no
@@ -9181,7 +9181,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      taller for two characters. */
   .toast:has(> .toast-stack:not(.hidden)) .toast-msg { flex-basis: 9em; }
   /* Where no band of the level holds the banner at its own shape, it is one
-     row (main.js `positionToastLane`'s rungs): its words, two lines at most
+     row (toast-view.js `positionToastLane`'s rungs): its words, two lines at most
      (`.toast-msg`'s clamp above), beside its action rather than over it. */
   .toasts.tight .toast { flex-wrap: nowrap; }
   .toasts.tight .toast-msg { flex: 1 1 0; }
@@ -9189,7 +9189,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .model-tag { max-width: calc(100vw - 2 * var(--s3)); }
 }
 /* On a phone on its side the toast is not a banner: it stands where it is
-   free, as on a desk (main.js `positionToastLane`), as wide as its words up
+   free, as on a desk (toast-view.js `positionToastLane`), as wide as its words up
    to a desk's toast. */
 @media (max-height: 500px) and (max-width: 999px) {
   .toast { max-width: min(360px, 62vw); }
