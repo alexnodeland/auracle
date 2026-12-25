@@ -17,7 +17,7 @@ const PAINT = /(?:^|[;{\s])(background|border(?:-(?:color|width|style|radius))?|
 /** What a screen does say of one, and why that is not its paint. */
 const PLACED = [
   [/\.nextstep$/, "height", "auto"], // its words wrap to two lines on a phone
-  [/\.toast > \.toast-undo$/, "height", "34px"], // over the header on a phone, its words on two lines if they need them
+  [/\.toast\.tight > \.toast-undo$/, "height", "34px"], // over the header on a phone, its words on two lines if they need them
   [/\.keys-pop \.midi-ind$/, "text-transform", "uppercase"], // a caps button there, a status line elsewhere
 ];
 
