@@ -29,15 +29,25 @@ It is kept as you play:
 |---|---|
 | The pool | Every sound in it, with its measurements and where it came from |
 | **SAVED** | Everything you saved |
+| An edit you haven’t kept | The sound it’s an edit of, and the edited patch, with its locks. The next visit opens that sound with the edit on it, as one change: <kbd>⌘Z</kbd> or **UNDO TO AS OPENED** takes it off, and **KEEP AS NEW** keeps it. Keeping it, taking it back, or opening another sound lets it go |
 | Names | The names you gave sounds and styles |
 | The log | Every pick, star, cut, and kept edit |
 | Your taste | What the model learned (its fitted guesses, at most 500), with its standardizer |
 | Layout and settings | Rack positions, the keybed’s size and width, the scope, and which of the catalog's groups are open |
 | **SET ASIDE** | What you unplugged, across reloads |
 | The clips | The seconds of each input AUDIO IN captured for the model, with the session |
-| Takes | Each CAPTURE’s take, with the sound that holds it. A take you record is an edit, kept once you keep the edit as new. A sound kept safe keeps its unreadable take as it was |
+| Takes | Each CAPTURE’s take, with the sound that holds it. A take you record is an edit: until you keep the edit as new it’s saved with that edit, and goes if you leave it. A sound kept safe keeps its unreadable take as it was |
 | Your inputs | Which microphone or interface each AUDIO IN input number means: the browser’s id for it and its name |
 | Taste over time | What the model posted at each of your last 200 moments (picks, stars, cuts, redraws): TASTE’s track and LEARNING’s **REPLAY**. A reset clears it, and a taste file doesn’t carry it |
+
+An edit is saved as each change lands on the sound: let go of a knob, and it’s
+saved a moment later. A sound you keep as new is saved within a few seconds;
+close the page before that, and the edit comes back instead, to keep again.
+What isn’t saved is a change still on its way as you close the page, and an
+edit to a sound that joined the pool only seconds before, or made in the first
+seconds of a first visit. If the sound you were editing is no longer in the
+pool, a later version can’t read the edit, or the engine crashes twice running
+with it open, the edit is lost and the rest of the session is not.
 
 AUDIO IN’s input is played and measured in the tab, and only the clips are
 kept. Monitoring is never kept: it starts off every time.

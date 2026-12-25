@@ -86,6 +86,8 @@ export const MODULES = {
   "apps/web/refit.js": ["evolve_refit", "evolve_truth", "evolve_feedback"],
   // A finger's reach for a lit socket on the rack.
   "apps/web/reach.js": ["phone_fits", "patch_touch", "patch_catalog"],
+  // The bench's edit in the saved record, and its way back at a start.
+  "apps/web/unkept.js": ["patch_unkept"],
   // How much of the keybed a touch screen shows, a white key a finger wide.
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
 };

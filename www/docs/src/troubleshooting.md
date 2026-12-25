@@ -222,7 +222,9 @@ More picks won’t fix that one; moving those knobs will.
 - **KEEP AS NEW is disabled** until you have changed something. Its tooltip
   says *Nothing to keep yet: turn a knob first*.
 - **The edit was refused,** and the toast says why: *That edit to Glass Pad
-  didn’t happen*, then the reason.
+  didn’t happen*, then the reason. As the app opens, *the engine crashed* means
+  it crashed twice running with an edit you hadn’t kept, so this time the sound
+  opened without it.
 - **The rack still shows the sound before.** Reload, and report it.
 
 ## The model isn’t learning
