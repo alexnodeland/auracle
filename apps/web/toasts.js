@@ -46,7 +46,7 @@
 // overtaken, and wrong for one that says a sound joined or left the pool, or
 // was saved or released: that stays true however long it waits, and for a
 // sound that was replaced the toast is the only place the player hears it (it
-// has no row left). On a fast machine "Opened the preset as … It replaced …
+// has no row left). On a fast machine "Opened … It replaced …
 // Tine" was said behind three plain remarks, reached the head of the queue
 // 10.5 s later, and was dropped. A toast given `bank: true` is never dropped
 // for its age, and no other rule of the queue takes it off before it has had

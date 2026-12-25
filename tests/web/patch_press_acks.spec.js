@@ -112,6 +112,6 @@ test("a patch file dropped on the window says it is opening it, by name, until t
   await app.engine(() => expect.poll(() => app.held().then((h) => h.map((x) => x.type)), { timeout: 30_000 }).toEqual(["patch_imported"]));
   await expect(page.locator("#job-text"), "still said while the import is on its way").toHaveText("Opening Dropped Pad…");
   await app.release();
-  await expect.poll(() => app.toasts(), { timeout: 30_000 }).toContainEqual(expect.stringMatching(/^Opened the patch file as /));
+  await expect.poll(() => app.toasts(), { timeout: 30_000 }).toContainEqual(expect.stringMatching(/^Opened (the patch file as |.+ and its layout)/));
   await expect.poll(() => page.evaluate(() => (document.getElementById("job-slot").classList.contains("hidden") ? "" : document.getElementById("job-text").textContent)), { message: "the slot still says the file is opening" }).not.toMatch(/^Opening/);
 });

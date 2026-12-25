@@ -47,7 +47,7 @@ test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow"
   // NEXT: passing on the heard offer, said at once (its undo window runs
   // from then, so it is read before the next offer is waited for).
   await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
-  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick for what you had.", { timeout: 10_000 });
+  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.", { timeout: 10_000 });
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   // It counts once its seven-second undo window has run out, and the engine
   // has recorded it.

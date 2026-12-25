@@ -303,9 +303,8 @@ evolve.*
 A generation can also end with nothing new in the pool. Its toast says why,
 from each walk’s own outcome:
 
-- *Generation 4: every walk came back unchanged.*
-- *Generation 4: 3 were bred, but none rated above the sounds they would
-  replace.*
+- *Generation 4 changed nothing. Pick more pairs, then retry.*
+- *Generation 4: none of the 3 rated above what it would replace.*
 - a count of each, when the walks differ.
 
 [Troubleshooting](../troubleshooting.md#evolution-does-nothing) says what to

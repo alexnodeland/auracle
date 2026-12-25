@@ -255,7 +255,7 @@ test("a search control springs back when let go, and says what letting go will d
   await expect(grit).toHaveAttribute("aria-valuenow", "0.00");
   // A refusal answering the turn: it takes the lane at once, ahead of the
   // preset's own arrival toasts still queued.
-  await expect(page.locator("#toasts")).toContainText("growing a grittier offer instead", { timeout: 5_000 });
+  await expect(page.locator("#toasts")).toContainText("a grittier offer is growing", { timeout: 5_000 });
 });
 
 test("after a pass, Blend comes home", async ({ page, app }) => {
