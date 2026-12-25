@@ -42,12 +42,12 @@ async function held(page, app, { seen = true } = {}) {
 }
 
 /** The generation's end, as the worker posts it: `kid` kept, `gone` replaced. */
-function ends(app, { s, rid, kid }, gone, { gen, stopped = false }) {
+function ends(app, { s, rid, kid, born = [kid] }, gone, { gen, stopped = false }) {
   return app.inject({
     type: "refined", re: rid,
     views: { ...s.views, ranked: s.ranked.filter((r) => !gone.includes(r.id)), lineage: s.lineage || [] },
     status: { ...s.status, generation: gen },
-    born: [kid], reasons: [], retired: gone, stopped, bench: null,
+    born, reasons: [], retired: gone, stopped, bench: null,
   });
 }
 
@@ -159,4 +159,27 @@ test("a generation that ended while the page was away, with no lineage to count 
   for (const id of gone) expect(said).toContain(g.names(id));
   await button(page).click();
   await namesInView(page, gone.map(g.names), gen);
+});
+
+test.describe("a phone, 375 × 547", () => {
+  test.use({ viewport: { width: 375, height: 547 }, hasTouch: true, isMobile: true });
+
+  // The approved wording, with its button, in the widest cases: two digits.
+  for (const [label, gen, stopped] of [["ended", 3, false], ["stopped, two digits", 12, true]]) {
+    test(`a generation's message with its button is two lines (${label})`, async ({ page, app }) => {
+      const g = await held(page, app);
+      const gone = g.ids.slice(-10);
+      const born = g.ids.slice(0, 10);
+      await app.inject({
+        type: "refined", re: g.rid,
+        views: { ...g.s.views, ranked: g.s.ranked.filter((r) => !gone.includes(r.id)), lineage: g.s.lineage || [] },
+        status: { ...g.s.status, generation: gen },
+        born, reasons: [], retired: gone, stopped, bench: null,
+      });
+      await app.toast(`Generation ${gen}${stopped ? ", stopped" : ""}: 10 new sounds, 10 replaced.`);
+      const msg = page.locator("#toasts .toast:has(.toast-undo) .toast-msg");
+      const lines = await msg.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+      expect(lines, "the message with its button takes more than two lines").toBeLessThanOrEqual(2);
+    });
+  }
 });

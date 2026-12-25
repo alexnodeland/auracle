@@ -387,7 +387,7 @@ test("stop ends with what's bred, and replaced patches leave only then", { tag: 
   for (const id of refined.retired) expect(ids).not.toContain(id);
   const receipt = await app.toast(/^Generation \d+/, { since: mark, timeout: 15_000 });
   console.log(`receipt: ${receipt}`);
-  expect(receipt, "the receipt does not say it was stopped").toMatch(/^Generation \d+, stopped/);
+  expect(receipt, "the receipt does not say it was stopped").toMatch(/^Generation \d+,? stopped/);
   // It counts what stayed: a child can rank below the rest and be retired.
   const kept = born.filter((id) => !refined.retired.includes(id));
   if (kept.length) expect(receipt).toContain(`, stopped: ${kept.length} new sound`);

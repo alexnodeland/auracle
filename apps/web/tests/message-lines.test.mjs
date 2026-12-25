@@ -209,7 +209,7 @@ export function writtenMessages() {
       const to = endOfArgument(src, from);
       // A button comes with it where the options give an `undo`.
       const options = m[0].startsWith("text") ? src.slice(to, to + 400) : src.slice(to, closing(src, from - 1));
-      const button = /undoLabel|\bundo\b(?!-)|bankTourOffer|\bopts: (?:undo|\{ undo)/.test(options);
+      const button = /undoLabel|\bundo\b(?!-)|whatHappened|\bopts: (?:undo|\{ undo)/.test(options);
       for (const a of alternatives(src, from, to)) {
         if (a.words && a.text.split(" ").length >= 4) found.push({ file, text: a.text.trim(), button });
       }
