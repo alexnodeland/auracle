@@ -79,6 +79,8 @@ export const MODULES = {
   // What long work runs and the job the menu bar says: a generation, ⚡, a
   // refit, a file on its way, an edit kept first.
   "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
+  // The slot that says it, as wide as the bar has room for, and the lamp.
+  "apps/web/job-slot.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "menu_bar_still", "patch_press_acks", "taste_press_acks"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
   "apps/web/midi.js": ["midi_announced"],
