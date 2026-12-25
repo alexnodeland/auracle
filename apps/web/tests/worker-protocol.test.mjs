@@ -15,7 +15,7 @@
 // source, both ways.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 // The rule the worker names a rack's knobs by, which it imports at `init`
 // (`rackKnobNames`): handed to the lifted `knobNamesOf` as worker.js has it.
 import { rackKnobNames } from "../words.js";
@@ -446,8 +446,9 @@ test("the requests the tap does not wait on are exactly the ones the worker neve
   }
 
   // Every request main sends is one of these, so none falls through
-  // `dispatch` unanswered; and none is the worker's own work.
-  const pages = ["main.js", "perform.js", "patch.js", "explain.js", "takes.js", "audio-in.js", "taste.js", "booth.js", "midi.js"];
+  // `dispatch` unanswered; and none is the worker's own work. They are looked
+  // for in every script but the worker's own, so that a new module's count.
+  const pages = readdirSync(new URL("../", import.meta.url)).filter((f) => f.endsWith(".js") && f !== "worker.js");
   const sent = new Set();
   for (const page of pages) {
     const src = read(`../${page}`);
