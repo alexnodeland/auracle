@@ -174,7 +174,8 @@ step moves what it keeps out of `main.js` before it changes it.
 | 2: the module table, the knobs' units, the cables' routes and words | #690 | Built |
 | 2: the rack's layout, the patch's tree and the structural budget | #690 | Built |
 | 3: the check on a move holds what crosses `host` | #734 | Built |
-| 3 to 6 | #690 | Next |
+| 3: what the header is made of: the job slot and its lamp, the toasts on the page | #690 | Built |
+| 3, the other parts, and 4 to 6 | #690 | Next |
 
 ## As built
 
@@ -242,3 +243,30 @@ step moves what it keeps out of `main.js` before it changes it.
   bench's tree (`nodeAtKey`, `modAtKey`); the shelf's fragments and what they
   are called (`fragLabel`, `fragParamStrip`, `repairFrag`); the outline of a
   module in hand (`ghostModule`).
+
+### Step 3, what the header is made of
+
+- **What runs, and the drawing of it, are two modules.** `jobs.js` is a store
+  with no page: the requests in flight, the files on their way, which job is
+  said and in what words, and its Stop. `job-slot.js` is the part that draws it:
+  the slot, the lamp and the lamp's sheet. Plan-011's step 2a draws a running
+  job another way and says the same of it. 32 statements, 238 lines of code.
+- **The toasts on the page are `toast-view.js`,** beside `toasts.js` and not in
+  it: the queue's rules load in Node with no page, and this side reads the
+  stylesheet as it loads. 38 statements, 367 lines of code.
+- **What crosses.** `jobs.js` is handed six names and gives eight,
+  `job-slot.js` two and three, `toast-view.js` three and five. The toasts also
+  export the six lists of what is on a level (`LANE_CONTROLS` and the rest)
+  for the model view's tag, until that leaves too.
+- **What had to be handed over first.** Two questions asked of the job slot's
+  maps from elsewhere, whether a job's estimate counts down, and where a large
+  face is drawn in its picture. `SHORT_SCREEN` is declared beside `COARSE`: the
+  keybed asks it too, and it is neither part's.
+- `main.js` went from 16,727 lines of code and 299 `let`s to 16,140 and 291. With
+  #764 merged in it is 16,142.
+- **Left: the name of the sound in hand and its ▶** (`paintLiveLabel`,
+  `setLiveLabel`, `refreshNames`, `paintPlayPending`). It reads `livePatchId`,
+  `wb.subjectId`, `playOnSettle`, `renderWaits`, `currentView` and the bank's
+  rows; PERFORM, explain, a recording's file name and an open on its way read
+  its label; and `refreshNames` names EVOLVE's pair as well. Its state is the
+  sound in hand's, so it goes with that store (step 4).
