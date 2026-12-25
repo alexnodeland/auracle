@@ -3118,14 +3118,15 @@ layouts.
 `placesOn` in toast-view.js (pure, unit-tested) says which stretches of the line
 a toast may have, from the least it covers to the most, over the line as
 `stretch` in header.js finds it, and `place` takes the first that holds the
-words on two lines. What each covers is on `<body>` (`data-said`), and the
-stylesheet draws the line for it:
+words on two lines. What each covers is on the header and on `#toasts`
+(`data-said`), and the stylesheet draws the line for it (on `<body>` it had the
+whole page styled again for each toast):
 
 | Over | Where | What it covers |
 | --- | --- | --- |
 | `name` | 600 px and wider | The sound's face and name. As wide as its words, from the capsule's width up to 560 px or Find |
 | `job` | While something runs, and first on a phone held upright | The words of what runs too, to Stop; on a phone held upright with nothing running, the sound's name alone |
-| `line` | A phone held upright | To the line's end, over MODEL and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-stop`) |
+| `line` | A phone held upright | To the line's end, over MODEL and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
 
 - **▶ and Stop are never under it.** Each is a button of its own while the
   capsule it stands in is under a toast: `.header` is over `.toasts` (37 over
@@ -3136,7 +3137,7 @@ stylesheet draws the line for it:
   before the toast goes in (seven boxes, the page's layout as it stands), and the
   toast's own height only where there is a wider place to go to. Nothing on a
   level is measured. It is placed again only as the window changes, as what runs
-  begins, ends or gives up words, and as the bank's sheet opens or closes.
+  begins, ends or gives up words, and as something opens over the line or closes.
 - **A press meant for the line is the line's.** For 300 ms after a toast comes
   (`HOLD_MS`, as for a Stop that has just come up), and for as long as a finger is
   down on the line, its controls take their presses as if the toast weren't there

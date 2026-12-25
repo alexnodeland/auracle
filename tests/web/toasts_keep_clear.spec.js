@@ -60,7 +60,7 @@ const WRONG = ({ words, under, taller, grows }) => {
   const t = toast.getBoundingClientRect(), line = document.getElementById("header").getBoundingClientRect();
   const out = [];
   const name = (e) => (e ? `${e.id ? `#${e.id}` : `.${[...e.classList].join(".")}`} "${(e.getAttribute("aria-label") || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 28)}"` : "nothing");
-  if (toast.classList.contains("fresh") || !("over" in document.body.dataset)) out.push("it has only just come");
+  if (toast.classList.contains("fresh") || !("over" in document.getElementById("header").dataset)) out.push("it has only just come");
   if (t.left < 0 || t.right > innerWidth || t.top < line.top) out.push("it is off the screen");
   if (!grows && !taller && t.bottom > line.bottom) out.push(`it stands ${Math.round(t.bottom - line.bottom)} px under the line`);
   const msg = toast.querySelector(".toast-msg");

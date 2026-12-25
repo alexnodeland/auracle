@@ -101,7 +101,19 @@ export function createToastView(host) {
   // ---------- where it stands ----------
   let shown = null; // the toast on screen
   let stands = ""; // its place, as one string: a place it has already is not a change
-  const sheetOver = () => page.classList.contains("bank-open") || !!holder.closest("dialog");
+  // What it covers, for the stylesheet: on the header, and on the toasts' own
+  // box. Not on <body>, where each would have the whole page styled again.
+  const header = $("header");
+  const mark = (k, v) => {
+    for (const el of [header, holder]) {
+      if (v == null) delete el.dataset[k];
+      else el.dataset[k] = v;
+    }
+  };
+  // What stands over the line: the bank's sheet, ⌘K's list, a lesson, or a sheet
+  // of the header's.
+  const list = $("cmdk"), root = document.documentElement;
+  const sheetOver = () => page.classList.contains("bank-open") || !list.classList.contains("hidden") || root.classList.contains("xl-on") || !!holder.closest("dialog");
 
   /** Stand the toast on the line, in the first of its places (`placesOn`) that
    *  holds its words. Read once: the line before the toast goes in, and then
@@ -116,9 +128,8 @@ export function createToastView(host) {
       holder.style.width = `${to - from}px`;
       holder.style.setProperty("--least", `${least}px`);
       if (stop) holder.style.setProperty("--beside", `${to - stop.left + NEAR}px`);
-      page.dataset.said = over;
-      if (stop) page.dataset.stop = "";
-      else delete page.dataset.stop;
+      mark("said", over);
+      mark("round", stop ? "" : null);
       const now = [over, from, to].join();
       if (i < places.length - 1 && shown.offsetHeight > at.height) continue;
       // Moved under a hand (what runs began or ended): its action waits again.
@@ -134,7 +145,7 @@ export function createToastView(host) {
   /** The line as it was. */
   function uncover() {
     stands = "";
-    for (const k of ["said", "stop", "over"]) delete page.dataset[k];
+    for (const k of ["said", "round", "over"]) mark(k, null);
   }
 
   // A press meant for the line: for a moment after a toast comes (HOLD_MS, a
@@ -152,16 +163,16 @@ export function createToastView(host) {
   function settle() {
     if (!shown || timer || down.size) return;
     shown.classList.remove("fresh");
-    if (!shown.classList.contains("out")) page.dataset.over = "";
+    if (!shown.classList.contains("out")) mark("over", "");
   }
-  $("header").addEventListener("pointerdown", (e) => down.add(e.pointerId), true);
+  header.addEventListener("pointerdown", (e) => down.add(e.pointerId), true);
   for (const lifted of ["pointerup", "pointercancel"]) {
     // Once its click has been heard.
     window.addEventListener(lifted, (e) => { if (down.delete(e.pointerId)) setTimeout(settle, 0); }, true);
   }
 
   // The line changes under a toast with the window, as what runs begins, ends or
-  // gives up words, and as the bank's sheet comes over it. Nothing else on the
+  // gives up words, and as something comes over it or goes. Nothing else on the
   // page moves it.
   window.addEventListener("resize", () => place());
   const slot = $("job-slot");
@@ -173,7 +184,7 @@ export function createToastView(host) {
     was = is;
   });
   line.observe(slot, { attributes: true, attributeFilter: ["class", "data-form"] });
-  line.observe(page, { attributes: true, attributeFilter: ["class"] });
+  for (const el of [page, list, root]) line.observe(el, { attributes: true, attributeFilter: ["class"] });
 
   // A sheet is modal: nothing outside it can be pressed or heard. While one is
   // up the toasts are in it, and in the browser's top layer, so the sheet

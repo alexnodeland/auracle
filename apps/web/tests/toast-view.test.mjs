@@ -29,6 +29,7 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
   const header = page.el("header"), slot = page.el("job-slot", { cls: "hidden", in: header });
   const lane = page.el("toasts");
   page.el("alarm");
+  page.el("cmdk", { cls: "hidden" });
   const at = { booth, line, tall, measured: 0, read: 0 };
   const width = () => parseFloat(lane.style.width);
   const make = page.createElement;
@@ -40,7 +41,10 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
     shows: () => lane.children.map((el) => el.querySelector(".toast-msg").textContent + el.querySelector(".toast-stack").textContent),
     /** Where it stands, and what it stands over. */
     stands: () => [parseFloat(lane.style.left), parseFloat(lane.style.left) + width()],
-    over: () => ({ ...page.body.dataset }),
+    over: () => {
+      assert.deepEqual({ ...lane.dataset }, { ...header.dataset }, "the toast and the line say the same");
+      return { ...header.dataset };
+    },
     press: (id) => page.send("pointerdown", header, { pointerId: id }),
     lift: (id) => page.send("pointerup", page.window, { pointerId: id }),
     wait: (ms) => t.mock.timers.tick(ms),
@@ -205,13 +209,23 @@ test("what runs coming or going under a toast places it again, and its action wa
   assert.equal(el.classList.contains("fresh"), false);
 });
 
-test("under the bank's sheet Stop is out of reach, and a phone's toast has its room too", (t) => {
+test("under the bank's sheet, ⌘K's list or a lesson Stop is out of reach, and a phone's toast has its room too", (t) => {
   const v = setup(t, { line: PHONE_RUNS, tall: () => 60 });
   v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
-  assert.equal("stop" in v.over(), true);
+  assert.equal("round" in v.over(), true);
   v.page.body.classList.add("bank-open");
   v.page.changed();
-  assert.deepEqual([v.over().said, "stop" in v.over()], ["line", false]);
+  assert.deepEqual([v.over().said, "round" in v.over()], ["line", false]);
+  v.page.body.classList.remove("bank-open");
+  v.page.changed();
+  assert.equal("round" in v.over(), true, "and back beside it");
+  for (const [el, cls, up] of [[v.page.getElementById("cmdk"), "hidden", false], [v.page.documentElement, "xl-on", true]]) {
+    el.classList.toggle(cls, up);
+    v.page.changed();
+    assert.equal("round" in v.over(), false, cls);
+    el.classList.toggle(cls, !up);
+    v.page.changed();
+  }
 });
 
 test("a sheet that opens takes the toasts with it, over it, and gives them back as it is put away", (t) => {

@@ -4932,7 +4932,7 @@ body.bank-open .toasts, :is(.warm, .cmdk):not(.hidden) ~ .toasts, html.xl-on .to
 .toast.out { opacity: 0; transform: translateY(-6px); transition: opacity var(--d-move) ease, transform var(--d-move) ease; }
 /* Its presses (toast-view.js `settle`): the line's until it is settled there,
    its action's a moment after it came, and none once it starts to go. */
-body[data-over] .toast { pointer-events: auto; }
+.toasts[data-over] .toast { pointer-events: auto; }
 .toast.fresh .toast-undo, body .toast.out { pointer-events: none; }
 /* Where it is narrow (a phone held upright; beside Stop on a small one on its
    side) its action is at its end, on two lines of its own if it needs them, and
@@ -4942,38 +4942,38 @@ body[data-over] .toast { pointer-events: auto; }
 @container toasts (max-width: 320px) {
   .toast:has(> .toast-undo) { min-height: 40px; }
   .toast > .toast-undo { position: absolute; right: var(--s1); top: 3px; min-width: 56px; max-width: 78px; height: 34px; margin: 0; padding: 0 var(--s1); letter-spacing: 0.05em; white-space: normal; text-align: center; text-wrap: balance; }
-  .toast:has(> .toast-undo) .toast-msg::before, body[data-stop] .toast-msg::before { content: ""; float: right; width: 78px; height: 18px; }
-  body[data-stop] .toast .toast-msg::before { width: calc(var(--beside) - var(--s3)); }
+  .toast:has(> .toast-undo) .toast-msg::before, .toasts[data-round] .toast-msg::before { content: ""; float: right; width: 78px; height: 18px; }
+  .toasts[data-round] .toast .toast-msg::before { width: calc(var(--beside) - var(--s3)); }
 }
-body[data-said="line"] .toast-stack { display: none; } /* there is no room for it */
+.toasts[data-said="line"] .toast-stack { display: none; } /* there is no room for it */
 
 /* The line under a toast. ▶ is a button of its own while the capsule it starts
    is under one, and so is Stop at the end of what runs; with the toast's words
    round it, it stands on the toast. What is covered keeps its place, and shows
    the keyboard's ring over the toast while it has the keyboard. */
-body[data-said] .header { z-index: 37; pointer-events: none; }
-body[data-said] .header :is(button, a) { pointer-events: auto; }
-body[data-over] #sound-btn, body[data-over][data-said="line"] :is(#model-btn, #more-btn) { pointer-events: none; }
-body[data-said] #inhand, body:is([data-said="job"], [data-said="line"]) #job-slot, body[data-said="line"] :is(#model-btn, #more-btn) {
+.header[data-said] { z-index: 37; pointer-events: none; }
+.header[data-said] :is(button, a) { pointer-events: auto; }
+.header[data-over] #sound-btn, .header[data-over][data-said="line"] :is(#model-btn, #more-btn) { pointer-events: none; }
+.header[data-said] #inhand, .header:is([data-said="job"], [data-said="line"]) #job-slot, .header[data-said="line"] :is(#model-btn, #more-btn) {
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-color: transparent;
   box-shadow: none;
 }
-body[data-said] :is(#sound-btn > *, #live-wait), body:is([data-said="job"], [data-said="line"]) #job-slot > :not(#job-stop), body[data-said="line"] :is(#model-btn, #more-btn) > * { opacity: 0; animation: none; }
-body[data-said] #inhand-play, body[data-said="job"] #job-stop::before {
+.header[data-said] :is(#sound-btn > *, #live-wait), .header:is([data-said="job"], [data-said="line"]) #job-slot > :not(#job-stop), .header[data-said="line"] :is(#model-btn, #more-btn) > * { opacity: 0; animation: none; }
+.header[data-said] #inhand-play, .header[data-said="job"] #job-stop::before {
   background: var(--float-fill) border-box;
   -webkit-backdrop-filter: var(--float-blur);
   backdrop-filter: var(--float-blur);
   box-shadow: 0 0 0 1px var(--float-edge), var(--float-cast);
 }
-body:is([data-said="job"], [data-said="line"]) #job-stop { position: relative; border-color: transparent; }
-body[data-said="job"] #job-stop::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(1px - var(--s3)) 0 -3px; border-radius: 999px; }
-body[data-stop] #job-stop::before { content: ""; position: absolute; inset: 5px calc(1px - var(--s3)) 5px -1px; border: solid var(--white-18); border-width: 0 1px; }
-body:is([data-said="job"], [data-said="line"]) #job-stop::after { inset: -5px calc(-1 * var(--s3)) -5px 0; }
+.header:is([data-said="job"], [data-said="line"]) #job-stop { position: relative; border-color: transparent; }
+.header[data-said="job"] #job-stop::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(1px - var(--s3)) 0 -3px; border-radius: 999px; }
+.header[data-round] #job-stop::before { content: ""; position: absolute; inset: 5px calc(1px - var(--s3)) 5px -1px; border: solid var(--white-18); border-width: 0 1px; }
+.header:is([data-said="job"], [data-said="line"]) #job-stop::after { inset: -5px calc(-1 * var(--s3)) -5px 0; }
 /* The model view's tag in the line's own gap (model-tag.js). */
-body[data-said] .model-tag.in-bar { opacity: 0; }
+.header[data-said] ~ .model-tag.in-bar { opacity: 0; }
 
 /* A condition, not a remark: this stays until it is resolved. */
 .alarm {
