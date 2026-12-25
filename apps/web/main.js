@@ -17291,7 +17291,7 @@ const holeStore = new Map();        // subject key → Set<uid>
 
 /** The node an unplugged socket holds: the grammar's `Silence` leaf, in the
  *  externally tagged form every tree node takes on the wire. No `uid` field —
- *  the engine mints one on the way in (see above). */
+ *  the engine mints one on the way in. */
 function placeholderNode() { return { Silence: {} }; }
 
 /** Is this *tree JSON* node a hole? By kind for a `Silence` leaf, by the uid
@@ -17677,8 +17677,8 @@ function extractModule(key) {
 
 // The rewrites the structure menu's verbs make, on a tree you hold (a clone):
 // each mutates `tree` and returns null, or why it cannot. Shared by the verbs
-// and by "without this module" (`withoutTree`), so the face drawn at OUT for
-// a module's absence is the patch the verb would leave.
+// and by "without this module" (main.js's `withoutTree`), so the face drawn at
+// OUT for a module's absence is the patch the verb would leave.
 
 /** ⋯ › bypass: the module's first input passed straight through to what it
  *  fed (a two-input module keeps that side). */
