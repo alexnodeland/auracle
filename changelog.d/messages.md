@@ -1,4 +1,4 @@
-### Changed: What Auracle says stands in one place, and covers nothing you press
+### Changed: What Auracle says stands in one place, clear of ▶, Stop and what you pick with
 
 - **A toast stands at the top of the screen, in the place of the sound's
   name,** at every level, and the name is back a few seconds later. On a phone

@@ -70,6 +70,9 @@ const WRONG = ({ words, under, taller, grows, side }) => {
   if (t.left < 0 || t.right > innerWidth || t.top < line.top) out.push("it is off the screen");
   const capsule = document.getElementById("inhand").getBoundingClientRect();
   if (side && (Math.abs(t.left - capsule.left) > 1 || t.top < capsule.bottom || t.top > capsule.bottom + 12)) out.push(`it stands ${Math.round(t.left - capsule.left)} px along from the capsule and ${Math.round(t.top - capsule.bottom)} under it`);
+  // Its box is as wide as a toast may be: beside a short one the level has its presses.
+  const box = document.getElementById("toasts");
+  if (side && box.contains(document.elementFromPoint(Math.min(t.right + 6, innerWidth - 2), (t.top + t.bottom) / 2))) out.push("a press beside it is the toasts'");
   if (!side && !grows && !taller && t.bottom > line.bottom) out.push(`it stands ${Math.round(t.bottom - line.bottom)} px under the line`);
   // Its words, by the boxes they are drawn in: a font's own box is a px or two
   // taller than a line of them.

@@ -334,7 +334,7 @@ test.describe("every width", () => {
       forms.push(await page.locator("#job-slot").getAttribute("data-form"));
     }
     // Under 1000 px the places leave the line, and the words have their room.
-    expect(forms.filter((f, i) => f !== forms[i - 1]), "a word or two, its mark, then its words, until a phone's Stop alone").toEqual(["short", "icon", "", "short", "icon"]);
+    expect(forms.filter((f, i) => f !== forms[i - 1]), "a word or two, then its words, until a phone's Stop alone").toEqual(["short", "", "short", "icon"]);
   });
 
   test("Space's wait for an edit is said whole inside the sound's capsule, in the place of the face, its lamp and the name, wherever there is room for its words", async ({ page, app }) => {

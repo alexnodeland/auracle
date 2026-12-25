@@ -113,29 +113,30 @@ show with their lower bounds.
 
 The line across the top: the wordmark and its lamp, the sound you’re playing
 (▶, which is <kbd>Space</kbd>, its face and its name), the [job
-slot](#job-slot) while long work runs, **Find or do anything ⌘K**, the one
-list of every command and every sound ([one
+slot](#job-slot) while long work runs, the bar of [places](#levels) (at the
+foot of a window held upright) and its switch, **Find or do anything ⌘K**, the
+one list of every command and every sound ([one
 space](./levels.md#k-find-anything)), and **⋯**. The sound’s name opens its
 sheet: your stars for it, and **Save**. **⋯** says which level you’re at and
 holds what belongs to it: **Find or do anything**, **The model view**, the
 film of that level once it’s out, and [**Taught**](#taught). On a tablet, and
 on a phone on its side, **MODEL** is a button of its own beside **⋯**, and on
-a window under 1000 px wide the bank’s button comes first and the lamp is on
-the corner of the sound’s face.
+a window under 1080 px wide there is no wordmark and the lamp is on the corner
+of the sound’s face. Under 1000 px the bank’s button comes first (on a phone
+held upright, at the foot).
 
 ### Job slot
 
-The place in the header where long work shows while it runs, just right of
-the sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*), ⚡
-evolve from this, or a refit, with **Stop** at its end where the job can be
-stopped. A line along its foot fills as a generation’s walks come back, and
-the amber lamp is lit exactly while long work runs. Where the header has less
-room it shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone held
-upright ⚡ and **Stop** alone; a refit, a file or an edit you kept is the lit
-lamp alone there. The sheet that opens from the sound’s name says the job’s
-words and what it is, at every size.
-**EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ on PATCH, are
-there too. The words are its tooltip, and a screen reader reads them.
+The place in the header where long work shows while it runs, just right of the
+sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*), ⚡ evolve
+from this, or a refit, with **Stop** at its end where the job can be stopped.
+A line along its foot fills as a generation’s walks come back, and the amber
+lamp is lit exactly while long work runs. Where the header has less room it
+shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone **Stop** alone; a
+refit, a file or an edit you kept is the lit lamp alone there. The sheet that
+opens from the sound’s name says the job’s words and what it is, at every
+size. **EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ on PATCH,
+are there too. The words are its tooltip, and a screen reader reads them.
 
 ### Keep as new
 

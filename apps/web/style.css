@@ -594,8 +594,10 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   .model-btn .mb-word { display: none; }
 }
 
-@media (max-width: 999px) {
-  #bank-btn { display: inline-flex; }
+@media (max-width: 999px) { #bank-btn { display: inline-flex; } }
+/* The wordmark gives what runs the room for its words: with the places on the
+   line, a tablet 1024 px wide had it for the mark alone. */
+@media (max-width: 1079px) {
   .brand { display: none; }
   /* A mark on the face's corner, whatever runs, so the name has its room and
      nothing moves as it lights. Cut out of the face by a ring of the capsule's
@@ -8174,7 +8176,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    what they give with the keys up, so what the model guessed is still on the
    screen after a pick. */
 @media (max-height: 348px) and (max-width: 599px) {
-  html:root { --foot-h: var(--reach); } /* over the phone's own, above */
+  html:root { --foot-h: calc(var(--reach) + env(safe-area-inset-bottom, 0px)); } /* over the phone's own, above */
   .ev-map { display: none; }
   .duel-card { grid-template-rows: minmax(64px, 1fr) auto; }
   .duel-well { min-height: 64px; }

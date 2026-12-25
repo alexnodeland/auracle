@@ -554,9 +554,9 @@ const LEARNING_ROOM = () => {
 // On its side LEARNING was laid out for two columns it no longer draws: its
 // panel was as wide as its heading (306 of 700 px at 844 × 390), its map about
 // 70 px tall there and 13 with the keys up.
-// Under 600 px wide the places have a line of their own at the foot, which with
-// the keys up is 36 px more to scroll.
-for (const [width, height, scrolls, up = scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330, 45], [667, 331, 45], [568, 320, 60, 96]]) {
+// Under 600 px wide the places have a line of their own at the foot, 44 px of
+// the level's height.
+for (const [width, height, scrolls, up = scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330, 45], [667, 331, 45], [568, 320, 64, 104]]) {
   test.describe(`LEARNING on a phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 

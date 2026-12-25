@@ -286,40 +286,44 @@ On a phone held upright:
   keys are arrows (a phone has no Z and X to print).
 
 On a phone on its side, the places, the switch and the keys’ button (a small
-keybed) are at the top, on one line with the sound in hand, and the keys come up
-from the bottom in one row, between the octave's arrows and the volume: an
-octave of them from 721 px across, clear of the phone's notch, each white key at
-least 44 px wide, and on a narrower phone C to B, so every note keeps a key (the
-octave's up arrow goes one further there, for C8). Those are at least 44 px each
-from 676 px across. On a smaller phone they are not: 43 px on one 667 px across
-and 29 px on one 568 px across, where the same phone held upright gives each at
-least 44 px. Switching **ARP** or **SYNC** on takes none of that width: **KEYS
-⋯** lights and says what it is set to under its own name (*arp 1/8*, *120*).
-**KEYS ⋯** rises from the keys with its rows two to a line. **⇕ TALL** leaves
-them one row there, so PERFORM's pads above them stay in reach: it says *Taller
-keys need a taller screen*, and keeps the choice for one. Each level is one
-screen there too, PERFORM and LEARNING with the same tabs (LEARNING's beside its
-title, on all but the smallest). EVOLVE's cards, TASTE's map and LEARNING's
-panel are never squeezed too short to read or press: under 390 px tall (a small
-phone, or a large one with the browser's bars showing) a level scrolls to what
-does not fit. With the keys up, EVOLVE's map and the row under its pair, and
-LEARNING's **COPY AS JSON** and **THE MATH** (with neither open), give up their
-room until the keys go down; both are in ⌘K, behind the magnifying glass,
-meanwhile. On any touch screen every place and half answers a finger over 44 px.
-On a tablet held upright the bar is at the foot of the stage, over the keys,
-which have a row of their own, and on its side at the top. PERFORM keeps its
-controls wide enough that each dial's two ends (*dark · bright*) read on one
-line, its well taking the rest.
+keybed) are at the top, on one line with the sound in hand, and the keys come
+up from the bottom in one row, between the octave's arrows and the volume: an
+octave of them from 721 px across, clear of the phone's notch, each white key
+at least 44 px wide, and on a narrower phone C to B, so every note keeps a key
+(the octave's up arrow goes one further there, for C8). Those are at least 44
+px each from 676 px across. On a smaller phone they are not: 43 px on one 667
+px across and 29 px on one 568 px across, where the same phone held upright
+gives each at least 44 px. Switching **ARP** or **SYNC** on takes none of that
+width: **KEYS ⋯** lights and says what it is set to under its own name (*arp
+1/8*, *120*). **KEYS ⋯** rises from the keys with its rows two to a line. **⇕
+TALL** leaves them one row there, so PERFORM's pads above them stay in reach:
+it says *Taller keys need a taller screen*, and keeps the choice for one. Each
+level is one screen there too, PERFORM and LEARNING with the same tabs
+(LEARNING's beside its title, on all but the smallest). EVOLVE's cards,
+TASTE's map and LEARNING's panel are never squeezed too short to read or
+press: under 390 px tall (a small phone, or a large one with the browser's
+bars showing) a level scrolls to what does not fit. With the keys up, EVOLVE's
+map and the row under its pair, and LEARNING's **COPY AS JSON** and **THE
+MATH** (with neither open), give up their room until the keys go down; both
+are in ⌘K, the first row of **⋯**, meanwhile. On a phone under 600 px wide on
+its side the places are at the foot, as upright, and EVOLVE's map is left out:
+TASTE has it, a tap away. On any touch screen every place and half answers a
+finger over 44 px. On a tablet held upright the bar is at the foot of the
+stage, over the keys, which have a row of their own, and on its side at the
+top. PERFORM keeps its controls wide enough that each dial's two ends (*dark ·
+bright*) read on one line, its well taking the rest.
 
 A toast is in one place at every level: at the top of the screen, beside
 **▶**, in the place of the sound’s name, for four seconds, or seven with an
 undo. The name is back when it goes. It covers no other control, but on a
-phone held upright, where it takes the rest of its line, the switch and **⋯**,
-for its seconds. On a phone on its side, whose line holds the places, it
-stands just under the line, over the top of the level. **▶** stays in reach
-beside it, and so does **Stop** while something runs. A press on its way to
-that line as it comes still does what you meant. Its words are one or two
-lines, and a longer one grows down over the top of the level for its seconds.
+phone, for its seconds: held upright it takes the rest of its line, the switch
+and **⋯**, and on its side, where the line holds the places, it stands just
+under the line, over what is at the top of the level (**SHARE**, **KEEP** and
+**BACK** on PERFORM), and never over EVOLVE’s **PLAY** and **PICK**. **▶**
+stays in reach beside it, and so does **Stop** while something runs. A press
+on its way to that line as it comes still does what you meant. Its words are
+one or two lines, and a longer one grows down over the top of the level for
+its seconds.
 
 A toast shows over what is open too (the bank on a phone, what the sound’s name
 or **⋯** opens, <kbd>⌘K</kbd>), and its undo works there. On a touch screen,

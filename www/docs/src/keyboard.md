@@ -442,7 +442,7 @@ What a key does, a finger does like this:
 |---|---|
 | <kbd>Space</kbd> | **▶** in the header, before the sound in hand |
 | <kbd>A</kbd>–<kbd>L</kbd> and the row above | The keybed (on a phone, the keybed’s own button first) |
-| <kbd>⌘K</kbd> | The magnifying glass in the header, or on a phone held upright the first row of **⋯** |
+| <kbd>⌘K</kbd> | The magnifying glass in the header, or on a phone the first row of **⋯** |
 | Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an EVOLVE card, a bank row or TASTE's map; a tap on **MODEL** keeps it up. On a phone held upright, **The model view** in **⋯** keeps it up |
 | <kbd>←</kbd> / <kbd>→</kbd> in EVOLVE | Swipe card A / B up past a third of its height (or tap its **PICK**) |
 | <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Pinch two fingers on the stage / spread them |
