@@ -40,8 +40,9 @@
 //
 // Where it stands aside its words are still a status. It does so over PATCH
 // wherever the belief line shows, which says what the model makes of the
-// sound, and over PERFORM with the keys up once the first steps are done or
-// where their pill stands over a control.
+// sound, over PERFORM with the keys up once the first steps are done or
+// where their pill stands over a control, and over LEARNING on a small phone
+// on its side.
 const { test, expect, goLevel } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
@@ -177,8 +178,9 @@ const PLACES = [
   { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
   { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
   // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
-  // the line's room beside the deck is 1.4 px more than a Mac's need.
-  { width: 667, height: 331, phone: true, wider: "0.15px", at: SMALL, keys: { ...KEYS, patch: "menu bar|aside" } },
+  // the line's room beside the deck is 1.4 px more than a Mac's need. And
+  // LEARNING's line is beside its tabs, with less room than the tag takes.
+  { width: 667, height: 331, phone: true, wider: "0.15px", at: { ...SMALL, learning: "aside" }, keys: { ...KEYS, patch: "menu bar|aside", learning: "aside" } },
 ];
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 

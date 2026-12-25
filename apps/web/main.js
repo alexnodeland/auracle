@@ -5909,8 +5909,9 @@ window.addEventListener("resize", () => positionToastLane());
 // it does over PATCH, where the belief line, which only this view shows,
 // says what the model makes of the sound; over PERFORM, with no line left or
 // scrolled until its lines are out of sight, once the pill has gone or while
-// it says its closing line; and while the focus is in the line (EVOLVE's *see
-// what changed ▸*), which must not vanish from under it.
+// it says its closing line; over LEARNING on a small phone on its side, whose
+// line beside the tabs is too narrow; and while the focus is in the line
+// (EVOLVE's *see what changed ▸*), which must not vanish from under it.
 //
 // It never stands over a control, a word or a picture (`underTheTag`): it
 // used to stand centered under the bar whatever was there, over KEEP and

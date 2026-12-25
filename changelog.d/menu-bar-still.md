@@ -42,5 +42,6 @@
   past them in a low window), the first steps' pill makes way for it, but
   never while it says its last line. Where nothing can make way, the tag isn't
   shown and MODEL's light says the view is up: on PATCH while the belief line,
-  which only this view shows, says what the model makes of the sound, and on
-  PERFORM then, when the pill can't, or is gone.
+  which only this view shows, says what the model makes of the sound, on
+  LEARNING on a small phone on its side, and on PERFORM then, when the pill
+  can't, or is gone.

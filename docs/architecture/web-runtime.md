@@ -227,30 +227,32 @@ stands aside (`.aside`), unseen and still a status: over PATCH wherever the
 belief line shows, which only this view shows and which says what the model
 makes of the sound; over PERFORM, where no line is left, once the pill has
 gone, or where it stands over the pads (a phone 320 px wide with the keys up)
-or is narrower than the tag (568 × 320); while the focus is in the line
-(EVOLVE's *see what changed ▸*); and between two levels. Where a line is just
-too narrow for it, its LED and some of its padding go first (`.snug`, 23 px:
-at 667 × 331 PERFORM's lines have 1.4 px to spare for a Mac's text, and 3.5
-too few for Linux's). Where its words don't fit whole it leaves the stars and
-the cuts out (`.brief`, `words.modelTagParts`), kept in the status for a
-screen reader. It is placed as the view comes up, as a level is left and as
-the next lands, as a toast comes or goes or the pill's words change, on a
-resize, and a frame after a scroll or after a watched part (`TAG_WATCH`)
-changes size; it takes no pointer, so no hand holds it. It used to stand
-centered under the bar whatever was there: over KEEP and BACK at 1440 × 900,
-PERFORM's CONTROLS at 1280 × 720 and each level's title on a phone.
-`model_view_tag.spec.js` holds it. A hold never ends a tapped view. The timer
-starts in the same capture listener as the level keys, under the same rules (a
-text field and a modal dialog keep ⌥), and any other keydown while it counts
-cancels it, so ⌥↑ never flashes the view; while it counts (and while MODEL is
-pressed, not yet held) MODEL's LED is half-lit (`.arming`), from the keydown,
-so the press shows it was taken (#305); a level key while ⌥ holds the view up
-ends it before moving. ⌥'s keyup, the window's `blur` and Esc end it (Esc any
-view, held or tapped, once nothing nearer took the press: the shell hears Esc
-last, on the window in the bubble phase, and leaves a press a closer used,
-which says so with `preventDefault` or stops it on its way; at every level, a
-bank row's ★, PATCH's chain, PERFORM's well modes, ⌘K's list, the scope and
-picture panels and TASTE's selected point among them). Main does the rest in
+or is narrower than the tag (568 × 320); over LEARNING on a phone on its side
+667 px wide, whose title and line have 246 px beside the three tabs and the
+tag needs 261; while the focus is in the line (EVOLVE's *see what changed ▸*);
+and between two levels. Where a line is just too narrow for it, its LED and
+some of its padding go first (`.snug`, 23 px: at 667 × 331 PERFORM's lines
+have 1.4 px to spare for a Mac's text, and 3.5 too few for Linux's). Where its
+words don't fit whole it leaves the stars and the cuts out (`.brief`,
+`words.modelTagParts`), kept in the status for a screen reader. It is placed
+as the view comes up, as a level is left and as the next lands, as a toast
+comes or goes or the pill's words change, on a resize, and a frame after a
+scroll or after a watched part (`TAG_WATCH`) changes size; it takes no
+pointer, so no hand holds it. It used to stand centered under the bar whatever
+was there: over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720
+and each level's title on a phone. `model_view_tag.spec.js` holds it. A hold
+never ends a tapped view. The timer starts in the same capture listener as the
+level keys, under the same rules (a text field and a modal dialog keep ⌥), and
+any other keydown while it counts cancels it, so ⌥↑ never flashes the view;
+while it counts (and while MODEL is pressed, not yet held) MODEL's LED is
+half-lit (`.arming`), from the keydown, so the press shows it was taken
+(#305); a level key while ⌥ holds the view up ends it before moving. ⌥'s
+keyup, the window's `blur` and Esc end it (Esc any view, held or tapped, once
+nothing nearer took the press: the shell hears Esc last, on the window in the
+bubble phase, and leaves a press a closer used, which says so with
+`preventDefault` or stops it on its way; at every level, a bank row's ★,
+PATCH's chain, PERFORM's well modes, ⌘K's list, the scope and picture panels
+and TASTE's selected point among them). Main does the rest in
 `host.modelViewChanged(on)` (`modelViewChanged`), engine facts only:
 
 - **The bank** redraws through `flipBank` (and holds still under the hand:
