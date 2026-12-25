@@ -7631,6 +7631,7 @@ html.xl-on .alarm { z-index: 62; }
   align-items: center;
   gap: var(--s1);
   height: var(--ctl);
+  margin-bottom: calc(-1 * var(--s1)); /* its line is 32 px: 36 made the rack's frame 4 px less, and the view was fitted again at the first edit */
   padding: 0 3px 0 var(--s3); /* its last button as far from the end as from the edges */
   border: 1px solid var(--phos-a-deep);
   border-radius: 999px;
@@ -8544,7 +8545,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-patch .pt-title { font-size: var(--t-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pt-sub { min-height: 0; }
   .pt-headacts { justify-content: flex-start; flex-wrap: wrap; }
-  .pt-editbar { justify-self: start; }
+  .pt-editbar { justify-self: start; margin-bottom: 0; }
   /* …and packs closer than it does beside the name: it ran past the screen
      on a phone 375 px wide. */
   .tt + .pt-ed-sep { display: none; }
@@ -9738,7 +9739,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .ev-foot .duel-rule { grid-area: rule; white-space: normal; text-wrap: balance; align-self: center; }
   .ev-foot .duel-pred { grid-area: pred; justify-self: start; }
   .ev-foot .duel-pred:empty { display: none; }
-  #lineage-btn { grid-area: lineage; justify-self: end; max-width: 136px; white-space: normal; text-align: left; text-wrap: balance; }
+  #lineage-btn { grid-area: lineage; justify-self: end; width: min-content; white-space: normal; text-align: left; } /* two lines: a no-break space holds the second together */
 }
 
 /* A half-closed control's line on a phone: the arrow and its end's word
@@ -9866,7 +9867,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   /* Its row is tall enough for the edit bar beside it, and for a finger's
      room over it, clear of the acts: the first edit moves nothing under it. */
   .pt-head:has(> .pt-editbar:not([hidden])) { grid-template-areas: "cap next acts" "title next acts" "sub sub edit"; }
-  .pt-editbar { align-self: end; }
+  .pt-editbar { align-self: end; margin-bottom: 0; }
   .pt-sub { min-height: 40px; }
   /* …and the bar says it is edited, so the name doesn't take a second line
      to. */
@@ -10229,13 +10230,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    px wide with no notch. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-left, .pf-right { container: pf-column / inline-size; }
-  .pf-actions { margin-right: 0; }
+  .pf-actions { gap: 0; margin-right: 0; }
   .pf-actions .btn { padding: 0 var(--s1); }
   @container pf-column (max-width: 355.5px) {
     .pf-ctlhead { gap: var(--s1); }
     .pf-ctlhead .lv-panes { min-width: max-content; }
     .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
-    .pf-actions { flex: 0 1 auto; min-width: 0; gap: var(--s1); }
+    .pf-actions { flex: 0 1 auto; min-width: 0; }
     .pf-actions .btn { flex-shrink: 1; min-width: min-content; padding: 0; letter-spacing: 0.02em; text-align: left; white-space: normal; }
     /* Six names over 42 px cells: spaced as elsewhere they ran together
        ("SNAPMOTION" at 667 x 375), the first past the column's edge. */

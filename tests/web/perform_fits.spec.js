@@ -306,13 +306,20 @@ const LISTENING_MEETS = () => {
 };
 
 /** The names in the row over PERFORM's controls (its two tabs, ARRANGE and
- *  HOW IT WORKS) that are cut: by their own box, or by the column's edge. */
+ *  HOW IT WORKS) that are cut: by their own box, or by the column's edge. The
+ *  words are measured, not what scrolls: that counts a small button's touch
+ *  area, which is past its box by design (parts.css). */
 const HEAD_CUT = () => {
   const edge = document.querySelector(".pf-right").getBoundingClientRect().right;
-  return [...document.querySelectorAll(".pf-ctlhead button")]
-    .filter((b) => b.getClientRects().length)
-    .filter((b) => b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight || b.getBoundingClientRect().right > edge + 0.5)
-    .map((b) => `${b.textContent}: ${b.scrollWidth} × ${b.scrollHeight} in ${b.clientWidth} × ${b.clientHeight}, to ${Math.round(b.getBoundingClientRect().right)} of ${Math.round(edge)}`);
+  const out = [];
+  for (const b of document.querySelectorAll(".pf-ctlhead button")) {
+    if (!b.getClientRects().length) continue;
+    const box = b.getBoundingClientRect(), words = document.createRange();
+    words.selectNodeContents(b);
+    const w = words.getBoundingClientRect();
+    if (w.left < box.left - 0.5 || w.right > box.right + 0.5 || w.height > box.height + 0.5 || w.right > edge + 0.5) out.push(`${b.textContent}: ${Math.round(w.width)} × ${Math.round(w.height)} in ${Math.round(box.width)} × ${Math.round(box.height)}, to ${Math.round(w.right)} of ${Math.round(edge)}`);
+  }
+  return out;
 };
 
 /** B's label in each word an offer can be aimed by (B · MORE RESTLESS; the
