@@ -536,8 +536,8 @@ Each control gets this once per sound, never twice.
 
 **Otherwise** (SNAP, MOTION, GRIT, SPACE turned down, or a change that still
 didn’t reach it), no knob moves. An **offer** is grown from the sound,
-**aimed the way you turned**, and arrives in **B**. The toast says so (*Grit:
-no knobs here make it rough, so it’s growing a grittier offer instead.*), and B
+**aimed the way you turned**, and arrives in **B**. The toast says so (*No knobs here make it
+rough, so a grittier offer is growing.*), and B
 counts the seconds while it grows.
 
 When it arrives, B says how far it went, in amber: *grittier by 1.8σ*. σ is
@@ -906,12 +906,12 @@ asks, without stopping the music. Once you have heard B, your answer counts:
 | You | It records |
 |---|---|
 | Press **TAKE** | B over what you had: *Took B. That counts as a pick over what you had.* |
-| Press **NEXT** or **PASS** | What you had over B: *Passed on B. That counts as a pick for what you had.* |
+| Press **NEXT** or **PASS** | What you had over B: *Passed on B. That counts as a pick.* |
 
 Heard means PEEK held, or BLEND past half, for at least a second while notes
 were sounding. An offer you answer without hearing it teaches nothing, and
 the toast says so: a take reads *Took B. Not counted, because you hadn’t heard
-it.*, a pass *Skipped B. Not counted, because you hadn’t heard it.*
+it.*, a pass *Skipped B. Not counted: you hadn’t heard it.*
 
 Each answer can be taken back while its toast is up. A take carries **DON’T
 COUNT IT** for eight seconds, since taking a sound to hear it in place isn’t

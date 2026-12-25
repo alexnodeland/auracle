@@ -102,16 +102,18 @@ comment costs a player nothing.
   rack never rebuilds a knob under a held pointer.
 - **Toasts follow the lane's rules** (the comments in `toasts.js`). They stand
   on the header's line (on a phone on its side, just under it) and nothing on
-  a level makes room for one; a toast's words are two short lines on a phone.
-  A later word on the same thing replaces the earlier one (`replace: key`), a
-  refusal says why and jumps the queue (`urgent`), and an undo retires the
-  receipt of what it undid. A confirmation must not queue behind stale news. A
-  toast that reports a change to the player's sounds (a sound joined or left
-  the pool, or was saved or released) is given `bank: true`, and has its turn
-  however many toasts come after it: it is never dropped for having waited or
-  cut from the backlog, a later word on its key never takes its place (it
-  waits behind it when there is nothing else on that key to replace), and a
-  refusal on its key interrupts it rather than taking it down.
+  a level makes room for one; a toast's words are two short lines on a phone, which `tests/message-lines.test.mjs`
+  counts for every message the code writes (a new one over two lines at 375 px
+  fails it, or is listed there with its reason). A later
+  word on the same thing replaces the earlier one (`replace: key`), a refusal
+  says why and jumps the queue (`urgent`), and an undo retires the receipt of
+  what it undid. A confirmation must not queue behind stale news. A toast
+  that reports a change to the player's sounds (a sound joined or left the
+  pool, or was saved or released) is given `bank: true`, and has its turn
+  however many toasts come after it: it is never dropped for having waited
+  or cut from the backlog, a later word on its key never takes its place
+  (it waits behind it when there is nothing else on that key to replace),
+  and a refusal on its key interrupts it rather than taking it down.
 - **One language across the views**
   ([ADR-009](../../docs/decisions/009-one-instrument-contracts.md)): the
   words, colours (green sound, amber the model, red danger, silk you), undo,

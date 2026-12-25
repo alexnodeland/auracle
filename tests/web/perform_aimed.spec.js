@@ -47,7 +47,7 @@ test("a search control's offer is aimed the way it was turned, and B says how fa
   // Turned up past the notch and let go: an aimed request, said as such.
   await drag(page, grit, -90);
   await expect(grit).toHaveAttribute("aria-valuenow", "0.00");
-  await expect(page.locator("#toasts")).toContainText("growing a grittier offer instead", { timeout: 5_000 });
+  await expect(page.locator("#toasts")).toContainText("a grittier offer is growing", { timeout: 5_000 });
   // Asked for once, aimed: Grit (index 4), up. Spares grown in the
   // background are the Offer button's, and carry no control.
   await expect.poll(async () => (await offers(turned)).some((p) => p.control === 4), { timeout: 5_000 }).toBe(true);

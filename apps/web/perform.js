@@ -1856,7 +1856,7 @@ export function createPerform(host) {
         request("perform_graft", { tree: state.cur.json, overrides: overrides(), k: indexAt(k.i) });
       } else {
         const aim = aimAt(k.i, up ? 1 : -1);
-        host.note(`${w.name}: no knobs here make it ${up ? w.high : w.low}, so it’s growing ${aim ? `a ${aim.word}` : "an"} offer instead.`, { replace: "pf-offer", urgent: true });
+        host.note(`No knobs here make it ${up ? w.high : w.low}, so ${aim ? `a ${aim.word}` : "an"} offer is growing.`, { replace: "pf-offer", urgent: true });
         requestOffer(`${w.name.toLowerCase()} ${up ? "up" : "down"}`, aim);
       }
     }
@@ -2767,14 +2767,14 @@ export function createPerform(host) {
     knobs.forEach(paintKnob);
     if (!o || state.quiet) return;
     if (!pt) {
-      host.note("Skipped B. Not counted, because you hadn’t heard it.", {
+      host.note("Skipped B. Not counted: you hadn’t heard it.", {
         undo: () => restoreOffer(o, gen),
         undoLabel: "undo",
         replace: "pf-offer",
       });
       return;
     }
-    pt.toast = host.note("Passed on B. That counts as a pick for what you had.", {
+    pt.toast = host.note("Passed on B. That counts as a pick.", {
       undo: () => {
         if (pt.sent) {
           host.note("Already counted: that pass’s window had closed.", { urgent: true });

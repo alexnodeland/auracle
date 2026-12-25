@@ -316,7 +316,7 @@ test("a STOP before anything was recorded leaves the take as it was, and says no
     }));
     live.takeStop("node"); // the worklet's own recording ends (its answer finds nothing rolling)
   });
-  await app.toast("Nothing was recorded. Play into the capture’s input while STOP is lit, then try again.");
+  await app.toast("Nothing was recorded. Play while STOP is lit, then try again.");
   await expect.poll(async () => (await takes(page)).rolling, { timeout: 10_000 }).toBe(null);
   await app.quiet();
   expect((await app.toasts()).join("\n")).not.toMatch(/Recorded \d\.\d s into CAPTURE\./);
@@ -535,7 +535,7 @@ test("RECORD AGAIN says plainly when the browser refuses the input, and records 
   await expect(next.locator("#bank-list")).toHaveAttribute("aria-activedescendant", await row.getAttribute("id"));
   console.log(`the kept-safe row is ${presses} arrows down`);
   await next.keyboard.press("Enter");
-  await nextApp.toast("The browser was refused the input, so nothing was recorded. Allow the microphone in this site’s settings, then press RECORD again.", { timeout: 15_000 });
+  await nextApp.toast("The microphone was refused. Allow it, then press RECORD.", { timeout: 15_000 });
   await expect.poll(async () => (await takes(next)).rolling, { timeout: 10_000 }).toBe(null);
   // Still kept safe, and RECORD AGAIN is there to press once it's allowed.
   await expect(row).toBeVisible();

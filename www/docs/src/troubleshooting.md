@@ -187,9 +187,8 @@ then press it again.
 **A generation can put no new sound in the pool,** and its toast says why,
 from each walk’s outcome:
 
-- *Generation 4: every walk came back unchanged.*
-- *Generation 4: 3 were bred, but none rated above the sounds they would
-  replace.* A child joins only if the model rates it above the lowest-rated
+- *Generation 4 changed nothing. Pick more pairs, then retry.*
+- *Generation 4: none of the 3 rated above what it would replace.* A child joins only if the model rates it above the lowest-rated
   sound it could replace (not saved, nor kept as new and still waiting for
   its first pick).
 - A count of each, when the walks differ.
@@ -201,8 +200,7 @@ That happens now and then. When it keeps happening:
 - **Everything is locked** on the sound you pressed ⚡ on. Locks are exact, and
   **LOCK KNOBS** with **LOCK WIRING** leaves breeding nothing to change. LOCK
   KNOBS alone leaves it the empty modulation slots, so on a sound with none it
-  has nothing to change either, and the toast says *No empty modulation slot to
-  add to*
+  has nothing to change either, and the toast says *No empty modulation slot*
   ([what each lock holds](./rack.md#locks-and-evolving-from-here)).
 - **The pool is nearly all saved.** Saves are capped at a quarter of the pool,
   but it’s worth checking if you have been saving a lot.
@@ -210,11 +208,10 @@ That happens now and then. When it keeps happening:
 When every sound the model chose to breed from is out of breeding’s reach, the
 toast is different:
 
-> *Generation 4: nothing could be bred, because every seed it picked has a
-> knob on its stop or is deeper than the model scores. Nudge those knobs off
-> their stops.*
+> *Generation 4 bred nothing: knobs on their stops, or patches too deep.*
 
-More picks won’t fix that one; moving those knobs will.
+More picks won’t fix that one; moving those knobs off their stops, or taking a
+module out, will.
 
 ## An edit didn’t take
 

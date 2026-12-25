@@ -302,7 +302,7 @@
         {"at": "share3:Drop", "op": "drop", "download": "\\.svg$", "ms": 1300},
         {"at": "share3:same", "op": "mark", "name": "toast", "sel": "#toasts .toast"},
         {"at": "share3:same", "op": "mark", "name": "subject", "sel": "#rack-subject"},
-        {"at": "share3:Drop+0.2", "op": "until", "js": "/Opening it|Opened the patch file/.test(document.getElementById('toasts').textContent)", "ms": 30000, "stamp": "opened"},
+        {"at": "share3:Drop+0.2", "op": "until", "js": "/Opening it|Opened the patch file|and its layout/.test(document.getElementById('toasts').textContent)", "ms": 30000, "stamp": "opened"},
         {"at": "@opened", "op": "log", "name": "opened", "js": "document.getElementById('toasts').innerText + ' | ' + document.getElementById('rack-subject').textContent"}
       ]
     },
