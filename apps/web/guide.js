@@ -12,8 +12,8 @@
 // done, whichever level the last was done on, and not again when a step left
 // out comes back and is done. It counts as said from when it is on the
 // screen: while the pill is off it (another level up, the keys up on a short
-// phone on its side, a toast over the pill, the page reloaded), the line
-// waits for the pill to be back. × ends the wait with the steps.
+// phone on its side, the page reloaded), the line waits for the pill to be
+// back. × ends the wait with the steps.
 //
 // What has been done is the player's, kept in localStorage as
 // `auracle-guide` ({done: [ids], closed: [levels], ended: [levels], owed:
@@ -126,9 +126,8 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     return here.length > 0 && !now;
   };
   // On the screen: drawn, not clipped to a pixel (style.css, the pill waiting
-  // for the keys to go down), and no toast standing over it (toast-view.js
-  // `laneOverGuide`).
-  const inSight = () => el.getBoundingClientRect().width > 1 && !el.classList.contains("under-toast");
+  // for the keys to go down).
+  const inSight = () => el.getBoundingClientRect().width > 1;
   // This level's closing line is to be said now.
   const due = () => owed.has(level) && up() && allDoneOn(level);
   // The closing line: every pip filled and one line saying what the loop was.
@@ -156,11 +155,8 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     }, 7000);
   }
   // The pill gone from the screen in the line's few seconds, or back on it
-  // with a line due: the keys up or down, or a toast come over it (one that
-  // follows the player from another level lands after the line is up) or gone
-  // from it. Its seconds start again when it is back. (Only a line that is
-  // due: anything else drawn here would change the class it watches, for
-  // ever.)
+  // with a line due: the keys up or down. Its seconds start again when it is
+  // back.
   const watch = () => {
     if (ending && !inSight()) {
       clearTimeout(ending);
@@ -171,7 +167,6 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     } else if (!ending && due()) close();
   };
   if (typeof ResizeObserver === "function") new ResizeObserver(watch).observe(el);
-  if (typeof MutationObserver === "function") new MutationObserver(watch).observe(el, { attributes: true, attributeFilter: ["class"] });
   // The pill: pips, the step, ×. A status, so a screen reader hears each new
   // step once.
   function render() {

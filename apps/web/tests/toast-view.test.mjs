@@ -1,43 +1,48 @@
-// toast-view.js: a toast's element, and where the lane stands as the page
-// changes under it. On a stand-in page (fake-page.mjs). The queue's order and
-// the rule for a free spot are toasts.test.mjs's; that nothing is covered at
-// any level, on real screens, is tests/web/toasts_keep_clear.spec.js's.
+// toast-view.js: a toast's element, its place on the header's line, what it
+// covers there and for how long, and whose the presses are. On a stand-in page
+// (fake-page.mjs). The queue's order is toasts.test.mjs's; that nothing else is
+// covered at any level, on real screens, is tests/web/toasts_keep_clear.spec.js's.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fakePage } from "./fake-page.mjs";
 
 // ink.js reads the stylesheet as it loads.
 fakePage(null);
-const { createToastView } = await import("../toast-view.js");
+const { createToastView, placesOn } = await import("../toast-view.js");
 const { TOAST_MS } = await import("../toasts.js");
+const { HOLD_MS, openSheet, closeSheet } = await import("../parts.js");
 
-const PHONE = { width: 390, height: 844, media: (q) => q.startsWith("(max-width: 700px)") };
 const FADE = 240;
+/** The line, as measured on a desk (1440 px) and on a phone held upright (375),
+ *  at rest and with a generation running. */
+const DESK = { from: 198, name: 391, slot: null, stop: null, next: 1167, end: 1424, height: 56, narrow: false };
+const DESK_RUNS = { ...DESK, slot: { left: 400, right: 700 }, stop: { left: 644, right: 700 } };
+const PHONE = { from: 92, name: 275, slot: null, stop: null, next: 283, end: 363, height: 52, narrow: true };
+const PHONE_RUNS = { ...PHONE, name: 189, slot: { left: 197, right: 275 }, stop: { left: 222, right: 275 } };
 
-/** A stage with the lane in it, on a desk or a phone. The lane's box is where
- *  its own style puts it, 200 × 40 (a phone's is as wide as the screen). */
-function setup(t, { level = "patch", booth = false, ...size } = {}) {
+/** A page with the header's line and the toasts' place in it. A toast's words
+ *  are `at.tall` px high in the place it has. */
+function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 0 });
-  const page = fakePage(t, { tokens: { "--d-move": `${FADE}ms` }, ...size });
-  page.body.dataset.level = level;
-  const { innerWidth: W, innerHeight: H } = page.window;
-  const stage = page.el("", { cls: "stage", box: { w: W, h: H } });
-  const px = (v) => (v && v !== "auto" ? parseFloat(v) : null);
-  const lane = page.el("toasts", {
-    box: () => {
-      const { left, right, top, bottom } = lane.style;
-      const w = size.media ? W : 200;
-      return { left: px(left) ?? (px(right) === null ? 0 : W - px(right) - w), top: px(top) ?? (px(bottom) === null ? 0 : H - px(bottom) - 40), w, h: 40 };
-    },
-  });
-  const at = { booth };
-  const view = createToastView({ boothQuiet: () => at.booth, SHORT_SCREEN: { matches: false }, vesselIn: (r) => r });
+  const page = fakePage(t, { tokens: { "--d-move": `${FADE}ms` } });
+  Object.assign(page, { defaultView: page.window, elementFromPoint: () => null });
+  const header = page.el("header"), slot = page.el("job-slot", { cls: "hidden", in: header });
+  const lane = page.el("toasts");
+  page.el("alarm");
+  const at = { booth, line, tall, measured: 0, read: 0 };
+  const width = () => parseFloat(lane.style.width);
+  const make = page.createElement;
+  page.createElement = (tag) => Object.defineProperty(make(tag), "offsetHeight", { get: () => { at.read++; return at.tall(width()); } });
+  const view = createToastView({ boothQuiet: () => at.booth, stretch: () => { at.measured++; return at.line; } });
   return {
-    ...view, page, stage, lane, at,
+    ...view, page, header, slot, lane, at,
     /** What the lane shows: the toast's words, and how many wait. */
     shows: () => lane.children.map((el) => el.querySelector(".toast-msg").textContent + el.querySelector(".toast-stack").textContent),
-    spot: () => { const r = lane.getBoundingClientRect(); return [r.left, r.top]; },
-    button: (left, top, w = 100, h = 30) => page.el("", { tag: "button", in: stage, box: { left, top, w, h } }),
+    /** Where it stands, and what it stands over. */
+    stands: () => [parseFloat(lane.style.left), parseFloat(lane.style.left) + width()],
+    over: () => ({ ...page.body.dataset }),
+    press: (id) => page.send("pointerdown", header, { pointerId: id }),
+    lift: (id) => page.send("pointerup", page.window, { pointerId: id }),
     wait: (ms) => t.mock.timers.tick(ms),
   };
 }
@@ -47,13 +52,13 @@ test("a toast says its words, one at a time with the rest counted, and goes afte
   const el = v.note("Kept.", { kind: "good" });
   v.note("Saved.");
   assert.deepEqual(v.shows(), ["Kept.+1"]);
-  assert.equal(el.className, "toast good");
+  assert.equal(el.classList.contains("good"), true);
   v.wait(TOAST_MS);
   assert.equal(el.classList.contains("out"), true);
   assert.deepEqual(v.shows(), ["Kept.+1"], "fading");
   v.wait(FADE);
   assert.deepEqual(v.shows(), ["Saved."]);
-  assert.equal(v.note("That can’t be done.", { urgent: true }).className, "toast urgent", "a refusal is marked, for stage mode to lift");
+  assert.equal(v.note("That can’t be done.", { urgent: true }).classList.contains("urgent"), true, "a refusal is marked, for stage mode to lift");
 });
 
 test("undo undoes once and takes its toast off; faded, it can no longer be pressed", (t) => {
@@ -100,93 +105,153 @@ test("in booth mode nothing is said but a refusal, and whoever said it still has
   assert.deepEqual(v.shows(), ["The audio stopped.+1"], "asked each time, not once");
 });
 
-test("the lane stands at the stage's bottom right, or as near it as is clear of every control", (t) => {
-  const v = setup(t);
-  v.note("Kept.");
-  const corner = [1000 - 16 - 200, 700 - 16 - 40];
-  assert.deepEqual(v.spot(), corner);
-  const b = v.button(850, 640);
-  v.positionToastLane();
-  const [left, top] = v.spot();
-  assert.ok(left + 200 <= 850 - 8 || top + 40 <= 640 - 8, `clear of the button, at ${left}, ${top}`);
-  b.classList.add("hidden");
-  v.positionToastLane();
-  assert.deepEqual(v.spot(), corner);
+test("a toast ends before the next control on a wide window, and before Stop while something runs", () => {
+  const over = (at) => placesOn(at).map((p) => [p.over, p.to, p.least]);
+  // As wide as its words, from the capsule's own width up.
+  assert.deepEqual(over(DESK), [["name", 206 + 560, 391 - 206]]);
+  assert.deepEqual(over({ ...DESK, next: 600 }), [["name", 592, 185]]);
+  assert.deepEqual(over(DESK_RUNS), [["name", 392, 186], ["job", 636, 430]]);
+  // What runs and can't be stopped (a refit) gives all its room.
+  assert.deepEqual(over({ ...DESK_RUNS, stop: null }), [["name", 392, 186], ["job", 766, 560]]);
 });
 
-test("the page changing under a toast moves it a frame later, once, and never from under a mouse resting on it", (t) => {
-  const v = setup(t);
-  v.note("Kept.");
-  const corner = v.spot();
-  const b = v.button(850, 640);
-  v.page.resized();
-  v.page.resized();
-  assert.deepEqual(v.spot(), corner);
-  v.page.frame();
-  const clear = v.spot();
-  assert.notDeepEqual(clear, corner);
-  // The mouse on it: the room it had is back, and it waits.
-  v.page.pointerOver = v.lane;
-  v.page.send("pointerenter", v.lane, { pointerType: "mouse" });
-  b.classList.add("hidden");
-  v.page.resized();
-  v.page.frame();
-  assert.deepEqual(v.spot(), clear);
-  // A toast that has just come up is placed wherever the hand is.
-  v.page.pointerOver = null;
-  v.page.send("pointerleave", v.lane);
-  assert.deepEqual(v.spot(), corner, "made as the mouse leaves");
+test("on a phone held upright a toast has the name's room, or the line to its end, round Stop where something runs", () => {
+  const over = (at) => placesOn(at).map((p) => [p.over, p.to, p.stop?.left ?? null]);
+  assert.deepEqual(over(PHONE), [["job", 275, null], ["line", 363, null]]);
+  assert.deepEqual(over(PHONE_RUNS), [["job", 218, null], ["line", 363, 222]]);
 });
 
-test("on EVOLVE a toast moves off what comes under it, and not back into room that opens", (t) => {
-  const v = setup(t, { level: "evolve" });
-  v.note("Picked.");
-  const b = v.button(850, 640);
-  const change = () => { v.page.resized(); v.page.frame(); return v.spot(); };
-  const clear = change();
-  assert.notDeepEqual(clear, [784, 644]);
-  b.classList.add("hidden");
-  assert.deepEqual(change(), clear);
-});
-
-test("the guide pill stands aside for a toast with nowhere else to go, and is back once the lane is empty", (t) => {
-  const v = setup(t);
-  const pill = v.page.el("guide", { cls: "guide", in: v.stage, box: { left: 0, top: 600, w: 1000, h: 100 } });
-  v.button(0, 0, 1000, 590);
-  const el = v.note("Kept.");
-  assert.equal(pill.classList.contains("under-toast"), true);
+test("the first place that holds a toast's words within the line's height has it; the last holds what none does", async (t) => {
+  // 100 letters at 2 px a letter to a line, 20 px a line.
+  const v = setup(t, { line: PHONE, tall: (w) => 20 * Math.ceil(800 / w) });
+  const el = v.note("Saved Glass Pad. No generation will replace it.");
+  assert.deepEqual([v.stands(), v.over().said], [[100, 363], "line"]);
   v.dropToast(el);
-  assert.equal(pill.classList.contains("under-toast"), false);
+  await null;
+  v.at.tall = () => 40;
+  v.note("Opened Glass Pad.");
+  assert.deepEqual([v.stands(), v.over().said], [[100, 275], "job"]);
 });
 
-test("on a phone a finger swipes a toast up and away; a short one, or one on its button, leaves it", (t) => {
-  const v = setup(t, PHONE);
-  const el = v.note("Picked.", { undo() {} });
-  const swipe = (dy, target = el) => {
-    v.page.send("touchstart", el, { target, touches: [{ clientY: 700 }] });
-    v.page.send("touchmove", el, { touches: [{ clientY: 700 + dy }] });
+test("a toast is placed with one look at the line, and one at its own height only where there is another place", (t) => {
+  const v = setup(t);
+  v.note("Kept.");
+  assert.deepEqual([v.at.measured, v.at.read], [1, 0]);
+  v.dropToast(v.lane.firstChild);
+  v.at.line = PHONE;
+  v.note("Saved.");
+  assert.deepEqual([v.at.measured, v.at.read], [2, 1]);
+});
+
+test("what it covers is back the moment it starts to go, or stays covered for the next one waiting", async (t) => {
+  const v = setup(t);
+  v.note("Kept.");
+  v.note("Saved.");
+  v.wait(TOAST_MS);
+  assert.equal(v.over().said, "name", "another is about to stand there");
+  v.wait(FADE);
+  assert.deepEqual(v.shows(), ["Saved."]);
+  v.wait(TOAST_MS);
+  assert.deepEqual([v.over(), v.shows()], [{}, ["Saved."]], "fading");
+  v.wait(FADE);
+  await null;
+  assert.deepEqual([v.over(), v.shows()], [{}, []]);
+});
+
+test("the line keeps its presses for a moment after a toast comes, and for as long as a finger is down on it", async (t) => {
+  const v = setup(t);
+  const settled = () => "over" in v.over();
+  const el = v.note("Kept.");
+  assert.equal(settled(), false);
+  v.wait(HOLD_MS);
+  assert.equal(settled(), true, "then they are the toast's");
+  v.dropToast(el);
+  await null;
+
+  v.press(7);
+  v.note("Saved.");
+  v.wait(HOLD_MS * 3);
+  assert.equal(settled(), false, "held");
+  v.lift(7);
+  assert.equal(settled(), false, "its click is still to come");
+  v.wait(1);
+  assert.equal(settled(), true);
+});
+
+test("a toast in another's place leaves the line's controls covered, and its action waits a moment for a press meant for the one before", async (t) => {
+  const v = setup(t);
+  v.note("Picked A.", { undo() {}, replace: "vote" });
+  v.wait(HOLD_MS);
+  const el = v.note("Picked B.", { undo() {}, replace: "vote" });
+  assert.deepEqual(v.shows(), ["Picked B."]);
+  await null;
+  assert.deepEqual([v.over(), el.classList.contains("fresh")], [{ said: "name", over: "" }, true]);
+  v.wait(HOLD_MS);
+  assert.equal(el.classList.contains("fresh"), false);
+});
+
+test("what runs coming or going under a toast places it again, and its action waits a moment there", (t) => {
+  const v = setup(t);
+  const el = v.note("Picked A.", { undo() {} });
+  v.wait(HOLD_MS);
+  v.page.changed();
+  assert.equal(v.at.measured, 1, "nothing of the line's has changed");
+  v.at.line = DESK_RUNS;
+  v.slot.classList.remove("hidden");
+  v.slot.dataset.form = "";
+  v.page.changed();
+  assert.deepEqual([v.stands(), el.classList.contains("fresh")], [[206, 392], true]);
+  v.wait(HOLD_MS);
+  assert.equal(el.classList.contains("fresh"), false);
+});
+
+test("under the bank's sheet Stop is out of reach, and a phone's toast has its room too", (t) => {
+  const v = setup(t, { line: PHONE_RUNS, tall: () => 60 });
+  v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
+  assert.equal("stop" in v.over(), true);
+  v.page.body.classList.add("bank-open");
+  v.page.changed();
+  assert.deepEqual([v.over().said, "stop" in v.over()], ["line", false]);
+});
+
+test("a sheet that opens takes the toasts with it, over it, and gives them back as it is put away", (t) => {
+  const v = setup(t);
+  let up = 0;
+  v.lane.showPopover = () => up++;
+  const button = v.page.el("sound-btn", { tag: "button" }), sheet = v.page.el("sound-sheet", { tag: "dialog" });
+  v.note("Picked A.", { undo() {} });
+  openSheet(sheet, button);
+  assert.deepEqual([v.lane.parentElement, up, v.lane.getAttribute("popover"), v.shows()], [sheet, 1, "manual", ["Picked A."]]);
+  closeSheet();
+  assert.deepEqual([v.lane.parentElement, v.lane.nextElementSibling.id, v.lane.getAttribute("popover"), v.shows()], [v.page.body, "alarm", null, ["Picked A."]]);
+});
+
+test("a browser with no top layer for it leaves the toasts where they are", (t) => {
+  const v = setup(t);
+  const button = v.page.el("sound-btn", { tag: "button" }), sheet = v.page.el("sound-sheet", { tag: "dialog" });
+  openSheet(sheet, button);
+  assert.equal(v.lane.parentElement, v.page.body);
+  closeSheet();
+});
+
+test("a finger swipes a toast up and away, off the top of the screen too; a short one, or one on its button, leaves it", (t) => {
+  const v = setup(t, { line: PHONE });
+  const say = () => v.note("Picked.", { undo() {} });
+  const swipe = (el, dy, { target = el, end = "touchend" } = {}) => {
+    v.page.send("touchstart", el, { target, touches: [{ clientY: 30 }] });
+    v.page.send("touchmove", el, { touches: [{ clientY: 30 + dy }] });
     const followed = el.style.transform;
-    v.page.send("touchend", el, { changedTouches: [{ clientY: 700 + dy }] });
+    v.page.send(end, el, { changedTouches: [] });
     return followed;
   };
-  assert.equal(swipe(-10), "translateY(-10px)", "it follows the finger");
+  const el = say();
+  assert.equal(swipe(el, -10), "translateY(-10px)", "it follows the finger");
   assert.equal(el.style.transform, "", "and settles back");
-  assert.equal(swipe(30), "translateY(0px)", "but not down");
-  swipe(-60, el.querySelector(".toast-undo"));
+  assert.equal(swipe(el, 30), "translateY(0px)", "but not down");
+  swipe(el, -30, { target: el.querySelector(".toast-undo") });
   assert.deepEqual(v.shows(), ["Picked."]);
-  swipe(-60);
+  swipe(el, -30);
   assert.deepEqual(v.shows(), []);
-});
-
-test("a finger on a phone's toast holds the lane where it is until it lifts", (t) => {
-  const v = setup(t, PHONE);
-  const el = v.note("Picked.");
-  const was = v.spot();
-  v.page.send("touchstart", el, { touches: [{ clientY: 820 }] });
-  v.button(0, 780, 390, 60);
-  v.page.resized();
-  v.page.frame();
-  assert.deepEqual(v.spot(), was);
-  v.page.send("touchend", el, { changedTouches: [{ clientY: 820 }] });
-  assert.ok(v.spot()[1] + 40 <= 780 - 8, `clear of the button, at ${v.spot()}`);
+  swipe(say(), -30, { end: "touchcancel" });
+  assert.deepEqual(v.shows(), []);
 });

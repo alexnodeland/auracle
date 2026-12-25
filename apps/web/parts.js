@@ -83,6 +83,14 @@ const shown = (e) => !!e?.getClientRects().length;
 
 let last = null; // the sheet that is up, or was last: its dialog, its button, and `shut`
 
+const watching = [];
+/** `fn` is told as a sheet comes up (its dialog), and as it is put away (null):
+ *  a modal sheet leaves what is outside it out of reach. */
+export function onSheet(fn) {
+  watching.push(fn);
+}
+const tell = (dialog) => watching.forEach((fn) => fn(dialog));
+
 /** Close whichever sheet is up. */
 export function closeSheet() {
   last?.shut();
@@ -115,6 +123,7 @@ export function openSheet(dialog, from) {
     if (stop.signal.aborted) return;
     stop.abort();
     if (dialog.open) dialog.close();
+    tell(null);
     dialog.style.transform = "";
     from?.setAttribute("aria-expanded", "false");
     // The browser has put the keyboard back where it was. Where that is gone, or
@@ -127,6 +136,7 @@ export function openSheet(dialog, from) {
 
   dialog.tabIndex = -1;
   dialog.showModal();
+  tell(dialog);
   (dialog.querySelector("[autofocus]") ?? dialog).focus({ preventScroll: true });
   from?.setAttribute("aria-expanded", "true");
   let beside = { left: (innerWidth - dialog.offsetWidth) / 2, top: 0, width: 0, height: 0 }; // where its button is, or was
