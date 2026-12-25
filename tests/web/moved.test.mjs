@@ -191,6 +191,47 @@ test("a variable taken from an import() once, and changed where it now is, is a 
   assert.doesNotMatch(now("const { held, hold } = await import(\"./keys.js\");", "export let held = null;\nheld = 2;\nexport function hold(id) { return id; }"), /goes on changing/);
 });
 
+test("a name that is there and is another thing is a fault: a file's own by that name, or one under another's name", () => {
+  const num = "export const clamp = (v) => v;\nexport const near = (v) => clamp(v) + 1;";
+  const odd = "export const clamp = (v) => -v;";
+  const main = ["import { clamp } from \"./num.js\";", "const PLATE = 4;", "const FOOT = 2;", "function box(v) { return clamp(v) * PLATE; }", "document.title = box(1) + PLATE - FOOT;"];
+  const now = (use, plates, more = {}) => run({ "main.js": main, "num.js": num, "odd.js": odd }, { "main.js": [...use, main[4]], "plates.js": plates, "num.js": num, "odd.js": odd, ...more }).faults.join("\n");
+  const plates = (from) => [`import { clamp } from "./${from}";`, "export const PLATE = 4;", "export const FOOT = 2;", "export function box(v) { return clamp(v) * PLATE; }"];
+  const use = ["import { box, PLATE, FOOT } from \"./plates.js\";"];
+  assert.equal(now(use, plates("num.js")), "");
+  assert.match(now(use, plates("odd.js")), /`clamp` is `clamp` of odd\.js, and was `clamp` of num\.js/);
+  assert.match(now(use, plates("num.js").with(0, "import { near as clamp } from \"./num.js\";")), /`clamp` is `near` of num\.js, and was `clamp` of num\.js/);
+  assert.match(now(["import { box, PLATE as FOOT, FOOT as PLATE } from \"./plates.js\";"], plates("num.js")), /`FOOT` is `PLATE` of plates\.js/);
+  assert.match(now(["const { box, PLATE } = await import(\"./plates.js\");", "const { FOOT } = await import(\"./old.js\");"], plates("num.js"), { "old.js": "export const FOOT = 3;" }), /`FOOT` is `FOOT` of old\.js, and what left main\.js is in plates\.js/);
+  // Moved on from the file main.js had it from, as it was, it is the same.
+  const here = plates("num.js").with(0, "export const clamp = (v) => v;");
+  assert.equal(now(["import { box, PLATE, FOOT, clamp } from \"./plates.js\";"], here), "");
+});
+
+test("a name main.js still gives a value after it left is a fault: an import can't be given one", () => {
+  const was = ["let room = 1;", "function grow(n) { room = n; }", "grow(2);", "document.title = room;"];
+  const now = (take) => run({ "main.js": was }, { "main.js": [take, ...was.slice(1)], "budget.js": "export let room = 1;" }).faults.join("\n");
+  assert.match(now("const { room } = await import(\"./budget.js\");"), /main\.js:2 gives `room` a value, and it is imported/);
+  assert.match(now("import { room } from \"./budget.js\";"), /main\.js:2 gives `room` a value/);
+});
+
+test("the same words on other lines can mean something else, and are not the same then", () => {
+  const same = (a, b) => clean(run({ "main.js": `${a}\nf(1);` }, { "main.js": "import { f } from \"./f.js\";\nf(1);", "f.js": `export ${b}` }));
+  assert.ok(same("function f(x) { return x + 1; }", "function f(x) {\n  return x\n    + 1;\n}"));
+  assert.ok(!same("function f(x) { return x + 1; }", "function f(x) {\n  return\n  x + 1;\n}"));
+  assert.ok(!same("function f(x, y) { x\ny++; return x; }", "function f(x, y) { x\ny\n++; return x; }".replace("y\n++;", "\n++\ny;")));
+});
+
+test("two that run as their file loads keep their order, where one needs the other", () => {
+  const was = ["const T = { a: 1 };", "T.b = T.a;", "const U = [1].map(() => T.b);", "const GAP = 3;", "function read() { return T.b; }", "document.title = U + GAP + read();"];
+  const now = (...lines) => run({ "main.js": was }, { "main.js": ["import { U, GAP, read } from \"./t.js\";", was[5]], "t.js": lines }).faults.join("\n");
+  const [T, b, U, GAP, read] = [was[0], was[1], `export ${was[2]}`, `export ${was[3]}`, `export ${was[4]}`];
+  assert.equal(now(T, b, U, GAP, read), "");
+  assert.equal(now(GAP, read, T, b, U), "", "one that needs neither may be anywhere, and so may a function");
+  assert.match(now(T, U, b, GAP, read), /t\.js: `T\.b = T\.a;` ran before U as main\.js loaded, and runs after it \(both have `T`\)/);
+  assert.match(now(b, T, U, GAP, read), /T ran before `T\.b = T\.a;`/);
+});
+
 test("a name main.js still uses after it left is a fault", () => {
   const r = run({ "main.js": MAIN }, { "main.js": LESS.map((l) => l.replace("{ tok }", "{ }")), "ink.js": INK });
   assert.match(r.faults.join("\n"), /apps\/web\/main\.js:6 still uses `tok`, and nothing there has that name/);

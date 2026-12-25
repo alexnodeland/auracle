@@ -25,10 +25,15 @@
 //     gives undefined for it and says nothing;
 //   - a variable is taken from an `import()` by a file that then keeps the
 //     value it had, while the file that has it now goes on changing it;
-//   - main.js still uses a name that left, and has nothing by it.
+//   - a name is there, and is another thing: taken from a file that has its
+//     own by that name, or under another's name;
+//   - main.js still uses a name that left, and has nothing by it, or gives it
+//     a value, which an import can't be given;
+//   - two things that run as their file loads arrived in the other order, and
+//     one needs what the other does.
 //
-// It says nothing of when things run: a declaration that is read as its file
-// loads may be read earlier or later than it was. The start's specs do.
+// It says nothing of what now runs earlier than the rest of main.js did, or
+// later. The start's specs do.
 //
 // Then, whatever it exits with, it lists all that changed in the app's
 // scripts and is not the move, with its lines of code: that is what a
@@ -128,6 +133,11 @@ function unit(src, node) {
 
 const label = (u) => (u.names.length && !u.list ? u.names.join(", ") : `\`${u.src.code.getText(u.node).split("\n")[0].slice(0, 70)}\``);
 
+// `return` with nothing after it on its line returns nothing, and `++` on a
+// line of its own is the next line's: the same tokens, and another meaning.
+const ENDS_ITS_LINE = /^(return|throw|break|continue|yield|async)$/;
+const STEP = /^(\+\+|--)$/;
+
 /** What a unit says, in order: a token each, and a run of comments as their
  *  words. `host.x`, for a name `x` that main.js had (`mains`), is one item
  *  with the value `x`; so is `host.x()`, for one that is no function. */
@@ -155,7 +165,12 @@ function items(u, mains = null) {
       const end = j + (asked ? 4 : 2);
       out.push({ v: name, host: true, range: [t.range[0], toks[end].range[1]] });
       i = end;
-    } else out.push({ v: t.value, range: t.range });
+    } else {
+      const next = toks.slice(i + 1).find((x) => x.type !== "Line" && x.type !== "Block");
+      const last = toks.slice(0, i).findLast((x) => x.type !== "Line" && x.type !== "Block");
+      const parted = (ENDS_ITS_LINE.test(t.value) && next && next.loc.start.line > t.loc.end.line) || (STEP.test(t.value) && last && last.loc.end.line < t.loc.start.line);
+      out.push({ v: parted ? `${t.value} (its line ends)` : t.value, range: t.range });
+    }
   }
   flush();
   return out;
@@ -324,6 +339,25 @@ function exportsOf(src) {
 /** Does a file give its variable `name` another value once it has loaded? */
 const changes = (src, name) => !!src.scope.set.get(name)?.references.some((r) => r.isWrite() && r.from.variableScope !== src.scope);
 
+/** The statement that declares what a file exports as `key`. */
+function exported(src, key) {
+  const own = src && exportsOf(src).get(key);
+  return own ? src.top.find((u) => u.names.includes(own)) : undefined;
+}
+
+/** The names a statement at the top level reads or changes as its file loads,
+ *  and declares. Not those a function in it will, unless the function is
+ *  called there and then, or handed to a call. None for a function. */
+function atLoad(u) {
+  if (/^(Function|Class)Declaration$/.test(u.own.type)) return new Set();
+  const runs = (scope) => scope === u.src.scope || (/^(CallExpression|NewExpression)$/.test(scope.block.parent?.type) && runs(scope.upper.variableScope));
+  const out = new Set(u.names);
+  for (const r of u.src.refs.values()) {
+    if (r.identifier.range[0] >= u.range[0] && r.identifier.range[1] <= u.range[1] && runs(r.from.variableScope)) out.add(r.identifier.name);
+  }
+  return out;
+}
+
 // ---------- the comparison ----------
 
 /** What left `from` between two states of the app's scripts. `before` and
@@ -415,7 +449,28 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
     if (key === "*") return undefined;
     const names = exportsOf(src);
     if (!names.has(key)) return faults.push(`${who} takes \`${key}\` from ${file}, which exports no such name`);
-    return !live && changes(src, names.get(key)) && faults.push(`${who} takes \`${key}\` from ${file} once, and ${file} goes on changing it`);
+    if (!live && changes(src, names.get(key))) faults.push(`${who} takes \`${key}\` from ${file} once, and ${file} goes on changing it`);
+    return undefined;
+  };
+  // Is what a name now comes from what main.js had by it? What left is where
+  // it arrived; what main.js had from a file is that file's, or was moved on
+  // from it as it was.
+  const isSame = ({ import: file, key }, name, who) => {
+    const src = file && at(after, `${APP}${file}`);
+    if (!src || key === "*" || !exportsOf(src).has(key)) return undefined; // said already, or a whole module
+    const is = exported(src, key);
+    const left = moved.find((m) => m.was.names.includes(name) && !m.was.list);
+    if (left) return is === left.now || faults.push(`${who}: \`${name}\` is \`${key}\` of ${file}, and what left ${short(from)} is in ${short(left.now.src.file)}`);
+    const { o, had } = hadFrom(name);
+    if (!o || (o.import === file && o.key === key)) return undefined;
+    return (had && is && say(had) === say(is)) || faults.push(`${who}: \`${name}\` is \`${key}\` of ${file}, and was \`${o.key}\` of ${o.import}`);
+  };
+  /** What main.js had a name from, where that was another file: which, and the
+   *  statement there that declares it. */
+  const hadFrom = (name) => {
+    const v = was.scope.set.get(name);
+    const o = v ? origin(was, v) : {};
+    return o.import === undefined || o.key === "*" ? {} : { o, had: exported(at(before, `${APP}${o.import}`), o.key) };
   };
   const within = (u, v) => v.range[0] >= u.range[0] && v.range[1] <= u.range[1];
   for (const m of moved) {
@@ -449,15 +504,32 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
       if (o.import !== undefined) {
         m.imports.set(name, o.import);
         isExported(o, who);
+        isSame(o, name, who);
         if (used.get(name)) faults.push(`${who} gives \`${name}\` a value, and it is imported`);
       } else if (o.host) {
         m.through.add(name);
         if (used.get(name)) faults.push(`${who} gives \`${name}\` a value, and it is its own copy of the host's`);
       } else if (![...arrived].some((x) => x.src === b.src && x.names.includes(name) && within(x, v.defs[0].name))) {
+        // Beside it is what main.js had from a file: this one, or as it was.
+        const { had } = hadFrom(name);
+        const is = b.src.top.find((x) => within(x, v.defs[0].name));
+        if (had && is && say(had) === say(is)) continue;
         faults.push(`${who}: \`${name}\` was ${short(from)}'s, and is another one there (${b.src.file}:${v.defs[0].name.loc.start.line})`);
       }
     }
   }
+
+  // Two that run as their file loads, now the other way about: a declaration
+  // the other needs, or a statement that shares a name with it.
+  const order = moved.map((m) => ({ m, names: atLoad(m.was) })).filter((x) => x.names.size).sort((x, y) => x.m.was.range[0] - y.m.was.range[0]);
+  order.forEach(({ m: a, names: x }, i) => {
+    for (const { m: b, names: y } of order.slice(i + 1)) {
+      if (a.now.src !== b.now.src || a.now.range[0] < b.now.range[0]) continue;
+      const shared = [...x].filter((name) => y.has(name) && mains.has(name));
+      const needs = shared.some((name) => a.was.names.includes(name) || b.was.names.includes(name)) || (shared.length && !(a.was.names.length && b.was.names.length));
+      if (needs) faults.push(`${short(a.now.src.file)}: ${label(a.now)} ran before ${label(b.now)} as ${short(from)} loaded, and runs after it (both have \`${shared[0]}\`)`);
+    }
+  });
 
   // main.js without what left.
   const imports = new Map();
@@ -468,9 +540,12 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
     if (!r.resolved?.defs[0]) missing.set(name, missing.get(name) ?? r.identifier.loc.start.line);
     else if (r.resolved.scope === now.scope && here.gone.some((u) => u.names.includes(name))) {
       const o = origin(now, r.resolved);
-      if (o.import === undefined || imports.get(o.import)?.has(name)) continue;
+      if (o.import === undefined) continue;
+      if (r.isWrite() && !r.init) faults.push(`${from}:${r.identifier.loc.start.line} gives \`${name}\` a value, and it is imported`);
+      if (imports.get(o.import)?.has(name)) continue;
       imports.set(o.import, (imports.get(o.import) ?? new Set()).add(name));
       isExported(o, from);
+      isSame(o, name, from);
     }
   }
   for (const [name, line] of missing) faults.push(`${from}:${line} still uses \`${name}\`, and nothing there has that name`);
