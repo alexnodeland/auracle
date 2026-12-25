@@ -8662,6 +8662,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
   .inspect-btn, .hw-btn { white-space: nowrap; }
+  .pf-ctlhead { min-height: var(--reach); } /* its column scrolls on a tablet, and its top edge cut what a finger has over the words */
   /* With other controls over or under them, or the end of what scrolls: the
      room a finger has past what they paint. */
   #lineage-btn, #md-more, .pt-foot .btn, .pt-headacts .btn { margin-block: calc((var(--reach) - var(--ctl-s)) / 2); }
@@ -8807,7 +8808,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    finger has the 4 over it, up to EVOLVE POOL's edge, and the rest below: at
    their middle the screen's edge cut its words. */
 @media (pointer: coarse) and (max-height: 500px) and (min-width: 501px) and (max-width: 999px) {
-  #lineage-btn { margin-block: 0; }
+  #lineage-btn { margin-block: 0; margin-right: 0; padding-right: 0; }
   #lineage-btn::after { top: calc(-1 * var(--s1) - 1px); bottom: calc(var(--ctl-s) + var(--s1) - var(--reach) - 1px); }
 }
 

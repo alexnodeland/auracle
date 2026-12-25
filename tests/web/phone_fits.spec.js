@@ -179,16 +179,25 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     const t = document.elementFromPoint(x, y);
     return !!t && (t === e || e.contains(t));
   };
-  const answers = (e, r) => {
-    const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-    const run = (dx, dy) => { let n = 0; while (n < 24 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n += 0.5; return n; };
-    return [run(1, 0) + run(-1, 0), run(0, 1) + run(0, -1)];
+  // How far a control answers a finger each way through its middle, with its
+  // level scrolled to it and put back: at the foot of one, what is round it
+  // can be past the screen's edge. A press is taken to a whole pixel, so 43 of
+  // the 44 is all of it.
+  const answers = (e) => {
+    const was = [];
+    for (let p = e.parentElement; p; p = p.parentElement) was.push([p, p.scrollTop, p.scrollLeft]);
+    e.scrollIntoView({ block: "center" });
+    const r = e.getBoundingClientRect(), [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+    const run = (dx, dy) => { let n = 0; while (n < 44 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n += 0.5; return n; };
+    const got = [run(1, 0) + run(-1, 0) + 1, run(0, 1) + run(0, -1) + 1];
+    for (const [p, top, left] of was) p.scrollTo({ top, left, behavior: "instant" });
+    return got;
   };
   for (const e of document.querySelectorAll("button, [role=button], [role=tab], input:not([type=hidden]), select, summary")) {
     if (e.closest("svg, #piano, #rack-play") || e.matches(".nextstep.inert") || !reachable(e)) continue;
     const r = e.getBoundingClientRect();
     // A small control is painted under 44 px and answers across it (parts.css).
-    const [w, h] = e.matches(".btn") ? answers(e, r) : [r.width, r.height];
+    const [w, h] = e.matches(".btn") ? answers(e) : [r.width, r.height];
     if (w < 43.5 || h < 43.5) out.push(`${name(e)} is ${Math.round(w)} × ${Math.round(h)}`);
   }
   // The one control that says a reading under its own name: KEYS ⋯ on a phone

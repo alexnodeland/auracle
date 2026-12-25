@@ -4,7 +4,7 @@
 // What this claims, wherever one stands (PERFORM, PATCH, EVOLVE, LEARNING and
 // the panels over them), at each of the four sizes:
 //
-// - It paints 28 to 36 px tall.
+// - It paints 28 to 36 px tall, and a Close, which has no words, has a name.
 // - It answers a finger over 44 px, across and down through its middle.
 //   EVOLVE's *what each generation did* stands at the foot of the level: on a
 //   phone on its side 37 of its 44 are on the screen, and the rest once the
@@ -16,7 +16,7 @@
 // parts.spec.js holds the parts themselves, on the page that shows them all,
 // under a mouse too, where a part answers only where it is painted.
 const { test, expect, goLevel } = require("./fixtures");
-const { openPreset, rackAtRest } = require("./patch_page");
+const { openPreset, rackAtRest, settled } = require("./patch_page");
 const { runCommand } = require("./shell");
 const { SCREENS, TOUCH } = require("./screens");
 
@@ -56,6 +56,7 @@ const SMALL = () => {
   };
   for (const e of small) {
     const { height } = e.getBoundingClientRect();
+    if (e.matches(".close") && !e.getAttribute("aria-label")?.trim()) wrong.push(`${name(e)} has no name: its × is drawn, not said`);
     if (height < 27.5 || height > 36.5) wrong.push(`${name(e)} is painted ${height.toFixed(1)} px tall`);
     const [x, y] = middle(e);
     const reach = (dx, dy) => { let n = 0; while (n < 44 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n += 0.5; return n; };
@@ -193,6 +194,7 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await press("#tray .t-x");
       await expect(page.locator("#tray .tray-item")).toHaveCount(0);
       end = false;
+      await settled(app); // a new patch waits for no edit: it says to try again
       await press("#patch-new-btn");
       await expect(page.locator("#nodebank")).toBeVisible();
       await press("#nb-collapse");

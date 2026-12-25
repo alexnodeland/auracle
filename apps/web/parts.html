@@ -130,7 +130,7 @@ const close = btn("", "close", 'aria-label="Close"');
 const field = '<input class="field" type="text" placeholder="Find" aria-label="Find">';
 const no = (words) => btn(words, "", 'aria-disabled="true"');
 // A sheet as it stands open, its rows in each state.
-const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button class="grab" type="button" aria-label="Close"></button><div class="head"><h2 style="margin:0">Perform</h2>${close}</div>${field}
+const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button class="grab" type="button" aria-label="Close"></button><div class="head"><h2 style="margin:0">Perform</h2>${btn("New patch", "text")}${close}</div>${field}
   <button type="button" class="row">Find <span class="end"><kbd>⌘K</kbd></span></button>
   <button type="button" class="row" aria-current="true">Arrange</button>
   <button type="button" class="row" aria-disabled="true">Share</button>
@@ -138,8 +138,8 @@ const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button cla
   <label class="row">Hold <span class="end">${toggle("Hold", true)}</span></label>
   <label class="row">Hold <span class="end">${toggle("Hold", false)}</span></label></dialog>`;
 
-// The words are RFC-012's where it has them; the others only stand in. No
-// screen uses these yet.
+// The words are RFC-012's where it has them; the others only stand in. The
+// screens use the text button and the Close so far.
 for (const [k, name] of [["dark", "the background"], ["green", "solid green"], ["amber", "solid amber"], ["white", "white"]])
   $("grounds").append(el(`<section class="on ${k}"><small>${name}</small>
     <div class="group">${capsule()}${btn(I.more, "round", 'aria-label="More"')}</div>

@@ -128,6 +128,10 @@ const READERS = () => {
       }
       // A capsule's picture is a drawing, not a mark of the control's.
       for (const e of [...on.querySelectorAll("svg:not(.pic)")].filter(shown)) add(e, "an icon", 3, css(e).color, e.getBoundingClientRect());
+      for (const e of [...on.querySelectorAll(".btn.close")].filter(shown)) {
+        const { x, y } = center(e);
+        add(e, "the cross of a Close", 3, css(e, "::before").borderTopColor, { x: x - 5, y: y - 5, width: 10, height: 10 });
+      }
       for (const e of [...on.querySelectorAll('[aria-pressed="true"], [aria-current="true"]')].filter(shown)) {
         const line = css(e, "::before"), { x, y, r } = center(e);
         add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
