@@ -10,7 +10,7 @@
 // made slow at the engine with `app.busy`. That a probe goes before a
 // measurement nobody is waiting on, which then finishes, is the worker's
 // own rule, held in tests/worker/background.test.mjs.
-const { test, expect, goLevel, openCatalog, openKeys, PERFORM_SEED } = require("./fixtures");
+const { test, expect, goLevel, stopOf, openCatalog, openKeys, PERFORM_SEED } = require("./fixtures");
 const { openPreset, tapsHeard, landLateLevels } = require("./patch_page.js");
 
 /** Each level's light and bars, by the app's own rule (patch.js `cableLight`,
@@ -432,16 +432,16 @@ test("a level that lands after its note ended is not drawn", async ({ page, app 
  *  the app, so the spec cannot drift from the window the page keeps. */
 const arriveMs = (app) => app.page.evaluate(() => import("/patch.js").then((m) => m.ARRIVE_MS));
 
-/** Mark, in the page, when the next press on PATCH's stop on the rail lands,
+/** Mark, in the page, when the next press on the way to PATCH lands,
  *  before the app's own handler sees it: the arrival, or a moment before. */
-const markArrival = (page) => page.evaluate(() => {
+const markArrival = (page) => page.evaluate((go) => {
   window.__pwArrived = null;
   const mark = (e) => {
-    if (window.__pwArrived == null && e.target.closest && e.target.closest('.rail-stop[data-level="patch"]')) window.__pwArrived = performance.now();
+    if (window.__pwArrived == null && e.target.closest && e.target.closest(go)) window.__pwArrived = performance.now();
   };
   document.addEventListener("pointerdown", mark, true);
   document.addEventListener("click", mark, true);
-});
+}, stopOf("patch"));
 
 /** Every cable probe and guess the page sent since `arrived` kept the quiet
  *  window: none went out with an open on its way (asked and not landed), and

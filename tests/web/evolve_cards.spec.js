@@ -9,7 +9,7 @@
 // - What each generation did is a disclosure under EVOLVE POOL, opened over
 //   the foot of the cards, and Esc folds it.
 // - EVOLVE POOL is dashed until the model has learned from your picks.
-const { test, expect, goLevel } = require("./fixtures");
+const { test, expect, goLevel, atLevel } = require("./fixtures");
 
 async function boot(page, app) {
   await app.boot();
@@ -41,7 +41,7 @@ test("each card's well holds its sound's face, with ⇄ circuit and ↓ patch in
   // ↓ patch opens the sound in PATCH.
   const name = (await page.locator("#name-a").evaluate((e) => e.firstChild.textContent)).trim();
   await page.locator("#promote-a").click();
-  await expect(page.locator('.rail-stop[data-level="patch"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "patch");
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 60_000 });
 });
 
@@ -60,7 +60,7 @@ test("the buttons keep their ids under the specimen's words, and the small map g
   await expect(page.locator("#evolve-btn")).toBeEnabled();
   // The small map is TASTE's, and goes there.
   await page.locator("#ev-map").click();
-  await expect(page.locator('.rail-stop[data-level="taste"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "taste");
 });
 
 test("what each generation did opens over the foot of the cards, and Esc folds it", async ({ page, app }) => {
