@@ -3118,9 +3118,9 @@ layouts.
 `placesOn` in toast-view.js (pure, unit-tested) says which stretches of the line
 a toast may have, from the least it covers to the most, over the line as
 `stretch` in header.js finds it, and `place` takes the first that holds the
-words on two lines. What each covers is on the header and on `#toasts`
-(`data-said`), and the stylesheet draws the line for it (on `<body>` it had the
-whole page styled again for each toast):
+words on two lines. What each covers is on the header, on `#toasts` and on the
+model view's tag (`data-said`), and the stylesheet draws the line for it (on
+`<body>` it had the whole page styled again for each toast):
 
 | Over | Where | What it covers |
 | --- | --- | --- |
@@ -3157,8 +3157,8 @@ whole page styled again for each toast):
   of the header's is a modal `<dialog>`, which leaves what is outside it out of
   reach: `onSheet` (parts.js) moves `#toasts` into it as it opens, as a manual
   popover in the browser's top layer, and back as it closes. A toast that is up
-  keeps its seconds through both. In stage mode only a refusal shows, beside the
-  stage's ×.
+  keeps its seconds through both. In stage mode only a refusal shows, between
+  the stage's wordmark and its ×.
 - **A finger's swipe up puts it away,** at any size, off the top of the screen
   too (a browser may end that touch itself).
 
