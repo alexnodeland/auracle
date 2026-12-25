@@ -4,7 +4,7 @@ number: 12
 status: active
 author: Claude Code
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 originating_proposal: null
 related_adrs: [4, 25, 29, 30]
 ---
@@ -54,17 +54,56 @@ the on-screen keyboard, arp and glide, the live scope, the lineage, Compare, the
 first-run cards, the sound's card, bookmarks, sharing a patch, the catalog and
 its walkthrough, the profile.
 
-Three have variables that are assigned from outside, so each needs a verb before
-it moves: the first-run cards (`warmPending`) and the profile (`resetting`),
-from the engine's replies, and the catalog (`armedIdx`, `pendingTarget`), from
-the rack. And three change what isn't theirs: the first-run cards the sound in
-hand, the keyboard the octave, HOLD and the volume, and the bookmarks the small
-map. Each asks for that through `host` until step 4 gives it an owner.
+**What has to be untangled first.** A variable is shared here when code under
+another heading than its own gives it a value. Counted with the parser on
+2026-12-25 (`025e3318`): 146 of the `let`s are, and 124 headings have code.
+
+- **50 headings share none** (4,570 lines) and can move as they are. Of the
+  parts above: arp and glide, the live scope, the lineage, Compare and the
+  sound's card. So can the toast lane, the job slot and the duel's flow.
+- **10 more need only a declaration moved** (892 lines). 60 of the variables are
+  changed under one other heading alone, and belong to it: a third of them were
+  declared early, under *state*. `modelOn` goes to the model view, `currentView` to the
+  levels, `mapOn` and the small map's three to the bookmarks, `hold` to the
+  keyboard.
+- **Two groups share only among themselves,** so each moves whole, with no
+  verb. The catalog is seven headings, 996 lines: building, held modules, arm
+  and place, its walkthrough, link-drag search, click source, and its keyboard
+  (`armedIdx`, `pendingTarget`, `armPriced`, `nbTourAt`, `pickHoverKey`). The
+  other is wire drawing and the selection (`selMid`).
+- **55 are tied together by 80 variables** that two headings or more change.
+  Each such variable needs a verb from its owner, in a commit before the move,
+  or the state moves with all that change it (step 4). Of the parts above:
+  - the first-run cards: `warmPending` is changed by the engine's replies, and
+    they change `fitting`, `livePatchId`, `liveOptimisticJson` and `openExpect`;
+  - the profile: `resetting` is changed by the replies, and it changes
+    `saveBlocked`;
+  - the keyboard changes `volume` and `octShift`, as the boot does, and
+    `spacePan`;
+  - the bookmarks change `viewUserSet`, and sharing a patch `pendingLayout`.
+
+| Shared state | Declared under | Changed from |
+| --- | --- | --- |
+| the pair on the table, and what a pick teaches | *state*: `currentDuel`, `duelsSinceFit`, `fitDue`, `fitting`, `meterFitting`, `learnedShown`; *the structural budget*: `dealing`, `benchBeforeAudition` | taking back a teaching act; worker protocol; PERFORM; the next pair, dealt ahead; the bank holds still; the engine failing; the structural budget; first-run taste elicitation |
+| a generation | *state*: `breeding`, `evolvingFrom`, `bornGen`, `bredBelow`, `replacedLast`; *the faces that hear what you play*: `pendingEvolve` | worker protocol; the engine failing; boot; taking back a teaching act; the module layer; commit deals a real duel; a child buds from its seed |
+| the sound in hand, and the one on its way | *state*: `livePatchId`, `benchPending`; *the faces that hear what you play*: `liveTreeJson`, `liveMakeup`, `liveOptimisticJson`; *workbench*: `benchSeq`, `openAsk`, `openAskedAt`, `openExpect`; *an open reaches the voices*: `openTick`, `earlyOpen`; *a sound taken up*: `editPending`; *undo/redo*: `openedKnobs`, `openedKnobsWant` | worker protocol; a sound taken up; first-run taste elicitation; the engine failing; an open reaches the voices; commit deals a real duel; the bank holds still; the measured half of the flow; booth mode |
+| the bench lane and undo | *the faces that hear what you play*: `editInFlight`, `structInFlight`, `paramAtWorker`, `knobDragging`; *undo/redo*: `undoTrimmed`, `restoreInFlight`; *structural undo*: `restorePending`, `stagingBound`, `editReceipts`; *the implicit stream*: `pendingEditTag`, `pendingPerformJson`, `lastSettledRestore`; *the module layer*: `nudge`; *what a hole is named by*: `placeholderUids`, `placeholderPending` | worker protocol; the implicit stream; a sound taken up; the engine failing; structural edits; the bench lane; structural undo; the step lane; knob geometry & units; undo/redo; client-side tree rewrites |
+| the bank's rows | *patch bank*: `bankScrollTo`, `bankScrollAt`, `bankScrollJump`; *timing marks*: `bankUnder`, `bankAfterPress`; *the bank holds still*: `pinBudget`, `kbdRowId` | the bank holds still; audio helpers; a sound taken up; ⌘K: the commands; the structural budget; TASTE and LEARNING; worker protocol; the model view's tag |
+| the rack: camera, layout, locks, meters | *focus retention*: `viewUserSet`, `camHold`, `rackContent`, `rackBoxes`; *labeled jacks*: `rackFrame`; *the step lane*: `layoutMode`; *freeform positions, kept*: `ffLast`, `pendingLayout`; *locks*: `lockIndex`; *the selection: plates*: `plateHover`; *the measured half of the flow*: `meterDb`, `meterKeys`, `meterWasDark` | the measured half of the flow; freeform positions, kept; labeled jacks; the scope's settings panel; the readable fit; worker protocol; without this module; bookmarks; commit deals a real duel; the names this app had; the engine failing; patch share; drag and drop; live instrument |
+| what is played | *state*: `volume`, `octShift`; *Web MIDI*: `sustainPedal`; *pointer and wheel*: `spacePan`, `spacePanned` | virtual keyboard; boot; the plate is the menu's target; live instrument |
+| what is saved | *persistence*: `saveBlocked`; *the names this app had*: `editSaved`, `editBack`, `keptUnsaved`, `pendingRepair`; *the model view's tag*: `alarmStands`; *profile*: `resetting` | worker protocol; persistence; the engine failing; a start that fails; profile; booth mode; boot |
+| the start and the engine | *state*: `engineBusy`; *boot*: `fillPool`, `fillTarget`; *first-run taste elicitation*: `warmPending`; *commit deals a real duel*: `commitReveal` | worker protocol; the engine failing |
+
+Not counted: an object whose contents are changed from elsewhere (`perf.bpm =`),
+which is one object on both sides and so goes on working once it has moved, with
+two owners. Step 4 has those. Two traps: `markPlace` has a parameter called
+`host`, so its part's needs another name, and *labeled jacks* and *the measured
+half of the flow* cut `buildRack` in two, which is step 6's.
 
 ### 4. The shared state, one owner each
 
-The 143 variables changed from elsewhere, and the 41 objects whose contents
-are, one store at a time, readers moved first and then writers. The first is
+The 80 variables of step 3's table, and the 41 objects whose contents are changed
+from elsewhere, one store at a time, readers moved first and then writers. The first is
 tried on a small state library and by hand, and the maintainer chooses
 (ADR-030). The large ones are the sound in hand; the pair on the table; the bank
 and its rows; the rack's selection, locks and camera; what is played (octave,
@@ -103,19 +142,21 @@ step moves what it keeps out of `main.js` before it changes it.
   comments too, and that each name in it is still the thing it was, or says
   which name now comes from an import or through `host`. What left and arrived
   needn't be read again, and doesn't count toward ADR-029's 400 lines.
-- What it can't show is read. That is its list *Not the move*, and what
-  crosses `host`: it doesn't check that `main.js` hands over what a part asks
-  for, that it is the right thing, or that what the part returns is what is
-  taken from it. It has nothing to say of what runs earlier or later than it
-  did, which the start's specs do.
+- It holds what crosses `host` too, both ways: that `main.js` hands over each
+  name the part asks for, that it is what `main.js` had by that name and not a
+  copy of what goes on changing, and that what is taken back is what left. A
+  variable that changes goes as `x: () => x` and is asked for with `host.x()`.
+  What crosses is printed by name, to be looked over.
+- What it can't show is read. That is its list *Not the move*. It has nothing to
+  say of what runs earlier or later than it did, which the start's specs do.
+- A PR that changes `main.js` has it run by CI's Web job, over the whole PR, its
+  report in the run's summary. The job fails only for the list *WRONG*.
 - `tests/web/changed.mjs` names the module's specs (a helper reaches every
   view), and its section rules lose the headings that left.
 - `boot_modules.spec.js`, a start with the new file lost, and how long the app
   takes to start on the reference profile, before and after. No budget holds
   that yet, and a local server hides what one more file costs, so it is measured
   with the network slowed.
-- `apps/web/tests/worker-protocol.test.mjs`: a module that sends to the engine
-  joins its list of pages, which would otherwise pass over it in silence.
 - The full gate on GitHub (`scripts/ops/check_branch.sh`). A pure rule owes
   its Node tests as well.
 - `apps/web/AGENTS.md`'s table of files.
@@ -128,6 +169,7 @@ step moves what it keeps out of `main.js` before it changes it.
 | 1: the other modules give up their own makers | #690 | Next |
 | 2: the module table, the knobs' units, the cables' routes and words | #690 | Built |
 | 2: the rack's layout, the patch's tree and the structural budget | #690 | Built |
+| 3: the check on a move holds what crosses `host` | #734 | Built |
 | 3 to 6 | #690 | Next |
 
 ## As built
