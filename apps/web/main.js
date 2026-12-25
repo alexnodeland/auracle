@@ -1,3 +1,5 @@
+//! auracle.alexnodeland.com sends this file without its comments. The source has them, line for line: https://github.com/alexnodeland/auracle/blob/main/apps/web/main.js
+
 // AURACLE — a full instrument. Main thread: app frame (PLAY/EVOLVE/TASTE),
 // patch bank, the interactive rack, taste instruments, and the live keyboard
 // (AudioWorklet synthesis via live-audio.js). All engine compute (rendering,

@@ -189,7 +189,8 @@ in a plan's prose, a session's notes or a conversation.
 - **Cache-busters:** none to bump. `index.html` names `style.css` and
   `main.js` plainly, and the copies the site and the bundle ship get each
   file's content hash (`www/stamppage.py`, run by `make site` and
-  `make bundle`). The modules, the worker and the engine are stamped from
+  `make bundle`), the site's once its comments are out (`www/leanplay.mjs`).
+  The modules, the worker and the engine are stamped from
   `pkg/build.json` (`make wasm-stamp`). The dev server sends `no-store`.
 
 ## Review

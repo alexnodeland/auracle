@@ -5,7 +5,7 @@ Four sections under one origin, assembled by `make site` into `site/`:
 | Route | Source | Built with |
 |---|---|---|
 | `/` | `www/landing/` | Hand-authored HTML/CSS/JS, no build step |
-| `/play/` | `apps/web/` + `make wasm` | The instrument itself |
+| `/play/` | `apps/web/` + `make wasm` | The instrument itself, its scripts and stylesheets without their comments (`leanplay.mjs`) |
 | `/docs/` | `www/docs/` | mdBook — the product guide |
 | `/reference/` | `www/reference/` | mdBook + KaTeX — the technical reference |
 | `/reference/api/` | `cargo doc` | rustdoc for every crate |
@@ -15,6 +15,7 @@ make site-tools     # install the pinned doc toolchain (once)
 make site           # build everything into site/
 make site-serve     # http://localhost:8643
 make site-check     # every link and asset must resolve
+make site-boot      # the instrument in it starts in a browser (make smoke-tools once)
 ```
 
 ## Four rules this site keeps

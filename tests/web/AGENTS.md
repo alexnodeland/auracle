@@ -33,6 +33,10 @@ AURACLE_TEST_PORT=8690 ../../www/video/tools/one_browser.sh \
 - **`make smoke`** runs the pair CI's *Browser smoke* job runs after the
   site build on a PR that changes the app, the engine or what runs the specs
   (`smoke.spec.js`, `failure_flows.spec.js`), in seconds.
+- **`make site-boot`** runs `smoke.spec.js` and `boot_modules.spec.js` on the
+  copy the site publishes (`site/play`, after `make site-play`), as CI's
+  *Site* job does before a deploy; every other run is on the files as they
+  are written. `AURACLE_APP_DIR` is what points the config at it.
 - **Where a run's time goes:** `--reporter=line,./split.mjs` adds each
   test's split to a run's end (setup, boots, waits for the whole pool, the
   test's own work, teardown); over a CI run's blob reports it splits the

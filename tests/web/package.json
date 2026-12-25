@@ -4,9 +4,11 @@
   "description": "Browser smoke test for the instrument: boots apps/web with the built wasm and requires a clean console and a registered worklet.",
   "scripts": {
     "test": "playwright test",
-    "smoke": "playwright test smoke.spec.js failure_flows.spec.js"
+    "smoke": "playwright test smoke.spec.js failure_flows.spec.js",
+    "published": "AURACLE_APP_DIR=../../site/play playwright test smoke.spec.js boot_modules.spec.js"
   },
   "devDependencies": {
+    "@csstools/css-tokenizer": "4.0.3",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@playwright/test": "1.64.1",
     "eslint": "10.13.0",

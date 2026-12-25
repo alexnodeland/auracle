@@ -59,6 +59,14 @@ const LAUNCH = {
 };
 if (!LAUNCH[BROWSER]) throw new Error(`AURACLE_BROWSER=${BROWSER}: the specs run in ${Object.keys(LAUNCH).join(" or ")}`);
 
+// What is served: the app as it is written, unless AURACLE_APP_DIR says where a
+// built copy of it is, as `make site-boot` does with the site's (site/play),
+// from this directory. AURACLE_CHANNEL starts a browser the machine has
+// (`chrome`) in place of Playwright's own: CI's Site job boots that copy with
+// the runner's, and downloads none.
+const APP_DIR = process.env.AURACLE_APP_DIR || "";
+const CHANNEL = process.env.AURACLE_CHANNEL;
+
 module.exports = defineConfig({
   testDir: __dirname,
   testMatch: /.*\.spec\.js/,
@@ -113,6 +121,7 @@ module.exports = defineConfig({
     // the stage; a spec about a phone or a tablet sets its own.
     viewport: { width: 1440, height: 900 },
     browserName: BROWSER,
+    channel: CHANNEL,
     // A WebAudio context must not wait for a gesture nobody will make.
     launchOptions: LAUNCH[BROWSER],
     // A failed test's trace, kept. On a workstation without its DOM snapshots:
@@ -123,7 +132,7 @@ module.exports = defineConfig({
   },
   projects: [BROWSER === "webkit" ? { name: BROWSER, use: { ...devices["iPhone 13"], browserName: "webkit" } } : { name: BROWSER }],
   webServer: {
-    command: `python3 ../../apps/web/serve.py ${PORT}`,
+    command: `python3 ../../apps/web/serve.py ${PORT} ${APP_DIR}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !OWN_PORT,
     timeout: 30_000,

@@ -84,9 +84,19 @@ auracle.alexnodeland.com serves. Rules for the whole repo are in
   `films:readme` block), `docs/src/films.md` and `landing/assets/film/` are
   written by `video/tools/publish.py`. A page opts in by carrying the empty
   markers; to change what they hold, change the tool and re-run it.
+- **The instrument is published without its comments** (#763). `make site`
+  copies `apps/web` to `site/play`, and `leanplay.mjs` takes the comments out
+  of its scripts, its stylesheets and the engine's glue there, by a parser,
+  with each line kept where it was. It then stops the build unless every
+  token is the source's own, on its own line. Nothing else may change them on
+  the way out. A comment that must stay in the published file (a license)
+  starts with `/*!` or `//!`, or says `@license`, `copyright` or `SPDX-`.
+  `index.html` keeps its comments, and `make bundle` keeps everybody's.
 
 ## Checks
 
 `make site && make site-check` (links, assets, anchors, subresources), after
-`make site-tools` once. For authoring, `make docs-serve` or
-`make reference-serve`.
+`make site-tools` once. `make site-boot` boots `site/play` in a browser
+(`make smoke-tools` once, and through `one_browser.sh` on a machine others
+share); CI does it before a site can be deployed. For authoring,
+`make docs-serve` or `make reference-serve`.
