@@ -7261,6 +7261,9 @@ const COMPUTER_KEY_VEL = 0.78;
 
 function buildPiano() {
   const piano = $("piano");
+  // A finger holding a key through this is the keybed's from here on: its key
+  // goes, and its hold on the finger, so the note would end off the keys.
+  for (const id of pianoPointers.keys()) try { piano.setPointerCapture(id); } catch (_) { /* gone */ }
   piano.innerHTML = "";
   keyEls.clear();
   // The keybed follows the octave shift. It used to be pinned at C3–C6 while
@@ -7308,11 +7311,18 @@ function buildPiano() {
   paintHints();
   // A latched chord survives the rebuild visually as well as audibly.
   for (const n of heldNotes) paintKey(n, true);
+  for (const p of pianoPointers.values()) {
+    paintKey(p.n, true);
+    p.over = Number(document.elementFromPoint(p.x, p.y)?.closest(".bkey, .pkey")?.dataset.note ?? p.over);
+  }
   paintSpan();
 }
 
 // The pointers on the keybed now, each with the note it plays.
-const pianoPointers = new Map(); // pointerId -> midi
+// pointerId -> { n: the note it holds, over: the key under it, x, y }. The two
+// differ once an octave has moved the keybed under the finger: the note goes
+// on until the finger reaches another key.
+const pianoPointers = new Map();
 // A touch screen's keybed shows what fits its width (`keybedSpan`), so a
 // new width (the screen turned, the keys' drawer brought up) may show
 // another span: built again then, but never under a finger (a key is not
@@ -7386,7 +7396,7 @@ function attachPianoPointers(piano) {
     const n = noteOf(ev.target);
     if (n == null) return;
     ev.preventDefault();
-    pointerNote.set(ev.pointerId, n);
+    pointerNote.set(ev.pointerId, { n, over: n, x: ev.clientX, y: ev.clientY });
     // A pen or touch that reports real pressure should use it.
     const vel = ev.pointerType === "pen" && ev.pressure > 0
       ? 0.25 + 0.75 * ev.pressure
@@ -7394,14 +7404,16 @@ function attachPianoPointers(piano) {
     liveNoteOn(n, vel);
   });
   piano.addEventListener("pointermove", (ev) => {
-    if (!pointerNote.has(ev.pointerId)) return;
+    const at = pointerNote.get(ev.pointerId);
+    if (!at) return;
+    Object.assign(at, { x: ev.clientX, y: ev.clientY });
     const el = document.elementFromPoint(ev.clientX, ev.clientY);
     const n = noteOf(el);
-    const prev = pointerNote.get(ev.pointerId);
-    if (n != null && n !== prev) {
+    const prev = at.n;
+    if (n != null && n !== at.over) {
       liveNoteOff(prev);
       if (hold) { live.noteOff(prev); heldNotes.delete(prev); paintKey(prev, false); }
-      pointerNote.set(ev.pointerId, n);
+      at.n = at.over = n;
       // Same strike-position law as pointerdown. Without it a glissando began
       // velocity-sensitive and then pinned every subsequent note to 1.0 — a
       // +9 dB jump mid-gesture with no change in finger position, which is
@@ -7410,7 +7422,7 @@ function attachPianoPointers(piano) {
     }
   });
   const release = (ev) => {
-    const n = pointerNote.get(ev.pointerId);
+    const n = pointerNote.get(ev.pointerId)?.n;
     if (n == null) return;
     pointerNote.delete(ev.pointerId);
     liveNoteOff(n);
