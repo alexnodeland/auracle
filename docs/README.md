@@ -95,6 +95,7 @@ CI, merging, flakes, approvals) is [`process.md`](process.md).
 | [007](proposals/007-the-sound-of-the-films.md) | accepted | The sound of the films: one key, one room, the instrument on top |
 | [008](proposals/008-audio-in.md) | accepted | Audio in: your own signal in the patch, measured and bred like any other |
 | [009](proposals/009-how-work-flows.md) | accepted | How work flows: from an issue to main, written down once |
+| [010](proposals/010-auracle-in-a-song.md) | accepted | Auracle in a song: a plugin for the Mac's music programs, whose window is the app |
 | [012](proposals/012-three-places.md) | accepted | Three places: small controls, one floating bar, and what each screen is for |
 
 ## Plans
