@@ -116,10 +116,10 @@
       "count": 3
     },
     "playwright/no-conditional-expect": {
-      "count": 7
+      "count": 8
     },
     "playwright/no-conditional-in-test": {
-      "count": 12
+      "count": 13
     },
     "playwright/no-wait-for-timeout": {
       "count": 1

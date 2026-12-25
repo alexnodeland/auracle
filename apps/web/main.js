@@ -458,6 +458,7 @@ let bredBelow = { gen: 0, n: 0 };
 // (RFC-006, Open 1: names only). Persisted.
 let replacedLast = null;
 let replacedOpen = false; // the Replaced fold, open or shut
+let refocusReplaced = false; // the list had the focus when the bank was redrawn
 // Children whose bud is on its way from the seed: the row's name waits for
 // it (`budFrom`).
 const budding = new Set();
@@ -9495,6 +9496,8 @@ function renderBank() {
     return;
   }
   bankRenderPending = false;
+  // The Replaced list, if the focus is on it, is drawn again and keeps it.
+  refocusReplaced = !!document.activeElement?.classList?.contains("replaced-names");
   // This draws everything a result waiting for the hand would have drawn.
   bankHand.drop("bank");
   bankBuds.length = 0;
@@ -9634,16 +9637,19 @@ function appendReplaced(frag) {
   frag.appendChild(bankBelow("Rated lowest when it ended. Only their names are kept."));
   const names = document.createElement("div");
   names.className = "replaced-names";
-  names.setAttribute("role", "list");
+  names.setAttribute("role", "group");
   names.setAttribute("aria-label", `Replaced in generation ${rep.gen}`);
   names.tabIndex = -1; // WHAT HAPPENED? puts the focus here
   for (const name of rep.names) {
     const n = document.createElement("span");
-    n.setAttribute("role", "listitem");
     n.textContent = name;
     names.appendChild(n);
   }
   frag.appendChild(names);
+  if (refocusReplaced) {
+    refocusReplaced = false;
+    queueMicrotask(() => names.isConnected && names.focus({ preventScroll: true }));
+  }
 }
 
 // The row's actions, drawn (as the save's floppy is) so they obey the

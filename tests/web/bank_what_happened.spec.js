@@ -73,6 +73,10 @@ for (const [label, viewport, touch] of [["a desk", { width: 1440, height: 900 },
       await app.toast(`Generation ${gen}: 1 new sound, 3 replaced.`);
       await button(page).click();
       await namesInView(page, gone.map(g.names), gen);
+      // The bank is drawn again (the engine's news lands): the focus stays.
+      await app.inject({ type: "status", status: g.s.status, ratings: { ranked: [], seeds: [], may_replace: [] } });
+      await app.quiet();
+      await expect(page.locator("#bank-list .replaced-names")).toBeFocused();
     });
 
     test(`a stopped generation counts as stopped and its button shows its names (${label})`, async ({ page, app }) => {
