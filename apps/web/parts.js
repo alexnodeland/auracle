@@ -1,24 +1,24 @@
 // What the parts do (parts.css draws them). Three rules of RFC-012 live here,
 // so no screen has to keep them itself:
-// - a press acts on what the button said when the press began, and a button
-//   that changed by itself takes no new press for a moment (`createSlot`);
+// - a press acts on what the button said when the press began (`wireSlot`, by
+//   taps.js), and a button that changed by itself takes no new press for a
+//   moment (`createSlot`);
 // - what is refused stays a button and says why (`refuse`);
 // - one sheet at a time, put back where it came from (`openSheet`).
 // Nothing here draws or names a screen's own controls.
-const { eatTapClick } = await import(`./taps.js${new URL(import.meta.url).search}`);
+const { eatTapClick, pressedOn } = await import(`./taps.js${new URL(import.meta.url).search}`);
 
 /** How long a button that changed by itself takes no new press. Long enough
  *  for a finger already on its way to land, short enough to miss. */
 export const HOLD_MS = 300;
 
 /** The one place a screen's main action sits. `show(what, {byPlayer})` puts
- *  an action in it; `down()` begins a press and `up()` ends it, returning the
- *  action the press meant, or null. A press begun inside the hold means
- *  nothing, and `down()` says so (`"held"`) for the button to show it was
- *  touched. A change the player made has no hold, unless what came is a Stop,
- *  which a second tap must not hit. */
+ *  an action in it, and `begin()` says what a press that begins now means: the
+ *  action, or null. One begun inside the hold means nothing, and is `"held"`,
+ *  for the button to show it was touched. A change the player made has no hold,
+ *  unless what came is a Stop, which a second tap must not hit. */
 export function createSlot({ now = () => performance.now(), hold = HOLD_MS } = {}) {
-  let cur = null, since = -Infinity, meant = null;
+  let cur = null, since = -Infinity;
   return {
     get action() { return cur; },
     show(what, { byPlayer = false } = {}) {
@@ -27,78 +27,21 @@ export function createSlot({ now = () => performance.now(), hold = HOLD_MS } = {
       cur = what;
       if (!same && !first && (!byPlayer || what?.stops)) since = now();
     },
-    down() {
-      meant = null;
-      if (!cur) return "none";
-      if (now() - since < hold) return "held"; // voice: name
-      meant = cur;
-      return "ok";
-    },
-    up() { const m = meant; meant = null; return m; },
-    cancel() { meant = null; },
+    begin() { return cur && now() - since < hold ? "held" : cur; }, // voice: name
   };
 }
 
-/** Stop the rest of a press that is over, wherever it lands: every `kind` of
- *  event that is `its`, until the next `until`. */
-function hush(page, kind, its, until) {
-  const over = new AbortController(), on = { capture: true, signal: over.signal };
-  page.addEventListener(until, () => over.abort(), on);
-  page.addEventListener(kind, (e) => { if (its(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, on);
-}
-
 /** Wire a slot to its button. `act(action)` does what a press meant; `held()`
- *  is told of one that came too soon.
- *
- *  A press acts on its release over the button, not on its click: while one
- *  finger holds a key or a pad, another's tap sends no click at all. The click
- *  a press does send is stopped, since by then it may land on the sheet the
- *  press has opened. A key acts as it goes down, and its repeats do nothing. */
+ *  is told, as it begins, of one that came too soon. A pointer's press acts as
+ *  it is let go, and a key's as every button's does (taps.js). */
 export function wireSlot(button, slot, { act, held = () => {} }) {
-  const page = button.ownerDocument;
-  let by = null, touched = false; // the pointer whose press this is: one at a time
-  const begin = () => { if (slot.down() === "held") held(); };
-  const end = () => { const a = slot.up(); if (a) act(a); };
-
-  button.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
-    const mouse = e.pointerType === "mouse", mine = by === null;
-    touched ||= !mouse;
-    if (mine) { by = e.pointerId; begin(); }
-    const over = new AbortController();
-    const done = (u) => {
-      if (u.pointerId !== e.pointerId) return;
-      over.abort();
-      hush(page, "click", (c) => c.detail > 0, "pointerdown"); // 0 is a key's, or a screen reader's
-      if (!mine) return;
-      by = null;
-      if (u.type === "pointerup" && button.contains(page.elementFromPoint(u.clientX, u.clientY))) end();
-      else slot.cancel();
-    };
-    // Its end may come anywhere, or never: then the same mouse's next press is
-    // the end. A Mac's Ctrl-click opens a menu, and is no press.
-    for (const t of ["pointerup", "pointercancel", "pointerdown", ...(mouse ? ["contextmenu"] : [])]) page.addEventListener(t, done, { capture: true, signal: over.signal });
-  });
-  // Stopped here, a finger's tap sends nothing more: no click, and no
-  // mousedown to put the keyboard in a field that has just come under it.
-  button.addEventListener("touchend", (e) => {
-    if (touched && e.cancelable) e.preventDefault();
-    touched = e.targetTouches.length > 0;
-  });
-  button.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault(); // or its click comes too
-    if (e.repeat || by !== null) return;
-    hush(page, "keydown", (k) => k.repeat && k.key === e.key, "keyup");
-    begin();
-    end();
-  });
-  // A click no press sent: a screen reader's, or a script's.
-  button.addEventListener("click", () => {
-    if (by !== null) return;
-    begin();
-    end();
-  });
+  const meant = pressedOn(button, () => {
+    const a = slot.begin();
+    if (a !== "held") return a; // voice: name
+    held();
+    return null;
+  }, { onRelease: true });
+  button.addEventListener("click", (e) => { const a = meant(e); if (a) act(a); });
 }
 
 /** A button that can't be used now, and why. It stays a button, so a press
