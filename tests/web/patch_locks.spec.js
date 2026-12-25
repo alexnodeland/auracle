@@ -128,12 +128,12 @@ test("after LOCK KNOBS on a sound with no empty slot, ⚡ says what would help",
   // answer a taught one gives with nothing to move takes its place.
   await app.amend("evolved_from", { reason: "no_move" });
   await evolve(page, app);
-  await expect.poll(async () => (await app.toasts()).join("\n")).toContain("No empty modulation slot to add to. Unlock a knob or a module, then try again.");
+  await expect.poll(async () => (await app.toasts()).join("\n")).toContain("No empty modulation slot. Unlock a knob or a module first.");
 
   // With something let go, going again is worth trying.
   await pick(page, "#lock-clear");
   await evolve(page, app);
-  await expect.poll(async () => (await app.toasts()).join("\n")).toContain("⚡ from Flint came back unchanged. Try again, or loosen some locks.");
+  await expect.poll(async () => (await app.toasts()).join("\n")).toContain("Flint came back unchanged. Try again, or loosen some locks.");
 });
 
 test("PERFORM's offers are told of LOCK KNOBS as ⚡ is", async ({ page, app }) => {

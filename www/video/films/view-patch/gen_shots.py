@@ -572,7 +572,7 @@ shots.append({
         # app says it is already in the pool and opens it. The beat cuts to
         # the toast that says so.
         {"at": "take2:Drop", "op": "drop", "download": "\\.svg$", "ms": 1300},
-        {"at": "take2:Drop+0.2", "op": "until", "js": "/Opening it|Opened the patch file/.test(document.getElementById('toasts').textContent)", "ms": 90000, "stamp": "opened"},
+        {"at": "take2:Drop+0.2", "op": "until", "js": "/Opening it|Opened the patch file|and its layout/.test(document.getElementById('toasts').textContent)", "ms": 90000, "stamp": "opened"},
         {"at": "take2:opens", "op": "seq", "steps": [mark("subject2", "#rack-subject"), mark("toast", "#toasts .toast"), RACK_LOG, log("opened", "document.getElementById('toasts').innerText")]},
         # A figure on the patch it opened, on the beat.
         {"at": "take2:play+0.1", "snap": "beat", "op": "hold", "keys": ["a"], "ms": 330},

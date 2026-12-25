@@ -276,8 +276,8 @@ sounds it can to bring it back to 40: not a saved sound, nor one you kept as
 new that is still waiting for its first pick
 ([above](#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)), nor
 the pair on EVOLVE’s table or a pick you can still take back. The
-toast names them: *Generation 3: 4 new sounds in the pool. It replaced the 4
-lowest-rated sounds it could: Bell Jar, Soft Wash, Glass Rain, and 1 more.*
+toast counts them: *Generation 3: 4 new sounds, 4 replaced.* Their names are in
+the list at the foot of the pool ([below](#which-sounds-a-generation-breeds-from-and-replaces)).
 
 1. Hover **EVOLVE POOL** in EVOLVE (or move the focus to it). The ten sounds
    the next generation would breed from get a solid amber rail and **SEED**;
@@ -336,7 +336,7 @@ its face as soon as your bank has faces to draw it against.
 
 The engine can only play what it holds, so a preset you hear or open joins
 the pool and replaces the lowest-rated sound it can. The toast names what it
-replaced (*It replaced the lowest-rated sound it could: Bell Jar.*), and saved
+replaced (*Opened Glass Pad. It replaced Bell Jar.*), and saved
 sounds are never among them, nor is a sound you kept as new that hasn’t been in
 a pick yet. From then on the row reads **IN POOL** at its end, on the line under its name,
 just left of its **▶** whenever the **▶** shows (on a tablet, where the **▶** is

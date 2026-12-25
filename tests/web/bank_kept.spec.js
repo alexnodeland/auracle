@@ -101,9 +101,9 @@ test("a sound kept as new stays when a preset opens on a full pool, though it ra
   await bankTab(page, "pool");
   await expect(row(page, kept), "the kept row left the bank").toHaveCount(1);
   const goneName = before.ranked.find((r) => r.id === gone[0]).name;
-  await app.toast(`sound it could: ${goneName}`, { timeout: 30_000 });
+  await app.toast(`It replaced ${goneName}.`, { timeout: 30_000 });
   const said = (await app.toasts()).filter((t) => /It replaced/.test(t));
-  expect(said.some((t) => keptName && t.includes(`it could: ${keptName}`)), "a toast said the kept sound was replaced").toBe(false);
+  expect(said.some((t) => keptName && t.includes(`It replaced ${keptName}.`)), "a toast said the kept sound was replaced").toBe(false);
 
   // Pointing at EVOLVE POOL marks what may be replaced, never the kept sound.
   await goLevel(page, "evolve");

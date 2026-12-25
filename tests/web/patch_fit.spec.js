@@ -431,7 +431,7 @@ test.describe("a phone, 390 × 844", () => {
       await page.evaluate(() => { for (const t of document.querySelectorAll("#toasts .toast")) t.dataset.seen = ""; });
       const said = await tapTimed(page, at.x, at.y, "#toasts .toast.urgent:not([data-seen])");
       expect(said.inTask, `the refusal said in the task of the tap ${where} it`).toBe(true);
-      await expect(refused).toHaveText(/^This is the last module in the chain: its output already goes to the amp/);
+      await expect(refused).toHaveText(/^This is the last module: its output already goes to the amp/);
       await expect(page.locator("#rack-svg")).not.toHaveClass(/\bwiring\b/);
       await expect(page.locator("#module-sheet.on")).toHaveCount(0);
     }

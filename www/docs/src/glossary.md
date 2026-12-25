@@ -304,9 +304,9 @@ EVOLVE’s line says *● learning from your last 6 picks…* until it lands, th
 
 What happens to the pool’s lowest-rated sounds when a generation ends, or
 when a preset joins the pool: the lowest it can replace, which leaves out a
-saved sound and one kept as new that hasn’t been in a pick yet. The toast names them, and **REPLACED ·
-GENERATION 3** at the foot of the pool lists what the latest generation
-replaced. Only their names are kept.
+saved sound and one kept as new that hasn’t been in a pick yet. A generation’s toast counts them (*Generation 3: 4 new sounds, 4
+replaced.*), and **REPLACED · GENERATION 3** at the foot of the pool lists, by
+name, what the latest generation replaced. Only their names are kept.
 
 ### Search control
 

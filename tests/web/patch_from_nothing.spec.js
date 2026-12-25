@@ -61,7 +61,7 @@ test("a new patch starts empty, a module comes out with an undo, and the patch c
   // The source out: its socket is left empty, and the patch says nothing to hear.
   await page.locator('#rack-svg g.mod-group[data-kind="vco"] .mod-menu-btn').click();
   await page.getByRole("menuitem", { name: /^delete the socket it leaves is empty/ }).click();
-  await toastSaid(app, /Vco deleted and set aside below\. Its socket is empty\./);
+  await toastSaid(app, /Vco is set aside below\. Its socket is empty\./);
   await app.engine((timeout) => expect.poll(() => kinds(page), { timeout }).toEqual(["amp", "filter", "silence"]), { ms: 30_000 });
   await expect(page.locator("#rack-meta")).toHaveText(/1 module · nothing to hear yet/);
 
