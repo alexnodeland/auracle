@@ -256,8 +256,9 @@ step moves what it keeps out of `main.js` before it changes it.
   stylesheet as it loads. 38 statements, 367 lines of code.
 - **What crosses.** `jobs.js` is handed six names and gives eight,
   `job-slot.js` two and three, `toast-view.js` three and five. The toasts also
-  export the six lists of what is on a level (`LANE_CONTROLS` and the rest)
-  for the model view's tag, until that leaves too.
+  exported the six lists of what is on a level (`LANE_CONTROLS` and the rest)
+  for the model view's tag, which left with them once a toast stood on the
+  header's line (Plan-011's step 2a): `model-tag.js`, one name in and one out.
 - **What had to be handed over first.** Two questions asked of the job slot's
   maps from elsewhere, whether a job's estimate counts down, and where a large
   face is drawn in its picture. `SHORT_SCREEN` is declared beside `COARSE`: the

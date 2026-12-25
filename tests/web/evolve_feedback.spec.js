@@ -128,10 +128,13 @@ test("TAUGHT counts a pick at once, ⌘Z takes it back, and the lane names the l
     if (i === 2) {
       third = `Picked ${a} over ${b}.`;
       before = await app.toastMark();
-      // From the third pick on, every value PICKS takes, as it takes it.
+      // From the third pick on, every value PICKS takes, as it takes it. (From
+      // its click, not from here: an answer landing between the two draws the
+      // count of two once more.)
       await page.evaluate(() => {
         const el = document.getElementById("duel-count");
         window.__pwCounted = [];
+        document.getElementById("choose-a").addEventListener("click", () => { window.__pwCounted = []; }, { capture: true, once: true });
         new MutationObserver(() => window.__pwCounted.push(el.textContent)).observe(el, { childList: true, subtree: true, characterData: true });
       });
     }

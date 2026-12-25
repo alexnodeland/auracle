@@ -67,9 +67,9 @@ const actionsOf = (i) => (BRED.includes(i) ? FIVE : FOUR);
 async function setUp(page, app, { sheet }) {
   await app.boot({ random: 20260928, reuseRenders: true });
   await app.poolRows(40);
-  // A toast stands over a phone's sheet (the boot's "32 more sounds are still
-  // arriving" can come after the rows do, and covered a name in Firefox). What
-  // this holds is what the row draws over its name: not the lane's.
+  // A toast stands over what is open (the boot's "32 more sounds are still
+  // arriving" can come after the rows do). What this holds is what the row draws
+  // over its name.
   await page.addStyleTag({ content: "#toasts { display: none !important; }" });
   if (sheet) {
     await page.locator("#bank-btn").tap();

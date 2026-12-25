@@ -86,7 +86,7 @@ unit-tested (`tests/levels.test.mjs`):
   `host.levelChanged(prev, next, {chosen})`, where main keeps every side effect
   a move has: disarming a module in hand, taking back a waiting ▶, closing
   Compare and a figure, PERFORM's `show`/`hide`, PATCH's `refitRack` and
-  `patchView.shown`/`hidden`, the toast lane and TASTE's `setView`. `showView(name)` is a
+  `patchView.shown`/`hidden` and TASTE's `setView`. `showView(name)` is a
   one-line wrapper the app's own moves use (after the warm start, PERFORM's
   "show me the knob", booth mode).
 - **The start level** is the hash if it names a level, else the saved one
@@ -200,7 +200,7 @@ view** in the header's … (`#more-model`, a tap) raises what the model believes
 or on … with a mouse) is lit by those two classes; and the tag
 (`#model-tag`, a status; its words are `host.modelTag()`,
 `words.modelTagParts` from the counts TASTE's line uses). Where the tag stands
-is main.js's (`placeModelTag`, #525): in the header, in the gap between its
+is `model-tag.js`'s (`placeModelTag`, #525): in the header, in the gap between its
 parts nearest its middle with the bar's own gap on each side, where one is
 wide enough (every level at 1440 × 900 and on a phone on its side at 874 ×
 330); else in the place of the level's own line, the first of `TAG_LINES`
@@ -216,10 +216,10 @@ fade ends (`.tag-line`), so the two are never read through each other. On
 PERFORM no line is left with a small phone's keys up, at 320 × 568, 375 × 547
 and 667 × 331 with KEEP and BACK up (its status line is not drawn there, and
 they stand on the name's row), or scrolled in a low window until its lines are
-out of sight, and the guide pill makes way instead; not while a toast is up,
-which may need the pill's place itself (Toasts, below), nor while the pill
-says its closing line, which it says once ever: holding MODEL is its last
-step, so the two come up together.
+out of sight, and the guide pill makes way instead; not while the pill says its
+closing line, which it says once ever: holding MODEL is its last step, so the
+two come up together. A toast on the header's line stands over the tag there,
+and the tag is unseen until it goes (`.in-bar`).
 
 The tag stands over no control, word or picture: `tagOnLine` stands it in the
 room between what is above the line and below it, and refuses the line where
@@ -237,8 +237,8 @@ some of its padding go first (`.snug`, 23 px: at 667 × 331 PERFORM's lines
 have 1.4 px to spare for a Mac's text, and 3.5 too few for Linux's). Where its
 words don't fit whole it leaves the stars and the cuts out (`.brief`,
 `words.modelTagParts`), kept in the status for a screen reader. It is placed
-as the view comes up, as a level is left and as the next lands, as a toast
-comes or goes or the pill's words change, on a resize, and a frame after a
+as the view comes up, as a level is left and as the next lands, as the pill's
+words change, on a resize, and a frame after a
 scroll or after a watched part (`TAG_WATCH`) changes size; it takes no
 pointer, so no hand holds it. It used to stand centered under the bar whatever
 was there: over KEEP and BACK at 1440 × 900, PERFORM's CONTROLS at 1280 × 720
@@ -1225,10 +1225,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   whichever is up: a level whose last step it is has its line `owed`, kept in
   the same record, and the pill says it once it is on the screen at that
   level. It is not with another level up, on a short phone on its side with
-  the keys up (the pill is clipped to a pixel there and only read), under a
-  toast (`.under-toast`; one that lands on the line in its seven seconds
-  gives it seven more), or behind the boot veil (`up`), where a reload puts
-  it. × drops what is owed with the steps, and the line goes with its level
+  the keys up (the pill is clipped to a pixel there and only read), or behind
+  the boot veil (`up`), where a reload puts it. × drops what is owed with the steps, and the line goes with its level
   when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
@@ -3005,13 +3003,13 @@ capsule is one width whatever the name (230 px), and the job slot has a box of
 one width for each length of its words while the job can be stopped, so its
 Stop stays where it is as an estimate counts down. Nothing measures the line's
 parts against each other. What gives way on a narrower window, by CSS: Find's
-words under 1240 px; the wordmark under 1000, whose lamp is then in the
-capsule; Find itself under 600 (a phone held upright), where it is the first
+words under 1240 px; the wordmark under 1000, whose lamp is then a mark on the
+corner of the capsule's face; Find itself under 600 (a phone held upright), where it is the first
 row of …. There the capsule fills the line, with ▶ first and the slot at its
 end, so what a job takes comes out of the end of the name, which no control is
 in; while it runs the chevron goes too. With ⚡ running that leaves the name
-63 px at 402 px, seven letters and an ellipsis, and 36 px at 375, two or
-three; the face beside it and the sheet's title say which sound it is.
+84 px at 402 px, about ten letters, and 57 px at 375, six and an ellipsis; the
+face beside it and the sheet's title say which sound it is.
 
 What it paints is 28 to 36 px tall and answers a finger over 44, neighbors'
 middles 44 px apart (`parts.css`, § Under a finger). The page under it has no
@@ -3110,184 +3108,66 @@ remark nearest the front of the queue is cut (a queue position, not an age:
 and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
-The lane keeps clear of every control and level heading (#517), but in the
-cases the last rung below describes. Each time a toast comes on screen,
-and whenever the page under it changes (a panel opening, a part of the
-level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
-a frame later, once for any number of changes), `positionToastLane` in
-toast-view.js measures what it must keep clear of: every control in the level
-shown and in the stage around it (the rail's stops, the guide pill), the
-level's heading and the lines read with it (PERFORM's head with KEEP/BACK's
-slot, kept while it is empty, and its status line; EVOLVE's question and
-pips, each card's foot with its name, PLAY and PICK, and the lines saying
-how the pair was dealt and what the model guessed), and the teaching strips
-and panels, TASTE's track of taste over time among them, its label with it
-(on a narrow map with the height for it the label is a row of its own over
-the track) (`LANE_CONTROLS`, `LANE_HEADS`, `LANE_STRIPS`, `LANE_COLUMNS`).
-What it may stand over is a level's picture (`LANE_PICTURES`: PERFORM's
-well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels),
-wholly inside one and never across its edge. `placeLane` in toasts.js (pure, unit-tested)
-picks the free spot nearest the stage's bottom right, lining the toast up
-against the edges of what it measured. B in PERFORM's well, while it holds an
-offer or grows one, is kept clear of too, its face, its label and its words
-(`LANE_FACES`), but after every control: with B up, the steps below are tried
-clear of B's whole box first, then over it. Between the two, on a wider screen
-than a phone's, they are tried clear of the two faces as they are drawn and of
-B's words (`drawn`): a face is whole in its slot at its own proportions, its
-vessel's box the same for every sound (`FACE_OPTS`), so in a slot taller than
-it needs the well over it is empty. That is a tablet held upright: at
-768 × 1024 with the keys on two lines, about 120 px between the corner's
-buttons and the sound's face, and no other band is left; there and at 810 × 1080 the toast
-stood on B's words. The well is 241 px wide there (220 in the wider letters of
-Chromium on Linux), since PERFORM's controls keep their width on a tablet
-(#529), so on a screen wider than a phone's a toast may be as narrow as
-`LANE_BESIDE` (200 px) inside a picture, once nothing wider is free of every
-control: NEXT's stands over the faces, 225 px wide (204), where it stood on
-two of UNDER THE HOOD's rows. (With the guide pill gone the well at 810 × 1080
-is taller, and the toast stands between the two floors and B's words.) In a
-wider well the faces fill their slots, and the toast stands over the well's
-floor as before. So at 1440 × 900 a pick's receipt on PERFORM stands over the
-floor of the well, under the sound's face, and on EVOLVE over the foot of card
-B's well, above its PLAY and PICK, where it used to cover EVOLVE POOL and
-*what each generation did*; at 1280 × 720 on PERFORM it used to cover rows of
-UNDER THE HOOD and the rail's PATCH stop.
-The toast's own size is watched too (a line more, its counter), and a
-change under it does not move it while the pointer rests on it or a finger
-is on it (ADR-025): it moves when the hand leaves. A mouse or a pen counts
-while it is on the toast (the lane's own pointerenter and pointerleave, and
-`:hover`), a finger only while it touches the banner (`laneTouched`): a
-touch screen leaves `:hover` on what a finger last tapped, and read alone it
-held the banner over the XY pad opened under it after a tap on its words.
+**One place, at every level and size: the header's line, beside ▶, where the
+sound's name is** (#770, the maintainer's call of 2026-12-25). A toast used to
+look for a spot clear of every control at each level, measuring them each time
+one came and each time the page changed under it. A small phone has no such
+spot (#517, #604), and one toast cost 150 to 190 measured boxes and 3 to 14
+layouts.
 
-On a phone held upright, a banner across the screen that meets a control
-standing along a picture's side is first narrowed to the picture's inside
-between such controls (`bannerColumn` in toasts.js: a control within the
-picture's height, at least half as tall, reaching to within `LANE_INSET`
-of a side), still clear of every control and the guide pill. That is
-PATCH's rack while the patch is wider than the well (#519): its edges
-(*n ›*, *‹ n*) run down the whole of the rack's sides, between the line along
-the well's top and its foot, and a banner across the screen meets them at
-every height. The banner
-stands left of *n ›*, over the rack's floor above its foot: at 21 to 325
-px across at 390 × 844 (the edge from 333) and 21 to 310 at 375 × 667
-(from 318), and between the two edges once the camera is inside the patch
-(65 to 310 at 375 × 667). On PATCH's first visit its steps stay in sight
-in the pill under the well, which the banner across the screen stood over
-before. No other picture has such a control, so what follows is as it
-was for every other level.
+`placesOn` in toast-view.js (pure, unit-tested) says which stretches of the line
+a toast may have, from the least it covers to the most, over the line as
+`stretch` in header.js finds it, and `place` takes the first that holds the
+words on two lines. What each covers is on the header, on `#toasts` and on the
+model view's tag (`data-said`), and the stylesheet draws the line for it (on
+`<body>` it had the whole page styled again for each toast):
 
-With no spot free of every control (a level crowded at its size), it
-steps down until one is:
+| Over | Where | What it covers |
+| --- | --- | --- |
+| `name` | 600 px and wider | The sound's face and name. As wide as its words, from the capsule's width up to 560 px or Find |
+| `job` | While something runs, and first on a phone held upright | The words of what runs too, to Stop; on a phone held upright with nothing running, the sound's name alone |
+| `line` | A phone held upright | To the line's end, over MODEL and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
 
-1. the guide pill gives way while the toast stands over it, its place
-   kept, and is back when it goes (`laneOverGuide`): unseen, the pointer
-   passing through it and its × hidden, its step still a status in the
-   accessibility tree. Measured on PERFORM with a pick's receipt (46 px on
-   a phone, its action under its words): at 360 × 640, 375 × 547, 375 × 667
-   and 390 × 664 in each of the well's modes (a well 61 to 88 px tall has no
-   band for it under the corner's buttons), and at 312 × 675 (a 390 × 844
-   phone with its text at 125%), there and at 360 × 640 as one row (below);
-   at 390 × 844 and 430 × 932 with the XY pad up, and at 390 × 844 with HOW
-   IT WORKS; at 360 × 640, 375 × 667, 390 × 664 and 390 × 844 with the
-   keys' drawer up, in the band between the pads and the keys (55 to 64 px
-   since #520 kept WANDER's dial the pads' height); and at 844 × 390 and
-   874 × 330 with the face or the XY pad up, and at 844 × 390 with the keys
-   up. A short toast (one line, no action) with the
-   XY pad up takes this rung at 667 × 375, and stands free at 844 × 390;
-2. on a phone held upright, the banner is one row (`.toasts.tight`): its
-   words (two lines at most, the phone's clamp on them) beside its action
-   rather than over it (on PERFORM at 312 × 675 and 360 × 640, in the
-   pill's band);
-3. elsewhere, the toast is narrowed to the inside of a picture, the
-   nearest its corner first, down to `LANE_NARROWEST` (240 px): PERFORM's
-   well on a phone on its side, a little narrower than a toast, with the
-   controls filling the rest; or to EVOLVE's foot between **ANOTHER PAIR** and
-   **EVOLVE POOL**, where a phone on its side has nothing free under the foot
-   (667 × 331). The room is measured between the two buttons: the forecast
-   (`#duel-pred`) is a line of its own under **ANOTHER PAIR** there, kept
-   clear of like the level's heading, and its line is reserved while it is
-   empty, as wide as the longest forecast (`FORECAST_LONGEST`), so its words
-   move neither the buttons nor the receipt;
-4. on a phone held upright, the banner in a picture's column again (above),
-   over the guide pill now, at its own shape and then, in a column
-   `LANE_NARROWEST` or wider, one row;
-5. on a phone held upright, the banner over B or the sound's face,
-   beside the buttons in the well's corner (`besideCorner` in toasts.js:
-   controls of any height, the first within twice `LANE_INSET` of the
-   picture's side), in 200 px or more (`LANE_BESIDE`): at 360 × 640 with the
-   guide pill gone, where 37 px are left between those buttons and BLEND and
-   a banner needs 46. It is 219 px wide there and 81 tall, its action under
-   its words. Then there as one row (46 px, its words on two lines beside
-   its action): at 375 × 547 with the pill gone, whose well is 82 px tall,
-   while BLEND is up. With HOW IT WORKS up and the pill gone it stands there
-   on every phone held upright;
-6. then it keeps clear of the strips and panels, as it did before #517,
-   and of EVOLVE POOL with its STOP (so at 568 × 320 and 320 × 454, and
-   while a generation breeds at 667 × 331 and with a notch at 812 × 375, a
-   receipt stands over **CIRCUIT** and **PATCH**), and failing that stands
-   in its corner.
+- **▶ and Stop are never under it.** Each is a button of its own while the
+  capsule it stands in is under a toast: `.header` is over `.toasts` (37 over
+  36), takes no press but on its controls, and what is covered is unpainted and
+  keeps its place, so nothing moves as the toast comes or goes. A covered
+  control the keyboard is on shows its ring over the toast.
+- **It is drawn in the press's own task and measured once.** The line is read
+  before the toast goes in (seven boxes, the page's layout as it stands), and the
+  toast's own height only where there is a wider place to go to. Nothing on a
+  level is measured. It is placed again only as the window changes, as what runs
+  begins, ends or gives up words, and as something opens over the line or closes.
+- **A press meant for the line is the line's.** For 300 ms after a toast comes
+  (`HOLD_MS`, as for a Stop that has just come up), and for as long as a finger is
+  down on the line, its controls take their presses as if the toast weren't there
+  (`settle`; then `data-over` gives them to the toast). A toast that takes
+  another's place leaves the line covered, and its action waits the 300 ms: the
+  press was meant for the one before.
+- **It takes no press once it starts to go,** and the line is back in the same
+  task, unless another toast waits to stand there.
+- **Two lines, or it grows down.** The header holds two lines of a toast's words.
+  A longer one is whole, and stands over the top of the level for its seconds. On
+  a phone held upright its action is on two lines at its end, and the words go
+  beside it and then under it. Where it stands to the line's end, or round Stop,
+  there is no room for its counter.
+- **What is open over the line leaves it in sight.** The bank's sheet, the warm
+  start, ⌘K's list and the lesson are under it (`z-index` 62), and with them Stop
+  is out of reach like the rest of the line, so the toast has its room. A sheet
+  of the header's is a modal `<dialog>`, which leaves what is outside it out of
+  reach: `onSheet` (parts.js) moves `#toasts` into it as it opens, as a manual
+  popover in the browser's top layer, and back as it closes. A toast that is up
+  keeps its seconds through both. In stage mode only a refusal shows, between
+  the stage's wordmark and its ×.
+- **A finger's swipe up puts it away,** at any size, off the top of the screen
+  too (a browser may end that touch itself).
 
-On EVOLVE a toast on screen moves only off something that has come under it
-(`laneStays`), never back into room that has opened. A receipt stands seven
-seconds, long enough for the next pair, its forecast and a whole generation,
-and at 740 × 360 it stood in six places in them: it went from the foot to card
-B and back as the bar's words grew and went, and a tap where **NOT WHAT I
-MEANT** had just been took B in hand. So a pair still sliding in is measured
-where it will stand (`restingRect`); EVOLVE POOL's bar and STOP take their
-whole width from the press to the generation's end, the widest the bar can say
-standing unseen in it (`renderEvolveBtn`, `.eb-room`: 252 px on a phone on its
-side, where what a walk came back as stands under its count; upright they have
-half of the foot, whatever the bar says); and the receipt moves at most once,
-as a generation begins.
-
-The last rung is reached with the keys' drawer up on a phone with larger
-text (312 × 675): PERFORM then keeps no band a toast fits, and the toast
-stands above the pads, over the foot of the second row of knobs (their
-labels and the lower edge of their dials, their middles still pressed). A
-pick's receipt reaches it, on a phone held upright, with the XY pad up or
-the keys up once the pill has gone (at 402 × 725 with the keys up it stands
-free), and on a phone on its side with the XY pad or HOW IT WORKS up (the
-XY pad with the pill up takes the pill's band at 844 × 390 and 874 × 330)
-and with the keys up. It stands over the controls' names and lines there (at
-667 px wide over the foot of XY and stage mode too, their middles free), as
-on main before #520. With the face up it stands free of every control at
-375 × 547, 375 × 667, 390 × 664, 402 × 725, 667 × 331, 667 × 375, 844 × 390
-and 874 × 330, the pill up or gone, with an offer in B or nothing there. At 1280 × 720 with the XY pad up the
-receipt (58 px there) stands over UNDER THE HOOD's rows and the rail's
-PATCH stop, also as before; a short toast stands free. Nothing is free
-there to move it to.
-
-On a phone held upright the toast is a banner across the screen, so only
-its height is chosen: the free band nearest the foot of the level, over the
-floor of PERFORM's well under its face, and on EVOLVE the free band nearest
-the top, under the cards' corners, where no thumb starts the swipe that
-picks. Over one picture (PERFORM's well, the rack, TASTE's map) it is
-narrowed to the picture's inside, as a caption is, rather than laid across
-its frame (`insetBanner`), and over the rack with PATCH's edges up, to the
-part between them (`bannerColumn`, above). Its counter keeps to its words'
-row where the row has room for it. A swipe up puts it away. It used to
-stand just under the header, over PERFORM's share button and KEEP/BACK,
-EVOLVE's pips and its small TASTE map. On a phone on its side a banner as
-wide as the screen finds no band clear of the controls beside the well, so
-the toast there is as wide as its words and placed as on a desk, left of
-the levels' stops.
-`toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at
-1440 × 900, 1280 × 720, 820 × 1180, 390 × 844, 375 × 667 and 844 × 390, and
-on EVOLVE also at 874 × 330 and 667 × 331 (an iPhone's Safari with its bars
-showing), 740 × 360, 568 × 320, and 874 × 330 and 812 × 375 with a notch.
-NEXT's toast against B is `perform_fits.spec.js`'s, at 360 × 640, 375 × 547,
-375 × 667, 390 × 664, 402 × 725 and 390 × 844, and at 768 × 1024 and
-810 × 1080 (tablets held upright). On one taller for
-its width (744 × 1133, 820 × 1180, 834 × 1112) the toast stands in the band
-over the controls, clear of the well; `.pf-right`'s gaps are 12 px there, not
-16, to keep that band with the line under the pads.
-
-The controls drawn on TASTE's map and PATCH's rack are not kept clear of
-(`LANE_SURFACES`): their sounds and modules reach to every corner, and there
-is nowhere clear of them to go. PATCH's edges are not drawn on the rack but
-stand over it in its frame, and are kept clear of like any control. On TASTE
-a toast lets the pointer through to the sound under it, and only its buttons
-and links take a click (#412).
+The live region is `#toasts` as before: a screen reader hears each toast as it
+comes on screen, and one that comes while a sheet is open is said in it.
+`toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at an
+iPhone's four sizes in Safari, a tablet both ways and a desk. An alarm
+(`#alarm`) is a condition and not a toast: it stays where it was, under the
+header, until it is resolved.
 
 A toast that reports a change to the player's sounds (`bank: true`: a sound
 joined or left the pool, or was saved or released) has its turn whatever
@@ -3316,7 +3196,7 @@ the pick back throughout.
 
 The queue is `apps/web/toasts.js` (`createToastLane`, unit-tested in
 `apps/web/tests/toasts.test.mjs`); read its rules before adding a toast. A
-toast's element, its undo's button and the lane's place are
+toast's element, its undo's button and its place on the line are
 `apps/web/toast-view.js`'s (`createToastView`), the queue's `view`.
 
 ## ⌘Z

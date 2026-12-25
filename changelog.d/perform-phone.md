@@ -54,10 +54,6 @@
   still reads all of it, and with a mouse it is in B's tooltip. An aimed
   offer's label (*B · more restless*) is one line, where on a phone it took
   two, over B's face.
-- **A toast keeps off B wherever another place is free of controls.** NEXT's
-  *Skipped B* could land on the offer that had just come in. On a phone it
-  now stands over B only where the rest of the screen is controls, and on a
-  tablet held upright it keeps off B's face, its label and its words.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
   (*decay · chorus* over *rate +2*). It now breaks between the two names, or

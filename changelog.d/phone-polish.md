@@ -16,10 +16,6 @@
 - **Labels no longer break one word to a line.** EVOLVE's *⇄ circuit* and
   *↓ patch*, PATCH's acts (the last one sat alone on a second line) and
   what a patch is made of (cut short with *…*) read whole.
-- **On a phone, toasts appear at the top, under the menu bar.** At the
-  bottom of the screen a toast covered the guide's step, PERFORM's controls
-  and EVOLVE's picks, and on a phone on its side the levels at the right
-  edge. Now it stands over the sound's picture and clear of the levels.
 - On a phone, the octave's keys show ‹ and › instead of Z and X, which a
   phone has no keys for.
 - **The rack takes a finger's tap where it is drawn small.** On a touch
