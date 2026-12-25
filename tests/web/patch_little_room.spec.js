@@ -202,7 +202,10 @@ async function atSize(page, [width, height]) {
   const inWell = await selectedInWell(page);
   claim("the module in focus, its name in the well", inWell, inWell);
   claim("the well's place, a module in focus", left === rest.at[0] && `${size}` === `${rest.at.slice(2)}`, [rest.at, left, ...size]);
-  const line = await page.locator("#pt-read .pr-line").evaluate((e) => {
+  // Found and measured in one go: PATCH draws the line anew when a measurement
+  // lands, and one found before that is no longer on the page (#724).
+  const line = await page.evaluate(() => {
+    const e = document.querySelector("#pt-read .pr-line");
     const says = e.querySelector(".pr-says");
     const [l, s] = [e.getBoundingClientRect(), says.getBoundingClientRect()];
     // Words laid inline have no width of their own to overflow.
@@ -215,7 +218,7 @@ async function atSize(page, [width, height]) {
   // scrolling brings its last words in; shown whole, it has no fade.
   const start = await lineShows(page);
   claim("the start of the module's line", start.name && `${start.fades}` === (start.end ? "" : "end"), start);
-  await page.locator("#pt-read .pr-line").evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  await page.evaluate(() => { const e = document.querySelector("#pt-read .pr-line"); e.scrollTop = e.scrollHeight; });
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const end = await lineShows(page);
   claim("the end of the module's line", end.end && `${end.fades}` === (start.end ? "" : "start"), end);
