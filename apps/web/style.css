@@ -9566,7 +9566,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-height: 500px) and (max-width: 999px) {
   .duel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (max-width: 339px) {
+/* The tabs and the two words take 333 px side by side, set close: 344 are there
+   at 360 px, and under 350 the words go below the tabs. */
+@media (max-width: 374px) {
+  .pf-ctlhead { gap: var(--s1); }
+  .pf-actions { gap: 0; }
+}
+@media (max-width: 349px) {
   .pf-ctlhead { flex-wrap: wrap; }
 }
 
