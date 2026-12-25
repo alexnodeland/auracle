@@ -113,13 +113,15 @@ unit-tested (`tests/levels.test.mjs`):
   and Home/End walk either row and keep it, taken there so EVOLVE's ←/→ never
   hear them. The buttons are plain clicks, so beside a held key `taps.js`
   supplies them.
-- **Where the bar stands** is the stylesheet's to say: on the header's line, or in a window held upright under 1000 px wide on `#foot`, with
-  what its `--holds` names (on a phone the bank's button, the places and Keys, in that order). Each is one element, moved: the header is a
+- **Where the bar stands** is the stylesheet's to say: on the header's line, or
+  in a window held upright under 1000 px wide on `#foot`, with what its
+  `--holds` names (on a phone the bank's button, the places and Keys, in that
+  order). Each is one element, moved: the header is a
   container and, in glass, a backdrop, and either would hold a fixed child. The
   script that moves them is inline, right after `#foot` (`dock` in
   `index.html`), so the first frame has them where they stay, and it runs again
-  as the window turns, the keyboard kept on what it moves. On a tablet the foot is the
-  end of the stage's own cell, over the keys, and `.stage` ends above it
+  as the window turns, the keyboard kept on what it moves. On a tablet the foot
+  is the end of the stage's own cell, over the keys, and `.stage` ends above it
   (`--foot-h`); on a phone it is a row of the page's grid under the keys'
   drawer, which opens over it and moves nothing in it. Either way nothing drawn
   or measured is under it, and Tab never lands there.
@@ -131,8 +133,8 @@ unit-tested (`tests/levels.test.mjs`):
   where it draws the sound, then animates both sections for `--d-zoom`
   (`levels.js` `MORPH`: in, out or aside; the old gone by 45%, the new from
   40%) while the face flies on one fixed canvas over the page
-  (`.zoom-face`, under the toasts), and EVOLVE's slide is from the side its place is on in the bar (`dirOf`). Each
-  move is
+  (`.zoom-face`, under the toasts), and EVOLVE's slide is from the side its place
+  is on in the bar (`dirOf`). Each move is
   numbered: a move in flight is landed (`settle`) before the next starts (a
   wheel's or a pinch's step while one is in flight moves nothing), and
   `settle` leaves exactly one
@@ -3131,8 +3133,8 @@ age.
 
 **One place, at every level: the header's line, beside ▶, where the sound's name
 is** (#770, the maintainer's call of 2026-12-25), and just under that line on a
-phone on its side, where the line holds the places too (#782, the same day). A toast used to
-look for a spot clear of every control at each level, measuring them each time
+phone on its side, where the line holds the places too (#782, the same day). A
+toast used to look for a spot clear of every control at each level, measuring them each time
 one came and each time the page changed under it. A small phone has no such
 spot (#517, #604), and one toast cost 150 to 190 measured boxes and 3 to 14
 layouts.
