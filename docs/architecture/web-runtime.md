@@ -3009,8 +3009,9 @@ words under 1240 px; the wordmark under 1000, whose lamp is then in the
 capsule; Find itself under 600 (a phone held upright), where it is the first
 row of …. There the capsule fills the line, with ▶ first and the slot at its
 end, so what a job takes comes out of the end of the name, which no control is
-in; while it runs the chevron goes too. At 375 px that leaves a name about 60
-px, five or six letters and an ellipsis.
+in; while it runs the chevron goes too. With ⚡ running that leaves the name
+63 px at 402 px, seven letters and an ellipsis, and 36 px at 375, two or
+three; the face beside it and the sheet's title say which sound it is.
 
 What it paints is 28 to 36 px tall and answers a finger over 44, neighbors'
 middles 44 px apart (`parts.css`, § Under a finger). The page under it has no
@@ -3037,7 +3038,8 @@ The room inside the line's margins chooses how much a job says (`wordsFor`):
 all its words from 716 px, a word or two from 574 (`short`: *⚡ 3/10*, *⚡
 evolving*, *refitting…*, *keeping…*, *Opening…*, *Downloading…*, the words
 voice.md's table holds), and under that ⚡ alone (`icon`, drawn and not typed:
-a font's ⚡ is wider on Linux than on a Mac, and a phone may draw a picture),
+a font's ⚡ is wider on Linux than on a Mac, and a phone may draw a picture;
+on a phone under 340 px wide the Stop stands without it),
 or for a job with no mark nothing but the lamp (`none`). MODEL gives up its
 word first, under 776 px (a container query). `fit` gives a job a shorter form when its box
 would cut the words, whatever a font makes of their width, and keeps it until
