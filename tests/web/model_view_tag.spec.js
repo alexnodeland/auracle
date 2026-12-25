@@ -167,21 +167,21 @@ const LINE = orTheBar(LEVELS_LINE);
 // too little: the first steps' pill makes way with the keys down too.
 const SMALL = { ...LINE, perform: `${LINE.perform}|the pill` };
 const KEYS = orTheBar({ ...LEVELS_LINE, perform: `${LEVELS_LINE.perform}|the pill|aside`, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
-const PLACES = [
-  { width: 1440, height: 900, at: BAR, led: true },
-  { width: 1280, height: 720, at: LINE },
-  { width: 820, height: 1180, touch: true, at: LINE },
-  { width: 402, height: 725, phone: true, at: LINE, keys: KEYS },
-  { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
-  { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
-  { width: 320, height: 568, phone: true, at: SMALL, keys: KEYS },
-  { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
-  { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
+const PLACES = {
+  "1440 × 900": { width: 1440, height: 900, at: BAR, led: true },
+  "1280 × 720": { width: 1280, height: 720, at: LINE },
+  "820 × 1180": { width: 820, height: 1180, touch: true, at: LINE },
+  "402 × 725": { width: 402, height: 725, phone: true, at: LINE, keys: KEYS },
+  "390 × 844": { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
+  "375 × 667": { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
+  "320 × 568": { width: 320, height: 568, phone: true, at: SMALL, keys: KEYS },
+  "874 × 330": { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
+  "844 × 390": { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
   // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
   // the line's room beside the deck is 1.4 px more than a Mac's need. And
   // LEARNING's line is beside its tabs, with less room than the tag takes.
-  { width: 667, height: 331, phone: true, wider: "0.15px", at: { ...SMALL, learning: "aside" }, keys: { ...KEYS, patch: "menu bar|aside", learning: "aside" } },
-];
+  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: { ...SMALL, learning: "aside" }, keys: { ...KEYS, patch: "menu bar|aside", learning: "aside" } },
+};
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 
 // Firefox has no mobile mode (Playwright refuses it there); a touch screen
@@ -218,33 +218,119 @@ async function expectTagAtEachLevel(page, places, when = "", led = null) {
   }
 }
 
-for (const { width, height, touch, phone, wider, led, at, keys } of PLACES) {
-  // On a phone, through the levels again with the keys up.
+/** The walk through the levels at one of `PLACES`, on a phone again with the
+ *  keys up. */
+async function walkTheLevels(page, app, { wider, led, at, keys }) {
   const passes = [{ places: at }, ...(keys ? [{ places: keys, press: "#keys-toggle", when: ", the keys up" }] : [])];
-
-  test.describe(`${width} × ${height}`, () => {
-    test.use(screen({ width, height, touch, phone }));
-
-    test(`at ${width} × ${height} the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes`, async ({ page, app }) => {
-      // Every sound's measurement held, so PERFORM's status line says the
-      // same words all through.
-      await app.hold("perform_wired");
-      await app.boot();
-      await page.addStyleTag({ content: `#model-tag .mt-voice { letter-spacing: ${wider || "normal"}; }` });
-      // The sound boot deals, a bred one, has no blurb; the preset has one.
-      await noToasts(page);
-      await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt", led);
-      await moveFromHome(page, app);
-      await noToasts(page);
-      for (const { places, press, when } of passes) {
-        for (const button of [press].filter(Boolean)) await page.locator(button).click();
-        await expectTagAtEachLevel(page, places, when, led);
-      }
-      await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
-      await app.release();
-    });
-  });
+  // Every sound's measurement held, so PERFORM's status line says the
+  // same words all through.
+  await app.hold("perform_wired");
+  await app.boot();
+  await page.addStyleTag({ content: `#model-tag .mt-voice { letter-spacing: ${wider || "normal"}; }` });
+  // The sound boot deals, a bred one, has no blurb; the preset has one.
+  await noToasts(page);
+  await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt", led);
+  await moveFromHome(page, app);
+  await noToasts(page);
+  for (const { places, press, when } of passes) {
+    for (const button of [press].filter(Boolean)) await page.locator(button).click();
+    await expectTagAtEachLevel(page, places, when, led);
+  }
+  await app.release();
 }
+
+// Each written out, not a loop: tests that share a line go to one of CI's
+// runners together (shard.mjs), and these take 22 to 33 s each there, five
+// minutes in all.
+test.describe("1440 × 900", () => {
+  test.use(screen(PLACES["1440 × 900"]));
+
+  test("at 1440 × 900 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["1440 × 900"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("1280 × 720", () => {
+  test.use(screen(PLACES["1280 × 720"]));
+
+  test("at 1280 × 720 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["1280 × 720"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("820 × 1180", () => {
+  test.use(screen(PLACES["820 × 1180"]));
+
+  test("at 820 × 1180 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["820 × 1180"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("402 × 725", () => {
+  test.use(screen(PLACES["402 × 725"]));
+
+  test("at 402 × 725 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["402 × 725"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("390 × 844", () => {
+  test.use(screen(PLACES["390 × 844"]));
+
+  test("at 390 × 844 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["390 × 844"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("375 × 667", () => {
+  test.use(screen(PLACES["375 × 667"]));
+
+  test("at 375 × 667 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["375 × 667"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("320 × 568", () => {
+  test.use(screen(PLACES["320 × 568"]));
+
+  test("at 320 × 568 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["320 × 568"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("874 × 330", () => {
+  test.use(screen(PLACES["874 × 330"]));
+
+  test("at 874 × 330 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["874 × 330"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("844 × 390", () => {
+  test.use(screen(PLACES["844 × 390"]));
+
+  test("at 844 × 390 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["844 × 390"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
+
+test.describe("667 × 331", () => {
+  test.use(screen(PLACES["667 × 331"]));
+
+  test("at 667 × 331 the model view's tag covers no word, control or picture at any level, and what makes way for it is back once the view goes", async ({ page, app }) => {
+    await walkTheLevels(page, app, PLACES["667 × 331"]);
+    await expect(page.locator(".under-tag"), "no line left unseen").toHaveCount(0);
+  });
+});
 
 test.describe("a phone, 402 × 725", () => {
   test.use(screen({ width: 402, height: 725, phone: true }));
