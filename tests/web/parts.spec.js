@@ -135,7 +135,7 @@ const READERS = () => {
         const { x, y } = center(e);
         add(e, "the cross of a Close", 3, css(e, "::before").borderTopColor, { x: x - 5, y: y - 5, width: 10, height: 10 });
       }
-      for (const e of [...on.querySelectorAll('[aria-pressed="true"], [aria-current="true"]')].filter(shown)) {
+      for (const e of [...on.querySelectorAll('[aria-pressed="true"], [aria-current="true"], [aria-current="location"]')].filter(shown)) {
         const line = css(e, "::before"), { x, y, r } = center(e);
         add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
       }
@@ -190,7 +190,7 @@ const READERS = () => {
     };
     const told = {
       "a pressed half": ['.segment button[aria-pressed="true"]', '.segment button[aria-pressed="false"]'],
-      "the place you are at": ['.places button[aria-current="true"]', '.places button[aria-current="false"]'],
+      "the place you are at": ['.places button[aria-current="location"]', ".places button:not([aria-current])"],
       "a button that is on": ['.btn.round[aria-pressed="true"]', ".btn.round:not([aria-pressed])"],
       "a refused button": ['.btn[aria-disabled="true"]', ".btn:not([aria-disabled], .go, .round, .small, .text, .close)"],
       "a switch that is on": [".toggle-in:checked", ".toggle-in:not(:checked)"],

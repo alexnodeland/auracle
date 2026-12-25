@@ -182,7 +182,7 @@ export function createModelTag(host) {
     // What the tag itself is hiding counts as shown: its place must come out
     // the same measured before it takes a line and after.
     const visible = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true }) || !!el.closest(".under-tag")?.checkVisibility();
-    const parts = [TAG_CONTROLS, ...TAG_PICTURES, ...TAG_PANELS, "#guide", ".keybar", "#rail"].join(", ");
+    const parts = [TAG_CONTROLS, ...TAG_PICTURES, ...TAG_PANELS, "#guide", ".keybar", "#foot"].join(", ");
     for (const el of document.querySelectorAll(parts)) {
       if (!el.closest(`#header, #bank, .view:not(.on), ${TAG_SURFACES}`) && visible(el)) add(el, el.getBoundingClientRect());
     }

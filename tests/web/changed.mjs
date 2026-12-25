@@ -80,6 +80,7 @@ export const MODULES = {
   // refit, a file on its way, an edit kept first.
   "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "header", "patch_press_acks", "taste_press_acks"],
   // The slot that says it, the lamp, and the sheets of the sound and of ….
+  "apps/web/bar.js": ["shell_levels", "shell_zoom", "shell_phone", "phone_fits", "bar_order", "header"],
   "apps/web/header.js": ["header", "small_buttons", "evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "header", "patch_press_acks", "taste_press_acks"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],

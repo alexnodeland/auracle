@@ -121,7 +121,7 @@ const I = {
 };
 const btn = (words, cls = "", attrs = "") => `<button type="button" class="btn ${cls}" ${attrs}>${words}</button>`;
 const seg = (label, a, b, on = 0, cls = ["", ""]) => `<div class="segment" role="group" aria-label="${label}">${[a, b].map((w, i) => `<button type="button" class="${cls[i]}" aria-pressed="${i === on}">${w}</button>`).join("")}</div>`;
-const places = (on = 0) => `<nav class="places" aria-label="Places">${["Perform", "Evolve", "Taste"].map((w, i) => `<button type="button" aria-current="${i === on}">${w}</button>`).join("")}</nav>`;
+const places = (on = 0) => `<nav class="places" aria-label="Places">${["Perform", "Evolve", "Taste"].map((w, i) => `<button type="button" ${i === on ? 'aria-current="location"' : ""}>${w}</button>`).join("")}</nav>`;
 const capsule = (name = "Soft Pad") => `<button type="button" class="capsule" aria-haspopup="dialog"><svg class="pic fig" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="name">${name}</span>${I.down}</button>`;
 const running = (what, time) => `<button type="button" class="running" aria-label="Stop ${what.toLowerCase()}"><i class="mark" aria-hidden="true"></i><span>${what}</span><span class="time">${time}</span><span class="stop">Stop</span></button>`;
 

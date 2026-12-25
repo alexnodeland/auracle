@@ -1,14 +1,15 @@
 // The shell: which level you are at, and the ways you move between them
 // (Plan-008). It owns the level registry, `show`, the header's `#where`, the
-// level rail and the level keys (ADR-017: ⌥↑/⌥↓ zoom, ⌥← to EVOLVE and ⌥→
-// back, ⌥1–5), ⌥ and the wheel and a two-finger pinch, the move between
-// levels (the morph, the face it carries, the rail's puck) and a sound taken
-// up from the bank (`takeUp`), the model view (hold ⌥, or MODEL), and ⌘K,
-// the one list of every command and every sound (`cmd`).
+// level keys (ADR-017: ⌥↑/⌥↓ zoom, ⌥1 to ⌥3 go to the bar's places, ⌥← and
+// ⌥→ walk them), ⌥ and the wheel and a two-finger pinch, the move between
+// levels (the morph, the face it carries) and a sound taken up from the bank
+// (`takeUp`), the model view (hold ⌥, or MODEL), and ⌘K, the one list of every
+// command and every sound (`cmd`). The bar itself, its places and their halves,
+// is bar.js's.
 // main.js creates it with a host and keeps every side effect of a move in
 // `host.levelChanged(prev, next)` and of the model view in
 // `host.modelViewChanged(on)`: the shell does the DOM (the section shown,
-// `body[data-level]`, `#where`, the rail's `aria-current`, the saved level
+// `body[data-level]`, `#where`, the bar's `paint`, the saved level
 // and the hash; `body.model-view`, MODEL's LED and the tag). The rules for
 // which level a key or a hash leads to, and of the move itself, are
 // levels.js's, unit-tested.
@@ -21,10 +22,11 @@
 
 // With the build stamp main.js loaded this with, so a new build refetches it.
 const {
-  WHERE, isLevel, startLevel, hashLevel, levelForKey, dirOf, step, railPath,
-  MORPH, MORPH_GONE, MORPH_SHOWN, NOD_PX, flightEnds, flightAt, wheelStep, wheelOwner, pinchStep,
-  BY_DIGIT, cmdkList, SOUNDS_SHOWN, cmdkLines, cmdkFirst, cmdkRestPx, CMDK_ROW_PX, CMDK_ROW_TOUCH_PX, CMDK_GROUP_PX,
+  WHERE, isLevel, startLevel, hashLevel, levelForKey, dirOf, step,
+  MORPH, MORPH_GONE, MORPH_SHOWN, flightEnds, flightAt, wheelStep, wheelOwner, pinchStep,
+  LISTED, keysTo, cmdkList, SOUNDS_SHOWN, cmdkLines, cmdkFirst, cmdkRestPx, CMDK_ROW_PX, CMDK_ROW_TOUCH_PX, CMDK_GROUP_PX,
 } = await import(`./levels.js${new URL(import.meta.url).search}`);
+const { createBar } = await import(`./bar.js${new URL(import.meta.url).search}`);
 
 const SAVED = "auracle-view";
 // A tapped model view is remembered (held is never): "1" up, "0" down. Seeded
@@ -333,13 +335,6 @@ export function createShell(host = {}) {
     if (d) d.textContent = line;
   }
 
-  function paintRail(level) {
-    for (const b of document.querySelectorAll(".rail-stop[data-level]")) {
-      if (b.dataset.level === level) b.setAttribute("aria-current", "location");
-      else b.removeAttribute("aria-current");
-    }
-  }
-
   /** An easing token's curve (`--e-settle`, `--e-swap`), for a script's
    *  animation, as a transition would use it. */
   function easing(name) {
@@ -401,12 +396,11 @@ export function createShell(host = {}) {
       // Its own face only, if it flew one: a sound taken up during a move
       // that carried none (↓ patch) lands by itself (`takeUpEnd`).
       if (m.flyId != null) overlay.clear(m.flyId);
-      puckRest();
       if (host.mark) host.mark("level-landed", { from: m.prev, to: m.level, dir: m.dir, cut: !m.done, flew: m.flew });
     }
   }
 
-  /** Go to `level`. `chosen`: the player asked for it (a rail stop, a level
+  /** Go to `level`. `chosen`: the player asked for it (the bar, a level
    *  key, a link), not the app. `focus`: the level's section takes focus, so
    *  its own keys work on arrival (EVOLVE's ←/→). True if it moved. */
   function show(level, { chosen = false, focus = false } = {}) {
@@ -438,7 +432,7 @@ export function createShell(host = {}) {
     newEl.classList.add("on");
     document.body.dataset.level = level;
     paintWhere(level);
-    paintRail(level);
+    bar.paint(level);
     save(level);
     writeHash(level);
     if (host.levelChanged) host.levelChanged(prev, level, { chosen });
@@ -484,7 +478,6 @@ export function createShell(host = {}) {
       const f = key ? flightEnds(from, to, dir) : null;
       const id = f ? overlay.fly(f, key, len) : null;
       if (id != null) m.flyId = id;
-      puckTravel(prev, level, len);
       // Landed: the face is drawn at the end of its flight, exactly where
       // the level draws it, and then the level takes over.
       into.onfinish = () => {
@@ -505,7 +498,7 @@ export function createShell(host = {}) {
   }
 
   /** One step along the axis, as the wheel and a pinch take it: at the end
-   *  of the axis the rail nods toward the end it reached. A gesture's step
+   *  of the axis the bar nods toward the end it reached. A gesture's step
    *  while a move is in flight moves nothing (its momentum is not a second
    *  move); a key, a stop or a link lands the move in flight and goes. */
   function zoom(dir, { gesture = false } = {}) {
@@ -518,14 +511,8 @@ export function createShell(host = {}) {
     return show(next, { chosen: true });
   }
 
-  /** The rail nods toward the end of the axis it reached (its `translate`,
-   *  which leaves its centring `transform` alone; audit finding 4). */
-  function nod(dir) {
-    const len = ms("--d-state");
-    if (!rail || !len || !rail.animate) return;
-    const y = dir === "in" ? NOD_PX : -NOD_PX;
-    rail.animate([{ translate: "0 0" }, { translate: `0 ${y}px` }, { translate: "0 0" }], { duration: len, easing: easing("--e-settle") });
-  }
+  /** The bar nods toward the end of the axis it reached. */
+  const nod = (dir) => bar.nod(dir, ms("--d-state"), easing("--e-settle"));
 
   // ---------- the face in flight ----------
   // One canvas over the whole page, made the first time a face flies (never
@@ -624,112 +611,7 @@ export function createShell(host = {}) {
     if (readModel()) setModelView(true, { sticky: true });
   }
 
-  // The rail: a click goes there. With a pointer, the level takes focus (as a
-  // tab's click did), so EVOLVE's ←/→ work at once; from the keyboard (a
-  // click with `detail` 0), focus stays on the stop.
-  const rail = document.getElementById("rail");
-
-  // The rail's puck: a light that travels from the stop you left to the one
-  // you reach, turning the corner at PERFORM on the way to or from EVOLVE
-  // (levels.js `railPath`), while the stops are dimmed (`.traveling`). A
-  // pinch leans it toward the level it would reach. Made the first time it
-  // moves; under reduced motion it never does.
-  let puck = null;
-  function stopCentre(level) {
-    const b = rail && rail.querySelector(`.rail-stop[data-level="${level}"]`);
-    if (!b) return null;
-    const r = rail.getBoundingClientRect();
-    const q = b.getBoundingClientRect();
-    return [q.left - r.left + q.width / 2, q.top - r.top + q.height / 2];
-  }
-  function ensurePuck() {
-    if (!puck && rail) {
-      puck = document.createElement("span");
-      puck.className = "rail-puck";
-      puck.setAttribute("aria-hidden", "true");
-      rail.append(puck);
-    }
-    return puck;
-  }
-  function puckTravel(a, b, len) {
-    if (!rail || !len || !ensurePuck() || !puck.animate) return;
-    const pts = railPath(a, b).map(stopCentre);
-    if (pts.some((p) => !p)) return;
-    for (const an of puck.getAnimations()) an.cancel();
-    const frames = pts.map(([x, y], i) => ({ transform: `translate(${x}px, ${y}px)`, opacity: 1, offset: i / (pts.length - 1) }));
-    frames[0].opacity = 0;
-    rail.classList.add("traveling");
-    puck.animate(frames, { duration: len, easing: easing("--e-swap"), fill: "forwards" });
-  }
-  /** The move landed: the stop it reached lights again, and the puck fades
-   *  into it. */
-  function puckRest() {
-    if (!rail) return;
-    rail.classList.remove("traveling");
-    if (!puck) return;
-    const len = ms("--d-state");
-    const at = puck.getAnimations();
-    if (!len || !at.length) {
-      for (const an of at) an.cancel();
-      puck.style.opacity = "0";
-      return;
-    }
-    const xy = stopCentre(cur);
-    for (const an of at) an.cancel();
-    if (!xy) return;
-    puck.animate(
-      [{ transform: `translate(${xy[0]}px, ${xy[1]}px)`, opacity: 1 }, { transform: `translate(${xy[0]}px, ${xy[1]}px)`, opacity: 0 }],
-      { duration: len, fill: "forwards" },
-    );
-  }
-  /** A pinch on its way: the puck leans from the stop you're at toward the
-   *  one it would reach, `t` (0..1) of the way to the most it leans; null
-   *  puts it back. */
-  function puckLean(dir, t = 0) {
-    if (!rail || moving) return;
-    const next = dir ? step(cur, dir) : null;
-    if (!next || !ms("--d-state")) {
-      if (puck) {
-        for (const an of puck.getAnimations()) an.cancel();
-        puck.style.opacity = "0";
-      }
-      return;
-    }
-    const a = stopCentre(cur);
-    const b = stopCentre(next);
-    if (!a || !b || !ensurePuck()) return;
-    for (const an of puck.getAnimations()) an.cancel();
-    const k = Math.min(1, Math.max(0, t)) * 0.6;
-    puck.style.transform = `translate(${a[0] + (b[0] - a[0]) * k}px, ${a[1] + (b[1] - a[1]) * k}px)`;
-    puck.style.opacity = String(Math.min(1, 0.3 + t));
-  }
-  if (rail) {
-    rail.addEventListener("click", (e) => {
-      const stop = e.target.closest?.(".rail-stop[data-level]");
-      if (!stop) return;
-      show(stop.dataset.level, { chosen: true, focus: e.detail > 0 });
-    });
-    // A keyboard on the rail walks it as it is drawn: ↑ out, ↓ in, ← to
-    // EVOLVE and → back, Home and End to its ends; each step goes there and
-    // the focus follows, as the view tabs' arrows did. Taken here, so a
-    // level's own arrows (EVOLVE's picks) never hear a key meant for the rail.
-    rail.addEventListener("keydown", (e) => {
-      const stop = e.target.closest?.(".rail-stop[data-level]");
-      if (!stop || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const stops = [...rail.querySelectorAll(".rail-stop[data-level]")];
-      const next =
-        e.key === "Home" ? stops[0].dataset.level
-        : e.key === "End" ? stops[stops.length - 1].dataset.level
-        : e.key.startsWith("Arrow") ? levelForKey(stop.dataset.level, e.key, "")
-        : undefined;
-      if (next === undefined) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!next) return;
-      show(next, { chosen: true });
-      rail.querySelector(`.rail-stop[data-level="${next}"]`)?.focus();
-    });
-  }
+  const bar = createBar({ at: () => cur, show });
 
   // The level keys come first: no focused control may swallow ⌥ and an
   // arrow (a knob turns on the arrows, a list walks on them), so they are
@@ -757,7 +639,7 @@ export function createShell(host = {}) {
         return;
       }
       if (!e.altKey || e.metaKey || e.ctrlKey) return;
-      if (!(e.key.startsWith("Arrow") || /^Digit[1-5]$/.test(e.code || ""))) return;
+      if (!(e.key.startsWith("Arrow") || /^Digit[1-3]$/.test(e.code || ""))) return;
       if (typing(e.target)) return;
       if (host.blocked && host.blocked()) return;
       e.preventDefault();
@@ -941,7 +823,7 @@ export function createShell(host = {}) {
   // ⌥ and the wheel anywhere on the stage zoom between the levels, and so do
   // ctrl and the wheel, which is how a trackpad's pinch arrives; over PATCH's
   // rack ctrl and the wheel stay its camera's (main.js; Plan-008 Q9), so a
-  // pinch there zooms the patch and ⌥ and the wheel, ⌥↑ or the rail leave
+  // pinch there zooms the patch and ⌥ and the wheel, ⌥↑ or the bar leave
   // it. A turn moves one level, and the rest of it moves nothing
   // (levels.js `wheelStep`). Taken from the page either way, or the
   // browser would zoom the page under it. But ⌥ and the wheel over
@@ -994,8 +876,7 @@ export function createShell(host = {}) {
     }, { passive: false });
 
     // Two fingers on a touch screen: spread to zoom in, close to zoom out
-    // (levels.js `pinchStep`), the puck leaning toward the level it would
-    // reach on the way. Not over the rack: two fingers there are the
+    // (levels.js `pinchStep`). Not over the rack: two fingers there are the
     // rack's. Heard in the capture phase, so a control that holds a finger
     // still lets the stage see both.
     const fingers = new Map();
@@ -1017,17 +898,13 @@ export function createShell(host = {}) {
       if (r.dir) {
         // One level a pinch: the fingers lift before the next.
         d0 = 0;
-        puckLean(null);
         if (host.blocked && host.blocked()) return;
         zoom(r.dir, { gesture: true });
-      } else if (r.lean) puckLean(r.lean.dir, r.lean.t);
+      }
     }, true);
     const lift = (e) => {
       if (!fingers.delete(e.pointerId)) return;
-      if (fingers.size < 2 && d0) {
-        d0 = 0;
-        puckLean(null);
-      }
+      if (fingers.size < 2) d0 = 0;
     };
     stage.addEventListener("pointerup", lift, true);
     stage.addEventListener("pointercancel", lift, true);
@@ -1498,16 +1375,16 @@ export function createShell(host = {}) {
     e.preventDefault();
     kShow();
   });
-  // The levels, each one a command, with the key that goes straight there.
-  BY_DIGIT.forEach((level, i) => {
+  // The levels, each one a command, with the keys that go there from here.
+  for (const level of LISTED) {
     cmd({
       id: `level-${level}`,
       label: `${WHERE[level][0].toUpperCase()}: ${WHERE[level][1]}`,
-      key: `⌥${i + 1}`,
+      key: () => keysTo(cur, level),
       when: () => cur !== level,
       run: () => show(level, { chosen: true }),
     });
-  });
+  }
   // MODEL's tap: up until run again (or Esc); held, ⌥ (its key, printed).
   cmd({
     id: "model-view",

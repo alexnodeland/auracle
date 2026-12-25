@@ -12,15 +12,17 @@ const BREEDING = { kind: "refine", text: "⚡ breeding 3/10 · about 40 s", shor
 const REFIT = { kind: "fit", text: "refitting your taste map…", short: "refitting…", title: "Redrawing your taste." };
 const PAD = { id: 7, name: "Glass Pad", stars: 0, saved: false, no: null };
 
-/** The header, `width` wide, with room for `letters` of a job's words. */
-function header(t, { width = 1400, letters = 100 } = {}) {
+/** The header, with `room` px between the sound in hand and the first control
+ *  after what runs, and a font that gets `letters` of a job's words in a box. */
+function header(t, { room = 400, letters = 100 } = {}) {
   const page = fakePage(t), $ = page.getElementById;
   // What a browser gives a page and taps.js asks for.
   Object.assign(page, { defaultView: page.window, elementFromPoint: () => null });
-  const at = { width, letters, job: null, hand: { ...PAD }, film: null, model: false, did: [] };
+  const at = { letters, job: null, hand: { ...PAD }, film: null, model: false, did: [] };
   const line = page.el("header");
-  Object.defineProperty(line, "clientWidth", { get: () => at.width });
   page.el("wm-lamp", { cls: "lamp", in: line });
+  const hand = page.el("inhand", { in: line, box: { left: 0, w: 230 } });
+  page.el("inhand-play", { in: hand, box: { left: 0, w: 34 } });
   const slot = page.el("job-slot", { cls: "hidden", in: line });
   const sound = page.el("sound-btn", { in: line });
   page.el("", { cls: "lamp", in: sound });
@@ -30,7 +32,7 @@ function header(t, { width = 1400, letters = 100 } = {}) {
   }
   page.el("job-stop", { cls: "hidden", in: slot });
   page.el("cmdk-btn", { in: line });
-  page.el("more-btn", { in: line });
+  page.el("more-btn", { in: line, box: { left: 230 + 8 + room + 8, w: 36 } });
   const soundSheet = page.el("sound-sheet"), moreSheet = page.el("more-sheet");
   for (const id of ["sound-name", "sound-job", "sound-job-words", "sound-job-says", "sound-stars", "sound-save", "sound-save-w"]) page.el(id, { in: soundSheet });
   for (let n = 1; n <= 5; n++) page.el("", { tag: "button", in: $("sound-stars") }).dataset.stars = String(n);
@@ -73,17 +75,17 @@ test("both lamps are lit and say the job's words exactly while a job runs", (t) 
   assert.deepEqual([lamps(), h.shows()], [[[false, ""], [false, ""]], null]);
 });
 
-test("the room inside the line's margins chooses a job's words, all, a word or its mark, whatever they are", () => {
-  assert.deepEqual([1400, 716, 715, 574, 573, 320].map(wordsFor), ["", "", "short", "short", "icon", "icon"]);
+test("the room between the sound and the next control chooses a job's words, all, a word or its mark, whatever they are", () => {
+  assert.deepEqual([600, 300, 299, 160, 159, 0].map(wordsFor), ["", "", "short", "short", "icon", "icon"]);
 });
 
 test("words the slot has no room for give way to shorter ones, never cut, and ⚡ alone is drawn, not typed; a job with no mark says nothing where only a mark fits", (t) => {
   const says = (job, more) => { const h = header(t, more); h.job(job); return [h.shows(), h.$("job-short").textContent]; };
   assert.deepEqual(says(BREEDING), ["", ""]);
-  assert.deepEqual(says(BREEDING, { width: 700 }), ["short", "⚡ 3/10"]);
-  assert.deepEqual(says(BREEDING, { width: 375 }), ["icon", ""]);
+  assert.deepEqual(says(BREEDING, { room: 299 }), ["short", "⚡ 3/10"]);
+  assert.deepEqual(says(BREEDING, { room: 78 }), ["icon", ""]);
   assert.deepEqual(says(BREEDING, { letters: 10 }), ["short", "⚡ 3/10"], "a wide line with a font too wide for all of it");
-  assert.deepEqual(says(REFIT, { width: 375 }), ["none", ""]);
+  assert.deepEqual(says(REFIT, { room: 78 }), ["none", ""]);
 });
 
 test("a job's words stay short once they had to be, until the next job or the window changes", (t) => {

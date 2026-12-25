@@ -17,13 +17,17 @@ const { HOLD_MS, onSheet } = await import(`./parts.js${stamp}`);
 const GAP = 8;
 /** …and beside Stop on a phone, where the room is wanted. */
 const NEAR = 4;
+/** More than this from the first control after what runs to the line's end, and
+ *  a toast on a phone stands there, in px. */
+const WIDE = 320;
 /** The widest a toast is on a wide window, in px: about 80 letters to a line. */
 const WIDEST = 560;
 
 /** The places a toast may have on the line, from the least it covers to the
  *  most: each `{over, to, least, stop}`, `over` what it stands over (the
- *  sound's `name`, what runs' words with it (`job`), or the `line` to its
- *  end), `to` its right edge, `least` the narrowest it is made, and `stop`
+ *  sound's `name`, what runs' words with it (`job`), the `line` to its
+ *  end, or the `rest` of it after what runs), `from`, where that isn't beside ▶,
+ *  and `to`, its edges, `least` the narrowest it is made, and `stop`
  *  where Stop stands in it. The first its words fit in on two lines has it,
  *  and the last holds what none does, growing down (`place`).
  *
@@ -34,6 +38,8 @@ const WIDEST = 560;
 export function placesOn(at) {
   const from = at.from + GAP;
   const upTo = (over, to, more = {}) => ({ over, to, least: to - from, ...more });
+  // On its side there is room after Stop for a line or two.
+  if (at.narrow && at.stop && at.end - at.next > WIDE) return [{ over: "rest", from: at.next, to: at.end, least: at.end - at.next }];
   if (at.narrow) {
     return [
       at.stop ? upTo("job", at.stop.left - NEAR) : upTo("job", at.next - GAP),
@@ -123,8 +129,7 @@ export function createToastView(host) {
     if (!shown || shown.classList.contains("out")) return;
     // With a sheet over the line, Stop is under it with the rest.
     const places = placesOn(sheetOver() ? { ...at, stop: null } : at);
-    for (const [i, { over, to, least, stop }] of places.entries()) {
-      const from = at.from + GAP;
+    for (const [i, { over, to, least, stop, from = at.from + GAP }] of places.entries()) {
       holder.style.left = `${from}px`;
       holder.style.width = `${to - from}px`;
       holder.style.setProperty("--least", `${least}px`);

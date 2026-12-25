@@ -470,8 +470,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 0 calc(var(--edge) + env(safe-area-inset-right, 0px)) 0 calc(var(--edge) + env(safe-area-inset-left, 0px)); /* clear of a phone's notch, on its side */
   container: header / inline-size;
 }
+@media (max-width: 999px) { .header { padding: 0 var(--edge); } } /* .app is clear of it already */
 .header > * { flex: none; }
-.header .btn svg { fill: none; stroke: currentColor; }
+:is(.header, .foot) .btn svg { fill: none; stroke: currentColor; }
 .header #more-btn svg { fill: currentColor; stroke: none; }
 #bank-btn { display: none; }
 #bank-btn svg { width: 18px; height: 18px; stroke-width: 2; stroke-linecap: round; }
@@ -546,9 +547,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 78px; justify-content: center; gap: var(--s1); padding: 0 var(--s2); }
 #job-slot > .zap { display: none; width: 14px; height: 14px; fill: currentColor; }
 #job-slot[data-form="icon"] > .zap { display: block; }
-/* A phone under 340 px: Stop alone, the lamp lit in the capsule beside it, so
-   the sound's name keeps a finger's 44 px. */
-@container header (width < 316px) {
+/* A phone: Stop alone, the lamp lit in the capsule beside it, so there is room
+   for some of the sound's name. */
+@media (max-width: 700px) and (min-height: 501px), (max-width: 599px), (max-width: 999px) and (max-height: 500px) {
   #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 60px; }
   #job-slot[data-form="icon"] > .zap { display: none; }
 }
@@ -559,7 +560,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 
 /* ⌘K: a glass, the words, its key. */
-#cmdk-btn { margin-left: auto; color: var(--float-ink); font-weight: 400; }
+#cmdk-btn { color: var(--float-ink); font-weight: 400; }
 #cmdk-btn[aria-expanded="true"] { color: var(--silk); border-color: var(--white-35); }
 .cmdk-glass { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .cmdk-hint kbd, .cmdk-foot kbd {
@@ -581,9 +582,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
    a mouse it is ⌥ held, and a row of …, whose button has the LED then. The LED
    is the model's amber: lit while the view is up, however it came up, and half
    lit from the keydown (`model-arming`) until the hold is long enough. */
-.header .led { width: 7px; height: 7px; border-radius: 50%; background: var(--phos-b-deep); box-shadow: none; transition: background var(--d-state), box-shadow var(--d-state); }
-body.model-arming .header .led { background: var(--phos-b-60); }
-body.model-view .header .led { background: var(--phos-b); box-shadow: 0 0 10px var(--phos-b-60); }
+:is(.header, .foot) .led { width: 7px; height: 7px; border-radius: 50%; background: var(--phos-b-deep); box-shadow: none; transition: background var(--d-state), box-shadow var(--d-state); }
+body.model-arming :is(.header, .foot) .led { background: var(--phos-b-60); }
+body.model-view :is(.header, .foot) .led { background: var(--phos-b); box-shadow: 0 0 10px var(--phos-b-60); }
 .model-btn { display: none; -webkit-touch-callout: none; }
 .model-btn[aria-pressed="true"], body.model-view .model-btn { color: var(--float-offer); border-color: var(--phos-b-dim); }
 #more-btn .led { display: none; position: absolute; top: 5px; right: 5px; }
@@ -592,7 +593,7 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   .model-btn { display: inline-flex; }
   #more-model, body:is(.model-arming, .model-view) #more-btn .led { display: none; }
 }
-@container header (width < 776px) {
+@media (max-width: 1139px) {
   .model-btn { width: var(--ctl); padding: 0; }
   .model-btn .mb-word { display: none; }
 }
@@ -606,7 +607,7 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   #inhand .lamp { display: block; position: absolute; z-index: 1; left: calc(var(--s1) + 14px); bottom: 1px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--panel); }
   #inhand .lamp.thinking { box-shadow: 0 0 0 2px var(--panel), 0 0 8px 2px var(--phos-b-35); }
 }
-@media (max-width: 599px) {
+@media (max-width: 700px) and (min-height: 501px), (max-width: 599px), (max-width: 999px) and (max-height: 500px) {
   .header { --edge: var(--s3); }
   #inhand { flex: 1 1 0; width: auto; min-width: 0; max-width: none; }
   #cmdk-btn { display: none; }
@@ -615,6 +616,82 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   /* What waits is ▶'s ring, and its words are said, not shown. */
   #sound-btn.waiting > * { visibility: visible; }
   .live-wait { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ---- the bar: the places, the switch and Keys (bar.js) ----
+   On the line, everything after what runs is set from its end, so nothing
+   there moves as a job comes and goes. On a wide window the places stand over
+   the stage, and the switch by Find. A place without halves keeps the switch's
+   room. */
+.header > .places { margin-left: auto; margin-right: max(0px, calc((100vw - 1440px) / 2)); }
+.depth { display: grid; }
+.depth > .segment { grid-area: 1 / 1; visibility: hidden; }
+.depth > .segment.on { visibility: visible; }
+.depth .segment button { flex: 1 1 auto; }
+#keys-toggle, .foot { display: none; }
+#keys-toggle svg { width: 18px; height: 18px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
+#keys-toggle[aria-expanded="true"] { color: var(--phos-a); border-color: var(--phos-a-dim); }
+#keys-toggle[aria-expanded="true"]::before { content: ""; position: absolute; left: 50%; bottom: 4px; width: 14px; margin-left: -7px; border-top: 2px solid currentColor; border-radius: 1px; } /* token-exempt: a part that is on (parts.css) */
+@media (max-width: 1179px) { .header { --words: 10px; } } /* token-exempt: the words' room where the line has less */
+
+/* Held upright, under 1000 px wide, the places stand along the foot of the
+   stage, over the keys. The stage ends above them, so nothing drawn or
+   measured is ever under them. */
+@media (max-width: 999px) and (min-height: 501px), (max-width: 599px) {
+  .stage { margin-bottom: 52px; }
+  .foot {
+    --holds: "places";
+    grid-area: stage;
+    align-self: end;
+    z-index: 38;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--reach) - var(--ctl));
+    height: 52px;
+    padding: 0 var(--s3);
+  }
+  .header > .places { display: none; } /* until bar.js has moved them */
+  .header > .depth { margin-left: auto; }
+}
+/* On a phone what opens from the foot stands there too: the bank, and Keys. */
+@media (max-width: 700px) and (min-height: 501px), (max-width: 599px) {
+  .foot { --holds: "bank-btn places model-btn keys-toggle"; --words: 12px; } /* token-exempt: as above */
+  .header > :is(#bank-btn, #model-btn) { display: none; }
+  .header > .depth { margin-left: 0; }
+  #keys-toggle { display: inline-flex; }
+  body:not(.keys-open) .app { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+/* On its side the line holds them all but Find, which is in ….  */
+@media (max-width: 999px) and (min-width: 600px) and (max-height: 500px) {
+  #keys-toggle { display: inline-flex; }
+  .header > .places { margin-left: 0; }
+}
+/* The line's own width, so a notch at each end counts once. */
+@container header (width < 700px) {
+  .header .segment { --words: 8px; } /* token-exempt: as above */
+}
+@container header (width < 340px) {
+  .header .segment { --words: 6px; } /* token-exempt: as above */
+}
+@media (max-width: 999px) and (min-width: 600px) and (max-height: 500px) {
+  @container header (width < 700px) {
+    .header :is(.places, .segment) { --words: 6px; } /* token-exempt: as above */
+    .header :is(.places, .segment) button { font-size: var(--t-body); }
+  }
+}
+/* No room for the model view's own button: it is a row in …, as with a mouse. */
+@media (max-width: 659px) and (min-width: 600px) and (max-height: 500px), (max-width: 349px) {
+  .header #model-btn { display: none; }
+  #more-model { display: flex; }
+}
+/* Narrower than any phone at its own size (a small one with its text 25%
+   larger): the switch takes a line of its own under the rest. */
+@media (max-width: 349px) {
+  :root { --header-h: 92px; }
+  .header { flex-wrap: wrap; align-content: center; }
+  .header > .depth { order: 1; flex: 1 0 100%; justify-content: center; }
+  .foot { --holds: "bank-btn places keys-toggle"; --words: 7px; } /* token-exempt: as above */
 }
 
 /* ---- the header's two sheets ---- */
@@ -1289,14 +1366,10 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .bench-empty { color: var(--silk-dim); font-size: var(--t-body); font-family: var(--font-silk); padding: var(--s3) var(--s2); }
 
 /* ---- stage + views ---- */
-.stage { --rail-w: 96px; min-width: 0; position: relative; }
-/* Every level leaves the stage's right edge to the rail: wide enough that
-   EVOLVE's stop, which branches left of PERFORM's, never covers a control
-   (the prototype's 76 px let it sit on PERFORM's pads and PATCH's module
-   rail). */
+.stage { min-width: 0; position: relative; }
 .view {
   position: absolute;
-  inset: 0 var(--rail-w) 0 0;
+  inset: 0;
   display: flex;
   flex-direction: column;
   padding: var(--s3);
@@ -1317,83 +1390,6 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
    under the toasts, the menus and every dialog. */
 .zoom-face { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 29; display: none; }
 .zoom-face.on { display: block; }
-/* ---- the levels: where you are (shell.js) ----
-   A cross at the stage's right edge, to the prototype: out to in, LEARNING,
-   TASTE, PERFORM and PATCH, with EVOLVE branching left of PERFORM. The
-   current stop is lit green. A stop's name and key are its tooltip (its
-   `title`): nothing is drawn beside the cross, over the level. */
-.rail {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 7;
-  display: grid;
-  justify-items: end;
-}
-.rail-stop {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--hairline);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--silk-mute);
-  cursor: pointer;
-  transition: color var(--d-state), border-color var(--d-state), box-shadow var(--d-state), background var(--d-state);
-}
-.rail-stop svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.rail-stop:hover { color: var(--silk); border-color: var(--plate-edge); }
-.rail-stop[aria-current="location"] {
-  color: var(--phos-a);
-  border-color: var(--phos-a-deep);
-  background: var(--panel-hi);
-  box-shadow: 0 0 0 4px var(--phos-a-06), 0 0 18px -2px var(--phos-a-35);
-}
-.rail-mid { display: flex; align-items: center; }
-.rail-stop.aside { width: 34px; height: 34px; }
-.rail-stop.aside svg { width: 15px; height: 15px; }
-/* The puck: a light that travels from the stop you left to the one you
-   reach (shell.js); while it does, the stop you reach waits unlit. */
-.rail-puck {
-  position: absolute;
-  left: -3.5px;
-  top: -3.5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--phos-a);
-  box-shadow: 0 0 10px var(--phos-a), 0 0 2px var(--phos-a-35);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-.rail.traveling .rail-stop[aria-current="location"] {
-  color: var(--silk-mute);
-  border-color: var(--plate-edge);
-  background: var(--panel);
-  box-shadow: none;
-}
-.rail-line { width: 1px; height: 26px; margin-right: calc(var(--s4) + 3.5px); background: var(--plate-edge); }
-.rail-branch { width: 12px; height: 1px; background: var(--plate-edge); }
-.rail-hint { font-family: var(--font-mono); font-size: var(--t-label); color: var(--silk-dim); margin: var(--s1) var(--s3) var(--s1) 0; }
-/* At 1080 px and under every pixel of the stage is wanted: the cross draws
-   smaller and closer to the edge, and the levels leave it the prototype's
-   76 px, still clear of EVOLVE's stop. */
-@media (max-width: 1080px) {
-  .stage { --rail-w: 76px; }
-  .rail { right: 6px; }
-  .rail-stop { width: 32px; height: 32px; }
-  .rail-stop svg { width: 16px; height: 16px; }
-  .rail-stop.aside { width: 28px; height: 28px; }
-  .rail-stop.aside svg { width: 13px; height: 13px; }
-  .rail-branch { width: 6px; }
-  .rail-line { height: 20px; margin-right: calc(var(--s3) + 3.5px); }
-  .rail-hint { margin-right: var(--s2); }
-}
-
 .stage-toolbar {
   display: flex;
   align-items: center;
@@ -4277,7 +4273,7 @@ kbd { font-family: var(--font-mono); }
   outline: 2px solid var(--phos-a);
   outline-offset: 2px;
 }
-/* A level takes focus when its stop on the rail is clicked, so its keys work
+/* A level takes focus when it is gone to with a pointer, so its keys work
    on arrival (shell.js). It is a landmark, not a control: no ring. */
 .view[tabindex="-1"]:focus { outline: none; }
 .util-btn:focus-visible,
@@ -4950,22 +4946,25 @@ body.bank-open .toasts, :is(.warm, .cmdk):not(.hidden) ~ .toasts, html.xl-on .to
 }
 .toasts[data-said="line"] .toast-stack { display: none; } /* there is no room for it */
 
+/* On a phone on its side with something running, a toast has the line after its
+   Stop: the capsule and Stop stay as they are. */
 /* The line under a toast. ▶ is a button of its own while the capsule it starts
    is under one, and so is Stop at the end of what runs; with the toast's words
    round it, it stands on the toast. What is covered keeps its place, and shows
    the keyboard's ring over the toast while it has the keyboard. */
 .header[data-said] { z-index: 37; pointer-events: none; }
 .header[data-said] :is(button, a) { pointer-events: auto; }
-.header[data-over] #sound-btn, .header[data-over][data-said="line"] :is(#model-btn, #more-btn) { pointer-events: none; }
-.header[data-said] #inhand, .header:is([data-said="job"], [data-said="line"]) #job-slot, .header[data-said="line"] :is(#model-btn, #more-btn) {
+.header[data-over]:not([data-said="rest"]) #sound-btn, .header[data-over]:is([data-said="line"], [data-said="rest"]) :is(.places button, .segment button, #keys-toggle, #cmdk-btn, #model-btn, #more-btn) { pointer-events: none; }
+.header[data-said]:not([data-said="rest"]) #inhand, .header:is([data-said="job"], [data-said="line"]) #job-slot, .header:is([data-said="line"], [data-said="rest"]) :is(.places, .segment, #keys-toggle, #cmdk-btn, #model-btn, #more-btn) {
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-color: transparent;
   box-shadow: none;
 }
-.header[data-said] :is(#sound-btn > *, #live-wait), .header:is([data-said="job"], [data-said="line"]) #job-slot > :not(#job-stop), .header[data-said="line"] :is(#model-btn, #more-btn) > * { opacity: 0; animation: none; }
-.header[data-said] #inhand-play, .header[data-said="job"] #job-stop::before {
+.header[data-said]:not([data-said="rest"]) :is(#sound-btn > *, #live-wait), .header:is([data-said="job"], [data-said="line"]) #job-slot > :not(#job-stop), .header:is([data-said="line"], [data-said="rest"]) :is(#keys-toggle, #cmdk-btn, #model-btn, #more-btn) > * { opacity: 0; animation: none; }
+.header:is([data-said="line"], [data-said="rest"]) :is(.places, .segment) button { background: none; color: transparent; }
+.header[data-said]:not([data-said="rest"]) #inhand-play, .header[data-said="job"] #job-stop::before {
   background: var(--float-fill) border-box;
   -webkit-backdrop-filter: var(--float-blur);
   backdrop-filter: var(--float-blur);
@@ -6724,7 +6723,7 @@ g.performed .knob-value { fill: var(--phos-b); }
    The first-visit steps, one at a time, bottom left of the stage (the
    specimen's `.guide`): pips, the step, ×. PERFORM's steps today, so it
    shows on PERFORM, and PERFORM keeps it a row of room under the well. */
-.guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc((100% - var(--rail-w)) / 2 - var(--s5)); }
+.guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc(50% - var(--s5)); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
 /* PATCH leaves the pill a row under its well, as PERFORM does: the level
    ends above it, so where the level scrolls (a small screen) nothing in it
@@ -6757,7 +6756,7 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .guide .pf-step { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .guide .pf-step.all { color: var(--phos-a); }
 @media (max-width: 1180px) {
-  .guide { left: var(--s3); bottom: var(--s3); max-width: calc((100% - var(--rail-w)) / 2 - var(--s3)); }
+  .guide { left: var(--s3); bottom: var(--s3); max-width: calc(50% - var(--s3)); }
   .guide .next { font-size: var(--t-value); gap: var(--s2); padding-left: var(--s3); }
 }
 /* A preset row whose load is on its way: said at once, where the eye is. A
@@ -8042,7 +8041,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    - a short screen (a phone on its side, 500 px and under): the cross
      stays at the right edge with KEYS under it, and the keys are a drawer.
    Above 999 px nothing here applies, but for these four hidden things. */
-.sheet-grab, .rail-keys, .rail .rl, .sheet-scrim { display: none; }
+.sheet-grab, .sheet-scrim { display: none; }
 
 .sheet-scrim { position: fixed; inset: 0; z-index: 41; background: var(--scrim-82); }
 
@@ -8092,16 +8091,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* ---- a phone held upright ---- */
 @media (max-width: 700px) and (min-height: 501px) {
   :root {
-    /* The bar along the bottom, and a phone's home indicator under it. */
-    --nav-h: calc(58px + env(safe-area-inset-bottom, 0px));
     --header-h: 52px;
   }
   .app {
-    grid-template-areas: "bar" "stage" "keys" "nav";
-    grid-template-rows: var(--header-h) minmax(0, 1fr) auto var(--nav-h);
+    grid-template-areas: "bar" "stage" "keys";
+    grid-template-rows: var(--header-h) minmax(0, 1fr) auto;
   }
-  .stage { --rail-w: 0px; }
-
   /* The bank: a sheet from the bottom, its handle at the top. */
   .bank {
     top: auto;
@@ -8114,7 +8109,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     transform: translateY(100%);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .rail { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   .sheet-grab {
     display: block;
     position: relative;
@@ -8140,77 +8134,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   }
   .bank-head { padding-top: 0; }
 
-  /* The cross is the bar along the bottom: PERFORM (the sound under your
-     hands) first, then PATCH, TASTE, LEARNING, then EVOLVE
-     beside them, then KEYS. The level you're at is lit, with a line
-     along its top edge. */
-  .rail {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto;
-    transform: none;
-    z-index: 38;
-    height: var(--nav-h);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.1fr) minmax(0, 0.9fr);
-    justify-items: stretch;
-    align-items: stretch;
-    background: var(--panel);
-    border-top: 1px solid var(--hairline);
-  }
-  .rail-line, .rail-branch, .rail-hint, .rail-puck { display: none; }
-  .rail-mid { display: contents; }
-  .rail-stop, .rail-stop.aside, .rail-keys {
-    width: auto;
-    height: auto;
-    min-height: 44px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s1);
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--silk-dim);
-    cursor: pointer;
-  }
-  .rail-stop svg, .rail-stop.aside svg, .rail-keys svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .rail .rl {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: var(--font-silk);
-    font-size: var(--t-label);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .rail-stop[aria-current="location"],
-  .rail.traveling .rail-stop[aria-current="location"] {
-    color: var(--phos-a);
-    background: none;
-    box-shadow: inset 0 2px 0 var(--phos-a);
-  }
-  .rail-stop:focus-visible, .rail-keys:focus-visible { outline: 2px solid var(--phos-a); outline-offset: -4px; }
-  .rail-stop[data-level="perform"] { order: 1; }
-  .rail-stop[data-level="patch"] { order: 2; }
-  .rail-stop[data-level="taste"] { order: 3; }
-  .rail-stop[data-level="learning"] { order: 4; }
-  .rail-stop[data-level="evolve"] { order: 5; border-left: 1px solid var(--hairline); }
-  .rail-keys { order: 6; border-left: 1px solid var(--hairline); }
-  .rail-keys[aria-expanded="true"] { color: var(--phos-a); }
-
-  /* The keys: a drawer that opens over the bar, lifting the stage rather
-     than covering it. The octave and the cluster on one line, the keybed
+  /* The keys: a drawer that opens under the bar, lifting it and the stage
+     rather than covering them. The octave and the cluster on one line, the keybed
      the width of the screen under them. */
   .keybar { display: none; }
   body.keys-open .keybar {
@@ -8237,23 +8162,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* ---- a short screen: a phone on its side ---- */
 @media (max-height: 500px) and (max-width: 999px) {
   .app { grid-template-rows: var(--header-h) minmax(0, 1fr) auto; }
-  .rail-keys {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-top: var(--s2);
-    padding: 0;
-    border: 1px solid var(--hairline);
-    border-radius: 50%;
-    background: var(--panel);
-    color: var(--silk-mute);
-    cursor: pointer;
-  }
-  .rail-keys svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .rail-keys[aria-expanded="true"] { color: var(--phos-a); border-color: var(--phos-a-deep); }
-  .rail-hint { display: none; }
-  .rail-line { height: 10px; }
   .keybar { display: none; }
   body.keys-open .keybar { display: flex; }
 }
@@ -8335,13 +8243,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-card { grid-template-rows: auto auto; }
   .duel-well { height: min(62vh, 240px); }
   .md { grid-template-rows: auto auto; }
-}
-
-@media (max-width: 380px) and (min-height: 501px) {
-  /* Each column at least its name's width, the rest shared: LEARNING is the
-     longest, and in six equal columns at 312 px it was cut. */
-  .rail { grid-template-columns: repeat(6, minmax(min-content, 1fr)); }
-  .rail .rl { letter-spacing: 0; }
 }
 
 /* A phone has no keys to print: the hints go, and the keybed keeps only its
@@ -8504,9 +8405,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .duel-well { height: auto; min-height: 80px; }
   .duel-foot { flex-direction: row; align-items: center; }
 
-  /* The cross's stops are a finger's size (below): the level leaves them a
-     desktop's room, EVOLVE's beside the line clear of the controls. */
-  .stage { --rail-w: 96px; }
   .pf-hood-row { min-height: 44px; }
   /* The catalog the screen's height, not the short well's. */
   .nodebank { position: fixed; top: calc(var(--header-h) + var(--s2)); bottom: var(--s2); left: calc(var(--s2) + env(safe-area-inset-left, 0px)); width: 300px; z-index: 36; }
@@ -8557,38 +8455,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #lineage-btn::after { top: calc(-1 * var(--s1) - 1px); bottom: calc(var(--ctl-s) + var(--s1) - var(--reach) - 1px); }
 }
 
-/* A touch tablet, and a phone on its side: the cross's stops a finger's
-   size, EVOLVE's close beside PERFORM's and the lines between them through
-   their middles (22 px in from the cross's edge). */
-@media (pointer: coarse) and (min-width: 701px), (pointer: coarse) and (max-height: 500px) {
-  .rail { right: 6px; }
-  .rail-stop, .rail-stop.aside, .rail-keys { width: 44px; height: 44px; }
-  .rail-branch { width: 6px; }
-  .rail-line { height: 12px; margin-right: calc(var(--s5) - 2.5px); }
-}
-/* With the keys' drawer up on a phone on its side the stage can be shorter
-   than the five stops and the lines between them (about 270 px; 242 at 640 × 360):
-   the lines give up the difference, so no stop stands over the header's
-   buttons or the drawer's. */
-@media (pointer: coarse) and (max-height: 500px) and (max-width: 999px) {
-  body.keys-open .rail { top: 0; bottom: 0; transform: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
-  body.keys-open .rail > * { flex: none; }
-  body.keys-open .rail > .rail-line { flex: 0 1 12px; min-height: 0; }
-  body.keys-open .rail-keys { margin-top: 2px; }
-}
-/* …and on the shortest (a 667 px phone in Safari, 331 px tall with its bars;
-   568 × 320) the stage is shorter than the five stops alone: KEYS stands
-   beside PATCH, under EVOLVE's stop, in the room the levels keep for it. */
-@media (pointer: coarse) and (max-height: 348px) and (max-width: 999px) {
-  body.keys-open .rail { justify-content: flex-end; }
-  body.keys-open .rail-keys { position: absolute; right: 50px; bottom: 0; margin: 0; }
-}
-/* On a touch tablet the levels leave the cross its whole width: it stands
-   100 px in from the stage's edge (6 + 44 + 6 + 44), and they keep 104, as a
-   desktop's keep 96 for its 94. Leaving it a mouse's 76 laid EVOLVE's stop
-   over SPACE's dial and EVOLVE's B card (#529). */
+/* On a touch tablet */
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
-  .stage { --rail-w: 104px; }
   /* PERFORM's controls keep the room for three dials whose two ends read
      whole on one line: the palette's longest, steady · throbbing, is 18
      letters. The column is measured in those letters, by an unseen line of

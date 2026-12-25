@@ -193,7 +193,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   // of those waits for. Held to what they import by
   // tests/start-files.test.mjs, which names one that is missing.
   var files = (
-    "audio-in bank-find cables clips deal dom faces guide hand header ink jobs keybed knobs layout levels live-face live-paint marks model-tag modules num " +
+    "audio-in bank-find bar cables clips deal dom faces guide hand header ink jobs keybed knobs layout levels live-face live-paint marks model-tag modules num " +
     "params parts patch reach refit shell shipped-faces strain support takes taps taste taste-geom toast-view toasts tree unkept vessel warm words"
   ).split(" ");
   var start = function (build) {
@@ -327,6 +327,30 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
       <svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.6h5.6L9.5 21.5 19 9.9h-6.2z"/></svg>
       <button class="stop hidden" id="job-stop" type="button">Stop</button>
     </div>
+    <!-- Where you are, and the ways to press there (bar.js, RFC-012): the three
+         places, then the switch between the two halves of the one you are at.
+         EVOLVE has no halves yet, and the switch keeps its room there, so
+         nothing after it moves. In a window held upright under 1000 px wide
+         the places stand at the foot instead (`#foot`). -->
+    <nav class="places" id="places" aria-label="Where you are">
+      <button type="button" data-place="perform" aria-keyshortcuts="Alt+1" title="Perform · ⌥1">Perform</button>
+      <button type="button" data-place="evolve" aria-keyshortcuts="Alt+2" title="Evolve · ⌥2">Evolve</button>
+      <button type="button" data-place="taste" aria-keyshortcuts="Alt+3" title="Taste · ⌥3">Taste</button>
+    </nav>
+    <div class="depth" id="depth">
+      <div class="segment" role="group" aria-label="Perform" data-place="perform">
+        <button type="button" data-level="perform" aria-pressed="false" title="The sound, under your hands">Controls</button>
+        <button type="button" data-level="patch" aria-pressed="false" title="What the sound is made of">Patch</button>
+      </div>
+      <div class="segment" role="group" aria-label="Taste" data-place="taste">
+        <button type="button" data-level="taste" aria-pressed="false" title="The sound among all sounds">Map</button>
+        <button type="button" data-level="learning" aria-pressed="false" title="How it learns your taste">Learning</button>
+      </div>
+    </div>
+    <!-- On a phone the keys are a drawer, and this opens and closes it
+         (shell.js, `sheets`). Hidden wherever the keys have a row of their
+         own. -->
+    <button class="btn round" id="keys-toggle" type="button" aria-controls="keybar" aria-expanded="false" aria-label="The keys" title="The keys"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M8 5.5v8M12 5.5v8M16 5.5v8"/></svg></button>
     <!-- ⌘K: the one list of every command, with its key, and every sound, by
          its face (shell.js, Plan-008 §2.4). Ctrl K off Apple platforms; ?
          opens it too, wherever no control is there to ask about. On a phone
@@ -757,9 +781,9 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
           </div>
           <!-- The pair among every sound: TASTE's map, small (taste.js
                drawMini). A press goes to TASTE. -->
-          <button class="ev-map" id="ev-map" type="button" aria-label="Taste: the pair among every sound" aria-keyshortcuts="Alt+4" title="Taste · ⌥4">
+          <button class="ev-map" id="ev-map" type="button" aria-label="Taste: the pair among every sound" aria-keyshortcuts="Alt+3" title="Taste · ⌥3">
             <canvas id="ev-map-cv" aria-hidden="true"></canvas>
-            <span class="ev-map-cap" aria-hidden="true">taste <kbd>⌥4</kbd></span>
+            <span class="ev-map-cap" aria-hidden="true">taste <kbd>⌥3</kbd></span>
           </button>
         </div>
         <div class="duel-row">
@@ -947,40 +971,14 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
         </div>
       </section>
 
-      <!-- ------------- the levels: where you are ------------- -->
-      <!-- A cross at the stage's right edge (shell.js): out to in, LEARNING,
-           TASTE, PERFORM and PATCH, with EVOLVE beside PERFORM. The current
-           stop is lit (`aria-current=location`); a stop's name and key are its
-           tooltip (`title`) and its name, line and key a screen reader's
-           (`aria-label`, `aria-keyshortcuts`), and nothing pops up over the
-           stage; a click goes there, and so do the level keys (ADR-017).
-           On a move a light (the puck, shell.js) travels from the stop you left
-           to the one you reach. -->
-      <nav class="rail" id="rail" aria-label="Where you are">
-        <span class="rail-hint" aria-hidden="true">out</span>
-        <button class="rail-stop" type="button" data-level="learning" aria-label="Learning: how it learns your taste" aria-keyshortcuts="Alt+5" title="Learning · ⌥5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18v-6"/><path d="M12 18V6"/><path d="M17 18v-8.5"/></svg><span class="rl">Learning</span></button>
-        <span class="rail-line" aria-hidden="true"></span>
-        <button class="rail-stop" type="button" data-level="taste" aria-label="Taste: the sound among all sounds" aria-keyshortcuts="Alt+4" title="Taste · ⌥4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18"/><path d="M3 16c4.5 0 4.5-11 9-11s4.5 11 9 11"/></svg><span class="rl">Taste</span></button>
-        <span class="rail-line" aria-hidden="true"></span>
-        <div class="rail-mid">
-          <button class="rail-stop aside" type="button" data-level="evolve" aria-label="Evolve: what it could become" aria-keyshortcuts="Alt+3" title="Evolve · ⌥3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.8 12 5.2l7.5 13.6"/><path d="M8 13.5h8"/></svg><span class="rl">Evolve</span></button>
-          <span class="rail-branch" aria-hidden="true"></span>
-          <button class="rail-stop" type="button" data-level="perform" aria-label="Perform: the sound, under your hands" aria-keyshortcuts="Alt+1" title="Perform · ⌥1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l3.6-4.2"/><path d="M12 3.2v1.6"/></svg><span class="rl">Perform</span></button>
-        </div>
-        <span class="rail-line" aria-hidden="true"></span>
-        <button class="rail-stop" type="button" data-level="patch" aria-label="Patch: what the sound is made of" aria-keyshortcuts="Alt+2" title="Patch · ⌥2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 11.9c0 8 11 8 11 0"/><circle cx="6.5" cy="9" r="2.9"/><circle cx="17.5" cy="9" r="2.9"/></svg><span class="rl">Patch</span></button>
-        <span class="rail-hint" aria-hidden="true">in</span>
-        <!-- On a phone the cross is the bar along the bottom, the levels in
-             their order in to out, EVOLVE beside them, and then the keys,
-             whose drawer opens over the bar (shell.js, `sheets`). Hidden
-             wherever the keys have their own row. -->
-        <button class="rail-keys" id="keys-toggle" type="button" aria-controls="keybar" aria-expanded="false" aria-label="The keys" title="The keys"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M8 5.5v8M12 5.5v8M16 5.5v8"/></svg><span class="rl">Keys</span></button>
-      </nav>
-
       <!-- The guide pill (guide.js): the first-visit steps, one at a time,
            bottom left of the stage, with × to stop showing them. -->
       <div class="guide hidden" id="guide"></div>
     </main>
+    <!-- The foot of a window held upright, over the keys: bar.js puts the
+         places here, and on a phone the round buttons beside them, as
+         style.css says (`.foot`, `--holds`). -->
+    <div class="foot" id="foot"></div>
   </div>
 
   <!-- ===================== keyboard dock ===================== -->
