@@ -15,6 +15,9 @@
 //   page, whatever the computed style says);
 // - that each state has a shape and not only a color, with forced colors too;
 // - that text 25% larger is not cut;
+// - that a sheet is put away whole and at once, whatever closes it: opened
+//   again in the same go it works, it takes the keyboard back only where nothing
+//   else has it, and it stands by its button, or where that was;
 // - what the keyboard does on each part, and that Tab never lands under the
 //   page's header;
 // - that a press means what the button said as the press began, by a mouse, a
@@ -487,6 +490,112 @@ test.describe("the keyboard", () => {
   });
 });
 
+test.describe("a sheet", () => {
+  test.use(DESK);
+
+  /** The menu open from its button. `window.P` is parts.js, the page's own. */
+  async function openMenu(page) {
+    await openParts(page);
+    await page.evaluate(async () => { window.P = await import("./parts.js"); });
+    const more = page.locator("#dots"), menu = page.locator("#more");
+    await more.click();
+    await expect(menu).toBeFocused();
+    return { more, menu, row: (name) => menu.locator(".row", { hasText: name }) };
+  }
+
+  for (const [how, close] of [["closeSheet", () => window.P.closeSheet()], ["the dialog's own close", () => document.getElementById("more").close()]]) {
+    test(`closed by ${how} and opened again in one go, or opened while it is open, works as it did the first time`, async ({ page }) => {
+      const { more, menu, row } = await openMenu(page);
+      const again = () => page.evaluate(`(${close})(); for (let i = 0; i < 2; i++) window.P.openSheet(document.getElementById("more"), document.getElementById("dots"));`);
+      await again();
+      await expect(menu).toBeFocused();
+      for (const name of ["Find", "Share"]) {
+        await page.keyboard.press("ArrowDown");
+        await expect(row(name), "one row at a time").toBeFocused();
+      }
+      await menu.getByText("Close").click();
+      await expect(menu).toBeHidden();
+      await expect(more).toHaveAttribute("aria-expanded", "false");
+      await expect(more).toBeFocused();
+      await more.click();
+      await again();
+      await page.mouse.click(5, 5);
+      await expect(menu, "a press outside it").toBeHidden();
+      await more.click();
+      await again();
+      await page.evaluate(() => window.P.closeSheet());
+      await expect(menu).toBeHidden();
+    });
+
+    test(`a row that closes it by ${how} and gives the keyboard to a field leaves it there`, async ({ page }) => {
+      const { menu, row } = await openMenu(page), field = page.locator("#states .field");
+      await page.evaluate(`document.querySelector("#more .row").addEventListener("click", () => { (${close})(); document.querySelector("#states .field").focus(); })`);
+      // The dialog says it closed a task later, which is when the keyboard went.
+      const closed = menu.evaluate((d) => new Promise((done) => { d.addEventListener("close", () => setTimeout(done), { once: true }); }));
+      await row("Find").click();
+      await closed;
+      await expect(field).toBeFocused();
+      await page.keyboard.type("bell");
+      await expect(field).toHaveValue("bell");
+    });
+  }
+
+  test("opened from a row of another, it stands where that one stood, and Esc gives the keyboard to that one's button", async ({ page }) => {
+    const { more, menu, row } = await openMenu(page), was = await menu.boundingBox();
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML("beforeend", '<dialog class="sheet" id="second" aria-label="Share"><button class="row" type="button">Picture</button></dialog>');
+      const share = [...document.querySelectorAll("#more .row")].find((r) => r.textContent.startsWith("Share"));
+      share.onclick = () => window.P.openSheet(document.getElementById("second"), share);
+    });
+    await row("Share").click();
+    const second = page.locator("#second");
+    await expect(second).toBeFocused();
+    await expect(menu).toBeHidden();
+    expect(await second.boundingBox()).toMatchObject({ x: was.x, y: was.y });
+    await page.keyboard.press("Escape");
+    await expect(second).toBeHidden();
+    await expect(more).toBeFocused();
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("its button gone, it stays where it is as the window changes, and gives the keyboard to what is beside where the button was", async ({ page }) => {
+    const { more, menu } = await openMenu(page), was = await menu.boundingBox();
+    await more.evaluate((b) => b.remove());
+    await page.setViewportSize({ width: 1430, height: 890 });
+    await expect.poll(() => page.evaluate(() => [innerWidth, innerHeight])).toEqual([1430, 890]);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(await menu.boundingBox()).toMatchObject({ x: was.x });
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(page.locator("#states").getByRole("button", { name: "Sounds" })).toBeFocused();
+  });
+
+  test("with no rows in it, an arrow, Home and End do nothing", async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.evaluate((d) => { for (const r of d.querySelectorAll(".row")) r.remove(); });
+    for (const key of ["ArrowDown", "ArrowUp", "Home", "End"]) await page.keyboard.press(key);
+    await expect(menu).toBeFocused(); // and an error on the page fails the test
+  });
+
+  test("a drag over a field's words let go outside it leaves it open, and a press outside it closes it", async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.evaluate((d) => d.insertAdjacentHTML("beforeend", '<input class="field" aria-label="Name" value="Soft Bell 2">'));
+    const field = await menu.getByLabel("Name").boundingBox(), box = await menu.boundingBox();
+    await page.mouse.move(field.x + 60, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 60, field.y + 10, { steps: 4 });
+    await page.mouse.up();
+    await expect(menu).toBeVisible();
+    await page.mouse.move(box.x - 60, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(field.x + 60, field.y + 10, { steps: 4 });
+    await page.mouse.up();
+    await expect(menu, "nor does one let go inside").toBeVisible();
+    await page.mouse.click(box.x - 60, field.y + 10);
+    await expect(menu).toBeHidden();
+  });
+});
+
 test.describe("a menu on a phone", () => {
   test.use(phone(402, 725));
 
@@ -506,9 +615,7 @@ test.describe("a menu on a phone", () => {
     await page.touchscreen.tap(200, 80);
     await expect(menu).toBeHidden();
     await open();
-    // A finger's pull ends in no click. A mouse's does, on the handle it holds,
-    // which closes the sheet by itself: that click is left out.
-    await menu.locator(".grab").evaluate((g) => g.addEventListener("click", (e) => e.stopPropagation()));
+    // By a mouse, whose pull ends in a click on the handle, which is a Close too.
     const grab = await menu.locator(".grab").boundingBox();
     const pull = async (px) => {
       await page.mouse.move(201, grab.y + 10);
@@ -522,6 +629,14 @@ test.describe("a menu on a phone", () => {
     await expect(menu).toBeVisible();
     await pull(100);
     await expect(menu).toBeHidden();
+    await open();
+    await pull(40);
+    await menu.locator(".grab").press("Enter");
+    await expect(menu, "its Close, by a key, after a pull").toBeHidden();
+    await open();
+    await pull(40);
+    await menu.locator(".grab").click();
+    await expect(menu, "and by a press").toBeHidden();
   });
 });
 
