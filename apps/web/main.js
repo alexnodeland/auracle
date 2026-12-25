@@ -56,7 +56,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not start until the last had come. Each is pure or a factory, so the order
 // they arrive in is no order at all, and the browser fetches them side by side.
 //  - ink.js: the design tokens for what a script paints or moves (`tok`,
-//    `INK`, `motionMs`).
+//    `INK`, `motionMs`); num.js: small arithmetic (`clamp`).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -106,7 +106,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl },
+  { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
@@ -116,7 +116,7 @@ const [
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
-  import(`./ink.js?v=${BUILD}`),
+  import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
@@ -10430,12 +10430,6 @@ const ORIGIN_TITLE = {
   preset: "▤ hand-made preset",
 };
 
-// Absolute scale, not min–max across the visible bank: the old normalisation
-// made the worst patch always read 0% and the best always 100%, so the widget
-// could never say "it likes none of these". The logistic of the posterior mean
-// is a fixed, monotone map.
-const sq = (u) => 1 / (1 + Math.exp(-u));
-
 // Find a sound (`#bank-find`): what is typed, lowercased and trimmed. Held
 // here, not read from the field at render time, and the field sits outside
 // the list, so the bank's many redraws (and the rename guard's deferred one)
@@ -15887,7 +15881,6 @@ const FIT_MIN = 0.22;
 // The one hard stop, and it is arithmetic rather than taste: a zero or negative
 // zoom is a division by zero in every transform on this page.
 const ZOOM_ABS_MIN = 0.02;
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 // The floor `applyView` actually enforces. `FIT_MIN` until a fit needs to go
 // lower, and back up the moment a fit that does not need to lands.
