@@ -169,19 +169,35 @@ window.__aurStart = (function () {
   };
 })();
 </script>
+<!-- The build stamp (pkg/build.json), asked for before the stylesheet: no
+     script after that one runs until it has come, and every file of the app's
+     is asked for under the stamp (the script `start`, below). -->
+<script>
+window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .catch(function () { return null; });
+</script>
 <link rel="stylesheet" href="style.css" onerror="window.__aurStart.lost('style.css did not load')">
 <!-- Boot. There was a gate here that refused to start the engine on a
      phone, and a notice for a window under 1000 px; a phone and a narrow
      window have layouts of their own now (#134), and every size boots. -->
-<script>
+<script id="start">
 (function () {
-  // The build stamp (pkg/build.json, which main.js reads only `build` of)
-  // is read here, before main.js starts, because of the import map below.
+  // The build stamp (pkg/build.json, asked for above; main.js reads only
+  // `build` of it) is read here, before main.js starts, because of the import
+  // map below.
   // Served with no stamp, or without a server, the clock stands in for it
   // and nothing is cached: main.js's own fallback, kept.
   // main.js itself is named plainly: the site's copy is stamped with its
   // own hash (www/stamppage.py), and the dev server sends no-store.
   var main = "main.js";
+  // Every file main.js waits for before it does anything, and every file one
+  // of those waits for. Held to what they import by
+  // tests/start-files.test.mjs, which names one that is missing.
+  var files = (
+    "audio-in bank-find cables clips deal dom faces guide hand ink keybed knobs layout levels live-face live-paint marks modules num " +
+    "params patch reach refit shell shipped-faces strain support takes taps taste taste-geom toasts tree unkept vessel warm words"
+  ).split(" ");
   var start = function (build) {
     if (window.__aurStart.failed()) return; // the stylesheet was lost
     window.__aurBuild = build;
@@ -206,14 +222,35 @@ window.__aurStart = (function () {
       } });
       document.head.appendChild(map);
     }
+    // Asked for now, side by side with main.js: it can only ask once it has
+    // arrived, a round trip later. No more than a head start. One lost here is
+    // main.js's to ask for again, and only that import says that it is lost.
+    // Imports, not `modulepreload` links: WebKit keeps a link's failure, and
+    // gave it to the page loaded next, RELOAD's too, without asking again.
+    files.forEach(function (name) { import("./" + name + ".js?v=" + build).catch(function () {}); });
+    // The engine's binary, the largest file of the start and the last the
+    // veil waits for: asked for now, and compiled as it comes, on no thread of
+    // the page's. main.js shares what comes of it with every worker
+    // (`sharedModule`), and says so if nothing does. Each in a `then`, so that
+    // main.js is asked for first, and a browser with no `compileStreaming` is
+    // one more thing that went wrong there, and not here.
+    // The voices compile it for themselves, on the audio thread, from its
+    // bytes: the same download's (live-audio.js), read off a copy of the reply
+    // that is taken before the compiler has begun on it.
+    var engine = Promise.resolve().then(function () { return fetch("./pkg/auracle_wasm_bg.wasm?v=" + build); });
+    window.__aurWasmBytes = engine.then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.clone().arrayBuffer();
+    });
+    window.__aurWasm = engine.then(function (r) { return WebAssembly.compileStreaming(r); });
+    window.__aurWasmBytes.catch(function () {});
+    window.__aurWasm.catch(function () {});
     // An import, not a script element: its one promise hears main.js lost, a
     // module main.js waits for lost, and main.js stopping part way.
     import("./" + main).catch(window.__aurStart.lost);
   };
-  fetch("./pkg/build.json", { cache: "no-cache" })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  window.__aurStamp
     .then(function (j) { return j && typeof j.build === "string" && /^[0-9a-f]{8,64}$/.test(j.build) ? j.build : String(Date.now()); })
-    .catch(function () { return String(Date.now()); })
     .then(start);
   // The veil's line, first visit or return, as soon as the save says
   // which: main.js reaches its own save read only once its whole module
