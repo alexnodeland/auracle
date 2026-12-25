@@ -1,4 +1,4 @@
-// jobs.js: which long work runs, what the menu bar says of it, and what Stop
+// jobs.js: which long work runs, what the header says of it, and what Stop
 // does. No page: main.js's side is a stand-in, whose `renderJobSlot` notes
 // what the slot would have been told at each draw.
 import test from "node:test";
