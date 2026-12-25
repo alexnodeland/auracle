@@ -9162,7 +9162,7 @@ function modDepthOf(m) {
   return 1;
 }
 
-/** `{size, depth, mod}` of the bench tree, in the engine's own terms: audio
+/** `{size, depth, mod}` of a tree, in the engine's own terms: audio
  *  nodes only for size and depth (a modulator is not a module in the ceiling's
  *  sense), deepest modulation term for mod. */
 function treeBudget(tree) {
@@ -9184,21 +9184,27 @@ function treeBudget(tree) {
 // amber, as the model's own marks are, the whole count where a tight one
 // lights only its number.
 const budgetRefused = { cells: new Set(), timer: 0 };
-/** An edit was refused: if at a ceiling, redden that one. The grammar's
+/** The ceilings an edit was refused at, by why the engine refused it, of those
+ *  in `max`; none when it was for something else. The grammar's
  *  `StructError::TooBig` ("would pass its limits (25 modules, depth 6)")
  *  carries the size and the depth the patch would have had, so the ceiling
  *  is the one its count passes; `ModTooDeep` ("modulation chain would exceed
  *  depth") is the mod depth's. */
-function budgetRefusal(error) {
+function refusedCeilings(error, max) {
   const big = /pass its limits \((\d+) modules, depth (\d+)\)/.exec(error || "");
   let cells = [];
   if (big) {
-    if (Number(big[1]) > BUDGET.size) cells.push("size");
-    if (Number(big[2]) > BUDGET.depth) cells.push("depth");
+    if (Number(big[1]) > max.size) cells.push("size");
+    if (Number(big[2]) > max.depth) cells.push("depth");
     // Counts that pass neither are the ceilings themselves, as an engine
     // before #530 said them: either may be the one.
     if (!cells.length) cells = ["size", "depth"];
   } else if (/modulation chain would exceed depth/.test(error || "")) cells = ["mod"];
+  return cells;
+}
+/** An edit was refused: if at a ceiling, redden that one. */
+function budgetRefusal(error) {
+  const cells = refusedCeilings(error, BUDGET);
   if (!cells.length) return;
   budgetRefused.cells = new Set(cells);
   clearTimeout(budgetRefused.timer);
@@ -9206,14 +9212,18 @@ function budgetRefusal(error) {
   renderBudget();
 }
 
+/** How near a count is to its ceiling. "Tight" one short of it, not at it:
+ *  told at the ceiling the player has already spent the room the warning was
+ *  about. */
+function budgetState(n, max) {
+  return n >= max ? "full" : n >= max - 1 ? "tight" : "";
+}
+
 function renderBudget() {
   const el = $("budget");
   if (!el) return;
   if (!wb.tree) { el.innerHTML = ""; return; }
   const b = treeBudget(wb.tree);
-  // "Tight" one short of the ceiling, not at it: told at the ceiling the
-  // player has already spent the room the warning was about.
-  const state = (n, max) => (n >= max ? "full" : n >= max - 1 ? "tight" : "");
   const cells = [
     [b.size, BUDGET.size, "modules", "size"],
     [b.depth, BUDGET.depth, "depth", "depth"],
@@ -9228,9 +9238,9 @@ function renderBudget() {
     // …and a ceiling an edit was just refused at is shown, in red, however
     // far the patch is from it now: a chain dropped deep in a patch can pass
     // a depth it was nowhere near.
-    .filter(([n, max, , id]) => engineerMode || state(n, max) || budgetRefused.cells.has(id))
+    .filter(([n, max, , id]) => engineerMode || budgetState(n, max) || budgetRefused.cells.has(id))
     .map(([n, max, label, id]) => {
-      const st = state(n, max);
+      const st = budgetState(n, max);
       const refused = budgetRefused.cells.has(id) ? " refused" : "";
       return `<span class="bg-cell ${st}${refused}"><b>${n}</b>/${max} ${label}</span>`;
     });
@@ -12568,6 +12578,8 @@ const PLATE_HEAD = 30;
 // Row pitch: the knob and its travel ring, its readout, then its label.
 const KNOB_ROW = 56;
 const PLATE_FOOT = 4;
+/** A step sequencer's lane under its knobs: main.js `drawStepLane`. */
+const STEP_LANE_H = 62;
 // The horizontal space between layers: room for a cable to curve and carry
 // its level mark between two plates.
 const LAYER_GAP = 56;
@@ -12616,9 +12628,9 @@ function bodyKnobs(mod) {
 /** Is this rack module an empty socket? One predicate, asked by the renderer,
  *  the layout and the bank, so the three cannot disagree about what is and is
  *  not there. A `silence` module is one by its kind, on any rack (a duel mini
- *  included: it is silent there too). `placeholders` is a set of **uids** (see
- *  `placeholderUids`) for the stand-ins older saves recorded; the amp is not a
- *  node and modulators are never holes. */
+ *  included: it is silent there too). `placeholders` is a set of **uids**
+ *  (main.js's `placeholderUids`) for the stand-ins older saves recorded; the
+ *  amp is not a node and modulators are never holes. */
 function isEmptySocket(mod, placeholders) {
   if (!mod || mod.is_mod || mod.kind === "amp") return false;
   if (mod.kind === "silence") return true;
@@ -12655,7 +12667,6 @@ function moduleBox(mod, isEmpty) {
 // ordinary continuous knobs in `mod.knobs` (describe.rs puts them there and
 // says which with `lane`), so locks, the keyboard, undo and the live path all
 // treat a bar exactly as they treat a dial.
-const STEP_LANE_H = 62;
 const STEP_BAR_H = 44;
 
 /** Does this module draw a step lane? The ghost of a module not yet placed
@@ -12855,7 +12866,7 @@ const snapL = (v, off) => Math.round((v + off) / GRID) * GRID - off;
 // `key → box` map; this pulls the map out of the renderer so that a new
 // arrangement is a new y-assignment rather than a second copy of buildRack.
 //
-// Two modes ship now:
+// Three modes:
 //   chain   — the reading mode. The trunk is one straight horizontal run and
 //             every departure from it means something: up is a second audio
 //             input, down is modulation. Nothing else is allowed to bend it.
@@ -13218,12 +13229,12 @@ function ffKey() {
 const FF_MIN_COVERAGE = 0.67;
 
 /** The fraction of the rack's *nodes* a stored layout has a position for.
- *  The amp is excluded for the reason `ffPlaces` gives below: `kamp` is in
- *  every patch in the bank, so counting it would let any layout claim any
+ *  The amp is excluded for the reason main.js's `ffPlaces` gives: `kamp` is
+ *  in every patch in the bank, so counting it would let any layout claim any
  *  patch. */
-function ffCoverage(store) {
-  if (!store || !wb.rack) return 1;
-  const nodes = wb.rack.modules.filter((m) => m.uid);
+function ffCoverage(rack, store) {
+  if (!store || !rack) return 1;
+  const nodes = rack.modules.filter((m) => m.uid);
   if (!nodes.length) return 1;
   let hit = 0;
   for (const m of nodes) if (store.has(midOf(m))) hit += 1;
@@ -13231,7 +13242,8 @@ function ffCoverage(store) {
 }
 
 /** How many times *bigger* the chain arrangement would draw this patch than
- *  the arrangement currently on screen does. 1 is "no better".
+ *  one `drawn` as wide and as high does, both fitted to the same `frame`. 1 is
+ *  "no better".
  *
  *  Measured as a ratio of fit zooms rather than of areas, and the first attempt
  *  at this got it wrong in a way worth recording: a 19-module patch stacked in
@@ -13246,15 +13258,17 @@ function ffCoverage(store) {
  *  which is also the reassuring part. It is a ratio of two fits in the same
  *  frame, so it does not move with the window. A hand layout that spreads a
  *  patch out to breathe sits nearer 1.5–2.5. */
-function layoutSprawl() {
-  if (!wb.rack || !rackBoxes.size) return 1;
-  const { w, h } = frameSize();
+function sprawlOf(rack, drawn, { w, h }, holes) {
   const fitOf = (bw, bh) => Math.min(w / Math.max(1, bw), h / Math.max(1, bh));
-  const drawn = contentBox();
-  const chain = layoutFlow(wb.rack, "chain", placeholderSet());
+  const chain = layoutFlow(rack, "chain", holes);
   const zd = fitOf(drawn.w, drawn.h);
   if (!(zd > 0)) return 1;
   return fitOf(chain.natW + 30, chain.natH + 24) / zd;
+}
+/** …asked of the arrangement on screen. */
+function layoutSprawl() {
+  if (!wb.rack || !rackBoxes.size) return 1;
+  return sprawlOf(wb.rack, contentBox(), frameSize(), placeholderSet());
 }
 // Two thresholds, because the two consumers are not asking the same question.
 //
@@ -13350,7 +13364,7 @@ function ffPlaces() {
     // column. Below the threshold the layout is not a hand arrangement any
     // more, it is a fossil, and dropping it wholesale gives the chain seed
     // back rather than the column.
-    if (ffCoverage(mine) >= FF_MIN_COVERAGE) { ffLast = k; return mine; }
+    if (ffCoverage(wb.rack, mine) >= FF_MIN_COVERAGE) { ffLast = k; return mine; }
     ffLayouts.delete(k);
     if (ffLast === k) ffLast = null;
     scheduleSave();
@@ -13377,7 +13391,7 @@ function ffPlaces() {
   // generation of ⚡ typically keeps 80-95%), so the same floor the subject's
   // own entry answers to applies here. Below it the chain layout is not a
   // consolation prize, it is the correct answer.
-  if (ffCoverage(src) < FF_MIN_COVERAGE) return null;
+  if (ffCoverage(wb.rack, src) < FF_MIN_COVERAGE) return null;
   const copy = new Map(src);
   ffLayouts.set(k, copy);
   ffLast = k;
@@ -19750,8 +19764,8 @@ function nodeAtKey(key) {
   return nodeAtIn(wb.tree, key);
 }
 
-/** `nodeAtKey`, but against a tree you are *holding* rather than the bench's.
- *  Every rewrite works on a clone, so it needs the walk without the global. */
+/** The node at `key` of a tree you are *holding*, or null. (main.js's
+ *  `nodeAtKey` asks it of the bench's; every rewrite works on a clone.) */
 function nodeAtIn(tree, key) {
   let cur = tree.root;
   for (const i of keyIndices(key)) {
