@@ -1,0 +1,222 @@
+// A button answers a finger while another holds a key (#726).
+//
+// A browser makes a click of a tap only while that finger is alone on the
+// screen, and most of the app is pressed by clicks. With a chord held, the
+// other hand's ▲ octave, Pick, ⋯ and the rest got a pointerup and nothing
+// else (measured in Chromium, the one browser Playwright can give two real
+// touches, over CDP, so these run there only).
+//
+// What this claims, on a tablet (820 × 1106) and a phone (402 × 725):
+//
+// - On PERFORM, PATCH and EVOLVE, with a key held, a second finger's tap does
+//   what a tap alone does, once; and the held note is heard throughout, read
+//   at the page's output every 20 ms, until its own finger lifts.
+// - Offer and Take, pads that act as the finger lands, do so too, and the
+//   note goes on through both.
+// - Two buttons pressed at once both answer, whichever finger lifts first.
+// - ▲ octave redraws the keys under the held finger: its note goes on, a
+//   wobble of the finger strikes nothing, and off the keys it plays on, as it
+//   does with no octave between, until the finger lifts.
+// - Nothing is pressed by a finger that slid off, or by one still while the
+//   other scrolls; and a long press on EVOLVE's card shows the model view, as
+//   it does alone, and does not choose the card.
+// - A tap by itself is still the browser's one click.
+//
+// Which lift presses, in every other combination, is apps/web/tests/taps.test.mjs's.
+const { test, expect } = require("./fixtures");
+const { recordNotes, notesPlayed } = require("./keys_page");
+
+/** The output's level, in dBFS, every 20 ms: [when, level]. */
+const LEVELS = `(() => {
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest, ...rest) {
+    const r = connect.call(this, dest, ...rest);
+    if (dest instanceof AudioDestinationNode && !window.__levels) {
+      const a = this.context.createAnalyser(), b = new Float32Array((a.fftSize = 2048));
+      connect.call(this, a);
+      window.__levels = [];
+      setInterval(() => {
+        a.getFloatTimeDomainData(b);
+        window.__levels.push([performance.now(), 10 * Math.log10(b.reduce((s, x) => s + x * x, 0) / b.length + 1e-12)]);
+      }, 20);
+    }
+    return r;
+  };
+})()`;
+// A held note reads -39 to -30 here, and silence -120.
+const HEARD = -55;
+const SILENT = -90;
+
+const SIZES = [["a tablet", { width: 820, height: 1106 }], ["a phone", { width: 402, height: 725 }]];
+
+/** The app at `level`, its keys on the screen, and real fingers on it. */
+async function open(page, app, level) {
+  await page.addInitScript(LEVELS);
+  await app.boot();
+  await app.level(level);
+  const key = page.locator("#piano .pkey").nth(1);
+  const drawer = page.locator("#keys-toggle");
+  await expect(key.or(drawer).first()).toBeAttached();
+  await page.evaluate(() => document.querySelector("#piano .pkey")?.checkVisibility() || document.getElementById("keys-toggle").click());
+  await expect(key).toBeInViewport({ ratio: 1 });
+  await recordNotes(page);
+  await page.evaluate(() => {
+    window.__clicks = [];
+    addEventListener("click", (e) => window.__clicks.push(e.isTrusted ? "the browser's" : "ours"), true);
+  });
+  const cdp = await page.context().newCDPSession(page), on = new Map();
+  const send = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  // Of all it names, the first a finger on its middle would touch.
+  const middle = async (what, down = 0.5) => {
+    const find = () => what.evaluateAll((all, down) => all.map((el) => {
+      const r = el.getBoundingClientRect(), at = { x: r.x + r.width / 2, y: r.y + r.height * down };
+      return el.contains(document.elementFromPoint(at.x, at.y)) && at;
+    }).find(Boolean), down);
+    await expect.poll(find, `${what} is in reach`).toBeTruthy();
+    return find();
+  };
+  const finger = {
+    async down(id, what, at) { on.set(id, { ...(await middle(what, at)), id }); await send("touchStart", [...on.values()]); },
+    async move(id, dx, dy) { const p = on.get(id); on.set(id, { ...p, x: p.x + dx, y: p.y + dy }); await send("touchMove", [...on.values()]); },
+    async up(id) { const p = on.get(id); on.delete(id); await send("touchEnd", on.size ? [p] : []); },
+    async tap(id, what) { await finger.down(id, what); await finger.up(id); },
+  };
+  const mark = () => page.evaluate(() => { window.__since = performance.now(); });
+  return {
+    finger, key,
+    /** Hold the second key along, and wait until it is heard. */
+    async hold() {
+      await finger.down(1, key, 0.85);
+      await expect.poll(() => page.evaluate(() => window.__levels.slice(-10).reduce((m, [, db]) => Math.min(m, db), 0))).toBeGreaterThan(HEARD);
+      await mark();
+    },
+    mark,
+    /** The quietest it has been since `mark`, or `hold`, once `ms` have gone by. */
+    quietest: async (ms = 400) => {
+      await page.waitForFunction((ms) => performance.now() - window.__since > ms, ms);
+      return page.evaluate(() => Math.min(...window.__levels.filter(([t]) => t >= window.__since).map(([, db]) => db)));
+    },
+    silent: () => expect.poll(() => page.evaluate(() => window.__levels.at(-1)[1]), "the note ends with its finger").toBeLessThan(SILENT),
+    clicks: () => page.evaluate(() => window.__clicks),
+  };
+}
+
+for (const [size, viewport] of SIZES) {
+  test.describe(`two fingers on ${size}`, () => {
+    test.use({ hasTouch: true, isMobile: true, viewport });
+    // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
+    test.skip(({ browserName }) => browserName !== "chromium", "two fingers at once are the browser's own touches (CDP, Chromium)");
+
+    // Each level's own, and what says it answered.
+    const OWN = {
+      perform: ["how it works", (p) => p.locator(".pf-why-btn"), (p) => expect(p.locator(".pf-why-btn")).toHaveAttribute("aria-expanded", "true")],
+      patch: ["a module's ⋯", (p) => p.locator(".mod-menu-btn"), (p) => expect(p.locator(".ctx-menu")).toBeVisible()],
+      evolve: ["the other sound's card", (p) => p.locator("#face-b"), (p) => expect(p.locator("#duel-b")).toHaveClass(/live-sel/)],
+    };
+    for (const [level, [what, where, answered]] of Object.entries(OWN)) {
+      test(`with a key held on ${size}, ▲ octave and ${what} answer a second finger, and the note is heard throughout: ${level}`, async ({ page, app }) => {
+        const s = await open(page, app, level);
+        await s.hold();
+        await s.finger.tap(2, where(page));
+        await answered(page);
+        await s.finger.tap(2, page.locator("#oct-up"));
+        await expect(page.locator("#oct-label")).toHaveText("C5");
+        expect(await s.quietest()).toBeGreaterThan(HEARD);
+        await expect.poll(s.clicks).toEqual(["ours", "ours"]);
+        await s.finger.up(1);
+        await s.silent();
+      });
+    }
+
+    test(`with a key held on ${size}, Offer grows one and Take takes it, and the note is heard throughout`, async ({ page, app }) => {
+      const s = await open(page, app, "perform"), pad = (name) => page.locator(".pf-pad", { hasText: name });
+      await s.hold();
+      await s.finger.tap(2, pad("Offer"));
+      await app.engine((timeout) => expect(pad("Take")).toBeEnabled({ timeout }));
+      await s.finger.tap(2, pad("Take"));
+      await expect(pad("Take")).toBeDisabled();
+      expect(await s.quietest(1000)).toBeGreaterThan(HEARD);
+      await s.finger.up(1);
+      await s.silent();
+    });
+
+    test(`two buttons pressed at once on ${size} both answer, and one pressed before a key does too`, async ({ page, app }) => {
+      const s = await open(page, app, "perform"), pop = page.locator("#keys-pop"), oct = page.locator("#oct-label");
+      await s.finger.down(1, page.locator("#oct-up"));
+      await s.finger.down(2, page.locator("#keys-btn"));
+      await s.finger.up(1);
+      await expect(oct).toHaveText("C5");
+      await s.finger.up(2);
+      await expect(pop).toBeVisible();
+      await s.finger.down(1, page.locator("#oct-up"));
+      await s.finger.down(2, s.key, 0.85);
+      await s.finger.up(1);
+      await expect(oct).toHaveText("C6");
+      await s.finger.up(2);
+      await expect.poll(s.clicks).toEqual(["ours", "ours", "ours"]);
+    });
+
+    test(`▲ octave under a held key on ${size} leaves it its note through a wobble and off the keys, until the finger lifts`, async ({ page, app }) => {
+      const s = await open(page, app, "perform");
+      await s.hold();
+      const [note] = await notesPlayed(page);
+      await s.finger.tap(2, page.locator("#oct-up"));
+      await expect(page.locator("#oct-label")).toHaveText("C5");
+      for (const dx of [2, -3, 1]) await s.finger.move(1, dx, 1);
+      await expect.poll(() => notesPlayed(page)).toEqual([note]);
+      // Onto the next key: a slide along the keys still plays them, as redrawn.
+      await s.finger.move(1, await s.key.evaluate((k) => k.offsetWidth), 0);
+      await expect.poll(() => notesPlayed(page)).toEqual([note, note + 14]);
+      await s.finger.tap(2, page.locator("#oct-down"));
+      await s.finger.move(1, 0, -300);
+      await s.mark();
+      expect(await s.quietest()).toBeGreaterThan(HEARD);
+      await s.finger.up(1);
+      await s.silent();
+      await expect(page.locator("#piano .down")).toHaveCount(0);
+    });
+
+    test(`nothing on ${size} is pressed by a finger that slid off or rests while the other scrolls`, async ({ page, app }) => {
+      const s = await open(page, app, "perform"), up = page.locator("#oct-up"), oct = page.locator("#oct-label");
+      await s.hold();
+      await s.finger.down(2, up);
+      await s.finger.move(2, 0, -60);
+      await s.finger.up(2);
+      await s.finger.up(1);
+      await s.finger.down(1, page.locator("#menubar, .menubar"));
+      await s.finger.down(2, up);
+      for (let i = 0; i < 4; i++) await s.finger.move(1, 0, 8);
+      await s.finger.up(2);
+      await s.finger.up(1);
+      // The next one is pressed, so both of those have had their answer.
+      await s.hold();
+      await s.finger.tap(2, up);
+      await expect(oct).toHaveText("C5");
+      await expect.poll(s.clicks).toEqual(["ours"]);
+      await s.finger.up(1);
+    });
+
+    test(`a long press on a card on ${size} with a key held shows the model view, and lifted chooses nothing`, async ({ page, app }) => {
+      const s = await open(page, app, "evolve"), card = page.locator("#face-b"), body = page.locator("body");
+      await s.hold();
+      await s.finger.down(2, card);
+      await expect(body).toHaveClass(/model-view/);
+      await s.finger.up(2);
+      await expect(body).not.toHaveClass(/model-view/);
+      // The next tap chooses it, and is the only click there was.
+      await expect(page.locator("#duel-b")).not.toHaveClass(/live-sel/);
+      await s.finger.tap(2, card);
+      await expect(page.locator("#duel-b")).toHaveClass(/live-sel/);
+      await expect.poll(s.clicks).toEqual(["ours"]);
+    });
+
+    test(`a tap by itself on ${size} is still the browser's one click`, async ({ page, app }) => {
+      const s = await open(page, app, "perform");
+      await s.finger.tap(1, page.locator("#oct-up"));
+      await expect(page.locator("#oct-label")).toHaveText("C5");
+      await s.finger.tap(1, page.locator("#oct-up"));
+      await expect(page.locator("#oct-label")).toHaveText("C6");
+      await expect.poll(s.clicks).toEqual(["the browser's", "the browser's"]);
+    });
+  });
+}

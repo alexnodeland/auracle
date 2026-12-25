@@ -165,7 +165,8 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
 //    finger wide (#518): as many octaves as fit, or C to B.
 //  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
-//  - taps.js: a finger's tap and its click.
+//  - taps.js: a finger's tap and its click: sent where another finger is down
+//    and the browser sends none (#726), and taken where the tap was answered.
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -182,7 +183,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick },
+  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -197,6 +198,7 @@ const [
   import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
   import(`./unkept.js?v=${BUILD}`), import(`./taps.js?v=${BUILD}`),
 ]);
+pressBesideFingers();
 const { directionsScale, pullMark } = geom;
 const {
   count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal,

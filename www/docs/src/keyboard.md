@@ -432,6 +432,9 @@ as wide as the screen, its controls in full rows, MIDI among them (beside
 
 ## On a touch screen
 
+Hold a chord with one hand and press buttons with the other: the octave, a
+level, **OFFER**, a **PICK**. The notes go on.
+
 What a key does, a finger does like this:
 
 | Key | Under a finger |

@@ -90,6 +90,8 @@ export const MODULES = {
   "apps/web/unkept.js": ["patch_unkept"],
   // How much of the keybed a touch screen shows, a white key a finger wide.
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
+  // A finger's press beside another finger, and the click a tap has answered.
+  "apps/web/taps.js": ["second_finger", "keys_touch", "perform_touch", "touch_gestures", "patch_touch"],
 };
 export const EVERYWHERE = /^(apps\/web\/(main\.js|worker\.js|index\.html|style\.css)|crates\/|Cargo\.(toml|lock)$)/;
 
@@ -106,7 +108,7 @@ export const VIEWS = {
     specs: [
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "film_chip", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
-      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
+      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch", "second_finger",
       "words_clear",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
