@@ -7,9 +7,7 @@
 // - the pill stands over no control, and the well not over the tabs under it;
 // - every control can be brought whole into sight, dial and name, and a press
 //   at its middle reaches it: where they do not all fit, the level scrolls
-//   and the pads stay at its foot. With the keys up a toast may stand over
-//   the names for its moment, never over a dial's middle (web-runtime.md
-//   § Toasts), so there a name is asked past a toast, and a dial is not;
+//   and the pads stay at its foot;
 // - nothing runs off sideways, nor scrolls the controls' column sideways;
 // - with the keys down, the well holds a face to look at, and with the pill
 //   gone too nothing scrolls.
@@ -19,10 +17,6 @@
 // name's line, over neither a long name nor SHARE; a name as long as Glass Pad
 // stays whole as it comes up and SHARE stays where it was (a longer name is
 // shortened, SHARE beside it).
-// And a pick's receipt, carried from EVOLVE, stands over no control while the
-// sound's face is up, the pill up or gone (360 × 640, 667 × 375 and
-// 844 × 390 too). With the XY pad or the keys up it can: web-runtime.md
-// § Toasts says where.
 // The same at 360 × 612 and 375 × 629, between those and 360 × 640, from which
 // PERFORM held upright stands still: nothing in it scrolls, the keys up or
 // down, the pill up or gone.
@@ -60,8 +54,8 @@ const SHOWN = `window.__shown = (e) => {
   return b.right - b.left > 1 && b.bottom - b.top > 1 ? b : null;
 };
 window.__meets = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-window.__hit = (e, r, { pastToast = false } = {}) => {
-  const at = document.elementsFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2).find((x) => !(pastToast && x.closest("#toasts")));
+window.__hit = (e, r) => {
+  const at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
   return !!at && (at === e || e.contains(at));
 };`;
 
@@ -89,24 +83,10 @@ const WRONG = () => {
   return out;
 };
 
-/** The controls the pick's receipt stands over, or that it is not up. */
-const UNDER_THE_RECEIPT = () => {
-  const { __shown: shown, __meets: meets } = window;
-  const toast = [...document.querySelectorAll("#toasts .toast:not(.out)")].find((t) => /^Picked .+ over .+/.test(t.textContent));
-  if (!toast) return ["no receipt"];
-  const t = toast.getBoundingClientRect();
-  return [...document.querySelectorAll("#view-perform :is(button, input, [role=slider], [role=tab]), #rail button, #guide:not(.hidden) button")]
-    .filter((c) => shown(c) && meets(shown(c), t))
-    .map((c) => c.getAttribute("aria-label") || c.textContent.trim());
-};
-
 /** The controls that cannot be brought whole into sight and pressed, dial and
- *  name. With the keys up (`keysUp`) a name is asked past a toast: which
- *  names one stands over turns on how long its words are and on whether it is
- *  coming, standing or going, so on how fast the machine is, and the layout is
- *  what is asked here (#730). Read once, not until it holds: a layout that
+ *  name. Read once, not until it holds: a layout that
  *  came late is a fault, not a wait. */
-const OUT_OF_REACH = ({ keysUp = false } = {}) => {
+const OUT_OF_REACH = () => {
   const { __shown: shown, __hit: hit } = window;
   const out = [];
   for (const knob of document.querySelectorAll(".pf-deck .pf-knob")) {
@@ -114,7 +94,7 @@ const OUT_OF_REACH = ({ keysUp = false } = {}) => {
     for (const [says, part] of [["dial", knob.querySelector("svg")], ["name", knob.querySelector(".pf-k-name")]]) {
       const r = part.getBoundingClientRect();
       const b = shown(part);
-      if (!b || b.bottom < r.bottom - 1 || b.top > r.top + 1 || !hit(knob, r, { pastToast: keysUp && says === "name" })) out.push(`${knob.getAttribute("aria-label")}'s ${says}`);
+      if (!b || b.bottom < r.bottom - 1 || b.top > r.top + 1 || !hit(knob, r)) out.push(`${knob.getAttribute("aria-label")}'s ${says}`);
     }
   }
   document.querySelector("#view-perform").scrollTo(0, 0);
@@ -203,7 +183,7 @@ for (const { width, height, minWell, minFace } of [
       await keys.tap();
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
       await expect.poll(() => page.evaluate(WRONG), "the keys up, the pill up").toEqual([]);
-      expect(await page.evaluate(OUT_OF_REACH, { keysUp: true }), "the controls out of reach, the keys up").toEqual([]);
+      expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the keys up").toEqual([]);
       await keys.tap();
       await expect(pill, "the pill, the keys down again").toBeVisible();
       await pill.getByRole("button", { name: "Stop showing these" }).tap();
@@ -212,7 +192,7 @@ for (const { width, height, minWell, minFace } of [
       await keys.tap();
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
       await expect.poll(() => page.evaluate(WRONG), "the keys up, the pill gone").toEqual([]);
-      expect(await page.evaluate(OUT_OF_REACH, { keysUp: true }), "the controls out of reach, the keys up, the pill gone").toEqual([]);
+      expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the keys up, the pill gone").toEqual([]);
       // With the keys down and the pill gone it is one screen: nothing to scroll.
       await keys.tap();
       await expect(page.locator("body")).not.toHaveClass(/\bkeys-open\b/);
@@ -285,45 +265,6 @@ test.describe("under the hood in what a browser's bars leave", () => {
     await holds("gone", [[375, 547, 3], ...tall]);
   });
 });
-
-/** A pick in EVOLVE, its receipt carried to PERFORM. */
-async function pick(page, app) {
-  await goLevel(page, "evolve");
-  await landed(page);
-  await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 60_000 });
-  const since = (await app.toasts()).length;
-  // (From the keyboard: at 331 px tall EVOLVE's PICK stands under its card's
-  // well, which is EVOLVE's to hold.)
-  await page.locator("#choose-a").press("Enter");
-  await app.toast("Picked", { since });
-  await goLevel(page, "perform");
-  await landed(page);
-}
-
-for (const { width, height } of [
-  { width: 402, height: 725 },
-  { width: 375, height: 547 },
-  { width: 360, height: 640 },
-  { width: 874, height: 330 },
-  { width: 667, height: 331 },
-  { width: 667, height: 375 },
-  { width: 844, height: 390 },
-]) {
-  test.describe(`${width} × ${height}, a pick's receipt`, () => {
-    test.use({ viewport: { width, height } });
-
-    test(`a pick's receipt stands over none of PERFORM's controls, the first steps' pill up or gone, at ${width} × ${height}`, async ({ page, app }) => {
-      await open(page, app);
-      await pick(page, app);
-      await expect.poll(() => page.evaluate(UNDER_THE_RECEIPT), { message: "what the receipt covers, the pill up", timeout: 5_000 }).toEqual([]);
-      await expect(page.locator("#toasts .toast")).toHaveCount(0, { timeout: 15_000 });
-      await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
-      await expect(page.locator("#guide")).toBeHidden();
-      await pick(page, app);
-      await expect.poll(() => page.evaluate(UNDER_THE_RECEIPT), { message: "what the receipt covers, the pill gone", timeout: 5_000 }).toEqual([]);
-    });
-  });
-}
 
 /** Glass Pad's name and SHARE on the head's line: the px of the name cut, and
  *  where SHARE starts. */

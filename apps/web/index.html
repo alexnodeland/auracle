@@ -193,7 +193,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   // of those waits for. Held to what they import by
   // tests/start-files.test.mjs, which names one that is missing.
   var files = (
-    "audio-in bank-find cables clips deal dom faces guide hand header ink jobs keybed knobs layout levels live-face live-paint marks modules num " +
+    "audio-in bank-find cables clips deal dom faces guide hand header ink jobs keybed knobs layout levels live-face live-paint marks model-tag modules num " +
     "params parts patch reach refit shell shipped-faces strain support takes taps taste taste-geom toast-view toasts tree unkept vessel warm words"
   ).split(" ");
   var start = function (build) {
@@ -1127,10 +1127,6 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
      says it once and settles. A status, so a screen reader hears it once. -->
 <div class="model-tag" id="model-tag" role="status" aria-live="polite"><span class="led" aria-hidden="true"></span><span class="mt-voice"></span></div>
 
-<!-- transient confirmations; persistent conditions go to #alarm -->
-<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
-<div class="alarm hidden" id="alarm" role="alert"></div>
-
 <!-- booth attract mode: shown only while the instrument plays itself -->
 <div id="booth-attract" class="booth-attract hidden" aria-hidden="true">
   <div class="ba-title">AURACLE</div>
@@ -1214,6 +1210,12 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
   <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="What it found"></ul>
   <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>↵</kbd> do it</span><span><kbd>esc</kbd> close</span><span class="cmdk-fine mono">© 2026 <a href="https://alexnodeland.com" rel="author noopener" target="_blank">Alex Nodeland</a> · MIT licensed · <a href="https://github.com/alexnodeland/auracle" target="_blank" rel="noopener">source</a></span></div>
 </section>
+
+<!-- Transient confirmations, on the header's line (toast-view.js); persistent
+     conditions go to #alarm. After every dialog that covers the page, so that
+     the stylesheet lifts them over one that is up. -->
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="alarm hidden" id="alarm" role="alert"></div>
 
 <!-- The scope's own panel (⌘K's Scope & analyzer…). It stands under the
      header's Find rather than growing a second gear icon on the rack, and

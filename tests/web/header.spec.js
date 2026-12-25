@@ -223,6 +223,9 @@ async function evolveFrom(page, app) {
 /** Tab. On a Mac, Safari's passes over buttons, and ⌥Tab doesn't. */
 const tabKey = (browserName) => (browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
 
+/** The line as it is at rest: a toast stands on it for a few seconds
+ *  (toasts_keep_clear.spec.js), the visit's first ones too. */
+const noToast = (page) => expect(page.locator("#toasts .toast"), "no toast on the line").toHaveCount(0, { timeout: 30_000 });
 /** A press on `q`, a finger's or a mouse's. */
 const pressBy = (page, touch) => (q) => (touch ? page.locator(q).tap() : page.locator(q).click());
 
@@ -267,6 +270,7 @@ for (const { width, height, touch, fresh, form } of SIZES) {
       await app.holdRequests("refine_from");
       await app.boot();
       await goLevel(page, "patch");
+      await noToast(page);
       const press = pressBy(page, touch);
       const rest = await page.evaluate(LINE, !!touch);
       expect(rest.wrong, "at rest").toEqual([]);
@@ -324,7 +328,7 @@ test.describe("every width", () => {
     expect([...forms], "its words, a word, the mark").toEqual(["", "short", "icon"]);
   });
 
-  test("Space's wait for an edit is said whole inside the sound's capsule, clear of the lamp, wherever there is room for its words", async ({ page, app }) => {
+  test("Space's wait for an edit is said whole inside the sound's capsule, in the place of the face, its lamp and the name, wherever there is room for its words", async ({ page, app }) => {
     await app.boot();
     for (const width of [1300, 1000, 999, 820, 667, 600]) {
       await page.setViewportSize({ width, height: 800 });
@@ -332,10 +336,11 @@ test.describe("every width", () => {
         const sign = document.getElementById("live-wait");
         sign.textContent = "▶ waiting for the edit…"; // main.js SPACE_WAITS, as `paintLiveLabel` says it
         document.getElementById("sound-btn").classList.add("waiting");
-        const r = sign.getBoundingClientRect(), [play, lamp, all] = ["#inhand-play", "#inhand .lamp", "#inhand"].map((q) => document.querySelector(q).getBoundingClientRect());
-        return { width: innerWidth, whole: r.width > 100 && sign.scrollWidth <= sign.clientWidth, after: r.left >= Math.max(play.right, lamp.right), inside: r.right <= all.right - 4 };
+        const r = sign.getBoundingClientRect(), [play, all] = ["#inhand-play", "#inhand"].map((q) => document.querySelector(q).getBoundingClientRect());
+        const seen = [...document.querySelectorAll("#sound-btn > *")].filter((e) => e.checkVisibility({ visibilityProperty: true })).length;
+        return { width: innerWidth, whole: r.width > 100 && sign.scrollWidth <= sign.clientWidth, seen, after: r.left >= play.right, inside: r.right <= all.right - 4 };
       });
-      await expect.poll(wait, `at ${width} px`).toEqual({ width, whole: true, after: true, inside: true });
+      await expect.poll(wait, `at ${width} px`).toEqual({ width, whole: true, seen: 0, after: true, inside: true });
     }
   });
 });
@@ -350,6 +355,7 @@ test.describe("a phone, 375 × 547, taught", () => {
     for (const i of [1, 4, 7]) await page.locator(".warm-cell .warm-item").nth(i).tap();
     await page.locator("#warm-go").tap();
     await expect(page.locator("#job-slot")).toHaveAttribute("data-form", "none");
+    await noToast(page);
     const held = await page.evaluate(LINE, true);
     expect([held.wrong, held.lit]).toEqual([[], true]);
     await openSound(page);

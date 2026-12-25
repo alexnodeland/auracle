@@ -120,7 +120,7 @@ and **⋯**. The sound’s name opens its sheet: your stars for it, and
 **Find or do anything**, **The model view**, the film of that level once it’s
 out, and [**Taught**](#taught). On a touch screen **MODEL** is a button of its
 own beside **⋯**, and on a window under 1000 px wide the bank’s button comes
-first and the lamp is beside ▶.
+first and the lamp is on the corner of the sound’s face.
 
 ### Job slot
 

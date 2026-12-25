@@ -97,8 +97,9 @@ test("a step done is shown done whether or not the sound in hand could do it", (
  *  closing line's timer is node:test's. `load()` is a visit: a new slot for
  *  the pill, over the same storage. Its `shows()` is what the pill shows:
  *  null when it is hidden, else `{ step }` (the step up next) or
- *  `{ closing }` (the level's closing line); `toast(on)` stands a toast over
- *  the pill or takes it off, and `x()` presses its ×. */
+ *  `{ closing }` (the level's closing line); `keys(up)` takes the pill off
+ *  the screen as the keys coming up on a short phone do, or puts it back, and
+ *  `x()` presses its ×. */
 function onPage(t) {
   const kept = new Map();
   t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -120,19 +121,19 @@ function onPage(t) {
     return e;
   };
   const doc = Object.getOwnPropertyDescriptor(globalThis, "document");
-  const mo = Object.getOwnPropertyDescriptor(globalThis, "MutationObserver");
-  const watchers = new Map(); // element -> what to call when its class changes
-  class MutationObserver {
+  const mo = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver");
+  const watchers = new Map(); // element -> what to call when its size changes
+  class ResizeObserver {
     constructor(cb) { this.cb = cb; }
     observe(e) { watchers.set(e, this.cb); }
   }
-  Object.defineProperty(globalThis, "MutationObserver", { value: MutationObserver, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "ResizeObserver", { value: ResizeObserver, configurable: true, writable: true });
   const ls = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   Object.defineProperty(globalThis, "document", { value: { createElement: make }, configurable: true, writable: true });
   const storage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
   Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true, writable: true });
   t.after(() => {
-    for (const [k, d] of [["document", doc], ["localStorage", ls], ["MutationObserver", mo]]) {
+    for (const [k, d] of [["document", doc], ["localStorage", ls], ["ResizeObserver", mo]]) {
       if (d) Object.defineProperty(globalThis, k, d);
       else delete globalThis[k];
     }
@@ -154,8 +155,8 @@ function onPage(t) {
           if (!s) return null;
           return /\ball\b/.test(s.className) ? { closing: s.textContent } : { step: s.dataset.step };
         },
-        toast(on) {
-          el.classList[on ? "add" : "remove"]("under-toast");
+        keys(up) {
+          el.width = up ? 1 : 300;
           watchers.get(el)?.();
         },
         x: () => has("x")(el).onclick(),
@@ -299,21 +300,19 @@ test("a closing line that waited when the page was reloaded is said once the pag
   assert.equal(last.shows(), null);
 });
 
-test("a closing line a toast comes over in its seconds has them again when the toast goes", (t) => {
+test("a closing line the keys come up over in its seconds has them again when they go down", (t) => {
   const page = onPage(t);
   const pill = page.load();
   const g = performGuide(pill, { reaches: false });
   for (const id of ["play", "turn", "offer", "model"]) g.done(id);
   g.setLevel("evolve");
   g.done("zoom");
-  // The receipt of a pick follows the player to PERFORM: the line is drawn,
-  // and the toast then lands on it.
   g.setLevel("perform");
   assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
-  pill.toast(true);
+  pill.keys(true);
   assert.deepEqual(line(page), { ended: [], owed: ["perform"] });
   page.wait(9000);
-  pill.toast(false);
+  pill.keys(false);
   assert.deepEqual(pill.shows(), { closing: LOOP });
   assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
   page.wait(6999);
@@ -323,17 +322,17 @@ test("a closing line a toast comes over in its seconds has them again when the t
   assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
 });
 
-test("a closing line under a toast is not on the screen: it is said when the toast goes, and stays its seconds from then", (t) => {
+test("a closing line that comes with the keys up is not on the screen: it is said when they go down, and stays its seconds from then", (t) => {
   const page = onPage(t);
   const pill = page.load();
   const g = performGuide(pill, { reaches: false });
   for (const id of ["play", "turn", "offer", "zoom"]) g.done(id);
-  pill.toast(true);
+  pill.keys(true);
   g.done("model");
   assert.deepEqual(pill.shows(), { closing: LOOP }, "a screen reader hears it as it comes up");
   page.wait(60_000);
   assert.deepEqual(line(page), { ended: [], owed: ["perform"] });
-  pill.toast(false);
+  pill.keys(false);
   assert.deepEqual(line(page), { ended: ["perform"], owed: [] });
   page.wait(6999);
   assert.deepEqual(pill.shows(), { closing: LOOP });

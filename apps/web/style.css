@@ -135,7 +135,6 @@
   --card-lo: #15181d;             /*   …and its foot */
   --pd-side: #191d24;             /* a side of PATCH's duel */
   --pop-hi: #1e232a;              /* a floating surface's top */
-  --toast-hi: #21262e;            /* a toast's top */
   --tray-empty-edge: #1c2027;     /* an empty tray's edge */
   --tray-edge: #3a4048;           /* the tray's dashed edge */
   --kbd-edge: #333a45;            /* a printed key's edge: Z and X on the keys bar */
@@ -420,7 +419,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    switch re-wraps paragraphs, and there is no gap there to close. */
 .panel-label, .tab, .counter-label, .util-btn, .hw-btn, .toggle,
 .pc-cap, .pf-k-name, .pf-pad, .pf-xy-cap, .pf-hood-h,
-.sp-title, .midi-h, .toast-undo, .tray-label, .ce-title {
+.sp-title, .midi-h, .tray-label, .ce-title {
   text-rendering: geometricPrecision;
 }
 
@@ -533,7 +532,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #inhand-play.pending::before { content: ""; position: absolute; inset: 4px; border: 1px dotted currentColor; border-radius: 50%; }
 /* Space waiting for an edit outside PATCH (main.js `paintLiveLabel`): said in
    the place of the face and the name, in the amber of ▶'s ring, whole. */
-#sound-btn.waiting > :not(.lamp) { visibility: hidden; }
+#sound-btn.waiting > * { visibility: hidden; }
 .live-wait { position: absolute; left: calc(var(--ctl) + var(--s1)); font-size: var(--t-value); color: var(--phos-b); pointer-events: none; }
 .live-wait:empty { display: none; }
 
@@ -601,8 +600,11 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
 @media (max-width: 999px) {
   #bank-btn { display: inline-flex; }
   .brand { display: none; }
-  #inhand .lamp { display: block; margin: 0 var(--s1); }
-  .live-wait { left: calc(var(--ctl) + 3 * var(--s1) + 9px); } /* after the lamp */
+  /* A mark on the face's corner, whatever runs, so the name has its room and
+     nothing moves as it lights. Cut out of the face by a ring of the capsule's
+     own dark. */
+  #inhand .lamp { display: block; position: absolute; z-index: 1; left: calc(var(--s1) + 14px); bottom: 1px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--panel); }
+  #inhand .lamp.thinking { box-shadow: 0 0 0 2px var(--panel), 0 0 8px 2px var(--phos-b-35); }
 }
 @media (max-width: 599px) {
   .header { --edge: var(--s3); }
@@ -1312,7 +1314,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 .stage { touch-action: pan-x pan-y; }
 /* The face carried between the levels, on one canvas over the page, drawn
    only while it flies (shell.js `overlay`): over the bank and the levels,
-   under the toasts (30), the menus and every dialog. */
+   under the toasts, the menus and every dialog. */
 .zoom-face { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 29; display: none; }
 .zoom-face.on { display: block; }
 /* ---- the levels: where you are (shell.js) ----
@@ -4869,87 +4871,112 @@ html:not(.engineer) .dn-sig { display: none; }
 .duel-centre { display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
 
 /* ---------- toasts & the alarm strip ---------- */
-/* One lane, placed by `positionToastLane` in the free spot nearest the
-   stage's bottom right, clear of every control where the level leaves one
-   (toasts.js `placeLane`; web-runtime.md § Toasts for where it does not).
-   It used to stack up from the bottom centre — straight over PICK A / PICK B,
-   so the recovery affordance obscured the app's core teaching action. The
-   z-index is deliberately BELOW anything holding a pressed state or a teaching
-   strip (see the rule below), so this class of collision cannot come back by
-   accident: even a mispositioned lane would pass under them. */
+/* A toast stands on the header's line, beside ▶, in the place of the sound's
+   name (toast-view.js gives it its two ends). It is as tall as the line's
+   controls, on the line's middle, and no taller than the line with two lines of
+   words; with more it grows down. Under the line itself, whose ▶ and Stop stay
+   as they are, and over everything at a level. */
 .toasts {
   position: fixed;
-  top: 64px;
-  right: 16px;
-  z-index: 30;
+  inset: 0 auto auto 0;
+  z-index: 36;
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
-  align-items: flex-end;
+  align-items: flex-start;
+  box-sizing: border-box;
+  height: auto;
+  min-height: var(--header-h);
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--silk);
+  overflow: visible;
   pointer-events: none;
+  container: toasts / inline-size;
 }
-/* The primary teaching affordances, and every control that holds a state,
-   sit above transient chrome — always — and below anything that opens over
-   them. The ladder: toasts 30 < this lift 35 < popovers and tours (40–45:
-   the bank tour, the arp drawer, the map tip, the booth banner) < dialogs
-   (55+, ⌘K's list among them). At 50 this lift put PERFORM's FREEZE pad over
-   the old ⋯ menu's last item (a click on it froze) and bank rows' save
-   buttons over the bank tour. */
+/* The ladder: a level's lifted controls 35 < toasts 36 and the line over them
+   37 < popovers and tours (40–45: the bank tour, the arp drawer, the map tip,
+   the booth banner) < dialogs (55+, ⌘K's list among them). At 50 this lift put
+   PERFORM's FREEZE pad over the old ⋯ menu's last item (a click on it froze)
+   and bank rows' save buttons over the bank tour. */
 .play-duel, .duel-mid, [aria-pressed] { position: relative; z-index: 35; }
 /* …which lifts a warm-start card (it holds its pick in aria-pressed) over its
    own ▶, so the button painted under the card and a click on it cast a pick
    instead of playing. The ▶ sits one above. */
 .warm-cell .wi-play { z-index: 36; }
+/* What is up over the line (the bank's sheet, the warm start, ⌘K's list, the
+   lesson) leaves it in sight and in reach. A sheet of the header's is modal, and
+   the toasts are in it then (toast-view.js). */
+body.bank-open .toasts, :is(.warm, .cmdk):not(.hidden) ~ .toasts, html.xl-on .toasts { z-index: 62; }
 .toast {
-  pointer-events: auto;
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: var(--s3);
-  max-width: min(360px, 62vw);
-  font-size: var(--t-body);
-  color: var(--silk);
-  background: linear-gradient(180deg, var(--toast-hi), var(--panel));
-  border: 1px solid var(--hairline);
-  border-left: 2px solid var(--phos-a-deep);
-  border-radius: var(--r1);
-  padding: var(--s2) var(--s3);
-  box-shadow: var(--cast);
-  animation: toast-in var(--d-state) cubic-bezier(0.2, 0.9, 0.3, 1.05);
+  gap: var(--s2);
+  min-width: min(var(--least, 0px), 100%);
+  max-width: 100%;
+  min-height: var(--ctl);
+  margin-block: auto;
+  padding: 2px var(--s3);
+  border-radius: calc(var(--ctl) / 2);
+  font: 400 var(--t-body) / 17px var(--font-silk);
+  touch-action: none; /* a finger swipes it up and away */
 }
-/* On TASTE a toast stands over the map, whose sounds reach to its corners,
-   and the lane has nowhere clear of it to go: there the toast lets the
-   pointer through to the sound under it, and only its buttons and links
-   take a click (#412). */
-body[data-level="taste"] .toasts .toast { pointer-events: none; }
-body[data-level="taste"] .toasts .toast :is(button, a) { pointer-events: auto; }
-/* …and the +N counter, whose hover says how many more are waiting. */
-body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
-.toast.out { opacity: 0; transform: translateY(-6px); transition: opacity var(--d-move) ease, transform var(--d-move) ease; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
-.toast-msg { flex: 1; min-width: 0; }
+.toast-msg { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
 /* What the lane is holding back. A queue with no counter is a queue that
    looks like dropped messages. */
-.toast-stack {
-  flex: 0 0 auto;
-  font-size: var(--t-value);
-  color: var(--silk-dim);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  padding: 1px var(--s1);
-}
+.toast-stack { order: 1; flex: none; font-size: var(--t-value); color: var(--float-ink); }
 .toast-stack.hidden { display: none; }
-.toast-undo {
-  font-size: var(--t-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--phos-b);
-  background: none;
-  border: 1px solid var(--phos-b-deep);
-  border-radius: 3px;
-  padding: 3px var(--s2);
-  cursor: pointer;
+.toast > .toast-undo { order: 2; margin-right: calc(var(--s1) - var(--s3)); }
+.toast.fresh { animation: toast-in var(--d-state) var(--e-settle); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+.toast.out { opacity: 0; transform: translateY(-6px); transition: opacity var(--d-move) ease, transform var(--d-move) ease; }
+/* Its presses (toast-view.js `settle`): the line's until it is settled there,
+   its action's a moment after it came, and none once it starts to go. */
+.toasts[data-over] .toast { pointer-events: auto; }
+.toast.fresh .toast-undo, body .toast.out { pointer-events: none; }
+/* Where it is narrow (a phone held upright; beside Stop on a small one on its
+   side) its action is at its end, on two lines of its own if it needs them, and
+   its words go beside it, or beside Stop where Stop stands on it, and then under
+   them, as far as they go. A float a little over a line high is in the way of
+   two, and leaves one line in the middle. */
+@container toasts (max-width: 320px) {
+  .toast:has(> .toast-undo) { min-height: 40px; }
+  .toast > .toast-undo { position: absolute; right: var(--s1); top: 3px; min-width: 56px; max-width: 78px; height: 34px; margin: 0; padding: 0 var(--s1); letter-spacing: 0.05em; white-space: normal; text-align: center; text-wrap: balance; }
+  .toast:has(> .toast-undo) .toast-msg::before, .toasts[data-round] .toast-msg::before { content: ""; float: right; width: 78px; height: 18px; }
+  .toasts[data-round] .toast .toast-msg::before { width: calc(var(--beside) - var(--s3)); }
 }
-.toast-undo:hover { border-color: var(--phos-b); box-shadow: 0 0 10px var(--phos-b-25); }
+.toasts[data-said="line"] .toast-stack { display: none; } /* there is no room for it */
+
+/* The line under a toast. ▶ is a button of its own while the capsule it starts
+   is under one, and so is Stop at the end of what runs; with the toast's words
+   round it, it stands on the toast. What is covered keeps its place, and shows
+   the keyboard's ring over the toast while it has the keyboard. */
+.header[data-said] { z-index: 37; pointer-events: none; }
+.header[data-said] :is(button, a) { pointer-events: auto; }
+.header[data-over] #sound-btn, .header[data-over][data-said="line"] :is(#model-btn, #more-btn) { pointer-events: none; }
+.header[data-said] #inhand, .header:is([data-said="job"], [data-said="line"]) #job-slot, .header[data-said="line"] :is(#model-btn, #more-btn) {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.header[data-said] :is(#sound-btn > *, #live-wait), .header:is([data-said="job"], [data-said="line"]) #job-slot > :not(#job-stop), .header[data-said="line"] :is(#model-btn, #more-btn) > * { opacity: 0; animation: none; }
+.header[data-said] #inhand-play, .header[data-said="job"] #job-stop::before {
+  background: var(--float-fill) border-box;
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+  box-shadow: 0 0 0 1px var(--float-edge), var(--float-cast);
+}
+.header:is([data-said="job"], [data-said="line"]) #job-stop { position: relative; border-color: transparent; }
+.header[data-said="job"] #job-stop::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(1px - var(--s3)) 0 -3px; border-radius: 999px; }
+.header[data-round] #job-stop::before { content: ""; position: absolute; inset: 5px calc(1px - var(--s3)) 5px -1px; border: solid var(--white-18); border-width: 0 1px; }
+.header:is([data-said="job"], [data-said="line"]) #job-stop::after { inset: -5px calc(-1 * var(--s3)) -5px 0; }
+/* The model view's tag in the line's own gap (model-tag.js). */
+body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
 
 /* A condition, not a remark: this stays until it is resolved. */
 .alarm {
@@ -4970,7 +4997,18 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
   box-shadow: 0 8px 26px var(--black-55);
 }
 .alarm .al-icon { font-size: var(--t-body); }
-.alarm .toast-undo { color: var(--alarm-ink); border-color: var(--black-35); }
+.alarm .toast-undo {
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--alarm-ink);
+  background: none;
+  border: 1px solid var(--black-35);
+  border-radius: 3px;
+  padding: 3px var(--s2);
+  margin: 0;
+  cursor: pointer;
+}
 
 /* ---------- first-run elicitation ---------- */
 .warm {
@@ -5630,8 +5668,7 @@ input[type="range"]::-moz-range-thumb {
   min-height: 0;
 }
 /* On a tablet held upright, and in a window as narrow, the column's parts
-   stand closer, which makes up for the line under the pads: a toast keeps
-   the band over the controls (744 x 1133, 834 x 1112), and the hood has 14
+   stand closer, which makes up for the line under the pads: the hood has 14
    to 16 px more (701 x 900). */
 @media (min-width: 701px) and (max-width: 1180px) {
   .pf-right { gap: var(--s3); }
@@ -6689,14 +6726,6 @@ g.performed .knob-value { fill: var(--phos-b); }
    shows on PERFORM, and PERFORM keeps it a row of room under the well. */
 .guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc((100% - var(--rail-w)) / 2 - var(--s5)); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
-/* Where a level has no other room for a toast (PERFORM on a small phone, or
-   with the XY pad or HOW IT WORKS filling the well), the pill gives way
-   while the toast stands over it, its place kept (toast-view.js `laneOverGuide`):
-   unseen and out of the pointer's way, its × out of reach, and its step
-   still a status a screen reader hears as it comes up (hidden whole, it
-   left the accessibility tree, and a step that came up then went unsaid). */
-.guide.under-toast { opacity: 0; pointer-events: none; }
-.guide.under-toast button { visibility: hidden; }
 /* PATCH leaves the pill a row under its well, as PERFORM does: the level
    ends above it, so where the level scrolls (a small screen) nothing in it
    passes under the pill. */
@@ -6911,7 +6940,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   padding: var(--s4);
 }
 .xl.on { display: grid; }
-html.xl-on .toasts { z-index: 61; }
 html.xl-on .alarm { z-index: 62; }
 .xl-panel {
   width: min(760px, 100%);
@@ -8053,8 +8081,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      visible until it has slid away. */
   body.bank-open .bank { transform: none; visibility: visible; transition: transform var(--d-move) var(--e-settle); }
   body.bank-open .sheet-scrim { display: block; }
-  /* A word about your sounds, said while the sheet is up, stands over it. */
-  body.bank-open .toasts { z-index: 43; }
 }
 /* On its side a phone has width to spare, and a row's swiped actions have
    need of it: with 320 px, four buttons of a finger's size left a name 25 px
@@ -8666,62 +8692,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body * { -webkit-tap-highlight-color: transparent; }
 }
 
-/* A word on a phone held upright is a banner across the screen, in the
-   free band of the level nearest its foot (toast-view.js `positionToastLane` sets
-   its top, and over a picture its sides): as wide as its words up to the
-   screen's, on one or two lines with the action beside them (or under them
-   when they need the room). The lane shows one at a time (toasts.js), so no
-   stack grows over the level. A swipe up puts it away (main.js), on a phone
-   on its side too. */
+/* A swipe up puts a toast away (toast-view.js). */
+.toast.swiped { transform: translateY(-120%); opacity: 0; transition: transform var(--d-move) var(--e-settle), opacity var(--d-move) var(--e-settle); }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  .toasts { left: calc(var(--s2) + env(safe-area-inset-left, 0px)); right: calc(var(--s2) + env(safe-area-inset-right, 0px)); align-items: flex-end; z-index: 39; }
-  .toast {
-    max-width: 100%;
-    flex-wrap: wrap;
-    gap: var(--s1) var(--s2);
-    padding: var(--s1) var(--s3);
-    border-radius: var(--r2);
-    font-size: var(--t-value);
-    line-height: 1.3;
-    touch-action: none;
-  }
-  .toast-msg {
-    flex: 1 1 14em;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    text-wrap: pretty;
-  }
-  .toast-undo { flex: none; margin-left: auto; min-height: 36px; white-space: nowrap; }
-  .toast-stack { flex: none; }
-  /* The counter keeps to the words' row where it has room (the words keep
-     9em beside the action): on a row of its own it made the banner a row
-     taller for two characters. */
-  .toast:has(> .toast-stack:not(.hidden)) .toast-msg { flex-basis: 9em; }
-  /* Where no band of the level holds the banner at its own shape, it is one
-     row (toast-view.js `positionToastLane`'s rungs): its words, two lines at most
-     (`.toast-msg`'s clamp above), beside its action rather than over it. */
-  .toasts.tight .toast { flex-wrap: nowrap; }
-  .toasts.tight .toast-msg { flex: 1 1 0; }
-  .toast.swiped { transform: translateY(-120%); opacity: 0; transition: transform var(--d-move) var(--e-settle), opacity var(--d-move) var(--e-settle); }
   .model-tag { max-width: calc(100vw - 2 * var(--s3)); }
-}
-/* On a phone on its side the toast is not a banner: it stands where it is
-   free, as on a desk (toast-view.js `positionToastLane`), as wide as its words up
-   to a desk's toast. */
-@media (max-height: 500px) and (max-width: 999px) {
-  .toast { max-width: min(360px, 62vw); }
-}
-/* One row on EVOLVE, its action beside its words: between the foot's two
-   buttons (main.js `foot`) a receipt has 46 px down… */
-@media (max-height: 500px) and (max-width: 999px) {
-  body[data-level="evolve"] .toast { flex-wrap: nowrap; }
-}
-/* …and on a small one 306 px across, its action set closer for its words. */
-@media (max-height: 500px) and (max-width: 700px) {
-  body[data-level="evolve"] .toast-undo { letter-spacing: 0.04em; }
 }
 
 /* The keys' drawer, a phone held upright: one row of its controls (the
@@ -10034,7 +10008,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    dials are smaller, and they take 199. Under 390 there is room for them or
    the pill, not both: the pill waits until the keys are down. Off the
    screen, not out of the page: its step is still a status, so a screen
-   reader hears one that comes up then (as `.under-toast` keeps it). */
+   reader hears one that comes up then. */
 @media (max-height: 409px) and (max-width: 999px) {
   body.keys-open .pf-deck .pf-knob { padding-top: 0; padding-bottom: 0; }
   body.keys-open .pf-deck .pf-knob svg { width: 40px; height: 40px; }

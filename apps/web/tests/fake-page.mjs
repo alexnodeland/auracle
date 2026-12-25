@@ -25,12 +25,18 @@ class FakeElement extends EventTarget {
     Object.defineProperty(this, "className", { get: () => [...has].join(" "), set: (v) => { has.clear(); v.split(" ").filter(Boolean).forEach((c) => has.add(c)); } });
   }
   get firstChild() { return this.children[0] ?? null; }
+  get nextElementSibling() { const all = this.parentElement?.children ?? []; return all[all.indexOf(this) + 1] ?? null; }
   get isConnected() { return this === this.page.body || !!this.parentElement?.isConnected; }
   appendChild(el) {
     el.remove();
     this.children.push(el);
     el.parentElement = this;
     return el;
+  }
+  before(el) {
+    this.parentElement.appendChild(el);
+    const all = this.parentElement.children;
+    all.splice(all.indexOf(this), 0, all.pop());
   }
   remove() {
     if (this.parentElement) this.parentElement.children = this.parentElement.children.filter((x) => x !== this);
@@ -63,11 +69,12 @@ class FakeElement extends EventTarget {
 /** A page for one test, put in the globals the parts read and taken out when
  *  the test is over. `el(id, more)` puts an element in the body (or in `in`),
  *  `send(type, to, init)` is an event a browser would send there, `frame()`
- *  runs what waits for the next frame, `resized()` tells what watches a size.
+ *  runs what waits for the next frame, `resized()` tells what watches a size,
+ *  and `changed()` what watches an element's attributes.
  *  `media` are the queries that match, and `tokens` the stylesheet's. */
 export function fakePage(t, { width = 1000, height = 700, media = () => false, tokens = {} } = {}) {
   const page = new EventTarget();
-  const observers = [];
+  const observers = [], watchers = [];
   let frames = [];
   const make = (tag, more) => new FakeElement(page, tag, more);
   Object.assign(page, { activeElement: null, pointerOver: null, createElement: (tag) => make(tag) });
@@ -83,7 +90,7 @@ export function fakePage(t, { width = 1000, height = 700, media = () => false, t
     unobserve() {}
   }
   const given = {
-    document: page, window, innerWidth: width, innerHeight: height, ResizeObserver, MutationObserver: class { observe() {} },
+    document: page, window, innerWidth: width, innerHeight: height, ResizeObserver, MutationObserver: class { constructor(fn) { watchers.push(fn); } observe() {} },
     getComputedStyle: (el) => ({ paddingLeft: "0", paddingRight: "0", ...el.computed, getPropertyValue: (name) => tokens[name] ?? "" }),
     requestAnimationFrame: (fn) => frames.push(fn),
     DOMRect: class { constructor(left, top, w, h) { Object.assign(this, { left, top, right: left + w, bottom: top + h, width: w, height: h }); } },
@@ -108,5 +115,6 @@ export function fakePage(t, { width = 1000, height = 700, media = () => false, t
       now.forEach((fn) => fn());
     },
     resized() { observers.forEach((fn) => fn()); },
+    changed() { watchers.forEach((fn) => fn()); },
   });
 }
