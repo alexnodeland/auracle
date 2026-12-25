@@ -4086,7 +4086,7 @@ export function createPerform(host) {
   // at once. Closed at rest; nothing here is drawn as motion. Opened from
   // CONTROLS' head, it is a mode of the well (`setWellMode`): the knobs it
   // describes stay in reach on the right.
-  const whyBtn = el("button", "pf-why-btn pf-disclose", "how it works");
+  const whyBtn = el("button", "pf-why-btn btn text caps fold", "how it works");
   whyBtn.type = "button";
   whyBtn.setAttribute("aria-controls", "pf-why-body");
   const whyBody = el("div", "pf-why-body hidden");
@@ -4213,7 +4213,7 @@ export function createPerform(host) {
   // control not on the panel is not measured, so it carries no mark.
   // Marks sit in a cell every row reserves, left of the name: a name never
   // moves for a mark, and is never cut short by one.
-  const arrangeBtn = el("button", "pf-arrange pf-disclose", "arrange");
+  const arrangeBtn = el("button", "pf-arrange btn text caps fold", "arrange");
   arrangeBtn.type = "button";
   arrangeBtn.title = "Place, hide and order your controls";
   arrangeBtn.setAttribute("aria-haspopup", "dialog");

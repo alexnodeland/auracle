@@ -43,7 +43,7 @@ const PHONES = [[402, 725], [375, 547], [874, 330], [667, 331]];
 // themselves: an area drawn outside a box is clipped inside what scrolls, and
 // a field can have none.
 const PAINTED = {
-  button: [36], "small button": [28], "round button": [36], "filled button": [36], capsule: [36], running: [36],
+  button: [36], "small button": [28], "text button": [28], close: [28], "round button": [36], "filled button": [36], capsule: [36], running: [36],
   "segmented switch": [36], half: [28], "bar of places": [36], place: [28], "on/off switch": [24], field: [36], row: [36],
 };
 const PAINTED_TOUCH = { ...PAINTED, field: [44], row: [44] };
@@ -54,7 +54,7 @@ const PAINTED_UPRIGHT = { ...PAINTED_TOUCH, handle: [24] };
 const READERS = () => {
   const KINDS = [
     ["half", ".segment button"], ["place", ".places button"], ["segmented switch", ".segment"], ["bar of places", ".places"],
-    ["capsule", ".capsule"], ["running", ".running"], ["small button", ".btn.small"], ["round button", ".btn.round"],
+    ["capsule", ".capsule"], ["running", ".running"], ["text button", ".btn.text"], ["close", ".btn.close"], ["small button", ".btn.small"], ["round button", ".btn.round"],
     ["filled button", ".btn.go"], ["button", ".btn"], ["on/off switch", ".toggle-in"], ["field", ".field"], ["row", ".row"], ["handle", ".grab"],
   ];
   const kind = (e) => KINDS.find(([, q]) => e.matches(q))[0];
@@ -185,7 +185,7 @@ const READERS = () => {
       "a pressed half": ['.segment button[aria-pressed="true"]', '.segment button[aria-pressed="false"]'],
       "the place you are at": ['.places button[aria-current="true"]', '.places button[aria-current="false"]'],
       "a button that is on": ['.btn.round[aria-pressed="true"]', ".btn.round:not([aria-pressed])"],
-      "a refused button": ['.btn[aria-disabled="true"]', ".btn:not([aria-disabled], .go, .round, .small)"],
+      "a refused button": ['.btn[aria-disabled="true"]', ".btn:not([aria-disabled], .go, .round, .small, .text, .close)"],
       "a switch that is on": [".toggle-in:checked", ".toggle-in:not(:checked)"],
       "the current row": ['.row[aria-current="true"]', "button.row:not([aria-current], [aria-disabled])"],
       "a refused row": ['.row[aria-disabled="true"]', "button.row:not([aria-current], [aria-disabled])"],
@@ -473,7 +473,7 @@ test.describe("the keyboard", () => {
     const stops = await tabBack(page, browserName);
     expect(stops.at(-1).first, "back at the page's first control").toBe(true);
     const parts = stops.filter((s) => s.kind !== "DIALOG"); // a sheet that scrolls is a stop of its own in some browsers
-    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["button", "capsule", "field", "filled button", "half", "on/off switch", "place", "round button", "row", "running", "small button"]);
+    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["button", "capsule", "close", "field", "filled button", "half", "on/off switch", "place", "round button", "row", "running", "small button", "text button"]);
     expect(parts.filter((s) => !s.ring), "no ring").toEqual([]);
     expect(parts.filter((s) => s.covered), "under the header, or past the window's end").toEqual([]);
   });
@@ -556,7 +556,7 @@ test.describe("a sheet", () => {
       }
       await page.evaluate(() => window.P.openSheet(document.getElementById("more"), document.getElementById("dots")));
       await expect(row("Share"), "asked for while it is up, it stays as it is").toBeFocused();
-      await menu.getByText("Close").click();
+      await menu.locator(".btn.close").click();
       await expect(menu).toBeHidden();
       await expect(more).toHaveAttribute("aria-expanded", "false");
       await expect(more).toBeFocused();
@@ -654,7 +654,7 @@ test.describe("a menu on a phone", () => {
       await expect(menu).toHaveCSS("left", "0px");
     };
     await open();
-    await menu.getByText("Close").tap();
+    await menu.locator(".btn.close").tap();
     await expect(menu).toBeHidden();
     await open();
     await page.touchscreen.tap(200, 80);
@@ -765,7 +765,7 @@ for (const [by, use, how] of [["a mouse", DESK, "click"], ["a finger", phone(402
     await expect.poll(did).toEqual(["Offer"]);
     await expect(menu).toBeVisible();
     await expect(menu).toBeFocused();
-    await menu.getByText("Close")[how]();
+    await menu.locator(".btn.close")[how]();
     await expect(menu).toBeHidden();
     await expect.poll(did).toEqual(["Offer"]);
   });
@@ -825,7 +825,7 @@ test.describe("a key on the main action", () => {
       await page.keyboard.down(key); // Enter acts here, and Space as it comes up
       await page.keyboard.down(key); // held: a repeat, on Close where that has the keyboard
       await page.keyboard.up(key);
-      await expect(menu.getByText("Close")).toBeFocused();
+      await expect(menu.locator(".btn.close")).toBeFocused();
       await expect(menu).toBeVisible();
       await page.keyboard.press(key);
       await expect(menu).toBeHidden();
@@ -931,7 +931,7 @@ test.describe("a second finger on the main action", () => {
     await expect(menu).toBeVisible();
     await second(menu.getByRole("switch"));
     await expect(menu.getByRole("switch")).not.toBeChecked();
-    await second(menu.getByText("Close"));
+    await second(menu.locator(".btn.close"));
     await expect(menu).toBeHidden();
     await touch("touchEnd");
   });

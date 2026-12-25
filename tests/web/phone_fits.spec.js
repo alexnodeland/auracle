@@ -179,10 +179,17 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     const t = document.elementFromPoint(x, y);
     return !!t && (t === e || e.contains(t));
   };
+  const answers = (e, r) => {
+    const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+    const run = (dx, dy) => { let n = 0; while (n < 24 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n += 0.5; return n; };
+    return [run(1, 0) + run(-1, 0), run(0, 1) + run(0, -1)];
+  };
   for (const e of document.querySelectorAll("button, [role=button], [role=tab], input:not([type=hidden]), select, summary")) {
     if (e.closest("svg, #piano, #rack-play") || e.matches(".nextstep.inert") || !reachable(e)) continue;
     const r = e.getBoundingClientRect();
-    if (r.width < 43.5 || r.height < 43.5) out.push(`${name(e)} is ${Math.round(r.width)} × ${Math.round(r.height)}`);
+    // A small control is painted under 44 px and answers across it (parts.css).
+    const [w, h] = e.matches(".btn") ? answers(e, r) : [r.width, r.height];
+    if (w < 43.5 || h < 43.5) out.push(`${name(e)} is ${Math.round(w)} × ${Math.round(h)}`);
   }
   // The one control that says a reading under its own name: KEYS ⋯ on a phone
   // on its side, what the arp is set to ("arp 1/8" over "120", `#keys-say`,

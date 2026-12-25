@@ -483,13 +483,13 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
                    ticked it takes your word for it, once. -->
               <div class="pt-editbar" id="pt-editbar" role="group" aria-label="Your edits" hidden>
                 <span class="pt-ed-n mono" id="pt-ed-n"></span>
-                <span class="tt" title="Nothing to keep yet: turn a knob first"><button class="pt-ed-btn" id="rack-commit" type="button" disabled>keep as new</button></span>
+                <span class="tt" title="Nothing to keep yet: turn a knob first"><button class="btn text caps" id="rack-commit" type="button" disabled>keep as new</button></span>
                 <span class="pt-ed-sep" aria-hidden="true">·</span>
                 <label class="toggle pt-ed-pick" title="Skip the comparison once: the next keep as new tells the model you’d pick the edit, without hearing both, and this unticks itself">
                   <span>pick the edit</span><input type="checkbox" id="improve-check">
                 </label>
                 <span class="pt-ed-sep" aria-hidden="true">·</span>
-                <span class="tt"><button class="pt-ed-btn" id="pt-revert" type="button" aria-label="Undo to as opened"><span class="pt-ed-l">undo to as opened</span><span class="pt-ed-g" aria-hidden="true">↺</span></button></span>
+                <span class="tt"><button class="btn text caps" id="pt-revert" type="button" aria-label="Undo to as opened"><span class="pt-words">undo to as opened</span><span class="pt-glyph" aria-hidden="true">↺</span></button></span>
               </div>
             <div class="pt-headacts">
               <!-- The act the whole app is for: amber, the model's. Its ▾ holds
@@ -504,12 +504,12 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
                   <button class="pt-mi hidden" id="pt-evolve-stop" type="button" role="menuitem">stop evolving</button>
                 </div>
               </div>
-              <button class="pt-act" id="pt-add" type="button" aria-expanded="false" aria-controls="nodebank" title="Add a module · /" aria-label="Add a module (/)"><svg class="pt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="pt-act-l">add module</span><kbd>/</kbd></button>
+              <button class="btn text caps" id="pt-add" type="button" aria-expanded="false" aria-controls="nodebank" title="Add a module · /" aria-label="Add a module (/)"><svg class="pt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="pt-words">add module</span><kbd>/</kbd></button>
               <!-- A patch from nothing: NEW PATCH, then CLEAR and BACK TO
                    ‹name› while one is open. Filled by patch.js
                    (`renderTools`). -->
               <div class="seg seg-new" id="patch-new" role="group" aria-label="A patch from nothing"></div>
-              <button class="pt-act" id="pt-how" type="button" aria-expanded="false" aria-controls="pt-legend" title="How to read this patch" aria-label="How to read this patch"><svg class="pt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span class="pt-act-l">how to read this</span></button>
+              <button class="btn text caps" id="pt-how" type="button" aria-expanded="false" aria-controls="pt-legend" title="How to read this patch" aria-label="How to read this patch"><svg class="pt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span class="pt-words">how to read this</span></button>
             </div>
         </div>
         <!-- What the model currently believes about the patch under your
@@ -693,12 +693,12 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
                    the wheel and a drag pan, ctrl-wheel or a pinch zooms at the
                    pointer, Space+drag and a middle drag pan, ⌘0 ⌘− ⌘=. -->
               <div class="pt-corner" id="pt-corner" role="toolbar" aria-label="The camera">
-                <button class="pt-cam" id="pt-fit" type="button" title="Fit the patch · ⇧Home" aria-label="Fit the patch">fit</button>
-                <button class="pt-cam" id="pt-zoom-out" type="button" title="Zoom out · ⌘−" aria-label="Zoom out">−</button>
-                <button class="pt-cam" id="pt-zoom-in" type="button" title="Zoom in · ⌘=" aria-label="Zoom in">+</button>
-                <span class="tt" title="Show the minimap. Shift-click it to bookmark a spot, and ⇧1–9 jumps to one."><button class="pt-cam" id="rack-map-btn" type="button" aria-pressed="false">map</button></span>
+                <button class="btn text caps" id="pt-fit" type="button" title="Fit the patch · ⇧Home" aria-label="Fit the patch">fit</button>
+                <button class="btn text" id="pt-zoom-out" type="button" title="Zoom out · ⌘−" aria-label="Zoom out">−</button>
+                <button class="btn text" id="pt-zoom-in" type="button" title="Zoom in · ⌘=" aria-label="Zoom in">+</button>
+                <span class="tt" title="Show the minimap. Shift-click it to bookmark a spot, and ⇧1–9 jumps to one."><button class="btn text caps" id="rack-map-btn" type="button" aria-pressed="false">map</button></span>
                 <div class="pt-layout">
-                  <span class="tt" title="Chain: the signal path on one baseline."><button class="pt-cam" id="rack-layout" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pt-laymenu">chain</button></span>
+                  <span class="tt" title="Chain: the signal path on one baseline."><button class="btn text caps" id="rack-layout" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pt-laymenu">chain</button></span>
                   <div class="pt-menu pt-laymenu hidden" id="pt-laymenu" role="menu" aria-label="Layout and detail">
                     <button class="pt-mi" type="button" role="menuitemradio" data-layout="chain" aria-checked="true">chain: in signal order</button>
                     <button class="pt-mi" type="button" role="menuitemradio" data-layout="compact" aria-checked="false">compact: packed tight</button>
@@ -719,10 +719,10 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <!-- SET ASIDE n: what was unplugged, deleted or bypassed, kept
                    across a reload; it opens the shelf to drag from. Shown
                    only while something is set aside. -->
-              <button class="pt-cam pt-aside" id="tray-chip" type="button" aria-expanded="false" aria-controls="tray" hidden>set aside <b id="tray-n">0</b></button>
+              <button class="btn text caps" id="tray-chip" type="button" aria-expanded="false" aria-controls="tray" hidden>set aside <b id="tray-n">0</b></button>
               <div class="pt-read" id="pt-read" aria-live="polite"></div>
               <!-- TEACH: picks between two sounds without leaving PATCH. -->
-              <button class="pt-cam pt-teach" id="pt-teach" type="button" aria-expanded="false" aria-controls="play-duel" title="Teach it your taste: pick between two sounds" hidden>teach ▸</button>
+              <button class="btn text caps" id="pt-teach" type="button" aria-expanded="false" aria-controls="play-duel" title="Teach it your taste: pick between two sounds" hidden>teach ▸</button>
               </div>
               <!-- TEACH, unfolded from its chip over the well's foot: the same
                    pips and forecast line as EVOLVE, A and B, pick, another
@@ -867,7 +867,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <button class="hw-btn small" id="evolve-btn" title="Breed a generation from the seeds it marks">evolve pool</button>
               <button class="hw-btn small evolve-stop hidden" id="evolve-stop" type="button" title="Stop breeding: the walks still running are dropped, and the generation ends with the children bred so far. As at any generation’s end, it replaces the lowest-rated sounds it can (not saved, nor just kept as new) to bring the pool back to its size, and that can be a child bred early.">stop</button>
             </span>
-            <button class="ev-lineage-btn" id="lineage-btn" type="button" aria-expanded="false" aria-controls="lineage-pop">what each generation did</button>
+            <button class="btn text caps fold" id="lineage-btn" type="button" aria-expanded="false" aria-controls="lineage-pop">what each generation did</button>
           </div>
         </div>
         <!-- What each generation did (the lineage's spark and log), opened
@@ -939,7 +939,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <div class="md-chips hidden" id="md-chips" role="radiogroup" aria-label="Styles"></div>
               <p class="md-none hidden" id="md-weights-none"></p>
               <div class="md-bars" id="md-bars" role="list"></div>
-              <button type="button" class="md-more hidden" id="md-more" aria-expanded="false"><span class="lbl"></span></button>
+              <button type="button" class="btn text caps fold hidden" id="md-more" aria-expanded="false"><span class="lbl"></span></button>
               <div class="md-scale hidden" id="md-scale" aria-hidden="true"><span>likes less</span><span>0</span><span>likes more</span></div>
             </section>
             <div class="md-right">
@@ -957,7 +957,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <div class="md-foot">
                 <div class="md-footrow">
                   <button type="button" class="util-btn md-copy" id="md-copy"><span class="lbl">copy as JSON</span></button>
-                  <button type="button" class="md-disclose" id="md-math-btn" aria-expanded="false" aria-controls="md-math">the math</button>
+                  <button type="button" class="btn text caps fold" id="md-math-btn" aria-expanded="false" aria-controls="md-math">the math</button>
                 </div>
                 <div class="md-math" id="md-math" hidden>
                   <code>P(A over B) = σ(u(A) − u(B)),  u = max over styles of w · φ</code>

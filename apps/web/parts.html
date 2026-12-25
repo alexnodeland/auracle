@@ -153,6 +153,9 @@ for (const [k, name] of [["dark", "the background"], ["green", "solid green"], [
 
 const states = [
   ["button", btn("Play it") + btn("Undo") + btn("Undo", "small")],
+  ["a text button", `<div class="group">${btn("New patch", "text")}${btn("Map", "text", 'aria-pressed="false"')}${btn("Map", "text", 'aria-pressed="true"')}${btn("Keep", "text", 'aria-disabled="true"')}</div>`],
+  ["opens something", `<div class="group">${btn("How it works", "text fold", 'aria-expanded="false"')}${btn("How it works", "text fold", 'aria-expanded="true"')}</div>`],
+  ["still in capitals", `<div class="group">${btn("Arrange", "text caps fold", 'aria-expanded="false"')}${btn("Map", "text caps", 'aria-pressed="true"')}</div>`],
   ["close", close],
   ["the one filled", btn(`${I.gem}Offer`, "go") + btn("Take it", "go") + btn("Evolve from this", "go")],
   ["refused, says why", btn("Evolve pool", "", 'id="refused"') + '<span id="why" role="status" class="silk-dim"></span>'],

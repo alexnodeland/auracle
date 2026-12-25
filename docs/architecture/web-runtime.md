@@ -1108,10 +1108,10 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   touch screen and under 1000 px wide the selected module's readout reads
   there too (`.pt-read.sel`), and one thing has the line at a time: what is
   in hand (`#pick-chip`), else the answer for a place asked about
-  (`askWhatGoes`, until another module is selected, or its ✕), else the
+  (`askWhatGoes`, until another module is selected, or its ×), else the
   readout (`.read-on` on the frame), else the guess's line and the chips.
   The guess's line stands aside undrawn (`opacity`), never `visibility:
-  hidden`, so its live region still says a new guess; the chips and its ✕,
+  hidden`, so its live region still says a new guess; the chips and its ×,
   which take the focus, are hidden. With a phone's keys up the foot has no
   height and none of its controls, and stays in the page for the readout,
   which is its child.
@@ -1181,7 +1181,7 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
 - **The catalog** is `#nodebank` inside the frame: `nbSetCollapsed` is its
   open and closed, never saved (`buildNodeBank` closes it at every start);
   `openCatalog`/`closeCatalog`; closing it puts down a module in hand and a
-  ⋯ handoff (`cancelPending`). A pointer's ✕ lets the focus go
+  ⋯ handoff (`cancelPending`). A pointer's × lets the focus go
   (`closeCatalog(false)`); the keyboard's returns it to ADD MODULE. The lean
   (`.sd-model`, `.sp-model`) shows under `body.model-view` only; the
   keyboard's card stands beside the catalog. How many sounds it says carry a

@@ -1042,13 +1042,13 @@ export function createPatch(host) {
     // (the toolbar keeps its rows), and the button is named by its
     // aria-label and its tooltip.
     const btn = (id, glyph, label, title, on, extra) => {
-      const b = el("button", { class: "pt-act", id, type: "button", title, "aria-label": title, ...extra });
+      const b = el("button", { class: "btn text caps", id, type: "button", title, "aria-label": title, ...extra });
       const svg = document.createElementNS(SVG_NS, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("class", "pt-ic");
       svg.innerHTML = GLYPHS[glyph];
-      b.append(svg, el("span", { class: "pt-act-l", text: label }));
+      b.append(svg, el("span", { class: "pt-words", text: label }));
       b.disabled = !on;
       return b;
     };

@@ -176,7 +176,7 @@ html.glass {
 .btn[aria-pressed="true"] { color: var(--phos-a); border-color: var(--phos-a-dim); }
 /* The line under a button that is on, a half that is pressed and the place
    you are at: 3:1 against everything behind it. */
-.btn[aria-pressed="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
+.btn[aria-pressed="true"]::before, .btn.text:not(.fold)[aria-expanded="true"]::before, .segment button[aria-pressed="true"]::before, .places button[aria-current="true"]::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -190,6 +190,46 @@ html.glass {
 /* style.css lifts what holds a state over the app's toasts. A part stays in
    the layer its screen puts it in. */
 .btn[aria-pressed], .segment button[aria-pressed] { z-index: auto; }
+
+/* ── a text button ──
+   A word, or a glyph, on the panel it stands in: no box until a mouse is over
+   it. What is on or open has the line under it, as any part's has. */
+.btn.text {
+  height: var(--ctl-s);
+  min-width: var(--ctl-s);
+  padding: 0 var(--s2);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: var(--ring);
+}
+.btn.text:not([aria-pressed="true"]) { color: var(--silk-dim); }
+.btn.text[aria-expanded="true"] { color: var(--silk); }
+.btn.text:not(.fold)::before { bottom: 2px; }
+/* Off, or refused with a reason: dashed, as every refused part is. The dashes
+   wait, so a refusal that is over at once (an edit landing) shows none. */
+.btn.text:is(:disabled, [aria-disabled="true"]) { border-style: dashed; border-color: var(--silk-mute); transition: border-color 0s var(--d-move); cursor: default; }
+/* It opens something in its place: an arrow before its words, turned down
+   while that is open. */
+.btn.fold::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  margin: 0 -2px 0 1px; /* its point is past its box, and close to its words */
+  transform: rotate(45deg);
+  transition: transform var(--d-state) var(--e-settle);
+}
+.btn.fold[aria-expanded="true"]::before { transform: rotate(135deg); }
+/* The words of a screen that hasn't been rebuilt are still in capitals
+   (RFC-012, decided 2). Its own step takes `caps` off its buttons, and the
+   last of those steps takes this rule. */
+.btn.caps { font: 600 var(--t-label) / 1.2 var(--font-silk); letter-spacing: 0.06em; text-transform: uppercase; }
+.btn kbd { font: var(--t-label) var(--font-mono); letter-spacing: 0; text-transform: none; padding: 0 var(--s1); border: 1px solid var(--white-13); border-radius: var(--r1); }
 
 /* ── a switch between two halves, and the bar of places ── */
 .segment, .places {
@@ -253,7 +293,7 @@ html.glass {
 .sheet .grab { display: none; }
 /* Inside a sheet a button is a mark on it, not a second thing floating. */
 .sheet .btn:not(.go) { background: var(--float-flat); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-.sheet .btn.close { color: var(--float-ink); }
+.sheet .btn:is(.text, .close) { color: var(--float-ink); }
 .row {
   position: relative;
   display: flex;
@@ -329,6 +369,8 @@ html.glass {
   .btn:not(.go):hover, .capsule:hover, .running:hover { border-color: var(--white-35); }
   .btn.go:hover { background: var(--evolve-hi); }
   .btn.close:hover { border-color: transparent; color: var(--silk); }
+  .btn.text:not(:disabled, [aria-disabled="true"]):hover { border-color: transparent; background: var(--panel-hi); }
+  .btn.text:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]):hover { color: var(--silk); }
   .btn[aria-disabled="true"]:hover { border-color: var(--float-ink); }
   .segment button:not([aria-pressed="true"]):hover, .places button:not([aria-current="true"]):hover { background: var(--float-flat); color: var(--silk); }
   .row:not([aria-current="true"]):hover { background: var(--float-flat); }
@@ -348,6 +390,11 @@ html.glass {
     inset: calc((var(--ctl) - var(--reach)) / 2 - 1px);
   }
   .btn:is(.small, .close)::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
+  /* Nothing is drawn round its words, so its width can be a finger's own, and
+     two of them can stand side by side. */
+  .btn.text { min-width: var(--reach); }
+  .btn.text::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px) -1px; }
+  .btn kbd { display: none; } /* no keys to press */
   .group:has(> .btn:is(.small, .close)) { gap: calc(var(--reach) - var(--ctl-s)); }
   .segment button::after, .places button::after {
     content: "";
