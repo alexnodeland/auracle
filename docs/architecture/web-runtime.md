@@ -2892,8 +2892,10 @@ Long work has one home, in the menu bar just left of the sound in hand: "⚡
 breeding 3/10 · about 40 s", "⚡ evolving Glass Pad", "refitting your taste
 map…", with **stop** where the job can be stopped. It holds a job only while
 one runs, and the round lamp after the wordmark (`#wm-lamp`) is lit exactly
-while it holds one: both are drawn from `lampJobs` (`lampOn`/`lampOff`, one
-count per job kind) in `renderJobSlot`. The estimate counts down from the
+while it holds one. What runs is counted in `jobs.js`, which has no page
+(`lampOn`/`lampOff`, one count per job kind), and it says which job the slot
+holds and in what words (`slotJob`); `job-slot.js` draws both from that
+(`renderJobSlot`). The estimate counts down from the
 worker's last one (`breedLeft`), in words.js's words (`jobEta`). The words
 come before what the level is (*the sound, under your hands*): where the bar
 is short, that line goes (`.where.named`, clipped and taking no room but still
@@ -3012,7 +3014,7 @@ cases the last rung below describes. Each time a toast comes on screen,
 and whenever the page under it changes (a panel opening, a part of the
 level growing or going, the XY pad or HOW IT WORKS filling PERFORM's well:
 a frame later, once for any number of changes), `positionToastLane` in
-main.js measures what it must keep clear of: every control in the level
+toast-view.js measures what it must keep clear of: every control in the level
 shown and in the stage around it (the rail's stops, the guide pill), the
 level's heading and the lines read with it (PERFORM's head with KEEP/BACK's
 slot, kept while it is empty, and its status line; EVOLVE's question and
@@ -3212,7 +3214,9 @@ at least as long as a remark. ⌘Z does not go through the toast, so it takes
 the pick back throughout.
 
 The queue is `apps/web/toasts.js` (`createToastLane`, unit-tested in
-`apps/web/tests/toasts.test.mjs`); read its rules before adding a toast.
+`apps/web/tests/toasts.test.mjs`); read its rules before adding a toast. A
+toast's element, its undo's button and the lane's place are
+`apps/web/toast-view.js`'s (`createToastView`), the queue's `view`.
 
 ## ⌘Z
 
