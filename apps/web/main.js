@@ -5028,7 +5028,9 @@ function breedLeft() {
  *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
  *  `fitJobSlot` chooses among; and a job that can be stopped, what its stop
  *  does, said of the slot's STOP (`stopHere`) and of the one it keeps where
- *  the slot has no room for STOP (`stopThere`). */
+ *  the slot has no room for STOP (`stopThere`). `ticks`: it is said again
+ *  every second, as a generation is once it has an estimate, which counts
+ *  down between the worker's updates. */
 function slotJob() {
   // The player's own presses first: a file on its way, and KEEP AS NEW or
   // ⚡ waiting for an edit.
@@ -5050,7 +5052,8 @@ function slotJob() {
   if (lampJobs.has("refine")) {
     const b = breeding || {};
     const total = b.total || 0;
-    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", short: "⚡ stopping…", icon: "⚡", fill: total ? b.done / total : 0 };
+    const ticks = b.eta != null;
+    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", short: "⚡ stopping…", icon: "⚡", fill: total ? b.done / total : 0, ticks };
     const count = total ? ` ${b.done}/${total}` : "…";
     // "about 40 s" (words.js `jobEta`, tests/words.test.mjs).
     const left = total && b.done < total ? jobEta(breedLeft()) : "";
@@ -5060,6 +5063,7 @@ function slotJob() {
       short: total ? `⚡${count}` : "⚡ breeding…",
       icon: "⚡",
       fill: total ? b.done / total : 0,
+      ticks,
       stop: total > 0,
       title: "EVOLVE POOL is breeding a generation beside you, so keep playing.",
       ...stopSays(["Stop", "EVOLVE POOL’s stop, at EVOLVE,"], "ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end."),
@@ -5118,14 +5122,9 @@ function renderJobSlot() {
   fill.style.width = job.fill != null ? `${Math.round(job.fill * 100)}%` : "0";
   $("job-stop").classList.toggle("hidden", !job.stop);
   fitJobSlot(job);
-  // The estimate counts down between the worker's updates.
-  const ticking = job.kind === "refine" && breeding && breeding.eta != null;
-  if (ticking && !slotTicker) {
-    slotTicker = setInterval(() => {
-      if (!breeding) return;
-      renderJobSlot();
-    }, 1000);
-  } else if (!ticking && slotTicker) {
+  if (job.ticks && !slotTicker) {
+    slotTicker = setInterval(() => renderJobSlot(), 1000);
+  } else if (!job.ticks && slotTicker) {
     clearInterval(slotTicker);
     slotTicker = null;
   }
