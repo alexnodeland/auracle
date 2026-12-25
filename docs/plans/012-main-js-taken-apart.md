@@ -129,7 +129,7 @@ step moves what it keeps out of `main.js` before it changes it.
 ### Step 1, the first half
 
 - 17 declarations left `main.js`, 61 lines of code, and arrived unchanged. It
-  is at 17,935 lines and 299 `let`s: `HELD` in
+  is at 17,942 lines and 299 `let`s: `HELD` in
   `apps/web/tests/main-size.test.mjs` has the numbers as they come down.
 - **How a module reaches a helper.** `main.js` asks for the three with the rest
   of its list, under the build's stamp. A module that wants one carries its own
