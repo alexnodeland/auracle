@@ -802,7 +802,7 @@ test("with no answer or lesson open, nothing asks the engine for a figure, and p
   await openOnPerform(app, "Reese");
   const OFFER_MS = await app.offerBudget({ waits: 1 });
   // Nothing open: an Offer grows with no explain request beside it.
-  await page.locator(".pf-pad", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await app.quiet();
   expect(await app.sent({ type: EXPLAIN })).toEqual([]);

@@ -1181,7 +1181,7 @@ export function createPatch(host) {
     const foot = removable
       ? el("div", { class: "ms-foot" },
         el("button", {
-          class: "util-btn ms-rm", type: "button",
+          class: "btn flat caps ms-rm", type: "button",
           onclick: (e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const key = m.key;

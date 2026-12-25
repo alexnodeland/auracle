@@ -157,7 +157,7 @@ for (const [size, viewport] of SIZES) {
     }
 
     test(`with a key held on ${size}, Offer grows one and Take takes it, and the note is heard throughout`, async ({ page, app }) => {
-      const s = await open(page, app, "perform"), pad = (name) => page.locator(".pf-pad", { hasText: name });
+      const s = await open(page, app, "perform"), pad = (name) => page.locator("[data-pad]", { hasText: name });
       await s.hold();
       await s.finger.tap(2, pad("Offer"));
       await app.engine((timeout) => expect(pad("Take")).toBeEnabled({ timeout }));

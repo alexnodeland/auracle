@@ -133,11 +133,11 @@
         { "op": "measured", "name": "Glass Pad" },
         { "op": "wait", "ms": 9000 }
       ],
-      "marks": { "offer-pad": ".pf-pad.primary", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']" },
+      "marks": { "offer-pad": "[data-pad=offer]", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']" },
       "actions": [
         { "at": 0.2, "op": "hold", "keys": ["a", "d", "g"], "ms": "end" },
-        { "at": "offer1:Press", "op": "click", "sel": ".pf-pad.primary" },
-        { "at": "offer2:Peek", "op": "press", "sel": ".pf-pad:has-text('Peek')", "ms": 1600 },
+        { "at": "offer1:Press", "op": "click", "sel": "[data-pad=offer]" },
+        { "at": "offer2:Peek", "op": "press", "sel": "[data-pad=peek]", "ms": 1600 },
         { "at": "offer2:Blend", "op": "drag", "sel": ".pf-knob[data-i='6']", "dy": -120, "ms": 2000 }
       ]
     },
@@ -150,16 +150,16 @@
         { "op": "view", "v": "perform" },
         { "op": "measured", "name": "Glass Pad" },
         { "op": "wait", "ms": 9000 },
-        { "op": "click", "sel": ".pf-pad.primary" },
+        { "op": "click", "sel": "[data-pad=offer]" },
         { "op": "until", "sel": ".pf-offer.ready", "ms": 90000 }
       ],
-      "marks": { "take": ".pf-pad:has-text('Take')", "offer-pad": ".pf-pad.primary" },
+      "marks": { "take": "[data-pad=take]", "offer-pad": "[data-pad=offer]" },
       "actions": [
         { "at": 0.1, "op": "hold", "keys": ["a", "d", "g"], "ms": "end" },
-        { "at": 0.3, "op": "press", "sel": ".pf-pad:has-text('Peek')", "ms": 1500 },
-        { "at": "take1:Take", "op": "click", "sel": ".pf-pad:has-text('Take')" },
+        { "at": 0.3, "op": "press", "sel": "[data-pad=peek]", "ms": 1500 },
+        { "at": "take1:Take", "op": "click", "sel": "[data-pad=take]" },
         { "at": "take1:Take+1.0", "op": "mark", "name": "toast", "sel": "#toasts .toast" },
-        { "at": "take1:another", "op": "click", "sel": ".pf-pad.primary" }
+        { "at": "take1:another", "op": "click", "sel": "[data-pad=offer]" }
       ]
     },
     {
@@ -171,12 +171,12 @@
         { "op": "view", "v": "perform" },
         { "op": "measured", "name": "Glass Pad" }
       ],
-      "marks": { "keep": ".pf-pad:has-text('Keep')", "back": ".pf-pad:has-text('Back')", "deck": ".pf-deck" },
+      "marks": { "keep": "[data-pad=keep]", "back": "[data-pad=back]", "deck": ".pf-deck" },
       "actions": [
         { "at": 0.1, "op": "hold", "keys": ["a", "d", "g"], "ms": "end" },
-        { "at": "keep1:Keep", "op": "click", "sel": ".pf-pad:has-text('Keep')" },
+        { "at": "keep1:Keep", "op": "click", "sel": "[data-pad=keep]" },
         { "at": "keep1:marks", "op": "drag", "sel": ".pf-knob[data-i='3']", "dy": -90, "ms": 900 },
-        { "at": "keep1:Back", "op": "click", "sel": ".pf-pad:has-text('Back')" }
+        { "at": "keep1:Back", "op": "click", "sel": "[data-pad=back]" }
       ]
     },
     {
@@ -193,7 +193,7 @@
         { "at": 0.1, "op": "hold", "keys": ["a", "d", "g"], "ms": "end" },
         { "at": "outro1:play", "op": "hold", "keys": ["h"], "ms": 500 },
         { "at": "outro1:turn", "op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -60, "ms": 900 },
-        { "at": "outro1:offer", "op": "click", "sel": ".pf-pad.primary" },
+        { "at": "outro1:offer", "op": "click", "sel": "[data-pad=offer]" },
         { "at": "outro2:PATCH", "op": "click", "sel": ".viewtab[data-view='play']" }
       ]
     }

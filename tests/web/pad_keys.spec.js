@@ -45,11 +45,11 @@ test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ t
   await page.keyboard.press("n");
   await expect.poll(() => offersAsked(app)).toBe(n0 + 1);
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  await expect(page.locator(".pf-pad.primary")).toHaveText("Next");
+  await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
   // Blend slid with the mouse, then B held is PEEK held; let go, it is up.
   await slideBlend(page);
   expect(Number(await page.locator(".pf-blend input").getAttribute("aria-valuenow"))).toBeGreaterThan(0.3);
-  const peekPad = page.locator(".pf-pad", { hasText: "Peek" });
+  const peekPad = page.locator("[data-pad]", { hasText: "Peek" });
   await page.keyboard.down("b");
   await expect(peekPad).toHaveClass(/\bdown\b/);
   await page.keyboard.up("b");
@@ -127,7 +127,7 @@ test("the pad keys yield to a text field and a modal, the note keys still play, 
   await page.keyboard.type("nb");
   await expect(find).toHaveValue("nb");
   await find.fill("");
-  await expect(page.locator(".pf-pad", { hasText: "Peek" })).not.toHaveClass(/\bdown\b/);
+  await expect(page.locator("[data-pad]", { hasText: "Peek" })).not.toHaveClass(/\bdown\b/);
   // Under ⌘K's list (a modal, opened here by ?): nothing either; the n is
   // the list's field's.
   await blur(page);

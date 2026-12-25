@@ -110,7 +110,7 @@ test("a face appears on every row, card and chip once its render lands", async (
   await expect(page.locator(".pf-offer .pf-face img.face")).toHaveCount(0);
   await app.reached();
   await page.evaluate(() => {
-    const pad = document.querySelector(".pf-pad.primary");
+    const pad = document.querySelector("[data-pad=offer]");
     pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1 }));
     pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1 }));
   });

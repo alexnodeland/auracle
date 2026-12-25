@@ -973,7 +973,7 @@ export function appScreen(layer, { x = 0, y = 0, w = 1920, h = 1080, radius = 0,
 // ---- controls, as the app draws them ------------------------------------------
 
 /**
- * A pad (apps/web `.pf-pad`): its name in silk caps with its printed key,
+ * A pad (PERFORM's `[data-pad]`), as it was drawn until 2026-12: its name in silk caps with its printed key,
  * and under it the word for what it waits for. `kind` is "pad", "primary"
  * (Offer: amber, filled), "pass" (no face of its own) or "mv" (Keep and Back
  * in the moved bar). `set({enabled, down, lit, label, sub})` is its state.

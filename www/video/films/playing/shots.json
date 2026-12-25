@@ -157,7 +157,7 @@
         {"op": "wait", "ms": 9000},
         {"op": "until", "js": "!document.querySelector('#toasts .toast')", "ms": 45000}
       ],
-      "marks": {"wander": ".pf-knob[data-i='7']", "status": ".pf-status", "offer": ".pf-offer", "hood": ".pf-hood", "freeze": ".pf-pad:has-text('Freeze')", "motion": ".pf-knob[data-i='2']"},
+      "marks": {"wander": ".pf-knob[data-i='7']", "status": ".pf-status", "offer": ".pf-offer", "hood": ".pf-hood", "freeze": "[data-pad=freeze]", "motion": ".pf-knob[data-i='2']"},
       "actions": [
         {"at": 0.2, "op": "hold", "keys": ["f", "h", "k"], "ms": "end"},
         {"at": "wander1:Wander-0.15", "op": "drag", "sel": ".pf-knob[data-i='7']", "dy": -30, "ms": 450},
@@ -168,7 +168,7 @@
         {"at": "wander2:More+1.0", "op": "until", "js": "/^drift · gliding/.test(document.querySelector(\".pf-knob[data-i='7'] .pf-k-sub\").textContent)", "ms": 120000, "stamp": "drift"},
         {"at": "@drift+0.3", "op": "log", "name": "drift", "js": "document.querySelector(\".pf-knob[data-i='7'] .pf-k-sub\").textContent + ' || ' + document.querySelector('.pf-status').textContent"},
         {"at": "wander3:way", "op": "drag", "sel": ".pf-knob[data-i='7']", "dy": -75, "ms": 900},
-        {"at": "wander4:waits", "op": "seq", "steps": [{"op": "drag", "sel": ".pf-knob:is([data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired) >> nth=0", "dy": 20, "ms": 380}, {"op": "wait", "until": "wander4:Freeze"}, {"op": "click", "sel": ".pf-pad:has-text('Freeze')"}]},
+        {"at": "wander4:waits", "op": "seq", "steps": [{"op": "drag", "sel": ".pf-knob:is([data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired) >> nth=0", "dy": 20, "ms": 380}, {"op": "wait", "until": "wander4:Freeze"}, {"op": "click", "sel": "[data-pad=freeze]"}]},
         {"at": "wander3:roams+0.2", "op": "log", "name": "roam", "js": "document.querySelector(\".pf-knob[data-i='7'] .pf-k-sub\").textContent"},
         {"at": "wander4:waits+0.4", "op": "log", "name": "waits", "js": "document.querySelector(\".pf-knob[data-i='7'] .pf-k-sub\").textContent"},
         {"at": "wander4:Freeze+0.6", "op": "log", "name": "held", "js": "document.querySelector(\".pf-knob[data-i='7'] .pf-k-sub\").textContent"},
@@ -199,14 +199,14 @@
         {"op": "wait", "ms": 9000},
         {"op": "until", "js": "!document.querySelector('#toasts .toast')", "ms": 45000}
       ],
-      "marks": {"offer-pad": ".pf-pad.primary", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']", "peek": ".pf-pad:has-text('Peek')", "take": ".pf-pad:has-text('Take')"},
+      "marks": {"offer-pad": "[data-pad=offer]", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']", "peek": "[data-pad=peek]", "take": "[data-pad=take]"},
       "actions": [
         {"at": 0.2, "op": "hold", "keys": ["a", "d", "g"], "ms": "end"},
-        {"at": "offer1:press", "op": "click", "sel": ".pf-pad.primary"},
+        {"at": "offer1:press", "op": "click", "sel": "[data-pad=offer]"},
         {"at": "offer2:joins", "op": "until", "sel": ".pf-offer.ready", "ms": 60000, "stamp": "ready"},
-        {"at": "offer3:Peek", "op": "press", "sel": ".pf-pad:has-text('Peek')", "ms": 1600},
+        {"at": "offer3:Peek", "op": "press", "sel": "[data-pad=peek]", "ms": 1600},
         {"at": "offer3:Blend", "op": "drag", "sel": ".pf-knob[data-i='6']", "dy": -120, "ms": 2000},
-        {"at": "offer4:Take", "op": "click", "sel": ".pf-pad:has-text('Take')"},
+        {"at": "offer4:Take", "op": "click", "sel": "[data-pad=take]"},
         {"at": "offer4:Take+1.0", "op": "mark", "name": "toast", "sel": "#toasts .toast"}
       ]
     },
@@ -222,10 +222,10 @@
         {"op": "log", "name": "wiring", "js": "[...document.querySelectorAll('.pf-knob')].slice(0, 6).map((k) => k.querySelector('.pf-k-name').textContent + ':' + (k.classList.contains('search') ? 'search' : k.classList.contains('half-lo') ? 'up' : k.classList.contains('half-hi') ? 'down' : 'both')).join(' ')"},
         {"op": "until", "js": "!document.querySelector('#toasts .toast')", "ms": 45000}
       ],
-      "marks": {"keep": ".pf-pad:has-text('Keep')", "back": ".pf-pad:has-text('Back')", "deck": ".pf-deck", "hood": ".pf-hood"},
+      "marks": {"keep": "[data-pad=keep]", "back": "[data-pad=back]", "deck": ".pf-deck", "hood": ".pf-hood"},
       "actions": [
         {"at": 0.1, "op": "hold", "keys": ["g", "j", "l"], "ms": "end"},
-        {"at": "keep1:Keep", "op": "seq", "steps": [{"op": "click", "sel": ".pf-pad:has-text('Keep')"}, {"op": "drag", "sel": ".pf-knob:is([data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired):not(.half-hi) >> nth=0", "dy": -60, "ms": 550}, {"op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -60, "ms": 550}, {"op": "wait", "until": "keep2:Back"}, {"op": "click", "sel": ".pf-pad:has-text('Back')"}, {"op": "wait", "until": "keep2:wander"}, {"op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -80, "ms": 900}, {"op": "wait", "until": "keep2:come"}, {"op": "click", "sel": ".pf-pad:has-text('Back')"}]}
+        {"at": "keep1:Keep", "op": "seq", "steps": [{"op": "click", "sel": "[data-pad=keep]"}, {"op": "drag", "sel": ".pf-knob:is([data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired):not(.half-hi) >> nth=0", "dy": -60, "ms": 550}, {"op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -60, "ms": 550}, {"op": "wait", "until": "keep2:Back"}, {"op": "click", "sel": "[data-pad=back]"}, {"op": "wait", "until": "keep2:wander"}, {"op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -80, "ms": 900}, {"op": "wait", "until": "keep2:come"}, {"op": "click", "sel": "[data-pad=back]"}]}
       ]
     },
     {
@@ -332,13 +332,13 @@
         {"op": "wait", "ms": 9000},
         {"op": "until", "js": "!document.querySelector('#toasts .toast')", "ms": 45000}
       ],
-      "marks": {"offer-pad": ".pf-pad.primary", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']"},
+      "marks": {"offer-pad": "[data-pad=offer]", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']"},
       "actions": [
         {"at": 0.1, "op": "hold", "keys": ["a", "d", "g"], "until": 0.6, "until_snap": "bar"},
         {"at": 0.6, "snap": "bar", "op": "hold", "keys": ["h", "k", ";"], "ms": 2750},
         {"at": 3.457, "snap": "bar", "op": "hold", "keys": ["f", "h", "k"], "ms": 2750},
         {"at": 6.314, "snap": "bar", "op": "hold", "keys": ["g", "j", "l"], "ms": "end"},
-        {"at": "outro1:Nothing", "op": "click", "sel": ".pf-pad.primary"},
+        {"at": "outro1:Nothing", "op": "click", "sel": "[data-pad=offer]"},
         {"at": "outro1:phrase", "op": "drag", "sel": ".pf-knob[data-i='6']", "dy": -90, "ms": 2200}
       ]
     }

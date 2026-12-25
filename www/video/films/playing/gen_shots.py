@@ -128,15 +128,15 @@ add("pl-offer", TAUGHT + perform(PAD) + [{"op": "wait", "ms": 9000}, QUIET], own
 keep = shots["pl-keep"]["actions"]
 # One chain of gestures, in order, each on its word when the machine keeps up.
 keep = [keep[0], {"at": "keep1:Keep", "op": "seq", "steps": [
-    {"op": "click", "sel": ".pf-pad:has-text('Keep')"},
+    {"op": "click", "sel": "[data-pad=keep]"},
     {"op": "drag", "sel": UP + " >> nth=0", "dy": -60, "ms": 550},
     {"op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -60, "ms": 550},
     {"op": "wait", "until": "keep2:Back"},
-    {"op": "click", "sel": ".pf-pad:has-text('Back')"},
+    {"op": "click", "sel": "[data-pad=back]"},
     {"op": "wait", "until": "keep2:wander"},
     {"op": "drag", "sel": ".pf-knob[data-i='0']", "dy": -80, "ms": 900},
     {"op": "wait", "until": "keep2:come"},
-    {"op": "click", "sel": ".pf-pad:has-text('Back')"},
+    {"op": "click", "sel": "[data-pad=back]"},
 ]}]
 add("pl-keep", plain(PAD), actions=keep)
 dock = [a for a in shots["pl-dock"]["actions"] if not (a["op"] == "click" and a["sel"] == "#hold-btn" and str(a["at"]).startswith("dock3"))]
