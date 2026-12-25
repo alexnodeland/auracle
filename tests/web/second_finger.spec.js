@@ -209,7 +209,7 @@ for (const [size, viewport] of SIZES) {
       await s.finger.move(2, 0, -60);
       await s.finger.up(2);
       await s.finger.up(1);
-      await s.finger.down(1, page.locator("#menubar, .menubar"));
+      await s.finger.down(1, page.locator("#header"));
       await s.finger.down(2, up);
       for (let i = 0; i < 4; i++) await s.finger.move(1, 0, 8);
       await s.finger.up(2);

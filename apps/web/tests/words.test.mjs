@@ -353,13 +353,13 @@ test("a key chord is written in the platform's own words", () => {
   assert.equal(onApple({ userAgentData: { platform: "Windows" }, platform: "Win32" }), false);
 });
 
-test("the menu bar's key hints, written before main.js loads, are what platformKeys makes of them", () => {
-  // index.html writes MODEL's and ⌘K's hints for the platform as the bar is
-  // parsed (#521), from each hint's `data-off-apple`, so they never widen
-  // after the bar is drawn. Those words, and the platform test, are words.js's.
+test("the header's key hint, written before main.js loads, are what platformKeys makes of them", () => {
+  // index.html writes Find's hint for the platform as the header is parsed
+  // (#521), from its `data-off-apple`, so it never widens after the header is
+  // drawn. Those words, and the platform test, are words.js's.
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const hints = [...html.matchAll(/<kbd data-off-apple="([^"]*)">([^<]*)<\/kbd>/g)];
-  assert.equal(hints.length, 2, "MODEL's and ⌘K's");
+  assert.equal(hints.length, 1, "Find's");
   for (const [, off, mac] of hints) assert.equal(off, platformKeys(mac, false), `${mac} off Apple platforms`);
   assert.match(onApple.toString(), /\/mac\|iphone\|ipad\|ipod\/i/);
   assert.ok(html.includes("if (/mac|iphone|ipad|ipod/i.test(p)) return;"), "the page asks onApple's question");

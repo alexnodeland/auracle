@@ -6,7 +6,7 @@
 // could not be pressed until it went. The lane stepped over a list of strips
 // written by hand, and EVOLVE's foot was not on it; on PERFORM it stood over
 // UNDER THE HOOD and, at 1280 × 720, the rail's bottom stop. On a phone the
-// banner stood just under the menu bar, over PERFORM's share button and
+// banner stood just under the header, over PERFORM's share button and
 // KEEP/BACK, EVOLVE's pips and its small TASTE map, and each level's
 // heading.
 //
@@ -530,7 +530,7 @@ for (const { width, height } of [{ width: 740, height: 360 }, { width: 390, heig
   test.describe(`the keys brought up under a receipt, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
-    test(`at ${width} × ${height} the keys brought up as a pick's receipt stands leave it over neither the drawer nor the menu bar`, async ({ page, app }) => {
+    test(`at ${width} × ${height} the keys brought up as a pick's receipt stands leave it over neither the drawer nor the header`, async ({ page, app }) => {
       await app.boot();
       await app.filled();
       await expect(page.locator("#toasts .toast"), "the last toast gone").toHaveCount(0, { timeout: 30_000 });
@@ -539,9 +539,9 @@ for (const { width, height } of [{ width: 740, height: 360 }, { width: 390, heig
       const between = () => page.evaluate(() => {
         const box = (s) => document.querySelector(s).getBoundingClientRect();
         const t = box("#toasts");
-        return { overTheKeys: box(".keybar").top - t.bottom >= 0, underTheMenuBar: t.top - box(".menubar").bottom >= 0 };
+        return { overTheKeys: box(".keybar").top - t.bottom >= 0, underTheHeader: t.top - box("#header").bottom >= 0 };
       });
-      await expect.poll(between, { timeout: SETTLE_MS }).toEqual({ overTheKeys: true, underTheMenuBar: true });
+      await expect.poll(between, { timeout: SETTLE_MS }).toEqual({ overTheKeys: true, underTheHeader: true });
       await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ }), "the receipt still up").toBeVisible();
     });
   });

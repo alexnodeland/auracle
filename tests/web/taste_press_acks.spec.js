@@ -112,7 +112,7 @@ const slotSays = (page) =>
 test("Download your taste and opening a taste file say so on screen until the engine answers, whatever the toasts say", async ({ page, app }) => {
   await app.boot();
   const id = Number(await page.locator("#bank-list .bank-item[data-id]").first().getAttribute("data-id"));
-  // Download, pressed from ⌘K's list in the task that reads the menu bar,
+  // Download, pressed from ⌘K's list in the task that reads the header,
   // with a refusal on screen: said at once, and still while the file is on
   // its way (the `exported` reply held).
   await app.hold(["exported"]);
@@ -132,7 +132,7 @@ test("Download your taste and opening a taste file say so on screen until the en
     };
   });
   expect(press.toast, "a refusal holds the lane").toMatch(/would pass your limit/);
-  expect(press.said, "Download: the menu bar says so in the press's own task").toBe("Downloading your taste…");
+  expect(press.said, "Download: the header says so in the press's own task").toBe("Downloading your taste…");
   app.budget("Download your taste: the press → its sign", press.ms, 100);
   await app.engine(() => expect.poll(() => app.held().then((h) => h.map((x) => x.type)), { timeout: 30_000 }).toEqual(["exported"]));
   expect(await slotSays(page), "still said while the file is on its way").toBe("Downloading your taste…");
@@ -155,7 +155,7 @@ test("Download your taste and opening a taste file say so on screen until the en
   await expect.poll(() => slotSays(page)).not.toBe("Opening my-taste.json…");
 });
 
-test("Download your taste asked before the engine has started leaves nothing waiting in the menu bar", async ({ page, app }) => {
+test("Download your taste asked before the engine has started leaves nothing waiting in the header", async ({ page, app }) => {
   await app.boot();
   // The engine's answer to a request it got before it started (worker.js's
   // `not_ready`): the file is not coming, so its sign goes.

@@ -133,14 +133,13 @@ test("Stop stops the job that is said, and nothing under it", () => {
   assert.deepEqual(j.did, ["⚡", "the generation"], "a file is said over the generation, and has no Stop");
 });
 
-test("a job that can be stopped says what its Stop does, here and where it is when there is no room for it here; one that can't be says why", () => {
+test("a job that can be stopped says what its Stop does; one that can't be says why", () => {
   const j = setup();
   j.lampOn("refine_from");
   j.has.evolvingFrom = { name: "Glass Pad", stoppable: true };
-  const { stop, stopHere, stopThere, title } = j.slotJob();
+  const { stop, stopSays, title } = j.slotJob();
   assert.equal(stop, true);
-  assert.match(stopHere, /^Stop drops the walk/);
-  assert.match(stopThere, /^Stop evolving, in ⚡’s ▾ at PATCH, drops the walk/);
+  assert.match(stopSays, /^Stop drops the walk/);
   assert.doesNotMatch(title, /can’t be stopped/);
   // In the engine itself, with no farm worker to walk it.
   j.has.evolvingFrom = { name: "Glass Pad", stoppable: false };

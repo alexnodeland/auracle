@@ -1,11 +1,11 @@
 // The model view's tag covers no word, control or picture (#525).
 //
 // The tag ("what it believes, from 8 picks", "still guessing · 6 more picks
-// and it fits") stood centered under the menu bar whatever was there: over
+// and it fits") stood centered under the header whatever was there: over
 // the top half of KEEP and BACK at 1440 × 900, over EVOLVE's pips and its
 // question on a phone, over each level's title. It takes no pointer, so what
 // it covered still worked, unread. It stands now (main.js `placeModelTag`)
-// in the menu bar where that has the room, else in the place of the level's
+// in the header where that has the room, else in the place of the level's
 // own line, which is unseen while the tag says its words there and back once
 // it has.
 //
@@ -49,7 +49,7 @@ const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 // PERFORM's first steps (perform.js, main.js), as `auracle-guide` keeps them.
 const STEPS = ["play", "turn", "offer", "zoom", "model"];
 
-/** Where the tag is and what it covers: `place`, "menu bar", the line it
+/** Where the tag is and what it covers: `place`, "header", the line it
  *  stands on, "aside", "down" or "rising"; `covers`, every word, control and
  *  picture under it. */
 const TAG = () => {
@@ -100,11 +100,11 @@ const TAG = () => {
   for (const e of document.querySelectorAll(controls)) if (visible(e)) under(`the control ${name(e)}`, e, e.getBoundingClientRect());
   for (const e of document.querySelectorAll(pictures)) if (visible(e)) under(`the picture ${name(e)}`, e, e.getBoundingClientRect());
   if (t.left < 0 || t.right > innerWidth) covers.push("the window's edge");
-  const bar = document.querySelector(".menubar").getBoundingClientRect();
+  const bar = document.getElementById("header").getBoundingClientRect();
   const lines = { "EVOLVE's line": "#duel-mid .teach", "TASTE's line": "#taste-sub", "TASTE's title": "#view-taste .lv-title", "LEARNING's line": "#md-sub", "LEARNING's title": "#view-learning .lv-title", "PERFORM's blurb": ".pf-blurb", "PERFORM's status": ".pf-status", "PERFORM's name": ".pf-title", "the pill": "#guide", "PATCH's name": "#rack-subject" };
   const on = Object.keys(lines).filter((k) => document.querySelector(lines[k]).classList.contains("under-tag"));
   const unseen = taken.length === 1 && getComputedStyle(taken[0]).opacity === "0" && meets(taken[0].getBoundingClientRect());
-  const place = t.top >= bar.top && t.bottom <= bar.bottom && !taken.length ? "menu bar" : on.length === 1 && unseen ? on[0] : `on ${taken.length} lines, or one it can be seen over`;
+  const place = t.top >= bar.top && t.bottom <= bar.bottom && !taken.length ? "header" : on.length === 1 && unseen ? on[0] : `on ${taken.length} lines, or one it can be seen over`;
   return { place, covers };
 };
 const place = (page) => page.evaluate(TAG).then((t) => t.place);
@@ -154,14 +154,14 @@ async function moveFromHome(page, app) {
   await page.evaluate(() => document.activeElement.blur());
 }
 
-// Where the tag may stand, a pattern for each level. The menu bar has the
+// Where the tag may stand, a pattern for each level. The header has the
 // room on a wide desk and on a wide phone on its side. Elsewhere one of the
 // level's own lines makes way (which one is the sound's: a preset has a blurb,
 // a bred sound none), or the bar where a level's short name leaves it the
 // room; and over PATCH the belief line, which only this view shows, says it.
 const LEVELS_LINE = { perform: "PERFORM's (blurb|status|name)", patch: "aside", evolve: "EVOLVE's line", taste: "TASTE's line", learning: "LEARNING's line" };
-const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `menu bar|${places[l]}`]));
-const BAR = Object.fromEntries(LEVELS.map((l) => [l, "menu bar"]));
+const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `header|${places[l]}`]));
+const BAR = Object.fromEntries(LEVELS.map((l) => [l, "header"]));
 const LINE = orTheBar(LEVELS_LINE);
 // Where the status line is not drawn, KEEP and BACK up leave the name's row
 // too little: the first steps' pill makes way with the keys down too.
@@ -180,7 +180,7 @@ const PLACES = {
   // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
   // the line's room beside the deck is 1.4 px more than a Mac's need. And
   // LEARNING's line is beside its tabs, with less room than the tag takes.
-  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: { ...SMALL, learning: "aside" }, keys: { ...KEYS, patch: "menu bar|aside", learning: "aside" } },
+  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: { ...SMALL, learning: "aside" }, keys: { ...KEYS, patch: "header|aside", learning: "aside" } },
 };
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 

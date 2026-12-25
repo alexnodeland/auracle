@@ -102,8 +102,8 @@ test("TAUGHT counts a pick at once, ⌘Z takes it back, and the lane names the l
   // Counted in the click's own task — not seven seconds on, when the log hears.
   await chooseA.click();
   expect(await picks(page)).toBe(n0 + 1);
-  // TAUGHT counts everything it learned from, and its tooltip splits it.
-  await expect(page.locator("#taught .counter-label")).toHaveText("taught");
+  // …'s Taught counts everything it learned from, and splits it.
+  await expect(page.locator("#taught .taught-w")).toHaveText("Taught");
   await expect(page.locator("#taught")).toHaveAttribute("title", new RegExp(`^${n0 + 1} picks? · 0 stars · 0 cuts$`));
   await expect(page.locator("#teach-pips i.lit")).toHaveCount(1);
   await expect(page.locator("#teach-copy")).toContainText("5 more picks");

@@ -22,7 +22,7 @@
 // With the build stamp main.js loaded this with, so a new build refetches it.
 const {
   WHERE, isLevel, startLevel, hashLevel, levelForKey, dirOf, step, railPath,
-  MORPH, MORPH_GONE, MORPH_SHOWN, WHERE_SLIDE, NOD_PX, flightEnds, flightAt, wheelStep, wheelOwner, pinchStep,
+  MORPH, MORPH_GONE, MORPH_SHOWN, NOD_PX, flightEnds, flightAt, wheelStep, wheelOwner, pinchStep,
   BY_DIGIT, cmdkList, SOUNDS_SHOWN, cmdkLines, cmdkFirst, cmdkRestPx, CMDK_ROW_PX, CMDK_ROW_TOUCH_PX, CMDK_GROUP_PX,
 } = await import(`./levels.js${new URL(import.meta.url).search}`);
 
@@ -149,11 +149,12 @@ export function createShell(host = {}) {
     altTimer = 0;
     arming(false);
   }
-  // ⌥ (or MODEL) held but not yet long enough: MODEL's LED half-lit, at the
+  // ⌥ (or MODEL) held but not yet long enough: the LED half-lit (MODEL's, or
+  // … 's where MODEL is a row in it), at the
   // keydown, so the press shows it was taken (#305). The view itself still
   // waits for the hold (`MODEL_HOLD_MS`), so ⌥↑ never flashes it.
   function arming(on) {
-    document.getElementById("model-btn")?.classList.toggle("arming", on);
+    document.body.classList.toggle("model-arming", on);
   }
   // MODEL, pressed and held or tapped. The click a hold ends with is not a
   // tap. Enter and Space click it, so the keyboard taps.
@@ -320,10 +321,9 @@ export function createShell(host = {}) {
     } catch { /* a sandboxed frame can refuse; the saved level still holds */ }
   }
 
-  /** The level's name and line in the header. Moving, the new name comes in
-   *  from the way you went (`WHERE_SLIDE`): from below going in, from above
-   *  going out, from the side going to or from EVOLVE. */
-  function paintWhere(level, dir = null) {
+  /** The level's name and line, said as you move (a live region; the … menu
+   *  shows them). */
+  function paintWhere(level) {
     const box = document.getElementById("where");
     if (!box) return;
     const [name, line] = WHERE[level];
@@ -331,16 +331,6 @@ export function createShell(host = {}) {
     const d = box.querySelector(".where-d");
     if (n) n.textContent = name;
     if (d) d.textContent = line;
-    const len = dir ? ms("--d-move") : 0;
-    if (!len || !WHERE_SLIDE[dir]) return;
-    const [dx, dy] = WHERE_SLIDE[dir];
-    for (const e of [n, d]) {
-      if (!e || !e.animate) continue;
-      e.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-        { duration: len, easing: easing("--e-settle") },
-      );
-    }
   }
 
   function paintRail(level) {
@@ -447,7 +437,7 @@ export function createShell(host = {}) {
     }
     newEl.classList.add("on");
     document.body.dataset.level = level;
-    paintWhere(level, len ? dir : null);
+    paintWhere(level);
     paintRail(level);
     save(level);
     writeHash(level);
@@ -785,7 +775,7 @@ export function createShell(host = {}) {
   );
   // ---------- the bank's sheet and the keys' drawer (#134) ----------
   // On a window too narrow to keep the bank beside the stage (999 px and
-  // under), the bank is a sheet: BANK at the start of the menu bar opens it,
+  // under), the bank is a sheet: its button at the start of the header opens it,
   // and a sound chosen in it, the scrim, its handle (tapped, or pulled down
   // on a phone), Esc (main.js's chain, `escFloats`: after what is open in
   // the sheet, before what is behind it) or BANK again put it away. Where
@@ -1538,8 +1528,12 @@ export function createShell(host = {}) {
     takeUpCut: () => takeUpEnd(null),
     /** The level shown, or null before `start`. */
     current: () => cur,
+    /** Where you are, in words: the level's name and what it is. */
+    where: () => WHERE[cur ?? "perform"],
     /** Is the model view up? */
     modelView: () => model.on,
+    /** Keep it up, or put it away, as a tap on MODEL does. */
+    setModelView: (on) => setModelView(on, { sticky: true }),
     /** Say the tag again: what it believes has changed (a pick, a fit). */
     modelTagChanged: () => { if (model.on) paintModelTag(); },
     /** Register a command in ⌘K's list (`cmd` above), or a function giving
@@ -1547,7 +1541,7 @@ export function createShell(host = {}) {
     cmd,
     cmds,
     /** ⌘K's list: open it, close it, and is it open? */
-    openCommands: () => kShow(),
+    openCommands: (how) => kShow(how),
     closeCommands: () => kHide(),
     commandsOpen: kOpen,
     /** The bank's sheet and the keys' drawer, on a narrow window (#134):

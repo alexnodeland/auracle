@@ -1,4 +1,4 @@
-// A page, as far as the header's parts use one (job-slot.js, toast-view.js):
+// A page, as far as the header's parts use one (header.js, toast-view.js):
 // elements with classes, words, listeners, a focus and a box the test gives
 // them. It lays nothing out and draws nothing: what a real page makes of the
 // stylesheet and the fonts is the browser specs'.
@@ -14,7 +14,7 @@ const matches = (el, selector) => selector.split(",").some((one) => {
 class FakeElement extends EventTarget {
   constructor(page, tag = "div", { id = "", cls = "", box = null } = {}) {
     super();
-    Object.assign(this, { page, tag, id, box, title: "", textContent: "", dataset: {}, style: {}, attributes: {}, children: [], parentElement: null, onclick: null, disabled: false });
+    Object.assign(this, { page, tag, id, box, title: "", textContent: "", dataset: {}, style: { setProperty(k, v) { this[k] = v; } }, attributes: {}, children: [], parentElement: null, onclick: null, disabled: false });
     const has = new Set(cls.split(" ").filter(Boolean));
     this.classList = {
       add: (...x) => x.forEach((c) => has.add(c)),
@@ -48,6 +48,12 @@ class FakeElement extends EventTarget {
   querySelectorAll(selector) { return this.children.flatMap((c) => [...(matches(c, selector) ? [c] : []), ...c.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
   focus() { this.page.activeElement = this; }
+  blur() { this.page.activeElement = this.page.body; }
+  get ownerDocument() { return this.page; }
+  getClientRects() { return this.isConnected && !this.classList.contains("hidden") ? [this.getBoundingClientRect()] : []; }
+  // A <dialog>'s: up is modal, and its `close` comes a task after it is put away.
+  showModal() { this.open = true; }
+  close() { this.open = false; queueMicrotask(() => this.dispatchEvent(new Event("close"))); }
   getBoundingClientRect() {
     const { left = 0, top = 0, w = 0, h = 0 } = (typeof this.box === "function" ? this.box() : this.box) ?? {};
     return { left, top, right: left + w, bottom: top + h, width: w, height: h };
@@ -77,7 +83,7 @@ export function fakePage(t, { width = 1000, height = 700, media = () => false, t
     unobserve() {}
   }
   const given = {
-    document: page, window, ResizeObserver, MutationObserver: class { observe() {} },
+    document: page, window, innerWidth: width, innerHeight: height, ResizeObserver, MutationObserver: class { observe() {} },
     getComputedStyle: (el) => ({ paddingLeft: "0", paddingRight: "0", ...el.computed, getPropertyValue: (name) => tokens[name] ?? "" }),
     requestAnimationFrame: (fn) => frames.push(fn),
     DOMRect: class { constructor(left, top, w, h) { Object.assign(this, { left, top, right: left + w, bottom: top + h, width: w, height: h }); } },

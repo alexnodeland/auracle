@@ -79,18 +79,18 @@ test("a helper every view is made with runs each view's sample and the start, in
   }
 });
 
-test("the parts' script and page each run the parts' spec, and nothing else", () => {
-  for (const f of ["apps/web/parts.js", "apps/web/parts.html"]) {
+test("the parts' page runs the parts' spec, and their script the header's too, whose sheets it opens, and nothing else", () => {
+  for (const [f, specs] of [["apps/web/parts.js", ["header.spec.js", "parts.spec.js"]], ["apps/web/parts.html", ["parts.spec.js"]]]) {
     for (const views of [false, true]) {
       const got = pick([f], { views });
-      assert.deepEqual([got.specs, got.wide], [["parts.spec.js"], []], f);
+      assert.deepEqual([got.specs, got.wide], [specs, []], f);
     }
   }
 });
 
-test("the parts' styles run the parts' spec and the small buttons', and with --views, as every screen loads them, every view's sample too", () => {
-  assert.deepEqual(pick(["apps/web/parts.css"]).specs, ["parts.spec.js", "small_buttons.spec.js"]);
-  assert.deepEqual(pick(["apps/web/parts.css"], { views: true }).specs, ["parts.spec.js", "small_buttons.spec.js", ...samples].sort());
+test("the parts' styles run the parts' spec, the small buttons' and the header's, and with --views, as every screen loads them, every view's sample too", () => {
+  assert.deepEqual(pick(["apps/web/parts.css"]).specs, ["header.spec.js", "parts.spec.js", "small_buttons.spec.js"]);
+  assert.deepEqual(pick(["apps/web/parts.css"], { views: true }).specs, [...new Set(["header.spec.js", "parts.spec.js", "small_buttons.spec.js", ...samples])].sort());
 });
 
 test("with --views, a change in one of main.js's views runs that view's specs and no other's", () => {
