@@ -222,9 +222,14 @@ More picks won’t fix that one; moving those knobs will.
 - **KEEP AS NEW is disabled** until you have changed something. Its tooltip
   says *Nothing to keep yet: turn a knob first*.
 - **The edit was refused,** and the toast says why: *That edit to Glass Pad
-  didn’t happen*, then the reason. As the app opens, *the engine crashed* means
-  it crashed twice running with an edit you hadn’t kept, so this time the sound
-  opened without it.
+  didn’t happen*, then the reason.
+- **An edit you hadn’t kept isn’t there when you come back.** Usually a toast
+  says why. *Your last edit couldn’t come back: its sound is no longer in the
+  pool* means that a generation replaced the sound, or that Auracle was open in
+  two tabs and the other one saved last. *Your last edit was dropped: the engine
+  crashed twice with it open* means that the sound opened without it, so that
+  the app could start. After a crash as the edit was being put back, the next
+  start leaves it out and says nothing.
 - **The rack still shows the sound before.** Reload, and report it.
 
 ## The model isn’t learning
