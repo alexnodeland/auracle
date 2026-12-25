@@ -13584,8 +13584,9 @@ const AUDIO_INK = (() => {
  *  tree, so a module has exactly one outgoing cable and its source names it.
  *  Seeded by the source's index so the assignment is stable across a render,
  *  then bumped by two whenever a target has already taken that stop, which is
- *  the acceptance condition: no two converging cables share a green. */
-function audioInkStops(rack) {
+ *  the acceptance condition: no two converging cables share a green. `stops`:
+ *  how many greens there are. */
+function audioInkStops(rack, stops) {
   const order = new Map(rack.modules.map((m, i) => [m.key, i]));
   const taken = new Map();
   const stop = new Map();
@@ -13593,10 +13594,10 @@ function audioInkStops(rack) {
     if (w.kind === "mod") continue;
     let seen = taken.get(w.to);
     if (!seen) taken.set(w.to, (seen = new Set()));
-    let s = (order.get(w.from) ?? 0) % AUDIO_INK.length;
+    let s = (order.get(w.from) ?? 0) % stops;
     // Two, not one: adjacent stops are 7° and 4% apart by construction, which
     // is a ramp you can read as an ordering and not as a distinction.
-    for (let i = 0; i < AUDIO_INK.length && seen.has(s); i++) s = (s + 2) % AUDIO_INK.length;
+    for (let i = 0; i < stops && seen.has(s); i++) s = (s + 2) % stops;
     seen.add(s);
     stop.set(w.from, s);
   }
@@ -13859,21 +13860,23 @@ function syncBpm(free = false) { return perf.sync && !free ? perf.bpm : null; }
 const knobNow = (k, free = false) => (free ? k.value : performedAt.get(k.addr) ?? k.value);
 
 /** The rate a modulation cable repeats at (patch.js `modRateOf`), with every
- *  knob behind it where it is now. */
-function cableRate(w, modByKey, wires, free = false) {
-  const hzOf = (k) => rateHz(k.addr, knobNow(k, free), syncBpm(free));
+ *  knob behind it at `valueOf` it, and `bpm` the tempo SYNC holds sequencers
+ *  to (null with it off). */
+function cableRate(w, modByKey, wires, valueOf, bpm) {
+  const hzOf = (k) => rateHz(k.addr, valueOf(k), bpm);
   const rate = modRateOf(w, modByKey, wires, hzOf);
   return rate && { ...rate, hz: hzOf(rate.knob) };
 }
 
 /** A modulation cable's words: the host's mod depth and the modulator's rate,
  *  each as its knob prints it (`heardUnit`). One with no one rate says its
- *  depth only. The bench's alone: a mini has no words on its cables. */
-function modCableText(w, modByKey, wires) {
+ *  depth only. The bench's alone: a mini has no words on its cables.
+ *  `valueOf` and `bpm` as in `cableRate`. */
+function modCableText(w, modByKey, wires, valueOf, bpm) {
   const host = modByKey.get(w.to);
   const depth = host && host.knobs.find((k) => k.label === "mod depth");
-  const rate = cableRate(w, modByKey, wires);
-  const says = (k, kind) => heardUnit(k.addr, knobNow(k), kind, null, syncBpm());
+  const rate = cableRate(w, modByKey, wires, valueOf, bpm);
+  const says = (k, kind) => heardUnit(k.addr, valueOf(k), kind, null, bpm);
   const parts = [];
   if (depth) parts.push(`depth ${says(depth, host.kind)}`);
   if (rate) parts.push(says(rate.knob, rate.src.kind));
@@ -13884,7 +13887,7 @@ function modCableText(w, modByKey, wires) {
  *  it doesn't repeat or repeats too fast to flash (`pulsePeriod`). `free`:
  *  the patch as the model renders it, not as SYNC and PERFORM play it. */
 function paintModPulse(ink, w, modByKey, wires, free = false) {
-  const period = pulsePeriod(cableRate(w, modByKey, wires, free)?.hz);
+  const period = pulsePeriod(cableRate(w, modByKey, wires, (k) => knobNow(k, free), syncBpm(free))?.hz);
   const was = ink.classList.contains("pulse") ? parseFloat(ink.style.animationDuration) : null;
   const next = period == null ? null : Number(period.toFixed(3));
   if (was === next) return;
@@ -13907,7 +13910,7 @@ function repaintModCables() {
     if (it.w.kind !== "mod") continue;
     paintModPulse(it.inkEl, it.w, rackFrame.mods, wb.rack.wires);
     if (!it.labelEl) continue;
-    const text = modCableText(it.w, rackFrame.mods, wb.rack.wires);
+    const text = modCableText(it.w, rackFrame.mods, wb.rack.wires, knobNow, syncBpm());
     if (it.labelEl.textContent !== text) it.labelEl.textContent = text;
   }
 }
@@ -14513,7 +14516,7 @@ function buildRack(svg, rack, opts) {
   // Which green each cable takes, and how much signal it is carrying. Both
   // are properties of the patch, not of the frame, so they are computed once
   // per build and read by the loop below rather than per cable.
-  const inkStop = audioInkStops(rack);
+  const inkStop = audioInkStops(rack, AUDIO_INK.length);
   const flow = cableReach(rack);
   // Which sockets have something in them, so the plug art (§1) goes only
   // where a lead actually terminates. The term is total, so every audio
@@ -14569,7 +14572,7 @@ function buildRack(svg, rack, opts) {
   if (!fit) {
     for (const it of mWires) {
       if (it.w.kind !== "mod" || modByKey.get(it.w.to)?.is_mod) continue;
-      const text = modCableText(it.w, modByKey, rack.wires);
+      const text = modCableText(it.w, modByKey, rack.wires, knobNow, syncBpm());
       if (!text) continue;
       const t = svgEl("text", {}, "mod-cable-label");
       if (!placeCableWords(t, it.inkEl)) continue;
