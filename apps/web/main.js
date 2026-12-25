@@ -12700,7 +12700,8 @@ function ffKey() {
   return wb.subjectId == null ? "bench" : String(wb.subjectId); // voice: name
 }
 
-/** …asked of the arrangement on screen. */
+/** How much smaller the arrangement on screen draws the patch than the chain
+ *  would (layout.js `sprawlOf`); 1 with nothing drawn. */
 function layoutSprawl() {
   if (!wb.rack || !rackBoxes.size) return 1;
   return sprawlOf(wb.rack, contentBox(), frameSize(), placeholderSet());
