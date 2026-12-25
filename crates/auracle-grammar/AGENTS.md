@@ -51,8 +51,8 @@ in [`../AGENTS.md`](../AGENTS.md).
   into a unipolar knob). An allowlist test pins those classes; a new warning
   class is a decision, not a fix.
 - **Adding a module touches many layers.** Term, prior, compile, describe,
-  mutate defaults, φ_struct (in `auracle-features`), the node bank in
-  `apps/web/main.js`, the guide's node pages. See
+  mutate defaults, φ_struct (in `auracle-features`), the module table
+  in `apps/web/modules.js`, the guide's node pages. See
   [`docs/architecture/system.md`](../../docs/architecture/system.md#adding-a-module).
 
 ## Tests

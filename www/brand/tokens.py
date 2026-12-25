@@ -212,7 +212,7 @@ teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen
 NOT_COLOURS = [
     ("apps/web/main.js", 'endsWith("#dec")', "a knob's address"),
     ("apps/web/main.js", 'fill: "rgb(0, 0, 0)"', "the initial `fill` as getComputedStyle reports it; compared, never painted"),
-    ("apps/web/main.js", '{ Noise: { color: "White" } }', "the Noise module's colour of noise, a grammar value"),
+    ("apps/web/modules.js", '{ Noise: { color: "White" } }', "the Noise module's colour of noise, a grammar value"),
 ]
 
 BEGIN = "/* tokens:begin: generated from www/brand/tokens.json by `make tokens`. Edit the JSON, not this block. */"

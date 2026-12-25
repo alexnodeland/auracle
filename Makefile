@@ -123,7 +123,7 @@ WASM_STACK := 8388608
 # helper only the native-only items use) must fail.
 WASM_RUSTFLAGS := RUSTFLAGS="$(RUSTFLAGS) -C link-arg=-zstack-size=$(WASM_STACK)"
 
-.PHONY: setup film-setup web-check spec-lint all check check-changed build test test-verbose fmt fmt-check lint lint-fix clippy \
+.PHONY: setup film-setup web-check app-lint spec-lint all check check-changed build test test-verbose fmt fmt-check lint lint-fix clippy \
         js-check wasm-check smoke smoke-tools worker-test \
         test-crate nextest-installed test-build test-fast-tier test-slow-tier test-search-floor test-slow-rest \
         llvm-cov-installed coverage coverage-run coverage-report coverage-floors \
@@ -342,8 +342,8 @@ tokens:
 sound:
 	@python3 www/brand/sound.py
 
-## web-check: every web module parses (js-check), the pure-logic modules'
-## unit tests pass, the browser specs pass their lint (spec-lint), and CI's
+## web-check: every web module parses (js-check) and has no name that means
+## nothing (app-lint), the pure-logic modules' unit tests pass, the browser specs pass their lint (spec-lint), and CI's
 ## flake routing passes its tests: which issue a failed test is said on
 ## (tests/web/flakes.mjs) and how it is said there (.github/actions/file-issue);
 ## and so do the timings the browser runners are dealt by (tests/web/shard.mjs
@@ -352,7 +352,7 @@ sound:
 ## that a move out of main.js is only a move (tests/web/moved.test.mjs).
 ## With COVERAGE=1, what the unit tests ran of apps/web as well, as an lcov in
 ## target/js-cov/web.lcov
-web-check: js-check spec-lint
+web-check: js-check app-lint spec-lint
 	$(JS_COV_MKDIR)
 	node --test $(call NODE_COV,web) apps/web/tests/*.test.mjs tests/web/flakes.test.mjs tests/web/shard.test.mjs tests/web/changed.test.mjs tests/web/burnin.test.mjs tests/web/profile.test.mjs tests/web/moved.test.mjs .github/actions/file-issue/file-issue.test.mjs
 
@@ -382,10 +382,22 @@ JS_COV_MKDIR = $(if $(COVERAGE),@mkdir -p $(JS_COV_DIR))
 ## tests/web/AGENTS.md § The lint. Run from tests/web, where the
 ## suppressions are; needs tests/web's packages (npm ci there).
 LINT_PACKAGES := .bin/eslint eslint-plugin-playwright @eslint-community/eslint-plugin-eslint-comments
-spec-lint:
+define LINT_HERE
 	@for p in $(LINT_PACKAGES); do test -e tests/web/node_modules/$$p || { \
 		printf '  ESLint is not installed in tests/web (no %s): run  cd tests/web && npm ci\n' "$$p"; exit 1; }; done
+endef
+spec-lint:
+	$(LINT_HERE)
 	@cd tests/web && node_modules/.bin/eslint . && node --test --test-reporter=dot eslint.test.mjs && node suppressions.mjs $(BASE) && node flakes.mjs check
+
+## app-lint: no script of apps/web uses a name that means nothing there, or one
+## that is the window's own by accident (`status`, `name`), changes a const, or
+## has code after a return (tests/web/eslint.app.config.mjs, with tests/web's
+## ESLint). The browser finds the first when the line runs, and says nothing
+## of the second
+app-lint:
+	$(LINT_HERE)
+	@cd apps/web && ../../tests/web/node_modules/.bin/eslint --config ../../tests/web/eslint.app.config.mjs .
 
 build:
 	$(CARGO) build --workspace
