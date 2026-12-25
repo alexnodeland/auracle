@@ -2820,7 +2820,7 @@ const patchView = createPatch({
   blurbOf: (kind) => MOD_BY_KIND[kind]?.blurb || "",
   niceName: (name) => niceName(name),
   capital: (s) => capital(s),
-  heardUnit: (addr, v, kind, variant, long) => heardUnit(addr, v, kind, variant, long),
+  heardUnit: (addr, v, kind, variant, long) => heardUnit(addr, v, kind, variant, syncBpm(), long),
   enumDisplay: (k) => enumDisplay(k),
   knobByAddr: (addr) => knobByAddr(addr),
   paintRackKnob: (addr) => {
@@ -3984,7 +3984,7 @@ worker.onmessage = (e) => {
         // Said, and then undone on screen: a re-render off the bench snaps the
         // control back to what the patch actually holds, so the picture and
         // the sound agree again.
-        const label = addrLabel(m.addr);
+        const label = addrLabel(m.addr, wb.rack?.modules || []);
         note(
           `${capital(label)} isn’t on this patch any more, so that change didn’t land.`,
           { urgent: true },
@@ -7091,7 +7091,7 @@ async function bootPerform() {
     // numbered where the rack has two of its title (words.js `placeTitle`:
     // LFO 1, LFO 2), as everywhere a knob is named (#526).
     knobInfo: (addr, v) => {
-      const at = hoodKnob(addr);
+      const at = hoodKnob(addr, hoodMods(), syncBpm());
       const text = at.says(v);
       if (!at.module) return { module: "", label: knobLabel(addr), text };
       return { module: placeTitle(at.module, at.mods), label: at.knob.label, text };
@@ -7100,7 +7100,7 @@ async function bootPerform() {
     // the strip keeps for it, so no value coming or going moves a bar
     // (words.js `longestOf`). Read once for each kind of knob.
     knobRoom: (addr) => {
-      const at = hoodKnob(addr);
+      const at = hoodKnob(addr, hoodMods(), syncBpm());
       if (!hoodRooms.has(at.key)) hoodRooms.set(at.key, longestOf(at.says));
       return hoodRooms.get(at.key);
     },
@@ -7275,7 +7275,7 @@ function paintPerformedKnobs() {
     // The readout says what is sounding; the kept value is the green pointer.
     if (val) {
       if (val.dataset.kept == null) val.dataset.kept = val.textContent;
-      val.textContent = heardUnit(kg.dataset.addr, v, kg.dataset.kind, kg.dataset.variant || null);
+      val.textContent = heardUnit(kg.dataset.addr, v, kg.dataset.kind, kg.dataset.variant || null, syncBpm());
     }
     if (!ghost) {
       ghost = svgEl("line", {}, "knob-ghost");
@@ -8193,9 +8193,9 @@ function repaintSyncedRates() {
     if (!knob) continue;
     const val = kg.querySelector(".knob-value");
     if (val && !kg.classList.contains("performed")) {
-      val.textContent = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null);
+      val.textContent = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null, syncBpm());
     }
-    const long = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null, true);
+    const long = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null, syncBpm(), true);
     kg.setAttribute("aria-valuetext", long);
     const tt = kg.querySelector(".knob-hit > title");
     if (tt) tt.textContent = `${knob.label}: ${long} · drag up or down`;
@@ -13850,7 +13850,7 @@ function placeCableWords(t, ink) {
 
 /** The tempo SYNC holds step sequencers to, or null: it is off, or `free`, a
  *  patch drawn as the model renders it (a mini), which SYNC doesn't play. */
-const syncBpm = (free = false) => (perf.sync && !free ? perf.bpm : null);
+function syncBpm(free = false) { return perf.sync && !free ? perf.bpm : null; }
 
 /** A knob's value now: what PERFORM is playing it at while it is away from the
  *  patch, as its readout says (`paintPerformedKnobs`), or as set. */
@@ -13871,7 +13871,7 @@ function modCableText(w, modByKey, wires) {
   const host = modByKey.get(w.to);
   const depth = host && host.knobs.find((k) => k.label === "mod depth");
   const rate = cableRate(w, modByKey, wires);
-  const says = (k, kind) => heardUnit(k.addr, knobNow(k), kind, null);
+  const says = (k, kind) => heardUnit(k.addr, knobNow(k), kind, null, syncBpm());
   const parts = [];
   if (depth) parts.push(`depth ${says(depth, host.kind)}`);
   if (rate) parts.push(says(rate.knob, rate.src.kind));
@@ -14037,7 +14037,7 @@ function paintKnobKept(kg, k) {
     val.textContent = sounding;
   }
   const tt = kg.querySelector(".knob-hit > title");
-  if (tt) tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, kg.dataset.kind, kg.dataset.variant || null, true)} · drag up or down`;
+  if (tt) tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, kg.dataset.kind, kg.dataset.variant || null, syncBpm(), true)} · drag up or down`;
 }
 
 /** `rebuild` is for the callers that need the camera re-aimed even when no
@@ -15084,7 +15084,7 @@ function buildRack(svg, rack, opts) {
           // A finger gets a 44-unit face; the pitch (50+) still clears it.
           const hit = svgEl("circle", { r: KNOB_R + (COARSE ? 11 : 7) }, "knob-hit");
           const tt = svgEl("title", {});
-          tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, m.kind, variant, true)} · drag up or down`;
+          tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, m.kind, variant, syncBpm(), true)} · drag up or down`;
           hit.appendChild(tt);
           kg.appendChild(hit);
           attachKnobDrag(hit, m, k);
@@ -15176,7 +15176,7 @@ function buildRack(svg, rack, opts) {
         kg.dataset.kind = m.kind;
         if (variant) kg.dataset.variant = variant;
         if (k.kind.t === "continuous") {
-          kg.setAttribute("aria-valuetext", heardUnit(k.addr, k.value, m.kind, variant, true));
+          kg.setAttribute("aria-valuetext", heardUnit(k.addr, k.value, m.kind, variant, syncBpm(), true));
           kg.setAttribute("aria-valuenow", k.value.toFixed(3));
           kg.setAttribute("aria-valuemin", "0");
           kg.setAttribute("aria-valuemax", "1");
@@ -15196,7 +15196,7 @@ function buildRack(svg, rack, opts) {
         const val = svgEl("text", { y: KNOB_R + 14 }, "knob-value");
         val.dataset.fit = String(Math.max(24, pitch - 4));
         val.textContent = interactive
-          ? heardUnit(k.addr, k.value, m.kind, variant)
+          ? heardUnit(k.addr, k.value, m.kind, variant, syncBpm())
           : knobUnit(k.addr, k.value, m.kind, variant);
         // Still inside its window: this readout changed a moment ago and the
         // teardown must not be what ends the flash.
@@ -18948,8 +18948,6 @@ const SILK = {
 const silkLabel = (label) => SILK[label] || label;
 
 // ---------- knob geometry & units ----------
-// An arc on the knob's outer ring from normalized v0 to v1, sweeping the
-// standard −135°…+135° travel.
 /** A compact plate's knob, painted to a value: its arc and its pointer. */
 function paintCompactKnob(cg, v) {
   const arc = cg.querySelector(".knob-arc");
@@ -18966,6 +18964,8 @@ function paintCompactKnob(cg, v) {
     ind.setAttribute("y2", (-Math.cos(ang) * (KNOB_R - 3)).toFixed(2));
   }
 }
+// An arc on the knob's outer ring from normalized v0 to v1, sweeping the
+// standard −135°…+135° travel.
 function arcPath(r, v0, v1) {
   const at = (v) => (-135 + 270 * v) * (Math.PI / 180);
   const pt = (t) => `${(Math.sin(t) * r).toFixed(2)} ${(-Math.cos(t) * r).toFixed(2)}`;
@@ -19170,8 +19170,7 @@ function eqBand(x) {
  *  `node/0#cutoff` — a position and a port — and neither half is notation
  *  anyone has been shown, so the plate's own silkscreen answers where it can
  *  and the port name is the fallback. */
-function addrLabel(addr) {
-  const mods = wb.rack?.modules || [];
+function addrLabel(addr, mods) {
   for (const m of mods) {
     for (const k of m.knobs || []) if (k.addr === addr) return `${placeTitle(m, mods)} ${k.label}`;
   }
@@ -19203,26 +19202,28 @@ function knobUnit(addr, value, kind, variant) {
   return f ? f(value) : pct(value);
 }
 
-/** A knob under PERFORM's hood, on the bench's rack while it is the sound
- *  playing (`knobInfo`): its module and the rack's modules, none while the
- *  voices are ahead of it; `says`, its value in its own units; and `key`,
- *  the same for two knobs that say theirs alike (`hoodRooms`). With SYNC on,
- *  a sequencer plays the division its rate snaps to, not the rate on the
- *  knob: it says what is heard, in the words the rack uses (`heardUnit`),
- *  with the room the strip has. */
-function hoodKnob(addr) {
-  const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
+/** The modules a knob under PERFORM's hood is looked for in: the bench's rack
+ *  while it is the sound playing, none while the voices are ahead of it. */
+const hoodMods = () => (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
+
+/** A knob under PERFORM's hood (`knobInfo`): its module among `mods`, and
+ *  `mods`; `says`, its value in its own units; and `key`, the same for two
+ *  knobs that say theirs alike (`hoodRooms`). With SYNC on (`bpm`, null when
+ *  it is off), a sequencer plays the division its rate snaps to, not the rate
+ *  on the knob: it says what is heard, in the words the rack uses
+ *  (`heardUnit`), with the room the strip has. */
+function hoodKnob(addr, mods, bpm) {
   const module = mods.find((m) => (m.knobs || []).some((x) => x.addr === addr));
   const knob = module && module.knobs.find((x) => x.addr === addr);
   const fk = module && module.knobs.find((x) => x.addr.endsWith("#fkind"));
   const variant = fk && fk.kind.t === "enum"
     ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
     : null;
-  const synced = !!module && perf.sync && addr.endsWith("#srate");
+  const synced = !!module && bpm != null && addr.endsWith("#srate");
   return {
     module, mods, knob,
-    says: synced ? (v) => `${fmtHz(syncedStepHz(v, perf.bpm))} · sync` : (v) => knobUnit(addr, v, module?.kind, variant),
-    key: [module?.kind, variant, addr.split("#").pop(), synced && perf.bpm].join("|"),
+    says: synced ? (v) => `${fmtHz(syncedStepHz(v, bpm))} · sync` : (v) => knobUnit(addr, v, module?.kind, variant),
+    key: [module?.kind, variant, addr.split("#").pop(), synced && bpm].join("|"),
   };
 }
 // Each kind of knob's longest value (`knobRoom`), by `hoodKnob`'s key.
@@ -19236,12 +19237,13 @@ const hoodRooms = new Map();
  *  under it contradicted the hood. Only the bench's rack: a duel mini or a
  *  lineage diff describes a patch as the model renders it, free-running.
  *  `long` is for the tooltip and the screen reader, which have room for why;
- *  the plate's readout has one knob's width. */
-function heardUnit(addr, value, kind, variant, long) {
+ *  the plate's readout has one knob's width. `bpm`: the tempo SYNC holds
+ *  sequencers to (`syncBpm`), null with it off. */
+function heardUnit(addr, value, kind, variant, bpm, long) {
   const text = knobUnit(addr, value, kind, variant);
-  if (!perf.sync || !addr.endsWith("#srate") || text === OUT_OF_RANGE) return text;
-  const heard = fmtHz(syncedStepHz(value, perf.bpm));
-  return long ? `${heard} · synced to ${perf.bpm} BPM (free, ${text})` : `${heard} sync`;
+  if (bpm == null || !addr.endsWith("#srate") || text === OUT_OF_RANGE) return text;
+  const heard = fmtHz(syncedStepHz(value, bpm));
+  return long ? `${heard} · synced to ${bpm} BPM (free, ${text})` : `${heard} sync`;
 }
 
 function enumDisplay(k) {
@@ -19293,7 +19295,7 @@ function paintKnob(kg, knob) {
     if (amp && fig) paintEnvFig(fig, amp);
   }
   if (valText) {
-    const next = heardUnit(knob.addr, v, kind, variant);
+    const next = heardUnit(knob.addr, v, kind, variant, syncBpm());
     // Only on a *change*. A drag emits a move per pixel and the readout
     // quantises to two significant figures, so most frames say the same
     // thing — and a flash retriggered sixty times a second is a steady glow,
@@ -19307,7 +19309,7 @@ function paintKnob(kg, knob) {
     }
   }
   kg.setAttribute("aria-valuenow", v.toFixed(3));
-  kg.setAttribute("aria-valuetext", heardUnit(knob.addr, v, kind, variant, true));
+  kg.setAttribute("aria-valuetext", heardUnit(knob.addr, v, kind, variant, syncBpm(), true));
   paintWas(kg, knob);
 }
 /** A knob's pale pointer at its value as the sound was opened, once it has
