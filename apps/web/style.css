@@ -547,6 +547,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 78px; justify-content: center; gap: var(--s1); padding: 0 var(--s2); }
 #job-slot > .zap { display: none; width: 14px; height: 14px; fill: currentColor; }
 #job-slot[data-form="icon"] > .zap { display: block; }
+/* A phone under 340 px: Stop alone, the lamp lit in the capsule beside it, so
+   the sound's name keeps a finger's 44 px. */
+@container header (width < 316px) {
+  #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 60px; }
+  #job-slot[data-form="icon"] > .zap { display: none; }
+}
 #job-slot:is([data-form="short"], [data-form="icon"]) > #job-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 #job-slot:not([data-form="short"]) > #job-short { display: none; }
 /* A job with no mark, where only a mark has the room: its words are a screen

@@ -426,10 +426,20 @@ test.describe("a phone, 402 × 725, the view held up as the page moves", () => {
 test.describe("a low window, 1000 × 500", () => {
   test.use(screen({ width: 1000, height: 500 }));
 
-  /** PERFORM, the first steps as `guide` has them. */
+  /** PERFORM, the first steps as `guide` has them, with ⚡ running
+   *  (held from the engine): its words and its Stop fill the header, where the
+   *  tag would stand. */
   async function onPerform(page, app, guide) {
     await page.addInitScript((kept) => localStorage.setItem("auracle-guide", JSON.stringify(kept)), guide);
+    await app.holdRequests("refine_from");
     await app.boot();
+    await goLevel(page, "patch");
+    await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
+    await page.locator("#rack-evolve").click();
+    await expect.poll(async () => (await app.sent({ type: "refine_from" })).length).toBe(1);
+    const [asked] = await app.sent({ type: "refine_from" });
+    await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: true });
+    await expect(page.locator("#job-stop")).toBeVisible();
     await noToasts(page);
     await goLevel(page, "perform");
   }

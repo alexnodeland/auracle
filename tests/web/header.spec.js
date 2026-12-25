@@ -24,6 +24,9 @@
 //   every size, painted 28 to 36 px, and answers a finger over 44 px; it stops
 //   the walk, once. The sound's sheet says the job's words in full, which a
 //   phone's slot has no room for, and the lamp is lit.
+// - At every width from 1300 px down to 320, in steps of 20, on a touch screen
+//   with ⚡ running, nothing runs past the line, over another control or is cut,
+//   and the Stop is there.
 // - Every control is painted 28 to 36 px, and to a finger answers over 44, its
 //   middle 44 px from the next one's, no area over another's.
 //
@@ -298,6 +301,30 @@ for (const { width, height, touch, fresh, form } of SIZES) {
     });
   });
 }
+
+test.describe("every width", () => {
+  test.use({ ...TOUCH, viewport: { width: 1300, height: 800 } });
+
+  // On a touch screen, where MODEL is on the line too: the most it holds.
+  test("at every width from 1300 px down to 320 the header holds what runs, with nothing past its edge, over another or cut", async ({ page, app }) => {
+    await page.addInitScript(OFF_APPLE);
+    await app.holdRequests("refine_from");
+    await app.boot();
+    await goLevel(page, "patch");
+    await evolveFrom(page, app);
+    await page.evaluate((name) => { document.getElementById("live-label").textContent = name; }, LONG_NAME);
+    const seen = {}, forms = new Set();
+    for (let width = 1300; width >= 320; width -= 20) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+      const { wrong, boxes } = await page.evaluate(LINE, true);
+      seen[width] = [...wrong, ...(boxes["#job-stop"] ? [] : ["no Stop"])];
+      forms.add(await page.locator("#job-slot").getAttribute("data-form"));
+    }
+    expect(Object.entries(seen).filter(([, w]) => w.length)).toEqual([]);
+    expect([...forms], "its words, a word, the mark").toEqual(["", "short", "icon"]);
+  });
+});
 
 test.describe("a phone, 375 × 547, taught", () => {
   test.use({ ...TOUCH, viewport: { width: 375, height: 547 } });
