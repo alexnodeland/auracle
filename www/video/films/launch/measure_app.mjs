@@ -55,7 +55,7 @@ const M = () =>
     const all = (sel, f = (e) => ({})) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => ({ ...R(e), cls: e.getAttribute("class"), text: (e.innerText || e.textContent || "").trim().slice(0, 80), ...f(e) }));
     const cs = (e, p) => getComputedStyle(e)[p];
     return {
-      menubar: all(".menubar > *"),
+      header: all("#header > *"),
       bankTabs: all(".btab"),
       bankFind: all(".bank-find-row"),
       bankRows: all(".bank-list > *").slice(0, 30),
