@@ -15,7 +15,7 @@
 // ▶; the files' signs are read while the engine's answer is still held, so
 // they came first.
 const fs = require("node:fs");
-const { test, expect, goLevel, commandRow, runCommand } = require("./fixtures");
+const { test, expect, goLevel, commandRow, openFind, runCommand } = require("./fixtures");
 
 async function boot(app) {
   await app.boot({ warmed: false, random: 20261030 });
@@ -116,7 +116,7 @@ test("Download your taste and opening a taste file say so on screen until the en
   // with a refusal on screen: said at once, and still while the file is on
   // its way (the `exported` reply held).
   await app.hold(["exported"]);
-  await page.locator("#cmdk-btn").click();
+  await openFind(page);
   await page.locator("#cmdk-input").fill("Download your taste");
   await expect(commandRow(page, "Download your taste")).toHaveCount(1);
   await refuseASave(page, id);

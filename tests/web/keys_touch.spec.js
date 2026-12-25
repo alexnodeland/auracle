@@ -105,7 +105,7 @@
 // It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
 // enough for `pointer: coarse`.
-const { test, expect, openKeys, commandRow, notch } = require("./fixtures");
+const { test, expect, openKeys, commandRow, openFind, notch } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
 
 /** A phone's screen: a touch screen, in Chromium's mobile mode too. */
@@ -796,7 +796,7 @@ test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
     await expect(tall).toHaveAttribute("aria-pressed", "false");
     await app.toast(/^Taller keys need a taller screen\.$/, { since, timeout: 20_000 });
     // ⌘K's list names it by the same words, and not as it does elsewhere.
-    await page.locator("#cmdk-btn").tap();
+    await openFind(page);
     await page.locator("#cmdk-input").fill("Taller key");
     await expect(commandRow(page, TALL_NO_ROOM)).toHaveCount(1);
     await expect(commandRow(page, "Taller keybed, for fingers rather than a mouse")).toHaveCount(0);
@@ -809,7 +809,7 @@ test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
     const before = await keybedDrawn(page);
-    await page.locator("#cmdk-btn").tap();
+    await openFind(page);
     await page.locator("#cmdk-input").fill("Taller key");
     await commandRow(page, TALL_NO_ROOM).tap();
     const tall = page.locator("#bigkeys-btn");
@@ -828,7 +828,7 @@ test.describe("⌘K's SPAN on a phone on its side, 667 × 375", () => {
     await app.boot();
     const label = "How much of the keybed to show: fewer octaves, wider keys";
     const hint = async () => {
-      await page.locator("#cmdk-btn").tap();
+      await openFind(page);
       await expect(page.locator("#cmdk")).toBeVisible();
       await page.locator("#cmdk-input").fill(label);
       const row = commandRow(page, label);

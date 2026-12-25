@@ -43,7 +43,7 @@
 // sound, over PERFORM with the keys up once the first steps are done or
 // where their pill stands over a control, and over LEARNING on a small phone
 // on its side.
-const { test, expect, goLevel } = require("./fixtures");
+const { test, expect, goLevel, modelView } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 // PERFORM's first steps (perform.js, main.js), as `auracle-guide` keeps them.
@@ -340,7 +340,7 @@ test.describe("a phone, 402 × 725", () => {
     await goLevel(page, "evolve");
     const line = page.locator("#duel-mid .teach");
     const before = await page.evaluate(LINES);
-    await page.locator("#model-btn").click();
+    await modelView(page);
     await expect.poll(() => place(page), "the tag in the line's place").toBe("EVOLVE's line");
     // A screen reader still has the line: unseen, not hidden.
     expect(await line.evaluate((e) => e.checkVisibility({ visibilityProperty: true }))).toBe(true);
@@ -516,12 +516,11 @@ test.describe("375 × 667, PERFORM with the keys up", () => {
     expect(await page.evaluate(PILL), "before the view").toEqual({ pill: "seen", toast: false, meet: false });
 
     // Tapped on: in the pill's place, and the pill back once it has settled.
-    await page.locator("#model-btn").click();
+    await modelView(page);
     await expect.poll(() => page.evaluate(TAG), "the tag, the view tapped on").toEqual({ place: "the pill", covers: [] });
     await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/);
     await expect.poll(() => page.evaluate(PILL), "the pill back, the tag settled").toEqual({ pill: "seen", toast: false, meet: false });
-    await page.locator("#model-btn").click();
-    await expect(page.locator("body")).not.toHaveClass(/\bmodel-view\b/);
+    await modelView(page, false);
 
     // Held, and a toast comes: the tag stands aside for it, unseen and still
     // a status, and has the place again once the toast has gone.

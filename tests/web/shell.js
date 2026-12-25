@@ -85,13 +85,20 @@ async function listWhole(page) {
   }), { message: "⌘K's list drawn whole" }).toBe(true);
 }
 
+/** Open ⌘K's list as a player does with the mouse or a finger, by what the
+ *  page shows for it; a no-op when it is open. */
+async function openFind(page) {
+  const list = page.locator("#cmdk");
+  if (await list.isHidden()) await page.locator("#cmdk-btn").click();
+  await expect(list).toBeVisible();
+}
+
 /** Run a command from ⌘K's list as a player does with the mouse: ⌘K's
  *  button, the label typed, its row clicked; and wait for the list to close.
  *  What it opens (a panel, a file's picker) is the caller's to wait for. */
 async function runCommand(page, label) {
   const list = page.locator("#cmdk");
-  if (await list.isHidden()) await page.locator("#cmdk-btn").click();
-  await expect(list).toBeVisible();
+  await openFind(page);
   await page.locator("#cmdk-input").fill(label);
   const row = commandRow(page, label);
   await expect(row).toHaveCount(1);
@@ -109,4 +116,4 @@ async function notch(page, px) {
   await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
-module.exports = { goLevel, landed, setKeys, openKeys, bankTab, modelView, openCatalog, commandRow, runCommand, listWhole, notch };
+module.exports = { goLevel, landed, setKeys, openKeys, bankTab, modelView, openCatalog, commandRow, openFind, runCommand, listWhole, notch };

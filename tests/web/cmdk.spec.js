@@ -50,7 +50,7 @@
 //   since ? away from BRIGHT is the list's.
 const fs = require("fs");
 const path = require("path");
-const { test, expect, goLevel, bankTab, commandRow, runCommand, listWhole, PERFORM_SEED } = require("./fixtures");
+const { test, expect, goLevel, bankTab, commandRow, openFind, runCommand, listWhole, PERFORM_SEED } = require("./fixtures");
 const patchPage = require("./patch_page.js");
 
 // The faces the app ships for the presets (`make preset-faces`), by the key the
@@ -310,7 +310,7 @@ test("Esc closes the list and gives the focus back, and ends nothing behind it",
   await expect(page.locator("#model-btn")).toBeFocused();
   await expect(page.locator("body"), "the press that closed the list left the model view up").toHaveClass(/\bmodel-view\b/);
   // Opened with a click, it leaves no focus behind it (Space then plays).
-  await page.locator("#cmdk-btn").click();
+  await openFind(page);
   await expect(field(page)).toBeFocused();
   await page.locator("#cmdk-scrim").click({ position: { x: 5, y: 5 } });
   await expect(list(page)).toBeHidden();
