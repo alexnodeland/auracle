@@ -30,7 +30,7 @@
 // Every test logs what it measured. Sessions are seeded (the films' own
 // Math.random), so the pool and the generation are the same run to run.
 // `?farm=N` sets the crew's width; the default is the app's own rule.
-const { test, expect, goLevel, bankTab } = require("./fixtures");
+const { test, expect, goLevel, bankTab, stopUp } = require("./fixtures");
 const { SLOW_ENGINE } = require("./perform_budget.js");
 
 // Every change of the lamp or the job slot, with whether they agreed; and
@@ -369,7 +369,7 @@ test("stop ends with what's bred, and replaced patches leave only then", { tag: 
     await expect.poll(() => page.locator("#bank-list .bank-item.may-go").count(), { timeout: 5_000 }).toBeGreaterThan(0);
     await page.mouse.move(5, 5);
   }
-  await expect(page.locator("#job-stop")).toBeVisible();
+  await stopUp(page);
   await page.locator("#job-stop").click();
   await app.engine((timeout) => expect(page.locator("#evolve-btn")).not.toHaveClass(/\bbreeding\b/, { timeout }), { ms: 30_000 });
   // eslint-disable-next-line playwright/no-useless-await -- app.last is the tap's (a promise), not Locator.last()
@@ -580,7 +580,7 @@ test("⚡ evolve from this leaves the engine free: a deal and a ▶ are answered
   const heldAgain = await page.evaluate(() => window.__pwHeld.length);
   await page.locator("#rack-evolve").click();
   const again = await askedAfter(app, { type: "refine_from" }, againAt);
-  await app.engine((timeout) => expect(page.locator("#job-stop")).toBeVisible({ timeout }), { ms: 30_000 });
+  await app.engine((timeout) => stopUp(page, { timeout }), { ms: 30_000 });
   const walkAgain = await heldWalk(heldAgain);
   await page.locator("#job-stop").click();
   const stop = await askedAfter(app, { type: "refine_from_stop" }, againAt);
