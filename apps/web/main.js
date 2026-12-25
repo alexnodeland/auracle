@@ -61,6 +61,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //    units (`heardUnit`; tests/knobs.test.mjs).
 //  - cables.js: where a cable runs between two plates (`wirePathD`), and what
 //    a modulation cable says (tests/cables.test.mjs).
+//  - layout.js: how big a plate is, and where each stands.
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -113,10 +114,10 @@ const [
   { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
   { KNOB_R, arcPath, silkLabel, stepCount, addrLabel, knobUnit, hoodKnob, heardUnit, enumDisplay, enumShown },
-  { audioInkStops, MOD_TAB_H, modTab, wirePathD, cableRate, modCableText, cableSpeaksFor },
+  { audioInkStops, MOD_TAB_H, modTab, wirePathD, cableRate, modCableText, cableSpeaksFor }, { INPUT_LANE_H, TAKE_LANE_H },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
-  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
+  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
@@ -124,7 +125,7 @@ const [
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
-  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`),
+  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
