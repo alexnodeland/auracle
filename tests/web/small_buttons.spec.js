@@ -14,7 +14,7 @@
 // - Its Close closes it (the comparison's in bank_lineage.spec.js).
 // - Its ring, focused or refused, is clear of the next one's and of the edit
 //   bar's edge; and what gave it that room lost nothing: ⚡'s words are on one
-//   line, no word in the menu bar is cut, and TAUGHT's number stays.
+//   line, no word in the header is cut, and TAUGHT's number stays.
 //
 // parts.spec.js holds the parts themselves, on the page that shows them all,
 // under a mouse too, where a part answers only where it is painted.
@@ -62,18 +62,6 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await page.addStyleTag({ content: "#toasts { display: none !important; } * { scrollbar-width: none !important; }" });
 
       await look("PERFORM", "pf-why-btn", "pf-arrange", "x");
-      // The film's note, as main.js opens it once the films are published.
-      await page.locator("#film-chip").evaluate((c) => { c.classList.remove("hidden"); c.classList.add("open"); c.querySelector("#fc-text").textContent = "take the tour · 2:31"; });
-      await look("the film's note", "fc-close");
-      expect(await page.evaluate(() => document.querySelector(".inhand").getBoundingClientRect().left - document.getElementById("fc-close").getBoundingClientRect().right), "its × clear of the sound in hand").toBeGreaterThan(0);
-      expect(await page.evaluate(() => {
-        const [word, last] = [document.getElementById("fc-text"), document.getElementById("cmdk-btn").getBoundingClientRect()];
-        const drawn = word.getBoundingClientRect().width > 1;
-        return { cut: drawn && word.scrollWidth > word.clientWidth, taught: document.querySelector(".taught").getClientRects().length > 0, past: last.right > innerWidth };
-      }), "the menu bar beside the film's note").toEqual({ cut: false, taught: true, past: false });
-      await press("#fc-close");
-      await expect(page.locator("#film-chip")).not.toHaveClass(/\bopen\b/);
-      await page.locator("#film-chip").evaluate((c) => c.classList.add("hidden"));
       await press(".pf-why-btn");
       await look("how it works", "pf-why-x");
       await press(".pf-why-x");

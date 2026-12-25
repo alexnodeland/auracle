@@ -109,8 +109,8 @@ make film-publish FILMS="tour view-perform view-evolve view-patch view-taste pla
 ```
 
 `publish.py` places the films, fills the guide's `<!-- film:NAME -->` blocks,
-the Films page, the README and the app's film chip (`data-films`; the chip
-and ⌘K's Watch ‹LEVEL› in depth read it, and the chip and the warm start's
+the Films page, the README and the film's row in the header's … (`data-films`;
+the row and ⌘K's Watch ‹LEVEL› in depth read it, and they and the warm start's
 tour link stay hidden until their film is published). Check the site: `make site && make site-check`.
 
 ## 6. Guide screenshots
@@ -133,17 +133,14 @@ Recorded in the real app in a seeded session, so every name and number on
 screen is one you would see:
 
 - **A tour of Auracle** (m:ss): the four views, the bank, the dock and a
-  first visit. The warm start's "▶ new here? take the tour" opens it, and so
-  does the menu-bar film link on a first visit.
+  first visit. The warm start's "▶ new here? take the tour" opens it.
 - **PERFORM** (m:ss), **PATCH** (m:ss), **EVOLVE** (m:ss) and **TASTE**
   (m:ss): each view in depth, in its own tab on the landing page (a silent
   loop in the view's pane) and at the top of its guide page.
 
-In the app, **▶ film** in the menu bar opens the film of the view you are in,
-with its length on hover. The first time you open a view it says so ("new to
-PATCH? watch PATCH in depth"), and a newcomer's first note is the tour; after
-that it folds away. It stays out of booth mode and out of the films
-themselves (`film_chip.spec.js`).
+In the app, the header's **⋯** has the film of the level you are at (*Watch
+PATCH in depth*, with its length), and so does ⌘K. It stays out of booth mode
+and out of the films themselves (`header.spec.js`).
 ```
 
 ## Known

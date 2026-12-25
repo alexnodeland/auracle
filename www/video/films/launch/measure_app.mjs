@@ -1,6 +1,6 @@
 // Where the app puts every part at 1920 × 1080, for the kit's drawings of it
 // (www/video/stage/kit.js `appScreen`, `performView`, `evolveView`,
-// `patchView`): the menu bar, the bank, the levels' cross, the keybed, and
+// `patchView`): the header, the bank, the levels' cross, the keybed, and
 // PERFORM (with and without an offer), PATCH and EVOLVE, on the launch film's
 // seeded session holding Slow Weather. Run it again when the app's layout
 // changes, and move the kit's numbers to what it prints.
@@ -55,7 +55,7 @@ const M = () =>
     const all = (sel, f = (e) => ({})) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => ({ ...R(e), cls: e.getAttribute("class"), text: (e.innerText || e.textContent || "").trim().slice(0, 80), ...f(e) }));
     const cs = (e, p) => getComputedStyle(e)[p];
     return {
-      menubar: all(".menubar > *"),
+      header: all("#header > *"),
       bankTabs: all(".btab"),
       bankFind: all(".bank-find-row"),
       bankRows: all(".bank-list > *").slice(0, 30),

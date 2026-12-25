@@ -7,7 +7,7 @@ breed what it could become. ⌘K finds anything in any of them.</p>
 
 ## Where each level is
 
-The menu bar names the level you’re at, with its line beside it:
+**⋯** at the end of the header names the level you’re at, over its line:
 
 | Level | Where it is | What it is |
 |---|---|---|
@@ -54,21 +54,22 @@ Every key and gesture is in [the keyboard map](./keyboard.md#the-levels).
 ## The model view
 
 Hold <kbd>⌥</kbd> for a moment, at any level, and what the model believes
-comes up over it (**MODEL**’s light in the menu bar comes on halfway as you
+comes up over it (a light on the header’s **⋯** comes on halfway as you
 press, and fully when the view comes up; <kbd>⌥</kbd> with an arrow or a
 digit moves a level, and the view never shows): each bank row’s guess and the pool in the model’s order,
 TASTE’s halos, EVOLVE’s guess before you pick, PATCH’s belief line and which
 way your taste leans on each module, and which way your taste leans along
 each of PERFORM’s controls, from the sound in your hands (*it leans
-brighter*). Let go and it goes. **MODEL** in the menu bar does the
-same held, and a tap on it keeps the view up until you tap it again or press
-<kbd>Esc</kbd>. [Reading what it learned](./reading-the-model.md#the-model-view)
+brighter*). Let go and it goes. **The model view** in **⋯** keeps it up until
+you choose it again or press <kbd>Esc</kbd>. On a touch screen **MODEL**, beside
+**⋯**, does both: held, it shows the view while you hold it, and a tap keeps
+it up. [Reading what it learned](./reading-the-model.md#the-model-view)
 says what each mark means.
 
 ## ⌘K: find anything
 
 <kbd>⌘K</kbd> (Ctrl K off Apple platforms), or **Find or do anything** in the
-menu bar, opens one list of everything the instrument can do and every sound
+header (on a phone held upright, the first row of **⋯**), opens one list of everything the instrument can do and every sound
 it holds. So does <kbd>?</kbd>, anywhere but over one of PERFORM’s controls,
 where <kbd>?</kbd> shows what that control does instead.
 

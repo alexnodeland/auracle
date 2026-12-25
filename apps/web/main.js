@@ -96,8 +96,9 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - deal.js: EVOLVE's dealing rules (which answer to a deal goes up, waits as
 //    the next pair or is dealt again), created with what it reads of the table
 //    where the next pair is dealt ahead, below.
-//  - jobs.js: what long work runs, and the job the menu bar says; job-slot.js:
-//    the menu bar's slot that says it, and the wordmark's lamp.
+//  - jobs.js: what long work runs, and the job the header says; header.js: the
+//    header's slot that says it, its lamp, and the sheets of the sound in hand
+//    and of ….
 //  - params.js: what the address asks of a boot, `?farm=N` and `?seed=N`.
 //  - warm.js: the warm start's nine cards, one per family.
 //  - strain.js: is the audio struggling? The rule over main's samples.
@@ -141,7 +142,7 @@ const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
-  { createShell }, { createGuide }, { LANE_GAP, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable }, { createJobs }, { createJobSlot },
+  { createShell }, { createGuide }, { LANE_GAP, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable }, { createJobs }, { createHeader }, { canGlass, plainControls, setPlainControls },
   { createToastView, LANE_CONTROLS, LANE_SURFACES, LANE_PICTURES, LANE_STRIPS, LANE_COLUMNS, LANE_WATCH },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
@@ -156,7 +157,7 @@ const [
   import(`./live-face.js?v=${BUILD}`), import(`./support.js?v=${BUILD}`),
   import(`./audio-in.js?v=${BUILD}`), import(`./takes.js?v=${BUILD}`),
   import(`./shell.js?v=${BUILD}`), import(`./guide.js?v=${BUILD}`),
-  import(`./toasts.js?v=${BUILD}`), import(`./deal.js?v=${BUILD}`), import(`./jobs.js?v=${BUILD}`), import(`./job-slot.js?v=${BUILD}`), import(`./toast-view.js?v=${BUILD}`),
+  import(`./toasts.js?v=${BUILD}`), import(`./deal.js?v=${BUILD}`), import(`./jobs.js?v=${BUILD}`), import(`./header.js?v=${BUILD}`), import(`./parts.js?v=${BUILD}`), import(`./toast-view.js?v=${BUILD}`),
   import(`./params.js?v=${BUILD}`), import(`./warm.js?v=${BUILD}`), import(`./strain.js?v=${BUILD}`),
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
@@ -192,7 +193,7 @@ const shell = createShell({
   motionMs,
   heldFace: () => heldFace(),
   drawFace: (ctx, key, box, opts) => drawFlyingFace(ctx, key, box, opts),
-  // Where the menu bar's chip draws the sound in hand: where a sound taken
+  // Where the header's capsule draws the sound in hand: where a sound taken
   // up from the bank lands at a level with no place for it.
   handAnchor: () => faceBoxOf($("inhand-face")),
   mark: (name, detail) => {
@@ -440,7 +441,7 @@ let learnedShown = false;
 let breeding = null;
 let evolvingFrom = null;
 const EVOLVE_WAITS_FOR_ZAP =
-  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. The menu bar shows it.";
+  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. It shows at the top of the screen.";
 const ZAP_WAITS_FOR_GENERATION =
   "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it at EVOLVE, or let it finish.";
 // The generation whose children the bank's "new" group holds (`lastBorn`).
@@ -485,17 +486,13 @@ let taste = null;
 // The level shown (shell.js; `levelChanged` keeps this in step). PATCH until
 // the shell starts, which is before anything reads it.
 let currentView = "patch";
-// When the player last chose a level themselves (a rail stop, a level key, a
-// link): the film chip's tour note gives way to that, and not to the app
-// changing level on its own.
-let viewChosenAt = 0;
 
 const starsById = new Map();
 const cutIds = new Set();
 // Cuts awaiting the end of their undo window, id -> timer.
 const pendingCuts = new Map();
 // Model calibration on duels: forecasts made before each vote, scored after.
-// A local Brier tally, used only for the menubar readout in the moments
+// A local Brier tally, used only for the skill readout in the moments
 // before the engine's own (authoritative) calibration reply lands. Nothing
 // else is kept here: the engine holds every forecast (`WasmEngine::forecasts`).
 const calib = { n: 0, brier: 0 };
@@ -3352,7 +3349,7 @@ worker.onmessage = (e) => {
       engineCalib = m.calib;
       if (m.forecasts) engineForecasts = m.forecasts;
       if (m.facts) engineFacts = m.facts;
-      // The menubar's count was drawn on the vote's status, before this reply
+      // Taught's count was drawn on the vote's status, before this reply
       // — one forecast behind LEARNING's.
       renderSkill();
       if (taste) taste.onCalibration();
@@ -4809,7 +4806,7 @@ let hasPlayed = !!pref("auracle-played");
 
 // ---------- what TAUGHT counts ----------
 // What you have taught it, from the moment you teach it: picks, stars and
-// cuts (the menu bar's TAUGHT, its tooltip split by kind; EVOLVE's meter
+// cuts (…'s Taught, split by kind; EVOLVE's meter
 // counts the picks alone). `status.observations` is the engine's log, and
 // `status.picks`/`stars`/`cuts` split it. The log sees a pick only once its
 // undo window has closed and the worker has answered — so PICKS read 18 for seven seconds
@@ -4865,8 +4862,7 @@ function picksMade() {
 }
 function renderTaught() {
   $("duel-count").textContent = picksTaught();
-  const counter = $("taught");
-  if (counter) counter.title = taughtTitle(taughtKinds());
+  $("taught").title = $("taught-by").textContent = taughtTitle(taughtKinds());
   shell.modelTagChanged(); // the model view's tag counts the same picks
 }
 function renderPicks() {
@@ -4973,7 +4969,7 @@ function renderTeach() {
   // Single-line copy: the duel bar is a grid now, and the sentence that
   // teaches the whole product should land whole. Name the payoff, not the
   // refit schedule. The count is the picks alone (`picksMade`, the share of
-  // TAUGHT that pairs are), so the line and the menubar move on the same
+  // TAUGHT that pairs are), so the line and the count move on the same
   // click, and stars and cuts never read as picks.
   const n = picksMade();
   const left = FIT_EVERY - into;
@@ -4996,9 +4992,9 @@ function showTasteMap() {
   showView("taste");
 }
 
-// ---------- the job slot, and the wordmark's lamp ----------
-// What runs, its words and its Stop are jobs.js's; the slot, the lamp and the
-// lamp's sheet, which draw what it says, are job-slot.js's.
+// ---------- the header ----------
+// What runs, its words and its Stop are jobs.js's; the slot and the lamp that
+// say it, and the header's two sheets, are header.js's.
 const { lampOn, lampOff, lampLit, fileWait, fileWaitEnd, fileWaiting, slotJob, stopSlotJob } = createJobs({
   breeding: () => breeding,
   evolvingFrom: () => evolvingFrom,
@@ -5008,7 +5004,30 @@ const { lampOn, lampOff, lampLit, fileWait, fileWaitEnd, fileWaiting, slotJob, s
   renderJobSlot: () => renderJobSlot(),
 });
 
-const { renderJobSlot, jobSheetOpen, setJobSheet } = createJobSlot({ slotJob, stopSlotJob });
+const header = createHeader({
+  slotJob,
+  stopSlotJob,
+  hand: soundInHand,
+  rate: (stars, id) => rateRow(stars, id),
+  save: (on, id) => { kbdRowId = id; askPin(id, on); },
+  say: (words) => note(words, { urgent: true, replace: "hand-no" }),
+  place: () => shell.where(),
+  film: () => levelFilm(),
+  find: (how) => shell.openCommands(how),
+  modelView: () => shell.modelView(),
+  setModelView: (on) => shell.setModelView(on),
+});
+const { renderJobSlot } = header;
+
+/** The sound in hand as its sheet shows it: its row's stars and Save, and why
+ *  it takes neither when it has no row. */
+function soundInHand() {
+  const id = livePatchId ?? wb.subjectId, r = id == null ? null : rowOf(id);
+  const no = r ? null
+    : id == null ? { rate: "Nothing selected to rate. Click a bank row, or step to one with [ and ].", save: "Nothing selected to save. Click a bank row, or step to one with [ and ]." }
+      : { rate: `${nameOrKnown(id) || "That sound"} was replaced, so it can’t be rated.`, save: `${nameOrKnown(id) || "That sound"} was replaced, so it can’t be saved.` };
+  return { id, name: liveLabelText, stars: starsById.get(id) || 0, saved: !!r && pinShown(r), no };
+}
 
 // ---------- next step ----------
 // Nothing in the app ever answered "what should I do now?". This chip always
@@ -5107,8 +5126,8 @@ const { note, dropToast, retireToast, retireToastUndo, positionToastLane } = cre
 });
 
 // ---------- the model view's tag ----------
-// Where the tag stands (#525): in the menu bar, between the level's name and
-// the sound in hand, where it has the room (a desk at 1440 px, a phone on
+// Where the tag stands (#525): in the header, between what is in hand (or what
+// runs) and Find, where it has the room (a desk at 1440 px, a phone on
 // its side); else in the place of the level's own line, the first of
 // TAG_LINES showing. The line is unseen while the tag says its words there
 // (`.under-tag`: nothing moves, and it is still a screen reader's to read)
@@ -5140,7 +5159,7 @@ const TAG_LINES = {
   perform: [".pf-blurb", ".pf-status", ".pf-title", "#guide"],
   patch: ["#rack-subject"],
 };
-const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", ".menubar > *", "#model-tag"];
+const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", "#header > *", "#model-tag"];
 let tagLine = null;
 
 /** Give the tag `line`'s place, or (null) its line back, once the tag has
@@ -5217,10 +5236,10 @@ function tagLines() {
     .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && ($("toasts")?.firstChild || el.querySelector(".pf-step.all"))));
 }
 
-/** In the menu bar, in the gap between two of its parts nearest its middle,
- *  the bar's own gap beside each. */
+/** In the header, in the gap between two of its parts nearest its middle, the
+ *  line's own gap beside each. */
 function tagInBar(w, h) {
-  const bar = document.querySelector(".menubar");
+  const bar = $("header");
   const b = bar.getBoundingClientRect();
   const gap = Math.max(LANE_GAP, parseFloat(getComputedStyle(bar).columnGap) || 0);
   const parts = [...bar.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1).sort((x, y) => x.left - y.left);
@@ -5242,7 +5261,7 @@ function tagOnLine(line, w, h, under) {
   const r = line.getBoundingClientRect();
   const left = Math.max(LANE_GAP, Math.min(r.left, window.innerWidth - LANE_GAP - w));
   const mid = (r.top + r.bottom) / 2;
-  let above = document.querySelector(".menubar").getBoundingClientRect().bottom;
+  let above = $("header").getBoundingClientRect().bottom;
   let below = window.innerHeight;
   for (const { el, r: q } of under) {
     if (line.contains(el) || q.left >= left + w - 0.5 || q.right <= left + 0.5) continue;
@@ -5265,7 +5284,7 @@ function underTheTag() {
   const visible = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true }) || !!el.closest(".under-tag")?.checkVisibility();
   const parts = [LANE_CONTROLS, ...TAG_PICTURES, ...LANE_COLUMNS, "#guide", ".keybar", "#rail", "#toasts"].join(", ");
   for (const el of document.querySelectorAll(parts)) {
-    if (!el.closest(`.menubar, #bank, .view:not(.on), ${LANE_SURFACES}`) && visible(el)) add(el, el.getBoundingClientRect());
+    if (!el.closest(`#header, #bank, .view:not(.on), ${LANE_SURFACES}`) && visible(el)) add(el, el.getBoundingClientRect());
   }
   const level = document.querySelector(".view.on");
   if (!level) return under;
@@ -5316,7 +5335,7 @@ document.querySelector(".stage")?.addEventListener("scroll", tagLater, { capture
 // place, nor the pill's closing line kept unseen under it.
 for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => placeModelTag()).observe(el, { childList: true });
 
-// One number, one source. The menubar readout and the TRUST tab must not
+// One number, one source. The skill readout and the TRUST tab must not
 // disagree, so both prefer the engine's accounting and fall back to the
 // local tally only until the first `calibration()` reply lands.
 // Honesty gates: no percentage below 20 forecasts (3 forecasts can print
@@ -5326,7 +5345,7 @@ for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => p
 // it "the number to trust", so the headline must not disagree.
 const SKILL_MIN_N = 20;
 
-// The ONE formatter for a skill percentage, shared by the menubar and the
+// The ONE formatter for a skill percentage, shared by the readout and the
 // TRUST tab so they can never disagree — and so a negative skill is always
 // clamped to honest words instead of "−7% sharper than chance".
 function skillLine(skill, n, tag) {
@@ -5336,7 +5355,7 @@ function skillLine(skill, n, tag) {
     : `${pct}% sharper than chance${tag ? ` · ${tag}` : ""}`;
 }
 
-/** The skill as the menu bar says it, and LEARNING's forecasts beside it:
+/** The skill as the header says it, and LEARNING's forecasts beside it:
  *  one formatter, so the two never disagree. */
 function skillText() {
   const E = engineCalib;
@@ -5595,6 +5614,7 @@ function paintLiveLabel() {
   const text = waits ? SPACE_WAITS : "";
   if (sign.textContent !== text) sign.textContent = text;
   label.parentElement.classList.toggle("waiting", waits);
+  header.paintSheets();
 }
 
 function setLiveLabel(text) {
@@ -5630,7 +5650,6 @@ function showView(name, opts) {
 
 /** What a move does to the rest of the instrument (the shell's host). */
 function levelChanged(prev, name, { chosen = false } = {}) {
-  if (chosen) viewChosenAt = performance.now();
   // The first step "zoom out to TASTE": done by going there.
   if (chosen && name === "taste") guide.done("zoom");
   // Nothing may stay in your hand across a level change: PATCH is only
@@ -5660,7 +5679,6 @@ function levelChanged(prev, name, { chosen = false } = {}) {
   // The model view's tag gives the level left its line back (and is placed
   // again when the move lands).
   placeModelTag();
-  pointFilmChip();
   // TASTE and LEARNING draw while they show, and stop when they don't.
   if (taste) taste.setView(name);
   if (name === "evolve") {
@@ -6549,7 +6567,6 @@ async function bootBooth() {
     // Booth mode reserves the attract band's row, so the band can come and go
     // without moving anything a visitor might be reaching for.
     document.documentElement.classList.toggle("booth", booth.on);
-    pointFilmChip();
   };
   toggleBooth = () => {
     booth.setOn(!booth.on);
@@ -6951,17 +6968,12 @@ function escFloats() {
     [() => shown("lineage-pop"), () => { setLineageOpen(false); $("lineage-btn").focus(); }],
     // The scope and picture panels, never by listeners of their own: those
     // heard Esc after this chain had put PATCH's selected module down for
-    // the same press. The focus goes to ⌘K's button, which they hang off
-    // (the row that opened each is in the list, closed now).
+    // the same press. The focus goes to Find, which they hang off (the row
+    // that opened each is in the list, closed now).
     [() => panelOpen("scope-panel") || panelOpen("image-panel"), () => {
       closeScopePanel();
       closeImagePanel();
-      $("cmdk-btn").focus();
-    }],
-    // The lit lamp's job sheet: the focus back on the lamp (`setJobSheet`).
-    [jobSheetOpen, () => {
-      setJobSheet(false);
-      $("lamp-btn").focus();
+      header.home().focus();
     }],
     [() => shown("bank-tour"), () => { endBankTour(); $("bank-tour-btn").focus(); }],
     [keysPopOpen, () => {
@@ -7144,6 +7156,9 @@ document.addEventListener("keydown", (e) => {
   // Over the rack, space arms the pan drag and the audition waits for the
   // key to come back up; anywhere else it is the audition it always was.
   if (k === " ") { e.preventDefault(); if (rackSpaceDown()) return; return toggleAudition(); }
+  // What is behind one of the header's sheets keeps still: notes, the octave
+  // and Space are the instrument's, and the rest are the level's or the bank's.
+  if (e.target?.closest?.("dialog.sheet")) return;
   if (k === "[") return stepBank(-1);
   if (k === "]") return stepBank(1);
   // Global, like `[`/`]` and `1`-`5`, because the help lists it beside them.
@@ -7375,7 +7390,7 @@ function setKeysPop(open) {
   positionToastLane();
 }
 /** KEYS ⋯ stands on the keys (its bottom edge is where the stylesheet puts
- *  it) and never runs up past the menu bar: on a screen too short for its
+ *  it) and never runs up past the header: on a screen too short for its
  *  rows (a small phone on its side, with the arp's settings showing) it
  *  holds what fits and scrolls to the rest. Measured from the layout, not
  *  the box drawn, which is moving while it rises. */
@@ -7386,7 +7401,7 @@ function fitKeysPop() {
   const parent = pop.offsetParent;
   if (!parent) return;
   const bottom = parent.getBoundingClientRect().top + parent.clientTop + pop.offsetTop + pop.offsetHeight;
-  const ceiling = document.querySelector(".menubar")?.getBoundingClientRect().bottom || 0;
+  const ceiling = $("header").getBoundingClientRect().bottom;
   pop.style.maxHeight = `${Math.max(0, Math.floor(bottom - ceiling))}px`;
 }
 window.addEventListener("resize", fitKeysPop);
@@ -9695,6 +9710,7 @@ function bankScrollAsked(list) {
 }
 
 function renderBank() {
+  header.paintSheets(); // the sound in hand's stars and Save
   // Never rebuild the list out from under a rename.
   //
   // `renderBank` fires on every knob edit, rating, worker view and bred
@@ -10282,7 +10298,7 @@ function openPreset(p, el) {
 }
 
 // The bank is one tab stop, not 280. Before this, reaching the rack from the
-// menubar took ~287 Tab presses through unlabelled star buttons.
+// header took ~287 Tab presses through unlabelled star buttons.
 let bankFilter = "pool";
 let bankRows = []; // the rows the rail currently shows
 let pinBudget = [0, 0]; // [used, cap], owned by the engine and echoed here
@@ -11031,7 +11047,7 @@ function voiceEarly(json, makeup, { id = null, index = null, label }) {
   const same = !!liveTreeJson && treeSound(liveTreeJson) === treeSound(json);
   if (!same) live.setPatch(json, makeup);
   // The voices have it: in the task that asked for it, which the budget
-  // specs assert. PERFORM and the menu bar's chip follow in the same task.
+  // specs assert. PERFORM and the header's capsule follow in the same task.
   // `patched` is false when they already played this tree (uids aside) and
   // no `setPatch` ran.
   mark("voiced", { id, index, name: label, patched: !same });
@@ -11144,11 +11160,11 @@ function openingName() {
 // ⌘K's Sounds) or from an EVOLVE card (its body, ↓ patch) carries its face
 // from where it was shown to where the level you're at draws the sound
 // you're playing (PERFORM's well, a sound's mark on TASTE's map), or, where
-// the level has no place for it yet, to the sound in hand in the menu bar.
+// the level has no place for it yet, to the sound in hand in the header.
 // In the click's own task (ADR-025), as the voices take the sound (#306):
 // the face is the one the row drew, filed under the render key of the tree
 // the voices take (`knowFace`), so no render is waited for. Meanwhile the
-// hand (PERFORM's well and the menu bar's chip) keeps the face it had, and
+// hand (PERFORM's well and the header's capsule) keeps the face it had, and
 // shows the new one the frame the flight is gone: never empty, and never
 // the face twice (#522). PATCH's face at OUT is not the hand but the rack's
 // (`renderSubject`): it changes with the rack, once the engine has opened
@@ -11159,7 +11175,7 @@ let wellFaceEl = null; // PERFORM's well's slot (perform.js's `host.face`)
 let takeUpNow = null; // the sound taken up and flying: {id} or {index}, and `from`
 let handPics = []; // the hand's new pictures, decoded while the face flies
 /** The hand: the slots that show the sound the keys play, PERFORM's well
- *  and the menu bar's chip. */
+ *  and the header's capsule. */
 function handSlots() {
   return [wellFaceEl, $("inhand-face")].filter(Boolean);
 }
@@ -11227,7 +11243,7 @@ function takeUpFrom(slot, which) {
   return takeUpNow;
 }
 /** The voices have it: its face flies, if the hand is to show that face
- *  (the menu bar's chip, pointed at the tree the voices took); else, or
+ *  (the header's capsule, pointed at the tree the voices took); else, or
  *  with nowhere to fly, the hand shows what it holds at once. */
 function takeUpFly(t) {
   if (!t || takeUpNow !== t) return;
@@ -12611,7 +12627,7 @@ function metaSpans(metaEl, parts) {
 /** On a phone on its side the edit bar can want a row the head has no room
  *  for (a small one, or the keys up), and it comes with the first turn of a
  *  knob: the well keeps its height and its place under the finger, and the
- *  head goes up past the menu bar instead (`change` shows the bar or puts it
+ *  head goes up past the header instead (`change` shows the bar or puts it
  *  away; the level scrolls to the rest of the head). */
 const LOW_SCREEN = matchMedia("(max-height: 500px) and (max-width: 999px)");
 function holdWell(change, grows) {
@@ -15160,7 +15176,7 @@ function fitBox(box, animate, coMotion, whole = true) {
   // A patch wider than the well at the readable fit shows where it starts,
   // its sources and what they feed first, as anything read from left to
   // right opens at its beginning: its end is the amp and OUT, the same on
-  // every patch, and the face there is the sound in hand's in the menu bar.
+  // every patch, and the face there is the sound in hand's in the header.
   // A taller one shows its top, where the signal path runs (modulators hang
   // below it): the top of what is shown, or a branch that starts further
   // along would open a small well on bare panel, its first modules under it.
@@ -17729,8 +17745,8 @@ function renderEvolveFrom() {
 function evolveFromWhy() {
   if (evolvingFrom) {
     return evolvingFrom.stoppable
-      ? "⚡ is evolving this sound, and the menu bar shows it. ▾ has stop evolving"
-      : "⚡ is evolving this sound, and the menu bar shows it";
+      ? "⚡ is evolving this sound. It shows at the top of the screen, and ▾ has stop evolving"
+      : "⚡ is evolving this sound. It shows at the top of the screen";
   }
   if (breeding) return ZAP_WAITS_FOR_GENERATION;
   return null;
@@ -20146,10 +20162,10 @@ const NB_TOUR = [
   {
     // The bars are the model view's (hidden at rest), so the step points at
     // what brings them up, not at bars that are not there.
-    lit: () => $("model-btn"),
+    lit: () => $(COARSE ? "model-btn" : "more-btn"),
     title: "which way your taste leans",
     body:
-      `Hold <kbd>⌥</kbd>, or press <b>model</b>, and the bar on the right of a row is which way your taste leans on that module, with ` +
+      `Hold ${COARSE ? "<b>model</b>" : "<kbd>⌥</kbd>"}, and the bar on the right of a row is which way your taste leans on that module, with ` +
       `how unsure the model is. It is <b>a dash until there is evidence for it</b>, ` +
       `<b>hollow while it is still a guess</b> (the thin line, how far it could ` +
       `be off, crosses zero), and solid once it is sure. A short bar and ` +
@@ -24356,8 +24372,6 @@ function closeWarmStart(mark = true) {
   $("warmstart").classList.add("hidden");
   warmCardsSend(); // none left to measure: "teach it" or SKIP
   if (mark) setPref("auracle-warmed", "1");
-  // The film note waited for the warm start; now it can speak.
-  pointFilmChip();
 }
 
 $("warm-skip").onclick = () => {
@@ -24395,7 +24409,7 @@ $("warm-go").onclick = () => {
   if (known != null && rowOf(known)) { quietBench.add(known); openOnBench(known); }
   else if (shipped && live) {
     // Its face too, from the shipped faces the cards drew it with: the well
-    // and the menu bar's chip show it in this task (#522).
+    // and the header's capsule show it in this task (#522).
     knowPresetFace(first.name, shipped.json);
     voiceEarly(shipped.json, shipped.makeup, { index: first.index, label: first.name });
     earlyOpen.warm = true;
@@ -24485,7 +24499,7 @@ function warmStartDone(m) {
 // The films live in the guide beside the instrument (/play/ → /docs/), and so
 // does the keymap (⌘K's Keys and gestures). ⌘K's Watch ‹LEVEL› in depth is
 // the in-depth film of the level you are at, on that level's page, offered
-// only once publish.py has listed it in the film chip's data-films (a request
+// only once publish.py has listed it in …'s film row (data-films) (a request
 // asking the site whether it exists would log a 404 in every console until
 // then); its Watch the films opens the index of all of them. A local build
 // has no site around it, so it links to the published one.
@@ -24502,112 +24516,24 @@ const viewFilmHref = (v) => `${FILMS_DOCS}views/${v.page}.html#film-${v.film}`;
 const TOUR_HREF = `${FILMS_DOCS}getting-started/first-session.html#film-tour`;
 $("warm-tour").href = TOUR_HREF;
 
-// The film of the view you are in, in the menu bar. The first time you open a
-// view it says so in words ("new to PATCH? watch it in depth · 5:40"), and
-// the very first time of all, the tour; then it folds to a quiet ▶ film that
-// links the same view's film, with its length on hover. Once per view, never
-// again: a note that comes back every visit is a note people learn to close
-// without reading.
-//
-// publish.py lists the published films and their lengths in data-films, so a
-// view whose film is not out shows nothing and nothing asks the site. Quiet
-// in a film's own recording (?film, where it would be on camera) and in booth
-// mode (a link out of the instrument is a visitor walking away from it), and
-// it waits while the warm start is up rather than competing with it.
-const filmChip = $("film-chip");
+// Which films are published and how long each runs: publish.py writes them into
+// the row's data-films, so a level whose film is not out shows nothing and
+// nothing asks the site.
 const FILM_LENGTHS = (() => {
   try {
-    return JSON.parse(filmChip?.dataset.films || "{}");
+    return JSON.parse($("film-row").dataset.films || "{}");
   } catch {
     return {};
   }
 })();
-const FILM_NOTED = "auracle-film-notes";
-function filmNoted() {
-  try {
-    // PATCH's note was kept as "play", the view's name before the levels.
-    return new Set(JSON.parse(localStorage.getItem(FILM_NOTED) || "[]").map((k) => (k === "play" ? "patch" : k)));
-  } catch {
-    return new Set();
-  }
-}
-function noteFilmSeen(key) {
-  try {
-    const seen = filmNoted();
-    seen.add(key);
-    localStorage.setItem(FILM_NOTED, JSON.stringify([...seen]));
-  } catch { /* storage can throw (private windows); the note just returns */ }
-}
-const hasFilm = (f) => Object.prototype.hasOwnProperty.call(FILM_LENGTHS, f);
-// Until the warm start is answered or skipped, the chip keeps quiet. For a
-// newcomer the instrument is on screen for a moment before the warm start
-// comes up over it (it waits for the pool), and a note spoken then is gone
-// behind the dialog before anyone reads it.
-function warmUnresolved() {
-  if (!$("warmstart").classList.contains("hidden")) return true;
-  try {
-    return !localStorage.getItem("auracle-warmed") && !localStorage.getItem("auracle-warm-deferred");
-  } catch {
-    return false;
-  }
-}
-// The tour is for someone new: offered once to a player whose first session
-// this is, never as "new here?" to someone who has been playing for weeks.
-const filmNewcomer = warmUnresolved();
-let filmSaying = null; // what the open note is about: "tour", a view, or null
-let filmSaidAt = 0;
-let filmFoldTimer = null;
-function foldFilmChip() {
-  clearTimeout(filmFoldTimer);
-  filmSaying = null;
-  filmChip.classList.remove("open");
+/** The film of the level you're at, for its row in … and ⌘K's, or null: not
+ *  out, or in a film's own recording (?film, where it would be on camera) or
+ *  booth mode (a link out of the instrument is a visitor walking away). */
+function levelFilm() {
   const v = VIEW_FILMS[currentView];
-  if (!v) return;
-  $("fc-link").href = viewFilmHref(v);
-  $("fc-text").textContent = "film";
+  if (!v || !Object.hasOwn(FILM_LENGTHS, v.film) || new URLSearchParams(location.search).has("film") || booth?.on) return null;
+  return { label: `Watch ${v.name} in depth`, length: FILM_LENGTHS[v.film], href: viewFilmHref(v) };
 }
-function pointFilmChip() {
-  if (!filmChip) return;
-  const v = VIEW_FILMS[currentView];
-  if (!v || !hasFilm(v.film) || new URLSearchParams(location.search).has("film") || booth?.on) {
-    clearTimeout(filmFoldTimer);
-    filmChip.classList.add("hidden");
-    filmChip.classList.remove("open");
-    return;
-  }
-  filmChip.classList.remove("hidden");
-  $("fc-link").title = `Watch ${v.name} in depth · ${FILM_LENGTHS[v.film]} (opens in the guide)`;
-  // The tour's note is about the whole instrument, so it outlasts the switch
-  // to PERFORM that follows the warm start, and gives way only to a view the
-  // player chose; a view's note is about that view.
-  if (filmSaying === "tour" && filmChip.classList.contains("open") && viewChosenAt < filmSaidAt) return;
-  const seen = filmNoted();
-  // The lead ("new here?") is the first words to go when the bar is narrow.
-  const say = warmUnresolved() ? null
-    : filmNewcomer && hasFilm("tour") && !seen.has("tour")
-      ? { key: "tour", href: TOUR_HREF, lead: "new here?", text: `take the tour · ${FILM_LENGTHS.tour}` }
-      : !seen.has(currentView)
-        ? { key: currentView, href: viewFilmHref(v), lead: `new to ${v.name}?`, text: `watch ${v.name} in depth · ${FILM_LENGTHS[v.film]}` }
-        : null;
-  if (!say) {
-    foldFilmChip();
-    return;
-  }
-  noteFilmSeen(say.key);
-  filmSaying = say.key;
-  filmSaidAt = performance.now();
-  $("fc-link").href = say.href;
-  const lead = document.createElement("span");
-  lead.className = "fc-lead";
-  lead.textContent = `${say.lead} `;
-  $("fc-text").replaceChildren(lead, say.text);
-  filmChip.classList.add("open");
-  clearTimeout(filmFoldTimer);
-  filmFoldTimer = setTimeout(foldFilmChip, 15_000);
-}
-$("fc-close").onclick = foldFilmChip;
-// Opened in a new tab: the note has done its job here.
-$("fc-link").addEventListener("click", () => setTimeout(foldFilmChip, 0));
 // Each platform's own keys (www/brand/voice.md): the markup writes chords
 // with the Mac's symbols (⌘K's button, a tooltip), and off
 // Apple platforms they read Ctrl, Alt and Shift. They used to read ⌘
@@ -25102,20 +25028,24 @@ shell.cmd({
   when: () => !!booth?.on,
   run: () => boothResetVisitor(),
 });
+shell.cmd({
+  id: "plain",
+  label: "Plain controls",
+  title: "Draw the buttons that float solid, with nothing showing through them",
+  hint: () => (plainControls() ? "on" : ""),
+  when: () => canGlass(),
+  run: () => setPlainControls(!plainControls()),
+});
 shell.cmd({ id: "keys-guide", label: "Keys and gestures", hint: "↗", run: () => openOut(`${FILMS_DOCS}keyboard.html`) });
 shell.cmd({ id: "films", label: "Watch the films", hint: "↗", run: () => openOut(`${FILMS_DOCS}films.html`) });
-// The film of the level you're at, where it is published, as the film chip
-// links it (and hidden where the chip is: on film, in booth mode).
+// The film of the level you're at, where it is published, as … links it.
 shell.cmd({
   id: "level-film",
-  label: () => `Watch ${VIEW_FILMS[currentView]?.name} in depth`,
-  hint: () => `${FILM_LENGTHS[VIEW_FILMS[currentView]?.film] || ""} ↗`,
+  label: () => levelFilm()?.label,
+  hint: () => `${levelFilm()?.length} ↗`,
   icon: "▶",
-  when: () => {
-    const v = VIEW_FILMS[currentView];
-    return !!v && hasFilm(v.film) && !new URLSearchParams(location.search).has("film") && !booth?.on;
-  },
-  run: () => openOut(viewFilmHref(VIEW_FILMS[currentView])),
+  when: () => !!levelFilm(),
+  run: () => openOut(levelFilm().href),
 });
 
 // PERFORM: its pads (ADR-018) and what its buttons open, through perform.js.

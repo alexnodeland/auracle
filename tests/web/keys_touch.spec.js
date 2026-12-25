@@ -31,7 +31,7 @@
 //   body text). Every control in it is at least 44 px tall, the arp's
 //   settings too (GLIDE's fader was 26 px). With the arp's settings
 //   showing, a row more (a control and the gap above it) still fits
-//   between the sheet's top and the menu bar.
+//   between the sheet's top and the header.
 // - On a phone on its side (844 × 390) the drawer keeps one row of one
 //   octave, eight white keys, and a white key is at least 44 px wide. SPAN
 //   offers that octave alone.
@@ -105,7 +105,7 @@
 // It runs in Chromium and in Firefox (AURACLE_BROWSER=firefox), where a
 // touch screen without Playwright's mobile mode, which Firefox refuses, is
 // enough for `pointer: coarse`.
-const { test, expect, openKeys, commandRow, notch } = require("./fixtures");
+const { test, expect, openKeys, commandRow, openFind, notch } = require("./fixtures");
 const { UNDER_A_FINGER } = require("./button_sizes");
 const { pressed } = require("./pressed");
 const { recordNotes, notesPlayed } = require("./keys_page");
@@ -162,7 +162,7 @@ const SHEET = () => {
   return {
     pop: { left: p.left, right: p.right, top: p.top, bottom: p.bottom },
     bar: { left: bar.left, right: bar.right, top: bar.top },
-    menubar: box(document.querySelector(".menubar")).bottom,
+    header: box(document.getElementById("header")).bottom,
     modeTops: modes.map((r) => Math.round(r.top)),
     modesSpan: { left: modes[0].left - p.left, right: p.right - modes[3].right },
     padding: parseFloat(getComputedStyle(pop).paddingLeft),
@@ -316,13 +316,13 @@ for (const [width, height] of [[390, 844], [375, 667], [360, 640]]) {
       expect(await page.evaluate(SPAN_OFFERS), "SPAN's offers").toEqual(ONE_OCTAVE);
       await expect(page.locator("#key-span")).toHaveValue("12");
       // With the arp's settings showing, every one a finger tall, and a row
-      // more fits between the sheet and the menu bar.
+      // more fits between the sheet and the header.
       await page.locator("#arp-btn").tap();
       await expect(page.locator("#arp-ctl")).toBeVisible();
       const arp = await page.evaluate(SHEET);
       expect(arp.arpShown).toBe(true);
       expect(await shortInKeys(page), "what in KEYS ⋯ a finger has too little of, the arp's settings showing").toEqual([]);
-      expect(arp.pop.top - arp.menubar, "room over KEYS ⋯ for a row more").toBeGreaterThanOrEqual(44 + 8);
+      expect(arp.pop.top - arp.header, "room over KEYS ⋯ for a row more").toBeGreaterThanOrEqual(44 + 8);
     });
   });
 }
@@ -375,7 +375,7 @@ for (const [width, height, whites, what, drawer] of [[360, 640, 8, "a phone held
 test.describe("a phone on its side, 844 × 390", () => {
   test.use(phone(844, 390));
 
-  test("on its side the keys' drawer keeps one row and a white key is a finger wide, KEYS ⋯ standing under the menu bar with the arp's settings", async ({ page, app }) => {
+  test("on its side the keys' drawer keeps one row and a white key is a finger wide, KEYS ⋯ standing under the header with the arp's settings", async ({ page, app }) => {
     await app.boot();
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
@@ -391,7 +391,7 @@ test.describe("a phone on its side, 844 × 390", () => {
     await page.locator("#arp-btn").tap();
     await expect(page.locator("#arp-ctl")).toBeVisible();
     const s = await sheetUp(page);
-    expect(s.pop.top, "KEYS ⋯ under the menu bar").toBeGreaterThanOrEqual(s.menubar);
+    expect(s.pop.top, "KEYS ⋯ under the header").toBeGreaterThanOrEqual(s.header);
     expect(await shortInKeys(page), "what in KEYS ⋯ a finger has too little of").toEqual([]);
   });
 });
@@ -804,7 +804,7 @@ test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
     await expect(tall).toHaveAttribute("aria-pressed", "false");
     await app.toast(/^Taller keys need a taller screen\.$/, { since, timeout: 20_000 });
     // ⌘K's list names it by the same words, and not as it does elsewhere.
-    await page.locator("#cmdk-btn").tap();
+    await openFind(page);
     await page.locator("#cmdk-input").fill("Taller key");
     await expect(commandRow(page, TALL_NO_ROOM)).toHaveCount(1);
     await expect(commandRow(page, "Taller keybed, for fingers rather than a mouse")).toHaveCount(0);
@@ -817,7 +817,7 @@ test.describe("⇕ TALL on a phone on its side, 844 × 390", () => {
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
     const before = await keybedDrawn(page);
-    await page.locator("#cmdk-btn").tap();
+    await openFind(page);
     await page.locator("#cmdk-input").fill("Taller key");
     await commandRow(page, TALL_NO_ROOM).tap();
     const tall = page.locator("#bigkeys-btn");
@@ -836,7 +836,7 @@ test.describe("⌘K's SPAN on a phone on its side, 667 × 375", () => {
     await app.boot();
     const label = "How much of the keybed to show: fewer octaves, wider keys";
     const hint = async () => {
-      await page.locator("#cmdk-btn").tap();
+      await openFind(page);
       await expect(page.locator("#cmdk")).toBeVisible();
       await page.locator("#cmdk-input").fill(label);
       const row = commandRow(page, label);

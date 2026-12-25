@@ -18,6 +18,8 @@
 // - ▲ octave redraws the keys under the held finger: its note goes on, a
 //   wobble of the finger strikes nothing, and off the keys it plays on, as it
 //   does with no octave between, until the finger lifts.
+// - The header's sheet of the sound in hand opens over the page to a second
+//   finger, and takes its stars, while the note goes on until its finger lifts.
 // - Nothing is pressed by a finger that slid off, or by one still while the
 //   other scrolls; and a long press on EVOLVE's card shows the model view, as
 //   it does alone, and does not choose the card.
@@ -166,6 +168,19 @@ for (const [size, viewport] of SIZES) {
       await s.silent();
     });
 
+    test(`with a key held on ${size}, the sound's sheet opens to a second finger and takes its stars, and the note ends with its own finger`, async ({ page, app }) => {
+      const s = await open(page, app, "perform"), four = page.locator('#sound-stars [data-stars="4"]');
+      await s.hold();
+      await s.finger.tap(2, page.locator("#sound-btn"));
+      await expect(page.locator("#sound-sheet")).toBeVisible();
+      await s.finger.tap(2, four);
+      await expect(four).toHaveAttribute("aria-pressed", "true");
+      expect(await s.quietest(), "the note goes on under the sheet").toBeGreaterThan(HEARD);
+      await s.finger.up(1);
+      await s.silent();
+      await expect(page.locator("#sound-sheet")).toBeVisible();
+    });
+
     test(`two buttons pressed at once on ${size} both answer, and one pressed before a key does too`, async ({ page, app }) => {
       const s = await open(page, app, "perform"), pop = page.locator("#keys-pop"), oct = page.locator("#oct-label");
       await s.finger.down(1, page.locator("#oct-up"));
@@ -209,7 +224,7 @@ for (const [size, viewport] of SIZES) {
       await s.finger.move(2, 0, -60);
       await s.finger.up(2);
       await s.finger.up(1);
-      await s.finger.down(1, page.locator("#menubar, .menubar"));
+      await s.finger.down(1, page.locator("#header"));
       await s.finger.down(2, up);
       for (let i = 0; i < 4; i++) await s.finger.move(1, 0, 8);
       await s.finger.up(2);

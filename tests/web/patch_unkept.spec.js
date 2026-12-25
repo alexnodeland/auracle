@@ -5,7 +5,7 @@
 // - An edit is saved as it lands, on a page still up and with no word from the
 //   engine, so the page reloaded there and then (inside the autosave's 2.5 s)
 //   opens the sound it is an edit of, with the edit on the bench: the same
-//   tree, the edit bar up with one change, the menu bar's "(edited)", a lock on
+//   tree, the edit bar up with one change, the header's "(edited)", a lock on
 //   a module the edit added, and ↺ going back to the sound as it was opened.
 // - A knob dragged is written once, as it is let go. A lock set on the edit is
 //   written as the page goes, a reload included (but in WebKit).

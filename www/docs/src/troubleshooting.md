@@ -9,7 +9,7 @@ Check in this order:
 
 1. **The pool is still filling.** Boot renders 40 sounds, and the first pair
    is dealt at eight; the rest arrive while you play.
-2. **No sound is open.** The menu bar says *no sound*, and PATCH *no sound open*. Click a row in the bank.
+2. **No sound is open.** The header says *no sound*, and PATCH *no sound open*. Click a row in the bank.
 3. **The browser hasn’t allowed audio yet.** Browsers need a gesture before
    they start audio. Click anywhere, or press a key.
 4. **The sound is muted because it failed its check.** A pinned strip says so,

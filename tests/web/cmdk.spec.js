@@ -35,7 +35,7 @@
 //   your taste…, Show measurements, Booth mode, Keys and gestures, Watch the
 //   films), and so is every setting KEYS ⋯ holds; Show measurements and
 //   Booth mode keep the ⋯ items' tooltips; a setting says *on*, the
-//   scope's and the picture's panels open whole under the menu bar (they hung
+//   scope's and the picture's panels open whole under the header (they hung
 //   inside it, which clips them) and stand under the list's scrim when it
 //   opens over them, and a level's own run as their
 //   controls do (Freeze Wander freezes WANDER; How the catalog works opens
@@ -50,7 +50,7 @@
 //   since ? away from BRIGHT is the list's.
 const fs = require("fs");
 const path = require("path");
-const { test, expect, goLevel, bankTab, commandRow, runCommand, listWhole, PERFORM_SEED } = require("./fixtures");
+const { test, expect, goLevel, bankTab, commandRow, modelView, openFind, runCommand, listWhole, PERFORM_SEED } = require("./fixtures");
 const patchPage = require("./patch_page.js");
 
 // The faces the app ships for the presets (`make preset-faces`), by the key the
@@ -288,9 +288,9 @@ test("typing ranks a label's start first, ↵ runs the row chosen, and with noth
 
 test("Esc closes the list and gives the focus back, and ends nothing behind it", async ({ page, app }) => {
   await app.boot();
-  // A tapped model view, and the focus on MODEL as the keyboard left it.
-  await page.locator("#model-btn").focus();
-  await page.keyboard.press("Enter");
+  // A kept model view, and the focus on … as the keyboard left it.
+  await modelView(page);
+  await page.locator("#more-btn").focus();
   await expect(page.locator("body")).toHaveClass(/\bmodel-view\b/);
   await page.keyboard.press("Meta+k");
   await expect(field(page)).toBeFocused();
@@ -307,10 +307,10 @@ test("Esc closes the list and gives the focus back, and ends nothing behind it",
   await expect(foot.last()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(list(page)).toBeHidden();
-  await expect(page.locator("#model-btn")).toBeFocused();
+  await expect(page.locator("#more-btn")).toBeFocused();
   await expect(page.locator("body"), "the press that closed the list left the model view up").toHaveClass(/\bmodel-view\b/);
   // Opened with a click, it leaves no focus behind it (Space then plays).
-  await page.locator("#cmdk-btn").click();
+  await openFind(page);
   await expect(field(page)).toBeFocused();
   await page.locator("#cmdk-scrim").click({ position: { x: 5, y: 5 } });
   await expect(list(page)).toBeHidden();
@@ -419,7 +419,7 @@ test("every item the ⋯ menu held, and every setting in KEYS ⋯, is a command"
   await expect(options(page).first().locator(".cmdk-hint")).toHaveText("on");
   await page.keyboard.press("Enter");
   await expect(page.locator("#hold-btn")).toHaveAttribute("aria-pressed", "false");
-  // A panel a command opens takes the focus, whole under the menu bar: it
+  // A panel a command opens takes the focus, whole under the header: it
   // hung inside the bar, which clips to its one row, and taking the focus
   // scrolled the bar's own contents out of place.
   for (const [label, panel, first] of [["Scope & analyzer…", "#scope-panel", "#sp-mode"], ["Download as a picture…", "#image-panel", "#ix-scope"]]) {
@@ -430,7 +430,7 @@ test("every item the ⋯ menu held, and every setting in KEYS ⋯, is a command"
       const r = document.querySelector(sel).getBoundingClientRect();
       return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(sel);
     }, panel), `${panel} is what is under the point at its center`).toBe(true);
-    await expect.poll(() => page.evaluate(() => document.querySelector(".menubar").scrollTop)).toBe(0);
+    await expect.poll(() => page.evaluate(() => document.getElementById("header").scrollTop)).toBe(0);
     // Left open, it stands under the list's scrim when ⌘K opens: a click
     // there is the scrim's, not one on the panel's fields.
     await page.keyboard.press("Meta+k");

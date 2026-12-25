@@ -163,7 +163,7 @@ read from the engine:
 > It is allowed one more style for every 20 things it learns from, up to 5. It
 > rates a sound by the style that likes it most.
 
-“Things it learns from” are what **TAUGHT** counts: picks, stars and cuts.
+“Things it learns from” are what **Taught** counts: picks, stars and cuts.
 The [reference](../../reference/taste/utility.html) goes further.
 
 ## In ⌘K

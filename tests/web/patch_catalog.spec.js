@@ -346,8 +346,7 @@ test("which way your taste leans on a module shows under the model view only, in
   expect(card.x).toBeGreaterThanOrEqual(cat.x + cat.width);
   expect(card.x).toBeLessThan(cat.x + cat.width + 40);
   // MODEL on: the lean is there.
-  await page.locator("#model-btn").click();
-  await expect(page.locator("body")).toHaveClass(/\bmodel-view\b/);
+  await modelView(page);
   await page.locator('#nb-groups .nb-item[data-kind="chorus"]').hover();
   await expect(page.locator("#pt-read .sd-model")).toBeVisible();
 });

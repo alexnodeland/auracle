@@ -10,7 +10,7 @@
 //   PATCH, TASTE, LEARNING, then EVOLVE and KEYS), each stop's name printed
 //   whole under its icon, and a tap on one goes there.
 //   At every level nothing scrolls the page sideways, the level itself
-//   scrolls no wider than the screen, the menu bar cuts nothing, and each of
+//   scrolls no wider than the screen, the header cuts nothing, and each of
 //   LEARNING's panels holds what it draws (its map ran over the two under it).
 // - The bank is a sheet there: BANK opens it (from the keyboard, the focus
 //   goes into its list), and the scrim, Esc and a sound chosen in it put it
@@ -38,7 +38,7 @@
 //   there; with a mouse (1440 × 900) they print every one.
 // - With the keys up on a small phone on its side, or one with Safari's bars
 //   showing (667 × 375, 640 × 360, 874 × 330, 667 × 331, 568 × 320), every
-//   stop of the cross is 44 px, between the menu bar and the drawer, over no
+//   stop of the cross is 44 px, between the header and the drawer, over no
 //   other and clear of the level, and KEYS there still puts the keys away;
 //   and EVOLVE's PLAY and PICK are never under their wells.
 // - On a phone on its side the forecast after a pick (*it guessed …*) is whole
@@ -75,7 +75,7 @@ const pressToFrame = (page, id) => page.evaluate((id) => new Promise((done) => {
 }), id);
 
 /** What runs past the screen at the level shown: the page sideways, the
- *  level wider than itself, the menu bar's row (it clips what does not fit),
+ *  level wider than itself, the header's row (it clips what does not fit),
  *  and a name in the bar along the bottom cut short. Empty when nothing. */
 const PAST_THE_EDGE = () => {
   const out = [];
@@ -83,8 +83,8 @@ const PAST_THE_EDGE = () => {
   if (doc.scrollWidth > window.innerWidth) out.push(`the page scrolls sideways: ${doc.scrollWidth} in ${window.innerWidth}`);
   const view = document.querySelector("section.view.on");
   if (view.scrollWidth > view.clientWidth + 1) out.push(`${view.id} is ${view.scrollWidth} wide in ${view.clientWidth}`);
-  const bar = document.querySelector(".menubar");
-  if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the menu bar holds ${bar.scrollWidth} in ${bar.clientWidth}`);
+  const bar = document.getElementById("header");
+  if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the header holds ${bar.scrollWidth} in ${bar.clientWidth}`);
   // A panel holds what it draws: LEARNING's map once ran over the two
   // panels under it, its own squeezed to the screen's height.
   for (const panel of view.querySelectorAll(".md-panel")) {
@@ -445,7 +445,7 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
 }
 
 // With the keys up a short screen has less height than the cross's stops
-// and the lines between them: its top stop stood over the menu bar's search
+// and the lines between them: its top stop stood over the header's search
 // button (13 of its 44 px at 640 × 360) and KEYS over the drawer. At 874 × 330
 // and 667 × 331 (an iPhone's in Safari, its bars showing) and 568 × 320 it has
 // less than the five stops alone, and KEYS stands beside PATCH.
@@ -453,7 +453,7 @@ for (const [width, height] of [[667, 375], [640, 360], [874, 330], [667, 331], [
   test.describe(`a small phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
-    test(`with the keys up at ${width} × ${height} the cross stands between the menu bar and the drawer, each stop a finger's size`, async ({ page, app }) => {
+    test(`with the keys up at ${width} × ${height} the cross stands between the header and the drawer, each stop a finger's size`, async ({ page, app }) => {
       await app.boot();
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
@@ -461,10 +461,10 @@ for (const [width, height] of [[667, 375], [640, 360], [874, 330], [667, 331], [
       const at = await page.evaluate(() => {
         const box = (el) => el.getBoundingClientRect();
         const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].map((el) => ({ name: el.dataset.level || "keys", ...box(el).toJSON() }));
-        return { bar: box(document.querySelector(".menubar")).bottom, drawer: box(document.getElementById("keybar")).top, stops };
+        return { bar: box(document.getElementById("header")).bottom, drawer: box(document.getElementById("keybar")).top, stops };
       });
       for (const s of at.stops) {
-        expect(s.top, `${s.name}, under the menu bar`).toBeGreaterThanOrEqual(at.bar - 0.5);
+        expect(s.top, `${s.name}, under the header`).toBeGreaterThanOrEqual(at.bar - 0.5);
         expect(s.bottom, `${s.name}, over the drawer`).toBeLessThanOrEqual(at.drawer + 0.5);
         expect(Math.min(s.width, s.height), `${s.name}, a finger's size`).toBeGreaterThanOrEqual(44);
       }

@@ -155,16 +155,16 @@ def main():
     fill_landing(reg)
     fill_readme(reg)
     unhide_app_links(reg)
-    fill_film_chip(reg)
+    fill_film_row(reg)
 
 
 def write_docs_page(reg):
     # Say what the films on the page are, not what the set will be: the
     # walkthroughs' clause only once one is published (the tour and the
-    # views' films are recordings of the app too), and the app's film chip
+    # views' films are recordings of the app too), and the app's film row
     # only once a view has its film.
-    walks = any(f in reg for f in dict(GROUPS)["Playing it"] + CHIP_FILMS)
-    views = any(f in reg for f in CHIP_FILMS if f != "tour")
+    walks = any(f in reg for f in dict(GROUPS)["Playing it"] + ["tour", *LEVEL_FILMS])
+    views = any(f in reg for f in LEVEL_FILMS)
     out = [
         "# Films",
         "",
@@ -180,8 +180,8 @@ def write_docs_page(reg):
     ]
     if views:
         out += [
-            "In the app, **▶ film** in the menu bar opens the film of the view you are",
-            "in. The first time you open a view, it says so.",
+            "In the app, the **⋯** menu at the end of the header has the film of the level",
+            "you're at, and so does ⌘K.",
             "",
         ]
     for group, films in GROUPS:
@@ -441,7 +441,7 @@ def fill_readme(reg):
 # The app's link to a film, and the film it needs before it leads anywhere:
 # the warm start's "new here? take the tour". ⌘K's Watch the films and Watch
 # ‹LEVEL› in depth are commands, not links in the page: the second reads the
-# film chip's data-films (`fill_film_chip`, below), as the chip does.
+# film row's data-films (`fill_film_row`, below), as the row does.
 APP_LINKS = {"warm-tour": "tour"}
 
 
@@ -468,29 +468,27 @@ def unhide_app_links(reg):
         print(f"  {os.path.relpath(APP, ROOT)}: film links shown")
 
 
-# The menu bar's film chip (main.js, pointFilmChip): the tour on a first
-# visit, then each view's own film. It reads which are published, and how
-# long each runs, from data-films, so it never links a film that isn't out.
-CHIP_FILMS = ["tour", "view-perform", "view-patch", "view-evolve", "view-taste"]
+# The row for the level's own film, in the header's … menu (main.js,
+# levelFilm). It reads which films are published, and how long each runs, from
+# data-films, and shows itself where there is one, so it never links a film
+# that isn't out.
+LEVEL_FILMS = ["view-perform", "view-patch", "view-evolve", "view-taste"]
 
 
-def fill_film_chip(reg):
-    """Write the published chip films' lengths into the app's film chip and
-    un-hide it once any view has its film."""
+def fill_film_row(reg):
+    """Write the published level films' lengths into the app's film row."""
     if not os.path.exists(APP):
         return
     text = open(APP).read()
-    m = re.search(r'<div class="([^"]*)" id="film-chip" data-films="[^"]*"', text)
+    m = re.search(r'(id="film-row" data-films=")[^"]*"', text)
     if not m:
-        return
-    lengths = {f: fmt(reg[f]["duration"]) for f in CHIP_FILMS if f in reg}
-    shown = any(f != "tour" for f in lengths)
-    cls = " ".join(w for w in m.group(1).split() if not (shown and w == "hidden"))
+        raise SystemExit(f"{os.path.relpath(APP, ROOT)} has no film row (id=\"film-row\" data-films=…) to fill")
+    lengths = {f: fmt(reg[f]["duration"]) for f in LEVEL_FILMS if f in reg}
     attr = html.escape(json.dumps(lengths, separators=(",", ":")), quote=True)
-    new = text[: m.start()] + f'<div class="{cls}" id="film-chip" data-films="{attr}"' + text[m.end():]
+    new = text[: m.start()] + m.group(1) + attr + '"' + text[m.end():]
     if new != text:
         open(APP, "w").write(new)
-        print(f"  {os.path.relpath(APP, ROOT)}: film chip lists {', '.join(lengths) or 'nothing'}")
+        print(f"  {os.path.relpath(APP, ROOT)}: film row lists {', '.join(lengths) or 'nothing'}")
 
 
 if __name__ == "__main__":

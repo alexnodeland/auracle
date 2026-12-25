@@ -24,7 +24,7 @@ every sound.</figcaption>
    A and B. Press again to stop.
 2. Click a card’s body to play that sound live on the keys, when the phrase
    doesn’t tell two sounds apart. Its face flies from the card to the sound
-   in hand in the menu bar.
+   in hand in the header.
 3. Press <kbd>←</kbd> or <kbd>→</kbd> (or **PICK A**, **PICK B**) for the one
    you’d reach for.
 4. Press **ANOTHER PAIR** (<kbd>N</kbd>) to deal a new pair without picking.
@@ -35,8 +35,8 @@ together, and a low C3 with a long release. The same phrase is what makes two
 sounds comparable, and [the reference says why each part is
 there](../../reference/audition/phrase.html).
 
-A pick counts the moment you make it: **TAUGHT** in the menu bar and the pips
-move at once. It is for the pair that was up when you pressed, so both
+A pick counts the moment you make it: the pips move at once, and **Taught**,
+in the header’s **⋯**, counts it. It is for the pair that was up when you pressed, so both
 **PICK**s pressed at once, or a double-click on one, make one pick and never
 touch the next pair. For seven seconds you can take it back, with <kbd>⌘Z</kbd>
 (Ctrl Z) or **NOT WHAT I MEANT** on its toast (*Picked Glass Pad over Soft
@@ -92,7 +92,7 @@ ring says your press was taken, and the phrase plays the moment the audio
 arrives. In the well’s corner, **⇄ CIRCUIT** flips the face to the patch’s
 modules (and back, **⇄ FACE**), and **↓ PATCH** opens the sound in
 [PATCH](./play.md) without picking, its face flying from the card to the
-sound in hand in the menu bar as you go. (On a phone held upright and under
+sound in hand in the header as you go. (On a phone held upright and under
 360 pixels wide, or with larger text, each arrow stands over its word.) Hold <kbd>⌥</kbd> for [the model
 view](../reading-the-model.md#the-model-view) and each card also shows the
 style that rates it highest, and the card the model favours says so before
@@ -197,11 +197,9 @@ make meanwhile are folded into it when it lands. On a computer with no render
 workers the engine does the refit itself, after the pair’s sounds, and
 anything you ask for while it runs waits for it.
 
-While a refit runs, the job slot in the menu bar says *refitting your taste
-map…*, and the amber lamp after the wordmark is lit (where a desktop’s menu
-bar is short, what the level is makes way for the words; on a phone, with no
-room in the menu bar for the words, the lamp alone, and a tap on it says
-them). The reference has [the fit and the
+While a refit runs, the job slot in the header says *refitting your taste
+map…*, and the amber lamp is lit (on a phone held upright, the lamp alone, and
+a tap on the sound’s name shows the words). The reference has [the fit and the
 reweighting](../../reference/taste/posterior.html) and [how pairs are
 dealt](../../reference/search/acquisition.html).
 ```
@@ -220,12 +218,11 @@ dealt](../../reference/search/acquisition.html).
 says each walk as it comes back, and what came of it: **WALK 3 OF 10**
 *joined the pool*, *rated below the pool*, *already in the pool*, *came back
 unchanged*, or *couldn’t start* (under the count on a phone). It keeps one
-size from the press to the generation’s end. The job slot in the menu bar
+size from the press to the generation’s end. The job slot in the header
 shows it at every level: the walks with the time left (*⚡ breeding 3/10 ·
-about 40 s*) and **STOP**, or *⚡ 3/10* and **STOP** where the menu bar has
-less room. On a phone held upright it is ⚡ alone (on one 320 px wide, the
-lamp alone), with no **STOP**: a tap on the lit lamp after the wordmark shows
-the words and **STOP**, and **EVOLVE POOL**’s **STOP** is there too.
+about 40 s*) and **Stop**, *⚡ 3/10* and **Stop** where the header has less
+room, or on a phone held upright ⚡ and **Stop**, where a tap on the sound’s
+name shows the words.
 **GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will

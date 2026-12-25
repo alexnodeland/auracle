@@ -572,8 +572,8 @@ get smoother, and one with no tail can’t get closer.
 
 ### Which way your taste leans
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms), or press and hold **MODEL** in
-the menu bar, and each control shows which way your taste leans along it,
+Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and hold
+**MODEL** in the header, and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in
 the model’s words (on a phone on its side, under six controls in a row, on

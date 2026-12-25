@@ -81,9 +81,9 @@ something relative to the scaling that produced it, so a log without its
 standardizer has lost its units. The log is the source; the model can be
 fitted again from it.
 
-The job slot in the menu bar says *Downloading your taste…*, with the lamp
-lit (on a phone, with no room in the menu bar for the words, the lamp
-alone, and a tap on it says them), from the moment you choose it until the file is ready. Then a toast
+The job slot in the header says *Downloading your taste…*, with the lamp
+lit (on a phone held upright, the lamp alone, and a tap on the sound’s name
+shows the words), from the moment you choose it until the file is ready. Then a toast
 counts what it holds: *Downloaded your taste
 (auracle-profile.json): 52 picks, 4 stars, and 2 cuts.*
 

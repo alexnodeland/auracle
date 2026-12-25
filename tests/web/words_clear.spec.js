@@ -55,7 +55,7 @@ const PHONES = ["a phone held upright", "a phone on its side"];
 
 /** One level at the size the page has: what is wrong in each state it is
  *  looked at in, under the state's name. On a phone, with the keys up too;
- *  the model view is turned with them down, as MODEL is in the menu bar. */
+ *  the model view is turned with them down, as MODEL is in the header. */
 async function looks(page, { level, except }, phone) {
   const seen = {};
   const look = async (state, panned = false) => {

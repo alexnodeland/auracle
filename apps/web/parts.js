@@ -187,3 +187,14 @@ export function openSheet(dialog, from) {
 export function canGlass(css = globalThis.CSS) {
   return !!css?.supports?.("(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))");
 }
+
+/** *Plain controls*, a setting in ⌘K, kept: whether the page is drawn without
+ *  glass, and the choice. index.html reads what is kept as it draws the first
+ *  frame, and what stands for a choice not made yet (plain in Firefox, RFC-012). */
+export const plainControls = () => !document.documentElement.classList.contains("glass");
+export function setPlainControls(on) {
+  document.documentElement.classList.toggle("glass", !on && canGlass());
+  try {
+    localStorage.setItem("auracle-plain", on ? "1" : "0");
+  } catch { /* private windows can throw; the choice then lasts the visit */ }
+}

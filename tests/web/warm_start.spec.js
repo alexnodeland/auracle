@@ -7,7 +7,7 @@
 // one, so the first card clicked read "teach it" with nothing marked, and
 // TEACH IT taught the last deal's three again.
 //
-// TEACH IT points PERFORM's well and the menu bar's chip at the first
+// TEACH IT points PERFORM's well and the header's chip at the first
 // pick's face in the press's own task, from the presets' faces the app
 // ships (the ones the cards were drawn with), and each shows it once its
 // picture is decoded, the face it had in place until then: they were empty
@@ -165,10 +165,10 @@ const SHIPPED = JSON.parse(fs.readFileSync(path.join(__dirname, "../../apps/web/
 const SHIPPED_KEY = new Map(SHIPPED.presets.map((p) => [p.name, `${SHIPPED.ns}/${p.key}`]));
 
 // In the page: press TEACH IT and read, in the press's own task, the face
-// PERFORM's well and the menu bar's chip are pointed at (the render key of
+// PERFORM's well and the header's chip are pointed at (the render key of
 // the picture each slot is to show, its `data-drawn`, set as the slot is
 // pointed, before the picture is decoded and shown; null with no picture)
-// and the name in the menu bar, and before it, with the picture each slot
+// and the name in the header, and before it, with the picture each slot
 // showed (its `src`). Then every animation frame, until
 // `window.__teachWatch.stop()`, count the frames either slot shows no
 // picture whole (none, or one not decoded yet), and say the first: its
@@ -247,7 +247,7 @@ test("the warm start run again starts with no card picked and teaches the three 
   await expect(page.locator("#duel-count")).toHaveText("36");
 });
 
-test("TEACH IT points the well and the menu bar's chip at the first pick's face in the press's own task, shows it once decoded, and neither is empty after", async ({ page, app }) => {
+test("TEACH IT points the well and the header's chip at the first pick's face in the press's own task, shows it once decoded, and neither is empty after", async ({ page, app }) => {
   await app.boot({ warmed: false });
   await app.engine((timeout) => expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/, { timeout }));
   const cards = page.locator(".warm-cell .warm-item");

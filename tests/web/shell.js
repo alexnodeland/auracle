@@ -1,5 +1,5 @@
 // The shell's ways in, for the specs (Plan-008): the level rail, KEYS ⋯, the
-// bank's tabs, the model view, PATCH's catalog and ⌘K's list. They use the
+// bank's tabs, the model view, PATCH's catalog and ⌘K's list, and the header's sheets. They use the
 // app's own hooks (the rail's `aria-current`, KEYS ⋯'s popover, the tabs'
 // `aria-selected`, `body.model-view`, the list's options), never a
 // test-only attribute.
@@ -50,12 +50,35 @@ async function bankTab(page, bank) {
   await expect(tab).toHaveAttribute("aria-selected", "true");
 }
 
-/** Turn the model view on (or off) with a tap on MODEL, and wait until the
- *  page says so (`body.model-view`). */
+/** Press MODEL: the header's own button on a touch screen, and with a mouse the
+ *  row in … */
+async function pressModel(page) {
+  const model = page.locator("#model-btn");
+  if (await model.isVisible()) return model.click();
+  await openMore(page);
+  await page.locator("#more-model").click();
+  await expect(page.locator("#more-sheet")).toBeHidden();
+}
+
+/** Open the place's … menu, or the sheet of the sound in hand; a no-op when it
+ *  is open. */
+async function openMore(page) {
+  const sheet = page.locator("#more-sheet");
+  if (await sheet.isHidden()) await page.locator("#more-btn").click();
+  await expect(sheet).toBeVisible();
+}
+async function openSound(page) {
+  const sheet = page.locator("#sound-sheet");
+  if (await sheet.isHidden()) await page.locator("#sound-btn").click();
+  await expect(sheet).toBeVisible();
+}
+
+/** Turn the model view on (or off) as a tap keeps it, and wait until the page
+ *  says so (`body.model-view`). */
 async function modelView(page, on = true) {
   const body = page.locator("body");
   const is = await body.evaluate((b) => b.classList.contains("model-view"));
-  if (is !== on) await page.locator("#model-btn").click();
+  if (is !== on) await pressModel(page);
   if (on) await expect(body).toHaveClass(/\bmodel-view\b/);
   else await expect(body).not.toHaveClass(/\bmodel-view\b/);
 }
@@ -85,13 +108,27 @@ async function listWhole(page) {
   }), { message: "⌘K's list drawn whole" }).toBe(true);
 }
 
+/** Open ⌘K's list as a player does with the mouse or a finger: by Find in the
+ *  header, or on a phone held upright the first row of …; a no-op when it is
+ *  open. */
+async function openFind(page) {
+  const list = page.locator("#cmdk"), find = page.locator("#cmdk-btn");
+  if (await list.isHidden()) {
+    if (await find.isVisible()) await find.click();
+    else {
+      await openMore(page);
+      await page.locator("#more-find").click();
+    }
+  }
+  await expect(list).toBeVisible();
+}
+
 /** Run a command from ⌘K's list as a player does with the mouse: ⌘K's
  *  button, the label typed, its row clicked; and wait for the list to close.
  *  What it opens (a panel, a file's picker) is the caller's to wait for. */
 async function runCommand(page, label) {
   const list = page.locator("#cmdk");
-  if (await list.isHidden()) await page.locator("#cmdk-btn").click();
-  await expect(list).toBeVisible();
+  await openFind(page);
   await page.locator("#cmdk-input").fill(label);
   const row = commandRow(page, label);
   await expect(row).toHaveCount(1);
@@ -109,4 +146,4 @@ async function notch(page, px) {
   await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
-module.exports = { goLevel, landed, setKeys, openKeys, bankTab, modelView, openCatalog, commandRow, runCommand, listWhole, notch };
+module.exports = { goLevel, landed, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, openCatalog, commandRow, openFind, runCommand, listWhole, notch };

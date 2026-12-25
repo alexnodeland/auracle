@@ -29,12 +29,14 @@ level and what it is (*Taste: the sound among all sounds*), with its key in
 `aria-keyshortcuts`, and the one you’re at is `aria-current="location"`.
 Reached with <kbd>Tab</kbd>, the arrow keys walk them as they are drawn.
 Clicking a stop moves focus into its level, so EVOLVE’s <kbd>←</kbd> and
-<kbd>→</kbd> work at once. The menu bar names the level you’re at in a polite
-live region, so a level key is announced where it went.
+<kbd>→</kbd> work at once. A polite live region names the level you’re at, so a
+level key is announced where it went, and **⋯** at the end of the header opens
+a sheet with that name as its title.
 
 **The model view.** Holding <kbd>⌥</kbd> (Alt) shows it, under the same
-rules; **MODEL** in the menu bar is a button whose <kbd>Enter</kbd> or
+rules; **The model view** in **⋯** is a button whose <kbd>Enter</kbd> or
 <kbd>Space</kbd> keeps it up (`aria-pressed`, and remembered across a reload),
+and so is **MODEL** in the header on a touch screen,
 and <kbd>Esc</kbd> ends it once nothing nearer takes the press. Its
 tag, saying what the model believes and from how many picks, is a status, read
 once as the view comes up. In PATCH, the belief line in the subtitle is a
@@ -46,7 +48,17 @@ its rank, its module and its lower bound. In PERFORM, each control's lean is
 its description while the view is up, read with the control (*it leans
 brighter*, with a **?** while it is a guess).
 
-**⌘K.** <kbd>⌘K</kbd> (Ctrl K), **Find or do anything** in the menu bar, or
+**The header’s sheets.** The sound’s name and **⋯** each open a modal dialog
+named by its title. The focus goes into it, the arrows walk **⋯**’s rows, and
+<kbd>Esc</kbd>, its Close, or a press outside it puts it away with the focus
+back on its button (on none after a click, so <kbd>Space</kbd> still plays).
+In the sound’s, <kbd>1</kbd>–<kbd>5</kbd> and <kbd>M</kbd> rate and save the
+sound you’re playing; a star or **Save** that can’t be used stays, and says
+why. **Plain controls** in ⌘K draws every floating button solid, with nothing
+showing through it, and is kept; your system’s settings for less transparency
+and for more contrast do so too.
+
+**⌘K.** <kbd>⌘K</kbd> (Ctrl K), **Find or do anything** in the header, or
 <kbd>?</kbd> away from PERFORM’s controls opens [one list of every
 command](./levels.md#k-find-anything), so nothing the app does is only a
 pointer’s. It is a modal dialog (`role="dialog"`, `aria-modal`) holding a
@@ -163,7 +175,7 @@ two fingers spread or pinched on the stage zoom between the levels (two
 that start on PATCH’s patch move no level); a tap on a stop in the levels
 does the same. The stage keeps a pinch for the levels, so the browser does
 not zoom the page there, by a pinch or by a double tap. A pinch still
-zooms the page over the bank, the menu bar and the keys, and your system’s
+zooms the page over the bank, the header and the keys, and your system’s
 own zoom works everywhere.
 Small glyphs get an invisible pad for a finger, only on touch screens, so the
 desktop is unchanged. A phone prints no keys: the key beside a button and the
@@ -201,7 +213,7 @@ tablet's and a touch laptop's text still selects).
 
 Every size starts the instrument. On a window under 1000 px wide (a tablet
 held upright, a narrow desktop window) the bank leaves its column: the button
-of three lines at the start of the menu bar opens it as a sheet over the
+of three lines at the start of the header opens it as a sheet over the
 stage, and a sound chosen in it, a tap beside it, <kbd>Esc</kbd> or that
 button again puts it away. On a touch tablet the keys bar is two lines, the
 octave and its controls over a keybed the width of the screen, with as many
@@ -241,26 +253,17 @@ On a phone held upright:
   anything off. No level scrolls sideways; in PATCH the line along the well's
   top does (the model's guess, and the model view's chips), and so does what
   adds up to the belief line.
-- The menu bar holds the sound in hand as its face and **▶**: while
-  <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring says so, and a
-  screen reader hears the words. Held upright, the menu bar shows long work
-  as ⚡ while ⚡ or a generation breeds (on a phone 320 px wide, as the lamp
-  after the wordmark alone), and as the lamp alone while a refit runs, an
-  edit you kept waits, or a file is on its way; the job’s words are read by
-  a screen reader. Then the lit lamp is a button, a finger's size: a tap on
-  it opens a small sheet under the menu bar with the job’s words, what it
-  is, and its **STOP** while it can be stopped; a tap anywhere else closes
-  it. From the keyboard, <kbd>Tab</kbd> reaches the lamp, <kbd>Enter</kbd>
-  opens the sheet with the focus on **STOP** (or on the sheet, for a job
-  with no **STOP**), <kbd>Esc</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
-  closes it with the focus back on the lamp, and <kbd>Tab</kbd> past it
-  closes it and goes on along the menu bar; a screen reader hears the sheet as a
-  dialog named by the job’s words. **EVOLVE POOL**’s **STOP** and **STOP
-  EVOLVING** in ⚡’s ▾ on PATCH are there too. On a phone under 440 px wide
-  the wordmark keeps its lamp and drops its word, so the bar has room for
-  **TAUGHT** at four figures. Nothing in the bar overlaps, and nothing in
-  it moves as the instrument starts, as a job starts or ends, or as the
-  sheet opens.
+- The header is one line: the bank’s button, the sound in hand (**▶**, the
+  lamp, its face and its name), and **⋯**, whose first row is **Find or do
+  anything**. While <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring
+  says so, and a screen reader hears the words. While ⚡ or a generation
+  breeds, ⚡ and its **Stop** stand beside the name; while a refit runs, an
+  edit you kept waits, or a file is on its way, the lamp is lit. A screen
+  reader hears the job’s words, and a tap on the sound’s name opens a sheet
+  that shows them, over its stars and **Save**. What the header’s buttons
+  paint is 28 to 36 px tall, and each answers a finger over 44 px. Nothing in
+  it moves as the instrument starts, as a job starts or ends, or as a sheet
+  opens, but the end of the sound’s name, which makes the room for ⚡.
 - In the levels, the bank and the keys, every button, tab and field answers a
   finger over at least 44 px each way, and the next one's middle is as far
   away; a button is drawn smaller than that, 28 to 36 px tall. Two things are
@@ -295,7 +298,7 @@ EVOLVE's map and the row under its pair, and LEARNING's **COPY AS JSON** and
 both are in ⌘K, behind the magnifying glass, meanwhile. On any touch screen
 the levels' stops are a finger's size. With the keys up on a phone under 349
 px tall the keys' button stands beside PATCH's stop rather than under it, so
-no stop covers the menu bar or the keys. On a tablet each level is laid out
+no stop covers the header or the keys. On a tablet each level is laid out
 beside the stops, never under them, and PERFORM keeps its controls wide
 enough that each dial's two ends (*dark · bright*) read on one line, its well
 taking the rest.

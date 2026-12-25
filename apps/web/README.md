@@ -1,9 +1,9 @@
 # Auracle web app
 
 A full instrument in one frame (Plan-008, to the prototype in
-`docs/notes/vision-2026-09/prototype/`): a menu bar (the wordmark and its
-lamp, the level you're at, the film chip, the job slot, the sound in hand with
-its face and ▶, TAUGHT, MODEL and ⌘K's Find or do anything), the bank on the left, the stage with the
+`docs/notes/vision-2026-09/prototype/`): a header (the wordmark and its
+lamp, the sound in hand with ▶, its face and its name, the job slot while long
+work runs, ⌘K's Find or do anything, and a … menu), the bank on the left, the stage with the
 levels at its right edge, and a **playable keyboard** docked at the bottom
 (KEYS and the octave, the keybed, and VOL, MIDI, ● REC and KEYS ⋯) — the
 current patch runs live in an AudioWorklet (4-voice poly). No page scrolling;
@@ -15,7 +15,7 @@ in, LEARNING past TASTE, EVOLVE beside PERFORM. The rail's stops go there, as
 do ⌥↑/⌥↓, ⌥←/⌥→ and ⌥1–5 (ADR-017), ⌥ and the wheel, and a pinch; a move
 carries the sound's face from one level to the next. It opens at PERFORM, or at the level in
 the address's hash, or the one you were at last. Holding ⌥ (or MODEL in the
-menu bar) shows **the model view**: the bank's guesses and the pool in the
+header on a touch screen) shows **the model view**: the bank's guesses and the pool in the
 order the model rates it, TASTE's side of its toggle, EVOLVE's guess for the
 pair before you pick, what it makes of the patch in PATCH, and which way your
 taste leans along each of PERFORM's controls. The whole session **autosaves to IndexedDB**
@@ -444,7 +444,7 @@ to a pinned `role="alert"` strip that stays until resolved.
   the screen's width.
 - **A phone and a narrow window** (#134): every size boots, and the
   stylesheet alone picks the shape (its last section). At 999 px and under
-  the bank is a sheet from the left behind BANK in the menu bar; on a phone
+  the bank is a sheet from the left behind the first button in the header; on a phone
   held upright the bank is a sheet from the bottom, the levels' cross is the
   bar along the bottom (with KEYS at its end), and the keys are a drawer over
   it; on a short screen the cross keeps the right edge with KEYS under it.

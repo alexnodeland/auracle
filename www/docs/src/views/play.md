@@ -138,17 +138,17 @@ read; zoom in for the rest. See [reading and editing the rack](../rack.md).
 **OUT and the face.** The amp's lead runs to **OUT**, and past it stands the
 sound's [face](../faces.md): the face of the patch as it stands, measured on
 its latest render (an edit shows once its render lands), the same face as the
-sound in hand in the menu bar. It is never an estimate. A click on it plays
+sound in hand in the header. It is never an estimate. A click on it plays
 the standard phrase, as <kbd>Space</kbd> does. Pressed while an edit is still on
 its way, it wears a dotted amber ring and plays once the edit lands; press it
 again to take that back. Space plays the same phrase from PERFORM and EVOLVE,
 and waits the same way: *▶ waiting for the edit…* stands in for the name in
-the menu bar until it lands (on a phone, the ring alone). While you play, what you hear is drawn over the
+the header until it lands (on a phone, the ring alone). While you play, what you hear is drawn over the
 face, and fades when the sound stops ([while you play
 it](../faces.md#while-you-play-it)). Coming to PATCH from another level, the
 face flies here from where that level drew it (or fades in, from a level that
 doesn’t draw it). A sound opened from the bank while you’re here flies from
-its row to the sound in hand in the menu bar, and OUT shows its face once
+its row to the sound in hand in the header, and OUT shows its face once
 the rack is that patch.
 
 **Without this module.** Select a module and, over the face at OUT, a dashed
@@ -308,10 +308,10 @@ cover.
 
 ## The model view in PATCH
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms), or press and hold **MODEL** in
-the menu bar, and PATCH shows what the model believes about the patch; let go
-and the canvas is exactly as it was. Tap **MODEL** to keep it up: that is
-how it stays on while you work, and it is still up after a reload. A tap again
+Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and hold
+**MODEL** in the header, and PATCH shows what the model believes about the patch; let go
+and the canvas is exactly as it was. Tap **MODEL**, or choose **The model view** in the header’s **⋯**, to keep it
+up: that is how it stays on while you work, and it is still up after a reload. A tap again
 ends it, and so does <kbd>Esc</kbd> once nothing nearer is waiting for it: in
 PATCH a press first walks out one thing (a menu, a module in hand, the guess
 for a place, the selected module, the catalog), and the view stays. On a
@@ -431,7 +431,7 @@ top line, a selected module's words included: the words under the name and the
 well's foot (on a small phone on its side, what to do next too) come back when
 the keys go. On its side the edit bar comes and goes with the patch standing
 still: where the head has no row to spare for it, the head goes up behind the
-menu bar, and a swipe down on it brings it back. The patch opens at the size its names read, showing where it starts:
+header, and a swipe down on it brings it back. The patch opens at the size its names read, showing where it starts:
 swipe across the well for the rest. Two fingers on the patch zoom it. On a phone on
 its side the catalog (**ADD MODULE**) is the screen's height.
 

@@ -25,12 +25,12 @@
 //   sheet and the keys' drawer open. What is drawn on the rack at its zoom
 //   is not counted (its sockets, and the ▶ on the face at OUT): a tapped
 //   module opens its sheet, whose settings are (patch_touch.spec.js), and
-//   the sound in hand plays from the menu bar's ▶.
+//   the sound in hand plays from the header's ▶.
 // - No label with two or more words is set one word to a line, and a label
 //   or a line of status (three to twelve words) is on one line or on two of
 //   a length (the shorter at least 60% of the longer), never a word or two
 //   left alone; each stop's name in the bar along the bottom is whole, and
-//   the menu bar holds what it shows. One control says a reading under its
+//   the header holds what it shows. One control says a reading under its
 //   name: KEYS ⋯ on a phone on its side, the arp's ("arp 1/8" over "120").
 //   At 844 × 390, ARP on and the keys up, every level fits with it so: its
 //   name on one line, and each line of the reading.
@@ -47,7 +47,7 @@
 //   and at 844 × 390 with the keys up, where none of those captions is
 //   drawn, leaves no dead band in their place.
 // - The keys' drawer's controls (the octave, the volume, REC, KEYS ⋯) are
-//   one row over the keybed at each size; the menu bar's controls share one
+//   one row over the keybed at each size; the header's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
 //   match and each square button's glyph is in its middle (±1 px); and no level leaves a
 //   band over 48 px tall with nothing in it (the guide pill counts), and
@@ -197,7 +197,7 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     if (e.closest("svg, #piano, #rack-play") || e.matches(".nextstep.inert") || !reachable(e)) continue;
     const r = e.getBoundingClientRect();
     // A small control is painted under 44 px and answers across it (parts.css).
-    const [w, h] = e.matches(".btn") ? answers(e) : [r.width, r.height];
+    const [w, h] = e.matches(".btn, .capsule > button, .running > .stop") ? answers(e) : [r.width, r.height];
     if (w < 43.5 || h < 43.5) out.push(`${name(e)} is ${Math.round(w)} × ${Math.round(h)}`);
   }
   // The one control that says a reading under its own name: KEYS ⋯ on a phone
@@ -270,29 +270,30 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
   for (const rl of document.querySelectorAll("#rail .rl")) {
     if (rl.offsetParent && rl.scrollWidth > rl.clientWidth + 1) out.push(`"${rl.textContent}" is cut: ${rl.scrollWidth} in ${rl.clientWidth}`);
   }
-  const bar = document.querySelector(".menubar");
-  if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the menu bar holds ${bar.scrollWidth} in ${bar.clientWidth}`);
-  // The menu bar's controls share one centre line (±1 px) and none
+  const bar = document.getElementById("header");
+  if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the header holds ${bar.scrollWidth} in ${bar.clientWidth}`);
+  // The header's controls share one centre line (±1 px) and none
   // overlaps another.
   const phone = matchMedia("(max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px)").matches;
-  const ctls = (phone ? ["#bank-btn", ".inhand", "#taught", "#model-btn", "#cmdk-btn"] : [])
+  const ctls = (phone ? ["#bank-btn", "#inhand", "#cmdk-btn", "#model-btn", "#more-btn"] : [])
     .map((q) => [q, document.querySelector(q)?.getBoundingClientRect()]).filter(([, r]) => r && r.width);
   const mids = ctls.map(([q, r]) => [q, r.top + r.height / 2]);
-  for (const [q, m] of mids) if (Math.abs(m - mids[0][1]) > 1) out.push(`the menu bar's ${q} is centred ${Math.round(m - mids[0][1])} px off ${mids[0][0]}'s line`);
+  for (const [q, m] of mids) if (Math.abs(m - mids[0][1]) > 1) out.push(`the header's ${q} is centred ${Math.round(m - mids[0][1])} px off ${mids[0][0]}'s line`);
   for (let i = 1; i < ctls.length; i++) {
     const [qa, a] = ctls[i - 1];
     const [qb, b] = ctls[i];
-    if (a.right > b.left + 0.5) out.push(`the menu bar's ${qa} overlaps ${qb} by ${Math.round(a.right - b.left)} px`);
+    if (a.right > b.left + 0.5) out.push(`the header's ${qa} overlaps ${qb} by ${Math.round(a.right - b.left)} px`);
   }
   // …the bar's two sides the same margin (±1 px), and each square button's
   // glyph in its box's middle (±1 px).
   const br = bar.getBoundingClientRect();
   const first = ctls[0] && ctls[0][1];
   const last = ctls.length && ctls[ctls.length - 1][1];
-  if (first && last && Math.abs((first.left - br.left) - (br.right - last.right)) > 1) out.push(`the menu bar's margins are ${Math.round(first.left - br.left)} and ${Math.round(br.right - last.right)} px`);
-  for (const q of phone ? ["#bank-btn", "#cmdk-btn", "#model-btn"] : []) {
+  if (first && last && Math.abs((first.left - br.left) - (br.right - last.right)) > 1) out.push(`the header's margins are ${Math.round(first.left - br.left)} and ${Math.round(br.right - last.right)} px`);
+  for (const q of phone ? ["#bank-btn", "#cmdk-btn", "#model-btn", "#more-btn"] : []) {
     const b = document.querySelector(q);
-    const g = b && b.querySelector("svg, .led");
+    if (b.offsetWidth > b.offsetHeight + 1) continue; // MODEL with its word
+    const g = b.querySelector("svg, .led");
     if (!g || !g.getClientRects().length) continue;
     const r = b.getBoundingClientRect();
     const gr = g.getBoundingClientRect();

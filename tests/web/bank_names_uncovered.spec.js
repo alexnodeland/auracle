@@ -46,7 +46,7 @@
 // Touch is a touch screen's (`hasTouch`), with `isMobile` besides in
 // Chromium: Playwright refuses it in Firefox, which with a touch screen alone
 // still reports a coarse pointer and lays a phone out by its width.
-const { test, expect, bankTab } = require("./fixtures");
+const { test, expect, bankTab, modelView } = require("./fixtures");
 
 const TOUCH = process.env.AURACLE_BROWSER === "firefox" ? { hasTouch: true } : { hasTouch: true, isMobile: true };
 
@@ -220,8 +220,7 @@ const modelViewHeld = async (page) => {
  *  under the thumb, and a tap keeps the view up where a hold is a glance, so
  *  no timer, key or window focus stands between the tap and the view). */
 const modelViewTapped = async (page) => {
-  await page.locator("#model-btn").tap();
-  await expect(page.locator("body"), "MODEL tapped").toHaveClass(/\bmodel-view\b/);
+  await modelView(page);
 };
 
 /** The preset row's IN POOL words, its name's column and what else shows:

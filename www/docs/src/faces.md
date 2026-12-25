@@ -43,7 +43,7 @@ the face.
 
 ## Where faces appear
 
-- **The menu bar**, beside the name of the sound you’re playing, at every
+- **The header**, beside the name of the sound you’re playing, at every
   level: the face of what the keys play. A sound you open flies into it, or
   into PERFORM’s well, from its row or card, and it shows the new face as
   that one lands.

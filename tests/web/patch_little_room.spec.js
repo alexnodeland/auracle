@@ -234,7 +234,7 @@ async function turnKeys(page, up) {
   await expect.poll(are, `the keys ${up ? "up" : "down"}`).toBe(up);
 }
 
-/** Whether the whole rack is on the screen, between the menu bar and what is
+/** Whether the whole rack is on the screen, between the header and what is
  *  under the level (the keys' drawer, when it is up), and at least 90 px. */
 const rackInView = (page) => page.evaluate(() => {
   const [r, l] = [document.getElementById("rack-scroll"), document.querySelector(".view.on")].map((e) => e.getBoundingClientRect());
