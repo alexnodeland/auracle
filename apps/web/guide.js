@@ -225,6 +225,12 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     el.append(pill);
   }
   return {
+    /** The button that brings the keys up, as a step's `sign`: null while they
+     *  are up, and where they always are. */
+    keysSign() {
+      const b = document.getElementById("keys-toggle");
+      return b && getComputedStyle(b).display !== "none" && b.getAttribute("aria-expanded") !== "true" ? ["Keys", b.querySelector("svg")] : null;
+    },
     /** Which level is up: the pill shows that level's steps. */
     setLevel(l) {
       if (level === l) return;

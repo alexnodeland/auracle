@@ -264,6 +264,14 @@ test.describe("on a phone", () => {
     await expect(step).toHaveText("Play it: tap the keybed");
     await setKeys(page, "down");
     await expect(step).toHaveText("Tap Keys, then play the keybed");
+    // PATCH's first step has the face at OUT, or the same button.
+    await goLevel(page, "patch");
+    await expect(step).toHaveText("Play it: tap the face at OUT, or Keys and the keybed");
+    await expect(sign("svg"), "the button's own sign").toBeVisible();
+    await setKeys(page, "up");
+    await expect(step).toHaveText("Play it: tap the keybed, or the face at OUT");
+    await setKeys(page, "down");
+    await goLevel(page, "perform");
     // The last of the five.
     await page.evaluate(() => localStorage.setItem("auracle-guide", JSON.stringify({ done: ["play", "turn", "offer", "zoom"], closed: [], ended: [], owed: [] })));
     await app.reload();

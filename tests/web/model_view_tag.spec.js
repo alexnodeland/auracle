@@ -166,7 +166,8 @@ const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `header|${
 const BAR = Object.fromEntries(LEVELS.map((l) => [l, "header"]));
 const LINE = orTheBar(LEVELS_LINE);
 // Where the status line is not drawn, KEEP and BACK up leave the name's row
-// too little: the first steps' pill makes way with the keys down too.
+// too little: the first steps' pill makes way with the keys down too. At
+// 874 × 330 the name has the room in Chromium, and not in WebKit.
 const SMALL = { ...LINE, perform: `${LINE.perform}|the pill` };
 const KEYS = orTheBar({ ...LEVELS_LINE, perform: `${LEVELS_LINE.perform}|the pill|aside`, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
 const PLACES = {
@@ -177,7 +178,7 @@ const PLACES = {
   "390 × 844": { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
   "375 × 667": { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
   "320 × 568": { width: 320, height: 568, phone: true, at: SMALL, keys: KEYS },
-  "874 × 330": { width: 874, height: 330, phone: true, at: LINE, keys: KEYS },
+  "874 × 330": { width: 874, height: 330, phone: true, at: SMALL, keys: KEYS },
   "844 × 390": { width: 844, height: 390, phone: true, at: LINE, keys: KEYS },
   // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
   // the line's room beside the deck is 1.4 px more than a Mac's need.

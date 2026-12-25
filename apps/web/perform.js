@@ -4735,17 +4735,14 @@ export function createPerform(host) {
   // adds after them), or all but the turn on a sound no control reaches. Per
   // visitor: the booth's "new visitor" brings it back.
   const coarse = () => !!window.matchMedia?.("(pointer: coarse)").matches;
-  const keysInDrawer = () => {
-    const t = document.getElementById("keys-toggle");
-    return !!t && getComputedStyle(t).display !== "none" && t.getAttribute("aria-expanded") !== "true";
-  };
+  const keysSign = () => host.guide?.keysSign() ?? null;
   const STEPS = [
     // On a phone the keys are a drawer, opened by Keys beside the places
     // (#134): the step shows its sign.
     {
       id: "play",
-      text: () => (keysInDrawer() ? "Tap Keys, then play the keybed" : coarse() ? "Play it: tap the keybed" : "Play a key: A to L, or tap the keybed"),
-      sign: () => (keysInDrawer() ? ["Keys", document.querySelector("#keys-toggle svg")] : null),
+      text: () => (keysSign() ? "Tap Keys, then play the keybed" : coarse() ? "Play it: tap the keybed" : "Play a key: A to L, or tap the keybed"),
+      sign: keysSign,
     },
     // Left out while the sound in hand is one no control reaches (#480):
     // the pips and the closing line count the steps left, and it is back

@@ -314,10 +314,11 @@ const guide = createGuide({
 // anything else, as PERFORM's first step asks.
 guide.add({
   id: "patch-play", levels: ["patch"],
-  // On a phone the keybed is under KEYS (#134): the face at OUT comes first.
+  // On a phone the keybed is under Keys (#134): the face at OUT comes first.
   text: () => (window.matchMedia("(pointer: coarse)").matches
-    ? (getComputedStyle($("keys-toggle")).display !== "none" ? "Play it: tap the face at OUT, or KEYS and the keybed" : "Play it: tap the keybed, or the face at OUT")
+    ? (guide.keysSign() ? "Play it: tap the face at OUT, or Keys and the keybed" : "Play it: tap the keybed, or the face at OUT")
     : "Play it: press A, or the face at OUT"),
+  sign: () => (window.matchMedia("(pointer: coarse)").matches ? guide.keysSign() : null),
 });
 guide.add({
   id: "patch-knob", levels: ["patch"],
