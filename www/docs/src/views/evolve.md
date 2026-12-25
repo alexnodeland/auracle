@@ -283,9 +283,8 @@ waiting for its first pick
 ([the bank](../bank.md#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)),
 nor on the table or in a pick you can still take back.
 When the generation ends, the lowest-rated sounds it can replace then
-are replaced to bring the pool back to its size, and the toast counts them
-(*Generation 3: 4 new sounds, 4 replaced.*); **REPLACED · GENERATION 3** at the
-foot of the pool names them. A sound you save before then is never
+are replaced to bring the pool back to its size, and the toast names them
+(the first three, then *and N more*). A sound you save before then is never
 among them, even while the generation is still running. A child bred early
 can rank below one bred after it, and then it’s the one replaced.
 

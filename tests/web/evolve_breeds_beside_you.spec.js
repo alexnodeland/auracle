@@ -288,10 +288,10 @@ test("EVOLVE POOL breeds beside you: children land in order at the top of the ba
   const retired = refined.retired || [];
   console.log(`receipt: ${receipt} (retired ${JSON.stringify(retired)})`);
   expect(receipt).toBeTruthy();
-  // It counts the children kept and the sounds they replaced (the names are in
-  // the pool's Replaced list), and only now did those leave the bank.
+  // It counts the children kept, names what they replaced, and only now did
+  // those leave the bank.
   expect(receipt).toContain(`Generation ${refined.status.generation}: ${survivors.length} new sound`);
-  expect(receipt).toContain(`, ${retired.filter((id) => !born.includes(id)).length} replaced.`);
+  if (retired.some((id) => !born.includes(id))) expect(receipt).toMatch(/it could: [^.]*\S\./);
   for (const id of retired) expect(after).not.toContain(id);
   await expect(page.locator("#job-slot")).toBeHidden();
   // ⚡'s turn: the generation is over.

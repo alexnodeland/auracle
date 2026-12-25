@@ -276,8 +276,8 @@ sounds it can to bring it back to 40: not a saved sound, nor one you kept as
 new that is still waiting for its first pick
 ([above](#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)), nor
 the pair on EVOLVE’s table or a pick you can still take back. The
-toast counts them: *Generation 3: 4 new sounds, 4 replaced.* Their names are in
-the list at the foot of the pool ([below](#which-sounds-a-generation-breeds-from-and-replaces)).
+toast names them: *Generation 3: 4 new sounds in the pool. It replaced the 4
+lowest-rated sounds it could: Bell Jar, Soft Wash, Glass Rain, and 1 more.*
 
 1. Hover **EVOLVE POOL** in EVOLVE (or move the focus to it). The ten sounds
    the next generation would breed from get a solid amber rail and **SEED**;

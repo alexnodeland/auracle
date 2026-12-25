@@ -3487,19 +3487,12 @@ worker.onmessage = (e) => {
     case "pool_trimmed": {
       const trimmed = Array.isArray(m.retired) ? m.retired : [];
       applyViews(m.views);
-      // That generation's end. Its children are in the lineage under its
-      // number: those still in the pool are new, the others it replaced (a
-      // child retired too replaced nothing, as at `refined`).
-      const born = new Set((m.views?.lineage || []).filter((e) => e.generation === m.status.generation && e.kind === "refine").map((e) => e.child_id));
-      const old = trimmed.filter((id) => !born.has(id));
-      const joined = (m.views?.ranked || []).filter((r) => born.has(r.id)).length;
-      if (trimmed.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
+      // That generation's end: what it replaced, by name.
+      if (trimmed.length) replacedLast = { gen: m.status.generation, names: trimmed.map((id) => knownNames.get(id) || "a sound") };
       applyStatus(m.status);
       refreshInstruments({ later: true });
       scheduleSave();
-      // Counts only, when the lineage says how many joined; else, with
-      // nothing to count, the names as they were.
-      if (trimmed.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : `The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
+      if (trimmed.length) note(`The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
       break;
     }
     case "refined": {
@@ -3563,8 +3556,8 @@ worker.onmessage = (e) => {
         // Bred and admitted, then ranked below the rest at the finish.
         note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped }));
       } else if (m.born) {
-        // Counts only: the names are in the pool's Replaced list.
-        note(generationLanded(m.status.generation, kept.length, replaced.length, { stopped: wasStopped }), { ...bankTourOffer(), bank: true });
+        // Names with it while WHAT HAPPENED? does not lead to them (`generationLanded`).
+        note(generationLanded(m.status.generation, kept.length, replaced.length, { stopped: wasStopped, made: madeRoom(replaced), dropped }), { ...bankTourOffer(), bank: true });
       } else {
         note(`Generation ${m.status.generation} bred.`, { bank: true });
       }

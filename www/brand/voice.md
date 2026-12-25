@@ -194,7 +194,7 @@ The character stays the same, and the tone moves with the moment.
 | A first visit | Welcoming and brief: one sentence, then the instrument | "Pick the three you'd reach for." |
 | Teaching | Patient and concrete | "Hold a chord, and ride BRIGHT up." |
 | Waiting | Honest about progress | "Walk 3 of 10", "listening…" |
-| Something worked | Understated: say what changed | "Generation 3: 4 new sounds, 4 replaced." |
+| Something worked | Understated: say what changed | "Generation 3: four new sounds in the pool." |
 | The model was wrong | Curious, not defensive | *it guessed the other · 62%* |
 | A refusal | Calm, specific, and why | "Nothing to play. No source reaches the output: plug one into the empty socket." |
 | An error | Own it, and say what to do | "That sound didn't load. Try another, or reload the page." |

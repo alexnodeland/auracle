@@ -766,9 +766,10 @@ test("a generation's children land in New with their seed and what changed, and 
     status: { ...s.status, generation: gen },
     born: [kidA, kidB], reasons: ["no_move"], retired: [...gone, kidB], stopped: false, bench: null,
   });
-  // Its toast counts what joined and what it replaced; the names are in the
-  // Replaced list, below.
-  await app.toast(`Generation ${gen}: 1 new sound, ${gone.length} replaced.`, { since: mark });
+  // Its toast says what joined and what it replaced, by name (WHAT HAPPENED?
+  // does not lead to the Replaced list, so the toast keeps the names).
+  const said = await app.toast(`Generation ${gen}: 1 new sound in the pool (1 more was bred, then replaced).`, { since: mark });
+  for (const id of gone) expect(said).toContain(nameOf(id));
   // New holds the child kept; the one replaced is counted under it.
   await expect(page.locator("#bank-list .bank-group.new .bg-n")).toHaveText("1");
   await expect(row(page, kidA).locator(".bi-from")).toHaveText(`from ${nameOf(seeds[0])} · +delay`);

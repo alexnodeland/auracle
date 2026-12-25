@@ -129,15 +129,20 @@ function tally(reasons) {
   return t;
 }
 
-/** What a generation that kept children says at its end: counts only, the
- *  names being in the pool's Replaced list (its fold, which a generation's
- *  first toast's WHAT HAPPENED? points at). `kept` joined and stayed,
- *  `replaced` is how many older sounds it replaced. `stopped` says a stop
- *  ended it; `away` the one that was breeding when the page was last closed,
- *  whose number is not said. */
-export function generationLanded(gen, kept, replaced, { stopped = false, away = false } = {}) {
-  const head = away ? "While you were away" : stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`;
-  return `${head}: ${count(kept, "new sound")}, ${replaced} replaced.`;
+/** What a generation that kept children says at its end. With nothing
+ *  replaced, or with `made` left out, counts only: *Generation 3: 4 new
+ *  sounds, 4 replaced.* (`stopped`: *Generation 3, stopped: …*). With `made`
+ *  (main.js `madeRoom`, a sentence with a leading space, the names of what was
+ *  replaced) it is as it was before #786, because the names are not reachable
+ *  from the toast's WHAT HAPPENED? (a tour step, offered once; the list is the
+ *  pool's REPLACED fold): pass "" to take the counts' wording when they are.
+ *  `dropped` children were bred and replaced at the end too. */
+export function generationLanded(gen, kept, replaced, { stopped = false, made = "", dropped = 0 } = {}) {
+  if (!made) return `${stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`}: ${count(kept, "new sound")}, ${replaced} replaced.`;
+  const below = dropped ? ` (${dropped} more ${dropped === 1 ? "was" : "were"} bred, then replaced)` : "";
+  return stopped
+    ? `Generation ${gen} stopped: ${count(kept, "new sound")} kept, at the top of the pool${below}.${made}`
+    : `Generation ${gen}: ${count(kept, "new sound")} in the pool${below}.${made}`;
 }
 
 /** A generation whose children were all replaced at its end. `n` were bred.
@@ -175,7 +180,8 @@ export function emptyGeneration(gen, reasons, { stopped = false, replaced = "" }
     return `${head}: ${count(n, "seed")} it picked couldn’t be bred from${before}.${tail("Nudge those knobs off their stops.")}`;
   }
   if (t.no_move === n) {
-    if (!stopped) return `Generation ${gen} changed nothing.${replaced || " Pick more pairs, then retry."}`;
+    if (!stopped && !replaced) return `Generation ${gen} changed nothing. Pick more pairs, then retry.`;
+    if (!stopped) return `Generation ${gen}: every walk came back unchanged.${replaced}`;
     return `${head}: ${count(n, "walk")} came back unchanged${before}.${tail("A few more picks, or ⚡ on a sound you like, gives the next one a direction.")}`;
   }
   if (t.not_admitted === n) {
