@@ -36,7 +36,9 @@ sounds comparable, and [the reference says why each part is
 there](../../reference/audition/phrase.html).
 
 A pick counts the moment you make it: **TAUGHT** in the menu bar and the pips
-move at once. For seven seconds you can take it back, with <kbd>⌘Z</kbd>
+move at once. It is for the pair that was up when you pressed, so both
+**PICK**s pressed at once, or a double-click on one, make one pick and never
+touch the next pair. For seven seconds you can take it back, with <kbd>⌘Z</kbd>
 (Ctrl Z) or **NOT WHAT I MEANT** on its toast (*Picked Glass Pad over Soft
 Wash.*). After that it goes into the log for good. Nothing replaces the two
 sounds of a pick in those seven seconds, nor the pair on the table: not a

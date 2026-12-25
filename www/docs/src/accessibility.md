@@ -142,7 +142,10 @@ mouse or a finger takes the focus without a ring.
 ## Touch
 
 Every rack gesture works under a finger on a tablet or a phone: knob drags,
-cable pulls, locks, and the ⋯ menus.
+cable pulls, locks, and the ⋯ menus. While one finger holds a key, another can
+press any button, and the note goes on. A finger that only rests on a button,
+for more than a second, presses nothing then. A text box and a list of choices,
+such as ARP’s pattern, don’t answer: let the key go and tap them again.
 
 Two rules make that work. Controls that own a drag claim the gesture before
 the browser can, which leaves the rack’s frame its own panning. And whatever a
