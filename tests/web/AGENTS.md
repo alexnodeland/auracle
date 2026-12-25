@@ -412,9 +412,13 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
   tagged `@slow`, above).
 - **Go to a level with `goLevel(page, level)`** (or `app.level`), which
   waits for the move to land (`landed(page)`: one section `.on`, nothing
-  flying; a move between the levels animates for `--d-zoom`), put a phone's
-  keys' drawer up or down with `setKeys(page, "up"|"down")`, go into KEYS ⋯
-  with `openKeys(page)`, to a bank with `bankTab(page,
+  flying; a move between the levels animates for `--d-zoom`), and ask where
+  you are with `atLevel(page, level)`. What is pressed to go there is
+  `stopOf(level)`, a selector, for a press inside `page.evaluate`; it and the
+  rest of what a spec needs of the levels' controls are `stops.js`, and
+  `stops.test.mjs` fails when another file names them (the specs about
+  moving between the levels are its list). Put a phone's keys' drawer up or
+  down with `setKeys(page, "up"|"down")`, go into KEYS ⋯ with `openKeys(page)`, to a bank with `bankTab(page,
   "pool"|"saved"|"presets")`, into the model view with `modelView(page,
   on)`, and run a command from ⌘K's list with `runCommand(page, label)`
   (⌘K's button, the label typed, its row clicked; `commandRow(page, label)`
