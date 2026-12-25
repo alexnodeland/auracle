@@ -126,7 +126,9 @@ step moves what it keeps out of `main.js` before it changes it.
 | --- | --- | --- |
 | 1: the limit, the check on a move, `ink.js`, `num.js`, and `dom.js` with what `main.js` had | #690 | Built |
 | 1: the other modules give up their own makers | #690 | Next |
-| 2 to 6 | #690 | After it |
+| 2: the module table, the knobs' units, the cables' routes and words | #690 | Built |
+| 2: the rack's layout, the patch's tree and the structural budget | #690 | Next |
+| 3 to 6 | #690 | After it |
 
 ## As built
 
@@ -150,3 +152,25 @@ step moves what it keeps out of `main.js` before it changes it.
   with the bounds crossed, `main.js`'s gives the lower to a value under it and
   the upper to the rest, `perform.js`'s always the upper and `explain.js`'s
   always the lower.
+
+### Step 2, the first three of the pure rules
+
+- `modules.js` (the module table, and what a module is called), `knobs.js` (a
+  knob's size and arc, and what a value reads as) and `cables.js` (where a
+  cable runs, which green it takes, and what a modulation cable says). 43
+  statements left `main.js`, 768 lines of code, and arrived unchanged. It is
+  at 17,175 lines and 299 `let`s.
+- **What had to be handed over first.** The tempo SYNC holds sequencers to, the
+  modules to look among, and what a knob is at while PERFORM plays it were read
+  from `main.js`. A commit before each move makes them arguments.
+- **How a rule reaches a rule.** By a plain `import`, which the import map
+  sends to the copy `main.js` asks for. None of the three waits for anything as
+  it loads, so Node reads them as they are, and `main.js` still asks for every
+  file at once.
+- **`knobs.js` and `cables.js` import `patch.js`,** which is a part's file:
+  the rates of the modulators (`RATE_HZ`, `rateHz`, `syncedStepHz`,
+  `modRateOf`) are rules that live there. That is against ADR-030's rule 4
+  until `patch.js` is opened and gives them a file.
+- **Held to the engine.** `tests/worker/modules.test.mjs` has the engine open
+  every module of the table, and `knobs.test.mjs` beside it reads every knob
+  the engine says there is. A module or a site the grammar renames fails there.

@@ -184,8 +184,9 @@ A new module is a change in every layer. In order:
      or no slot.
 6. **φ_struct**: count it in `auracle-features/src/structural.rs` if the model
    should see it. That is a φ change: run `make revalidate`.
-7. **Web**: the node bank entry in `apps/web/main.js` (kind, name, group,
-   tags, `phi` hint), knob units and `SITE_NAMES` if it adds a site. The
+7. **Web**: the entry in `apps/web/modules.js` (kind, name, group,
+   tags, `phi` hint), and if it adds a site, its unit in `apps/web/knobs.js`
+   and its name in `SITE_NAMES`. The
    pool's count of the module reads the s-expression: rewrite the grammar's
    table of its tokens (`the_sexpr_heads_fixture_is_current` in
    `term/tests.rs`, with `AURACLE_UPDATE_FIXTURES=1`), and if `to_sexpr`
