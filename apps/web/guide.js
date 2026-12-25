@@ -195,7 +195,7 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     text.dataset.step = now.id;
     // The whole step where a narrow pill cuts it, and how far along it is.
     text.title = `${now.text()} (step ${i + 1} of ${here.length})`;
-    const x = make("button", "x", "×");
+    const x = make("button", "btn close x");
     x.type = "button";
     x.setAttribute("aria-label", "Stop showing these");
     x.title = "Stop showing these";

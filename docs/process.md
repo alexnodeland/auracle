@@ -186,10 +186,11 @@ in a plan's prose, a session's notes or a conversation.
   one question; the approved rows are committed. A sentence written in the
   existing words (most toasts and status lines) needs no row, only the voice
   check.
-- **Cache-busters:** none to bump. `index.html` names `style.css` and
-  `main.js` plainly, and the copies the site and the bundle ship get each
-  file's content hash (`www/stamppage.py`, run by `make site` and
-  `make bundle`). The modules, the worker and the engine are stamped from
+- **Cache-busters:** none to bump. `index.html` names its stylesheets and
+  `main.js` plainly, `parts.html` all it loads, and the copies the site and
+  the bundle ship get each file's content hash (`www/stamppage.py`, run by
+  `make site` and `make bundle`; a file a page newly asks for is added to its
+  list). The modules, the worker and the engine are stamped from
   `pkg/build.json` (`make wasm-stamp`). The dev server sends `no-store`.
 
 ## Review

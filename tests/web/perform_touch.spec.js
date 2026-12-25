@@ -9,6 +9,7 @@
 // - KEEP, BACK and the pill's × are a finger's size; BACK answers a tap.
 // - PEEK held with a finger plays B (heard, so a pass counts it).
 const { test, expect, PERFORM_SEED, bankTab } = require("./fixtures");
+const { pressed } = require("./pressed");
 
 // A tablet: a coarse pointer and touch, wide enough to have no gate.
 test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: true });
@@ -42,8 +43,7 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   }));
   expect(keyShown, "no printed key on a pad or in the moved bar").toEqual({ pads: false, bar: false });
   // The first-steps pill's × is a finger's size.
-  const x = await page.locator("#guide .x").boundingBox();
-  expect(Math.min(x.width, x.height), "the pill's ×").toBeGreaterThanOrEqual(40);
+  expect(Math.min(...(await pressed(page, "#guide .x"))), "the pill's × answers across, in px").toBeGreaterThanOrEqual(44);
   // Wander: a tap freezes it, another lets it go.
   const wander = page.locator(".pf-pads .pf-wander");
   await wander.tap();

@@ -564,7 +564,7 @@ banned-words check in `make dev-check` reads the list after it.
 | *hearing the modules that fit at the mix…* | The well's top line while a What goes here? is ranked | thinking, loading |
 | **lower bound +0.03** | A runner-up guess's ranking figure under the model view: its gain's mean less one sd | at least, worst case |
 | **Runner-up guess** | The name of a runner-up chip under the model view: the guess ranked after the one drawn | alternative, other suggestion |
-| **Back to the output's guess · Esc** | The ✕ ending the line of a guess asked for a place (and its label for a screen reader): the guess goes back to the output | cancel, close |
+| **Back to the output's guess · Esc** | The × ending the line of a guess asked for a place (and its label for a screen reader): the guess goes back to the output | cancel, close |
 | **Worth per kind** | The worth chip's name (its tooltip) | price, value |
 | *no settled lean on anything in this patch yet* | The model view's note in PATCH when no family's lean is settled | no data, nothing to show |
 | *it’d like this 62% · leaning · was 58% ▲* | Under the model view, PATCH's subtitle in place of its counts: the model's guess for the sound in hand, what it said before the last edit, and the arrow when the printed number moved | MODEL'S GUESS |

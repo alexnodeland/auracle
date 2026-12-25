@@ -18,6 +18,7 @@ const fs = require("fs");
 const path = require("path");
 const { test, expect, goLevel } = require("./fixtures");
 const { openPreset } = require("./patch_page.js");
+const { pressed } = require("./pressed");
 const { STUB } = require("./audio_in_stub.js");
 
 test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
@@ -56,14 +57,11 @@ test("on touch, the head's acts, the camera's corner and ⚡'s ▾ are a finger'
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
   await openPreset(app, "Reese");
   for (const id of ["#pt-add", "#patch-new-btn", "#pt-how", "#pt-evolve-more", "#pt-fit", "#pt-zoom-out", "#pt-zoom-in", "#rack-map-btn", "#rack-layout"]) {
-    const b = await page.locator(id).boundingBox();
-    expect(b.height, `${id} height`).toBeGreaterThanOrEqual(40);
-    expect(b.width, `${id} width`).toBeGreaterThanOrEqual(40);
+    expect(Math.min(...(await pressed(page, id))), `${id} answers across, in px`).toBeGreaterThanOrEqual(44);
   }
   await page.locator("#pt-add").tap();
   await expect(page.locator("#nodebank")).toBeVisible();
-  const close = await page.locator("#nb-collapse").boundingBox();
-  expect(close.height).toBeGreaterThanOrEqual(40);
+  expect(Math.min(...(await pressed(page, "#nb-collapse"))), "the catalog's × answers across, in px").toBeGreaterThanOrEqual(44);
   await page.locator("#nb-collapse").tap();
   await expect(page.locator("#nodebank")).toBeHidden();
   await page.locator("#pt-evolve-more").tap();
