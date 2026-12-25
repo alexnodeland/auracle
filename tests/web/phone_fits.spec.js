@@ -200,7 +200,7 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
     if (e.closest("svg, #piano, #rack-play") || e.matches(".nextstep.inert") || !reachable(e)) continue;
     const r = e.getBoundingClientRect();
     // A small control is painted under 44 px and answers across it (parts.css).
-    const [w, h] = e.matches(".btn, .capsule > button, .running > .stop") ? answers(e) : [r.width, r.height];
+    const [w, h] = e.matches(".btn, .capsule > button, .running > .stop, .segment button, .places button") ? answers(e) : [r.width, r.height];
     if (w < 43.5 || h < 43.5) out.push(`${name(e)} is ${Math.round(w)} × ${Math.round(h)}`);
   }
   // The one control that says a reading under its own name: KEYS ⋯ on a phone
@@ -275,25 +275,23 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
   }
   const bar = document.getElementById("header");
   if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the header holds ${bar.scrollWidth} in ${bar.clientWidth}`);
-  // The header's controls share one centre line (±1 px) and none
-  // overlaps another.
+  // The controls of the line at the top, and of the bar at the foot of a phone
+  // held upright (style.css `--holds`), share one centre line each (±1 px), none
+  // overlaps another, and each line has the same margin at its two sides (±1
+  // px). Under 350 px the switch has a line of its own.
   const phone = matchMedia("(max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px)").matches;
-  const ctls = (phone ? ["#bank-btn", "#inhand", "#cmdk-btn", "#model-btn", "#more-btn"] : [])
-    .map((q) => [q, document.querySelector(q)?.getBoundingClientRect()]).filter(([, r]) => r && r.width);
-  const mids = ctls.map(([q, r]) => [q, r.top + r.height / 2]);
-  for (const [q, m] of mids) if (Math.abs(m - mids[0][1]) > 1) out.push(`the header's ${q} is centred ${Math.round(m - mids[0][1])} px off ${mids[0][0]}'s line`);
-  for (let i = 1; i < ctls.length; i++) {
-    const [qa, a] = ctls[i - 1];
-    const [qb, b] = ctls[i];
-    if (a.right > b.left + 0.5) out.push(`the header's ${qa} overlaps ${qb} by ${Math.round(a.right - b.left)} px`);
+  for (const row of phone ? [bar, document.getElementById("foot")] : []) {
+    const ctls = [...row.querySelectorAll(`#bank-btn, #inhand, #places, ${innerWidth > 349 ? "#depth, " : ""}#cmdk-btn, #model-btn, #keys-toggle, #more-btn`)]
+      .map((e) => [e.id, e.getBoundingClientRect()]).filter(([, r]) => r.width).sort(([, a], [, b]) => a.left - b.left);
+    if (!ctls.length) continue;
+    const mid = (r) => r.top + r.height / 2, [q0, first] = ctls[0], last = ctls.at(-1)[1], edge = row.getBoundingClientRect();
+    for (const [q, r] of ctls) if (Math.abs(mid(r) - mid(first)) > 1) out.push(`${row.id}: ${q} is centred ${Math.round(mid(r) - mid(first))} px off ${q0}'s line`);
+    for (const [i, [q, r]] of ctls.slice(1).entries()) if (ctls[i][1].right > r.left + 0.5) out.push(`${row.id}: ${ctls[i][0]} overlaps ${q} by ${Math.round(ctls[i][1].right - r.left)} px`);
+    const sides = [first.left - edge.left, edge.right - last.right];
+    if (Math.abs(sides[0] - sides[1]) > 1) out.push(`${row.id}: its margins are ${Math.round(sides[0])} and ${Math.round(sides[1])} px`);
   }
-  // …the bar's two sides the same margin (±1 px), and each square button's
-  // glyph in its box's middle (±1 px).
-  const br = bar.getBoundingClientRect();
-  const first = ctls[0] && ctls[0][1];
-  const last = ctls.length && ctls[ctls.length - 1][1];
-  if (first && last && Math.abs((first.left - br.left) - (br.right - last.right)) > 1) out.push(`the header's margins are ${Math.round(first.left - br.left)} and ${Math.round(br.right - last.right)} px`);
-  for (const q of phone ? ["#bank-btn", "#cmdk-btn", "#model-btn", "#more-btn"] : []) {
+  // …and each square button's glyph is in its box's middle (±1 px).
+  for (const q of phone ? ["#bank-btn", "#cmdk-btn", "#model-btn", "#keys-toggle", "#more-btn"] : []) {
     const b = document.querySelector(q);
     if (b.offsetWidth > b.offsetHeight + 1) continue; // MODEL with its word
     const g = b.querySelector("svg, .led");

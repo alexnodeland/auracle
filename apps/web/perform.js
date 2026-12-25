@@ -4238,13 +4238,14 @@ export function createPerform(host) {
     if (back && state.visible) arrangeBtn.focus({ preventScroll: true });
   }
   arrangeBtn.onclick = () => (palOpen() ? closePalette() : openPalette());
-  // Over the deck it arranges, as wide as it needs; on a narrow screen, a
-  // sheet along the bottom (style.css).
+  // Over the deck it arranges, as wide as it needs, and no further to the right
+  // than the deck goes, so its Close is clear of the screen's edge; on a narrow
+  // screen, a sheet along the bottom (style.css).
   function placePalette() {
     if (!palOpen()) return;
     const r = deck.getBoundingClientRect();
     if (!r.width) return;
-    pal.style.left = `${Math.round(r.left)}px`;
+    pal.style.left = `${Math.round(Math.max(0, Math.min(r.left, r.right - pal.offsetWidth)))}px`;
     pal.style.top = `${Math.round(r.top)}px`;
   }
   window.addEventListener("resize", placePalette);
