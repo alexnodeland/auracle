@@ -13,7 +13,7 @@
 //   level.
 // - When the patch is wider than the view, its edges count the modules past
 //   them, and a press brings the nearest one in.
-const { test, expect } = require("./fixtures");
+const { test, expect, atLevel } = require("./fixtures");
 const { openPreset } = require("./patch_page");
 
 const viewBox = (page) => page.evaluate(() => document.getElementById("rack-svg").getAttribute("viewBox").split(/\s+/).map(Number));
@@ -125,7 +125,7 @@ test("ctrl-wheel over the well zooms the camera, not the level", async ({ page, 
   await page.keyboard.up("Control");
   await expect.poll(async () => (await viewBox(page))[2]).toBeLessThan(before[2]);
   await expect(page.locator("body")).toHaveAttribute("data-level", "patch");
-  await expect(page.locator('.rail-stop[data-level="patch"]')).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "patch");
 });
 
 test("zoomed in, the well's edges count the modules past them, and a press brings the nearest in", async ({ page, app }) => {

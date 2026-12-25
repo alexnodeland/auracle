@@ -75,6 +75,7 @@ import os from "node:os";
 
 const require = createRequire(import.meta.url);
 const { chromium, firefox } = require("@playwright/test");
+const { pressTo } = require("../stops");
 
 const flags = Object.fromEntries(
   process.argv
@@ -293,7 +294,7 @@ async function run(n) {
     await page.locator('.bank-tabs [role=tab][data-bank="presets"]').click();
     await page.locator(".bank-item", { hasText: PRESET }).first().click();
     await page.locator("#rack-subject", { hasText: PRESET }).waitFor({ state: "attached", timeout: 90_000 });
-    await page.locator(`.rail-stop[data-level="${VIEW}"]`).click();
+    await pressTo(page, VIEW);
     if (VIEW === "perform") {
       await page.locator(".pf-name", { hasText: PRESET }).waitFor({ timeout: 60_000 });
       await page.waitForFunction(() => /controls reach/.test(document.querySelector(".pf-status")?.textContent || ""), null, { timeout: 120_000 });

@@ -35,6 +35,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const { chromium } = require(path.join(ROOT, "tests/web/node_modules/playwright"));
+const { pressTo, MOVING } = require(path.join(ROOT, "tests/web/stops.js"));
 
 // ---------------------------------------------------------------- arguments
 const argv = process.argv.slice(2);
@@ -167,14 +168,14 @@ async function settle(page, { ms = 120_000 } = {}) {
   await page.waitForTimeout(400); // one more frame of every animation that was finishing
 }
 
-/** A level, by its stop on the rail, and the move to it landed: one view on,
- *  the rail's puck home and no face in flight (tests/web/shell.js `goLevel`). */
+/** A level, by its own control, and the move to it landed: one view on,
+ *  nothing still on its way and no face in flight (tests/web/shell.js `goLevel`). */
 async function view(page, v) {
-  await page.click(`.rail-stop[data-level="${v}"]`);
-  await until(page, (v) => document.querySelector(`.rail-stop[data-level="${v}"]`)?.getAttribute("aria-current") === "location" &&
+  await pressTo(page, v);
+  await until(page, ([v, moving]) => document.body.dataset.level === v &&
     document.querySelectorAll("section.view.on").length === 1 && document.getElementById(`view-${v}`).classList.contains("on") &&
-    !document.getElementById("rail").classList.contains("traveling") && !document.querySelector(".zoom-face.on"),
-  v, `the ${v} level`, 30_000);
+    !document.querySelector(moving) && !document.querySelector(".zoom-face.on"),
+  [v, MOVING], `the ${v} level`, 30_000);
 }
 
 /** One of the bank's three tabs: pool, saved or presets. */
