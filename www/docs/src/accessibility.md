@@ -240,6 +240,26 @@ On a phone held upright:
   anything off. No level scrolls sideways; in PATCH the line along the well's
   top does (the model's guess, and the model view's chips), and so does what
   adds up to the belief line.
+- The menu bar holds the sound in hand as its face and **▶**: while
+  <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring says so, and a
+  screen reader hears the words. Held upright, the menu bar shows long work
+  as ⚡ while ⚡ or a generation breeds (on a phone 320 px wide, as the lamp
+  after the wordmark alone), and as the lamp alone while a refit runs, an
+  edit you kept waits, or a file is on its way; the job’s words are read by
+  a screen reader. Then the lit lamp is a button, a finger's size: a tap on
+  it opens a small sheet under the menu bar with the job’s words, what it
+  is, and its **STOP** while it can be stopped; a tap anywhere else closes
+  it. From the keyboard, <kbd>Tab</kbd> reaches the lamp, <kbd>Enter</kbd>
+  opens the sheet with the focus on **STOP** (or on the sheet, for a job
+  with no **STOP**), <kbd>Esc</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+  closes it with the focus back on the lamp, and <kbd>Tab</kbd> past it
+  closes it and goes on along the menu bar; a screen reader hears the sheet as a
+  dialog named by the job’s words. **EVOLVE POOL**’s **STOP** and **STOP
+  EVOLVING** in ⚡’s ▾ on PATCH are there too. On a phone under 440 px wide
+  the wordmark keeps its lamp and drops its word, so the bar has room for
+  **TAUGHT** at four figures. Nothing in the bar overlaps, and nothing in
+  it moves as the instrument starts, as a job starts or ends, or as the
+  sheet opens.
 - In the levels, the bank and the keys, every button, tab and field is at
   least 44 px each way, a finger's size. Two things are the exception: what is
   drawn on the rack at its zoom (a tapped module opens its settings in a

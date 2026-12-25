@@ -62,7 +62,7 @@ export const MODULES = {
   "apps/web/marks.js": ["bank_lineage", "bank_kept"],
   "apps/web/params.js": ["session_seed"],
   "apps/web/warm.js": ["first_run", "faces", "text_fits"],
-  "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk"],
+  "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
   "apps/web/midi.js": ["midi_announced"],
   "apps/web/booth.js": ["booth"],
@@ -92,6 +92,11 @@ export const MODULES = {
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
   // A finger's press beside another finger, and the click a tap has answered.
   "apps/web/taps.js": ["second_finger", "keys_touch", "perform_touch", "touch_gestures", "patch_touch"],
+  // The parts the screens' controls are to be made of, on their own page: no
+  // screen loads them yet.
+  "apps/web/parts.js": ["parts"],
+  "apps/web/parts.css": ["parts"],
+  "apps/web/parts.html": ["parts"],
 };
 export const EVERYWHERE = /^(apps\/web\/(main\.js|worker\.js|index\.html|style\.css)|crates\/|Cargo\.(toml|lock)$)/;
 
@@ -108,19 +113,19 @@ export const VIEWS = {
     specs: [
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "film_chip", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
-      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch", "second_finger",
-      "words_clear",
+      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
+      "words_clear", "menu_bar_still", "second_finger",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },
 };
 // Specs no view draws: the fixture's own tests (its tap, the renders a boot
-// reuses, and the reference profile it boots the budgets on), and the
-// engine's, which opens no page (the browser's engine deals what the native
-// one deals). A change to the engine runs the engine's beside the samples,
+// reuses, and the reference profile it boots the budgets on), the parts'
+// (a page of their own, which main.js draws none of), and the engine's, which
+// opens no page (the browser's engine deals what the native one deals). A change to the engine runs the engine's beside the samples,
 // and the profile's, which renders through the engine's exports and the
 // address worker.js imports them from.
-export const NO_VIEW = ["fixture_tap", "fixture_renders", "reference_profile", "boot_agrees"];
+export const NO_VIEW = ["fixture_tap", "fixture_renders", "reference_profile", "parts", "boot_agrees"];
 export const ENGINE_SPECS = ["boot_agrees", "reference_profile"];
 
 // main.js's sections, by their headings, and the views each draws. The first

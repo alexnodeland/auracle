@@ -63,6 +63,15 @@ export function modelTag({ fitted = false, picks = 0, stars = 0, cuts = 0, left 
   return left > 0 ? `still guessing · ${count(left, "more pick")} and it fits` : "still guessing · fitting your taste…";
 }
 
+/** `modelTag` in two parts: the words the tag always shows, and the rest (the
+ *  stars and the cuts), which it leaves to a screen reader and to TASTE's
+ *  line where a phone has no room for them. Together they are `modelTag`. */
+export function modelTagParts(k = {}) {
+  const all = modelTag(k);
+  const brief = modelTag({ ...k, stars: 0, cuts: 0 });
+  return k.picks > 0 && all.startsWith(brief) ? [brief, all.slice(brief.length)] : [all, ""];
+}
+
 /** TAUGHT's tooltip: everything it learned from, by kind. */
 export function taughtTitle({ picks = 0, stars = 0, cuts = 0 } = {}) {
   return `${count(picks, "pick")} · ${count(stars, "star")} · ${count(cuts, "cut")}`;

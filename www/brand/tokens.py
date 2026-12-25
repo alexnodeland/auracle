@@ -141,6 +141,7 @@ SCANNED = [
     ("apps/web/*.css", ("app",)),
     ("apps/web/*.js", ("app",)),
     ("apps/web/index.html", ("app",)),
+    ("apps/web/parts.html", ("app",)),
     ("www/landing/*.css", ("landing",)),
     ("www/landing/*.js", ("landing",)),
     ("www/landing/index.html", ("landing",)),

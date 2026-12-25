@@ -169,8 +169,9 @@ The model takes the ten sounds it rates highest and walks a short way from
 each, toward what it has learned. Hover **EVOLVE POOL** before you press it,
 and the bank marks those ten **SEED**. **EVOLVE POOL** becomes its own
 progress bar, saying each walk as it comes back (**WALK 3 OF 10** *joined the
-pool*), with **STOP** beside it, and the job slot in the menu bar counts the
-walks at every level. A generation takes from under a minute to a few,
+pool*), with **STOP** beside it, and the job slot in the menu bar shows it
+at every level, counting the walks where it has the room (on a phone held
+upright, ⚡ alone). A generation takes from under a minute to a few,
 depending on the machine, and the instrument keeps answering while it breeds.
 
 Each child appears the moment it’s bred, at the top of the bank under **NEW ·

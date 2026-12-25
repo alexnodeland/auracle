@@ -92,9 +92,16 @@ export function createShell(host = {}) {
   let altTimer = 0;
   let quietTimer = 0;
   function paintModelTag() {
-    const tag = document.getElementById("model-tag");
-    const voice = tag && tag.querySelector(".mt-voice");
-    if (voice) voice.textContent = model.on && host.modelTag ? host.modelTag() : "";
+    const voice = document.querySelector("#model-tag .mt-voice");
+    if (!voice) return;
+    // Its words, and the part it may leave out where there is no room.
+    const [says, more] = model.on && host.modelTag ? host.modelTag() : ["", ""];
+    voice.textContent = says;
+    if (!more) return;
+    const rest = document.createElement("span");
+    rest.className = "mt-more";
+    rest.textContent = more;
+    voice.append(rest);
   }
   function setModelView(on, { sticky = false } = {}) {
     if (!sticky && model.on && !model.held) return;
@@ -107,7 +114,13 @@ export function createShell(host = {}) {
     if (btn) btn.setAttribute("aria-pressed", String(model.on && !model.held));
     clearTimeout(quietTimer);
     document.body.classList.remove("model-quiet");
-    if (model.on && !model.held) quietTimer = setTimeout(() => document.body.classList.add("model-quiet"), TAG_SAYS_MS);
+    if (model.on && !model.held) {
+      quietTimer = setTimeout(() => {
+        document.body.classList.add("model-quiet");
+        // The line that made way for the tag has its place back (main.js).
+        if (host.modelTagSettled) host.modelTagSettled();
+      }, TAG_SAYS_MS);
+    }
     if (was !== model.on) paintModelTag();
     if (was !== model.on && host.modelViewChanged) host.modelViewChanged(model.on);
     // A tap is a choice to leave it up (or take it down), kept across a

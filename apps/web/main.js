@@ -213,7 +213,9 @@ const shell = createShell({
   // The model view (hold ⌥, or MODEL): what it shows is `modelViewChanged`'s,
   // below; its tag says what it believes from the counts TASTE's line uses.
   modelViewChanged: (on) => modelViewChanged(on),
-  modelTag: () => words.modelTag({ fitted: !!(views && views.styles), ...taughtKinds(), left: picksToRefit() }),
+  // A tapped view's tag has said its words: the line it stood on is back.
+  modelTagSettled: () => placeModelTag(),
+  modelTag: () => words.modelTagParts({ fitted: !!(views && views.styles), ...taughtKinds(), left: picksToRefit() }),
   // A modal dialog keeps the level keys: the level behind it must not change
   // unseen.
   // Any modal one showing: the warm start, the commit pair, ⌘K's list,
@@ -232,7 +234,10 @@ const shell = createShell({
     mark(name, detail);
     // The level reached is laid out where it rests: the lane is placed
     // again for it (it was placed as the move began, `levelChanged`).
-    if (name === "level-landed") positionToastLane();
+    if (name === "level-landed") {
+      positionToastLane();
+      placeModelTag();
+    }
   },
   // ⌘K (Plan-008 §2.4): its keys printed for this platform, and the sounds
   // it lists (the pool and the presets), each with the face the page has
@@ -466,9 +471,9 @@ let learnedShown = false;
 let breeding = null;
 let evolvingFrom = null;
 const EVOLVE_WAITS_FOR_ZAP =
-  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. The job slot in the menu bar shows it.";
+  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. The menu bar shows it.";
 const ZAP_WAITS_FOR_GENERATION =
-  "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it in the menu bar, or let it finish.";
+  "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it at EVOLVE, or let it finish.";
 // The generation whose children the bank's "new" group holds (`lastBorn`).
 let bornGen = 0;
 // Children that landed since the last bank render: they glow once.
@@ -5031,6 +5036,12 @@ function lampOff(job) {
   renderJobSlot();
 }
 
+/** A stoppable job's sentence for its title, naming the STOP it has in the
+ *  slot and the one where the slot has no room for it: `[here, there]`. */
+function stopSays([here, there], does) {
+  return { stopHere: `${here} ${does}`, stopThere: `${there} ${does}` };
+}
+
 /** What the generation still owes, counted down from the worker's last
  *  estimate. */
 function breedLeft() {
@@ -5038,18 +5049,25 @@ function breedLeft() {
   return Math.max(0, breeding.eta - (performance.now() - breeding.etaAt));
 }
 
-/** The job the slot shows, most important first, or null. */
+/** The job the slot shows, most important first, or null. Each says its
+ *  words (`text`), a word for a bar with no room for them (`short`), and
+ *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
+ *  `fitJobSlot` chooses among; and a job that can be stopped, what its stop
+ *  does, said of the slot's STOP (`stopHere`) and of the one it keeps where
+ *  the slot has no room for STOP (`stopThere`). */
 function slotJob() {
   // The player's own presses first: a file on its way, and KEEP AS NEW or
   // ⚡ waiting for an edit.
   if (lampJobs.has("file") && fileWaits.size) {
-    return { kind: "file", text: [...fileWaits.values()].pop() };
+    const text = [...fileWaits.values()].pop();
+    return { kind: "file", text, short: `${text.split(" ")[0]}…` };
   }
   if (lampJobs.has("keep")) {
     const evolving = !!(commitOnSettle && commitOnSettle.evolving);
     return {
       kind: "keep",
       text: "keeping your edit first…",
+      short: "keeping…",
       title: evolving
         ? "Your last edit is still on its way. It is kept as new when it lands, and ⚡ evolves from it."
         : "Your last edit is still on its way. It is kept as new when it lands.",
@@ -5058,16 +5076,19 @@ function slotJob() {
   if (lampJobs.has("refine")) {
     const b = breeding || {};
     const total = b.total || 0;
-    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", fill: total ? b.done / total : 0 };
+    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", short: "⚡ stopping…", icon: "⚡", fill: total ? b.done / total : 0 };
     const count = total ? ` ${b.done}/${total}` : "…";
     // "about 40 s" (words.js `jobEta`, tests/words.test.mjs).
     const left = total && b.done < total ? jobEta(breedLeft()) : "";
     return {
       kind: "refine",
       text: `⚡ breeding${count}${left ? ` · ${left}` : ""}`,
+      short: total ? `⚡${count}` : "⚡ breeding…",
+      icon: "⚡",
       fill: total ? b.done / total : 0,
       stop: total > 0,
-      title: "EVOLVE POOL is breeding a generation beside you, so keep playing. Stop ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end.",
+      title: "EVOLVE POOL is breeding a generation beside you, so keep playing.",
+      ...stopSays(["Stop", "EVOLVE POOL’s stop, at EVOLVE,"], "ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end."),
     };
   }
   if (lampJobs.has("refine_from")) {
@@ -5075,18 +5096,30 @@ function slotJob() {
     return {
       kind: "refine_from",
       text: `⚡ evolving ${e.name || "this sound"}`,
+      short: "⚡ evolving",
+      icon: "⚡",
       stop: !!e.stoppable,
       title: e.stoppable
-        ? "⚡ evolve from this is breeding from the sound you’re playing. Stop drops the walk, and nothing is added."
+        ? "⚡ evolve from this is breeding from the sound you’re playing."
         : "⚡ evolve from this is breeding from the sound you’re playing, in the engine itself, where it can’t be stopped.",
+      ...stopSays(["Stop", "Stop evolving, in ⚡’s ▾ at PATCH,"], "drops the walk, and nothing is added."),
     };
   }
   if (lampJobs.has("fit")) {
-    return { kind: "fit", text: "refitting your taste map…", title: "Redrawing your taste from everything you taught it." };
+    return { kind: "fit", text: "refitting your taste map…", short: "refitting…", title: "Redrawing your taste from everything you taught it." };
   }
   return null;
 }
 
+// What the job in the slot has taken of the bar, which its own words never
+// give back. They grow and shrink as its estimate counts down, and with them
+// the level's line came and went and the words turned short and long. The
+// line, once gone (`line`), is gone until no job runs or the bar's width
+// (`bar`) changes; a shorter form of the words (`form`) stands until another
+// job has the slot (`kind`) or another part of the bar changes size
+// (`parts`: a sound with a shorter name gives them their room back). Null
+// with no job.
+let slotHeld = null;
 let slotTicker = null;
 function renderJobSlot() {
   const job = slotJob();
@@ -5098,14 +5131,19 @@ function renderJobSlot() {
   if (!job) {
     if (slotTicker) clearInterval(slotTicker);
     slotTicker = null;
+    // No job, no lamp to ask: its button and its sheet go with it, and what
+    // the level is has its place back.
+    lampAsks(null);
+    $("where").classList.remove("named");
+    slotHeld = null;
     return;
   }
   slot.dataset.job = job.kind;
-  slot.title = job.title || "";
   $("job-text").textContent = job.text;
   const fill = $("job-fill");
   fill.style.width = job.fill != null ? `${Math.round(job.fill * 100)}%` : "0";
   $("job-stop").classList.toggle("hidden", !job.stop);
+  fitJobSlot(job);
   // The estimate counts down between the worker's updates.
   const ticking = job.kind === "refine" && breeding && breeding.eta != null;
   if (ticking && !slotTicker) {
@@ -5119,12 +5157,204 @@ function renderJobSlot() {
   }
 }
 
-$("job-stop").onclick = () => {
+/** The job's words where the bar has room for them, else a word, else
+ *  ⚡'s mark, else nothing but the lamp (#521): on a phone the slot has the
+ *  width of a mark between the wordmark's lamp and the sound in hand, and
+ *  the words used to be cut to "refittin…" while the pill shrank until its
+ *  ▶ stood over TAUGHT. The pill keeps its size now (style.css `.inhand`),
+ *  and so does the slot. It tries each form, longest first, beside what the
+ *  level is and then beside the level's name alone (`.named`), and keeps the
+ *  first that cuts nothing short and leaves the bar's end where it is, in
+ *  one task, so only that one is drawn. So a job's words come before the
+ *  level's line, whatever a font or a platform's key names make of the
+ *  widths; what they have taken, they keep (`slotHeld`). With no room even
+ *  for ⚡ (or for a job with no mark: a refit, a keep, a file), the slot
+ *  stands aside (`none`) and the lamp, lit while it runs, is the sign.
+ *  Whole, the words are its text; otherwise they stay its text for a screen
+ *  reader, and its title (the lamp's too) says them. Again whenever the
+ *  bar's other parts change size (`jobRoom`) and on a resize. */
+function fitJobSlot(job = slotJob()) {
+  const slot = $("job-slot");
+  if (!slot || !job || slot.classList.contains("hidden")) return;
+  const short = $("job-short");
+  const cut = (el) => el.scrollWidth > el.clientWidth + 0.5;
+  const where = $("where");
+  const name = where.querySelector(".where-n");
+  const line = where.querySelector(".where-d");
+  // Whether the level's name has less room than its width, by their layout
+  // and not by what `where` could scroll: a move between the levels slides
+  // the name in from 14 px to its right (shell.js `paintWhere`), which a
+  // scroll width counts and nothing would measure again once it stood, so a
+  // refit's words went as EVOLVE was left. A pixel of leave: both round. On
+  // a phone the name is not shown, and has no width.
+  const nameCut = () => name.offsetWidth > 0 && name.offsetWidth > where.clientWidth - parseFloat(getComputedStyle(where).paddingLeft) + 1;
+  // The bar's last part, ⌘K, stands at the bar's end while all has room.
+  const bar = slot.parentElement;
+  const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
+  const fits = (words, named) => {
+    where.classList.toggle("named", named);
+    return !cut(words) && !nameCut() && (named || !cut(line)) && $("cmdk-btn").getBoundingClientRect().right <= end + 0.5;
+  };
+  const now = { kind: job.kind, bar: bar.clientWidth, parts: [name, ...bar.children].filter((el) => el !== slot && el !== where).map((el) => el.offsetWidth).join(" ") };
+  const was = slotHeld && slotHeld.bar === now.bar ? slotHeld : null;
+  const forms = [["", job.text], ["short", job.short], ["icon", job.icon], ["none", ""]].filter(([, words]) => words != null);
+  const from = was && was.kind === now.kind && was.parts === now.parts ? Math.max(0, forms.findIndex(([f]) => f === was.form)) : 0;
+  let form = "";
+  for (const [f, words] of forms.slice(from)) {
+    form = f;
+    slot.dataset.form = f;
+    short.textContent = f ? words : "";
+    const shown = f ? short : $("job-text");
+    if (f !== "none" && ((!was?.line && fits(shown, false)) || fits(shown, true))) break;
+  }
+  // Nothing in the slot: the bar as it is with no job.
+  if (form === "none") where.classList.remove("named");
+  slotHeld = { ...now, form, line: where.classList.contains("named") };
+  // STOP is in the slot with its words or its word; with ⚡ alone, or none,
+  // the title names the STOP the job keeps elsewhere, and the lit lamp
+  // opens the job's words and its STOP (`lampAsks`).
+  const stopIn = form === "" || form === "short";
+  const says = [job.title, job.stop ? (stopIn ? job.stopHere : job.stopThere) : ""].filter(Boolean).join(" ");
+  slot.title = form ? [job.text, says].filter(Boolean).join("\n") : says;
+  lampAsks(stopIn ? null : job);
+}
+const jobRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitJobSlot()) : null;
+for (const el of document.querySelectorAll(".menubar > :not(#job-slot)")) jobRoom?.observe(el);
+window.addEventListener("resize", () => fitJobSlot());
+
+/** Stop the job the slot shows, from the slot's STOP or the sheet's. */
+function stopSlotJob() {
   const job = slotJob();
   if (!job) return;
   if (job.kind === "refine") stopBreeding();
   else if (job.kind === "refine_from") stopEvolveFrom();
+}
+$("job-stop").onclick = stopSlotJob;
+
+// ---------- the lamp opens the job ----------
+// Where the job slot has no room for the job's words and its STOP (⚡ alone,
+// or nothing but the lamp: every job on a phone held upright), the lit lamp
+// is a button (#521, the maintainer's call of 2026-11-01: state stays in
+// sight, and STOP one tap away in the bar). A tap on it, or Enter or Space
+// on it (the focus then on its STOP), opens the job sheet under the bar: the
+// job's words, what it is
+// (the slot's tooltip, which a touch screen never shows), and STOP while the
+// job can be stopped, the slot's own. A tap anywhere else closes it, as
+// KEYS ⋯'s does, and so does Esc (`escFloats`), which hands the focus back
+// to the lamp, and Tab past its last stop, which goes on from the lamp to
+// what follows it. The button stands over the lamp out of the bar's flow and the
+// sheet is outside the bar, so nothing in the bar moves as either comes or
+// goes, nor as a job starts or ends. The sheet's words follow the job
+// (the estimate counts down in it), changed in place, so its STOP is never
+// rebuilt under a finger; with the job over, or the words back in the slot
+// with their STOP, the button and the sheet go.
+
+/** The lamp asks for `job` (a job whose words the slot cannot show, or
+ *  null): its button shown, named by the job's words, and an open sheet
+ *  kept to the job. */
+function lampAsks(job) {
+  const btn = $("lamp-btn");
+  if (!btn) return;
+  btn.classList.toggle("hidden", !job);
+  if (!job) {
+    btn.removeAttribute("aria-label");
+    btn.removeAttribute("title");
+    if (jobSheetOpen()) setJobSheet(false);
+    return;
+  }
+  btn.setAttribute("aria-label", job.text);
+  btn.title = job.text;
+  if (jobSheetOpen()) paintJobSheet(job);
+}
+function jobSheetOpen() {
+  return !!$("job-sheet") && !$("job-sheet").classList.contains("hidden");
+}
+/** The sheet's words, what the job is, and its STOP, in place. A STOP
+ *  that goes while it has the focus hands it to the sheet. */
+function paintJobSheet(job) {
+  const sheet = $("job-sheet");
+  $("job-sheet-words").textContent = job.text;
+  $("job-sheet-says").textContent = [job.title, job.stop ? job.stopHere : ""].filter(Boolean).join(" ");
+  const stop = $("job-sheet-stop");
+  const had = document.activeElement === stop;
+  stop.classList.toggle("hidden", !job.stop);
+  if (had && !job.stop) sheet.focus();
+}
+/** Under the bar, from the lamp's button, inside the window. */
+function placeJobSheet() {
+  const sheet = $("job-sheet");
+  const from = $("lamp-btn").getBoundingClientRect();
+  const bar = document.querySelector(".menubar").getBoundingClientRect();
+  const w = sheet.getBoundingClientRect().width;
+  sheet.style.top = `${Math.round(bar.bottom + LANE_GAP)}px`;
+  sheet.style.left = `${Math.round(Math.max(LANE_GAP, Math.min(from.left, window.innerWidth - LANE_GAP - w)))}px`;
+}
+/** Open the sheet, the focus in it so a screen reader says the dialog (the
+ *  job's words, what it is, STOP): opened from the keyboard (`keys`), on its
+ *  STOP; with a tap or a click, on the sheet itself, as a click parks the
+ *  focus on no button (the click rule below `escSteps`: Space there would
+ *  press STOP, not play). Or close it; closed with the focus inside, the
+ *  focus goes back to the lamp, or with the lamp gone, to the wordmark
+ *  beside it. */
+function setJobSheet(open, { keys = false } = {}) {
+  const sheet = $("job-sheet");
+  const btn = $("lamp-btn");
+  const job = open ? slotJob() : null;
+  const on = !!job && !btn.classList.contains("hidden");
+  const inside = sheet.contains(document.activeElement);
+  sheet.classList.toggle("hidden", !on);
+  btn.setAttribute("aria-expanded", String(on));
+  if (on) {
+    paintJobSheet(job);
+    placeJobSheet();
+    const stop = $("job-sheet-stop");
+    (keys && !stop.classList.contains("hidden") ? stop : sheet).focus();
+  } else if (inside) {
+    (btn.classList.contains("hidden") ? document.querySelector(".brand") : btn).focus();
+  }
+}
+/** Whether the press under way has just closed the sheet. */
+let pressShutJobSheet = false;
+// Safari hands a tap that lands beside a button to that button: the press is
+// the bar's and closes the sheet, the click is the lamp's and opened it
+// again, so no tap on the bar near the lamp could close it. Enter and Space
+// (`detail` 0) are no part of a press.
+$("lamp-btn").onclick = (e) => {
+  const keys = e.detail === 0;
+  if (keys || !pressShutJobSheet) setJobSheet(!jobSheetOpen(), { keys });
 };
+$("job-sheet-stop").onclick = stopSlotJob;
+// A press anywhere but the sheet and the lamp closes it, and goes on to
+// what it pressed.
+document.addEventListener("pointerdown", (e) => {
+  pressShutJobSheet = jobSheetOpen() && !$("job-sheet").contains(e.target) && !$("lamp-btn").contains(e.target);
+  if (pressShutJobSheet) setJobSheet(false);
+}, true);
+// Tab past its last stop (STOP, or the sheet itself for a job with none)
+// closes it and goes on from the lamp, to what follows the lamp in the bar,
+// as if the sheet stood there in the order; Shift+Tab closes it with the
+// focus back on the lamp. The sheet is the page's last part, so Tab past
+// STOP used to leave the page with the sheet still open (#521).
+$("job-sheet").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || !jobSheetOpen()) return;
+  const stop = $("job-sheet-stop");
+  const last = stop.classList.contains("hidden") ? $("job-sheet") : stop;
+  if (!e.shiftKey && e.target !== last) return;
+  if (e.shiftKey) e.preventDefault();
+  setJobSheet(false);
+  // The browser's own Tab then moves on from here.
+  $("lamp-btn").focus();
+});
+// The focus moving to anything else but the lamp closes it. Not a move to
+// nothing: main.js's click rule takes the focus off a STOP just pressed, and
+// a click on a button that takes no focus (Safari, Firefox on a Mac: the
+// lamp itself) moves it nowhere; a press elsewhere is the capture
+// listener's above.
+$("job-sheet").addEventListener("focusout", (e) => {
+  const to = e.relatedTarget;
+  if (jobSheetOpen() && to && !$("job-sheet").contains(to) && to !== $("lamp-btn")) setJobSheet(false);
+});
+window.addEventListener("resize", () => { if (jobSheetOpen()) placeJobSheet(); });
 
 // ---------- next step ----------
 // Nothing in the app ever answered "what should I do now?". This chip always
@@ -5798,6 +6028,216 @@ window.addEventListener("resize", () => positionToastLane());
   });
 }
 
+// ---------- the model view's tag ----------
+// Where the tag stands (#525): in the menu bar, between the level's name and
+// the sound in hand, where it has the room (a desk at 1440 px, a phone on
+// its side); else in the place of the level's own line, the first of
+// TAG_LINES showing. The line is unseen while the tag says its words there
+// (`.under-tag`: nothing moves, and it is still a screen reader's to read)
+// and back once it has: the view down, or a tapped view's words settled
+// away. So two texts never share a place. On PERFORM on a small phone, with
+// the keys up or KEEP and BACK on the name's row, no line is left, and the
+// first steps' pill makes way (the maintainer's call of 2026-11-01), unless
+// a toast is up, which may need that place itself.
+//
+// With no line to take it stands aside (`.aside`): unseen, its words still a
+// status, and MODEL's lit LED and what the view draws say the view is up. So
+// it does over PATCH, where the belief line, which only this view shows,
+// says what the model makes of the sound; over PERFORM, with no line left or
+// scrolled until its lines are out of sight, once the pill has gone or while
+// it says its closing line; over LEARNING on a small phone on its side, whose
+// line beside the tabs is too narrow; and while the focus is in the line
+// (EVOLVE's *see what changed ▸*), which must not vanish from under it.
+//
+// It never stands over a control, a word or a picture (`underTheTag`): it
+// used to stand centered under the bar whatever was there, over KEEP and
+// BACK at 1440 × 900 and each level's title on a phone. It takes no pointer
+// and nothing is under a hand on it, so it is placed again whenever the page
+// under it changes: a watched part's size, a scroll, a toast coming or
+// going, the pill's words, the level landing.
+const TAG_LINES = {
+  evolve: ["#view-evolve .teach"],
+  taste: ["#taste-sub", "#view-taste .lv-title"],
+  learning: ["#md-sub", "#view-learning .lv-title"],
+  perform: [".pf-blurb", ".pf-status", ".pf-title", "#guide"],
+  patch: ["#rack-subject"],
+};
+const TAG_WATCH = [...LANE_WATCH, ...LANE_STRIPS, ...LANE_COLUMNS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", ".menubar > *", "#model-tag"];
+let tagLine = null;
+
+/** Give the tag `line`'s place, or (null) its line back, once the tag has
+ *  faded (`.tag-line`'s delay, taken off then: the line's own again). */
+function tagTakes(line) {
+  if (line === tagLine) return;
+  const was = tagLine;
+  tagLine = line;
+  if (was) {
+    was.classList.remove("under-tag");
+    setTimeout(() => { if (was !== tagLine) was.classList.remove("tag-line"); }, motionMs("--d-state"));
+  }
+  line?.classList.add("tag-line", "under-tag");
+}
+
+function placeModelTag() {
+  const tag = $("model-tag");
+  const body = document.body.classList;
+  if (!tag) return;
+  // Down, or a tapped view's words said: the line is back.
+  if (!body.contains("model-view") || body.contains("model-quiet")) {
+    tagTakes(null);
+    return;
+  }
+  watchModelTag();
+  // Between two levels it is unseen: it is placed as the level lands.
+  const at = document.querySelector(".view.leaving") ? null : tagPlace(tag);
+  tag.classList.toggle("aside", !at);
+  tagTakes(at?.line || null);
+  if (!at) return;
+  // Whole pixels, a half always down: a middle at half a pixel would come out
+  // either side of it from one placing to the next (Safari).
+  const px = (v) => `${Math.floor(v + 0.49)}px`;
+  tag.style.left = px(at.left + at.w / 2);
+  tag.style.top = px(at.top);
+}
+
+/** The tag's place (`{left, top, w, line}`; `line`: what makes way), or null
+ *  where it has none. Its words whole wherever there is room for them, if
+ *  need be without its LED and some of its padding (`.snug`: a font a few
+ *  pixels wider than here would else leave it no line at all); else without
+ *  the stars and the cuts (`.brief`, words.js `modelTagParts`). */
+function tagPlace(tag) {
+  const voice = tag.querySelector(".mt-voice");
+  const lines = tagLines();
+  let under = null;
+  const forms = ["", "snug", ...(voice.querySelector(".mt-more") ? ["brief", "brief snug"] : [])];
+  for (const form of forms) {
+    const brief = form.startsWith("brief");
+    tag.classList.toggle("brief", brief);
+    tag.classList.toggle("snug", form.endsWith("snug"));
+    const { width: w, height: h } = tag.getBoundingClientRect();
+    if (!brief && voice.scrollWidth > voice.clientWidth + 1) continue;
+    const bar = tagInBar(w, h);
+    if (bar) return bar;
+    if (!lines.length) continue;
+    under ||= underTheTag();
+    const at = lines.map((line) => tagOnLine(line, w, h, under)).find(Boolean);
+    if (at) return at;
+  }
+  return null;
+}
+
+/** The lines the tag may take now, the one the player needs least first:
+ *  none where PATCH's belief line speaks, and not the first steps' pill
+ *  while a toast is up or it says its closing line, which is said once
+ *  ever and is up seven seconds: holding MODEL, the last step, brings it up
+ *  with the view. */
+function tagLines() {
+  const shown = (el) => !!el && el.getClientRects().length > 0;
+  if (currentView === "patch" && shown($("belief")) && $("belief").textContent.trim()) return [];
+  return (TAG_LINES[currentView] || [])
+    .map((s) => document.querySelector(s))
+    .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && ($("toasts")?.firstChild || el.querySelector(".pf-step.all"))));
+}
+
+/** In the menu bar, in the gap between two of its parts nearest its middle,
+ *  the bar's own gap beside each. */
+function tagInBar(w, h) {
+  const bar = document.querySelector(".menubar");
+  const b = bar.getBoundingClientRect();
+  const gap = Math.max(LANE_GAP, parseFloat(getComputedStyle(bar).columnGap) || 0);
+  const parts = [...bar.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1).sort((x, y) => x.left - y.left);
+  const mid = (b.left + b.right - w) / 2;
+  let best = null;
+  for (let i = 1; i < parts.length; i++) {
+    const [lo, hi] = [parts[i - 1].right + gap, parts[i].left - gap - w];
+    if (hi < lo) continue;
+    const left = Math.min(Math.max(mid, lo), hi);
+    if (!best || Math.abs(left - mid) < Math.abs(best.left - mid)) best = { left, top: b.top + (b.height - h) / 2, w };
+  }
+  return best;
+}
+
+/** On `line`, from its left edge and on its middle, or as near it as the room
+ *  between what is above and below allows (it is the taller), inside the
+ *  window; or null where that room is too small. */
+function tagOnLine(line, w, h, under) {
+  const r = line.getBoundingClientRect();
+  const left = Math.max(LANE_GAP, Math.min(r.left, window.innerWidth - LANE_GAP - w));
+  const mid = (r.top + r.bottom) / 2;
+  let above = document.querySelector(".menubar").getBoundingClientRect().bottom;
+  let below = window.innerHeight;
+  for (const { el, r: q } of under) {
+    if (line.contains(el) || q.left >= left + w - 0.5 || q.right <= left + 0.5) continue;
+    if ((q.top + q.bottom) / 2 < mid) above = Math.max(above, q.bottom);
+    else below = Math.min(below, q.top);
+  }
+  if (left + w > window.innerWidth || below - above < h - 0.5) return null;
+  return { left, top: Math.max(above, Math.min(mid - h / 2, below - h)), w, line };
+}
+
+/** What the tag may not stand over, each with its box: the level's controls,
+ *  pictures and words, the panels over it, the pill, the keys' and the
+ *  levels' bars, and a toast. */
+const TAG_PICTURES = [...LANE_PICTURES, "#ev-map"];
+function underTheTag() {
+  const under = [];
+  const add = (el, r) => { if (r.width > 1 && r.height > 1) under.push({ el, r }); };
+  // What the tag itself is hiding counts as shown: its place must come out
+  // the same measured before it takes a line and after.
+  const visible = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true }) || !!el.closest(".under-tag")?.checkVisibility();
+  const parts = [LANE_CONTROLS, ...TAG_PICTURES, ...LANE_COLUMNS, "#guide", ".keybar", "#rail", "#toasts"].join(", ");
+  for (const el of document.querySelectorAll(parts)) {
+    if (!el.closest(`.menubar, #bank, .view:not(.on), ${LANE_SURFACES}`) && visible(el)) add(el, el.getBoundingClientRect());
+  }
+  const level = document.querySelector(".view.on");
+  if (!level) return under;
+  // The words drawn on a picture are the picture's.
+  const skip = `.sr-only, .hidden, ${TAG_PICTURES.join(", ")}`;
+  const walk = document.createTreeWalker(level, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) =>
+    n.nodeType === Node.TEXT_NODE ? (n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
+      : n.matches(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
+  const range = document.createRange();
+  while (walk.nextNode()) {
+    const el = walk.currentNode.parentElement;
+    if (!visible(el)) continue;
+    // A word's box is its font's, taller than its letters where the line is
+    // set tight (TASTE's title: 10 px over and under): no taller than its
+    // element's.
+    const own = el.getBoundingClientRect();
+    range.selectNodeContents(walk.currentNode);
+    for (const r of range.getClientRects()) {
+      const top = Math.max(r.top, own.top);
+      add(el, new DOMRect(r.left, top, r.width, Math.min(r.bottom, own.bottom) - top));
+    }
+  }
+  return under;
+}
+
+let tagFrame = 0;
+function tagLater() {
+  const body = document.body.classList;
+  if (tagFrame || !body.contains("model-view") || body.contains("model-quiet")) return;
+  tagFrame = requestAnimationFrame(() => {
+    tagFrame = 0;
+    placeModelTag();
+  });
+}
+const tagSized = typeof ResizeObserver === "function" ? new ResizeObserver(tagLater) : null;
+const tagWatched = new WeakSet();
+function watchModelTag() {
+  if (!tagSized) return;
+  for (const el of TAG_WATCH.flatMap((s) => [...document.querySelectorAll(s)])) {
+    if (tagWatched.has(el)) continue;
+    tagWatched.add(el);
+    tagSized.observe(el);
+  }
+}
+window.addEventListener("resize", () => placeModelTag());
+document.querySelector(".stage")?.addEventListener("scroll", tagLater, { capture: true, passive: true });
+// Before the next frame, so a toast is never seen over the tag in the pill's
+// place, nor the pill's closing line kept unseen under it.
+for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => placeModelTag()).observe(el, { childList: true });
+
 // A toast whose undo can no longer fire must not offer it. When the window has
 // closed (a pick or a cut is in the log) the button simply goes: it used to
 // stay as a dead "IN THE LOG", which still looked like a button. With a
@@ -6179,6 +6619,9 @@ function levelChanged(prev, name, { chosen = false } = {}) {
   // The lane keeps clear of the controls of the level reached (and is
   // placed again when the move lands, the shell's `level-landed`).
   positionToastLane();
+  // The model view's tag gives the level left its line back (and is placed
+  // again when the move lands).
+  placeModelTag();
   pointFilmChip();
   // TASTE and LEARNING draw while they show, and stop when they don't.
   if (taste) taste.setView(name);
@@ -7476,6 +7919,11 @@ function escFloats() {
       closeScopePanel();
       closeImagePanel();
       $("cmdk-btn").focus();
+    }],
+    // The lit lamp's job sheet: the focus back on the lamp (`setJobSheet`).
+    [jobSheetOpen, () => {
+      setJobSheet(false);
+      $("lamp-btn").focus();
     }],
     [() => shown("bank-tour"), () => { endBankTour(); $("bank-tour-btn").focus(); }],
     [keysPopOpen, () => {
@@ -11295,9 +11743,13 @@ function renderBankNote() {
     const k = b.dataset.bank;
     // SAVED carries the budget from the moment the cap is known, including
     // at zero: releasing your last save is exactly when it changes.
+    // POOL, while it fills: how many are still on their way (`fillSays`),
+    // which its "+N" has no room to show in a bank column.
     b.title = k === "saved" && cap
       ? `${used} of ${cap} saved. ${BANK_NOTES.saved}`
-      : BANK_NOTES[k] || "";
+      : k === "pool" && fillSays()
+        ? `${BANK_NOTES.pool} ${fillSays()}`
+        : BANK_NOTES[k] || "";
   }
 }
 /** The walkthrough's first step about the bank you are looking at. */
@@ -19448,8 +19900,8 @@ function renderEvolveFrom() {
 function evolveFromWhy() {
   if (evolvingFrom) {
     return evolvingFrom.stoppable
-      ? "⚡ is evolving this sound. The job slot in the menu bar shows it, with stop"
-      : "⚡ is evolving this sound. The job slot in the menu bar shows it";
+      ? "⚡ is evolving this sound, and the menu bar shows it. ▾ has stop evolving"
+      : "⚡ is evolving this sound, and the menu bar shows it";
   }
   if (breeding) return ZAP_WAITS_FOR_GENERATION;
   return null;
@@ -24778,6 +25230,9 @@ function modelViewChanged(on) {
   patchView.modelViewChanged();
   renderSpecDock();
   if (perform) perform.modelViewChanged(on);
+  // The tag, once the view has drawn what it stands clear of; or its line
+  // back.
+  placeModelTag();
 }
 /** Redraw the bank, and let each row that moved glide from where it was.
  *  Under reduced motion (`motionMs` 0) the rows are simply in their places. */
@@ -26548,14 +27003,42 @@ function dropBootVeil() {
 // read "BANK 40" directly above "Nothing saved yet." It keeps only the thing
 // no chip can say, which is that patches are still landing.
 // Since the shell's head (Plan-008 PR B) it is POOL's own "+N", the mock's
-// mark for sounds on their way into the pool; its title says the sentence.
+// mark for sounds on their way into the pool; its title says the sentence,
+// and so does POOL's tab's (`renderBankNote`).
 function renderFillHint() {
   const el = $("bank-count");
   if (!el) return;
   const arriving = Math.max(0, fillTarget - fillPool);
   el.textContent = arriving ? `+${arriving}` : "";
-  el.title = arriving ? `${plural(arriving, "more sound")} still rendering` : "";
+  el.title = fillSays();
+  fitFillHint();
+  renderBankNote();
 }
+/** How many sounds are still on their way into the pool, as a sentence, or
+ *  "" with the pool whole. */
+function fillSays() {
+  const arriving = Math.max(0, fillTarget - fillPool);
+  return arriving ? `${plural(arriving, "more sound")} still rendering.` : "";
+}
+/** The "+N" hangs after POOL's count, out of the flow, so its coming and
+ *  going moves no word (#521); it shows only where it ends inside POOL's
+ *  own tab. In a bank column (228 or 263 px) the three tabs' words and
+ *  counts leave it no room there: it would hang over SAVED's tab, at
+ *  228 px over its word. There it stays in the tab's name for a screen
+ *  reader (`.tight`, clipped), and POOL's tooltip says the sentence, as the
+ *  boot's toast does. On a phone's sheet it has the room. Again whenever
+ *  the tabs or POOL's count change size. */
+function fitFillHint() {
+  const el = $("bank-count");
+  if (!el) return;
+  el.classList.remove("tight");
+  if (!el.textContent) return;
+  const r = el.getBoundingClientRect();
+  const tab = $("bank-tab-pool").getBoundingClientRect();
+  if (r.width && tab.width && r.right > tab.right + 0.5) el.classList.add("tight");
+}
+const fillRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitFillHint()) : null;
+for (const el of document.querySelectorAll(".bank-tabs, .btab .bt-c")) fillRoom?.observe(el);
 
 function bootField(pool, target) {
   const canvas = $("boot-field");

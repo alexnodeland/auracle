@@ -24,8 +24,10 @@ drawn from the sound.</figcaption>
 
 Each tab carries its count, and its tooltip says what it holds. SAVED’s
 tooltip also counts your saves (*3 of 10 saved*), and its count turns amber
-when every save is used. While the pool is still filling after a start, POOL
-reads **+12** beside its count, the sounds still on their way.
+when every save is used. While the pool is still filling after a start,
+POOL's tooltip says how many sounds are still on their way, and where its
+tab has the room (the bank as a sheet, on a window under 1000 px wide) POOL
+reads **+12** beside its count.
 
 The **?** at the end of the find row walks you through the three tabs and
 what a generation is, starting at the tab you’re on.

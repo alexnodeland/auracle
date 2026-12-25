@@ -112,9 +112,19 @@ show with their lower bounds.
 ### Job slot
 
 The place in the menu bar where long work shows while it runs, just left of
-the sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*),
-⚡ evolve from this, or a refit. It has **STOP** where the job can be stopped.
-The amber lamp after the wordmark is lit exactly while it shows.
+the sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*), ⚡
+evolve from this, or a refit. It has **STOP** where the job can be stopped and
+the menu bar has the room. The amber lamp after the wordmark is lit exactly
+while long work runs. The words come first: what the level is, beside its
+name, makes way for them and is back once the work is done. Where the menu bar
+has no room for them even so, it shows a shorter one (*⚡ 3/10*, *refitting…*),
+then ⚡ alone, with no **STOP**; on a phone held upright a refit, a file or an
+edit you kept is the lamp alone, and on one 320 px wide ⚡ is too. Then the lit
+lamp is a button: tap it, or press <kbd>Enter</kbd> on it, and a small sheet
+under the menu bar says the job’s words and what it is, with **STOP** while
+the job can be stopped; a tap anywhere else or <kbd>Esc</kbd> closes it.
+**EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ on PATCH, are
+there too. The words are its tooltip, and a screen reader reads them.
 
 ### Keep as new
 

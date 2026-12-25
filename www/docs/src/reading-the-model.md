@@ -116,12 +116,25 @@ what the model believes comes up over it; let go and it goes. Press and hold
 you tap it again or press <kbd>Esc</kbd> with nothing nearer to close: a press
 closes the nearest thing first (a menu, a panel, PERFORM’s XY, a sound’s card
 on TASTE’s map, the module you selected in PATCH), and the view goes on the
-press after. A tapped view is still up after a reload. Its light is lit while the view is
-up, and a tag under the menu bar says what it is reading from: *what it
-believes, from 18 picks*, or *still guessing · 4 more picks and it fits*
-before its first fit. A key pressed while you hold <kbd>⌥</kbd> (a level key
-such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up; in a text
-field or under a dialog <kbd>⌥</kbd> is left alone.
+press after. A tapped view is still up after a reload. Its light is lit while
+the view is up, and a tag says what it is reading from: *what it believes,
+from 18 picks*, or *still guessing · 4 more picks and it fits* before its
+first fit. The tag covers no control, word or picture. It stands in the menu
+bar where there’s room; elsewhere it takes the place of the level’s own line
+(EVOLVE’s *Play both. Pick the one you’d reach for.*, TASTE’s *From 18
+picks.*), and the line is back when the view goes, or, with the view tapped
+on, once the tag has said its words. Where a phone has no room for all of them
+it leaves out the stars and the cuts, which TASTE’s line and **TAUGHT** still
+count. On PERFORM, where none of its lines has the room (on a small phone, or
+scrolled past them in a low window), it takes the place of the first steps’
+pill, unless a toast is up, the pill is saying its last line, or it already
+stands over a control. Where the menu bar has no room and nothing there can
+make way, the tag isn’t shown, as on PATCH while the belief line is up, on
+LEARNING on a small phone on its side, and on PERFORM then, when the pill
+can’t, or is gone. **MODEL**’s light still says the view is up, and a screen
+reader still reads the tag. A key pressed while you hold <kbd>⌥</kbd> (a level
+key such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up; in a
+text field or under a dialog <kbd>⌥</kbd> is left alone.
 
 It shows only what the engine has:
 

@@ -196,7 +196,10 @@ workers the engine does the refit itself, after the pair’s sounds, and
 anything you ask for while it runs waits for it.
 
 While a refit runs, the job slot in the menu bar says *refitting your taste
-map…*, and the amber lamp after the wordmark is lit. The reference has [the fit and the
+map…*, and the amber lamp after the wordmark is lit (where a desktop’s menu
+bar is short, what the level is makes way for the words; on a phone, with no
+room in the menu bar for the words, the lamp alone, and a tap on it says
+them). The reference has [the fit and the
 reweighting](../../reference/taste/posterior.html) and [how pairs are
 dealt](../../reference/search/acquisition.html).
 ```
@@ -216,8 +219,11 @@ says each walk as it comes back, and what came of it: **WALK 3 OF 10**
 *joined the pool*, *rated below the pool*, *already in the pool*, *came back
 unchanged*, or *couldn’t start* (under the count on a phone). It keeps one
 size from the press to the generation’s end. The job slot in the menu bar
-counts the walks with the time left (*⚡ breeding 3/10 · about 40 s*), at every
-level.
+shows it at every level: the walks with the time left (*⚡ breeding 3/10 ·
+about 40 s*) and **STOP**, or *⚡ 3/10* and **STOP** where the menu bar has
+less room. On a phone held upright it is ⚡ alone (on one 320 px wide, the
+lamp alone), with no **STOP**: a tap on the lit lamp after the wordmark shows
+the words and **STOP**, and **EVOLVE POOL**’s **STOP** is there too.
 **GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will
