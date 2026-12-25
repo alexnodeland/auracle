@@ -514,6 +514,21 @@ for (const [what, file, , from] of NEEDED.slice(1, 6)) {
   });
 }
 
+test("a module whose first request alone is lost is asked for again, and the start says nothing", async ({ page, app }) => {
+  // The first is index.html's, made early: lost, it is
+  // main.js's import that asks again, in place or on a page loaded once more.
+  let first = true;
+  const seen = await lose(page, /\/taste-geom\.js$/, () => first && !(first = false));
+  await serverAnswers(page);
+  await app.boot({ wait: false });
+  await app.booted();
+  expect(seen.lost).toBe(1);
+  expect(seen.loads).toBeLessThanOrEqual(2);
+  await expect(page.locator("#boot-lost")).toHaveText("");
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
 test("with the server gone, a failed start stays on the loading screen, and RELOAD starts the app from the keyboard once it is back", async ({ page, app }) => {
   let gone = true;
   const seen = await lose(page, /\/taste-geom\.js$/, () => gone);

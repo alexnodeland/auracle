@@ -106,14 +106,17 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
 //  - taps.js: a finger's tap and its click: sent where another finger is down
 //    and the browser sends none (#726), and taken where the tap was answered.
+// index.html has asked for each of them already, beside this file (its
+// `files`, held to what is imported here by tests/start-files.test.mjs): these
+// find them there, and ask again for one that was lost.
+//
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
-// `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
-// live-face.js asks for once it has come, asked for now, beside the rest
-// and the worker, so each is in the module map when its turn comes. A miss
+// `bootBooth`, `bootLiveAudio`, `bootMidi`), asked for now, beside the
+// worker, so each is in the module map when its turn comes. A miss
 // here is not one: the import there asks again. PERFORM and the voices are
 // needed (`needed`, #629): lost there too, the start has failed. The rest are
 // not (`spare`).
-for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
+for (const m of ["perform", "explain", "booth", "live-audio", "midi"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
   { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
