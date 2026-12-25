@@ -9,7 +9,10 @@
 // - A module clicked is in hand: its sockets light, and the well's top line
 //   names it with its price ("prices what, not where") and ▶ to hear it at a
 //   socket, says what happens at the socket under the pointer, and Esc puts
-//   it down. A module dragged from the catalog onto a socket is placed.
+//   it down. A module dragged from the catalog onto a socket is placed,
+//   however long the hand rests on the way: a drag moves the rack only at an
+//   edge of the well it is taken to, never for being over the catalog, or for
+//   coming in over an edge from the shelf (#739).
 // - θ, what the model thinks of a module, shows only under the model view.
 // - What is set aside is the catalog's first group, and SET ASIDE n at the
 //   well's foot opens the shelf it can be dragged back from.
@@ -22,9 +25,35 @@
 //   at a socket clear of every module (C2a drew it over the MIX), and stays
 //   drawn under a still pointer, even on a socket's edge.
 const { test, expect, modelView, openCatalog } = require("./fixtures");
-const { openPreset } = require("./patch_page");
+const { openPreset, rackAtRest } = require("./patch_page");
 
 const cat = (page) => page.locator("#nodebank");
+/** Which part of the rack the well shows. */
+const shown = (page) => page.locator("#rack-svg").getAttribute("viewBox");
+/** The hand rests for 18 frames, about 0.3 s (the rack moves by the frame). */
+const rest = (page) => page.evaluate(() => new Promise((done) => {
+  let n = 18;
+  const frame = () => (n-- > 0 ? requestAnimationFrame(frame) : done());
+  frame();
+}));
+/** The lowest module of the catalog's list, picked up and held over it, in the
+ *  zone at the well's foot where a drag moves the rack. */
+async function liftLowest(page) {
+  const from = await page.evaluate(() => {
+    const list = document.getElementById("nb-body").getBoundingClientRect();
+    const well = document.getElementById("rack-scroll").getBoundingClientRect();
+    const foot = Math.min(list.bottom, well.bottom) - 4;
+    const low = [...document.querySelectorAll("#nb-groups .nb-item")].map((i) => i.getBoundingClientRect())
+      .filter((b) => b.height && b.top + 4 < foot).pop();
+    const y = Math.min(low.bottom - 4, foot);
+    return { x: low.left + 20, y, foot: well.bottom - y };
+  });
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 20, from.y, { steps: 4 });
+  await expect(page.locator("#rack-svg")).toHaveClass(/\bwiring\b/);
+  return from;
+}
 
 test("ADD MODULE and / open the catalog, and ✕ and Esc close it", async ({ page, app }) => {
   await app.boot();
@@ -132,10 +161,108 @@ test("a module dragged from the catalog onto a socket is placed there", async ({
     return best;
   });
   expect(target).not.toBeNull();
+  // The hand rests over the catalog, low in the well, before it goes on.
+  await rest(page);
   await page.mouse.move(target.x, target.y, { steps: 12 });
   await page.mouse.up();
   await app.reply("bench", { after: t0 });
   await expect(page.locator('#rack-svg g.mod-group[data-kind="distortion"]')).toHaveCount(before + 1);
+});
+
+test("a module dragged from the catalog moves the rack only at an edge of the well it is taken to", async ({ page, app }) => {
+  await app.boot();
+  await openPreset(app, "Glass Pad");
+  await page.locator("#pt-add").click();
+  await expect(cat(page)).toBeVisible();
+  await rackAtRest(page);
+  const well = await page.locator("#rack-scroll").boundingBox();
+  const list = await cat(page).boundingBox();
+  const from = await liftLowest(page);
+  expect(from.foot, "in the zone at the well's foot").toBeLessThan(46);
+  // Over the catalog, then beside it at the same height, still in that zone.
+  const was = await shown(page);
+  await rest(page);
+  expect(await shown(page), "at rest over the catalog").toBe(was);
+  await page.mouse.move(list.x + list.width + 24, from.y, { steps: 6 });
+  await rest(page);
+  expect(await shown(page), "at rest where it left the catalog").toBe(was);
+  // Into the middle, and to the foot: the rack comes up with it.
+  await page.mouse.move(well.x + well.width / 2, well.y + well.height / 2, { steps: 6 });
+  await rest(page);
+  expect(await shown(page), "in the middle").toBe(was);
+  await page.mouse.move(well.x + well.width / 2, well.y + well.height - 12, { steps: 6 });
+  await rest(page);
+  const y = (box) => Number(box.split(" ")[1]);
+  expect(y(await shown(page)), "at the well's foot").toBeGreaterThan(y(was) + 20);
+  // Back over the catalog it stops.
+  await page.mouse.move(from.x + 20, from.y, { steps: 6 });
+  const then = await shown(page);
+  await rest(page);
+  expect(await shown(page), "over the catalog again").toBe(then);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+});
+
+test("a cable held over the catalog, and what is dragged up from the shelf, leave the rack where it is", async ({ page, app }) => {
+  await app.boot();
+  await openPreset(app, "Reese");
+  // A cable from the first output, down over the catalog's foot.
+  await openCatalog(page);
+  await rackAtRest(page);
+  const out = await page.locator('#rack-svg .jack[data-outkey]:not(.modjack):not([data-outkey="node"]) .j-nut').first().boundingBox();
+  const list = await cat(page).boundingBox();
+  await page.mouse.move(out.x + out.width / 2, out.y + out.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(list.x + list.width - 30, list.y + list.height - 20, { steps: 6 });
+  await expect(page.locator("#rack-svg")).toHaveClass(/\bwiring\b/);
+  const held = await shown(page);
+  await rest(page);
+  expect(await shown(page), "over the catalog").toBe(held);
+  await page.mouse.up();
+  await page.keyboard.press("Escape");
+  await page.locator("#pt-add").click();
+  await expect(cat(page)).toBeHidden();
+
+  // The filter set aside, for the shelf.
+  await page.locator('#rack-svg .rack-controls g[data-kind="filter"] .mod-menu-btn').first().dispatchEvent("click");
+  const t0 = await app.now();
+  await page.locator("#ctx-menu .cm-item").filter({ hasText: /^set aside/ }).click();
+  await app.reply("bench", { after: t0 });
+  await page.locator("#tray-chip").click();
+  await rackAtRest(page);
+  const well = await page.locator("#rack-scroll").boundingBox();
+  const jack = await page.locator("#tray-items .tray-item .t-jack").boundingBox();
+  const grip = { x: jack.x + jack.width / 2, y: jack.y + jack.height / 2 };
+  expect(grip.y, "the shelf's ● is in the zone at the well's foot").toBeGreaterThan(well.y + well.height - 46);
+  const was = await shown(page);
+  await page.mouse.move(grip.x, grip.y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 40, grip.y - 10, { steps: 6 });
+  await expect(page.locator("#rack-svg")).toHaveClass(/\bwiring\b/);
+  await rest(page);
+  expect(await shown(page), "just off the shelf").toBe(was);
+  await page.mouse.up();
+});
+
+test.describe("a phone on its side, whose well is about 100 px tall", () => {
+  test.use({ viewport: { width: 874, height: 330 }, hasTouch: true });
+
+  test("a cable held in the middle of the well leaves the rack where it is, and one taken to its foot moves it", async ({ page, app }) => {
+    await app.boot();
+    await openPreset(app, "Glass Pad", { finger: true });
+    const out = await page.locator('#rack-svg .jack[data-outkey]:not(.modjack):not([data-outkey="node"]) .j-nut').first().boundingBox();
+    const well = await page.locator("#rack-scroll").boundingBox();
+    await page.mouse.move(out.x + out.width / 2, out.y + out.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(well.x + well.width / 2, well.y + well.height * 0.6, { steps: 6 });
+    await expect(page.locator("#rack-svg")).toHaveClass(/\bwiring\b/);
+    const was = await shown(page);
+    await rest(page);
+    expect(await shown(page), "in the middle").toBe(was);
+    await page.mouse.move(well.x + well.width / 2, well.y + well.height - 4, { steps: 4 });
+    await expect.poll(() => shown(page), "at the well's foot").not.toBe(was);
+    await page.mouse.up();
+  });
 });
 
 test("θ shows under the model view only, and what is set aside is the catalog's first group", async ({ page, app }) => {
