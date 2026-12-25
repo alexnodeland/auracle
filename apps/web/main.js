@@ -89,11 +89,13 @@ const BUILD = window.__aurBuild || await (async () => {
 //    the DOM of a move; what a move does to the rest of the instrument is
 //    `levelChanged`, below.
 //  - guide.js: the first-visit steps, one at a time, bottom left of the stage.
-//  - toasts.js: the toast lane's queue, created with the DOM it draws on,
-//    where `note()` is, below.
+//  - toasts.js: the toast lane's queue; toast-view.js: a toast on the page
+//    (`note`), and where the lane stands.
 //  - deal.js: EVOLVE's dealing rules (which answer to a deal goes up, waits as
 //    the next pair or is dealt again), created with what it reads of the table
 //    where the next pair is dealt ahead, below.
+//  - jobs.js: what long work runs, and the job the menu bar says; job-slot.js:
+//    the menu bar's slot that says it, and the wordmark's lamp.
 //  - params.js: what the address asks of a boot, `?farm=N` and `?seed=N`.
 //  - warm.js: the warm start's nine cards, one per family.
 //  - strain.js: is the audio struggling? The rule over main's samples.
@@ -137,7 +139,8 @@ const [
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
-  { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
+  { createShell }, { createGuide }, { LANE_GAP, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable }, { createJobs }, { createJobSlot },
+  { createToastView, LANE_CONTROLS, LANE_SURFACES, LANE_PICTURES, LANE_STRIPS, LANE_COLUMNS, LANE_WATCH },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, edgePull, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
@@ -151,7 +154,7 @@ const [
   import(`./live-face.js?v=${BUILD}`), import(`./support.js?v=${BUILD}`),
   import(`./audio-in.js?v=${BUILD}`), import(`./takes.js?v=${BUILD}`),
   import(`./shell.js?v=${BUILD}`), import(`./guide.js?v=${BUILD}`),
-  import(`./toasts.js?v=${BUILD}`), import(`./deal.js?v=${BUILD}`),
+  import(`./toasts.js?v=${BUILD}`), import(`./deal.js?v=${BUILD}`), import(`./jobs.js?v=${BUILD}`), import(`./job-slot.js?v=${BUILD}`), import(`./toast-view.js?v=${BUILD}`),
   import(`./params.js?v=${BUILD}`), import(`./warm.js?v=${BUILD}`), import(`./strain.js?v=${BUILD}`),
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
@@ -165,7 +168,7 @@ const {
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
-  dealRule, jobEta, knobLabel, knobName, keepTogether, longestOf, placeTitle,
+  dealRule, knobLabel, knobName, keepTogether, longestOf, placeTitle,
 } = words;
 const PATCH_WORDS = words;
 const shell = createShell({
@@ -366,6 +369,10 @@ function phraseAnalyser() {
 // outright. A device does not grow a mouse mid-session, and the rack re-renders
 // far too often to keep asking the same question of a media query.
 const COARSE = window.matchMedia("(pointer: coarse)").matches;
+// A phone on its side: too short for the tall keybed, and too wide for a
+// toast to go across. The stylesheet's own query for that screen, asked each
+// time, since a phone is turned with the app open.
+const SHORT_SCREEN = window.matchMedia("(max-height: 500px) and (max-width: 999px)");
 
 const renders = new Map(); // id -> {buffer: AudioBuffer, sexpr}
 // Ids the engine has told us it cannot render. Rendering is lazy in the worker
@@ -1276,6 +1283,18 @@ function faceBoxOf(el) {
   const opts = FACE_OPTS[kind] ? FACE_OPTS[kind]() : null;
   const box = shownBox({ x: r.left, y: r.top, w: r.width, h: r.height }, w, h, opts && opts.box ? opts.box : vesselBox(w, h), { fit: FACE_FLUID.has(kind) });
   return box ? { box, key } : null;
+}
+
+/** A large face as it is drawn: its vessel's box (`FACE_OPTS`, the same for
+ *  every sound) in its picture, which is whole in its slot, `r`, at its own
+ *  proportions (`object-fit: contain`): in a slot taller than it needs, the
+ *  well over it is empty. A small one's box is its slot. */
+function vesselIn(r, kind) {
+  if (!FACE_FLUID.has(kind)) return r;
+  const [w, h] = FACE_SIZE[kind];
+  const { box } = FACE_OPTS[kind]();
+  const k = Math.min(r.width / w, r.height / h);
+  return new DOMRect(r.left + (r.width - w * k) / 2 + box.x * k, r.top + (r.height - h * k) / 2 + box.y * k, box.w * k, box.h * k);
 }
 
 /** The face of the sound you're playing, by its render key: the one filed
@@ -3387,7 +3406,7 @@ worker.onmessage = (e) => {
         hand,
         lampOff: () => lampOff("fit"),
         // The fit a taste file asked for is still out (its lamp is lit).
-        stillFitting: () => { fitting = lampJobs.has("fit"); },
+        stillFitting: () => { fitting = lampLit("fit"); },
         learned: () => {
           fitting = false;
           // The meter's refit has landed: now, and not when it was sent, it
@@ -4976,359 +4995,18 @@ function showTasteMap() {
 }
 
 // ---------- the job slot, and the wordmark's lamp ----------
-// A file on its way (#305): Download your taste, a taste file or a patch
-// file being opened, said from the press until the engine answers, in the
-// slot with the lamp, whatever the toasts are saying. kind -> its words.
-const fileWaits = new Map();
-function fileWait(kind, text) {
-  if (!fileWaits.has(kind)) lampOn("file");
-  fileWaits.delete(kind); // the newest is the one the slot says
-  fileWaits.set(kind, text);
-  renderJobSlot();
-}
-function fileWaitEnd(kind) {
-  if (!fileWaits.delete(kind)) return;
-  lampOff("file");
-}
-// Long work has one home: the slot in the menu bar, left of the sound in hand. It
-// shows only while something long runs — "⚡ breeding 3/10 · about 40 s",
-// "⚡ evolving Glass Pad", "refitting your taste map…" — with **stop** where
-// the job can be stopped, and the lamp after the wordmark is lit exactly while the
-// slot is not empty: both are drawn from `lampJobs`, one count per job kind.
-// Each job used to switch the lamp on and its own reply switch it off, so the
-// first reply cleared the lamp of another job still running; and the lamp was
-// the only sign a three-minute generation was running at all.
-const lampJobs = new Map(); // job -> requests in flight
-function lampOn(job) {
-  lampJobs.set(job, (lampJobs.get(job) || 0) + 1);
-  renderJobSlot();
-}
-function lampOff(job) {
-  const n = (lampJobs.get(job) || 0) - 1;
-  if (n > 0) lampJobs.set(job, n);
-  else lampJobs.delete(job);
-  renderJobSlot();
-}
-
-/** A stoppable job's sentence for its title, naming the STOP it has in the
- *  slot and the one where the slot has no room for it: `[here, there]`. */
-function stopSays([here, there], does) {
-  return { stopHere: `${here} ${does}`, stopThere: `${there} ${does}` };
-}
-
-/** What the generation still owes, counted down from the worker's last
- *  estimate. */
-function breedLeft() {
-  if (!breeding || breeding.eta == null) return null;
-  return Math.max(0, breeding.eta - (performance.now() - breeding.etaAt));
-}
-
-/** The job the slot shows, most important first, or null. Each says its
- *  words (`text`), a word for a bar with no room for them (`short`), and
- *  ⚡'s jobs their mark for one with room for nothing more (`icon`), which
- *  `fitJobSlot` chooses among; and a job that can be stopped, what its stop
- *  does, said of the slot's STOP (`stopHere`) and of the one it keeps where
- *  the slot has no room for STOP (`stopThere`). */
-function slotJob() {
-  // The player's own presses first: a file on its way, and KEEP AS NEW or
-  // ⚡ waiting for an edit.
-  if (lampJobs.has("file") && fileWaits.size) {
-    const text = [...fileWaits.values()].pop();
-    return { kind: "file", text, short: `${text.split(" ")[0]}…` };
-  }
-  if (lampJobs.has("keep")) {
-    const evolving = !!(commitOnSettle && commitOnSettle.evolving);
-    return {
-      kind: "keep",
-      text: "keeping your edit first…",
-      short: "keeping…",
-      title: evolving
-        ? "Your last edit is still on its way. It is kept as new when it lands, and ⚡ evolves from it."
-        : "Your last edit is still on its way. It is kept as new when it lands.",
-    };
-  }
-  if (lampJobs.has("refine")) {
-    const b = breeding || {};
-    const total = b.total || 0;
-    if (b.stopping) return { kind: "refine", text: "⚡ stopping, ending with what’s bred", short: "⚡ stopping…", icon: "⚡", fill: total ? b.done / total : 0 };
-    const count = total ? ` ${b.done}/${total}` : "…";
-    // "about 40 s" (words.js `jobEta`, tests/words.test.mjs).
-    const left = total && b.done < total ? jobEta(breedLeft()) : "";
-    return {
-      kind: "refine",
-      text: `⚡ breeding${count}${left ? ` · ${left}` : ""}`,
-      short: total ? `⚡${count}` : "⚡ breeding…",
-      icon: "⚡",
-      fill: total ? b.done / total : 0,
-      stop: total > 0,
-      title: "EVOLVE POOL is breeding a generation beside you, so keep playing.",
-      ...stopSays(["Stop", "EVOLVE POOL’s stop, at EVOLVE,"], "ends it with the children bred so far, and it replaces the lowest-rated sounds it can, as at any generation’s end."),
-    };
-  }
-  if (lampJobs.has("refine_from")) {
-    const e = evolvingFrom || {};
-    return {
-      kind: "refine_from",
-      text: `⚡ evolving ${e.name || "this sound"}`,
-      short: "⚡ evolving",
-      icon: "⚡",
-      stop: !!e.stoppable,
-      title: e.stoppable
-        ? "⚡ evolve from this is breeding from the sound you’re playing."
-        : "⚡ evolve from this is breeding from the sound you’re playing, in the engine itself, where it can’t be stopped.",
-      ...stopSays(["Stop", "Stop evolving, in ⚡’s ▾ at PATCH,"], "drops the walk, and nothing is added."),
-    };
-  }
-  if (lampJobs.has("fit")) {
-    return { kind: "fit", text: "refitting your taste map…", short: "refitting…", title: "Redrawing your taste from everything you taught it." };
-  }
-  return null;
-}
-
-// What the job in the slot has taken of the bar, which its own words never
-// give back. They grow and shrink as its estimate counts down, and with them
-// the level's line came and went and the words turned short and long. The
-// line, once gone (`line`), is gone until no job runs or the bar's width
-// (`bar`) changes; a shorter form of the words (`form`) stands until another
-// job has the slot (`kind`) or another part of the bar changes size
-// (`parts`: a sound with a shorter name gives them their room back). Null
-// with no job.
-let slotHeld = null;
-let slotTicker = null;
-function renderJobSlot() {
-  const job = slotJob();
-  $("wm-lamp").classList.toggle("thinking", !!job);
-  $("wm-lamp").title = job ? job.text : "";
-  const slot = $("job-slot");
-  if (!slot) return;
-  slot.classList.toggle("hidden", !job);
-  if (!job) {
-    if (slotTicker) clearInterval(slotTicker);
-    slotTicker = null;
-    // No job, no lamp to ask: its button and its sheet go with it, and what
-    // the level is has its place back.
-    lampAsks(null);
-    $("where").classList.remove("named");
-    slotHeld = null;
-    return;
-  }
-  slot.dataset.job = job.kind;
-  $("job-text").textContent = job.text;
-  const fill = $("job-fill");
-  fill.style.width = job.fill != null ? `${Math.round(job.fill * 100)}%` : "0";
-  $("job-stop").classList.toggle("hidden", !job.stop);
-  fitJobSlot(job);
-  // The estimate counts down between the worker's updates.
-  const ticking = job.kind === "refine" && breeding && breeding.eta != null;
-  if (ticking && !slotTicker) {
-    slotTicker = setInterval(() => {
-      if (!breeding) return;
-      renderJobSlot();
-    }, 1000);
-  } else if (!ticking && slotTicker) {
-    clearInterval(slotTicker);
-    slotTicker = null;
-  }
-}
-
-/** The job's words where the bar has room for them, else a word, else
- *  ⚡'s mark, else nothing but the lamp (#521): on a phone the slot has the
- *  width of a mark between the wordmark's lamp and the sound in hand, and
- *  the words used to be cut to "refittin…" while the pill shrank until its
- *  ▶ stood over TAUGHT. The pill keeps its size now (style.css `.inhand`),
- *  and so does the slot. It tries each form, longest first, beside what the
- *  level is and then beside the level's name alone (`.named`), and keeps the
- *  first that cuts nothing short and leaves the bar's end where it is, in
- *  one task, so only that one is drawn. So a job's words come before the
- *  level's line, whatever a font or a platform's key names make of the
- *  widths; what they have taken, they keep (`slotHeld`). With no room even
- *  for ⚡ (or for a job with no mark: a refit, a keep, a file), the slot
- *  stands aside (`none`) and the lamp, lit while it runs, is the sign.
- *  Whole, the words are its text; otherwise they stay its text for a screen
- *  reader, and its title (the lamp's too) says them. Again whenever the
- *  bar's other parts change size (`jobRoom`) and on a resize. */
-function fitJobSlot(job = slotJob()) {
-  const slot = $("job-slot");
-  if (!slot || !job || slot.classList.contains("hidden")) return;
-  const short = $("job-short");
-  const cut = (el) => el.scrollWidth > el.clientWidth + 0.5;
-  const where = $("where");
-  const name = where.querySelector(".where-n");
-  const line = where.querySelector(".where-d");
-  // Whether the level's name has less room than its width, by their layout
-  // and not by what `where` could scroll: a move between the levels slides
-  // the name in from 14 px to its right (shell.js `paintWhere`), which a
-  // scroll width counts and nothing would measure again once it stood, so a
-  // refit's words went as EVOLVE was left. A pixel of leave: both round. On
-  // a phone the name is not shown, and has no width.
-  const nameCut = () => name.offsetWidth > 0 && name.offsetWidth > where.clientWidth - parseFloat(getComputedStyle(where).paddingLeft) + 1;
-  // The bar's last part, ⌘K, stands at the bar's end while all has room.
-  const bar = slot.parentElement;
-  const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
-  const fits = (words, named) => {
-    where.classList.toggle("named", named);
-    return !cut(words) && !nameCut() && (named || !cut(line)) && $("cmdk-btn").getBoundingClientRect().right <= end + 0.5;
-  };
-  const now = { kind: job.kind, bar: bar.clientWidth, parts: [name, ...bar.children].filter((el) => el !== slot && el !== where).map((el) => el.offsetWidth).join(" ") };
-  const was = slotHeld && slotHeld.bar === now.bar ? slotHeld : null;
-  const forms = [["", job.text], ["short", job.short], ["icon", job.icon], ["none", ""]].filter(([, words]) => words != null);
-  const from = was && was.kind === now.kind && was.parts === now.parts ? Math.max(0, forms.findIndex(([f]) => f === was.form)) : 0;
-  let form = "";
-  for (const [f, words] of forms.slice(from)) {
-    form = f;
-    slot.dataset.form = f;
-    short.textContent = f ? words : "";
-    const shown = f ? short : $("job-text");
-    if (f !== "none" && ((!was?.line && fits(shown, false)) || fits(shown, true))) break;
-  }
-  // Nothing in the slot: the bar as it is with no job.
-  if (form === "none") where.classList.remove("named");
-  slotHeld = { ...now, form, line: where.classList.contains("named") };
-  // STOP is in the slot with its words or its word; with ⚡ alone, or none,
-  // the title names the STOP the job keeps elsewhere, and the lit lamp
-  // opens the job's words and its STOP (`lampAsks`).
-  const stopIn = form === "" || form === "short";
-  const says = [job.title, job.stop ? (stopIn ? job.stopHere : job.stopThere) : ""].filter(Boolean).join(" ");
-  slot.title = form ? [job.text, says].filter(Boolean).join("\n") : says;
-  lampAsks(stopIn ? null : job);
-}
-const jobRoom = typeof ResizeObserver === "function" ? new ResizeObserver(() => fitJobSlot()) : null;
-for (const el of document.querySelectorAll(".menubar > :not(#job-slot)")) jobRoom?.observe(el);
-window.addEventListener("resize", () => fitJobSlot());
-
-/** Stop the job the slot shows, from the slot's STOP or the sheet's. */
-function stopSlotJob() {
-  const job = slotJob();
-  if (!job) return;
-  if (job.kind === "refine") stopBreeding();
-  else if (job.kind === "refine_from") stopEvolveFrom();
-}
-$("job-stop").onclick = stopSlotJob;
-
-// ---------- the lamp opens the job ----------
-// Where the job slot has no room for the job's words and its STOP (⚡ alone,
-// or nothing but the lamp: every job on a phone held upright), the lit lamp
-// is a button (#521, the maintainer's call of 2026-11-01: state stays in
-// sight, and STOP one tap away in the bar). A tap on it, or Enter or Space
-// on it (the focus then on its STOP), opens the job sheet under the bar: the
-// job's words, what it is
-// (the slot's tooltip, which a touch screen never shows), and STOP while the
-// job can be stopped, the slot's own. A tap anywhere else closes it, as
-// KEYS ⋯'s does, and so does Esc (`escFloats`), which hands the focus back
-// to the lamp, and Tab past its last stop, which goes on from the lamp to
-// what follows it. The button stands over the lamp out of the bar's flow and the
-// sheet is outside the bar, so nothing in the bar moves as either comes or
-// goes, nor as a job starts or ends. The sheet's words follow the job
-// (the estimate counts down in it), changed in place, so its STOP is never
-// rebuilt under a finger; with the job over, or the words back in the slot
-// with their STOP, the button and the sheet go.
-
-/** The lamp asks for `job` (a job whose words the slot cannot show, or
- *  null): its button shown, named by the job's words, and an open sheet
- *  kept to the job. */
-function lampAsks(job) {
-  const btn = $("lamp-btn");
-  if (!btn) return;
-  btn.classList.toggle("hidden", !job);
-  if (!job) {
-    btn.removeAttribute("aria-label");
-    btn.removeAttribute("title");
-    if (jobSheetOpen()) setJobSheet(false);
-    return;
-  }
-  btn.setAttribute("aria-label", job.text);
-  btn.title = job.text;
-  if (jobSheetOpen()) paintJobSheet(job);
-}
-function jobSheetOpen() {
-  return !!$("job-sheet") && !$("job-sheet").classList.contains("hidden");
-}
-/** The sheet's words, what the job is, and its STOP, in place. A STOP
- *  that goes while it has the focus hands it to the sheet. */
-function paintJobSheet(job) {
-  const sheet = $("job-sheet");
-  $("job-sheet-words").textContent = job.text;
-  $("job-sheet-says").textContent = [job.title, job.stop ? job.stopHere : ""].filter(Boolean).join(" ");
-  const stop = $("job-sheet-stop");
-  const had = document.activeElement === stop;
-  stop.classList.toggle("hidden", !job.stop);
-  if (had && !job.stop) sheet.focus();
-}
-/** Under the bar, from the lamp's button, inside the window. */
-function placeJobSheet() {
-  const sheet = $("job-sheet");
-  const from = $("lamp-btn").getBoundingClientRect();
-  const bar = document.querySelector(".menubar").getBoundingClientRect();
-  const w = sheet.getBoundingClientRect().width;
-  sheet.style.top = `${Math.round(bar.bottom + LANE_GAP)}px`;
-  sheet.style.left = `${Math.round(Math.max(LANE_GAP, Math.min(from.left, window.innerWidth - LANE_GAP - w)))}px`;
-}
-/** Open the sheet, the focus in it so a screen reader says the dialog (the
- *  job's words, what it is, STOP): opened from the keyboard (`keys`), on its
- *  STOP; with a tap or a click, on the sheet itself, as a click parks the
- *  focus on no button (the click rule below `escSteps`: Space there would
- *  press STOP, not play). Or close it; closed with the focus inside, the
- *  focus goes back to the lamp, or with the lamp gone, to the wordmark
- *  beside it. */
-function setJobSheet(open, { keys = false } = {}) {
-  const sheet = $("job-sheet");
-  const btn = $("lamp-btn");
-  const job = open ? slotJob() : null;
-  const on = !!job && !btn.classList.contains("hidden");
-  const inside = sheet.contains(document.activeElement);
-  sheet.classList.toggle("hidden", !on);
-  btn.setAttribute("aria-expanded", String(on));
-  if (on) {
-    paintJobSheet(job);
-    placeJobSheet();
-    const stop = $("job-sheet-stop");
-    (keys && !stop.classList.contains("hidden") ? stop : sheet).focus();
-  } else if (inside) {
-    (btn.classList.contains("hidden") ? document.querySelector(".brand") : btn).focus();
-  }
-}
-/** Whether the press under way has just closed the sheet. */
-let pressShutJobSheet = false;
-// Safari hands a tap that lands beside a button to that button: the press is
-// the bar's and closes the sheet, the click is the lamp's and opened it
-// again, so no tap on the bar near the lamp could close it. Enter and Space
-// (`detail` 0) are no part of a press.
-$("lamp-btn").onclick = (e) => {
-  const keys = e.detail === 0;
-  if (keys || !pressShutJobSheet) setJobSheet(!jobSheetOpen(), { keys });
-};
-$("job-sheet-stop").onclick = stopSlotJob;
-// A press anywhere but the sheet and the lamp closes it, and goes on to
-// what it pressed.
-document.addEventListener("pointerdown", (e) => {
-  pressShutJobSheet = jobSheetOpen() && !$("job-sheet").contains(e.target) && !$("lamp-btn").contains(e.target);
-  if (pressShutJobSheet) setJobSheet(false);
-}, true);
-// Tab past its last stop (STOP, or the sheet itself for a job with none)
-// closes it and goes on from the lamp, to what follows the lamp in the bar,
-// as if the sheet stood there in the order; Shift+Tab closes it with the
-// focus back on the lamp. The sheet is the page's last part, so Tab past
-// STOP used to leave the page with the sheet still open (#521).
-$("job-sheet").addEventListener("keydown", (e) => {
-  if (e.key !== "Tab" || !jobSheetOpen()) return;
-  const stop = $("job-sheet-stop");
-  const last = stop.classList.contains("hidden") ? $("job-sheet") : stop;
-  if (!e.shiftKey && e.target !== last) return;
-  if (e.shiftKey) e.preventDefault();
-  setJobSheet(false);
-  // The browser's own Tab then moves on from here.
-  $("lamp-btn").focus();
+// What runs, its words and its Stop are jobs.js's; the slot, the lamp and the
+// lamp's sheet, which draw what it says, are job-slot.js's.
+const { lampOn, lampOff, lampLit, fileWait, fileWaitEnd, fileWaiting, slotJob, stopSlotJob } = createJobs({
+  breeding: () => breeding,
+  evolvingFrom: () => evolvingFrom,
+  commitOnSettle: () => commitOnSettle,
+  stopBreeding,
+  stopEvolveFrom,
+  renderJobSlot: () => renderJobSlot(),
 });
-// The focus moving to anything else but the lamp closes it. Not a move to
-// nothing: main.js's click rule takes the focus off a STOP just pressed, and
-// a click on a button that takes no focus (Safari, Firefox on a Mac: the
-// lamp itself) moves it nowhere; a press elsewhere is the capture
-// listener's above.
-$("job-sheet").addEventListener("focusout", (e) => {
-  const to = e.relatedTarget;
-  if (jobSheetOpen() && to && !$("job-sheet").contains(to) && to !== $("lamp-btn")) setJobSheet(false);
-});
-window.addEventListener("resize", () => { if (jobSheetOpen()) placeJobSheet(); });
+
+const { renderJobSlot, jobSheetOpen, setJobSheet } = createJobSlot({ slotJob, stopSlotJob });
 
 // ---------- next step ----------
 // Nothing in the app ever answered "what should I do now?". This chip always
@@ -5417,590 +5095,14 @@ function firstNotePlayed() {
 // typographically identical and both vanished on the next event.
 
 // ---------- the toast lane ----------
-// The lane's queue — one toast on screen, `replace`, `urgent`, the backlog's
-// trim and the stale drop — is toasts.js (`createToastLane`), with its rules
-// (read them before adding a toast) and tests/toasts.test.mjs. What stays
-// here is the DOM: the toast's element (`note`), and where the lane sits
-// (rules 1 and 2, `positionToastLane` below). A toast that says a sound
-// joined or left the pool, or was saved or released, is given `bank: true`
-// (rule 6): nothing in the queue takes it off before its turn, neither its
-// age, the backlog's trim, nor a later word or a refusal on its key.
-const toastLane = createToastLane({
-  view: {
-    show(el) {
-      $("toasts").appendChild(el);
-      positionToastLane({ fresh: true });
-    },
-    remove(el) {
-      el.remove();
-      // The lane empty, the guide pill it stood over is back.
-      if (!$("toasts").firstChild) $("guide")?.classList.remove("under-toast");
-    },
-    // The action retires on the window boundary (toasts.js `dismiss`), and the
-    // element fades out (`.toast.out`, over `--d-move`).
-    fade(el) {
-      const b = el.querySelector(".toast-undo");
-      if (b) { b.disabled = true; b.style.pointerEvents = "none"; }
-      el.classList.add("out");
-    },
-    stack(el, n) {
-      const c = el.querySelector(".toast-stack");
-      if (!c) return;
-      c.textContent = n ? `+${n}` : "";
-      c.classList.toggle("hidden", n === 0);
-      c.title = n ? `${n} more waiting` : "";
-    },
-  },
-  fadeMs: () => motionMs("--d-move"),
+// `note(text, opts)` says something in a toast (toast-view.js). When it has
+// its turn is the queue's, by the rules at the top of toasts.js: read them
+// before adding one.
+const { note, dropToast, retireToast, retireToastUndo, positionToastLane } = createToastView({
+  boothQuiet: () => boothQuiet,
+  SHORT_SCREEN,
+  vesselIn,
 });
-
-function note(text, opts = {}) {
-  // Booth attract plays the instrument by itself; its patch loads and pad
-  // presses are not news to anyone. A detached element keeps every caller's
-  // contract (they may hold the toast) without putting it on screen.
-  if (boothQuiet && !opts.urgent) return document.createElement("div");
-  const el = document.createElement("div");
-  // A refusal is marked, so stage mode (perform.js) can lift it above the
-  // stage and say it there.
-  el.className = `toast${opts.kind ? " " + opts.kind : ""}${opts.urgent ? " urgent" : ""}`;
-  const msg = document.createElement("span");
-  msg.className = "toast-msg";
-  msg.textContent = text;
-  el.appendChild(msg);
-  let entry = null;
-  if (opts.undo) {
-    const b = document.createElement("button");
-    b.className = "toast-undo";
-    b.textContent = opts.undoLabel || "undo";
-    b.onclick = () => {
-      opts.undo();
-      toastLane.dismiss(entry, true);
-    };
-    el.appendChild(b);
-  }
-  const stack = document.createElement("span");
-  stack.className = "toast-stack mono hidden";
-  el.appendChild(stack);
-  // On a phone a finger swipes the banner up and away (#134), as it does a
-  // phone's own; a tap on its words does nothing, its action keeps its own.
-  // (The query is asked here, not through PHONE_SCREEN: a word can be said
-  // before that line has run.)
-  if (window.matchMedia("(max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px)").matches) {
-    let y0 = null;
-    el.addEventListener("touchstart", (e) => {
-      // The finger is on it: the lane stays where it is until it lifts.
-      laneTouched = true;
-      y0 = e.target.closest?.("button") || e.touches.length > 1 ? null : e.touches[0].clientY;
-    }, { passive: true });
-    const lifted = () => {
-      laneTouched = false;
-      if (laneOwed) positionToastLane();
-    };
-    el.addEventListener("touchcancel", lifted);
-    el.addEventListener("touchmove", (e) => {
-      if (y0 == null) return;
-      e.preventDefault();
-      el.style.transform = `translateY(${Math.min(0, e.touches[0].clientY - y0)}px)`;
-    }, { passive: false });
-    el.addEventListener("touchend", (e) => {
-      lifted();
-      if (y0 == null) return;
-      const dy = e.changedTouches[0].clientY - y0;
-      y0 = null;
-      el.style.transform = "";
-      if (dy < -16) {
-        el.classList.add("swiped");
-        toastLane.dismiss(entry, true);
-      }
-    });
-  }
-  // Whole before it goes in: the lane may show it at once.
-  entry = toastLane.add(el, opts);
-  return el;
-}
-
-/** Take a toast off the lane now, whether it is on screen or still waiting —
- *  for a toast whose claim stopped being true before its window ran out. */
-function dropToast(el) {
-  toastLane.drop(el);
-}
-
-// What the lane keeps clear of (rule 2, toasts.js `placeLane`), measured
-// each time a toast shows and whenever the page under it changes:
-//  - every control in the level on screen and in the stage around it (the
-//    rail, the guide pill): LANE_CONTROLS, all but those drawn on a surface
-//    the lane may stand over (LANE_SURFACES: TASTE's map and PATCH's rack,
-//    whose sounds and modules reach to their corners, so there is nowhere
-//    clear of them to go);
-//  - the level's heading and the lines read with it (LANE_HEADS): PERFORM's
-//    head with KEEP/BACK's slot, kept while it is empty because they come up
-//    there after a turn, and its status line; EVOLVE's question with its
-//    pips, each card's foot (its name, PLAY and PICK: a row, however short
-//    the name) and the line saying how the pair was dealt; PATCH's, TASTE's
-//    and LEARNING's heads, with the line along the top of PATCH's well; the
-//    guide pill;
-//  - the teaching strips and the panels that open over the stage or beside
-//    it (LANE_STRIPS, LANE_COLUMNS), whole: the bands the lane used to step
-//    over by hand (#517: EVOLVE's footer was not among them, and the receipt
-//    of every pick covered EVOLVE POOL), and TASTE's track of taste over
-//    time along the map's foot, its label with it: on a narrow map with the
-//    height for it the label is a row of its own over the track, neither a
-//    control nor a head, and a phone's banner stood on it (#529).
-//  - B in PERFORM's well while it holds an offer or grows one (LANE_FACES):
-//    its face, its label and its words are what the player is deciding on,
-//    so a toast stands over them only where nowhere else is free of every
-//    control (it takes no press, and a control comes first).
-// What it may stand over is a level's picture (LANE_PICTURES): PERFORM's
-// well, an EVOLVE card's well, the rack, TASTE's map, LEARNING's panels;
-// wholly inside one, never across its edge.
-const LANE_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
-const LANE_FACES = [".pf-offer", ".pf-offer-body"];
-// The two faces and B's words, as they are drawn (`drawn`).
-const LANE_DRAWN = [".pf-faces .pf-face > img.face"];
-const LANE_WORDS = [".pf-offer-label", ".pf-offer-body"];
-const LANE_SURFACES = "#taste-crt, #rack-svg";
-const LANE_HEADS = [".pf-head", ".pf-moved", ".pf-status", ".ev-head-words", ".duel-foot", "#duel-rule", "#duel-pred", ".pt-head", "#pt-top", ".ts-head", ".md-head", ".md-ph", ".guide"];
-const LANE_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel"];
-// Every `.duel-controls`, not the first: B's buttons are the ones at the
-// lane's edge. EVOLVE POOL among them: with nowhere free at all (EVOLVE on a
-// 568 x 320 phone) a receipt stands over CIRCUIT and PATCH, not over it.
-const LANE_STRIPS = ["#play-duel", "#duel-mid", ".duel-controls", "#evolve-wrap", ".pf-pads", "#taste-foot", "#taste-time", ".lineage-strip", "#pt-foot", "#tray"];
-const LANE_COLUMNS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
-// On a phone held upright (#134) the toast is a banner as wide as the
-// screen, so only its height is chosen: the free band nearest the bottom of
-// the level (over the floor of PERFORM's well, under the face), except on
-// EVOLVE, whose cards a thumb swipes up from below to pick: there it keeps
-// to the top of the free space, under the cards' corners, clear of the
-// thumb. On one on its side, a screen too wide for a banner to find a band
-// clear of the level beside the well, it is as wide as its words and stands
-// as on a desk, left of the levels' stops at the right edge. The
-// stylesheet's own queries for those screens.
-const PHONE_SCREEN = window.matchMedia("(max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px)");
-const SHORT_SCREEN = window.matchMedia("(max-height: 500px) and (max-width: 999px)");
-const RAIL_COLUMNS = ["#rail .rail-stop", "#rail .rail-keys"];
-const PHONE_FROM_TOP = new Set(["evolve"]);
-// The narrowest a toast is made to stand inside a picture, in px: a few
-// words to a line and its action beside them.
-const LANE_NARROWEST = 240;
-// …and beside a picture's corner, or inside a tablet's narrow well, where its
-// words may take a line more: only where every other place would cover a
-// control.
-const LANE_BESIDE = 200;
-// A finger on the banner (a swipe under way): the lane is not moved under it.
-let laneTouched = false;
-// A mouse or a pen resting on the lane, from its own pointerenter and
-// pointerleave (below). Not a finger: `:hover` alone would hold the lane,
-// but a touch screen leaves `:hover` on what a finger last tapped, and a
-// finger's pointerleave fires once, as it lifts, so after a tap on a
-// banner's words every change under it was held until something else moved
-// the lane (at 390 × 844 the XY pad came up under the banner, and the banner
-// stayed over the pad).
-let laneHovered = false;
-// A move the hand held back, made when it leaves (`laneUnderHand`).
-let laneOwed = false;
-
-/** Is the hand on the lane? A background change never moves what is under
- *  it (ADR-025): a mouse or a pen resting on a toast, or a finger on the
- *  banner. `:hover` as well, so the flag holds nothing where the pointer no
- *  longer is (a lane moved from under a pointer that has not moved since). */
-function laneUnderHand(holder) {
-  return laneTouched || (laneHovered && holder.matches(":hover"));
-}
-
-/** Place the lane: measure the toast, the level's controls and pictures,
- *  and stand it in the free spot nearest its corner (rule 2, toasts.js
- *  `placeLane`). `fresh`: a toast has just come on screen, and it is placed
- *  wherever the hand is; otherwise (the page changed under it) it waits for
- *  the hand to leave. */
-function positionToastLane({ fresh = false } = {}) {
-  const holder = $("toasts");
-  if (!holder || !holder.firstChild) return;
-  if (!fresh && laneUnderHand(holder)) {
-    laneOwed = true;
-    return;
-  }
-  laneOwed = false;
-  watchLane();
-  // Bottom-right, just above the keybar: the one corner of every view that
-  // holds the least being worked on. The lane used to sit at the top of the
-  // rack frame, where it covered B's title and "circuit" in EVOLVE, rack
-  // plates in PATCH and the header copy in TASTE.
-  const bar = document.querySelector(".keybar");
-  const br = bar ? bar.getBoundingClientRect() : null;
-  // On a phone the levels are the bar along the bottom, and the keys a
-  // drawer over it (#134): the lane stands above whichever is higher.
-  const nav = $("rail") ? $("rail").getBoundingClientRect() : null;
-  const navTop = nav && nav.height > 0 && nav.width > window.innerWidth / 2 && nav.bottom >= window.innerHeight - 1 ? nav.top - LANE_GAP : window.innerHeight - 16;
-  const floor = Math.min(br && br.height > 0 ? br.top - LANE_GAP : window.innerHeight - 16, navTop);
-  const menubar = document.querySelector(".menubar");
-  const ceiling = (menubar ? menubar.getBoundingClientRect().bottom : 0) + 6;
-  // A banner on a phone held upright; elsewhere a toast as wide as its words.
-  const phone = PHONE_SCREEN.matches && !SHORT_SCREEN.matches;
-  // Where it may stand: on a phone on its side, left of the levels' stops at
-  // the right edge.
-  let right = window.innerWidth - 16;
-  for (const el of SHORT_SCREEN.matches ? document.querySelectorAll(RAIL_COLUMNS.join(", ")) : []) {
-    const r = el.getBoundingClientRect();
-    if (r.width && r.left > window.innerWidth / 2) right = Math.min(right, r.left - 8);
-  }
-  // The size it is, measured where it rests: a banner across the screen;
-  // otherwise at the right, where its words have their full measure. At its
-  // own shape first (a narrower or tighter one is a rung below).
-  holder.classList.remove("tight");
-  holder.style.maxWidth = "";
-  holder.style.bottom = "auto";
-  holder.style.top = `${Math.round(ceiling)}px`;
-  holder.style.left = phone ? "" : "auto";
-  holder.style.right = phone ? "" : `${Math.round(window.innerWidth - right)}px`;
-  const lane = holder.getBoundingClientRect();
-  let size = { w: lane.width, h: lane.height };
-  const stage = document.querySelector(".stage")?.getBoundingClientRect();
-  const bounds = phone
-    ? { left: lane.left, right: lane.right, top: ceiling, bottom: floor }
-    : { left: (stage ? stage.left : 0) + 8, right, top: ceiling, bottom: floor };
-  const level = document.body.dataset.level;
-  const prefer = phone ? (PHONE_FROM_TOP.has(level) ? "top" : "bottom") : "corner";
-  const { reserved, faces, drawn, pictures, strips, guide } = laneObstacles();
-  // On a phone, a banner across the screen that meets a control standing
-  // along a picture's side is first narrowed to the picture's inside
-  // between such controls (toasts.js `bannerColumn`), the picture nearest
-  // the level's foot first, still clear of every control and the guide
-  // pill: PATCH's edges (*n ›*, *‹ n*), shown while the patch is wider than
-  // the well, run down the whole of the rack's sides, between the well's top
-  // line and its foot, and a banner across the screen met the right one at
-  // every height (#519). Only a picture with such a control has a column,
-  // so PERFORM's, EVOLVE's and the rest's steps below are as they were.
-  // Nowhere free of every control (a level crowded at this size: PERFORM on
-  // a small phone, the XY pad or HOW IT WORKS filling the well), it steps
-  // down:
-  //  - the guide pill gives way, a hint that comes back when the toast goes
-  //    (`laneOverGuide`);
-  //  - on a phone, the banner is one row (`.toasts.tight`): its words, two
-  //    lines at most, beside its action, where it would put the action
-  //    under them (the band under PERFORM's pads at 375 × 667 holds one
-  //    row, not two);
-  //  - elsewhere, the toast is narrowed to the inside of a picture, the
-  //    nearest its corner first (PERFORM's well on a phone on its side is a
-  //    little narrower than a toast, and the controls fill the rest), or to
-  //    EVOLVE's foot between its two buttons (`foot`);
-  //  - on a phone, the banner in a column again, over the guide pill now,
-  //    at its own shape and then, where the column is LANE_NARROWEST or
-  //    wider, one row (at its own shape the action goes under the words
-  //    when they need the room);
-  //  - while B holds an offer, on a wider screen, all of these again in the
-  //    well's empty part, clear of the two faces as they are drawn and B's
-  //    words: a slot in a tall well is taller than its picture (a tablet
-  //    held upright, 768 x 1024 with the keys on two lines: 120 px are empty
-  //    over the faces, and no other band is left);
-  //  - on a screen wider than a phone's, inside a picture narrower than
-  //    LANE_NARROWEST too (`slim`): on a tablet held upright PERFORM's
-  //    controls keep their width and the well is 241 px (768 x 1024), and
-  //    NEXT's toast stood on UNDER THE HOOD's rows;
-  //  - then all of these again over B: a control is never
-  //    covered to keep B clear (on a phone at 375 × 667 with the guide pill
-  //    gone, the well is the one band free of every control);
-  //  - then over B in the part of the well beside its corner's buttons
-  //    (toasts.js `besideCorner`): at 360 × 640 with the pill gone, 37 px are
-  //    left between those buttons and BLEND, and a banner needs 46; and
-  //    there as one row: at 375 × 547 (an iPhone SE in Safari) with the pill
-  //    gone the well is 82 px tall, and every other band is a control's;
-  //  - then clear of the teaching strips and the panels at least, as the
-  //    lane always was, and failing that, its corner.
-  const yielding = guide ? reserved.filter((r) => r !== guide) : reserved;
-  const measured = () => {
-    const t = holder.getBoundingClientRect();
-    return { w: t.width, h: t.height };
-  };
-  // Inside a picture, or on EVOLVE's foot between ANOTHER PAIR and EVOLVE
-  // POOL: a small phone on its side in Safari (667 x 331) shows the pair whole
-  // and has no band left under the foot. Measured from the button itself: the
-  // box round it and the forecast grew with the forecast's words, and from
-  // the first fit on the slot was under LANE_NARROWEST.
-  const deal = $("skip-duel")?.getBoundingClientRect();
-  const pool = $("evolve-btn")?.getBoundingClientRect();
-  const foot = level === "evolve" && deal && pool ? [{ left: deal.right, right: pool.left, bottom: pool.bottom }] : [];
-  const inside = phone ? [] : [...pictures, ...foot]
-    .map((p) => ({ p, w: Math.floor(p.right - p.left - 2 * LANE_INSET) }))
-    .filter(({ w }) => w < size.w)
-    .sort((a, b) => (bounds.right - a.p.right) + (bounds.bottom - a.p.bottom) - ((bounds.right - b.p.right) + (bounds.bottom - b.p.bottom)));
-  const narrower = inside.filter(({ w }) => w >= LANE_NARROWEST);
-  const slim = SHORT_SCREEN.matches ? [] : inside.filter(({ w }) => w < LANE_NARROWEST && w >= LANE_BESIDE);
-  const within = (alsoClear) => slim.map(({ w }) => ({ keep: [...yielding, ...alsoClear], shape: () => { holder.style.maxWidth = `${w}px`; } }));
-  const columns = phone ? pictures
-    .map((p) => ({ p, c: bannerColumn(p, yielding) }))
-    .filter(({ c }) => c)
-    .sort((a, b) => (prefer === "top" ? a.p.top - b.p.top : b.p.bottom - a.p.bottom))
-    .map(({ c }) => c) : [];
-  const inColumn = (c, tight) => () => {
-    holder.classList.toggle("tight", tight);
-    holder.style.left = `${Math.round(c.left)}px`;
-    holder.style.right = `${Math.round(window.innerWidth - c.right)}px`;
-  };
-  const ownShape = () => {
-    holder.classList.remove("tight");
-    holder.style.maxWidth = "";
-  };
-  const ladder = (alsoClear) => {
-    const all = [...reserved, ...alsoClear];
-    const less = [...yielding, ...alsoClear];
-    return [
-      { keep: all, shape: ownShape },
-      ...columns.map((c) => ({ keep: all, column: true, shape: inColumn(c, false) })),
-      ...(guide ? [{ keep: less }] : []),
-      ...(phone ? [{ keep: less, shape: () => holder.classList.add("tight") }] : []),
-      ...narrower.map(({ w }) => ({ keep: less, shape: () => { holder.style.maxWidth = `${w}px`; } })),
-      ...columns.flatMap((c) => [
-        ...(guide ? [{ keep: less, column: true, shape: inColumn(c, false) }] : []),
-        ...(c.right - c.left >= LANE_NARROWEST ? [{ keep: less, column: true, shape: inColumn(c, true) }] : []),
-      ]),
-    ];
-  };
-  const beside = phone ? pictures
-    .map((p) => besideCorner(p, yielding))
-    .filter((c) => c && c.right - c.left >= LANE_BESIDE) : [];
-  const rungs = [
-    ...(faces.length ? ladder(faces) : []),
-    ...(faces.length && !phone ? [...ladder(drawn), ...within(drawn)] : []),
-    ...ladder([]),
-    ...within([]),
-    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, false) })),
-    ...beside.map((c) => ({ keep: yielding, column: true, shape: inColumn(c, true) })),
-  ];
-  let kept = reserved;
-  let at = null;
-  // In a column (`bannerColumn`), and if placed there already narrowed:
-  // `insetBanner` has nothing to do.
-  let inAColumn = false;
-  for (const rung of rungs) {
-    // Out of a column, the banner is across the screen again.
-    if (inAColumn && !rung.column) {
-      holder.style.left = "";
-      holder.style.right = "";
-      size = measured();
-    }
-    inAColumn = !!rung.column;
-    if (rung.shape) {
-      rung.shape();
-      size = measured();
-    }
-    // A banner in a column stands across it, so its bounds are the column.
-    const t = rung.column ? holder.getBoundingClientRect() : null;
-    at = placeLane({ size, bounds: t ? { ...bounds, left: t.left, right: t.right } : bounds, reserved: rung.keep, pictures, prefer });
-    kept = rung.keep;
-    if (at) break;
-  }
-  if (!at && inside.length) {
-    holder.style.maxWidth = "";
-    size = measured();
-  }
-  if (!at && inAColumn) {
-    holder.style.left = "";
-    holder.style.right = "";
-    holder.classList.add("tight");
-    size = measured();
-    inAColumn = false;
-  }
-  laneForced = !at;
-  if (!at) {
-    at = placeLane({ size, bounds, reserved: strips, prefer })
-      || { left: bounds.right - size.w, top: phone && prefer === "top" ? bounds.top : bounds.bottom - size.h };
-    kept = strips;
-  }
-  if (phone) {
-    holder.style.top = `${Math.round(at.top)}px`;
-    if (!inAColumn) insetBanner(holder, at, size, pictures, kept, prefer);
-  } else {
-    // Anchored by its bottom, so a toast that grows (a line more) grows
-    // upward, and nothing jumps when one leaves.
-    holder.style.top = "auto";
-    holder.style.bottom = `${Math.round(window.innerHeight - (at.top + size.h))}px`;
-    holder.style.right = `${Math.round(window.innerWidth - (at.left + size.w))}px`;
-  }
-  laneOverGuide(guide);
-}
-
-/** The guide pill stands aside (hidden, its place kept) while the toast
- *  stands over it, and comes back when the toast goes or moves off it. */
-function laneOverGuide(guide) {
-  const pill = $("guide");
-  if (!pill) return;
-  const t = $("toasts")?.firstChild ? $("toasts").getBoundingClientRect() : null;
-  const over = !!(t && guide && t.left < guide.right && t.right > guide.left && t.top < guide.bottom && t.bottom > guide.top);
-  pill.classList.toggle("under-toast", over);
-}
-
-/** A phone's banner standing over one picture (PERFORM's well, the rack,
- *  TASTE's map, a LEARNING panel) is narrowed to its inside, LANE_INSET from
- *  its sides, as a caption is, rather than laid across its frame; its edge
- *  nearest where it was placed from stays put. Not when it spans two (both
- *  EVOLVE cards), nor when, narrowed, it no longer fits in the band it
- *  stood in. */
-function insetBanner(holder, at, size, pictures, reserved, prefer) {
-  const lane = holder.getBoundingClientRect();
-  const spanned = pictures.filter((p) => p.left >= lane.left - 0.5 && p.right <= lane.right + 0.5 && p.top < at.top + size.h && p.bottom > at.top);
-  const p = spanned.length === 1 ? spanned[0] : null;
-  if (!p || at.top < p.top + LANE_INSET - 0.5 || at.top + size.h > p.bottom - LANE_INSET + 0.5) return;
-  const right = holder.style.right;
-  holder.style.left = `${Math.round(p.left + LANE_INSET)}px`;
-  holder.style.right = `${Math.round(window.innerWidth - p.right + LANE_INSET)}px`;
-  const n = holder.getBoundingClientRect();
-  const top = prefer === "top" ? at.top : at.top + size.h - n.height;
-  const t = { left: n.left, right: n.right, top, bottom: top + n.height };
-  const meets = (r) => t.left < r.right - 0.5 && t.right > r.left + 0.5 && t.top < r.bottom - 0.5 && t.bottom > r.top + 0.5;
-  if (t.top < p.top + LANE_INSET - 0.5 || t.bottom > p.bottom - LANE_INSET + 0.5 || reserved.some(meets)) {
-    holder.style.left = "";
-    holder.style.right = right;
-    return;
-  }
-  holder.style.top = `${Math.round(top)}px`;
-}
-
-/** An element's box, or for a part of a pair just dealt, still sliding in
- *  (`.deal`), the one it is on its way to. Measured on the way, PLAY and PICK
- *  reached 10 px down into EVOLVE's foot: a pick's receipt left its place
- *  there for a card or the map, and was back 0.3 s later. */
-function restingRect(el) {
-  const r = el.getBoundingClientRect();
-  const card = el.closest(".duel-card.deal");
-  if (!card) return r;
-  const { a: scale, e: dx, f: dy } = new DOMMatrixReadOnly(getComputedStyle(card).transform);
-  const c = card.getBoundingClientRect();
-  const x = c.left + c.width / 2;
-  const y = c.top + c.height / 2;
-  return new DOMRect(x - dx + (r.left - x) / scale, y - dy + (r.top - y) / scale, r.width / scale, r.height / scale);
-}
-
-/** What the lane must keep clear of and what it may stand over, measured
- *  now (see LANE_CONTROLS and the lists beside it). A level being left
- *  (shell.js, `.leaving` while it fades) is no longer the player's: what is
- *  in it is gone once the move lands. With a sheet over the stage (the bank
- *  on a narrow window) the level behind it takes no press: the sheet alone
- *  is kept clear. Over a full-window overlay (stage mode, the lesson) there
- *  is nothing of the level to keep clear of. */
-function laneObstacles() {
-  const shown = (el) => {
-    if (el.classList.contains("hidden") || el.closest(".view.leaving, .view:not(.on)")) return false;
-    const r = el.getBoundingClientRect();
-    if (!(r.width > 0 && r.height > 0)) return false;
-    return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : true;
-  };
-  const rect = (el) => restingRect(el);
-  // A large face as it is drawn: its vessel's box (`FACE_OPTS`, the same for
-  // every sound) in its picture, which is whole in its slot at its own
-  // proportions (`object-fit: contain`): in a slot taller than it needs, the
-  // well over it is empty.
-  const vessel = (img) => {
-    const r = rect(img);
-    const kind = img.parentElement.dataset.kind;
-    if (!FACE_FLUID.has(kind)) return r;
-    const [w, h] = FACE_SIZE[kind];
-    const { box } = FACE_OPTS[kind]();
-    const k = Math.min(r.width / w, r.height / h);
-    return new DOMRect(r.left + (r.width - w * k) / 2 + box.x * k, r.top + (r.height - h * k) / 2 + box.y * k, box.w * k, box.h * k);
-  };
-  const all = (sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown);
-  const strips = [...all(LANE_STRIPS), ...all(LANE_COLUMNS)].map(rect);
-  const html = document.documentElement;
-  if (html.classList.contains("st-on") || html.classList.contains("xl-on")) return { reserved: [], faces: [], drawn: [], pictures: [], strips: [], guide: null };
-  const bank = $("bank");
-  if (document.body.classList.contains("bank-open") && bank && getComputedStyle(bank).position === "fixed") {
-    return { reserved: [rect(bank)], faces: [], drawn: [], pictures: [], strips: [rect(bank)], guide: null };
-  }
-  const stage = document.querySelector(".stage");
-  // The guide pill's controls are its own: it is kept clear of whole, and
-  // gives way whole (`positionToastLane`'s fallback).
-  const pill = $("guide");
-  const controls = stage ? [...stage.querySelectorAll(LANE_CONTROLS)].filter((el) => !el.closest(LANE_SURFACES) && !(pill && pill.contains(el)) && shown(el)) : [];
-  // Measured as the pill is, standing aside for a toast or not: one hidden
-  // under the toast is still the pill, back once the toast moves off it.
-  // Clipped to a pixel (PERFORM on a short phone on its side with the keys
-  // up, where it is only read), it is in nothing's way.
-  const guide = pill && rect(pill).width > 1 && (pill.classList.contains("under-toast") ? !pill.classList.contains("hidden") : shown(pill)) ? rect(pill) : null;
-  return {
-    reserved: [...controls.map(rect), ...all(LANE_HEADS.filter((s) => s !== ".guide")).map(rect), ...(guide ? [guide] : []), ...strips],
-    faces: all(LANE_FACES).map(rect),
-    drawn: [...all(LANE_DRAWN).map(vessel), ...all(LANE_WORDS).map(rect)],
-    pictures: all(LANE_PICTURES).map(rect),
-    strips,
-    guide,
-  };
-}
-
-// The page can change under a toast already on screen: a tour, the MIDI
-// panel, the lineage opening, a rail collapsed or expanded (their class), or
-// a part of a level growing or going (BLEND coming up in PERFORM's well
-// under an offer, the XY pad or HOW IT WORKS filling the well, the guide
-// pill, the line under EVOLVE's cards, EVOLVE POOL becoming its bar with
-// STOP beside it: their size, which is none while they are hidden). The lane
-// is placed again then, not only when the next toast arrives, a frame later
-// and once for any number of changes, and never under the hand
-// (`laneUnderHand`); on EVOLVE only when it must be (`laneStays`). PATCH's edges come and go as the camera
-// moves past the patch's ends (a banner over the rack on a phone is narrowed
-// beside them). PERFORM builds its parts after boot, so what is watched is
-// gathered each time the lane is placed.
-const LANE_WATCH = [...LANE_FACES, ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-hood", ".pf-pads", ".pf-deck", ".guide", ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#pt-foot", ".pt-edge", ".md-foot", "#taste-time"];
-let laneFrame = 0;
-function laneLater() {
-  if (laneFrame || !$("toasts")?.firstChild) return;
-  laneFrame = requestAnimationFrame(() => {
-    laneFrame = 0;
-    if (!laneStays()) positionToastLane();
-  });
-}
-/** On EVOLVE a toast on screen moves only off something that has come under
- *  it, never back into room that has opened: a generation begins and ends
- *  within a receipt's seven seconds, and one that returned to the foot at
- *  its end moved twice, with a card's button where NOT WHAT I MEANT had just
- *  been. Kept clear of what it was placed clear of: with nowhere free
- *  (`laneForced`) that is the strips, EVOLVE POOL and STOP among them, and
- *  it stands on over CIRCUIT and PATCH. The room itself giving way (the
- *  window, the keys coming up) is a `resize`, which places it afresh. */
-let laneForced = false;
-function laneStays() {
-  if (document.body.dataset.level !== "evolve") return false;
-  const t = $("toasts").getBoundingClientRect();
-  const { reserved, strips, guide } = laneObstacles();
-  const under = guide && $("guide").classList.contains("under-toast") ? guide : null;
-  return !(laneForced ? strips : reserved).some((r) => r !== under
-    && t.left < r.right - 0.5 && t.right > r.left + 0.5 && t.top < r.bottom - 0.5 && t.bottom > r.top + 0.5);
-}
-const laneSized = typeof ResizeObserver === "function" ? new ResizeObserver(laneLater) : null;
-const laneWatched = new Set();
-function watchLane() {
-  if (!laneSized) return;
-  // B's words are a new element with each offer: the last one's is let go,
-  // or the observer would hold every offer's of the session.
-  for (const el of laneWatched) {
-    if (el.isConnected) continue;
-    laneSized.unobserve(el);
-    laneWatched.delete(el);
-  }
-  // …and the toast's own: a line more, its counter, its button retired.
-  for (const el of [$("toasts"), ...LANE_WATCH.flatMap((s) => [...document.querySelectorAll(s)])]) {
-    if (laneWatched.has(el)) continue;
-    laneWatched.add(el);
-    laneSized.observe(el);
-  }
-}
-window.addEventListener("resize", () => positionToastLane());
-{
-  const watch = new MutationObserver(() => laneLater());
-  for (const s of [...LANE_STRIPS, ...LANE_COLUMNS]) {
-    for (const el of document.querySelectorAll(s)) watch.observe(el, { attributes: true, attributeFilter: ["class", "hidden"] });
-  }
-  // A pair just dealt slides in with nothing changing size: once it stands
-  // (`restingRect` says where), whatever it came to stand under is cleared.
-  document.querySelector(".duel-row")?.addEventListener("animationend", laneLater);
-  // A mouse or a pen on the lane (`laneHovered`); the hand gone, a move it
-  // held back is made.
-  $("toasts")?.addEventListener("pointerenter", (e) => {
-    if (e.pointerType !== "touch") laneHovered = true;
-  });
-  $("toasts")?.addEventListener("pointerleave", () => {
-    laneHovered = false;
-    if (laneOwed) positionToastLane();
-  });
-}
 
 // ---------- the model view's tag ----------
 // Where the tag stands (#525): in the menu bar, between the level's name and
@@ -6211,30 +5313,6 @@ document.querySelector(".stage")?.addEventListener("scroll", tagLater, { capture
 // Before the next frame, so a toast is never seen over the tag in the pill's
 // place, nor the pill's closing line kept unseen under it.
 for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => placeModelTag()).observe(el, { childList: true });
-
-// A toast whose undo can no longer fire must not offer it. When the window has
-// closed (a pick or a cut is in the log) the button simply goes: it used to
-// stay as a dead "IN THE LOG", which still looked like a button. With a
-// `label` it stays, disabled, saying why — an edit's undo that another edit
-// has landed on top of ("not the last edit").
-function retireToastUndo(el, label) {
-  const b = el?.querySelector?.(".toast-undo");
-  if (!b) return;
-  if (!label) {
-    b.remove();
-    return;
-  }
-  b.disabled = true;
-  b.style.pointerEvents = "none";
-  b.textContent = label;
-}
-
-/** Take a toast down because what it says stopped being true — the edit it
- *  confirmed was undone. Wherever it is: on screen, or still waiting its
- *  turn in the lane, where it must not surface later as news. */
-function retireToast(el) {
-  toastLane.retire(el);
-}
 
 // One number, one source. The menubar readout and the TRUST tab must not
 // disagree, so both prefer the engine's accounting and fall back to the
@@ -23865,7 +22943,7 @@ function sayPatchOpening(file) {
 }
 /** The sidecar is read: its own name, where it has one. */
 function namePatchOpening(data) {
-  if (fileWaits.has("patch") && data && typeof data.name === "string" && data.name.trim()) {
+  if (fileWaiting("patch") && data && typeof data.name === "string" && data.name.trim()) {
     fileWait("patch", `Opening ${data.name.trim()}…`);
   }
 }

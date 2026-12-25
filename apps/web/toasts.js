@@ -1,6 +1,6 @@
 // The toast lane's queue: which toast is on screen, which wait, in what
 // order, and which are cut; and where the lane stands (`placeLane`, rule 2).
-// main.js's `note()` builds a toast's element and hands it here, and its
+// toast-view.js's `note()` builds a toast's element and hands it here, and its
 // `positionToastLane` measures the page and moves the lane to the spot
 // `placeLane` chose. Pure: the DOM, the clock and the timers are handed in
 // (`createToastLane`), and so are the rects (`placeLane`), so
@@ -290,7 +290,7 @@ export function createToastLane({
     if (!t) return;
     live = t;
     // Its counter first, so it is shown at the size it will stand at (the
-    // lane is placed for that size, main.js `positionToastLane`).
+    // lane is placed for that size, toast-view.js `positionToastLane`).
     renderStack();
     view.show(t.el);
     // Must not outlive the action it can still cancel (see the cut handler).
