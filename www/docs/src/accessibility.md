@@ -397,13 +397,12 @@ them pulse.
 
 Moving between the levels, the level you leave fades and the one you reach
 comes in from the other side while the face of the sound you’re playing
-travels between them, for about two thirds of a second, with a light along
-the levels from the stop you left to the one you reach.
+travels between them, for about two thirds of a second.
 
 Auracle follows your system’s reduced-motion setting, and follows it live if
 you change it with the app open. With it on, the cable pulses, glows, and
 transitions stop; a move between the levels is instant, with no face
-traveling and no light along the levels; the rack jumps to a new layout or
+traveling, and the bar doesn’t nod; the rack jumps to a new layout or
 view instead of gliding, and the bank’s rows jump to the model view’s order
 rather than glide; a card waiting for its sound stops sweeping; and nothing
 is drawn over a sound’s face while you play it, where it otherwise lights up
