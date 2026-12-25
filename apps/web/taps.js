@@ -16,6 +16,9 @@ const SLOP_PX = 10;
  *  resting there may be a pinch or a scroll that never began. */
 const CONTROL = "button, a[href], label, summary, input, select, textarea, [role=button], [role=switch], [role=tab]";
 const HOLD_MS = 480;
+/** On a control, a finger that stayed longer than this was at rest: a hand
+ *  that leans on REC while the other plays asks for nothing as it lifts. */
+const LONGEST_MS = 1000;
 /** Two taps on one control within this are a double tap, as Chromium counts
  *  one finger's. */
 const DOUBLE_MS = 350;
@@ -30,7 +33,7 @@ const PINCHED = "#rack-scroll";
  *  or both rest on what isn't a control. */
 export function presses(f) {
   const beside = [...f.beside];
-  if (!beside.length || f.moved || f.taken() || f.answered || (f.ms > HOLD_MS && !f.control)) return false;
+  if (!beside.length || f.moved || f.taken() || f.answered || f.ms > (f.control ? LONGEST_MS : HOLD_MS)) return false;
   return !beside.some((o) => (o.pinched && f.pinched) || (!o.taken() && (o.moved || !(f.control || o.control))));
 }
 

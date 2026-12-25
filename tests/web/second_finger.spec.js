@@ -21,6 +21,8 @@
 // - Nothing is pressed by a finger that slid off, or by one still while the
 //   other scrolls; and a long press on EVOLVE's card shows the model view, as
 //   it does alone, and does not choose the card.
+// - Nor by a finger that rests more than a second on a button while the other
+//   hand plays: on a level, nothing changes when it lifts.
 // - A pick is for the pair that was up as its press began, on EVOLVE's cards
 //   and PATCH's strip: both PICKs at once, a thumb left on one while the other
 //   is tapped, a double tap (one finger's, and beside a held key), and a card
@@ -241,6 +243,19 @@ for (const [size, viewport] of SIZES) {
       await expect(body).toHaveClass(/model-view/);
       await s.finger.up(1);
       await expect(body).not.toHaveClass(/model-view/);
+    });
+
+    test(`a finger that rests on a level on ${size} while the other hand plays changes nothing as it lifts`, async ({ page, app }) => {
+      const s = await open(page, app, "perform");
+      await s.hold();
+      await s.finger.down(2, page.locator('.rail-stop[data-level="taste"]'));
+      await s.mark();
+      expect(await s.quietest(1100)).toBeGreaterThan(HEARD);
+      await s.finger.up(2);
+      await s.finger.tap(2, page.locator("#oct-up"));
+      await expect(page.locator("#oct-label")).toHaveText("C5");
+      await expect.poll(s.clicks).toEqual(["ours"]);
+      await expect(page.locator("#view-perform")).toBeVisible();
     });
 
     for (const [where, level, pick] of [["EVOLVE's cards", "evolve", "#choose"], ["PATCH's strip", "patch", "#pd-pick"]]) {

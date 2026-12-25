@@ -20,6 +20,7 @@ test("a finger beside another presses, unless it moved, held, was taken, or may 
     ["a button beside a key and a finger that scrolls", {}, [key, rest({ moved: true })], false],
     ["a button the finger moved on", { moved: true }, [key], false],
     ["a button held a little", { ms: 900 }, [key], true],
+    ["a button a hand rests on while the other plays", { ms: 1100 }, [key], false],
     ["a key, a pad or a dial, which took it", { taken }, [key], false],
     ["a button whose other finger has pressed it", { answered: true }, [key], false],
     ["a card beside a held key", { control: null }, [key], true],
