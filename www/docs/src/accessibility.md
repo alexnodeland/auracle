@@ -253,8 +253,8 @@ On a phone held upright:
   anything off. No level scrolls sideways; in PATCH the line along the well's
   top does (the model's guess, and the model view's chips), and so does what
   adds up to the belief line.
-- The header is one line: the bank’s button, the sound in hand (**▶**, the
-  lamp, its face and its name), and **⋯**, whose first row is **Find or do
+- The header is one line: the bank’s button, the sound in hand (**▶**, its
+  face with the lamp on its corner, and its name), and **⋯**, whose first row is **Find or do
   anything**. While <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring
   says so, and a screen reader hears the words. While ⚡ or a generation
   breeds, ⚡ and its **Stop** stand beside the name; while a refit runs, an

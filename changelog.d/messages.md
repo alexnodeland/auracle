@@ -10,5 +10,7 @@
 - **Its undo works whatever you have open:** the list of sounds on a phone, what
   the sound's name or **⋯** opens, and ⌘K.
 - **On a touch screen, swipe a toast up to put it away.**
+- **On a phone the sound's name has more room.** The amber lamp, lit while the
+  model works, is a small mark on the corner of the sound's face.
 - **The number beside a toast is always how many wait behind it.** It kept
   counting one that had been taken back while it waited.

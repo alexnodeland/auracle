@@ -532,7 +532,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #inhand-play.pending::before { content: ""; position: absolute; inset: 4px; border: 1px dotted currentColor; border-radius: 50%; }
 /* Space waiting for an edit outside PATCH (main.js `paintLiveLabel`): said in
    the place of the face and the name, in the amber of ▶'s ring, whole. */
-#sound-btn.waiting > :not(.lamp) { visibility: hidden; }
+#sound-btn.waiting > * { visibility: hidden; }
 .live-wait { position: absolute; left: calc(var(--ctl) + var(--s1)); font-size: var(--t-value); color: var(--phos-b); pointer-events: none; }
 .live-wait:empty { display: none; }
 
@@ -600,8 +600,11 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
 @media (max-width: 999px) {
   #bank-btn { display: inline-flex; }
   .brand { display: none; }
-  #inhand .lamp { display: block; margin: 0 var(--s1); }
-  .live-wait { left: calc(var(--ctl) + 3 * var(--s1) + 9px); } /* after the lamp */
+  /* A mark on the face's corner, whatever runs, so the name has its room and
+     nothing moves as it lights. Cut out of the face by a ring of the capsule's
+     own dark. */
+  #inhand .lamp { display: block; position: absolute; z-index: 1; left: calc(var(--s1) + 14px); bottom: 1px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--panel); }
+  #inhand .lamp.thinking { box-shadow: 0 0 0 2px var(--panel), 0 0 8px 2px var(--phos-b-35); }
 }
 @media (max-width: 599px) {
   .header { --edge: var(--s3); }

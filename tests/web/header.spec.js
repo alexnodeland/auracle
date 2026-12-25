@@ -324,7 +324,7 @@ test.describe("every width", () => {
     expect([...forms], "its words, a word, the mark").toEqual(["", "short", "icon"]);
   });
 
-  test("Space's wait for an edit is said whole inside the sound's capsule, clear of the lamp, wherever there is room for its words", async ({ page, app }) => {
+  test("Space's wait for an edit is said whole inside the sound's capsule, in the place of the face, its lamp and the name, wherever there is room for its words", async ({ page, app }) => {
     await app.boot();
     for (const width of [1300, 1000, 999, 820, 667, 600]) {
       await page.setViewportSize({ width, height: 800 });
@@ -332,10 +332,11 @@ test.describe("every width", () => {
         const sign = document.getElementById("live-wait");
         sign.textContent = "▶ waiting for the edit…"; // main.js SPACE_WAITS, as `paintLiveLabel` says it
         document.getElementById("sound-btn").classList.add("waiting");
-        const r = sign.getBoundingClientRect(), [play, lamp, all] = ["#inhand-play", "#inhand .lamp", "#inhand"].map((q) => document.querySelector(q).getBoundingClientRect());
-        return { width: innerWidth, whole: r.width > 100 && sign.scrollWidth <= sign.clientWidth, after: r.left >= Math.max(play.right, lamp.right), inside: r.right <= all.right - 4 };
+        const r = sign.getBoundingClientRect(), [play, all] = ["#inhand-play", "#inhand"].map((q) => document.querySelector(q).getBoundingClientRect());
+        const seen = [...document.querySelectorAll("#sound-btn > *")].filter((e) => e.checkVisibility({ visibilityProperty: true })).length;
+        return { width: innerWidth, whole: r.width > 100 && sign.scrollWidth <= sign.clientWidth, seen, after: r.left >= play.right, inside: r.right <= all.right - 4 };
       });
-      await expect.poll(wait, `at ${width} px`).toEqual({ width, whole: true, after: true, inside: true });
+      await expect.poll(wait, `at ${width} px`).toEqual({ width, whole: true, seen: 0, after: true, inside: true });
     }
   });
 });

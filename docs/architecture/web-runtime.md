@@ -3003,13 +3003,13 @@ capsule is one width whatever the name (230 px), and the job slot has a box of
 one width for each length of its words while the job can be stopped, so its
 Stop stays where it is as an estimate counts down. Nothing measures the line's
 parts against each other. What gives way on a narrower window, by CSS: Find's
-words under 1240 px; the wordmark under 1000, whose lamp is then in the
-capsule; Find itself under 600 (a phone held upright), where it is the first
+words under 1240 px; the wordmark under 1000, whose lamp is then a mark on the
+corner of the capsule's face; Find itself under 600 (a phone held upright), where it is the first
 row of …. There the capsule fills the line, with ▶ first and the slot at its
 end, so what a job takes comes out of the end of the name, which no control is
 in; while it runs the chevron goes too. With ⚡ running that leaves the name
-63 px at 402 px, seven letters and an ellipsis, and 36 px at 375, two or
-three; the face beside it and the sheet's title say which sound it is.
+84 px at 402 px, about ten letters, and 57 px at 375, six and an ellipsis; the
+face beside it and the sheet's title say which sound it is.
 
 What it paints is 28 to 36 px tall and answers a finger over 44, neighbors'
 middles 44 px apart (`parts.css`, § Under a finger). The page under it has no
