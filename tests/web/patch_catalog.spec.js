@@ -36,15 +36,17 @@ const rest = (page) => page.evaluate(() => new Promise((done) => {
   const frame = () => (n-- > 0 ? requestAnimationFrame(frame) : done());
   frame();
 }));
-/** The lowest module of the catalog that shows whole, picked up and held over
- *  it, in the zone at the well's foot where a drag moves the rack. */
+/** The lowest module of the catalog's list, picked up and held over it, in the
+ *  zone at the well's foot where a drag moves the rack. */
 async function liftLowest(page) {
   const from = await page.evaluate(() => {
     const list = document.getElementById("nb-body").getBoundingClientRect();
     const well = document.getElementById("rack-scroll").getBoundingClientRect();
+    const foot = Math.min(list.bottom, well.bottom) - 4;
     const low = [...document.querySelectorAll("#nb-groups .nb-item")].map((i) => i.getBoundingClientRect())
-      .filter((b) => b.height && b.bottom <= Math.min(list.bottom, well.bottom)).pop();
-    return { x: low.left + 20, y: low.top + low.height / 2, foot: well.bottom - (low.top + low.height / 2) };
+      .filter((b) => b.height && b.top + 4 < foot).pop();
+    const y = Math.min(low.bottom - 4, foot);
+    return { x: low.left + 20, y, foot: well.bottom - y };
   });
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
