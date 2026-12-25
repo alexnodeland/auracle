@@ -74,6 +74,33 @@ test("an open's tree and an edit's carry their knobs' names, as the bench's rack
   await w.close();
 });
 
+// A saved edit goes back on the sound it is an edit of, whatever sound its id
+// is now (#713). The page sends that sound's tree with the open, and the answer
+// is by what is in the two trees: another tab numbers the same sound's nodes
+// its own way, and a build from before a module had a field wrote none.
+test("an open asked whether it is the sound a tree was answers by what is in it, not by its text", { timeout: TIMEOUT }, async (t) => {
+  const w = await workerFor(t, { seed: SEED });
+  const [list] = await w.send({ type: "presets" });
+  const load = async (name) => {
+    const loaded = await w.send({ type: "load_preset", index: list.rows.find((r) => r.name === name).index });
+    return loaded.find((x) => x.type === "preset_loaded").id;
+  };
+  const [reese, anvil] = [await load("Reese"), await load("Anvil")];
+  const open = async (id, own) => (await w.send({ type: "edit_begin", id, own })).find((r) => r.type === "bench");
+  const { treeJson } = await open(reese);
+  assert.ok(!("own" in (await open(reese))), "not asked, not answered");
+  assert.equal((await open(reese, treeJson)).own, true);
+  const renumbered = treeJson.replace(/"uid":(\d+)/g, (_, n) => `"uid":${Number(n) + 1000}`);
+  assert.notEqual(renumbered, treeJson);
+  assert.equal((await open(reese, renumbered)).own, true, "another tab's numbers");
+  const before = treeJson.replaceAll('"mod_depth":0.0,"modulation":"None",', "");
+  assert.notEqual(before, treeJson, "fixture: Reese has an oscillator with nothing on its pitch");
+  assert.equal((await open(reese, before)).own, true, "an older build's text");
+  assert.equal((await open(anvil, treeJson)).own, false, "another sound");
+  assert.equal((await open(reese, "{}")).own, false, "no sound");
+  await w.close();
+});
+
 // Two modules of one title are numbered in the names a tree carries, as
 // everywhere a knob is named (#526): Two Minds' two LFOs are "lfo 1" and
 // "lfo 2", left to right as the rack lays them out, where both were "lfo".

@@ -718,7 +718,7 @@ type. A request with several replies marks all but its last with
 | Request | Its replies, the last one last |
 | --- | --- |
 | `edit_structure`, `edit_set_tree` | `tree_json` (the tree for the voices, ahead of its render; not for an undo or a redo with no makeup known), then `bench`; or `edit_rejected` alone |
-| `edit_begin` | `bench_opening`, then `bench` (or `bench_missing`) |
+| `edit_begin` | `bench_opening`, then `bench` (or `bench_missing`). Sent with a tree (`own`), the `bench` says whether that is this sound (`own`) |
 | `load_preset` that opens (`open`) | `preset_loaded`, then `bench_opening` |
 | `warm_start` | `warm_first`, then `warm_done` |
 | `perform_record` | `perform_recorded`, then `status` |
@@ -1775,8 +1775,9 @@ through one ordered lane in `main.js`:
 
 The engine saves the pool, the log and the history, never the bench, so an
 edit that has not been kept is the page's to save (#693). It has a key of its
-own beside the record, `state-edit`: the sound's id, the tree (the engine's own
-text from the last bench reply, `benchTreeJson`, never serialized again), its
+own beside the record, `state-edit`: the sound's id and its own tree
+(`ownTreeJson`), the edited tree (each the engine's own text from a bench
+reply, never serialized again), its
 makeup if it passed its vet, *taken offer* if that is what it is, its locks and
 its empty sockets; or null. What counts as an edit and what can be read back
 are `unkept.js`'s, pure. A bench whose tree is the sound's own again, as opened
@@ -1796,7 +1797,9 @@ or as last kept (`ownTreeJson`), holds none. The undo history is not saved.
   the record grows with what has been taught: rewriting it took 1.5 ms on a new
   session with a full pool, 2.5 ms after 30 picks, and 9.5 ms with TASTE's
   history filled to its 200 moments (medians, Chromium slowed 6 times). The
-  edit alone took 0.1 ms on the first two, and 1.6 ms at worst.
+  edit alone took 0.1 ms on the first two, and under 2 ms at worst. A CAPTURE's
+  take is in the tree, so in both trees: with one of 4 s it is 3.4 ms, 5.3 ms
+  at worst.
 - **With its session.** The edit is of a sound in the record beside it, so
   whatever writes or deletes `state` does the same to `state-edit` in the same
   transaction (`idbPut`'s `edit`, `idbDel`). A keep ends the edit only there:
@@ -1814,16 +1817,27 @@ or as last kept (`ownTreeJson`), holds none. The undo history is not saved.
   still has it. When that open lands, the edit is posted as a redo
   (`layEditBack`): one undo step, its locks and sockets on it, and the voices
   take it at the saved makeup. Until then a save made meanwhile holds it still.
+- **The same sound, not the same id.** Two tabs on one session give the next id
+  to two sounds, and a session saved before a sound joined gives its id away
+  again. So the open carries the sound's own tree, and the worker answers
+  whether that is the sound it opened (`sameSound`); where it is not, the edit
+  is not laid. The engine compares what is in the trees (`bank_twin_of`), not
+  their text. The text reads back the same after a save and a start (dealt
+  sounds, every preset, kept edits and bred sounds, measured), but the same
+  preset opened in two tabs has other node numbers in each, and a build that
+  gives a module a new field writes it. An edit saved with no own tree is laid
+  back by its id.
 - **An explicit open wins.** One made before the first views, or while the
   edit's sound is still opening (told by `benchPendingTick`), leaves the edit
   behind: posted then, it would land on the other sound.
-- **What it can cost.** An edit whose sound is gone is dropped, with nothing
-  said. One the engine refuses, or traps on as it takes it, is dropped at once
+- **What it can cost.** An edit whose sound has left the pool, or whose id is
+  another sound's now, is dropped, and a toast says so (`editSoundGone`). One
+  the engine refuses, or traps on as it takes it, is dropped at once
   (`editBackRefused`). A crash in other work with the edit on the bench, or on
   its way there, may not be its doing: `engineCrashed` saves it with the crash
   counted, before saving goes off. Brought back, it is saved without the count,
   so a visit that does not crash ends it; there in two crashes running, it is
-  not brought back again, and the start says so in a refused edit's words.
+  not brought back again, and a toast says so.
 
 ### An open reaches the voices early
 
