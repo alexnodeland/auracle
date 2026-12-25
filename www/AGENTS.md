@@ -97,6 +97,7 @@ auracle.alexnodeland.com serves. Rules for the whole repo are in
 
 `make site && make site-check` (links, assets, anchors, subresources), after
 `make site-tools` once. `make site-boot` boots `site/play` in a browser
-(`make smoke-tools` once, and through `one_browser.sh` on a machine others
-share); CI does it before a site can be deployed. For authoring,
+(`make smoke-tools` once; on a machine others share,
+`BROWSER_LANE=shared www/video/tools/one_browser.sh make site-boot`); CI does
+it before a site can be deployed. For authoring,
 `make docs-serve` or `make reference-serve`.

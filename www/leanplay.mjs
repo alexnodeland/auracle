@@ -30,8 +30,9 @@
 // and their addresses don't. A browser may then run an old copy of one beside
 // a new copy of another for as long as the host lets it keep a file (ten
 // minutes on Pages). By the check they are the same code, so any mix runs.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { cssTokens, parse } from "../tests/web/source.mjs";
 
@@ -121,7 +122,7 @@ export function main(source, built) {
   console.log(`  ${built}: ${files.length} scripts and stylesheets without their comments, ${before.toFixed(0)} kB compressed to ${sizes().toFixed(0)}, the same code line for line`);
 }
 
-if (import.meta.main ?? process.argv[1] === import.meta.filename) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const [source, built] = process.argv.slice(2);
   if (!built) throw new Error("usage: node www/leanplay.mjs <the app> <a copy of it>");
   main(source, built);

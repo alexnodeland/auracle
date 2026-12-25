@@ -134,7 +134,7 @@ module.exports = defineConfig({
   webServer: {
     command: `python3 ../../apps/web/serve.py ${PORT} ${APP_DIR}`,
     url: `http://localhost:${PORT}/`,
-    reuseExistingServer: !OWN_PORT,
+    reuseExistingServer: !OWN_PORT && !APP_DIR,
     timeout: 30_000,
   },
 });
