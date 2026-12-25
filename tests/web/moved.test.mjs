@@ -1,0 +1,311 @@
+// moved.mjs and source.mjs: what counts as a move, and how large a script is
+// (`make web-check`).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { clean, compare, diff, main, report } from "./moved.mjs";
+import { size } from "./source.mjs";
+
+const app = (files) => Object.fromEntries(Object.entries(files).map(([f, text]) => [`apps/web/${f}`, Array.isArray(text) ? text.join("\n") : text]));
+function run(before, after) {
+  const [a, b] = [app(before), app(after)];
+  const changed = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((f) => a[f] !== b[f]);
+  return compare({ before: (f) => a[f] ?? null, after: (f) => b[f] ?? null, changed });
+}
+const names = (r) => r.moved.map((m) => m.was.names.join()).sort();
+const get = (r, name) => r.moved.find((m) => m.was.names.includes(name));
+
+const MAIN = [
+  "// The app.",
+  "",
+  "const TOKENS = new Map();",
+  "// A token's value,",
+  "// read once.",
+  "function tok(name) {",
+  "  /* kept */",
+  "  if (!TOKENS.has(name)) TOKENS.set(name, document.title + name); // asked once",
+  "  return TOKENS.get(name);",
+  "}",
+  "let status = { on: false };",
+  "function note(text) { status.said = text; }",
+  "note(tok(\"--silk\"));",
+];
+const INK = [
+  "// The ink.",
+  "",
+  "const TOKENS = new Map();",
+  "// A token's value, read",
+  "// once.",
+  "export function tok(name) {",
+  "  /* kept */",
+  "  if (!TOKENS.has(name)) TOKENS.set(name, document.title + name); // asked once",
+  "  return TOKENS.get(name);",
+  "}",
+];
+const LESS = [
+  "// The app.",
+  "",
+  "const [{ tok }] = await Promise.all([import(`./ink.js?v=${1}`)]);",
+  ...MAIN.slice(10),
+];
+
+test("a move with nothing changed is one: the comments with it, one wrapped again, and `export` added", () => {
+  const r = run({ "main.js": MAIN }, { "main.js": LESS, "ink.js": INK });
+  assert.equal(clean(r), true, report(r));
+  assert.deepEqual(names(r), ["TOKENS", "tok"]);
+  assert.deepEqual([...r.imports].map(([f, n]) => [f, [...n]]), [["ink.js", ["tok"]]]);
+  // What is not the move is still said: the new file's first comment, and
+  // the list main.js asks for it in.
+  assert.deepEqual(r.rest.map((x) => [x.file, x.lines]), [["apps/web/ink.js", 0], ["apps/web/main.js", 1]]);
+  assert.match(report(r), /2 left main\.js, 5 lines of code; 2 arrived, 2 of them unchanged/);
+});
+
+test("a word, a number or a comment changed on the way is a difference, and both texts are given", () => {
+  for (const [from, to] of [
+    ["TOKENS.has(name)", "TOKENS.has(name, 1)"],
+    ["// asked once", "// asked twice"],
+    ["/* kept */", ""],
+    ["// A token's value, read", "// A value, read"],
+    ["const TOKENS", "let TOKENS"],
+  ]) {
+    const r = run({ "main.js": MAIN }, { "main.js": LESS, "ink.js": INK.map((l) => l.replace(from, to)) });
+    assert.equal(clean(r), false, to);
+    const differences = r.moved.flatMap((m) => m.differences);
+    assert.equal(differences.length, 1, to);
+    assert.notEqual(differences[0].was, differences[0].now);
+    assert.match(report(r), /NOT THE SAME/);
+  }
+});
+
+test("of a long comment only the words that differ are given, with a few either side", () => {
+  const long = Array.from({ length: 60 }, (_, i) => `w${i}`);
+  const at = (list) => [`// ${list.slice(0, 30).join(" ")}`, `// ${list.slice(30).join(" ")}`, "const a = 1;"];
+  const r = run({ "main.js": at(long) }, { "main.js": "", "a.js": at(long.toSpliced(40, 1, "x", "y")) });
+  assert.deepEqual(get(r, "a").differences.map((d) => [d.was, d.now]), [["… w35 w36 w37 w38 w39 w40 w41 w42 w43 w44 w45 …", "… w35 w36 w37 w38 w39 x y w41 w42 w43 w44 w45 …"]]);
+  const two = run({ "main.js": at(long) }, { "main.js": "", "a.js": at(long.with(40, "x").with(43, "y")) });
+  assert.deepEqual(get(two, "a").differences.map((d) => d.now), ["… w35 w36 w37 w38 w39 x w41 w42 y w44 w45 w46 w47 w48 …"]);
+});
+
+test("a string that runs over lines is not indented without changing it, and a call is", () => {
+  const was = ["const a = 1;", "function css() {", "  return `a {", "    b", "  }`;", "}"];
+  const put = (body) => ({ "main.js": ["const a = 1;"], "css.js": body });
+  assert.equal(clean(run({ "main.js": was }, put(["export function css() {", "      return `a {", "    b", "  }`;", "}"]))), true);
+  assert.equal(clean(run({ "main.js": was }, put(["export function css() {", "  return `a {", "      b", "    }`;", "}"]))), false);
+});
+
+const WIRED = [
+  "let held = null;",
+  "const wb = { rack: 1 };",
+  "const LIMIT = 4;",
+  "function note(text) { return text; }",
+  "function hold(id) {",
+  "  if (wb.rack > LIMIT) note(id);",
+  "  return { note, wb };",
+  "}",
+  "document.addEventListener(\"keydown\", (e) => {",
+  "  if (e.key === \"h\") hold(held);",
+  "});",
+];
+
+test("a part's code arrives inside its createX, and a name that now comes through host is named and is no fault", () => {
+  const r = run({ "main.js": WIRED }, {
+    "main.js": [...WIRED.slice(0, 4), "const [{ createHold }] = await Promise.all([import(\"./hold.js\")]);", "createHold({ note, wb: () => wb, held: () => held });"],
+    "hold.js": [
+      "const LIMIT = 4;",
+      "export function createHold(host) {",
+      "  const spare = 1;",
+      "  function hold(id) {",
+      "    if (host.wb().rack > host.LIMIT) host.note(id);",
+      "    return { note: host.note, wb: host.wb() };",
+      "  }",
+      "  document.addEventListener(\"keydown\", (e) => {",
+      "    if (e.key === \"h\") hold(host.held());",
+      "  });",
+      "  return { hold, spare };",
+      "}",
+    ],
+  });
+  assert.equal(clean(r), true, report(r));
+  assert.deepEqual([...get(r, "hold").through].sort(), ["LIMIT", "note", "wb"]);
+  // The listener, which has no name, by what it says.
+  const listener = r.moved.find((m) => !m.was.names.length);
+  assert.deepEqual([...listener.through], ["held"]);
+  // Around what moved: the part's frame, what it adds, and nothing of what moved.
+  const around = r.rest.filter((x) => x.file.endsWith("hold.js")).map((x) => x.line);
+  assert.deepEqual(around, [1, 2, 3, 11]);
+});
+
+test("the host taken apart, as it is handed over or inside, is the host", () => {
+  for (const open of [
+    ["export function createHold({ note, wb, LIMIT }) {"],
+    ["export function createHold(host) {", "  const { note, wb, LIMIT } = host;"],
+  ]) {
+    const r = run({ "main.js": WIRED }, {
+      "main.js": [...WIRED.slice(0, 4), "import(\"./hold.js\").then((m) => m.createHold({ note, wb, LIMIT }));"],
+      "hold.js": [...open, ...WIRED.slice(4, 8), ...WIRED.slice(8), "}"].map((l) => l.replace("held", "0")),
+    });
+    assert.deepEqual([...get(r, "hold").through].sort(), ["LIMIT", "note", "wb"], report(r));
+    assert.deepEqual(r.faults, []);
+  }
+});
+
+test("a name that means nothing where the code now is, or something else, is a fault", () => {
+  const without = (file, ...first) => run({ "main.js": MAIN }, {
+    "main.js": ["const [{ tok }, { note }] = await Promise.all([import(\"./ink.js\"), import(\"./say.js\")]);", ...(first.includes(MAIN[10]) ? [] : [MAIN[10]]), "note(tok(\"--silk\"));"],
+    "ink.js": INK, "say.js": [...first, "export function note(text) { status.said = text; }"],
+  });
+  // The window has a `status` of its own, so the browser would say nothing.
+  assert.match(without("say.js").faults.join("\n"), /note \(apps\/web\/say\.js:1\): `status` was main\.js's, and nothing there has that name/);
+  assert.match(without("say.js", "const status = {};").faults.join("\n"), /`status` was main\.js's, and is another one there/);
+  assert.deepEqual(without("say.js", "let status = { on: false };").faults, []);
+  // The page's own name, taken by something of the file's.
+  const r = run({ "main.js": MAIN }, { "main.js": LESS, "ink.js": ["// The ink.", "", "const document = {};", ...INK.slice(2)] });
+  assert.match(r.faults.join("\n"), /`document` was the page's, and is apps\/web\/ink\.js's own there/);
+});
+
+test("a name asked of a file that does not export it is a fault, by either kind of import", () => {
+  const hidden = INK.map((l) => l.replace("export ", ""));
+  assert.match(run({ "main.js": MAIN }, { "main.js": LESS, "ink.js": hidden }).faults.join("\n"), /takes `tok` from ink\.js, which exports no such name/);
+  const spell = (say) => run({ "main.js": MAIN }, {
+    "main.js": [...LESS.slice(0, 3), "const { note } = await import(\"./say.js\");", ...MAIN.slice(12)],
+    "ink.js": INK, "status.js": "export let status = { on: false };", "say.js": [say, "export function note(text) { status.said = text; }"],
+  });
+  assert.deepEqual(spell("import { status } from \"./status.js\";").faults, []);
+  assert.deepEqual([...get(spell("const { status } = await import(\"./status.js\");"), "note").imports], [["status", "status.js"]]);
+  assert.match(spell("import { statsu as status } from \"./status.js\";").faults.join("\n"), /takes `statsu` from status\.js/);
+  assert.match(spell("import { status } from \"./gone.js\";").faults.join("\n"), /asks for gone\.js that is not there/);
+  // Through the module whole, as main.js takes words.js apart.
+  assert.deepEqual([...get(spell("const S = await import(\"./status.js\");\nconst { status } = S;"), "note").imports], [["status", "status.js"]]);
+});
+
+test("a variable taken from an import() once, and changed where it now is, is a fault; a static import follows it", () => {
+  const was = ["let held = null;", "function hold(id) { held = id; }", "hold(1);", "document.title = held;"];
+  const now = (take, keys = "export let held = null;\nexport function hold(id) { held = id; }") => run({ "main.js": was }, { "main.js": [take, ...was.slice(2)], "keys.js": keys }).faults.join("\n");
+  assert.match(now("const { held, hold } = await import(\"./keys.js\");"), /takes `held` from keys\.js once, and keys\.js goes on changing it/);
+  assert.match(now("const [{ held, hold }] = await Promise.all([import(\"./keys.js\")]);"), /takes `held`/);
+  assert.equal(now("import { held, hold } from \"./keys.js\";"), "");
+  // Given its value as the file loads, it has it by the time it is taken.
+  assert.doesNotMatch(now("const { held, hold } = await import(\"./keys.js\");", "export let held = null;\nheld = 2;\nexport function hold(id) { return id; }"), /goes on changing/);
+});
+
+test("a name main.js still uses after it left is a fault", () => {
+  const r = run({ "main.js": MAIN }, { "main.js": LESS.map((l) => l.replace("{ tok }", "{ }")), "ink.js": INK });
+  assert.match(r.faults.join("\n"), /apps\/web\/main\.js:6 still uses `tok`, and nothing there has that name/);
+});
+
+test("a variable that stayed behind and is given a value: a verb is a difference to read, a field is a fault", () => {
+  const was = ["let held = null;", "function drop() { held = null; }"];
+  const now = (body) => run({ "main.js": was }, { "main.js": was.slice(0, 1), "hold.js": [`export function createHold(host) { function drop() { ${body} } }`] });
+  const verb = now("host.letGo();");
+  assert.deepEqual(verb.faults, []);
+  assert.deepEqual(get(verb, "drop").differences.map((d) => [d.was, d.now]), [["held = null", "host.letGo()"]]);
+  assert.match(now("host.held = null;").faults.join("\n"), /sets `host\.held`/);
+  const imported = run({ "main.js": was }, { "main.js": "", "a.js": "export let held = null;", "b.js": "import { held } from \"./a.js\";\nexport function drop() { held = null; }" });
+  assert.match(imported.faults.join("\n"), /gives `held` a value, and it is imported/);
+});
+
+test("a property by the same letters is not main.js's name", () => {
+  const was = ["const rack = 1;", "function f(o) { return o.rack; }"];
+  const r = run({ "main.js": was }, { "main.js": was.slice(0, 1), "f.js": "export const createF = (host) => { function f(o) { return o.host.rack; } };" });
+  assert.equal(get(r, "f").differences.length, 1);
+});
+
+test("what arrived nowhere is said, a statement with no name too, and a copy a module already had is no arrival", () => {
+  const own = "const TOKENS = new Map();\nexport function tok(name) { return name; }";
+  const r = run({ "main.js": MAIN, "patch.js": own }, { "main.js": MAIN.slice(10, 12), "patch.js": `${own}\n// later` });
+  assert.deepEqual(r.lost.map((u) => u.names.join()), ["TOKENS", "tok", ""]);
+  assert.equal(clean(r), false);
+  assert.match(report(r), /Left and arrived nowhere:\n {2}TOKENS \(main\.js:3\)\n {2}tok \(main\.js:6\)\n {2}`note\(tok/);
+});
+
+test("all else that changed is listed, with its lines of code", () => {
+  const r = run({ "main.js": MAIN, "patch.js": "const a = 1;\nconst b = 2;" }, {
+    "main.js": [...LESS.map((l) => l.replace("status.said = text", "status.said = `${text}.`")), "function more() {", "", "  return 1; // one", "}"],
+    "ink.js": INK, "patch.js": "const b = 3;\nconst c = 4;",
+  });
+  assert.equal(clean(r), true, "the move itself is one");
+  const rest = r.rest.map((x) => `${x.file.slice(9)} ${x.what} ${x.lines}`);
+  assert.deepEqual(rest.filter((x) => !x.startsWith("ink.js")), [
+    "main.js `const [{ tok }] = await Promise.all([import(`./ink.js?v=${1}`)]);`, new 1",
+    "main.js note, changed 1",
+    "main.js more, new 3",
+    "patch.js a, gone 0",
+    "patch.js b, changed 1",
+    "patch.js c, new 1",
+  ]);
+  assert.match(report(r), /to be read \(7 lines of code\)/);
+});
+
+test("a section's heading stays with the section, and a comment by itself is followed", () => {
+  const was = ["// ---------- small things ----------", "// Its reason.", "const a = 1;", "", "// A note", "// of two lines.", "", "const b = 2;"];
+  const r = run({ "main.js": was }, { "main.js": was.filter((l) => !/reason|a = 1/.test(l)), "a.js": "// Its reason.\nexport const a = 1;" });
+  assert.equal(clean(r), true, report(r));
+  assert.deepEqual(r.rest, []);
+  const gone = run({ "main.js": was }, { "main.js": was.filter((l) => !/A note|two lines/.test(l)), "a.js": "" });
+  assert.deepEqual(gone.rest.map((x) => x.what), ["a comment, gone: A note of two lines."]);
+  // Joined to the statement under it, it is still there.
+  const said = (r) => r.rest.filter((x) => x.what.startsWith("a comment"));
+  const apart = ["// The file.", "", "const a = 1;"];
+  assert.deepEqual(said(run({ "main.js": "", "b.js": apart }, { "main.js": "", "b.js": ["// The file.", "import \"./c.js\";", "", "const a = 1;"] })), []);
+  assert.deepEqual(said(run({ "main.js": "", "b.js": ["// The file.", "const a = 1;"] }, { "main.js": "", "b.js": apart })), []);
+});
+
+test("the difference between two lists is the shortest, and nothing is out of place", () => {
+  assert.deepEqual(diff([..."abcabba"], [..."cbabac"]).pairs.length, 4);
+  assert.deepEqual(diff([], []).hunks, []);
+  let seed = 7;
+  const next = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let t = 0; t < 300; t++) {
+    const [a, b] = [0, 0].map(() => Array.from({ length: next(12) }, () => next(3)));
+    const { hunks, pairs } = diff(a, b);
+    for (const [i, j] of pairs) assert.equal(a[i], b[j]);
+    // The lists again, from what agrees and what doesn't.
+    const whole = [...pairs.map(([i, j]) => [i, i + 1, j, j + 1]), ...hunks].sort((x, y) => x[0] - y[0] || x[2] - y[2]);
+    assert.deepEqual([whole.flatMap(([i, i2]) => a.slice(i, i2)), whole.flatMap(([, , j, j2]) => b.slice(j, j2))], [a, b]);
+    const longest = a.reduce((row, x) => b.reduce((out, y, j) => [...out, x === y ? row[j] + 1 : Math.max(row[j + 1], out[j])], [0]), Array(b.length + 1).fill(0)).at(-1);
+    assert.equal(pairs.length, longest, JSON.stringify([a, b]));
+  }
+});
+
+test("the size of a script leaves out its comments and its blank lines, and counts the lets at its top level", () => {
+  assert.deepEqual(size(["// one", "", "let a = 1, b;", "/* two", "   three */ const c = `x", "", "  y`; // four", "function f() {", "  let d;", "}"].join("\n")), { lines: 6, lets: 2 });
+  assert.deepEqual(size(""), { lines: 0, lets: 0 });
+  assert.throws(() => size("let a = ;", "a.js"), /a\.js:1/);
+});
+
+test("from git: two commits, or the files as they are; 0 for a move, 1 for more, 2 for a commit it can't read", () => {
+  const root = mkdtempSync(join(tmpdir(), "moved-"));
+  try {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+    const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd: root, env, encoding: "utf8" }).trim();
+    const put = (files) => {
+      for (const [f, text] of Object.entries(app(files))) {
+        mkdirSync(dirname(join(root, f)), { recursive: true });
+        writeFileSync(join(root, f), text);
+      }
+    };
+    git("init", "-q");
+    put({ "main.js": MAIN, "tests/a.js": "not a module of the app's (" });
+    git("add", ".");
+    git("commit", "-qm", "before");
+    const base = git("rev-parse", "HEAD");
+    const said = [];
+    const go = (...argv) => main(argv, { root, print: (s) => said.push(s) });
+    put({ "main.js": LESS, "ink.js": INK });
+    assert.equal(go(base), 0, said.join("\n")); // a file git does not know yet, too
+    git("add", ".");
+    git("commit", "-qm", "after");
+    assert.equal(go(base, "HEAD"), 0);
+    assert.match(said.at(-1), /2 arrived, 2 of them unchanged/);
+    put({ "ink.js": INK.map((l) => l.replace("+ name", "+ 1")) });
+    assert.equal(go(base), 1);
+    assert.equal(go(base, "HEAD"), 0, "a commit is read, not the files");
+    assert.equal(go("--from", "apps/web/ink.js", "HEAD"), 0, "and any script can be the one things leave");
+    assert.throws(() => go("nosuch"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

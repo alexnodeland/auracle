@@ -98,8 +98,11 @@ step moves what it keeps out of `main.js` before it changes it.
 
 ## Each step checks
 
-- A script lists every declaration that left `main.js` and shows it arrived
-  unchanged, or says which name now comes through `host`. A move it has checked
+- `node tests/web/moved.mjs` lists everything that left `main.js` since the
+  branch did and shows it arrived unchanged, its comments too, or says which
+  name now comes from an import or through `host`. It also finds a name that
+  means nothing where the code now is, which nothing else here looks for. What
+  it lists as *Not the move* is what a reviewer reads. A move it has checked
   doesn't count toward ADR-029's 400 lines, since nobody has to read it twice.
 - `tests/web/changed.mjs` names the module's specs (a helper reaches every
   view), and its section rules lose the headings that left.

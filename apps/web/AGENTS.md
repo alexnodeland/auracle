@@ -60,7 +60,9 @@ the long-form notes are this directory's `README.md`.
   `createX(host)`.
   Others change a store's state by calling its verbs, and nothing imports
   `main.js`, which is being taken apart
-  ([Plan-012](../../docs/plans/012-main-js-taken-apart.md)).
+  ([Plan-012](../../docs/plans/012-main-js-taken-apart.md)). Code that moves
+  out of it moves unchanged, in a commit of its own, and
+  `node tests/web/moved.mjs` shows that it did.
 - **`node --check` every script you touch** (a hook does it after each
   edit). There must be **no backtick anywhere inside `PROCESSOR`** in
   `live-audio.js`, not even in a comment: the worklet class is one template
