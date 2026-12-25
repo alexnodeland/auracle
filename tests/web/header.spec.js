@@ -46,7 +46,7 @@
 // evolve_breeds_beside_you.spec.js's.
 const fs = require("node:fs");
 const path = require("node:path");
-const { test, expect, goLevel, modelView, openFind, openMore, openSound, runCommand } = require("./fixtures");
+const { test, expect, goLevel, modelView, openFind, openMore, openSound, stopUp, runCommand } = require("./fixtures");
 const { TOUCH, MOUSE } = require("./screens");
 
 /** Off Apple platforms, where Find's key is Ctrl K: the header at its fullest,
@@ -213,10 +213,7 @@ async function evolveFrom(page, app) {
   await expect(page.locator("#job-text")).toHaveText(/^⚡ evolving /);
   const asked = (await app.sent({ type: "refine_from" })).at(-1);
   await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: true });
-  await expect(page.locator("#job-stop")).toBeVisible();
-  // One that came up by itself takes no press for 300 ms (parts.js `HOLD_MS`,
-  // parts.test.mjs), which a desk here is quick enough to be inside.
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 350)));
+  await stopUp(page);
   return asked;
 }
 
