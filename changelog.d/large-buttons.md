@@ -12,8 +12,11 @@
   a line under its word, and what can't be pressed yet has a dashed edge.
 - **On a phone TEACH's strip holds its two sounds and both picks** where the
   sounds' names pushed them past the edge: A and B are their letters there.
+  The strip's six small dots are gone there too. EVOLVE still counts your picks
+  down to the next taste map.
 - **On a phone on its side the panel that compares an edit with its original
-  scrolls,** where its top and its foot were cut off.
+  scrolls,** where its top and its foot were cut off. On a narrow screen it
+  no longer lists the computer's keys, so *CANCEL* fits.
 - **On an iPhone three buttons show their signs again.** iOS drew the ⚡ of
   *EVOLVE FROM THIS* as a yellow picture on its amber, and the square of
   *SILENCE* and of *STOP*, while you record, as black on black. They are drawn

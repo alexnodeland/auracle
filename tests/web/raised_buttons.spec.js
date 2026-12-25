@@ -129,8 +129,10 @@ for (const [device, [width, height], use] of sizes) {
       // Recording, a phone shows the mark alone: it is drawn, in the button's ink.
       for (const q of ["#keys-toggle", "#rec-btn"].slice(Number(!phone))) await press(q);
       await expect(page.locator("#rec-btn")).toHaveText("stop");
+      await expect(page.locator("#rec-btn"), "STOP's spoken name").toHaveAccessibleName("◼ stop");
       expect(await page.locator("#rec-btn svg").evaluate((s) => [s.getBoundingClientRect().width, getComputedStyle(s).fill === getComputedStyle(s.closest(".btn")).color]), "STOP's square").toEqual([14, true]);
       await press("#rec-btn");
+      await expect(page.locator("#rec-btn"), "REC's spoken name").toHaveAccessibleName("● rec");
       await quiet.evaluate((e) => e.remove());
       expect(Object.keys(filled), "the screens looked at").toHaveLength(10);
     });
