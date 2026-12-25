@@ -47,8 +47,8 @@ the ADRs they link. Then review the diff (`git diff <base>...<head>`) for:
   is a finding, and a new interaction lands with its `app.budget`.
 - **Process**: commits explain why and carry no hand-written attribution; a
   new row for `voice.md`'s word table is drafted, not committed, until
-  approved; `index.html` names `style.css` and `main.js` with no `?b=` or
-  `?v=` (the build stamps them, `www/stamppage.py`).
+  approved; `index.html` names `style.css`, `parts.css` and `main.js` with
+  no `?b=` or `?v=` (the build stamps them, `www/stamppage.py`).
 - **Style**: matches the surrounding code's comments, naming and idiom;
   commit bodies explain why.
 

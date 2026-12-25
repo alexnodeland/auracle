@@ -451,6 +451,10 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
 - **The sizes a browser leaves are in `screens.js`** (`SCREENS`): a phone's
   bars take a sixth of its screen, so 390 x 844 is a size no browser shows a
   page at. A claim about what fits takes its sizes from there.
+- **A finger's room is measured where the finger lands: `pressed.js`.** A
+  small control is painted 28 px and answers across 44, so its box says
+  nothing of its touch area: `pressed(page, selector)` gives the px it
+  answers, across and down through its middle.
 - **Words over words: `words_drawn.js`.** `wordsDrawn(page)` waits for the
   screen to stand still with no toast up, then says which texts are drawn
   through each other and which something lies over, from their lines as laid

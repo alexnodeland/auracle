@@ -390,6 +390,7 @@ const LOST_LINE = "Auracle didn’t load. Check your connection, then reload.";
 const NEEDED = [
   ["the page's own script", /\/main\.js$/],
   ["the stylesheet", /\/style\.css$/],
+  ["the parts' stylesheet", /\/parts\.css$/],
   ["a module", /\/taste-geom\.js$/],
   ["the engine's worker", /\/worker\.js$/],
   ["the engine", /\/auracle_wasm_bg\.wasm$/],
@@ -498,7 +499,7 @@ test("with the stylesheet lost the message is all there is to read", async ({ pa
   await expect(page.locator("#boot-sub")).toBeHidden();
 });
 
-for (const [what, file, , from] of NEEDED.slice(1, 6)) {
+for (const [what, file, , from] of NEEDED.filter(([what]) => !["the page's own script", "PERFORM"].includes(what))) {
   test(`${what} lost once is asked for again by itself, and the app starts`, async ({ page, app }) => {
     // The question itself, which `serverAnswers` keeps from the server.
     expect((await page.request.head("/")).ok()).toBe(true);
@@ -514,7 +515,7 @@ for (const [what, file, , from] of NEEDED.slice(1, 6)) {
   });
 }
 
-for (const [what, file] of [NEEDED[2], NEEDED[4]]) test(`${what} whose first request alone is lost is asked for again, and the start says nothing`, async ({ page, app }) => {
+for (const [what, file] of NEEDED.filter(([what]) => ["a module", "the engine"].includes(what))) test(`${what} whose first request alone is lost is asked for again, and the start says nothing`, async ({ page, app }) => {
   // The first is index.html's, made early. Lost, it is main.js's import that
   // asks for a module again, in place or on a page loaded once more, and the
   // workers for the engine.
@@ -939,7 +940,7 @@ test("PERFORM lost under a page cached from before the start was watched: the st
     const now = await got.text();
     const then = now
       .replace(/<script id="start-guard">[\s\S]*?<\/script>/, "")
-      .replace(/ onerror="[^"]*"/, "")
+      .replace(/ onerror="[^"]*"/g, "")
       .replace(".catch(window.__aurStart.lost)", "")
       .replace(/if \(window\.__aurStart[^\n]*\n/, "\n")
       .replace(/<p class="boot-lost"[^\n]*/, "")

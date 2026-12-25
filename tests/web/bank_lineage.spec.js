@@ -440,6 +440,9 @@ test("Compare opens from the keyboard: c on a bred sound in the bank, and Esc ha
   await expect(page.locator("#bank-list")).toBeFocused();
   await page.keyboard.press("c");
   await expect(page.locator("#compare")).toBeVisible();
+  // So does its ×.
+  await page.locator("#compare-x").click();
+  await expect(page.locator("#compare")).toBeHidden();
 });
 
 test("a ⚡ child that replaced nothing leaves the last generation's Replaced as it was", async ({ page, app }) => {

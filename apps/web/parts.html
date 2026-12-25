@@ -8,11 +8,17 @@
 <meta name="theme-color" content="#0c0d10">
 <!-- The parts every screen's controls are made of (RFC-012), in every state,
      over the background and over the brightest things that can pass behind
-     them; and the page that times glass against plain. Nothing links here and
-     the instrument loads none of it: it is for looking, for
-     tests/web/parts.spec.js, and for a machine we want a reading from. -->
-<link rel="stylesheet" href="style.css">
+     them; and the page that times glass against plain. Nothing links here:
+     it is for looking, for tests/web/parts.spec.js, and for a machine we want
+     a reading from. -->
 <link rel="stylesheet" href="parts.css">
+<link rel="stylesheet" href="style.css">
+<!-- The modules by the names they are asked for under, faces.js's own num.js
+     among them: the copies that ship say each one's stamp here
+     (www/stamppage.py), so none is an old one kept by the browser. -->
+<script type="importmap">
+{ "imports": { "./faces.js": "./faces.js", "./num.js": "./num.js", "./parts.js": "./parts.js" } }
+</script>
 <style>
   /* What Tab brings into view stops clear of the page's header. */
   html, body { height: auto; overflow: visible; }
@@ -90,7 +96,7 @@
 
 <dialog class="sheet" id="more" aria-labelledby="more-h">
   <button class="grab" type="button" data-close aria-label="Close"></button>
-  <div class="head"><h2 id="more-h" style="margin:0">Perform</h2><button class="btn small" type="button" data-close>Close</button></div>
+  <div class="head"><h2 id="more-h" style="margin:0">Perform</h2><button class="btn close" type="button" data-close aria-label="Close"></button></div>
   <button class="row" type="button">Find <span class="end"><kbd>⌘K</kbd></span></button>
   <button class="row" type="button">Share</button>
   <button class="row" type="button" aria-current="true">Arrange</button>
@@ -120,10 +126,11 @@ const capsule = (name = "Soft Pad") => `<button type="button" class="capsule" ar
 const running = (what, time) => `<button type="button" class="running" aria-label="Stop ${what.toLowerCase()}"><i class="mark" aria-hidden="true"></i><span>${what}</span><span class="time">${time}</span><span class="stop">Stop</span></button>`;
 
 const toggle = (label, on, cls = "") => `<input class="toggle-in ${cls}" type="checkbox" role="switch" aria-label="${label}"${on ? " checked" : ""}>`;
+const close = btn("", "close", 'aria-label="Close"');
 const field = '<input class="field" type="text" placeholder="Find" aria-label="Find">';
 const no = (words) => btn(words, "", 'aria-disabled="true"');
 // A sheet as it stands open, its rows in each state.
-const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button class="grab" type="button" aria-label="Close"></button><div class="head"><h2 style="margin:0">Perform</h2>${btn("Close", "small")}</div>${field}
+const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button class="grab" type="button" aria-label="Close"></button><div class="head"><h2 style="margin:0">Perform</h2>${btn("New patch", "text")}${close}</div>${field}
   <button type="button" class="row">Find <span class="end"><kbd>⌘K</kbd></span></button>
   <button type="button" class="row" aria-current="true">Arrange</button>
   <button type="button" class="row" aria-disabled="true">Share</button>
@@ -131,8 +138,8 @@ const sheet = () => `<dialog class="sheet" open aria-label="A sheet"><button cla
   <label class="row">Hold <span class="end">${toggle("Hold", true)}</span></label>
   <label class="row">Hold <span class="end">${toggle("Hold", false)}</span></label></dialog>`;
 
-// The words are RFC-012's where it has them; the others only stand in. No
-// screen uses these yet.
+// The words are RFC-012's where it has them; the others only stand in. The
+// screens use the text button and the Close so far.
 for (const [k, name] of [["dark", "the background"], ["green", "solid green"], ["amber", "solid amber"], ["white", "white"]])
   $("grounds").append(el(`<section class="on ${k}"><small>${name}</small>
     <div class="group">${capsule()}${btn(I.more, "round", 'aria-label="More"')}</div>
@@ -145,7 +152,11 @@ for (const [k, name] of [["dark", "the background"], ["green", "solid green"], [
   </section>`));
 
 const states = [
-  ["button", btn("Play it") + btn("Undo") + btn("Close", "small")],
+  ["button", btn("Play it") + btn("Undo") + btn("Undo", "small")],
+  ["a text button", `<div class="group">${btn("New patch", "text")}${btn("Map", "text", 'aria-pressed="false"')}${btn("Map", "text", 'aria-pressed="true"')}${btn("Keep", "text", 'aria-disabled="true"')}</div>`],
+  ["opens something", `<div class="group">${btn("How it works", "text fold", 'aria-expanded="false"')}${btn("How it works", "text fold", 'aria-expanded="true"')}</div>`],
+  ["still in capitals", `<div class="group">${btn("Arrange", "text caps fold", 'aria-expanded="false"')}${btn("Map", "text caps", 'aria-pressed="true"')}</div>`],
+  ["close", close],
   ["the one filled", btn(`${I.gem}Offer`, "go") + btn("Take it", "go") + btn("Evolve from this", "go")],
   ["refused, says why", btn("Evolve pool", "", 'id="refused"') + '<span id="why" role="status" class="silk-dim"></span>'],
   ["round", btn(I.sounds, "round", 'aria-label="Sounds" aria-pressed="false"') + btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"') + btn(I.more, "round", 'aria-label="More" aria-haspopup="dialog" id="dots"')],

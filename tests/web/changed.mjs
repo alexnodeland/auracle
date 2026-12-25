@@ -114,10 +114,11 @@ export const MODULES = {
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
   // A finger's press beside another finger, and the click a tap has answered.
   "apps/web/taps.js": ["second_finger", "evolve_truth", "keys_touch", "perform_touch", "touch_gestures", "patch_touch", "patch_camera", "shell_zoom", "bank_swipe", "parts"],
-  // The parts the screens' controls are to be made of, on their own page: no
-  // screen loads them yet.
+  // The parts the screens' controls are made of, and the page that shows them
+  // all. Every screen loads the styles (PAGE, below), and draws its text
+  // buttons and its Closes from them; none loads the script yet.
   "apps/web/parts.js": ["parts"],
-  "apps/web/parts.css": ["parts"],
+  "apps/web/parts.css": ["parts", "small_buttons"],
   "apps/web/parts.html": ["parts"],
 };
 // The helpers every view is made with (ADR-030): a change to one runs each
@@ -139,7 +140,7 @@ export const VIEWS = {
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "film_chip", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
       "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
-      "words_clear", "menu_bar_still", "second_finger",
+      "words_clear", "menu_bar_still", "second_finger", "small_buttons",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },
@@ -183,7 +184,7 @@ export const SECTIONED = ["apps/web/main.js"];
 // wirings, the suite's config and its packages, which every view's sample
 // runs for.
 const ENGINE = /^(apps\/web\/worker\.js|crates\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/;
-const PAGE = /^(apps\/web\/(index\.html|style\.css|serve\.py|perform-wirings\.json|fonts\/)|tests\/web\/(playwright\.config\.js|package(-lock)?\.json)$)/;
+const PAGE = /^(apps\/web\/(index\.html|style\.css|parts\.css|serve\.py|perform-wirings\.json|fonts\/)|tests\/web\/(playwright\.config\.js|package(-lock)?\.json)$)/;
 
 /** The views a section names: its heading's, or for a subsection whose
  *  heading names none, its section's; null for every view. A section is a

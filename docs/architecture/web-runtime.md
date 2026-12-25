@@ -1096,8 +1096,10 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   the foot. The line and the foot have an opaque ground, and the rack is cut between them, so their words can never be drawn
   over a module's name (#656). Their heights (`--pt-line`, `--pt-foot`) are
   the screen's, never what they say, so the rack holds still when a guess
-  lands, the model view comes up or a module is picked up. On a phone on its
-  side it holds still as the edit bar comes too: beside the subtitle where the
+  lands, the model view comes up or a module is picked up. On a desk and a
+  tablet it holds still as the edit bar comes too, which takes 32 px of its 36
+  from the line it is on: a frame that changes height is fitted again. So it
+  does on a phone on its side: beside the subtitle where the
   head has that row, and where it has none (a small phone, or the keys up)
   `holdWell` keeps the well's height and scrolls the level by what the head
   grew, and again when the page or the keys' drawer changes size and as PATCH
@@ -1108,10 +1110,10 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   touch screen and under 1000 px wide the selected module's readout reads
   there too (`.pt-read.sel`), and one thing has the line at a time: what is
   in hand (`#pick-chip`), else the answer for a place asked about
-  (`askWhatGoes`, until another module is selected, or its ✕), else the
+  (`askWhatGoes`, until another module is selected, or its ×), else the
   readout (`.read-on` on the frame), else the guess's line and the chips.
   The guess's line stands aside undrawn (`opacity`), never `visibility:
-  hidden`, so its live region still says a new guess; the chips and its ✕,
+  hidden`, so its live region still says a new guess; the chips and its ×,
   which take the focus, are hidden. With a phone's keys up the foot has no
   height and none of its controls, and stays in the page for the readout,
   which is its child.
@@ -1181,7 +1183,7 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
 - **The catalog** is `#nodebank` inside the frame: `nbSetCollapsed` is its
   open and closed, never saved (`buildNodeBank` closes it at every start);
   `openCatalog`/`closeCatalog`; closing it puts down a module in hand and a
-  ⋯ handoff (`cancelPending`). A pointer's ✕ lets the focus go
+  ⋯ handoff (`cancelPending`). A pointer's × lets the focus go
   (`closeCatalog(false)`); the keyboard's returns it to ADD MODULE. The lean
   (`.sd-model`, `.sp-model`) shows under `body.model-view` only; the
   keyboard's card stands beside the catalog. How many sounds it says carry a
@@ -2178,9 +2180,10 @@ long as its bytes take. `index.html`'s head and the top of `main.js` ask in
 this order:
 
 1. **The build stamp** (`pkg/build.json`), from a script ahead of the
-   stylesheet. Every address below carries it, and no script after a
-   stylesheet runs until that has come.
-2. **Once the stylesheet is in, together:** `main.js`; every file it waits for
+   stylesheets, `parts.css` and `style.css`, which are asked for together.
+   Every address below carries it, and no script after a stylesheet runs until
+   that has come.
+2. **Once the stylesheets are in, together:** `main.js`; every file it waits for
    before it does anything, and every file one of those waits for (after the
    import map, which a module asked for first turns off in some browsers); and
    the engine's binary, compiled as it comes (`__aurWasm`). `main.js` finds
@@ -2273,8 +2276,8 @@ own loss, nor that of a module it waits for at its top level, so
 `index.html`'s head does, inline (`__aurStart`, the script `start-guard`,
 which comes before the first file it hears of):
 
-- **What reaches it.** `style.css` lost is its link's `onerror`, and the app is
-  not started on that page (`failed`). The head starts the app with
+- **What reaches it.** `parts.css` or `style.css` lost is its link's `onerror`,
+  and the app is not started on that page (`failed`). The head starts the app with
   `import("./main.js")`, whose one promise is rejected when `main.js` is lost,
   when one of the modules it waits for is, and when it stops part way. What
   `main.js` hears itself it hands over in `startLost`:

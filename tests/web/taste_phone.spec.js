@@ -414,7 +414,7 @@ for (const [width, height] of [[360, 640], [320, 568]]) test.describe(`LEARNING'
 
 /** LEARNING's *what it weighs* as drawn: its scale's two ends (each its
  *  words' box and how many lines they take), the bars' zero line and the
- *  panel; how far the last row shown runs under what stands below the rows; and each control in it under a finger's 44 px, as `name w × h`. */
+ *  panel; how far the last row shown runs under what stands below the rows; and each control in it under a finger's 44 px, as `name w × h` (`#md-more`, painted 28 tall, by what parts.css adds round it). */
 const WEIGHS = () => {
   const words = (el) => {
     const r = document.createRange();
@@ -427,8 +427,8 @@ const WEIGHS = () => {
   const small = [];
   for (const [sel, w] of [[".md-chip-pick", 44], [".md-chip-name", 44], [".md-chip-play", 44], ["#md-more", 44], ["#md-replay", 44]]) {
     for (const el of document.querySelectorAll(sel)) {
-      const b = el.getBoundingClientRect();
-      if (b.width < w || b.height < 44) small.push(`${sel} ${b.width.toFixed(0)} × ${b.height.toFixed(0)}`);
+      const b = el.getBoundingClientRect(), a = getComputedStyle(el, "::after"), room = el.matches(".btn") ? -(parseFloat(a.top) + parseFloat(a.bottom)) - 2 : 0;
+      if (b.width < w || b.height + room < 44) small.push(`${sel} ${b.width.toFixed(0)} × ${(b.height + room).toFixed(0)}`);
     }
   }
   const last = [...document.querySelectorAll("#md-bars .md-row")].filter((r) => r.getClientRects().length).pop().getBoundingClientRect().bottom;

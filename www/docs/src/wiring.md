@@ -16,7 +16,7 @@ model makes of each module.</p>
    on the cable when there is room, otherwise just above or below the modules
    it would cover, with a dashed lead to its place (a source is drawn over the
    module it replaces).
-4. Click a lit ○ to place it. <kbd>Esc</kbd>, or **✕** on that line, puts it
+4. Click a lit ○ to place it. <kbd>Esc</kbd>, or **×** on that line, puts it
    down.
 
 The line stays one line. Beside the open catalog its price is the figure alone
@@ -34,7 +34,7 @@ what the line shows.
 
 Every placement is one undo step, and its toast offers **TAKE IT OUT**.
 Dragging a module from the catalog onto a socket works too, and a missed drop
-says so. The catalog closes with **✕** or <kbd>Esc</kbd> (after a module in
+says so. The catalog closes with **×** or <kbd>Esc</kbd> (after a module in
 hand is put down).
 
 ### From the keyboard
@@ -201,7 +201,7 @@ catalog lists it first too.
 1. Drag a wired **in** jack off its socket to unplug it. The chain is set
    aside, and the socket it left is [empty and silent](./rack.md#empty-sockets).
 2. Drag its ● back from the shelf (or the catalog) onto a lit ○ to put it in.
-   **✕** discards it.
+   **×** discards it.
 
 Which of the catalog's groups are open persists; the catalog itself opens when
 you ask for it.
