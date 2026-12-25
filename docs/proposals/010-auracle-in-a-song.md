@@ -1,7 +1,7 @@
 ---
 title: "Auracle in a song: a plugin for the Mac's music programs"
 number: 10
-status: draft
+status: accepted
 author: Claude Code
 created: 2026-12-25
 updated: 2026-12-25
@@ -14,8 +14,8 @@ superseded_by: null
 ## Audience
 
 - **The maintainer,** who asked for it "as soon as possible" (2026-12-23),
-  chose the Mac first (2026-12-25), and reads this before anything is built.
-  What is still theirs is under [For the maintainer](#for-the-maintainer).
+  chose the Mac first and answered this document's four questions
+  (2026-12-25): [Decided](#decided).
 - **Anyone building it,** in the engine, the app or the plugin itself.
 
 ## Context
@@ -124,7 +124,7 @@ the experiment already builds the AU. It should need no Apple account, since
 the plugin is built on the Mac that runs it. That is untested, and one answer
 on Apple's forum says GarageBand opens only plugins Apple has checked, so
 whether GarageBand opens ours at all is the first thing stage 1 finds out. If
-it doesn't, Waveform carries the trial and the account is asked about sooner.
+it doesn't, Waveform carries the trial and the account is needed sooner.
 Stages 1 and 2 don't touch each other, so they can run side by side.
 
 [#650](https://github.com/alexnodeland/auracle/issues/650) had the links
@@ -156,14 +156,16 @@ player's own sounds in.
   ([RFC-012](012-three-places.md)) is built for a phone's sizes as well, so it
   comes before stage 3.
 
-## For the maintainer
+## Decided
 
-| Question | Recommended | Why |
-| --- | --- | --- |
-| Free or paid? | Free, and open like the app | The engine is MIT, so anyone could build it anyway. Free is how it spreads. A paid edition can come later; taking a free one away can't |
-| Whose Apple account signs it? | Decide at stage 4 | A release needs Apple's developer program, about $99 a year. Its owner's name is what a Mac shows. Nothing before stage 4 should need it |
-| What is it called in a DAW's list? | *Auracle*, by *Auracle* | Songs refer to the plugin by its permanent id, so this is fixed at the first release. The trial uses a throwaway one |
-| May the trial be installed on your Mac? | Yes, in your own plugin folder | Deleting its files removes it, and nothing outside your account changes |
+By the maintainer, 2026-12-25:
+
+| Question | Answer |
+| --- | --- |
+| Free or paid? | Free and open, like the app |
+| Whose Apple account signs a release? | The maintainer's own, so a Mac shows their name. It costs about $99 a year, and they open it themselves, at stage 4 or sooner if GarageBand turns out to need it |
+| What is it called in a DAW's list? | *Auracle*, by *Alex Nodeland*. Songs refer to the plugin by its permanent id, so this is fixed at the first release; the trial uses a throwaway one |
+| May the trial be installed on their Mac? | Yes, in their own plugin folder. Deleting its files removes it, and nothing outside their account changes |
 
 ## Costs
 
