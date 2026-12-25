@@ -9,7 +9,8 @@
 //   answers only where it is painted;
 // - contrast, read off the painted pixels: a word 4.5:1 and a mark of state
 //   3:1, over the background and over solid green, amber and white, in plain
-//   and in glass; that glass is asked for, put away with everything it changes
+//   and in glass (but for a refused button's edge on glass: the background and
+//   the dimmed white keys); that glass is asked for, put away with everything it changes
 //   when a system wants plain, and in Chromium that its blur is painted
 //   (Playwright's WebKit and its Firefox without a window paint none on any
 //   page, whatever the computed style says);

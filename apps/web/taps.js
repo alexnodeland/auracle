@@ -116,8 +116,10 @@ export function pressedOn(button, now, { onRelease = false } = {}) {
     if (!e.repeat) first = now();
     key = { on: first };
   });
+  button.addEventListener("blur", () => { key = null; }); // let go elsewhere, it sends no click here
   return (click) => {
-    if (!click.detail) { // a key's, or no press's: a pointer's still going on is not over
+    if (!click.isTrusted && !click.detail) return now(); // the app's own: a press still going on is not over
+    if (!click.detail) { // a key's, or a screen reader's; nor is a pointer's over
       const by = key;
       key = null;
       return by ? by.on : now();

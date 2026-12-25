@@ -65,7 +65,7 @@ function wired() {
   wireSlot(button, slot, { act: (a) => { did.push(a.id); show({ byPlayer: true }); }, held: () => did.push("held") });
   const send = (type, { cancelable = true, ...init } = {}, at = button) => {
     const e = new Event(type, { cancelable });
-    for (const [k, value] of Object.entries({ button: 0, clientX: 1, clientY: 1, targetTouches: [], ...init })) Object.defineProperty(e, k, { value });
+    for (const [k, value] of Object.entries({ button: 0, clientX: 1, clientY: 1, isTrusted: true, targetTouches: [], ...init })) Object.defineProperty(e, k, { value });
     (at ?? page).dispatchEvent(e);
     return e.defaultPrevented;
   };
@@ -150,6 +150,7 @@ test("the rest of a press is stopped wherever it lands, and the next press's own
   assert.equal(away(), false, "another press's click");
   send("pointerdown", MOUSE);
   send("pointerdown", MOUSE, null);
+  send("pointerup", MOUSE, null);
   assert.equal(away(), false, "nor the next press's, where this one's end never came");
   send("keydown", { key: "Enter" });
   assert.equal(send("keydown", { key: "Enter", repeat: true }, null), true, "a held key's repeat, on what now has the keyboard");
