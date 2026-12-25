@@ -940,7 +940,7 @@ test("PERFORM lost under a page cached from before the start was watched: the st
     const now = await got.text();
     const then = now
       .replace(/<script id="start-guard">[\s\S]*?<\/script>/, "")
-      .replace(/ onerror="[^"]*"/, "")
+      .replace(/ onerror="[^"]*"/g, "")
       .replace(".catch(window.__aurStart.lost)", "")
       .replace(/if \(window\.__aurStart[^\n]*\n/, "\n")
       .replace(/<p class="boot-lost"[^\n]*/, "")
