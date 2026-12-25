@@ -218,10 +218,16 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
     // A caption's part is judged with its caption, below.
     if (e.matches(".pf-k-part")) continue;
     const range = document.createRange();
-    range.selectNodeContents(label);
-    // Each line's width: a line is the rects that share a bottom.
+    // Each line's width: a line is the words' rects that share a bottom. A sign
+    // among them is as tall as it likes, and words only a screen reader has are
+    // in a box of a pixel.
     const widths = new Map();
-    for (const r of range.getClientRects()) if (r.width > 1) widths.set(Math.round(r.bottom / 4), (widths.get(Math.round(r.bottom / 4)) || 0) + r.width);
+    const texts = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    for (let t = label.nodeType === 3 ? label : texts.nextNode(); t; t = texts.nextNode()) {
+      if (t.parentElement.closest(".sr-only")) continue;
+      range.selectNodeContents(t);
+      for (const r of range.getClientRects()) if (r.width > 1) widths.set(Math.round(r.bottom / 4), (widths.get(Math.round(r.bottom / 4)) || 0) + r.width);
+    }
     const lines = widths.size;
     if (lines >= words) out.push(`${name(e)} is ${words} words on ${lines} lines`);
     // A label or a line of status (up to twelve words; a paragraph is

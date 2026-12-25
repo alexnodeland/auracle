@@ -240,9 +240,7 @@ test("Space plays the sound in hand at every level, and the header's ▶ says so
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("Glass Pad", { timeout }), { ms: 60_000 });
   const play = page.locator("#inhand-play");
   await expect(play).toBeEnabled();
-  // PERFORM last: gone to by its place, it has the keyboard, which the bank's
-  // row had from the click (Space there is the row's own).
-  for (const level of ["patch", "evolve", "taste", "learning", "perform"]) {
+  for (const level of ["perform", "patch", "evolve", "taste", "learning"]) {
     await goLevel(page, level);
     await page.keyboard.press(" ");
     await app.engine((timeout) => expect.poll(() => page.evaluate(() => window.__pwPeakDb()), { timeout, message: `Space sounds at ${level}` }).toBeGreaterThan(-50), { ms: 30_000 });

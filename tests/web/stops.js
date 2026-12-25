@@ -29,10 +29,16 @@ const MOVING = "section.view.leaving";
 
 /** Press the way to `level` from wherever you are: its place, and then, for a
  *  deeper half, the switch. Where you are already it presses nothing, as a
- *  press on your own place opens its other half. Waits for neither to land:
- *  shell.js's `goLevel` is the one that does. */
+ *  press on your own place opens its other half; but the level has the keyboard
+ *  then, as it does after a press. Waits for neither to land: shell.js's
+ *  `goLevel` is the one that does. */
 async function pressTo(page, level) {
-  if (await page.locator(youAreAt(level)).count()) return;
+  if (await page.locator(youAreAt(level)).count()) {
+    return page.locator("section.view.on").evaluate((v) => {
+      v.tabIndex = -1;
+      v.focus({ preventScroll: true });
+    });
+  }
   const place = DEEPER[level] ?? level;
   if (!(await page.locator(`${stopOf(place)}[aria-current="location"]`).count())) await page.locator(stopOf(place)).click();
   if (!(await page.locator(youAreAt(level)).count())) await page.locator(stopOf(level)).click();

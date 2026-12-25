@@ -60,6 +60,7 @@ function pageAt(level) {
     get level() { return level; },
     locator: (sel) => ({
       count: async () => (here(sel) ? 1 : 0),
+      evaluate: async () => {},
       click: async () => {
         pressed.push(sel);
         const to = /"(\w+)"/.exec(sel)[1];

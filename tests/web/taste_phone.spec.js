@@ -25,16 +25,16 @@
 //   375 × 667 and 1.6 px at 320 × 568; the track and its ▶ are a finger's
 //   height (44 px). What decides it is the map's size, not which way the
 //   phone is held: on a phone on its side the label sits beside the track,
-//   at its right, its bar one row, where the map is wide (844 × 390, 698
-//   px) and where it is narrow but short (640 × 360, a map 176 px tall,
-//   and 568 × 320, 160 px), as on a touch tablet (820 × 1180), where the
+//   at its right, its bar one row, where the map is wide (844 × 390, 640 ×
+//   360, 568 × 320, where it is 520 px), as on a touch tablet (820 × 1180),
+//   and where it is narrow but short (a 540 × 400 window); on the tablet the
 //   track still has most of the bar (over 60%) and the two are a finger's
 //   height.
 // - TASTE's bar along the foot of a narrow map stands where the map's
 //   layout has it (taste-geom `mapTrackRoom`): two rows, the label over the
 //   track, 65 px tall under a finger and 57 with a mouse, at 390 × 844 and
 //   375 × 667 under a finger and 480 × 800 with a mouse; one row, 46 px, at
-//   640 × 360 under a finger. With the whole pool on the map, the app draws
+//   540 × 400 under a finger. With the whole pool on the map, the app draws
 //   its lowest sound where that layout has it, read from the map itself (a
 //   mouse just inside the sound's reach below it finds it, and one a pixel
 //   above the bar finds none), so its mark, its room included (its reach,
@@ -45,7 +45,7 @@
 //   where the layout has it too, more than half a mark's spacing above the
 //   lowest. Seen failing with taste.js handing the frame no pointer (a
 //   mouse's window laid out for a finger's bar), and with the label over
-//   the track at 640 × 360. (That the layout keeps every sound clear
+//   the track on a short, narrow map. (That the layout keeps every sound clear
 //   however crowded, and how many sounds, is taste-geom.test.mjs's; this,
 //   the bar as drawn, and where the app draws by it.)
 // - On a small phone with the keys up (568 × 320, 640 × 360, 640 × 384,
@@ -232,9 +232,9 @@ function soundAt(page, at) {
 
 // The bar as drawn: two rows, its label over the track, on a narrow map
 // tall enough for it (65 px under a finger, 57 with a mouse), and one row,
-// 46 px, on a narrow map too short for it (a 640 × 360 phone on its side,
-// its map 176 px tall).
-for (const [width, height, touch, barHeight] of [[390, 844, true, 65], [375, 667, true, 65], [480, 800, false, 57], [640, 360, true, 46]]) {
+// 46 px, on a narrow map too short for it (a 540 × 400 window; every phone on
+// its side has a wide one).
+for (const [width, height, touch, barHeight] of [[390, 844, true, 65], [375, 667, true, 65], [480, 800, false, 57], [540, 400, true, 46]]) {
   const by = touch ? "under a finger" : "with a mouse";
 
   test.describe(`TASTE's map over its track on a narrow map, ${width} × ${height} ${by}`, () => {
@@ -273,11 +273,10 @@ for (const [width, height, touch, barHeight] of [[390, 844, true, 65], [375, 667
   });
 }
 
-// Beside the track: a phone on its side with a wide map (844 × 390, 698 px),
-// and a narrow map too short for the label over the track (640 × 360, a map
-// 494 × 176, and 568 × 320, 422 × 160).
-for (const [width, height] of [[844, 390], [640, 360], [568, 320]]) {
-  test.describe(`TASTE's track on a phone on its side, ${width} × ${height}`, () => {
+// Beside the track: a phone on its side, whose map is wide (520 px and more),
+// and a narrow map too short for the label over the track (a 540 × 400 window).
+for (const [width, height] of [[844, 390], [640, 360], [568, 320], [540, 400]]) {
+  test.describe(`TASTE's track beside its label, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
     test(`on a map 520 px wide or more, or under 216 px tall, TASTE's track label sits beside the track, at ${width} × ${height}`, async ({ page, app }) => {
@@ -555,7 +554,9 @@ const LEARNING_ROOM = () => {
 // On its side LEARNING was laid out for two columns it no longer draws: its
 // panel was as wide as its heading (306 of 700 px at 844 × 390), its map about
 // 70 px tall there and 13 with the keys up.
-for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330, 45], [667, 331, 45], [568, 320, 60]]) {
+// Under 600 px wide the places have a line of their own at the foot, which with
+// the keys up is 36 px more to scroll.
+for (const [width, height, scrolls, up = scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330, 45], [667, 331, 45], [568, 320, 60, 96]]) {
   test.describe(`LEARNING on a phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
@@ -563,7 +564,7 @@ for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330,
       await app.boot();
       await goLevel(page, "learning");
       await landed(page);
-      for (const keys of ["down", "up"]) {
+      for (const [keys, most] of [["down", scrolls], ["up", up]]) {
         await setKeys(page, keys);
         const r = await page.evaluate(LEARNING_ROOM);
         expect(r.cut, `tabs cut, the keys ${keys}`).toEqual([]);
@@ -571,7 +572,7 @@ for (const [width, height, scrolls] of [[844, 390, 0], [667, 375, 0], [874, 330,
         expect(r.map, `the map's height, the keys ${keys}`).toBeGreaterThanOrEqual(75);
         expect(r.copy, `COPY AS JSON is there with the keys down, and gives its row up with them ${keys}`).toBe(keys === "down");
         expect(r.foot, `the level's last row can be brought onto the screen, the keys ${keys}`).toBeLessThanOrEqual(r.seen + 0.5);
-        expect(r.over, `how far the level scrolls, the keys ${keys}`).toBeLessThanOrEqual(scrolls + 1);
+        expect(r.over, `how far the level scrolls, the keys ${keys}`).toBeLessThanOrEqual(most + 1);
       }
       // A copy asked for from ⌘K with the keys up is answered on the screen:
       // the row comes back with the JSON open in it.

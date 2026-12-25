@@ -543,7 +543,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* A phone: Stop alone, the lamp lit in the capsule beside it, so there is room
    for some of the sound's name. */
 @media (max-width: 700px) and (min-height: 501px), (max-width: 599px), (max-width: 999px) and (max-height: 500px) {
-  #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 60px; padding: 0; }
+  #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 52px; padding: 0; }
   #job-slot[data-form="icon"] > .zap { display: none; }
   #job-slot[data-form="icon"] > .stop { flex: 1; align-self: stretch; padding: 0; border: 0; }
   .header[data-said] #job-slot[data-form="icon"] > #job-stop::before { right: -1px; left: -1px; }
@@ -685,7 +685,7 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
 }
 @media (max-width: 999px) and (min-width: 600px) and (max-height: 500px) {
   @container header (width < 700px) {
-    .header :is(.places, .segment) { --words: 6px; } /* token-exempt: as above */
+    .header :is(.places, .segment) { --words: 5px; } /* token-exempt: as above */
     .header :is(.places, .segment) button { font-size: var(--t-body); }
   }
 }
@@ -8169,10 +8169,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #view-evolve { padding-top: var(--s2); }
   .ev-map { height: 44px; }
 }
-/* Under 600 px wide the places take a line of their own at the foot, too: the
-   small map gives its whole one, and the wells what they give with the keys
-   up, so what the model guessed is still on the screen after a pick. */
+/* Under 600 px wide the places take a line of their own at the foot, too, as
+   thin as a finger lets it be: the small map gives its whole one, and the wells
+   what they give with the keys up, so what the model guessed is still on the
+   screen after a pick. */
 @media (max-height: 348px) and (max-width: 599px) {
+  html:root { --foot-h: var(--reach); } /* over the phone's own, above */
   .ev-map { display: none; }
   .duel-card { grid-template-rows: minmax(64px, 1fr) auto; }
   .duel-well { min-height: 64px; }
@@ -8209,10 +8211,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-right::-webkit-scrollbar { width: 0; }
 }
 
-/* Narrower than a 360 px phone (or larger text): PATCH's acts take a second
-   line rather than one of them being squeezed out of sight. */
+/* Narrower than a 360 px phone (or larger text): ⚡ gives up its bolt and its
+   letters stand closer, so PATCH's acts keep to one line. Where they can't (a
+   new patch has two more), they take a second rather than one of them being
+   squeezed out of sight. */
 @media (max-width: 359px) and (min-height: 501px) {
   .pt-headacts { flex-wrap: wrap; }
+  .pt-headacts:not(:has(#patch-back)) #rack-evolve { gap: 0; padding-inline: var(--s2) var(--s1); letter-spacing: 0; }
+  .pt-headacts:not(:has(#patch-back)) #rack-evolve > .sign { display: none; }
 }
 
 /* A control's two ends, its line and EVOLVE's rule for the pair: on one
