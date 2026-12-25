@@ -226,7 +226,7 @@ const EXAMPLES = () => {
   say(...Object.values(W.INPUT_SAID), ...Object.values(W.TAKE_SAID), ...Object.values(W.TAKE_ERRORS), ...Object.values(W.TAKE_INPUT));
   say(W.inputGone("MacBook Air Microphone"), W.inputGone(null), W.clipCapturing("MacBook Air Microphone", 6), W.clipArmed("MacBook Air Microphone", 6), W.clipArmed(null, 6));
   for (const stopped of [false, true]) {
-    say(W.generationLanded(3, 4, 4, { stopped }), W.generationLanded(3, 4, 2, { stopped, made: " It replaced the 2 lowest-rated sounds it could: Soft Wash and Tin Bell.", dropped: 2 }), W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
+    say(W.generationLanded(3, 4, { stopped }), W.generationLanded(3, 4, { stopped, made: " It replaced the 2 lowest-rated sounds it could: Soft Wash and Tin Bell.", dropped: 2 }), W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
     for (const reasons of [[], ["no_move"], ["duplicate"], ["not_admitted"], ["outside_support"], ["no_move", "duplicate", "not_admitted", "outside_support"], ["mystery"], Array(4).fill("not_admitted")]) {
       for (const replaced of ["", " It replaced Soft Wash."]) say(W.emptyGeneration(3, reasons, { stopped, replaced }));
     }

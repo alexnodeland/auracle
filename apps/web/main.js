@@ -3557,7 +3557,7 @@ worker.onmessage = (e) => {
         note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped }));
       } else if (m.born) {
         // Names with it while WHAT HAPPENED? does not lead to them (`generationLanded`).
-        note(generationLanded(m.status.generation, kept.length, replaced.length, { stopped: wasStopped, made: madeRoom(replaced), dropped }), { ...bankTourOffer(), bank: true });
+        note(generationLanded(m.status.generation, kept.length, { stopped: wasStopped, made: madeRoom(replaced), dropped }), { ...bankTourOffer(), bank: true });
       } else {
         note(`Generation ${m.status.generation} bred.`, { bank: true });
       }

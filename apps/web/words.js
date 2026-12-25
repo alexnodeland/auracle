@@ -129,16 +129,14 @@ function tally(reasons) {
   return t;
 }
 
-/** What a generation that kept children says at its end. With nothing
- *  replaced, or with `made` left out, counts only: *Generation 3: 4 new
- *  sounds, 4 replaced.* (`stopped`: *Generation 3, stopped: …*). With `made`
- *  (main.js `madeRoom`, a sentence with a leading space, the names of what was
- *  replaced) it is as it was before #786, because the names are not reachable
- *  from the toast's WHAT HAPPENED? (a tour step, offered once; the list is the
- *  pool's REPLACED fold): pass "" to take the counts' wording when they are.
- *  `dropped` children were bred and replaced at the end too. */
-export function generationLanded(gen, kept, replaced, { stopped = false, made = "", dropped = 0 } = {}) {
-  if (!made) return `${stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`}: ${count(kept, "new sound")}, ${replaced} replaced.`;
+/** What a generation that kept children says at its end, as it was before
+ *  #786: the sounds it replaced by name (`made`, main.js `madeRoom`, a sentence
+ *  with a leading space or ""), and `dropped` children bred and replaced at
+ *  the end too. The maintainer approved a counts-only wording for it
+ *  (*Generation 3: 4 new sounds, 4 replaced.*) on the footing that WHAT
+ *  HAPPENED? opens the list of what was replaced. It does not (the button is
+ *  offered once, and starts a tour step), so the names stay here. */
+export function generationLanded(gen, kept, { stopped = false, made = "", dropped = 0 } = {}) {
   const below = dropped ? ` (${dropped} more ${dropped === 1 ? "was" : "were"} bred, then replaced)` : "";
   return stopped
     ? `Generation ${gen} stopped: ${count(kept, "new sound")} kept, at the top of the pool${below}.${made}`

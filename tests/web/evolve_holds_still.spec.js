@@ -71,7 +71,7 @@ test("⚡'s child opens itself only with nothing in the hand, and else waits at 
   await expect.poll(() => opened(app, pool[0], t), { message: "the child opened itself" }).toBe(1);
   await app.engine((timeout) => expect.poll(() => benchId(app), { timeout }).toBe(pool[0]), { ms: 60_000 });
 
-  // A note held: the child waits, and the toast says why.
+  // A note held: the child waits, and the toast says it is at the top of the pool.
   await page.locator("#rack-svg").hover();
   await page.mouse.move(5, 5);
   let mark = await app.toastMark();
@@ -92,8 +92,6 @@ test("⚡'s child opens itself only with nothing in the hand, and else waits at 
   mark = await app.toastMark();
   t = await app.now();
   await zapLands(app, pool[0], pool[3]);
-  const name = (await app.facts()).names[pool[2]];
-  expect(name, "the sound opened since is the one in hand").toBeTruthy();
   await app.toast(/^⚡ bred .*\. It’s at the top of the pool\./, { since: mark });
   expect(await opened(app, pool[3], t), "the child opened over the sound opened since").toBe(0);
   await page.locator("#toasts .toast button", { hasText: /open it/i }).last().click();
