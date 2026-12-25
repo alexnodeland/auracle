@@ -44,6 +44,7 @@ add one then conflict only when no row sorts between theirs. -->
 | Release | `python3 scripts/test_release.py` (in `make dev-check`); `python3 scripts/release.py plan --notes` gives the plan and the list, and changes nothing (it reads the PRs' authors with `gh`); the workflow's `dry_run` shows what its PR would hold | The version the PR titles since the last tag call for (a `feat` the minor, a `fix` or `perf` the patch, a `!` the major, or the minor while the major is 0), and a release prepared and not tagged folded into; the bump in every place the workspace writes its version and nowhere else, on a copy of the real workspace too; what a tag owes (`verify`, which release.yml and the workflow's tag job run: the workspace at the tag's version, its `CHANGELOG.md` section, `changelog.d/` empty); the list of what merged, by type, under a release's notes, and its link to the whole diff; the release PR's title and body passing `PR checks`, and its body and commit message claiming no bump for a fold; a malformed `CHANGELOG.md` or crate manifest refused in one line. On scratch repositories and a fake API, with no network | `scripts/release.py`, `.github/workflows/prepare-release.yml` or `release.yml` |
 | Search health | `make search-check`, `make climb`, `make islands` | The search still improves the pool | Engine search changes |
 | Site | `make site && make site-check` | The site builds; every link, asset and anchor resolves | Any `www/` change, public API docs |
+| App lint | `make app-lint` (in `make web-check`; needs `npm ci` in `tests/web`) | ESLint over `apps/web`'s own scripts (`tests/web/eslint.app.config.mjs`), for the faults nothing else finds until the line runs: a name that means nothing where it is used (a script that lost an import), or that is the window's own by accident (`status`, `name`), a const given a value, code after a return | Any app script |
 | Spec lint | `make spec-lint` (in `make web-check`; needs `npm ci` in `tests/web`) | ESLint over `tests/web` (`eslint.config.mjs`): the Playwright plugin's recommended rules (no fixed wait, no missing `await`, web-first assertions, no assertion in a branch) and the house rules (the fixture, not `@playwright/test`; no `pageerror` listener of a spec's own; no clock on the runner; no `expect(await …)` straight after an action; a duration bound only as a budget, [ADR-022](../decisions/022-a-slow-runner-makes-a-test-slower-never-wrong.md); `window.__aur` only through named helpers). No file's count of a rule moves from `tests/web/eslint-suppressions.json` unrecorded: a rise fails, a fall is recorded with `--prune-suppressions`; against the merge base with `BASE` the file itself gains nothing (no count up, no new entry, no key for a file that is gone: `suppressions.mjs`); the lint's own tests pass (`eslint.test.mjs`); every test tagged `@quarantine` names its issue (`flakes.mjs check`, [Flakes](#flakes)) ([`tests/web/AGENTS.md` § The lint](../../tests/web/AGENTS.md#the-lint)) | Any change in `tests/web` (the after-edit hook lints a file there as it is edited) |
 | Tokens | `python3 www/brand/tokens.py --check` (in `make dev-check`) | Every generated block is current; no color is written outside the tokens, in any styled page; a live figure reads only tokens, and aliases of them, that every page loading it defines; no token is redefined after its block; no file's count of literal font sizes, spacings, radii and durations (in its CSS, its scripts' styles, canvas fonts and animations, and the custom properties those use) has moved from `www/brand/sizes-baseline.json`, which is empty: every file is at zero, and what has no step says why (`www/brand/README.md` § The tokens) | Any stylesheet, a page's styles, a script that draws or styles |
 | Voice | `python3 www/checkwords.py` (in `make dev-check`) | No file's count of banned words, em dashes or British spellings has moved from `www/brand/voice-baseline.json` (`www/brand/voice.md` § How this is kept) | Any copy: app strings, the site, the guide, the reference, the films, the README, the changelog and its entries in `changelog.d/` |
@@ -103,6 +104,9 @@ read back with `w.idb()` and handed to the next thread as a browser keeps
 it between visits; without it the stores are off): what needs the rest stays
 in the browser. A behaviour that moves here leaves its spec a check of the
 page's wiring, or nothing where another spec already holds that.
+`tests/worker/engine.mjs` is the engine alone, with no worker around it, for
+the tests that hold a rule the page keeps (`modules.js`, `knobs.js`) to the
+engine it describes.
 `apps/web/tests/worker-lanes.test.mjs` and `worker-perform-replies.test.mjs`
 still lift the worker's functions over a stub engine: milliseconds, and an
 engine that traps on demand.
@@ -123,6 +127,9 @@ engine that traps on demand.
 | `tests/worker/warm_start.test.mjs` | The warm start's cards are measured while the player chooses, a pick's card next; *teach it* is handed to the worker when the card being measured ends, inserts its first pick and the other cards measured with no render (the rest rendered once each), and measures no card after; with every card measured ahead, *teach it*'s replies, the saved session and the first fit are the ones a worker that measured nothing makes |
 | `tests/worker/faces.test.mjs` | A pool member's face asked for during PERFORM's measurement is answered from the engine's memo, with nothing left pending, before the measurement's next render |
 | `tests/worker/locks.test.mjs` | ⚡ under PATCH's locks (#668), from a picked sound on a taught session: after LOCK KNOBS (the page's own rule, `lockKnobsAddrs`) a child comes back with every module and every locked knob as they were, something added, and other samples; with every address locked it answers `no_move`; with every knob locked and no module, as a session saved before #668 asks, a child is never the seed's own sound |
+| `tests/worker/rack.test.mjs` | The patch's tree and the rack's layout as the page has them (`apps/web/tree.js`, `apps/web/layout.js`) against the engine, on eight sounds it deals and a patch with every kind of branch: the walk gives each module the key the engine does; what each rewrite of the tree leaves opens as the page left it; a patch at each ceiling opens and one past it is refused, at the ceiling and with the counts the page works out; no plate covers another in any layout |
+| `tests/worker/modules.test.mjs` | The page's module table (`apps/web/modules.js`) against the engine: every module a structural edit may place, and none it may not; each one's fragment opens as the module the table says it is, with nothing the page wrote dropped; its inputs in the table's order; and a mod slot where the table names one, and nowhere else |
+| `tests/worker/knobs.test.mjs` | What a knob reads as (`apps/web/knobs.js`) against the knobs the engine says each module has: every one reads as something all along its travel, the ones with a unit have it at the engine's address, and the ones that read as a count (EUCLID's steps, the sequencer's length, the vocoder's bands) count what the voices are heard to play, at both ends of every count |
 
 ## The local loop
 
@@ -262,7 +269,7 @@ added rows apart, so two PRs that each add one conflict here:
 scripts/ops/rows_resolve.py keeps both. -->
 | Tier | Where | Runs | Gates merging |
 | --- | --- | --- | --- |
-| Fast | `.github/workflows/ci.yml`, the `CI` check, in two lanes ([ADR-023](../decisions/023-the-gate-runs-in-the-queue.md)) | The voice check and the changelog's (`scripts/changelog.py --check` and its tests), in *What changed*, on every run; Lint; Web (`make web-check`, then `make -j4 -O dev-check`, its parts side by side); the engine for the browser, once per run, in *What changed*'s last steps (a wasm32 build under `-Dwarnings` when a crate, the Cargo files or the Makefile changed, main's cached build otherwise); Site (built with that engine); the worker-protocol tests (`make worker-test`, against the same engine); the Rust tests not named slow, instrumented for coverage (built, run and reported on one runner: [Coverage](#coverage)); the doctests; every browser spec not tagged `@slow` or `@quarantine` (twelve runners, dealt by time). That is the full gate, the merge queue's run. A PR's own run is the fast lane, the part of it the change reaches, with Browser smoke (`make smoke`'s two specs) in place of the browser specs it can't pick (*The two lanes*, below) | Yes. The branch ruleset requires `CI` on a PR's head (the fast lane); the queue merges on the full gate's `Full gate` |
+| Fast | `.github/workflows/ci.yml`, the `CI` check, in two lanes ([ADR-023](../decisions/023-the-gate-runs-in-the-queue.md)) | The voice check and the changelog's (`scripts/changelog.py --check` and its tests), in *What changed*, on every run; Lint; Web (`make web-check`, then `make -j4 -O dev-check`, its parts side by side); the engine for the browser, once per run, in *What changed*'s last steps (a wasm32 build under `-Dwarnings` when a crate, the Cargo files or the Makefile changed, main's cached build otherwise); Site (built with that engine); the worker-protocol tests (`make worker-test`, against the same engine); the Rust tests not named slow, instrumented for coverage (built, run and reported on one runner: [Coverage](#coverage)); the doctests; every browser spec not tagged `@slow` or `@quarantine` (sixteen runners or so, counted and dealt by time). That is the full gate, the merge queue's run. A PR's own run is the fast lane, the part of it the change reaches, with Browser smoke (`make smoke`'s two specs) in place of the browser specs it can't pick (*The two lanes*, below) | Yes. The branch ruleset requires `CI` on a PR's head (the fast lane); the queue merges on the full gate's `Full gate` |
 | PR checks | `.github/workflows/pr-checks.yml`, the `PR checks` check, on every change to a PR's title, body or commits (not the queue's draft PRs) | The PR checks gate above on the PR's own title, body and files. On merge, its *Issues on merge* job comments on each `Refs` issue, closes each `Closes` issue GitHub didn't, tells each closed issue's parent its count of sub-issues closed, and ticks each box in another open issue that names an issue that closed, once every issue the box names is closed as completed | Yes. Mergify's queue conditions require it (`.mergify.yml`), so a PR enters the queue only once it is green; not the ruleset, and not the queue's merge conditions |
 | Slow | `.github/workflows/slow-suite.yml`, *Slow suite* | The search floor (`make test-search-floor`); the other slow Rust tests (`make test-slow-rest`), each leg building the tests (`make test-build`) in a step of its own before it runs them ([The Rust legs](#ci-tiers)); every `@slow` browser spec (six runners, three at a time, dealt by time); then the `@quarantine` ones on a runner of their own, whose failures are said on each test's issue and never turn the run red ([Flakes](#flakes)). On `main`, a push that changes what they cover, and nightly unless the newest run on `main` that tested anything (a night's, a push's or one by hand) tested `main`'s head green ([When the slow tier runs](#ci-tiers)); on a PR only with the `full-ci` label; by hand, always | No |
 | Flake hunt | `.github/workflows/flake-hunt.yml`, nightly, even when `main` has not moved (it boots unseeded, so the same commit can show a new flake) | The fast tier's browser specs three times each, against main, on twelve runners three at a time, the workflow's whole share ([Runners](#ci-tiers)); each test that fails is filed on its own `Flaky:` issue, and the runs that pass refresh the fast tier's timings ([Flakes](#flakes)) | No |
@@ -424,10 +431,10 @@ scripts/ops/rows_resolve.py keeps both. -->
     job reached its limit in the 300 runs from 6 October to 1 November.
 - A push to `main` and a run by hand are the full gate too.
 
-**How long.** The fast tier's browser tests are about seventy-five minutes
-of test time in one worker (284 tests at `42bd322`, each a fresh boot), so
-they set the full gate's length: about twelve minutes, *What changed* with
-the engine and twelve runners planned at about six minutes each (the hosted
+**How long.** The fast tier's browser tests are about 150 minutes
+of test time in one worker (895 tests on 2026-12-25, each a fresh boot), so
+they set the full gate's length: about fourteen minutes, *What changed* with
+the engine and the runners planned at 9.5 minutes at most (the hosted
 runners differ in speed by about two times, and each shard's log and the
 run's summary name its CPU). Coverage takes about seven, on one runner
 ([Coverage](#coverage)), and starts with the browser runners; the Doctests
@@ -450,12 +457,15 @@ setup and teardown 0.5%, and waiting for the pool to fill after the veil
 equal count, which left one of five runners with twice another's work.
 `tests/web/shard.mjs` weighs each test by its time on main's last run and
 deals the longest first, each to the emptiest runner, so the runners finish
-together. The deal is a partition only if every runner reads the same
+together. How many there are is by the same times (`shard.mjs size`, which
+*What changed* asks): as many as keep each under nine and a half planned
+minutes, from twelve to twenty, sixteen on 2026-12-25. The run warns when
+twenty are too few. The deal is a partition only if every runner reads the same
 timings, so *What changed* reads them once per run (from the Actions cache)
 and uploads them as an artifact every runner downloads, a re-run's included;
 each runner prints the plan's hash, the same on every runner of a run. A
 test with no time yet weighs the median; with no timings the split is by
-count. `node shard.mjs plan --shards 12 -- --grep-invert "@slow|@quarantine"`
+count. `node shard.mjs plan --shards 16 -- --grep-invert "@slow|@quarantine"`
 in `tests/web` prints a split without running it.
 
 **One report.** Each runner keeps a blob report, uploaded whatever its
@@ -525,7 +535,7 @@ inputs were those of a run that had passed it: the queue ran those jobs
 again on the same files. So
 `CI`, in a PR's own run and in the queue's, keeps a record of each class of
 job that passed in full: `rust` (Lint, the Doctests and Coverage), `browser`
-(the whole tier, all twelve runners, never a fast lane's few specs),
+(the whole tier, all its runners, never a fast lane's few specs),
 `worker`, `web`, `site`, and `tree` (all of them). Each is an artifact,
 `ci-record-<class>-<key>`, kept 14 days, its key a hash of the files the
 class reads (`python3 scripts/changes.py keys`): their git blob ids in the
@@ -680,10 +690,11 @@ deciding (the checkout, the API, an answer it can't read, the time) is a
 run, never a skip and never red (`scripts/ci_skip.py`; the *Off-gate skips*
 gate above).
 
-**Runners.** The account runs at most 20 jobs at once.
-- **The queue's run** at its widest holds 18, for its first minute or two:
-  twelve browser runners, Coverage, Site, Worker protocol, Lint, Web and the
-  Doctests. Then 13, the browser runners and Coverage, until they end. One
+**Runners.** The account runs at most 40 jobs at once (GitHub Pro's; 36 ran
+side by side on 2026-12-24).
+- **The queue's run** at its widest holds 22 (26 with the most browser
+  runners it may take), for its first minute or two: sixteen browser runners, Coverage, Site, Worker protocol, Lint, Web and the
+  Doctests. Then 17, the browser runners and Coverage, until they end. One
   batch is tested at a time.
 - **A PR's fast lane** holds at most thirteen: four browser runners and
   three *Burn-in* runners, Coverage, Site (then Browser smoke, which waits
@@ -707,19 +718,14 @@ gate above).
   Rust. A PR enters the queue only once it ends. *Mutants weekly* holds two
   on Saturdays, for about eleven hours from 09:17 UTC.
 
-So the queue's run and the *Slow suite* together are 22, two over: a merge
-starts the *Slow suite* just as the queue starts its next batch, and that
-batch can wait a few minutes for a runner. A PR's fast lane beside a queue
-run fits when it is small (a docs or app PR) and waits for a few runners
-when it is wide. Before two lanes, every PR's run was the full gate at 19
-(the two plain Test runners as well), and a second PR in CI could not fit
-beside it. *Mutants* adds a runner for each crate PR in flight: a crate
-PR's fast lane (six) and its *Mutants* job are seven, two such PRs
-fourteen, and a queue run beside two crate PRs' *Mutants* jobs, once their
-fast lanes are done, twenty. On Saturdays the weekly run's two leave
-eighteen: a queue run just fits beside it, and a *Mutants* job or a crate
-PR's fast lane then waits for runners. At night the *Flake hunt* workflow
-holds at most three for about two and a half hours (#582): GitHub starts
+So the queue's run, the *Slow suite* that a merge starts beside it and
+main's own `CI` are 28 together, and one branch tested before its PR
+(`scripts/ops/check_branch.sh`, a full gate's 22 at its widest) makes them
+50 for the first minute or two, 40 after: a few jobs wait until others end.
+On 2026-12-24 a browser runner waited 0.1 minutes in the median, 5.5 at the
+90th percentile and 17.2 at most, with up to two branches tested at once.
+At night the *Flake hunt* workflow
+holds at most three for about four hours (#582): GitHub starts
 its cron (05:41 UTC) 4 to 6.5 hours late, from about 09:45 to 12:00 UTC,
 when PRs are being queued, so its jobs run in stages one after another:
 the hunt's twelve runners three at a time, its report and filing, the
@@ -979,8 +985,8 @@ survive*, naming its part.
 it names instead of a part, and `parallel` sets how many at once (two by
 default, at most twelve). Each shard uploads its own outcomes as it ends, so
 its survivors can be killed while the others still run. Twelve runners leave
-the queue's full gate eight, so a batch waits for runners while a wide
-burn-down runs. Run from a branch, it files nothing, and it puts no
+the queue's full gate its 22 and little more, so a branch's own runs wait
+while a wide burn-down does. Run from a branch, it files nothing, and it puts no
 `Mutants in the changed code` on the branch's PR; the burn-down's PRs carry
 the survivors (#181), each judged by its own run.
 
@@ -1093,7 +1099,7 @@ from it ([Rules](#rules)).
 | Spec | Pins |
 | --- | --- |
 | `smoke.spec.js` | Clean boot, worklet registered, engine playable; the binary exports the walk surface, the `belief` call and the face calls `worker.js` calls, and the live voice's input surface and its rest (`rest`, `resting`) the worklet calls |
-| `boot_modules.spec.js` | Boot asks for its modules together (the second module is asked for while the first is still on its way, not after it) and each script once under the build's stamp (`faces.js` and `vessel.js` were fetched a second time by their bare names; the helpers `dom.js`, `ink.js` and `num.js` are what every module will want) |
+| `boot_modules.spec.js` | Boot asks for its modules together (the second module is asked for while the first is still on its way, not after it) and each script under the build's stamp, the ones other modules import once by the page (`faces.js` and `vessel.js` were fetched a second time by their bare names; the helpers, `patch.js`, `words.js` and the rules of `modules.js`, `knobs.js`, `cables.js`, `layout.js` and `tree.js` are the others). What a worker asks for is its own copy and isn't counted |
 | `restore.spec.js` | A returning visit with no farm (`?farm=0`) and the engine slowed fourfold says each sound on the veil as it comes back ("recalling n of m sounds…", every n from 1, before the veil lifts), the bar moving with each; after a visit whose farm filled the pool, every sound is read from the render store and none rendered (the farm keeps the rows of the sounds it rendered with their audio too); with nothing in the store (`@slow`), every sound is rendered and still said. The seconds from boot to the veil, and the longest step between two sounds, are budgets |
 | `farm_close.spec.js` | A farm worker closes only once every row it wrote to the render store has committed: each write made to commit half a second late, each of boot's two workers reports at its close that none was cut off (#360) |
 | `patch_unkept.spec.js` | An edit at PATCH not kept yet outlives the page (#693): with every `save` held from the engine, a reload the moment it lands opens its sound with the same tree, the edit bar at its one change, the locks (one on a module the edit added among them) and *undo to as opened* going back to the sound as it was opened. A knob dragged is written once, as it is let go, and a lock set on the edit as the page reloads. Back on the bench it is kept like any edit, a socket it emptied is empty still, and a start on PERFORM opens on it with the voices holding its tree. On a phone (402 × 725) a page going out of sight writes a lock set since, an edit that lands while out of sight is written as it lands, and a second page opens on it. Taken back, kept, or left for another sound, it doesn't come back; kept, it stays until a session with the new sound is on disk, through a turn after the keep and a save already on its way. One is never laid on another tab's sound that has its id, that tab closed or on a build that saves no edit, and the start says that its sound is gone; one saved without its sound's own tree is laid back by its id; how two trees are found to be one sound is `tests/worker/bank.test.mjs`'s. A save already due comes while the knobs keep turning. One whose sound is gone (never asked for, and said), or that the engine refuses, is lost alone, with every sound restored and the bench free; one that traps the engine as it is taken is gone before the next start, and one there as the engine crashes, in other work or as its sound is opened, comes back once more, not after two crashes running, which the start says. A sound opened while the start is still opening the edit's stands and never gets that edit, a reset that keeps a saved sound keeps no edit of it, and booth mode's New visitor leaves none behind. What is saved and read back is `apps/web/tests/unkept.test.mjs`'s. It runs in WebKit too (`AURACLE_BROWSER=webkit`), where a write made as the page reloads is lost, so its lock test is skipped |
@@ -1391,13 +1397,13 @@ them.
 | The fast lane's `CI` answer, a web PR (the app or its specs) | 12 min | the design: up to about 10 | not measured yet |
 | The fast lane's `CI` answer, a Rust PR (with the Makefile, setup.sh) | 12 min | the design: up to about 10 | not measured yet |
 | The fast lane's `CI` answer, a CI PR (a workflow or an action) | 15 min | the design: about 12 | not measured yet |
-| The queue's run: created to `Full gate` and `CI` done | 15 min | the design: about 12 | not measured yet |
+| The queue's run: created to `Full gate` and `CI` done | 18 min | the design: about 14 | not measured yet on sixteen runners |
 | Coverage: the *Coverage* job, start to end (before #580, *Coverage build*'s start to the report's end) | 9 min | the design: about 7 (its build's and its tests' times on three runners, the queue's 45 runs to Nov 1) | not measured yet |
-| The browser fast tier, a shard: each `Browser (k/12)` runner | 11 min | measured: 7.6 / 8.4 / 9.8 min | 228 shards |
+| The browser fast tier, a shard: each `Browser (k/N)` runner | 13 min | the design: 9.5 min of tests at most and 1 of setup, against a cut at 14 min of tests | not measured yet; on twelve runners 10.2 to 15.2 min (2026-12-24, four runs) |
 | The browser fast tier in total: the first shard's start to the last one's end | 19 min | measured: 12.4 / 15.7 / 19.0 min | 19 runs |
-| The browser fast tier in total: runner-minutes a run | 108 | measured: 86.4 / 89.9 / 94.0 | 19 runs |
+| The browser fast tier in total: runner-minutes a run | 185 | the design: about 160 | not measured yet; on twelve runners 142 to 152 (2026-12-24, four runs) |
 | The *Slow suite*: a green run, created to its last job done | 67 min | measured: 33.2 / 55.2 / 77.8 min | 7 runs |
-| The nightly *Flake hunt* workflow, its *Speed budgets* with it: created to its last job done | 182 min | the design: about 168 min on 2026-11-01's job times, its stages one after another three runners at a time: the hunt's twelve runners (about 70 min), its report and filing (about 2), the budgets' thirteen (about 70), then *Touch in WebKit* beside their report (about 25) | not run yet |
+| The nightly *Flake hunt* workflow, its *Speed budgets* with it: created to its last job done | 280 min | the design: about 250 min, the hunt on 2026-12-25's tests and the rest on 2026-11-01's job times, its stages one after another three runners at a time: the hunt's twelve runners (about 150 min), its report and filing (about 2), the budgets' thirteen (about 70), then *Touch in WebKit* beside their report (about 25) | not run yet |
 | The nightly *Speed budgets*, a runner: each `Speed budgets (<browser> k/N)` | 38 min | the design: about 28 min of tests and 3 of setup, against a cut at 39 min of tests | not run yet |
 
 Measured figures are median / p90 / max. The kinds of PR are ci.yml's

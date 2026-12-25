@@ -98,12 +98,16 @@ step moves what it keeps out of `main.js` before it changes it.
 
 ## Each step checks
 
-- `node tests/web/moved.mjs` lists everything that left `main.js` since the
-  branch did and shows it arrived unchanged, its comments too, or says which
-  name now comes from an import or through `host`. It also finds a name that
-  means nothing where the code now is, which nothing else here looks for. What
-  it lists as *Not the move* is what a reviewer reads. A move it has checked
-  doesn't count toward ADR-029's 400 lines, since nobody has to read it twice.
+- `node tests/web/moved.mjs <commit>^ <commit>` on each move. It shows that
+  everything that left `main.js` is in another script with the same words, its
+  comments too, and that each name in it is still the thing it was, or says
+  which name now comes from an import or through `host`. What left and arrived
+  needn't be read again, and doesn't count toward ADR-029's 400 lines.
+- What it can't show is read. That is its list *Not the move*, and what
+  crosses `host`: it doesn't check that `main.js` hands over what a part asks
+  for, that it is the right thing, or that what the part returns is what is
+  taken from it. It has nothing to say of what runs earlier or later than it
+  did, which the start's specs do.
 - `tests/web/changed.mjs` names the module's specs (a helper reaches every
   view), and its section rules lose the headings that left.
 - `boot_modules.spec.js`, a start with the new file lost, and how long the app
@@ -122,7 +126,9 @@ step moves what it keeps out of `main.js` before it changes it.
 | --- | --- | --- |
 | 1: the limit, the check on a move, `ink.js`, `num.js`, and `dom.js` with what `main.js` had | #690 | Built |
 | 1: the other modules give up their own makers | #690 | Next |
-| 2 to 6 | #690 | After it |
+| 2: the module table, the knobs' units, the cables' routes and words | #690 | Built |
+| 2: the rack's layout, the patch's tree and the structural budget | #690 | Built |
+| 3 to 6 | #690 | Next |
 
 ## As built
 
@@ -146,3 +152,47 @@ step moves what it keeps out of `main.js` before it changes it.
   with the bounds crossed, `main.js`'s gives the lower to a value under it and
   the upper to the rest, `perform.js`'s always the upper and `explain.js`'s
   always the lower.
+
+### Step 2, the first three of the pure rules
+
+- `modules.js` (the module table, and what a module is called), `knobs.js` (a
+  knob's size and arc, and what a value reads as) and `cables.js` (where a
+  cable runs, which green it takes, and what a modulation cable says). 43
+  statements left `main.js`, 768 lines of code, and arrived unchanged. It is
+  at 17,175 lines and 299 `let`s.
+- **What had to be handed over first.** The tempo SYNC holds sequencers to, the
+  modules to look among, and what a knob is at while PERFORM plays it were read
+  from `main.js`. A commit before each move makes them arguments.
+- **How a rule reaches a rule.** By a plain `import`, which the import map
+  sends to the copy `main.js` asks for. None of the three waits for anything as
+  it loads, so Node reads them as they are, and `main.js` still asks for every
+  file at once.
+- **`knobs.js` and `cables.js` import `patch.js`,** which is a part's file:
+  the rates of the modulators (`RATE_HZ`, `rateHz`, `syncedStepHz`,
+  `modRateOf`) are rules that live there. That is against ADR-030's rule 4
+  until `patch.js` is opened and gives them a file.
+- **Held to the engine.** `tests/worker/modules.test.mjs` has the engine open
+  every module of the table, and `knobs.test.mjs` beside it reads every knob
+  the engine says there is. A module or a site the grammar renames fails there.
+
+### Step 2, the rest of the pure rules
+
+- `layout.js` (how big a plate is, where its knobs and its lane stand on it,
+  the three arrangements, and what a layout placed by hand is worth to a patch)
+  and `tree.js` (the patch's tree by its keys, what an edit leaves of it, and
+  how near it is to the engine's ceilings). 57 statements left `main.js`, 458
+  lines of code, and arrived unchanged; two more, the heights of AUDIO IN's and
+  CAPTURE's lanes, came from the files that draw them. `main.js` is at 16,732
+  lines and 299 `let`s.
+- **What had to be handed over first.** The rack a stored layout is measured
+  against, the frame and what is drawn in it, and the ceilings a refusal is read
+  against.
+- **Held to the engine.** `tests/worker/rack.test.mjs`: the walk's keys are the
+  engine's, each edit opens as the page left it, a patch opens at each ceiling
+  and is refused past it with the page's own counts, and no plate covers another
+  in any layout of what it deals.
+- **Left for the step that owns their state.** What draws the step lane and the
+  budget's readout; the layouts placed by hand (`ffStore`, `ffPlaces`); the
+  bench's tree (`nodeAtKey`, `modAtKey`); the shelf's fragments and what they
+  are called (`fragLabel`, `fragParamStrip`, `repairFrag`); the outline of a
+  module in hand (`ghostModule`).

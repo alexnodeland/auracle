@@ -55,6 +55,15 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - dom.js: `$`, `esc` and the maker of an SVG element (`svgEl`);
 //    ink.js: the design tokens for what a script paints or moves (`tok`,
 //    `INK`, `motionMs`); num.js: small arithmetic (`clamp`).
+//  - modules.js: every module a patch can be made of (`MODULES`), and what
+//    each is called (tests/modules.test.mjs).
+//  - knobs.js: a knob's size and arc, and what a value reads as in its own
+//    units (`heardUnit`; tests/knobs.test.mjs).
+//  - cables.js: where a cable runs between two plates (`wirePathD`), and what
+//    a modulation cable says (tests/cables.test.mjs).
+//  - layout.js: how big a plate is, and where each stands
+//    (tests/layout.test.mjs); tree.js: the patch's tree, walked by its keys,
+//    and how near it is to the engine's ceilings (tests/tree.test.mjs).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -107,16 +116,28 @@ const BUILD = window.__aurBuild || await (async () => {
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
   { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
-  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
+  { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
+  { KNOB_R, arcPath, silkLabel, stepCount, addrLabel, knobUnit, hoodKnob, heardUnit, enumDisplay, enumShown },
+  { audioInkStops, MOD_TAB_H, modTab, wirePathD, cableRate, modCableText, cableSpeaksFor },
+  {
+    GUTTER, GRID, RACK_OFF_X, RACK_OFF_Y, snapL, moduleBox, plateSetting, bodyKnobs, bodyBottom, isLaneKnob, laneGeom, knobPitch, knobPos,
+    isEmptySocket, midOf, layout, layoutFlow, FF_MIN_COVERAGE, ffCoverage, sprawlOf, SPRAWL_HINT, SPRAWL_RESEED,
+  },
+  {
+    nodeTag, childFields, nodeChildrenJSON, nodeAtIn, setNodeAtIn, walkTreeKeys, keysOfNodes, keyInside, socketOwnerKey, subtreeSize, modEntry,
+    placeholderNode, uidOfJSON, headFragment, bypassIn, emptyIn, unplugIn, treeSounds, wrapMod, treeBudget, refusedCeilings, budgetState,
+  },
+  geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
-  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
+  { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn }, { createTakes },
   { createShell }, { createGuide }, { createToastLane, placeLane, bannerColumn, besideCorner, LANE_GAP, LANE_INSET, UNDO_WINDOW_MS, TOAST_MS }, { createDealer, onTable },
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
-  { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
+  { socketMeant, edgePull, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
+  import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`), import(`./tree.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
@@ -2819,7 +2840,7 @@ const patchView = createPatch({
   blurbOf: (kind) => MOD_BY_KIND[kind]?.blurb || "",
   niceName: (name) => niceName(name),
   capital: (s) => capital(s),
-  heardUnit: (addr, v, kind, variant, long) => heardUnit(addr, v, kind, variant, long),
+  heardUnit: (addr, v, kind, variant, long) => heardUnit(addr, v, kind, variant, syncBpm(), long),
   enumDisplay: (k) => enumDisplay(k),
   knobByAddr: (addr) => knobByAddr(addr),
   paintRackKnob: (addr) => {
@@ -3983,7 +4004,7 @@ worker.onmessage = (e) => {
         // Said, and then undone on screen: a re-render off the bench snaps the
         // control back to what the patch actually holds, so the picture and
         // the sound agree again.
-        const label = addrLabel(m.addr);
+        const label = addrLabel(m.addr, wb.rack?.modules || []);
         note(
           `${capital(label)} isn’t on this patch any more, so that change didn’t land.`,
           { urgent: true },
@@ -7090,7 +7111,7 @@ async function bootPerform() {
     // numbered where the rack has two of its title (words.js `placeTitle`:
     // LFO 1, LFO 2), as everywhere a knob is named (#526).
     knobInfo: (addr, v) => {
-      const at = hoodKnob(addr);
+      const at = hoodKnob(addr, hoodMods(), syncBpm());
       const text = at.says(v);
       if (!at.module) return { module: "", label: knobLabel(addr), text };
       return { module: placeTitle(at.module, at.mods), label: at.knob.label, text };
@@ -7099,7 +7120,7 @@ async function bootPerform() {
     // the strip keeps for it, so no value coming or going moves a bar
     // (words.js `longestOf`). Read once for each kind of knob.
     knobRoom: (addr) => {
-      const at = hoodKnob(addr);
+      const at = hoodKnob(addr, hoodMods(), syncBpm());
       if (!hoodRooms.has(at.key)) hoodRooms.set(at.key, longestOf(at.says));
       return hoodRooms.get(at.key);
     },
@@ -7274,7 +7295,7 @@ function paintPerformedKnobs() {
     // The readout says what is sounding; the kept value is the green pointer.
     if (val) {
       if (val.dataset.kept == null) val.dataset.kept = val.textContent;
-      val.textContent = heardUnit(kg.dataset.addr, v, kg.dataset.kind, kg.dataset.variant || null);
+      val.textContent = heardUnit(kg.dataset.addr, v, kg.dataset.kind, kg.dataset.variant || null, syncBpm());
     }
     if (!ghost) {
       ghost = svgEl("line", {}, "knob-ghost");
@@ -8204,9 +8225,9 @@ function repaintSyncedRates() {
     if (!knob) continue;
     const val = kg.querySelector(".knob-value");
     if (val && !kg.classList.contains("performed")) {
-      val.textContent = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null);
+      val.textContent = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null, syncBpm());
     }
-    const long = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null, true);
+    const long = heardUnit(knob.addr, knob.value, kg.dataset.kind, kg.dataset.variant || null, syncBpm(), true);
     kg.setAttribute("aria-valuetext", long);
     const tt = kg.querySelector(".knob-hit > title");
     if (tt) tt.textContent = `${knob.label}: ${long} · drag up or down`;
@@ -9153,54 +9174,15 @@ function beliefParts() {
 // `MAX_MOD_DEPTH` had become 6 and 3, which is exactly the drift this closes.
 let BUDGET = { size: 24, depth: 6, mod: 3 };
 
-/** ModNode depth, mirroring `ModNode::depth` exactly — an `Op` wraps its
- *  input, a `Pair` takes the deeper of two, everything else is a leaf. */
-function modDepthOf(m) {
-  if (!m || m === "None") return 0;
-  const tag = nodeTag(m);
-  const v = m[tag];
-  if (tag === "Op") return 1 + modDepthOf(v && v.input);
-  if (tag === "Pair") return 1 + Math.max(modDepthOf(v && v.a), modDepthOf(v && v.b));
-  return 1;
-}
-
-/** `{size, depth, mod}` of the bench tree, in the engine's own terms: audio
- *  nodes only for size and depth (a modulator is not a module in the ceiling's
- *  sense), deepest modulation term for mod. */
-function treeBudget(tree) {
-  let size = 0;
-  let depth = 0;
-  let mod = 0;
-  walkTreeKeys(tree, (n, key) => {
-    size += 1;
-    depth = Math.max(depth, keyIndices(key).length + 1);
-    const v = n[nodeTag(n)];
-    if (v) mod = Math.max(mod, modDepthOf(v.modulation));
-  });
-  return { size, depth, mod };
-}
-
 // A ceiling an edit was just refused at (#530): its count turns red while the
 // refusal is said (`TOAST_MS`), the one time a budget is danger. Full at rest
 // is not: the patch is merely as big as breeding searches, so a full count is
 // amber, as the model's own marks are, the whole count where a tight one
 // lights only its number.
 const budgetRefused = { cells: new Set(), timer: 0 };
-/** An edit was refused: if at a ceiling, redden that one. The grammar's
- *  `StructError::TooBig` ("would pass its limits (25 modules, depth 6)")
- *  carries the size and the depth the patch would have had, so the ceiling
- *  is the one its count passes; `ModTooDeep` ("modulation chain would exceed
- *  depth") is the mod depth's. */
+/** An edit was refused: if at a ceiling, redden that one. */
 function budgetRefusal(error) {
-  const big = /pass its limits \((\d+) modules, depth (\d+)\)/.exec(error || "");
-  let cells = [];
-  if (big) {
-    if (Number(big[1]) > BUDGET.size) cells.push("size");
-    if (Number(big[2]) > BUDGET.depth) cells.push("depth");
-    // Counts that pass neither are the ceilings themselves, as an engine
-    // before #530 said them: either may be the one.
-    if (!cells.length) cells = ["size", "depth"];
-  } else if (/modulation chain would exceed depth/.test(error || "")) cells = ["mod"];
+  const cells = refusedCeilings(error, BUDGET);
   if (!cells.length) return;
   budgetRefused.cells = new Set(cells);
   clearTimeout(budgetRefused.timer);
@@ -9213,9 +9195,6 @@ function renderBudget() {
   if (!el) return;
   if (!wb.tree) { el.innerHTML = ""; return; }
   const b = treeBudget(wb.tree);
-  // "Tight" one short of the ceiling, not at it: told at the ceiling the
-  // player has already spent the room the warning was about.
-  const state = (n, max) => (n >= max ? "full" : n >= max - 1 ? "tight" : "");
   const cells = [
     [b.size, BUDGET.size, "modules", "size"],
     [b.depth, BUDGET.depth, "depth", "depth"],
@@ -9230,9 +9209,9 @@ function renderBudget() {
     // …and a ceiling an edit was just refused at is shown, in red, however
     // far the patch is from it now: a chain dropped deep in a patch can pass
     // a depth it was nowhere near.
-    .filter(([n, max, , id]) => engineerMode || state(n, max) || budgetRefused.cells.has(id))
+    .filter(([n, max, , id]) => engineerMode || budgetState(n, max) || budgetRefused.cells.has(id))
     .map(([n, max, label, id]) => {
-      const st = state(n, max);
+      const st = budgetState(n, max);
       const refused = budgetRefused.cells.has(id) ? " refused" : "";
       return `<span class="bg-cell ${st}${refused}"><b>${n}</b>/${max} ${label}</span>`;
     });
@@ -12553,113 +12532,6 @@ function settlePlay() {
   if (playOnSettle && benchSettled()) playBench();
 }
 
-// Layout constants.
-// Sized around the rack type tokens in style.css: the plate has to fit a
-// 10px knob label and a 9px unit readout at zoom 1, not just at zoom 2.
-//
-// Width is content-driven now, the way height already was. Every plate being
-// 168 units wide meant a one-knob drive wore the same faceplate as a
-// four-knob filter: half of the rack was empty plate, an eight-module chain
-// overflowed a 1700px frame for no reason, and the panel read as a flowchart
-// rather than as gear — real racks have a wide/narrow HP rhythm you can see
-// from across the room. Three steps, because two is not a rhythm and four is
-// noise at this plate count.
-//
-// PATCH's canvas (Plan-008 C2a) draws them at the specimen's scale: a plate
-// about as wide as the mock's at the fit a four-module patch opens at, so its
-// name, its setting and every knob's value and label print at their tokens'
-// sizes there rather than under the silkscreen floor. Widths step with the
-// knobs a plate carries (one row of up to four); a plate with a lane (steps,
-// AUDIO IN, CAPTURE) takes the widest, which its lane was drawn against.
-const PLATE_W = [84, 128, 172, 204, 240];
-// Knobs per row, indexed the same as PLATE_W: about 50-64 units a knob, what
-// a 10px label and an 11px readout ("-0.9 dB") need side by side.
-const PLATE_COLS = [1, 2, 3, 4, 3];
-const KNOB_R = 11;
-// The plate's head: its name on the left, its setting on the right.
-const PLATE_HEAD = 30;
-// Row pitch: the knob and its travel ring, its readout, then its label.
-const KNOB_ROW = 56;
-const PLATE_FOOT = 4;
-// The horizontal space between layers: room for a cable to curve and carry
-// its level mark between two plates.
-const LAYER_GAP = 56;
-
-// One gutter serves two jobs: the horizontal space between layers, and the
-// vertical clearance a branch input departs the spine by. Keeping them the
-// same number is what makes the arrangement read as a grid rather than as two
-// unrelated spacings that happen to be near each other.
-const GUTTER = 30;
-// Two plates stacked inside one layer: clear of the lower one's ⋯ and lock,
-// which sit above its top edge.
-const STACK_GAP = 36;
-
-// An enum chip is a 62-unit plate, not a 30-unit knob, so it costs two slots.
-// Without that a vco's `wave` and `octave` chips sat on a 56-unit pitch and
-// overlapped by 6 units on every single patch — the collision the SILK
-// abbreviation table was papering over one label at a time.
-function plateStep(mod) {
-  // A step lane is eight bars wide, and eight bars want the widest plate: at
-  // 240 units each bar gets a 26-unit slot, about the pitch of a fingertip.
-  if (hasStepLane(mod) || mod.kind === "audio_in" || mod.kind === "capture") return PLATE_W.length - 1;
-  // One slot a knob, a setting printed as its value included; the setting
-  // that names the module's kind (`plateSetting`) is in the head instead.
-  const head = plateSetting(mod);
-  const slots = mod.knobs.filter((k) => k !== head).length;
-  const step = Math.max(0, Math.min(3, slots - 1));
-  // A binary node's two input labels are content too: `a` and `b` printed
-  // inside the narrowest plate land on top of the one knob it has. Two named
-  // sockets buy a step.
-  return MOD_BY_KIND[mod.kind]?.ins === 2 ? Math.max(1, step) : step;
-}
-
-/** Is this rack module an empty socket? One predicate, asked by the renderer,
- *  the layout and the bank, so the three cannot disagree about what is and is
- *  not there. A `silence` module is one by its kind, on any rack (a duel mini
- *  included: it is silent there too). `placeholders` is a set of **uids** (see
- *  `placeholderUids`) for the stand-ins older saves recorded; the amp is not a
- *  node and modulators are never holes. */
-/** The setting that says which kind of this module it is (a VCO's wave, a
- *  filter's mode): the specimen prints it in the plate's head, right of the
- *  name, and it is the control there. The sheet and the readout name it the
- *  same way (patch.js `renderSheet`, `renderSpecDock`). */
-function plateSetting(mod) {
-  return (mod.knobs || []).find((k) => k.kind.t === "enum" && /^(mode|wave|kind|color|table|type)$/i.test(k.label)) || null;
-}
-/** The knobs a plate's body draws, in order: all of them but the head's. */
-function bodyKnobs(mod) {
-  const head = plateSetting(mod);
-  return mod.knobs.map((k, i) => ({ k, i })).filter(({ k, i }) => k !== head && !isLaneKnob(mod, i));
-}
-
-function isEmptySocket(mod, placeholders) {
-  if (!mod || mod.is_mod || mod.kind === "amp") return false;
-  if (mod.kind === "silence") return true;
-  return !!mod.uid && !!placeholders && placeholders.has(mod.uid);
-}
-
-/** Plate geometry for one module: width, height, and its knob grid.
- *
- *  A hole is the exception, and p5 is the reason: it was inheriting the plate
- *  of whatever it replaced, so unplugging a three-knob filter left a 240×164
- *  dashed box with a control well in it — the most visual weight on the panel
- *  given to the thing that is *not* there. It draws nothing but a title and a
- *  hint, so it takes the narrowest plate in the set and one row's height. The
- *  socket still reads as a socket; it just stops shouting. */
-function moduleBox(mod, isEmpty) {
-  if (isEmpty) return { w: PLATE_W[0], h: PLATE_HEAD + KNOB_ROW + PLATE_FOOT, perRow: 1 };
-  const step = plateStep(mod);
-  const perRow = PLATE_COLS[step];
-  const rows = Math.max(1, Math.ceil(bodyKnobs(mod).length / perRow));
-  // AUDIO IN's lane (audio-in.js `drawLane`): its input, meter, MONITOR and
-  // NEW CLIP, under its three settings; CAPTURE's (takes.js): RECORD and the
-  // length of its recording.
-  const lane = hasStepLane(mod) ? STEP_LANE_H
-    : mod.kind === "audio_in" ? INPUT_LANE_H
-    : mod.kind === "capture" ? TAKE_LANE_H : 0;
-  return { w: PLATE_W[step], h: PLATE_HEAD + rows * KNOB_ROW + PLATE_FOOT + lane, perRow };
-}
-
 // ---- the step lane ----
 // A `steps` module has eleven sites and a four-knob faceplate budget. Its rate,
 // length and glide are dials like any other; its eight step values are drawn
@@ -12668,30 +12540,7 @@ function moduleBox(mod, isEmpty) {
 // ordinary continuous knobs in `mod.knobs` (describe.rs puts them there and
 // says which with `lane`), so locks, the keyboard, undo and the live path all
 // treat a bar exactly as they treat a dial.
-const STEP_LANE_H = 62;
 const STEP_BAR_H = 44;
-
-/** Does this module draw a step lane? The ghost of a module not yet placed
- *  has no `lane` (it is read off a fragment), so the kind answers for it. */
-function hasStepLane(mod) {
-  return !!mod.lane || mod.kind === "steps";
-}
-/** Where a plate's knob rows end and its lane (if any) begins. */
-function bodyBottom(mod, box) {
-  return PLATE_HEAD + Math.max(1, Math.ceil(bodyKnobs(mod).length / box.perRow)) * KNOB_ROW + 2;
-}
-/** Is knob `i` one of the lane's bars? */
-function isLaneKnob(mod, i) {
-  return !!mod.lane && i >= mod.lane.first && i < mod.lane.first + mod.lane.count;
-}
-/** Where the lane sits on its plate, and each bar's slot within it. */
-function laneGeom(mod, box) {
-  const count = mod.lane ? mod.lane.count : 8;
-  const top = bodyBottom(mod, box);
-  const inset = 14;
-  const slot = (box.w - 2 * inset) / count;
-  return { top, inset, slot, barW: Math.max(8, slot - 7), count };
-}
 
 /** Bring one bar's fill, readout and ARIA state in line with `knob.value`.
  *  Bipolar, like the output it sets: the fill grows up from the 0 V line for
@@ -12821,27 +12670,6 @@ function attachStepDrag(el, kg, knob) {
   });
 }
 
-// Knob pitch: the plate's width shared by a full row. A short last row
-// centres itself, so a four-knob module on a three-wide plate puts its orphan
-// knob in the middle instead of hard against the left edge. `i` is the knob's
-// index in `mod.knobs`; its slot is its place among the body's knobs.
-function knobPitch(mod, i, box) {
-  return box.w / box.perRow;
-}
-
-function knobPos(mod, i, box) {
-  const body = bodyKnobs(mod);
-  const slot = Math.max(0, body.findIndex((b) => b.i === i));
-  const row = Math.floor(slot / box.perRow);
-  const inRow = Math.min(box.perRow, body.length - row * box.perRow);
-  const pitch = box.w / box.perRow;
-  const off = (box.w - inRow * pitch) / 2;
-  return {
-    x: off + pitch * ((slot % box.perRow) + 0.5),
-    y: PLATE_HEAD + 17 + row * KNOB_ROW,
-  };
-}
-
 // Which arrangement the rack draws in. Persisted, because it is a reading
 // preference rather than a property of the patch — the mode you can read is
 // the mode you want back after a reload. One button in the rack chrome for
@@ -12851,354 +12679,6 @@ const LAYOUT_MODES = ["chain", "compact", "freeform"];
 let layoutMode = LAYOUT_MODES.includes(pref("auracle-layout"))
   ? pref("auracle-layout")
   : "chain";
-
-// The freeform grid, and the fixed inset `buildRack` lays content out at.
-// Both are needed by the snap: the dot grid is painted in *rack* coordinates
-// (`#dotGrid`, 24px, origin 0) while `layout` works in an un-inset space, so a
-// plate snapped to a multiple of 24 in layout space would land 15px off the
-// dots it is visibly aiming at. `snapL` does the round trip once, in one
-// place, so the hand and the offered-slot placer agree.
-const GRID = 24;
-const RACK_OFF_X = 15;
-const RACK_OFF_Y = 12;
-const snapL = (v, off) => Math.round((v + off) / GRID) * GRID - off;
-
-// ---------- layout ----------
-// The seam. Cables, plates and knobs were already pure consumers of a
-// `key → box` map; this pulls the map out of the renderer so that a new
-// arrangement is a new y-assignment rather than a second copy of buildRack.
-//
-// Two modes ship now:
-//   chain   — the reading mode. The trunk is one straight horizontal run and
-//             every departure from it means something: up is a second audio
-//             input, down is modulation. Nothing else is allowed to bend it.
-//   compact — the same layering packed tight. This is the mode a screenshot
-//             or an export wants, where bounding box beats legibility.
-//
-//   freeform — the hand's mode. Positions come from the player, keyed by node
-//             identity, and everything the player has *not* placed is offered
-//             a slot next to the neighbour it is wired to. Chain is its seed,
-//             so a patch that arrives from evolution with no layout at all
-//             opens readable rather than in a heap at the origin.
-//
-// The layering itself is not recomputed: `RackModule.column` out of
-// describe.rs is already a correct longest-path-from-sink, and re-deriving it
-// in JS would be a second implementation of the same fact that can disagree
-// with the engine.
-//
-// `places` is the freeform store — `Map<mid,{x,y}>` in layout space. It is
-// passed in rather than read from module scope because `layout` is also the
-// duel minis' arrangement function, and a mini draws a *different patch* than
-// the one whose hand positions are on file.
-// `holes` is the empty-socket set (uids), passed rather than read from module
-// scope for the same reason `places` is: this is also the duel minis' and the
-// export stage's arrangement function, and which sockets are empty is a fact
-// about *one* patch. A caller drawing another passes nothing and gets full
-// plates, which is the honest answer about a patch nobody has unplugged.
-function layout(rack, mode, places, holes) {
-  if (mode === "freeform") return layoutFree(rack, layoutFlow(rack, "chain", holes), places);
-  return layoutFlow(rack, mode, holes);
-}
-
-// The two flow arrangements: layered, and derived entirely from the term.
-function layoutFlow(rack, mode, holes) {
-  const box = new Map();
-  const byKey = new Map();
-  for (const m of rack.modules) {
-    box.set(m.key, moduleBox(m, isEmptySocket(m, holes)));
-    byKey.set(m.key, m);
-  }
-  const maxCol = Math.max(...rack.modules.map((m) => m.column));
-  // Flip the column so signal flows left to right and the amp — the anchor of
-  // the whole mental model — sits at the right edge where the ear expects it.
-  const layerOf = (k) => maxCol - byKey.get(k).column;
-  const layers = [];
-  for (let l = 0; l <= maxCol; l++) layers.push([]);
-  for (const m of rack.modules) layers[maxCol - m.column].push(m.key);
-
-  // A node's parent is one layer to the right, always: every wire runs from a
-  // child to its consumer and `column` is the distance from the sink.
-  const parent = new Map();
-  for (const w of rack.wires) parent.set(w.from, w.to);
-  const kidsOf = (k) =>
-    (k === "amp" ? ["node"] : [`${k}/0`, `${k}/1`, `${k}/m`]).filter((c) => byKey.has(c));
-
-  // 2×2 alternating median sweeps. The term is a strict tree (term.rs is
-  // `Box<AudioNode>` — one parent per node), so the downward sweep alone
-  // already converges on a zero-crossing order and the upward one only
-  // centres a parent over its children; both are cheap and they are what
-  // compact mode reads its stacking order from.
-  const indexIn = (l) => {
-    const m = new Map();
-    layers[l].forEach((k, i) => m.set(k, i));
-    return m;
-  };
-  const median = (xs) => {
-    if (!xs.length) return null;
-    const s = xs.slice().sort((a, b) => a - b);
-    return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-  };
-  // A node with no neighbour in the fixed layer holds its current position
-  // rather than being swept to one end — the standard barycentre treatment,
-  // and here it means a leaf keeps the engine's depth-first order, which is
-  // the order the player built the patch in.
-  const orderBy = (keys, weight) =>
-    keys
-      .map((k, i) => ({ k, i, w: weight(k) }))
-      .map((e) => (e.w == null ? { ...e, w: e.i } : e))
-      .sort((a, b) => a.w - b.w || a.i - b.i)
-      .map((e) => e.k);
-  for (let pass = 0; pass < 2; pass++) {
-    for (let l = maxCol - 1; l >= 0; l--) {
-      const above = indexIn(l + 1);
-      layers[l] = orderBy(layers[l], (k) => above.get(parent.get(k)) ?? null);
-    }
-    for (let l = 1; l <= maxCol; l++) {
-      const below = indexIn(l - 1);
-      layers[l] = orderBy(layers[l], (k) =>
-        median(kidsOf(k).map((c) => below.get(c)).filter((v) => v != null)));
-    }
-  }
-
-  const cy = new Map(); // centre y, before normalisation
-  const pinned = new Set(); // the spine: never moved by the overlap pass
-
-  if (mode === "compact") {
-    // Minimum bounding box: pack every layer from a shared top edge. No spine,
-    // because straightening the trunk costs vertical space and an export is
-    // being read as a picture, not traced with a finger.
-    for (const keys of layers) {
-      let y = 0;
-      for (const k of keys) {
-        const b = box.get(k);
-        cy.set(k, y + b.h / 2);
-        y += b.h + STACK_GAP;
-      }
-    }
-  } else {
-    // SPINE RULE. Walk the repeated `/0` chain down from the sink and pin every
-    // module on it to one shared baseline. That run is the signal path; a
-    // player traces it with a finger, and a staircase makes them stop and
-    // re-read at every step.
-    const root = byKey.has("amp") ? "amp" : layers[maxCol][0];
-    for (let k = root; k && byKey.has(k); k = k === "amp" ? "node" : `${k}/0`) {
-      if (byKey.get(k).is_mod) break;
-      pinned.add(k);
-    }
-    // Audio: `/0` continues the local baseline, `/1` is the deliberate
-    // departure. The sign is fixed upward rather than the plan's ±, because
-    // modulation owns "below" — if a branch could also go down, the two kinds
-    // of departure would look identical at a glance, which is the one thing
-    // this rule exists to prevent.
-    const placeAudio = (key, y) => {
-      cy.set(key, y);
-      const h = box.get(key).h;
-      const kids = key === "amp" ? ["node"] : [`${key}/0`, `${key}/1`];
-      kids.forEach((c, i) => {
-        if (!byKey.has(c) || byKey.get(c).is_mod) return;
-        const ch = box.get(c).h;
-        placeAudio(c, i === 0 ? y : y - (h / 2 + GUTTER + ch / 2));
-      });
-    };
-    placeAudio(root, 0);
-
-    // Modulation gets its own band under the whole audio field. Chains are
-    // packed into rows by the layers they span — two modulators that never
-    // share a column share a row — so the band costs the least height it can
-    // while still never colliding, and a chain never has to kink to dodge a
-    // neighbour the way a per-layer push-down would make it.
-    let audioBottom = -Infinity;
-    for (const [k, y] of cy) audioBottom = Math.max(audioBottom, y + box.get(k).h / 2);
-    const chains = [];
-    for (const m of rack.modules) {
-      if (!m.is_mod || !m.key.endsWith("/m")) continue;
-      const rel = new Map();
-      (function walk(key, y) {
-        rel.set(key, y);
-        const h = box.get(key).h;
-        [`${key}/0`, `${key}/1`].forEach((c, i) => {
-          if (!byKey.has(c)) return;
-          walk(c, i === 0 ? y : y + (h / 2 + GUTTER + box.get(c).h / 2));
-        });
-      })(m.key, 0);
-      const ch = { rel, top: Infinity, bot: -Infinity, l0: Infinity, l1: -Infinity };
-      for (const [k, y] of rel) {
-        ch.top = Math.min(ch.top, y - box.get(k).h / 2);
-        ch.bot = Math.max(ch.bot, y + box.get(k).h / 2);
-        ch.l0 = Math.min(ch.l0, layerOf(k));
-        ch.l1 = Math.max(ch.l1, layerOf(k));
-      }
-      chains.push(ch);
-    }
-    const rows = [];
-    for (const ch of chains) {
-      let r = rows.findIndex((row) => row.every((c) => c.l1 < ch.l0 || c.l0 > ch.l1));
-      if (r < 0) r = rows.push([]) - 1;
-      rows[r].push(ch);
-    }
-    // Clearance is a gutter plus the `→ cut` label the mod jack prints under
-    // the plate it belongs to; without the second term the band lands on top
-    // of the very text that says what it modulates.
-    let top = audioBottom + GUTTER + 18;
-    for (const row of rows) {
-      for (const c of row) for (const [k, y] of c.rel) cy.set(k, top + (y - c.top));
-      top += Math.max(...row.map((c) => c.bot - c.top)) + STACK_GAP;
-    }
-  }
-
-  // Priority method: the spine is immovable and everything else yields around
-  // it. A layer is resolved outward from its pinned plate in both directions
-  // and never through it — resolving a layer top-down would bend the trunk,
-  // which is the whole thing we just spent the y-assignment straightening.
-  for (const keys of layers) {
-    const ord = keys.slice().sort((a, b) => cy.get(a) - cy.get(b));
-    const p = ord.findIndex((k) => pinned.has(k));
-    const anchor = p >= 0 ? p : 0;
-    for (let i = anchor - 1; i >= 0; i--) {
-      const lim =
-        cy.get(ord[i + 1]) - box.get(ord[i + 1]).h / 2 - STACK_GAP - box.get(ord[i]).h / 2;
-      if (cy.get(ord[i]) > lim) cy.set(ord[i], lim);
-    }
-    for (let i = anchor + 1; i < ord.length; i++) {
-      const lim =
-        cy.get(ord[i - 1]) + box.get(ord[i - 1]).h / 2 + STACK_GAP + box.get(ord[i]).h / 2;
-      if (cy.get(ord[i]) < lim) cy.set(ord[i], lim);
-    }
-  }
-
-  // Layer bands are as wide as their widest plate, and plates are right-
-  // aligned inside them so every `out` jack in a layer departs from the same
-  // x. Cables then read as a bundle rather than as a ragged fan.
-  const bandW = layers.map((keys) => Math.max(...keys.map((k) => box.get(k).w)));
-  const xs = [];
-  let x = 0;
-  for (let l = 0; l < layers.length; l++) {
-    xs[l] = x;
-    x += bandW[l] + LAYER_GAP;
-  }
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const m of rack.modules) {
-    const b = box.get(m.key);
-    minY = Math.min(minY, cy.get(m.key) - b.h / 2);
-    maxY = Math.max(maxY, cy.get(m.key) + b.h / 2);
-  }
-  const pos = new Map();
-  for (const m of rack.modules) {
-    const b = box.get(m.key);
-    const l = maxCol - m.column;
-    pos.set(m.key, {
-      x: xs[l] + bandW[l] - b.w,
-      y: cy.get(m.key) - b.h / 2 - minY,
-      w: b.w,
-      h: b.h,
-      perRow: b.perRow,
-    });
-  }
-  return { pos, natW: x - LAYER_GAP, natH: maxY - minY };
-}
-
-// ---------- freeform ----------
-// Everything above is a function of the term. This is the one arrangement that
-// is not: it is a function of what the player did with their hands, and the
-// term only gets a say about the modules the player has not touched yet.
-//
-// Two rules do all the work.
-//
-//   1. A stored position is honoured exactly. Not "as a hint", not "as a seed
-//      for a relaxation pass" — a hand position that a layout pass is allowed
-//      to improve is not a hand position. This is why relayout is a *command*
-//      (WS-4 §3): switching to chain is a thing you ask for, never a thing the
-//      renderer decides for you because the patch grew.
-//
-//   2. A module with no stored position is offered a slot beside the neighbour
-//      it is wired to — upstream of its consumer for audio, under it for
-//      modulation — and then slid down the grid until it is clear of anything
-//      already placed. That is what "an evolved child does not appear at 0,0"
-//      means in practice: a generation of ⚡ typically keeps most of the tree
-//      (uids are inherited, WS-4 §6), so the two or three genuinely new
-//      modules arrive next to the modules they feed.
-//
-// Placement runs right to left — the sink first — so a consumer is on the
-// board before the thing that feeds it asks where the consumer went.
-function layoutFree(rack, seed, places) {
-  const store = places || new Map();
-  const pos = new Map();
-  const placed = [];
-  // The consumer of each module, which is the anchor an unplaced module wants.
-  const parent = new Map();
-  for (const w of rack.wires) parent.set(w.from, w.to);
-
-  // A hair over the gutter: two plates that merely touch read as one wide
-  // plate, and the offered slot should never produce that by itself.
-  const CLEAR = 12;
-  const hits = (x, y, w, h) =>
-    placed.some((b) =>
-      x < b.x + b.w + CLEAR && x + w + CLEAR > b.x &&
-      y < b.y + b.h + CLEAR && y + h + CLEAR > b.y);
-  const put = (m, x, y) => {
-    const s = seed.pos.get(m.key);
-    // Layout space has an origin, and the camera's content box starts there.
-    // Clamping here rather than normalising afterwards is deliberate: a
-    // normalising pass would shift *every* plate the moment the leftmost one
-    // moved, so a stored position would silently stop meaning what it said.
-    const b = { x: Math.max(0, x), y: Math.max(0, y), w: s.w, h: s.h, perRow: s.perRow };
-    pos.set(m.key, b);
-    placed.push(b);
-  };
-
-  for (const m of rack.modules) {
-    const p = store.get(midOf(m));
-    if (p) put(m, p.x, p.y);
-  }
-
-  // Keys whose position is a hand position or descends from one. Only these
-  // are worth anchoring to; see below.
-  const rooted = new Set(pos.keys());
-  const rest = rack.modules
-    .filter((m) => !pos.has(m.key))
-    .sort((a, b) => seed.pos.get(b.key).x - seed.pos.get(a.key).x);
-  for (const m of rest) {
-    const s = seed.pos.get(m.key);
-    const pk = parent.get(m.key);
-    // The consumer is only worth chasing if it is *rooted* in a hand position
-    // — placed by the player, or placed relative to something that was.
-    // Anchoring to it unconditionally would mean the first plate dropped in an
-    // untouched patch re-derived every other position in the rack, and a hand
-    // edit that reflows everything it did not touch is the thing §3 forbids.
-    // So the default is the seed, unrounded: with nothing placed, freeform is
-    // the chain layout to the pixel, and entering the mode changes nothing
-    // until you do something. Rootedness is transitive so that a whole new
-    // *chain* — a duplicate and the modulator that came with it — arrives
-    // beside the module it feeds rather than at its flow-layout coordinates,
-    // which describe an arrangement this rack is no longer in.
-    const pb = pk && rooted.has(pk) ? pos.get(pk) : null;
-    let ax = s.x;
-    let ay = s.y;
-    if (pb) {
-      rooted.add(m.key);
-      // Modulation goes under the module it drives — the mod jack is on the
-      // bottom edge, so anywhere else means a cable across a faceplate.
-      // Audio goes upstream, left, on the consumer's own centreline.
-      ax = m.is_mod ? pb.x + (pb.w - s.w) / 2 : pb.x - s.w - GUTTER;
-      ay = m.is_mod ? pb.y + pb.h + GUTTER + 18 : pb.y + (pb.h - s.h) / 2;
-      ax = Math.max(0, snapL(ax, RACK_OFF_X));
-      ay = Math.max(0, snapL(ay, RACK_OFF_Y));
-    }
-    // Clear of anything already on the board, either way: a plate the player
-    // has not placed must never be the one that ends up hidden.
-    for (let n = 0; n < 80 && hits(ax, ay, s.w, s.h); n++) ay += GRID;
-    put(m, ax, ay);
-  }
-
-  let natW = 0;
-  let natH = 0;
-  for (const b of pos.values()) {
-    natW = Math.max(natW, b.x + b.w);
-    natH = Math.max(natH, b.y + b.h);
-  }
-  return { pos, natW, natH };
-}
 
 // ---------- freeform positions, kept ----------
 // `Map<subject, Map<mid,{x,y}>>`, in layout space (WS-4 §8). Keyed by subject
@@ -13220,66 +12700,12 @@ function ffKey() {
   return wb.subjectId == null ? "bench" : String(wb.subjectId); // voice: name
 }
 
-// How much of the current rack a stored layout has to actually place before it
-// counts as this patch's arrangement rather than as a leftover. Two thirds,
-// and both ends of that were measured rather than picked: a fossil layout
-// reproduced from the panel's failure places 3 of 18 nodes (0.17) and is
-// refused; a commit keeps every identity (1.00) and a generation of ⚡ keeps
-// 0.8–0.95, and neither is touched. That gap matters more than the exact
-// number — freeform's first rule is that a stored position is honoured
-// exactly, and this must never be the thing that quietly moves one.
-const FF_MIN_COVERAGE = 0.67;
-
-/** The fraction of the rack's *nodes* a stored layout has a position for.
- *  The amp is excluded for the reason `ffPlaces` gives below: `kamp` is in
- *  every patch in the bank, so counting it would let any layout claim any
- *  patch. */
-function ffCoverage(store) {
-  if (!store || !wb.rack) return 1;
-  const nodes = wb.rack.modules.filter((m) => m.uid);
-  if (!nodes.length) return 1;
-  let hit = 0;
-  for (const m of nodes) if (store.has(midOf(m))) hit += 1;
-  return hit / nodes.length;
-}
-
-/** How many times *bigger* the chain arrangement would draw this patch than
- *  the arrangement currently on screen does. 1 is "no better".
- *
- *  Measured as a ratio of fit zooms rather than of areas, and the first attempt
- *  at this got it wrong in a way worth recording: a 19-module patch stacked in
- *  one 96-unit-wide, 6600-unit-tall column has a *smaller* bounding area than
- *  its chain layout and would have scored 0.65 — "tighter than the chain" —
- *  while fitting on screen at 0.049× and being completely unreadable. Fit is
- *  set by the worse of the two axes, so the thing to compare is the fit, which
- *  is exactly what the player is suffering.
- *
- *  Measured on the reproduced stranding: 0.049× drawn against 0.249× from the
- *  chain at 1280×900, and 0.080× against 0.403× at 1700×1000 — 5.0 either way,
- *  which is also the reassuring part. It is a ratio of two fits in the same
- *  frame, so it does not move with the window. A hand layout that spreads a
- *  patch out to breathe sits nearer 1.5–2.5. */
+/** How much smaller the arrangement on screen draws the patch than the chain
+ *  would (layout.js `sprawlOf`); 1 with nothing drawn. */
 function layoutSprawl() {
   if (!wb.rack || !rackBoxes.size) return 1;
-  const { w, h } = frameSize();
-  const fitOf = (bw, bh) => Math.min(w / Math.max(1, bw), h / Math.max(1, bh));
-  const drawn = contentBox();
-  const chain = layoutFlow(wb.rack, "chain", placeholderSet());
-  const zd = fitOf(drawn.w, drawn.h);
-  if (!(zd > 0)) return 1;
-  return fitOf(chain.natW + 30, chain.natH + 24) / zd;
+  return sprawlOf(wb.rack, contentBox(), frameSize(), placeholderSet());
 }
-// Two thresholds, because the two consumers are not asking the same question.
-//
-// The frame hint only *offers* a way out; being wrong costs a sentence the
-// player can ignore, so it is set low enough to catch a stranding that is only
-// half as bad as the one on record. `applyGrid`'s re-seed **rewrites every
-// position in the patch**, and being wrong there costs a hand arrangement, so
-// it wants to be sure. 5.0 is the measured stranding; 4 leaves the re-seed a
-// quarter of margin under it and stays well clear of the 1.5–2.5 an airy hand
-// layout scores.
-const SPRAWL_HINT = 3;
-const SPRAWL_RESEED = 4;
 
 /** The store for the current subject, creating it on first write. */
 function ffStore(create) {
@@ -13363,7 +12789,7 @@ function ffPlaces() {
     // column. Below the threshold the layout is not a hand arrangement any
     // more, it is a fossil, and dropping it wholesale gives the chain seed
     // back rather than the column.
-    if (ffCoverage(mine) >= FF_MIN_COVERAGE) { ffLast = k; return mine; }
+    if (ffCoverage(wb.rack, mine) >= FF_MIN_COVERAGE) { ffLast = k; return mine; }
     ffLayouts.delete(k);
     if (ffLast === k) ffLast = null;
     scheduleSave();
@@ -13390,7 +12816,7 @@ function ffPlaces() {
   // generation of ⚡ typically keeps 80-95%), so the same floor the subject's
   // own entry answers to applies here. Below it the chain layout is not a
   // consolation prize, it is the correct answer.
-  if (ffCoverage(src) < FF_MIN_COVERAGE) return null;
+  if (ffCoverage(wb.rack, src) < FF_MIN_COVERAGE) return null;
   const copy = new Map(src);
   ffLayouts.set(k, copy);
   ffLast = k;
@@ -13597,29 +13023,6 @@ const AUDIO_INK = (() => {
   return [-2, -1, 0, 1, 2].map((i) => `hsl(${(h + 7 * i).toFixed(1)}, ${(s + i).toFixed(1)}%, ${(l + 3.5 * i).toFixed(1)}%)`);
 })();
 
-/** Which stop each audio cable takes, keyed by its *source* — the term is a
- *  tree, so a module has exactly one outgoing cable and its source names it.
- *  Seeded by the source's index so the assignment is stable across a render,
- *  then bumped by two whenever a target has already taken that stop, which is
- *  the acceptance condition: no two converging cables share a green. */
-function audioInkStops(rack) {
-  const order = new Map(rack.modules.map((m, i) => [m.key, i]));
-  const taken = new Map();
-  const stop = new Map();
-  for (const w of rack.wires) {
-    if (w.kind === "mod") continue;
-    let seen = taken.get(w.to);
-    if (!seen) taken.set(w.to, (seen = new Set()));
-    let s = (order.get(w.from) ?? 0) % AUDIO_INK.length;
-    // Two, not one: adjacent stops are 7° and 4% apart by construction, which
-    // is a ramp you can read as an ordering and not as a distinction.
-    for (let i = 0; i < AUDIO_INK.length && seen.has(s); i++) s = (s + 2) % AUDIO_INK.length;
-    seen.add(s);
-    stop.set(w.from, s);
-  }
-  return stop;
-}
-
 // ---------- differential flow ----------
 // Uniform perpetual motion on every cable is noise: it says "this is a synth"
 // and nothing else. Motion scaled by the level actually present at that point
@@ -13678,176 +13081,6 @@ function repaintMeasuredFlow() {
   }
 }
 
-// ---------- the mod-slot housing ----------
-// An empty modulation slot used to render as an orphan ring floating below
-// the plate, and a filled one as the same ring with a cable in it — so
-// "this module can be modulated at X" was only legible on the modules that
-// already were. The tab is a permanent 96×22 housing notched into the bottom
-// edge, identical in silhouette whether or not anything is plugged into it:
-// occupancy reads from the stroke (dashed → solid), never from whether the
-// element exists.
-//
-// One function, because `wirePathD` has to land the cable in the jack and the
-// renderer has to draw the jack in the tab, and a housing whose cable arrives
-// somewhere else is worse than no housing.
-const MOD_TAB_W = 88;
-const MOD_TAB_H = 16;
-// How far below the plate's bottom edge the tab's centre line sits. Not zero:
-// a tab centred exactly on the edge is half over the last knob row, and the
-// bottom row's readout — the one piece of text on the plate that had just
-// been given the contrast — lands underneath it. Seven units puts the tab's
-// top edge 4 below the deepest descender and still leaves a third of the
-// housing inside the panel, which is what makes it read as notched in rather
-// than as a badge stuck on.
-//
-// On the canvas (Plan-008 C2a) the plate's last row carries its knobs' names,
-// and the tab hangs wholly under the edge (its top one unit below it) so it
-// never sits on them.
-const MOD_TAB_DY = 9;
-function modTab(w) {
-  const tw = Math.min(MOD_TAB_W, w - 8);
-  const x = (w - tw) / 2;
-  return { x, w: tw, jx: x + 13, jy: MOD_TAB_DY };
-}
-
-// ---------- cable routing ----------
-// Hoisted out of `buildRack` because a cable's shape is a function of where
-// its two plates are, and during a relayout that is a different answer every
-// frame. One generator, two callers: the build asks for the resting shape and
-// the motion system asks for the shape at 37% of the way there. A plate that
-// tweens while its cable stays where it was does not read as a module moving,
-// it reads as a cable coming unplugged.
-//
-// `orth` takes a polyline and rounds its corners, clamping each radius to
-// half the shorter of the two segments so a short run can never make a corner
-// overshoot back into the one before it.
-function orth(raw) {
-  const p = [raw[0]];
-  for (const q of raw.slice(1)) {
-    const last = p[p.length - 1];
-    if (Math.abs(q[0] - last[0]) > 0.5 || Math.abs(q[1] - last[1]) > 0.5) p.push(q);
-  }
-  if (p.length < 2) return `M ${p[0][0]} ${p[0][1]}`;
-  let d = `M ${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
-  for (let i = 1; i < p.length - 1; i++) {
-    const [a, b, c] = [p[i - 1], p[i], p[i + 1]];
-    const la = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
-    const r = Math.min(12, la / 2, lc / 2);
-    d += ` L ${(b[0] + ((a[0] - b[0]) / la) * r).toFixed(1)} ${(b[1] + ((a[1] - b[1]) / la) * r).toFixed(1)}`;
-    d += ` Q ${b[0].toFixed(1)} ${b[1].toFixed(1)}` +
-      ` ${(b[0] + ((c[0] - b[0]) / lc) * r).toFixed(1)} ${(b[1] + ((c[1] - b[1]) / lc) * r).toFixed(1)}`;
-  }
-  const e = p[p.length - 1];
-  return `${d} L ${e[0].toFixed(1)} ${e[1].toFixed(1)}`;
-}
-// The mod jack is on the plate's *bottom* edge, so the cable has to arrive
-// from below or it crosses the panel it is plugging into — which is exactly
-// what happens in compact mode, where a modulator often sits above its
-// target. Drop to a bus level under both plates first, then rise into it.
-// In chain mode the modulator is already below and both jogs collapse away,
-// leaving the plain out-and-up the mod band was designed to read as.
-function modRoute(x1, y1, x2, y2) {
-  const yb = Math.max(y1, y2 + 26);
-  const xm = yb > y1 + 0.5 ? x1 + 22 : x1;
-  return orth([[x1, y1], [xm, y1], [xm, yb], [x2, yb], [x2, y2]]);
-}
-// Into the left edge of the next plate in a CV chain: leave horizontally,
-// step across at the midpoint, arrive horizontally.
-function chainRoute(x1, y1, x2, y2) {
-  return orth([[x1, y1], [(x1 + x2) / 2, y1], [(x1 + x2) / 2, y2], [x2, y2]]);
-}
-
-/** The `d` for one cable, given where the plates are *now*. `null` when either
- *  end is missing, which is a wire the caller should skip rather than draw.
- *  `rest` decides which way the cable runs: where the plates are now, unless
- *  the caller is the rack's motion drawing a cable fading in
- *  (`startRackMotion`), which passes where they come to rest. */
-function wirePathD(w, pos, modByKey, rest = pos) {
-  const from = pos.get(w.from);
-  const to = pos.get(w.to);
-  if (!from || !to) return null;
-  const x1 = from.x + from.w;
-  const y1 = from.y + from.h / 2;
-  const toMod = modByKey.get(w.to);
-  if (w.kind === "mod") {
-    if (toMod && toMod.is_mod) {
-      // A link inside a CV chain: both plates sit on the same mod row, so
-      // the honest route is a straight run into the next plate's left edge.
-      return chainRoute(x1, y1, to.x, to.y + to.h / 2);
-    }
-    // Into an audio module's bottom jack: out along the mod row, then one
-    // vertical into the plate's bottom edge. The jack is no longer at the
-    // plate's midpoint — it sits at the left end of the mod tab (§4) — and a
-    // cable that arrives at the old midpoint would terminate on the tab's
-    // silkscreen instead of in its socket.
-    return modRoute(x1, y1, to.x + modTab(to.w).jx, to.y + to.h + MOD_TAB_DY);
-  }
-  // Audio cables land on the target's in jack.
-  const x2 = to.x;
-  // A binary node's two sockets sit at 0.38/0.68 of the plate — all six of
-  // them, not just `mix`. Testing for `kind === "mix"` left a ducker's key
-  // cable and a vocoder's carrier cable landing on the plate edge halfway
-  // between the two jacks they were supposed to terminate in.
-  const y2 = toMod && MOD_BY_KIND[toMod.kind]?.ins === 2
-    ? to.y + to.h * (w.from === `${w.to}/0` ? 0.38 : 0.68)
-    : to.y + to.h / 2;
-  // A consumer *behind* its source. The flow layouts cannot produce this — a
-  // node's parent is always one layer to the right — but freeform can, and the
-  // span-proportional cubic below degenerates into a straight line drawn
-  // backwards through both plates when it happens. Route it the way the mod
-  // cables are routed instead: out, down to a bus level clear of both plates,
-  // back, and up into the socket. A cubic bowed wide enough to clear a long
-  // backwards run balloons with the distance; a right-angle run reads the same
-  // at any length, and it says "this one goes backwards" at a glance.
-  // The threshold is 8 rather than something comfortable on purpose: the
-  // tightest gap either flow layout can produce is the 28px gutter, so this
-  // branch is unreachable from chain or compact and cannot change how an
-  // existing patch draws.
-  //
-  // Which of the two runs a cable takes is decided from `rest`, which is
-  // where its plates are this frame (`pos`) for every cable but one fading
-  // in: the rack's motion (`startRackMotion`) hands that one where its
-  // plates come to rest. Within one sound a slide can take a module past the
-  // one newly plugged into it: an insert slides the amp out from under the
-  // module fading in where it was, and ⌘Z or BACK TO after NEW PATCH slides
-  // it back past its source, which fades in where it rests. Decided from the
-  // frame, the new cable took this run while the amp was behind its source
-  // and jumped to the curve as it came out, about half way through the slide
-  // (#228). Decided at rest, it is the curve on every frame. While its ends
-  // are crossed that curve's control points sit 18 out from each jack, so it
-  // is a short hook out of each and a run straight back between them, over
-  // whatever lies between, drawn while the cable is still faint. A cable
-  // already on the rack has no fade to hide that run in, so it keeps
-  // deciding from the frame: switching a layout by hand to chain or compact
-  // (or reset positions) slides a module put behind its source out from
-  // behind it along this run, then curves. No slide in chain or compact, or
-  // between them, reaches this branch: a cable that stays on the rack has
-  // the gap between its jacks go on one ease from a gutter or more to a
-  // gutter or more, and one fading in is decided at rest. A plate
-  // dragged by hand is redrawn from where the hand has it (`movePlateTo`),
-  // so a module put behind its source routes as it is dragged.
-  const rf = rest.get(w.from) || from;
-  const rt = rest.get(w.to) || to;
-  if (rt.x < rf.x + rf.w + 8) {
-    const yb = Math.max(from.y + from.h, to.y + to.h) + 26;
-    return orth([[x1, y1], [x1 + 26, y1], [x1 + 26, yb], [x2 - 26, yb], [x2 - 26, y2], [x2, y2]]);
-  }
-  // Sag proportional to span. A flat `max(24, span/2)` put control point 1
-  // *past* control point 2 whenever the span was under 48px — which it is
-  // between adjacent columns — so short runs kinked into a V instead of
-  // hanging. A constant sag was also 40% of a short span and 4% of a long
-  // one, so cables never read as the same kind of object.
-  //
-  // On the canvas (Plan-008 C2a) the cable is the specimen's: it leaves and
-  // arrives level, an S between the two jacks, with a little sag only on a
-  // long level run so it still reads as a lead and not a rule.
-  const span = Math.max(1, x2 - x1);
-  const dx = Math.min(Math.max(span * 0.5, 18), 120);
-  const sag = Math.abs(y2 - y1) < 2 ? Math.min(span * 0.08, 14) : 0;
-  return `M ${x1} ${y1} C ${x1 + dx} ${y1 + sag}, ${x2 - dx} ${y2 + sag}, ${x2} ${y2}`;
-}
-
 /** Put a modulation cable's words (`t`) beside its middle as its ink is
  *  drawn now: half its length along it, 8 right and 4 down. The build places
  *  them, and whatever moves the cable without a build moves them with it:
@@ -13869,39 +13102,17 @@ function placeCableWords(t, ink) {
 
 /** The tempo SYNC holds step sequencers to, or null: it is off, or `free`, a
  *  patch drawn as the model renders it (a mini), which SYNC doesn't play. */
-const syncBpm = (free = false) => (perf.sync && !free ? perf.bpm : null);
+function syncBpm(free = false) { return perf.sync && !free ? perf.bpm : null; }
 
 /** A knob's value now: what PERFORM is playing it at while it is away from the
  *  patch, as its readout says (`paintPerformedKnobs`), or as set. */
 const knobNow = (k, free = false) => (free ? k.value : performedAt.get(k.addr) ?? k.value);
 
-/** The rate a modulation cable repeats at (patch.js `modRateOf`), with every
- *  knob behind it where it is now. */
-function cableRate(w, modByKey, wires, free = false) {
-  const hzOf = (k) => rateHz(k.addr, knobNow(k, free), syncBpm(free));
-  const rate = modRateOf(w, modByKey, wires, hzOf);
-  return rate && { ...rate, hz: hzOf(rate.knob) };
-}
-
-/** A modulation cable's words: the host's mod depth and the modulator's rate,
- *  each as its knob prints it (`heardUnit`). One with no one rate says its
- *  depth only. The bench's alone: a mini has no words on its cables. */
-function modCableText(w, modByKey, wires) {
-  const host = modByKey.get(w.to);
-  const depth = host && host.knobs.find((k) => k.label === "mod depth");
-  const rate = cableRate(w, modByKey, wires);
-  const says = (k, kind) => heardUnit(k.addr, knobNow(k), kind, null);
-  const parts = [];
-  if (depth) parts.push(`depth ${says(depth, host.kind)}`);
-  if (rate) parts.push(says(rate.knob, rate.src.kind));
-  return parts.join(" · ");
-}
-
 /** Pulse a modulation cable at its modulator's rate, or hold it still where
  *  it doesn't repeat or repeats too fast to flash (`pulsePeriod`). `free`:
  *  the patch as the model renders it, not as SYNC and PERFORM play it. */
 function paintModPulse(ink, w, modByKey, wires, free = false) {
-  const period = pulsePeriod(cableRate(w, modByKey, wires, free)?.hz);
+  const period = pulsePeriod(cableRate(w, modByKey, wires, (k) => knobNow(k, free), syncBpm(free))?.hz);
   const was = ink.classList.contains("pulse") ? parseFloat(ink.style.animationDuration) : null;
   const next = period == null ? null : Number(period.toFixed(3));
   if (was === next) return;
@@ -13924,14 +13135,10 @@ function repaintModCables() {
     if (it.w.kind !== "mod") continue;
     paintModPulse(it.inkEl, it.w, rackFrame.mods, wb.rack.wires);
     if (!it.labelEl) continue;
-    const text = modCableText(it.w, rackFrame.mods, wb.rack.wires);
+    const text = modCableText(it.w, rackFrame.mods, wb.rack.wires, knobNow, syncBpm());
     if (it.labelEl.textContent !== text) it.labelEl.textContent = text;
   }
 }
-
-/** Whether a modulation cable speaks for the knob at `addr`: a modulator's
- *  rate, or a module's mod depth. */
-const cableSpeaksFor = (addr) => /#(mdepth|rate|erate|hrate|srate)$/.test(addr);
 
 /** Repaint a knob the player is turning, and the modulation cables if it is
  *  one they speak for. */
@@ -13963,14 +13170,6 @@ function paintEnvFig(fig, m) {
   const x3 = x2 + hold;
   const x4 = Math.min(W, x3 + r);
   fig.setAttribute("d", `M 0 ${H} L ${x1.toFixed(1)} 0 L ${x2.toFixed(1)} ${sy.toFixed(1)} L ${x3.toFixed(1)} ${sy.toFixed(1)} L ${x4.toFixed(1)} ${H}`);
-}
-
-/** A module's identity as the motion system spells it. `uid` is the real
- *  answer (WS-4 §6); the amp has none — it is the envelope, not a node — and
- *  a tree that has not been settled yet has none either, so both fall back to
- *  the position, which is exactly as stable as the old behaviour was. */
-function midOf(m) {
-  return m && m.uid ? `u${m.uid}` : `k${m ? m.key : "?"}`;
 }
 
 // What the rack on screen was built from: the rack object its handlers hold,
@@ -14056,7 +13255,7 @@ function paintKnobKept(kg, k) {
     val.textContent = sounding;
   }
   const tt = kg.querySelector(".knob-hit > title");
-  if (tt) tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, kg.dataset.kind, kg.dataset.variant || null, true)} · drag up or down`;
+  if (tt) tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, kg.dataset.kind, kg.dataset.variant || null, syncBpm(), true)} · drag up or down`;
 }
 
 /** `rebuild` is for the callers that need the camera re-aimed even when no
@@ -14530,7 +13729,7 @@ function buildRack(svg, rack, opts) {
   // Which green each cable takes, and how much signal it is carrying. Both
   // are properties of the patch, not of the frame, so they are computed once
   // per build and read by the loop below rather than per cable.
-  const inkStop = audioInkStops(rack);
+  const inkStop = audioInkStops(rack, AUDIO_INK.length);
   const flow = cableReach(rack);
   // Which sockets have something in them, so the plug art (§1) goes only
   // where a lead actually terminates. The term is total, so every audio
@@ -14541,7 +13740,7 @@ function buildRack(svg, rack, opts) {
 
   for (const w of rack.wires) {
     // Orthogonal routing for modulation, span-proportional cubics for audio —
-    // all of it in `wirePathD` (above), because the same shape has to be
+    // all of it in `wirePathD` (cables.js), because the same shape has to be
     // computable mid-relayout from a set of interpolated plate positions.
     const d = wirePathD(w, pos, modByKey);
     if (d == null) continue;
@@ -14586,7 +13785,7 @@ function buildRack(svg, rack, opts) {
   if (!fit) {
     for (const it of mWires) {
       if (it.w.kind !== "mod" || modByKey.get(it.w.to)?.is_mod) continue;
-      const text = modCableText(it.w, modByKey, rack.wires);
+      const text = modCableText(it.w, modByKey, rack.wires, knobNow, syncBpm());
       if (!text) continue;
       const t = svgEl("text", {}, "mod-cable-label");
       if (!placeCableWords(t, it.inkEl)) continue;
@@ -15103,7 +14302,7 @@ function buildRack(svg, rack, opts) {
           // A finger gets a 44-unit face; the pitch (50+) still clears it.
           const hit = svgEl("circle", { r: KNOB_R + (COARSE ? 11 : 7) }, "knob-hit");
           const tt = svgEl("title", {});
-          tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, m.kind, variant, true)} · drag up or down`;
+          tt.textContent = `${k.label}: ${heardUnit(k.addr, k.value, m.kind, variant, syncBpm(), true)} · drag up or down`;
           hit.appendChild(tt);
           kg.appendChild(hit);
           attachKnobDrag(hit, m, k);
@@ -15195,7 +14394,7 @@ function buildRack(svg, rack, opts) {
         kg.dataset.kind = m.kind;
         if (variant) kg.dataset.variant = variant;
         if (k.kind.t === "continuous") {
-          kg.setAttribute("aria-valuetext", heardUnit(k.addr, k.value, m.kind, variant, true));
+          kg.setAttribute("aria-valuetext", heardUnit(k.addr, k.value, m.kind, variant, syncBpm(), true));
           kg.setAttribute("aria-valuenow", k.value.toFixed(3));
           kg.setAttribute("aria-valuemin", "0");
           kg.setAttribute("aria-valuemax", "1");
@@ -15215,7 +14414,7 @@ function buildRack(svg, rack, opts) {
         const val = svgEl("text", { y: KNOB_R + 14 }, "knob-value");
         val.dataset.fit = String(Math.max(24, pitch - 4));
         val.textContent = interactive
-          ? heardUnit(k.addr, k.value, m.kind, variant)
+          ? heardUnit(k.addr, k.value, m.kind, variant, syncBpm())
           : knobUnit(k.addr, k.value, m.kind, variant);
         // Still inside its window: this readout changed a moment ago and the
         // teardown must not be what ends the flash.
@@ -17456,20 +16655,22 @@ function rackSpaceUp() {
 }
 
 // ---------- auto-pan while a cable is out ----------
-// The inverse of the hover-scroll that was just removed: the canvas moves when
-// the *player* drags something to the edge, and only then. VCV's rule.
+// The canvas moves when the *player* drags something to the edge, and only
+// then: VCV's rule. What counts as going to one is reach.js's (`edgePull`).
 let edgePan = null; // {x, y, cx, cy}
 let edgeRaf = null;
 
 function edgePanFrom(clientX, clientY) {
   const f = $("rack-svg").getBoundingClientRect();
-  const m = 46;
-  // Only from inside: dragging *to* the edge asks for more canvas, and a
-  // pointer parked out in the node bank is not asking for anything.
-  if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom) return stopEdgePan();
-  const vel = (d) => (d < m ? -((m - Math.max(d, 0)) / m) * 13 : 0);
-  const x = vel(clientX - f.left) - vel(f.right - clientX);
-  const y = vel(clientY - f.top) - vel(f.bottom - clientY);
+  // Only on the rack: past the well's edge a drag asks for nothing, nor over
+  // the catalog, which lies on the well from its top to its foot (a module
+  // taken from low in it used to move the rack for as long as the hand
+  // rested there, #739). What else stands at an edge (‹ 2, the map, the
+  // legend, a toast) doesn't stop a drag that goes there.
+  if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom
+    || document.elementFromPoint(clientX, clientY)?.closest("#nodebank")) return stopEdgePan();
+  const { x, y, far } = edgePull(f, clientX, clientY, wire.far);
+  wire.far = far;
   if (x === 0 && y === 0) return stopEdgePan();
   edgePan = { x, y, cx: clientX, cy: clientY };
   if (edgeRaf != null) return;
@@ -18117,26 +17318,11 @@ let placeholderUids = new Set();
 let placeholderPending = null;      // Set<trace key>, awaiting the minted uids
 const holeStore = new Map();        // subject key → Set<uid>
 
-/** The node an unplugged socket holds: the grammar's `Silence` leaf, in the
- *  externally tagged form every tree node takes on the wire. No `uid` field —
- *  the engine mints one on the way in (see above). */
-function placeholderNode() { return { Silence: {} }; }
-
 /** Is this *tree JSON* node a hole? By kind for a `Silence` leaf, by the uid
  *  set for a stand-in an older save recorded. */
 function isHoleJSON(n) {
   if (!n || typeof n === "string") return false;
   return nodeTag(n) === "Silence" || (placeholderUids.size > 0 && placeholderUids.has(uidOfJSON(n)));
-}
-
-/** The uid on a *tree JSON* node, or 0 for one the engine has not settled.
- *  `Uid` is `#[serde(transparent)]`, so it is a bare number in the wire tree,
- *  and `skip_serializing_if = "Uid::is_new"` means an unsettled node has no
- *  field at all. */
-function uidOfJSON(n) {
-  if (!n || typeof n === "string") return 0;
-  const v = n[nodeTag(n)];
-  return v && typeof v.uid === "number" ? v.uid : 0;
 }
 
 /** Is the module at this trace key an empty socket? Asked by every surface
@@ -18437,18 +17623,6 @@ function parentOfKey(key) {
 // something bigger than they thought, and hunting for a keystroke is not the
 // moment to learn one.
 
-/** A module without the chain under it: its primary input is swapped for a
- *  bare source, which `insert_tree`'s graft overwrites with whatever socket it
- *  is dropped into. So a head put on the shelf comes back with its own
- *  parameters and lands *in* a wire rather than over it. */
-function headFragment(node) {
-  const tag = nodeTag(node);
-  const f = childFields(MOD_BY_TAG[tag] || {});
-  const clone = JSON.parse(JSON.stringify(node));
-  if (f.length > 0) clone[tag][f[0]] = SEED_VCO();
-  return clone;
-}
-
 /** A second one in series, same settings. The clone's own copy of the input is
  *  thrown away and the *original* node is spliced under it, so this costs one
  *  module (plus a binary's second branch), not a whole second chain. */
@@ -18501,55 +17675,6 @@ function extractModule(key) {
       : "The socket is empty.",
     { undo: () => { if (uid != null) unstage(uid); doUndo(); }, undoLabel: "put it back" },
   );
-}
-
-// The rewrites the structure menu's verbs make, on a tree you hold (a clone):
-// each mutates `tree` and returns null, or why it cannot. Shared by the verbs
-// and by "without this module" (`withoutTree`), so the face drawn at OUT for
-// a module's absence is the patch the verb would leave.
-
-/** ⋯ › bypass: the module's first input passed straight through to what it
- *  fed (a two-input module keeps that side). */
-function bypassIn(tree, key) {
-  const node = nodeAtIn(tree, key);
-  if (!node) return "That module has moved. Try again.";
-  const tag = nodeTag(node);
-  const ff = childFields(MOD_BY_TAG[tag] || {});
-  if (ff.length === 0) return "A source makes the signal, so there is nothing to pass through it.";
-  const through = node[tag][ff[0]];
-  if (!through) return "Nothing is plugged into it to pass through.";
-  if (!setNodeAtIn(tree, key, through)) return "That module has moved. Try again.";
-  return null;
-}
-
-/** ⋯ › set aside: the module and what is under it out, its socket empty. */
-function emptyIn(tree, key, hole = placeholderNode()) {
-  if (!nodeAtIn(tree, key)) return "That module has moved. Try again.";
-  if (!setNodeAtIn(tree, key, hole)) return "That module has moved. Try again.";
-  return null;
-}
-
-/** ⋯ › unplug this modulator: the slot of the module at `ownerKey` empty
- *  (the engine's `set_mod` with `none`, which the verb sends). */
-function unplugIn(tree, ownerKey) {
-  const node = nodeAtIn(tree, ownerKey);
-  if (!node || typeof node === "string") return "That module has moved. Try again.";
-  const v = node[nodeTag(node)];
-  if (!v || v.modulation == null || v.modulation === "None") return "Nothing is plugged in to modulate it.";
-  v.modulation = "None";
-  return null;
-}
-
-/** Does any source reach the output: a leaf that is not an empty socket.
- *  (A binary's second input counts; the render's vet says the rest.) */
-function treeSounds(tree) {
-  const walk = (n) => {
-    if (!n) return false;
-    const kids = nodeChildrenJSON(n);
-    if (!kids.length) return nodeTag(n) !== "Silence";
-    return kids.some(walk);
-  };
-  return walk(tree && tree.root);
 }
 
 /** Bypass, the verb every DAW user reaches for, as a client-side rewrite: the
@@ -18951,24 +18076,7 @@ function promote(side) {
 $("promote-a").onclick = () => promote("a");
 $("promote-b").onclick = () => promote("b");
 
-// Faceplate silkscreen. Two knobs on a 168-unit plate share a 56-unit pitch,
-// and at the rack label size anything past seven characters overruns its
-// neighbour — `resonance` measures 68 units against a 56 unit pitch, which
-// printed as `RESONANCMOD DEPTH` on the filter. Hardware panels abbreviate for
-// the same reason; these are the conventional forms.
-const SILK = {
-  octave: "oct",
-  resonance: "res",
-  "mod depth": "mod",
-  feedback: "fb",
-  threshold: "thresh",
-  balance: "bal",
-};
-const silkLabel = (label) => SILK[label] || label;
-
 // ---------- knob geometry & units ----------
-// An arc on the knob's outer ring from normalized v0 to v1, sweeping the
-// standard −135°…+135° travel.
 /** A compact plate's knob, painted to a value: its arc and its pointer. */
 function paintCompactKnob(cg, v) {
   const arc = cg.querySelector(".knob-arc");
@@ -18985,300 +18093,13 @@ function paintCompactKnob(cg, v) {
     ind.setAttribute("y2", (-Math.cos(ang) * (KNOB_R - 3)).toFixed(2));
   }
 }
-function arcPath(r, v0, v1) {
-  const at = (v) => (-135 + 270 * v) * (Math.PI / 180);
-  const pt = (t) => `${(Math.sin(t) * r).toFixed(2)} ${(-Math.cos(t) * r).toFixed(2)}`;
-  const large = 270 * Math.abs(v1 - v0) > 180 ? 1 : 0;
-  return `M ${pt(at(v0))} A ${r} ${r} 0 ${large} 1 ${pt(at(v1))}`;
-}
 
-// A synth does not show a filter cutoff as "0.25". These are quiver's real
-// mappings (see quiver-dsp `modules/`), so the panel reports the physical
-// value the DSP is actually using rather than the raw genome coordinate.
-// Every one of them is already exponential inside quiver — the normalized
-// site is the *knob*, not the parameter.
-const HZ = (x, lo, span) => lo * Math.pow(span, x);
-// Sub-1 Hz is an LFO's *primary* musical region — a 20-second sweep is a
-// deliberate patch, not a rounding error. One decimal place there printed
-// "0.0 Hz" for a modulator that was plainly running.
-const fmtHz = (hz) =>
-  hz >= 1000 ? `${(hz / 1000).toFixed(hz >= 10000 ? 0 : 2)} kHz`
-  : hz >= 100 ? `${Math.round(hz)} Hz`
-  : hz >= 1 ? `${hz.toFixed(1)} Hz`
-  : `${hz.toFixed(2)} Hz`;
-// `toFixed` emits an ASCII hyphen; the panel uses a real minus (U+2212)
-// everywhere else, and the two are visibly different weights in Plex Mono.
-const minus = (t) => t.replace(/-/g, "\u2212");
-const fmtSec = (s) => (s < 1 ? `${s < 0.01 ? (s * 1000).toFixed(1) : Math.round(s * 1000)} ms` : `${s.toFixed(2)} s`);
-const pct = (x) => `${Math.round(x * 100)}%`;
+/** The modules a knob under PERFORM's hood is looked for in: the bench's rack
+ *  while it is the sound playing, none while the voices are ahead of it. */
+const hoodMods = () => (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
 
-// Keyed by `kind#site` first, then by bare site. The module kind is load-
-// bearing: `#det` on a vco is a bipolar ±50-cent offset, while `#det` on a
-// supersaw is a 0–1 spread amount. Formatting both as a percentage read
-// "50%" for a vco sitting at concert pitch — a label that is worse than no
-// label, because it looks like information.
-const KNOB_UNITS = {
-  "vco#det": (x) => {
-    const c = (x * 2 - 1) * 50; // map::detune_voct, expressed in cents
-    return minus(`${c > 0 ? "+" : ""}${c.toFixed(0)} ¢`);
-  },
-  "supersaw#det": pct,
-
-  cut: (x) => fmtHz(HZ(x, 20, 1000)),                    // 20 Hz … 20 kHz
-  // The SVF modes damp as k = 2 − 2·res, so Q = 1/k is a real Q. The diode
-  // ladder does not: it uses k = res·4 as a feedback amount where 4 is
-  // self-oscillation, which is not a Q and has none. Printing "Q 0.9" on a
-  // module whose own mode plate reads "ladder" was the same one-site-name /
-  // two-mappings defect as `det`.
-  res: (x) => `Q ${(1 / Math.max(0.3, 2 - 2 * 0.85 * x)).toFixed(1)}`,
-  "filter:ladder#res": (x) => `${Math.round(0.85 * x * 100)}% res`,
-  rate: (x) => fmtHz(RATE_HZ.rate(x)),
-  crate: (x) => fmtHz(HZ(x, 0.1, 50)),                   // quiver Chorus: 0.1–5 Hz
-  time: (x) => fmtSec(HZ(x, 0.001, 2000)),               // delay, 1 ms … 2 s
-  att: (x) => fmtSec(HZ(x, 0.001, 10000)),
-  dec: (x) => fmtSec(HZ(x, 0.001, 10000)),
-  attack: (x) => fmtSec(HZ(x, 0.001, 10000)),
-  decay: (x) => fmtSec(HZ(x, 0.001, 10000)),
-  release: (x) => fmtSec(HZ(x, 0.001, 10000)),
-  // The VCA runs an exponential (square-law) response, so the sustain knob's
-  // *gain* is cv², i.e. 40·log10(x) dB — not 20.
-  sustain: (x) => (x <= 0.001 ? "−∞ dB" : minus(`${(40 * Math.log10(x)).toFixed(1)} dB`)),
-  fb: (x) => pct(0.7 * x),
-  // Equal-power law (a = √(1−x), b = √x), so the useful number is how much
-  // louder one side actually is — "a 3%" at dead centre described neither the
-  // position nor the levels.
-  bal: (x) => {
-    if (Math.abs(x - 0.5) < 0.005) return "center";
-    // At the ends the other side is genuinely silent, so the difference is
-    // infinite; printing the clamp artifact ("a +60.0 dB") states a number
-    // where the honest answer is a word.
-    if (x <= 0.002) return "a only";
-    if (x >= 0.998) return "b only";
-    const d = 10 * Math.log10((1 - x) / x);
-    return d > 0 ? `a +${d.toFixed(1)} dB` : `b +${(-d).toFixed(1)} dB`;
-  },
-  thresh: (x) => pct(0.1 + 0.9 * x),
-
-  // The v2 palette. `#pfb` is the one that matters most: it is a *bipolar*
-  // port, so 0.5 is zero feedback — printing "50%" on a knob whose centre
-  // means "off" is the same one-site-name/two-mappings defect as `#det`.
-  pfb: (x) => {
-    const v = (x * 2 - 1) * 70;
-    return Math.abs(v) < 0.5 ? "0%" : minus(`${v > 0 ? "+" : ""}${v.toFixed(0)}%`);
-  },
-  prate: (x) => fmtHz(HZ(x, 0.05, 200)),                 // quiver Phaser: 0.05–10 Hz
-  bits: (x) => `${(1 + 15 * x).toFixed(1)} bit`,         // quiver Bitcrusher: 1–16
-  dsamp: (x) => (x < 0.01 ? "off" : fmtHz(44100 / (1 + 63 * x))),
-  // Karplus-Strong's loop filter opens as this rises: longer and brighter.
-  // Labelled "decay" on the plate for that reason — see describe.rs.
-  damp: (x) => pct(x),
-
-  // ---- wave 2A ----
-  // The vowel port is a continuous slide across five formant patterns, so the
-  // honest readout is the vowel you are nearest, not "37%".
-  vowel: (x) => {
-    const v = ["ah", "eh", "ee", "oh", "oo"];
-    return v[Math.min(v.length - 1, Math.round(x * (v.length - 1)))];
-  },
-  // Bipolar, and *not* a percentage: the compiler maps this to a ±5 V port that
-  // quiver reads as `2^(cv/5)`, so the knob scales every formant frequency by
-  // 0.5×–2× with no shift at centre. "+50%" would name neither end.
-  fshift: (x) => {
-    const mult = Math.pow(2, 2 * x - 1);
-    return Math.abs(mult - 1) < 0.02 ? "natural" : `${mult.toFixed(2)}×`;
-  },
-  frate: (x) => fmtHz(HZ(x, 0.05, 100)),                 // quiver Flanger: 0.05–5 Hz
-  trate: (x) => fmtHz(HZ(x, 0.1, 200)),                  // quiver Tremolo: 0.1–20 Hz
-  vrate: (x) => fmtHz(HZ(x, 0.1, 150)),                  // quiver Vibrato: 0.1–15 Hz
-  // Tremolo's shape leans the LFO from a sine toward a triangle; naming the two
-  // ends is worth more than a percentage of nothing nameable.
-  tshape: (x) => (x < 0.02 ? "sine" : x > 0.98 ? "triangle" : `${Math.round(x * 100)}% tri`),
-  // The flanger's feedback is bipolar, like the phaser's: centre is none, and
-  // the sign is what puts the comb's teeth between the harmonics or on them.
-  ffb: (x) => {
-    const v = (x * 2 - 1) * 70;
-    return Math.abs(v) < 0.5 ? "0%" : minus(`${v > 0 ? "+" : ""}${v.toFixed(0)}%`);
-  },
-  // Three bipolar bands, ±12 dB, unity at centre — an eq that reads "50%" at
-  // flat is an eq nobody can set by eye.
-  low: (x) => eqBand(x),
-  mid: (x) => eqBand(x),
-  high: (x) => eqBand(x),
-  gsize: (x) => fmtSec(0.01 + x * 0.49),                 // quiver Granular: 10–500 ms, in seconds
-  gdens: (x) => `${(1 + x * 19).toFixed(0)}/s`,          // grains per second
-
-  // ---- wave 2B ----
-  // The compiler halves quiver's ±24-semitone port so the knob and the mod
-  // cable — which sum on it — cannot pin against the clamp. See map::semitones.
-  semis: (x) => {
-    const st = (x * 2 - 1) * 12;
-    return Math.abs(st) < 0.05 ? "unison" : minus(`${st > 0 ? "+" : ""}${st.toFixed(1)} st`);
-  },
-  ratio: (x) => `${(1 + x * 19).toFixed(1)}:1`,          // quiver Compressor: 1:1–20:1
-  makeup: (x) => minus(`+${(20 * Math.log10(1 + x * 3)).toFixed(1)} dB`),
-  bands: (x) => `${Math.round(4 + x * 12)} bands`,       // quiver Vocoder: 4–16
-  // The three detector thresholds share one geometric 0.05–5 V law
-  // (map::detector_volts) because this instrument's sources are 27 dB apart —
-  // a sine vco holds 3.18 V and a plucked string 0.14 V. So the readout is
-  // where the detector opens, in dB below quiver's nominal full scale, which
-  // is the number that tells you whether your key will actually reach it.
-  "comp#thresh": (x) => threshDb(x),
-  gthresh: (x) => threshDb(x),
-  dthresh: (x) => threshDb(x),
-
-  // ---- wave 2C: the modulation sort ----
-  // quiver's Clock reads bpm as a 0–10 V port, `20·15^(cv/10)`, and the
-  // compiler scales the knob onto it (map::ClockRate) — so this is real tempo,
-  // not a fraction of a voltage.
-  erate: (x) => `${Math.round(60 * RATE_HZ.erate(x))} bpm`,
-  hrate: (x) => `${Math.round(60 * RATE_HZ.hrate(x))} bpm`,
-  // The compiler gives up the two shortest patterns so one CV floor serves
-  // every step count — see map::euclid_steps.
-  esteps: (x) => `${Math.round(4 + x * 12)} steps`,
-  epulses: (x) => `${Math.round((0.25 + 0.74 * x) * 100)}% full`,
-  // Both quantizer plates carry their selection in the label already
-  // (`scale · minor`), so the value slot shows the raw position rather than
-  // repeating the word.
-  qroot: (x) => `${Math.round(x * 100)}%`,
-  qscale: (x) => `${Math.round(x * 100)}%`,
-  // SlewLimiter's own map is square-law and the compiler scales into its
-  // usable quarter, so this is the real time constant, in seconds (compile.rs
-  // slew_time: 1.6 s at the top). It was multiplied by 1000 on the way into
-  // fmtSec, which takes seconds, so a 53 ms glide read "52.84 s".
-  rise: (x) => fmtSec(0.001 + Math.pow(0.4 * x, 2) * 10),
-  fall: (x) => fmtSec(0.001 + Math.pow(0.4 * x, 2) * 10),
-
-  // ---- the step sequencer (crates/auracle-grammar/src/steps.rs) ----
-  // Steps per second on `0.5·2^(5x)`: half a step a second to sixteen.
-  srate: (x) => fmtHz(RATE_HZ.srate(x)),
-  // Seven equal bins onto 2..8 — the same arithmetic as `steps::step_count`,
-  // so the plate and the bars it greys out agree mid-drag.
-  slen: (x) => `${stepCount(x)} steps`,
-  // A fraction of each step spent gliding, so a percentage is the physical
-  // quantity, and zero has a name.
-  sslew: (x) => (x < 0.005 ? "hard" : pct(x)),
-  // A step is bipolar, (2u − 1)·5 V, so its centre is "no push" rather than
-  // "50%": signed, with the real minus.
-  "steps#s0": stepValue, "steps#s1": stepValue, "steps#s2": stepValue, "steps#s3": stepValue,
-  "steps#s4": stepValue, "steps#s5": stepValue, "steps#s6": stepValue, "steps#s7": stepValue,
-};
-
-/** How many steps play for a normalized `slen` — `steps::step_count`. */
-function stepCount(x) {
-  return 2 + Math.min(6, Math.floor(Math.min(1, Math.max(0, x)) * 7));
-}
-/** A step value as a signed share of the ±5 V swing. */
-function stepValue(x) {
-  const v = Math.round((x * 2 - 1) * 100);
-  return v === 0 ? "0%" : minus(`${v > 0 ? "+" : ""}${v}%`);
-}
-
-/** A geometric 0.05–5 V detector threshold, as dB below full scale. */
-function threshDb(x) {
-  return minus(`${(40 * x - 40).toFixed(0)} dB`);
-}
-
-/** ±12 dB around unity, with the centre named rather than numbered. */
-function eqBand(x) {
-  const db = (x * 2 - 1) * 12;
-  return Math.abs(db) < 0.25 ? "flat" : minus(`${db > 0 ? "+" : ""}${db.toFixed(1)} dB`);
-}
-
-// Anything else — mixes, depths, amounts — is a plain percentage.
-/** The name a player would recognise for a parameter address. An address is
- *  `node/0#cutoff` — a position and a port — and neither half is notation
- *  anyone has been shown, so the plate's own silkscreen answers where it can
- *  and the port name is the fallback. */
-function addrLabel(addr) {
-  const mods = wb.rack?.modules || [];
-  for (const m of mods) {
-    for (const k of m.knobs || []) if (k.addr === addr) return `${placeTitle(m, mods)} ${k.label}`;
-  }
-  const port = String(addr || "").split("#").pop();
-  return port ? `the ${port} control` : "that control";
-}
-
-// The one gate between a genome value and every physical number on the panel.
-//
-// Every formatter above is a *map*, not a check: they take the normalized site
-// as read and print where it lands. Handed `1e30` they answered "SUSTAIN
-// 1200.0 dB", "CUTOFF Infinity kHz" and "MOD 1e+32%" — three different
-// plausible-looking readings of the same corruption, none of which says
-// anything is wrong, and the first of which rode into an exported PNG and out
-// into the world. A knob is normalized 0–1 by definition (`PARAM_DOMAIN` in
-// the grammar), so anything else is a fault, and a fault has to *read* as one.
-//
-// The engine now repairs these on load and refuses to seat new ones, so this
-// should be unreachable — which is exactly why it is worth keeping: it is the
-// only surface that can tell us the day it stops being.
-const OUT_OF_RANGE = "⚠ out of range";
-function knobUnit(addr, value, kind, variant) {
-  if (!Number.isFinite(value) || value < -1e-9 || value > 1 + 1e-9) return OUT_OF_RANGE;
-  const site = addr.split("#").pop();
-  const f =
-    (kind && variant && KNOB_UNITS[`${kind}:${variant}#${site}`]) ||
-    (kind && KNOB_UNITS[`${kind}#${site}`]) ||
-    KNOB_UNITS[site];
-  return f ? f(value) : pct(value);
-}
-
-/** A knob under PERFORM's hood, on the bench's rack while it is the sound
- *  playing (`knobInfo`): its module and the rack's modules, none while the
- *  voices are ahead of it; `says`, its value in its own units; and `key`,
- *  the same for two knobs that say theirs alike (`hoodRooms`). With SYNC on,
- *  a sequencer plays the division its rate snaps to, not the rate on the
- *  knob: it says what is heard, in the words the rack uses (`heardUnit`),
- *  with the room the strip has. */
-function hoodKnob(addr) {
-  const mods = (voicesAheadOfRack() ? null : wb.rack?.modules) || [];
-  const module = mods.find((m) => (m.knobs || []).some((x) => x.addr === addr));
-  const knob = module && module.knobs.find((x) => x.addr === addr);
-  const fk = module && module.knobs.find((x) => x.addr.endsWith("#fkind"));
-  const variant = fk && fk.kind.t === "enum"
-    ? (fk.kind.options[Math.round(fk.value)] || "").replace(/^svf /, "svf-")
-    : null;
-  const synced = !!module && perf.sync && addr.endsWith("#srate");
-  return {
-    module, mods, knob,
-    says: synced ? (v) => `${fmtHz(syncedStepHz(v, perf.bpm))} · sync` : (v) => knobUnit(addr, v, module?.kind, variant),
-    key: [module?.kind, variant, addr.split("#").pop(), synced && perf.bpm].join("|"),
-  };
-}
 // Each kind of knob's longest value (`knobRoom`), by `hoodKnob`'s key.
 const hoodRooms = new Map();
-
-/** A bench knob's readout: what the voices do with the value, which is the
- *  knob's own unit everywhere but one place. With SYNC on, a step sequencer
- *  plays the division of the tempo its rate snaps to (`syncedStepHz`, the
- *  same rule as `live.rs`), so its RATE read "2.0 Hz" while the pattern ran
- *  at 2.1 — PERFORM's hood strip already said the heard rate, and the rack
- *  under it contradicted the hood. Only the bench's rack: a duel mini or a
- *  lineage diff describes a patch as the model renders it, free-running.
- *  `long` is for the tooltip and the screen reader, which have room for why;
- *  the plate's readout has one knob's width. */
-function heardUnit(addr, value, kind, variant, long) {
-  const text = knobUnit(addr, value, kind, variant);
-  if (!perf.sync || !addr.endsWith("#srate") || text === OUT_OF_RANGE) return text;
-  const heard = fmtHz(syncedStepHz(value, perf.bpm));
-  return long ? `${heard} · synced to ${perf.bpm} BPM (free, ${text})` : `${heard} sync`;
-}
-
-function enumDisplay(k) {
-  if (k.kind.t === "octave") {
-    const v = Math.round(k.value) - 2;
-    return (v >= 0 ? "+" : "") + v + " oct";
-  }
-  return k.kind.options[Math.round(k.value)] ?? "?";
-}
-/** A setting as its plate prints it: the octave's number alone, as its label
- *  ("oct") already says what it counts; anything else as `enumDisplay`. */
-function enumShown(k) {
-  if (k.kind.t === "octave") {
-    const v = Math.round(k.value) - 2;
-    return (v > 0 ? "+" : "") + v;
-  }
-  return enumDisplay(k);
-}
 
 // Repaint one knob in place, without rebuilding the rack — used by both the
 // drag gesture and the keyboard, so a sweep stays at 60fps and the filter and
@@ -19312,7 +18133,7 @@ function paintKnob(kg, knob) {
     if (amp && fig) paintEnvFig(fig, amp);
   }
   if (valText) {
-    const next = heardUnit(knob.addr, v, kind, variant);
+    const next = heardUnit(knob.addr, v, kind, variant, syncBpm());
     // Only on a *change*. A drag emits a move per pixel and the readout
     // quantises to two significant figures, so most frames say the same
     // thing — and a flash retriggered sixty times a second is a steady glow,
@@ -19326,7 +18147,7 @@ function paintKnob(kg, knob) {
     }
   }
   kg.setAttribute("aria-valuenow", v.toFixed(3));
-  kg.setAttribute("aria-valuetext", heardUnit(knob.addr, v, kind, variant, true));
+  kg.setAttribute("aria-valuetext", heardUnit(knob.addr, v, kind, variant, syncBpm(), true));
   paintWas(kg, knob);
 }
 /** A knob's pale pointer at its value as the sound was opened, once it has
@@ -20245,756 +19066,10 @@ function syncFitHint() {
 $("fh-reseed").onclick = () => resetPositions();
 syncLayoutBtn();
 
-
-// ===========================================================================
-// THE MODULE TABLE — one inventory, six consumers
-// ===========================================================================
-// The node bank, the ⋯ structural menu, the tray, the spec card, search and the
-// rack's jack labels all read from here. They used to keep six parallel lists
-// (FRAG_DEFAULTS, KIND_LABELS, SOURCE_KINDS, PROC_KINDS, NB_AUDIO, NB_MOD) plus
-// three duplicated label ternaries, which is how "mod env" managed to be called
-// `env`, `Env` and `mod env` on three surfaces at once. Adding a module is now
-// one entry, and the palette cannot describe a different instrument from the
-// one the right-click menu builds.
-//
-// Fields
-//   kind      the string the engine uses: RackModule.kind, NodeKind, ModKind
-//   tag       the serde variant name in patch-tree JSON
-//   name      what a synthesist calls it — the only display string
-//   sort      source | proc | combine | mod   (what it can legally do)
-//   group     which palette section it lives in (signal-flow order, not enum order)
-//   ins       audio inputs: 0 source, 1 processor, 2 combiner
-//   modTarget the *named destination* of its mod slot, or null for no slot.
-//             The rack prints this on the mod jack: an unlabelled mod input on a
-//             four-knob module is a mystery, and state is visible, never inferred.
-//   tags      search synonyms — how people ask for a sound, not what we named it
-//   blurb     one sentence of plain English. Nothing anywhere in the product used
-//             to say what any module did.
-//   heard     what φ can and cannot measure about it. Saying "the model won't
-//             learn this one" is the difference between a trustworthy HITL
-//             instrument and one that quietly implies more than it knows.
-//   glyph     a transfer-function drawing in a 20×14 box — what this does to a
-//             wave, never a pictogram. One drawing problem, nineteen answers, so
-//             the set cannot drift as it grows.
-
-// Every source fragment the palette hands out starts from the same saw, so a
-// staged processor is audible the instant it lands rather than silent until you
-// also give it an input.
-const SEED_VCO = () => ({
-  Vco: { wave: "Saw", octave: 0, detune: 0.5, mod_depth: 0.3, modulation: "None" },
-});
-
-const MODULES = [
-  // ---- sources ----
-  {
-    kind: "vco", tag: "Vco", name: "vco", sort: "source", group: "sources",
-    // The slot lands on the pitch Offset, whose input sums with the incoming
-    // note CV. Until this existed nothing in the instrument could bend a
-    // pitch — no vibrato, no envelope drop, no siren.
-    ins: 0, modTarget: "pitch", phi: "n_vco",
-    tags: ["osc", "oscillator", "analog", "saw", "square", "sine", "basic", "vibrato"],
-    blurb: "The reference oscillator. One bandlimited shape at a time (sine, triangle, saw, or square), tracking the keyboard. Cable its mod input and the pitch itself bends.",
-    heard: "brightness and roughness, well.",
-    glyph: `<path class="gl" d="M1 11.5 L7 2.5 L7 11.5 L13 2.5 L13 11.5 L19 2.5"/>`,
-    frag: SEED_VCO,
-  },
-  {
-    kind: "supersaw", tag: "Supersaw", name: "supersaw", sort: "source", group: "sources",
-    ins: 0, modTarget: "pitch", phi: "n_supersaw",
-    tags: ["saw", "stack", "detune", "wide", "trance", "unison", "thick"],
-    blurb: "Seven saws detuned against each other, plus a sub. The sound of a chord played by one note.",
-    heard: "brightness and roughness. The model hears left and right summed, so the width collapses before it hears it.",
-    glyph:
-      `<path class="gl-ghost" d="M0.5 9.5 L6 2 L6 9.5 L11.5 2 L11.5 9.5 L17 2"/>` +
-      `<path class="gl-ghost" d="M2.5 13 L8 5.5 L8 13 L13.5 5.5 L13.5 13 L19 5.5"/>` +
-      `<path class="gl" d="M1.5 11.5 L7 4 L7 11.5 L12.5 4 L12.5 11.5 L18 4"/>`,
-    frag: () => ({ Supersaw: { octave: 0, detune: 0.35, mix: 0.5, mod_depth: 0.3, modulation: "None" } }),
-  },
-  {
-    kind: "wavetable", tag: "Wavetable", name: "wavetable", sort: "source", group: "sources",
-    ins: 0, modTarget: "morph", phi: "n_wavetable",
-    tags: ["wt", "morph", "digital", "sweep", "table", "shape"],
-    blurb: "Eight bandlimited shapes on one dial. Morph sweeps between them while the note is still sounding: the first source here whose timbre moves.",
-    heard: "brightness, and the movement itself through the spectral change over the sample.",
-    glyph:
-      `<path class="gl" d="M1 3.4 q2.3 -2.8 4.6 0 t4.6 0 t4.6 0"/>` +
-      `<path class="gl" d="M1 11.2 h2.6 v-3 h3.1 v3 h3.1 v-3 h3.1 v3 h2.9"/>` +
-      `<path class="gl-mark" d="M17.6 4.6 V9.4 M16.3 8.2 l1.3 1.4 l1.3 -1.4"/>`,
-    frag: () => ({ Wavetable: { table: "Saw", octave: 0, morph: 0.35, mod_depth: 0.3, modulation: "None" } }),
-  },
-  {
-    kind: "pluck", tag: "Pluck", name: "pluck", sort: "source", group: "sources",
-    // The slot drives the string's decay, not `brightness`: quiver only reads
-    // brightness on the trigger edge, so modulating it would do nothing you
-    // could hear between plucks. The rack prints this string on the mod jack,
-    // so it has to name the control the compiler actually cables.
-    ins: 0, modTarget: "decay", phi: "n_pluck",
-    tags: ["string", "karplus", "physical", "guitar", "harp", "mallet", "koto"],
-    blurb: "A string, modeled rather than sampled. Strike it and it rings: decay sets for how long, and brightness what the pick was made of.",
-    heard: "its decay and its brightness. It has no sustain to speak of, which the amp envelope’s shape can’t hide.",
-    glyph: `<path class="gl" d="M1 7 C2.4 0.8, 4 13.2, 5.6 7 C6.9 2.4, 8.2 11.6, 9.5 7 C10.6 3.8, 11.7 10.2, 12.8 7 C13.7 4.9, 14.6 9.1, 15.5 7 C16.3 5.6, 17.1 8.4, 17.9 7 L19 7"/>`,
-    frag: () => ({ Pluck: { octave: 0, damping: 0.45, brightness: 0.6, mod_depth: 0.3, modulation: "None" } }),
-  },
-  {
-    kind: "formant", tag: "Formant", name: "formant", sort: "source", group: "sources",
-    // quiver's `vowel` port is a CONTINUOUS position interpolated across
-    // A/E/I/O/U, not a five-way switch — which is why this earns a mod slot
-    // and why the model can hear it at all: a vowel sweep is a spectral
-    // movement, and spectral movement is what φ measures best.
-    ins: 0, modTarget: "vowel", phi: "n_formant",
-    tags: ["vowel", "voice", "vox", "throat", "talk", "choir", "ah", "oo"],
-    blurb: "A glottal pulse through five resonators. Sweep the vowel and it speaks (ah, eh, ee, oh, oo) without ever leaving the keyboard.",
-    heard: "as a moving centroid. The vowel itself is a formant pattern the model has no coordinate for; it hears the sweep, not the word.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M1 12 C2.4 12, 2.7 3.2, 4.1 3.2 C5.5 3.2, 5.8 12, 7.2 12 ` +
-      `C8.3 12, 8.6 5.8, 9.9 5.8 C11.2 5.8, 11.5 12, 12.8 12 ` +
-      `C13.8 12, 14.1 8, 15.3 8 C16.5 8, 16.8 12, 18 12 L19 12"/>`,
-    frag: () => ({ Formant: { vowel: 0.3, shift: 0.5, octave: 0, mod_depth: 0.3, modulation: "None" } }),
-  },
-  {
-    kind: "noise", tag: "Noise", name: "noise", sort: "source", group: "sources",
-    ins: 0, modTarget: null, phi: "n_noise",
-    tags: ["white", "pink", "hiss", "wind", "percussion", "air", "snare"],
-    blurb: "Every frequency at once: white is flat, and pink weighted toward the bottom. Filter it and it becomes wind, breath, or a snare.",
-    heard: "flatness, loudly. It is the one source φ can pick out on its own.",
-    glyph: `<path class="gl" d="M1 7 L2.3 2.6 L3.6 10.8 L4.9 4 L6.2 12 L7.5 3.4 L8.8 9.6 L10.1 2.4 L11.4 11.4 L12.7 4.6 L14 12.2 L15.3 3 L16.6 10 L17.9 4.4 L19 7.4"/>`,
-    frag: () => ({ Noise: { color: "White" } }),
-  },
-  {
-    // Plan-007 task 4. No `phi`: φ counts it for display (`n_audio_in`) and
-    // has no column for it, so the model has no lean on the module itself;
-    // it hears what the patch does to the clip. Adding it asks the browser
-    // for an input (`queueStruct` → audio-in.js).
-    kind: "audio_in", tag: "AudioIn", name: "audio in", sort: "source", group: "sources",
-    ins: 0, modTarget: null, phi: null,
-    tags: ["input", "mic", "microphone", "line", "interface", "guitar", "voice", "external", "effect"],
-    blurb: "Your own signal, from a microphone or an interface. Patch it into a filter or a delay to play through it, or into a follower to modulate with it.",
-    heard: "what the patch does to it, through the clip: your capture, or a built-in plucked phrase until there is one.",
-    glyph:
-      `<path class="gl-mark" d="M1 7 H4.5 M3 5.4 L4.6 7 L3 8.6"/>` +
-      `<path class="gl" d="M6.5 7 L7.6 4.2 L8.7 9.4 L9.8 2.8 L10.9 11 L12 5 L13.1 9 L14.2 3.8 L15.3 10.2 L16.4 5.8 L17.5 8.2 L19 7"/>`,
-    // Unity gain (`INPUT_GAIN_UNITY`, 24/36), the first input, both channels.
-    frag: () => ({ AudioIn: { input: 0, gain: 24 / 36, channel: "Both" } }),
-  },
-  {
-    // Plan-007 task 5, a player kind: the prior never draws it. Its played
-    // branch (`input`) follows the pitch and gate of what it listens to
-    // (`listen`, an AUDIO IN by default, so placing one asks for an input).
-    // Live, one voice tracks and the keys' voices follow it (LivePoly's
-    // lead). No `phi` column: φ counts it for display only.
-    kind: "track", tag: "Track", name: "track", sort: "combine", group: "dynamics",
-    ins: 2, inNames: ["play", "listen"], modTarget: null, phi: null, fields: ["input", "listen"],
-    tags: ["pitch", "tracker", "follow", "sing", "hum", "voice", "guitar", "input", "yin"],
-    blurb: "Plays its first chain from the pitch and the notes of what it listens to: sing or play into an AUDIO IN and the patch follows you.",
-    heard: "what the chain it plays does, at the pitches of the clip’s notes.",
-    glyph:
-      `<path class="gl-ghost" d="M1 10 q1.2 -5 2.4 0 t2.4 0 t2.4 0 t2.4 0 t2.4 0 t2.4 0 t2.4 0"/>` +
-      `<path class="gl" d="M1 11.5 H5 V7.5 H10 V4 H15 V7.5 H19"/>`,
-    frag: () => ({
-      Track: {
-        band: "mid", sensitivity: 0.5, dynamics: 0.5, input: SEED_VCO(),
-        listen: { AudioIn: { input: 0, gain: 24 / 36, channel: "Both" } },
-      },
-    }),
-  },
-  {
-    // Plan-007 task 6, a player kind. Its output is its recording, never its
-    // input: placed, it is silent until RECORD on its plate records what is
-    // patched into it (takes.js).
-    kind: "capture", tag: "Capture", name: "capture", sort: "proc", group: "space",
-    ins: 1, modTarget: null, phi: null,
-    tags: ["record", "sample", "loop", "resample", "take", "looper", "phrase", "input"],
-    blurb: "Records what is patched into it, up to four seconds, and plays the take from the keys: once, while held, or round and round.",
-    heard: "its take, played at the keys’ pitch. Until you record, it is silent.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M1 7 q1.4 -4 2.8 0 t2.8 0 t2.8 0"/>` +
-      `<path class="gl-mark" d="M12 3 V11 M14 4.5 L18 7 L14 9.5 Z"/>`,
-    frag: () => ({ Capture: { play: "once", input: SEED_VCO(), take: null } }),
-  },
-
-  // ---- shape: the nonlinearities ----
-  {
-    kind: "fold", tag: "Fold", name: "wavefolder", sort: "proc", group: "shape",
-    ins: 1, modTarget: "threshold", phi: "n_drive",
-    tags: ["fold", "west coast", "buchla", "metallic", "harmonics", "timbre"],
-    blurb: "Folds the peaks back on themselves at a threshold. Quiet in, nothing happens; loud in, a whole new harmonic series that grows with the level.",
-    heard: "brightness and roughness climbing together as it folds harder.",
-    glyph:
-      `<path class="gl-rule" d="M0 3.6 H20"/>` +
-      `<path class="gl" d="M1 12.4 L4.6 3.6 L6.6 7.8 L8.6 3.6 L11.4 12.4 L14.6 3.6 L16.6 7.8 L18.6 3.6"/>`,
-    frag: () => ({ Fold: { threshold: 0.5, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "distortion", tag: "Distortion", name: "distortion", sort: "proc", group: "shape",
-    ins: 1, modTarget: "drive", phi: "n_drive",
-    tags: ["drive", "overdrive", "saturation", "fuzz", "grit", "warm", "tube", "dirt"],
-    blurb: "Runs the signal into a wall. Soft rounds the peaks, hard clips them flat, tube leans on one side harder than the other.",
-    heard: "brightness and roughness. Tube mode also shifts the DC the voice then has to block.",
-    glyph:
-      `<path class="gl-rule" d="M1 13 L19 1"/>` +
-      `<path class="gl" d="M1 12.6 C5.4 12.4, 6.4 9.4, 10 7 C13.6 4.6, 14.6 1.7, 19 1.5"/>`,
-    frag: () => ({ Distortion: { drive: 0.45, tone: 0.5, mode: "Soft", mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "bitcrush", tag: "Bitcrush", name: "bitcrush", sort: "proc", group: "shape",
-    ins: 1, modTarget: "bits", phi: "n_drive",
-    tags: ["crush", "lo-fi", "digital", "8-bit", "aliasing", "sampler", "grit", "chiptune"],
-    blurb: "Throws away bits and sample rate. The sound of an early sampler running out of memory, and nothing like saturation, because the damage is quantization, not clipping.",
-    heard: "roughness and flatness. Its aliasing sits above where the model listens most.",
-    glyph: `<path class="gl" d="M1 10.6 h2.6 V8 h2.6 V5 h2.6 V3.4 h2.6 V5 h2.6 V8 h2.6 V10.6 h2"/>`,
-    frag: () => ({ Bitcrush: { bits: 0.55, downsample: 0.3, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  // ---- filter: a group of one, on purpose ----
-  {
-    kind: "filter", tag: "Filter", name: "filter", sort: "proc", group: "filter",
-    ins: 1, modTarget: "cutoff", phi: "n_filter",
-    tags: ["lowpass", "highpass", "bandpass", "ladder", "svf", "cutoff", "resonance", "303", "sweep"],
-    blurb: "The identity of a subtractive synth. Four modes on one module: three state-variable responses and a diode ladder that growls when you push it.",
-    heard: "brightness and rolloff, the coordinates φ measures best. Nothing you do here is invisible to the model.",
-    glyph: `<path class="gl" d="M1 5 H8.6 C10.6 5, 10.9 3, 12.1 3 C13.4 3, 13.7 7.2, 15.2 10 C16.4 12.3, 17.7 13, 19 13"/>`,
-    frag: () => ({ Filter: { kind: "SvfLp", cutoff: 0.6, resonance: 0.3, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  {
-    kind: "eq", tag: "Eq", name: "eq", sort: "proc", group: "filter",
-    ins: 1, modTarget: "mid", phi: "n_filter",
-    tags: ["tone", "tilt", "shelf", "bass", "treble", "boost", "cut", "presence"],
-    blurb: "Three bands of ±12 dB: a low shelf, a mid bell, and a high shelf. It arrives flat and does nothing until you move it: that is what a tone control is.",
-    heard: "directly, as brightness and rolloff. The most legible thing in the palette to the model.",
-    glyph: `<path class="gl" d="M1 4.6 H3.4 C5 4.6, 5.4 10.4, 7.6 10.4 C9.4 10.4, 10.2 10.4, 11.6 10.4 C13.6 10.4, 14 4.6, 16.2 4.6 H19"/>`,
-    frag: () => ({ Eq: { low: 0.5, mid: 0.5, high: 0.5, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  // ---- space: time and movement ----
-  {
-    kind: "delay", tag: "Delay", name: "delay", sort: "proc", group: "space",
-    ins: 1, modTarget: "time", phi: "n_time",
-    tags: ["echo", "repeat", "feedback", "tape", "slap", "dub", "flutter"],
-    blurb: "Repeats what it hears, quieter each time. Modulate the time and the repeats bend pitch: that is tape flutter.",
-    heard: "as a longer, more sustained sample. Its rhythm is not a coordinate φ has.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M1.6 12 V2.6 M6.4 12 V5.8 M11.2 12 V8.2 M16 12 V10.2"/>`,
-    // 0.35 is 14 ms — quiver maps time as 1 ms · 2000^cv, so the old default
-    // landed in comb-filter territory and read as a tone change, not an echo.
-    frag: () => ({ Delay: { time: 0.72, feedback: 0.35, mix: 0.35, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "chorus", tag: "Chorus", name: "chorus", sort: "proc", group: "space",
-    ins: 1, modTarget: "depth", phi: "n_mod_fx",
-    tags: ["ensemble", "width", "thicken", "detune", "shimmer", "80s", "stereo"],
-    blurb: "A copy of the signal drifting in and out of tune with itself. One voice becomes a section, and the two sides go different ways.",
-    heard: "as comb filtering, not as width: the model hears left and right summed, so it learns the artifact rather than the effect.",
-    glyph:
-      `<path class="gl-ghost" d="M1 7 q2.6 4.2 5.2 0 t5.2 0 t5.2 0"/>` +
-      `<path class="gl" d="M1 7 q2.2 -4.2 4.4 0 t4.4 0 t4.4 0 t4.4 0"/>`,
-    frag: () => ({ Chorus: { rate: 0.3, depth: 0.4, mix: 0.35, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "reverb", tag: "Reverb", name: "reverb", sort: "proc", group: "space",
-    ins: 1, modTarget: "size", phi: "n_reverb",
-    tags: ["room", "hall", "space", "tail", "ambient", "wash", "verb"],
-    blurb: "Puts the sound somewhere. Size is how far the walls are, and damping what they are made of. Modulate size and the room breathes.",
-    heard: "as a longer tail and a flatter spectrum. Its stereo depth is not measured.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M2 12 V2 M5 12 V6.4 M7.2 12 V8.6 M9.4 12 V7.4 M11.6 12 V9.6 M13.8 12 V8.8 M16 12 V10.4 M18.2 12 V9.9"/>`,
-    frag: () => ({ Reverb: { size: 0.5, damp: 0.5, mix: 0.3, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "phaser", tag: "Phaser", name: "phaser", sort: "proc", group: "space",
-    ins: 1, modTarget: "depth", phi: "n_mod_fx",
-    tags: ["sweep", "notch", "jet", "allpass", "swirl", "phase", "funk"],
-    blurb: "Allpass stages sweeping a comb of notches through the sound. Where a chorus blurs, a phaser carves, and the feedback knob is what makes it whistle.",
-    heard: "as a moving rolloff. Its notches are shallower than φ’s brightness coordinates resolve.",
-    // Drawn as a response curve on the same axis convention as `filter`, so
-    // SHAPE / FILTER / SPACE each read in their own domain and the phaser stops
-    // colliding with the chorus's two-waveform picture.
-    glyph: `<path class="gl" d="M1 4.4 H3.2 C4.2 4.4, 4.4 10.6, 5.4 10.6 C6.4 10.6, 6.6 4.4, 7.6 4.4 C8.8 4.4, 9 10.6, 10 10.6 C11 10.6, 11.2 4.4, 12.4 4.4 C13.6 4.4, 13.8 10.6, 14.8 10.6 C15.8 10.6, 16 4.4, 17.2 4.4 H19"/>`,
-    // feedback is bipolar: 0.5 is the zero crossing, i.e. no resonance at all,
-    // which is a phaser with its defining character switched off.
-    frag: () => ({ Phaser: { rate: 0.42, depth: 0.6, feedback: 0.78, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  {
-    kind: "flanger", tag: "Flanger", name: "flanger", sort: "proc", group: "space",
-    ins: 1, modTarget: "depth", phi: "n_mod_fx",
-    tags: ["jet", "whoosh", "comb", "sweep", "metallic", "tape", "swirl"],
-    blurb: "A copy of the signal delayed by a millisecond or two and swept. Where the phaser carves four notches, a flanger carves a whole harmonic comb: that is the jet-plane sound.",
-    heard: "as a moving rolloff, and only weakly: the comb’s teeth are finer than φ’s brightness coordinates resolve.",
-    // A dense comb — deliberately more teeth than the phaser's four, because
-    // that is exactly what separates them to anyone who is not already an
-    // expert, and the two sit in the same group.
-    glyph: `<path class="gl" d="M1 4.6 q1 5.6 2 0 t2 0 t2 0 t2 0 t2 0 t2 0 t2 0 t2 0 t2 0"/>`,
-    frag: () => ({ Flanger: { rate: 0.35, depth: 0.6, feedback: 0.62, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "granular", tag: "Granular", name: "granular", sort: "proc", group: "space",
-    ins: 1, modTarget: "position", phi: "n_time",
-    tags: ["grains", "cloud", "texture", "smear", "stretch", "shimmer", "blur"],
-    blurb: "Chops what it hears into short grains and sprays them back. Position picks where in the recent past to read from, density how many at once: a sound scattered and put back together.",
-    heard: "as a longer, flatter, less periodic sample. The scattering is exactly the kind of thing φ’s flatness coordinate is for.",
-    glyph:
-      `<path class="gl" d="M2 5 v2 M4 8.4 v2 M5.6 3.6 v2 M7.2 9.6 v2 M8.8 6 v2 M10.4 3.4 v2 ` +
-      `M12 8.6 v2 M13.6 5.4 v2 M15.2 10 v2 M16.8 6.8 v2 M18.4 4.4 v2"/>`,
-    frag: () => ({ Granular: { position: 0.5, size: 0.4, density: 0.6, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  // ---- motion: periodic movement applied to a whole chain ----
-  {
-    kind: "tremolo", tag: "Tremolo", name: "tremolo", sort: "proc", group: "motion",
-    ins: 1, modTarget: "depth", phi: "n_mod_fx",
-    tags: ["amplitude", "pulse", "throb", "chop", "surf", "helicopter", "am"],
-    blurb: "Level, moving on its own clock. Shape leans the LFO from a sine toward a triangle: a gentle swell at one end, a hard chop at the other.",
-    heard: "as movement in loudness over the sample rather than in timbre, one of the few things φ measures that has nothing to do with brightness.",
-    glyph:
-      `<path class="gl-ghost" d="M1 7 q2.5 5 5 0 t5 0 t5 0 t3 0"/>` +
-      `<path class="gl" d="M1 7 q2.5 -5 5 0 t5 0 t5 0 t3 0"/>`,
-    frag: () => ({ Tremolo: { rate: 0.4, depth: 0.5, shape: 0.0, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-  {
-    kind: "vibrato", tag: "Vibrato", name: "vibrato", sort: "proc", group: "motion",
-    ins: 1, modTarget: "depth", phi: "n_mod_fx",
-    tags: ["pitch", "wobble", "warble", "singer", "wow", "flutter", "tape"],
-    blurb: "Pitch, moving on its own clock, applied to a whole chain rather than one oscillator. Wet all the way, because a half-wet vibrato is a chorus.",
-    heard: "barely on its own. φ has no pitch coordinate; what reaches the model is the smearing a swept delay line leaves behind.",
-    // Lobes that widen and narrow: the wavelength itself is what moves.
-    glyph: `<path class="gl" d="M1 7 q0.7 -4.4 1.4 0 q0.9 4.4 1.8 0 q1.3 -4.4 2.6 0 q1.7 4.4 3.4 0 q1.3 -4.4 2.6 0 q0.9 4.4 1.8 0 q0.7 -4.4 1.4 0"/>`,
-    frag: () => ({ Vibrato: { rate: 0.45, depth: 0.25, mix: 1.0, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  {
-    kind: "shift", tag: "Shift", name: "pitch shift", sort: "proc", group: "motion",
-    ins: 1, modTarget: "shift", phi: "n_time",
-    tags: ["harmony", "transpose", "octave", "detune", "harmonizer", "semitone", "chipmunk"],
-    blurb: "Transposes what it hears without changing its speed, then blends the shifted copy back in. Set it to a third or a fifth and one note becomes an interval.",
-    heard: "as a brighter or darker copy layered over the original: φ measures the sum, and has no coordinate for the interval itself.",
-    glyph:
-      `<path class="gl-ghost" d="M1 10.5 q1.6 -3.4 3.2 0 t3.2 0 t3.2 0 t3.2 0 t3.2 0"/>` +
-      `<path class="gl" d="M1 4.2 q1.1 -3.4 2.2 0 t2.2 0 t2.2 0 t2.2 0 t2.2 0 t2.2 0 t2.2 0 t2.2 0"/>`,
-    frag: () => ({ Shift: { semis: 0.62, window: 0.5, mix: 0.5, mod_depth: 0.3, input: SEED_VCO(), modulation: "None" } }),
-  },
-
-  // ---- dynamics: level shaped by a second signal ----
-  // These are binary nodes like mix and ring mod, but the second child is a
-  // *control*, not something you hear — which is exactly why they get their own
-  // group rather than sitting in COMBINE.
-  {
-    kind: "comp", tag: "Comp", name: "compressor", sort: "combine", group: "dynamics",
-    ins: 2, inNames: ["in", "key"], modTarget: "threshold", phi: "n_dynamics", fields: ["input", "sidechain"],
-    tags: ["squash", "glue", "level", "sustain", "punch", "sidechain", "dynamics"],
-    blurb: "Turns down whatever passes a threshold, by the ratio you set. Feed its key input from another chain and it is a sidechain compressor.",
-    heard: "as a flatter, more sustained sample: φ’s crest and RMS coordinates read this one directly.",
-    glyph:
-      `<path class="gl-rule" d="M1 13 L19 1"/>` +
-      `<path class="gl" d="M1 13 L8.5 5.5 C10.2 4, 11.6 3.6, 13.6 3.3 L19 2.8"/>`,
-    frag: () => ({
-      Comp: { threshold: 0.4, ratio: 0.5, makeup: 0.4, mod_depth: 0.3, input: SEED_VCO(),
-              sidechain: SEED_VCO(), modulation: "None" },
-    }),
-  },
-  {
-    kind: "duck", tag: "Duck", name: "ducker", sort: "combine", group: "dynamics",
-    ins: 2, inNames: ["in", "key"], modTarget: "amount", phi: "n_dynamics", fields: ["input", "key"],
-    tags: ["sidechain", "pump", "breathe", "dip", "edm", "kick", "dance"],
-    blurb: "Pushes the signal down whenever its key input gets loud, and lets it swell back. The pumping that a pad does under a kick.",
-    heard: "as movement in loudness across the sample. The pumping is a real φ coordinate, unlike most rhythm.",
-    glyph:
-      `<path class="gl-mark" d="M4.2 12.6 V8"/>` +
-      `<path class="gl" d="M1 4.4 H3.6 L4.6 11.2 C6.6 11.2, 8.2 6, 11.2 4.9 C13.8 4.5, 16.2 4.4, 19 4.4"/>`,
-    frag: () => ({
-      Duck: { amount: 0.7, threshold: 0.4, release: 0.35, mod_depth: 0.3, input: SEED_VCO(),
-              key: MOD_BY_KIND.pluck.frag(), modulation: "None" },
-    }),
-  },
-  {
-    kind: "gate", tag: "Gate", name: "gate", sort: "combine", group: "dynamics",
-    ins: 2, inNames: ["in", "key"], modTarget: "threshold", phi: "n_dynamics", fields: ["input", "sidechain"],
-    tags: ["chop", "stutter", "rhythm", "tighten", "trance", "silence", "noise gate"],
-    blurb: "Passes the signal only while its key input is loud enough, and shuts otherwise. Key it from something rhythmic and a pad becomes a pattern.",
-    heard: "as a shorter, more transient sample. Chopping a drone changes almost every temporal coordinate at once.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M1.6 7.4 q0.7 -3.6 1.4 0 t1.4 0 t1.4 0 M9 7.4 q0.7 -3.6 1.4 0 t1.4 0 ` +
-      `M15.4 7.4 q0.7 -3.6 1.4 0 t1.4 0"/>`,
-    frag: () => ({
-      Gate: { threshold: 0.35, range: 0.7, release: 0.3, mod_depth: 0.3, input: SEED_VCO(),
-              sidechain: MOD_BY_KIND.pluck.frag(), modulation: "None" },
-    }),
-  },
-
-  // ---- combine: the branching sort ----
-  {
-    kind: "mix", tag: "Mix", name: "mix", sort: "combine", group: "combine",
-    ins: 2, modTarget: null, phi: null,
-    tags: ["blend", "crossfade", "layer", "two", "sum", "branch", "parallel"],
-    blurb: "Crossfades two chains into one, at equal power. This is how a patch branches: everything else here is a straight line.",
-    heard: "as whichever side you favor. The balance knob moves every audio coordinate at once.",
-    glyph: `<path class="gl" d="M1 2.8 L9.6 7 L19 7 M1 11.2 L9.6 7"/>`,
-    frag: () => ({
-      Mix: { balance: 0.5, a: SEED_VCO(), b: { Vco: { wave: "Triangle", octave: 0, detune: 0.5 } } },
-    }),
-  },
-  {
-    kind: "ringmod", tag: "RingMod", name: "ring mod", sort: "combine", group: "combine",
-    ins: 2, inNames: ["carrier", "mod"], modTarget: null, phi: "n_drive",
-    tags: ["am", "ring", "metallic", "bell", "inharmonic", "clang", "radio", "dalek"],
-    blurb: "Multiplies two chains together. What comes out is the sum and difference of their frequencies: inharmonic, so it reads as bell, metal, or radio rather than as a note.",
-    heard: "as a jump in roughness and flatness. There is no ring-mod coordinate: the model hears the spectrum it produces, not the operation.",
-    glyph:
-      `<path class="gl-rule" d="M1 7 q4.5 -5.6 9 0 t9 0"/>` +
-      `<path class="gl" d="M1 7 q1.5 -4 3 0 t3 0 t3 0 t3 0 t3 0 t3 0"/>`,
-    // `b` is a sine, and deliberately NOT at a whole-octave interval: at an
-    // exact octave the sum and difference tones land back on the harmonic
-    // series and the result is a timbre change, not the bell the blurb
-    // promises. detune 0.78 is +28 cents, enough to make it clang.
-    frag: () => ({
-      RingMod: { mix: 0.5, a: SEED_VCO(), b: { Vco: { wave: "Sine", octave: 1, detune: 0.78 } } },
-    }),
-  },
-
-  {
-    kind: "vocoder", tag: "Vocoder", name: "vocoder", sort: "combine", group: "combine",
-    ins: 2, inNames: ["carrier", "voice"], modTarget: "bands", phi: "n_filter", fields: ["carrier", "modulator"],
-    tags: ["talk", "robot", "vox", "speech", "choir", "formant", "daft"],
-    blurb: "Splits one chain into bands, measures how loud each is, and imposes that shape on another. The carrier supplies the pitch, the voice supplies the words.",
-    heard: "as the carrier’s brightness following the voice’s: a filter bank whose curve is drawn by a signal.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M2 12 V6.2 M4.4 12 V3.6 M6.8 12 V7.8 M9.2 12 V4.6 M11.6 12 V9.2 ` +
-      `M14 12 V5.2 M16.4 12 V8.2 M18.4 12 V6.6"/>` +
-      `<path class="gl-ghost" d="M1.6 7.4 C4 2.6, 7 9, 9.8 4.8 C12.8 2.2, 15.6 8.6, 18.8 6.2"/>`,
-    frag: () => ({
-      Vocoder: {
-        bands: 0.6, attack: 0.25, release: 0.3, mod_depth: 0.3,
-        carrier: { Supersaw: { octave: 0, detune: 0.35, mix: 0.5, mod_depth: 0.3, modulation: "None" } },
-        modulator: MOD_BY_KIND.formant.frag(),
-        modulation: "None",
-      },
-    }),
-  },
-
-  // ---- modulation ----
-  {
-    kind: "lfo", tag: "Lfo", name: "lfo", sort: "mod", group: "modulation",
-    ins: 0, modTarget: null, phi: "n_lfo",
-    tags: ["wobble", "sweep", "cycle", "vibrato", "tremolo", "slow", "movement"],
-    blurb: "A slow oscillator that never stops. Cabled anywhere, it makes that knob breathe on its own clock.",
-    heard: "as movement across the sample: φ measures how much things change, not what changed them.",
-    glyph: `<path class="gl" d="M1 10.6 L5.5 3.4 L10 10.6 L14.5 3.4 L19 10.6"/>`,
-    frag: () => ({ Lfo: { wave: "Triangle", rate: 0.4 } }),
-  },
-  {
-    kind: "env", tag: "Env", name: "mod env", sort: "mod", group: "modulation",
-    ins: 0, modTarget: null, phi: "n_env",
-    tags: ["envelope", "ad", "attack", "decay", "per note", "sweep", "pluck"],
-    blurb: "Fires once per note and decays. This is the classic filter sweep: the shape that makes a note sound plucked, bowed, or blown.",
-    heard: "clearly: it is the main thing shaping the sample’s spectral contour over time.",
-    glyph: `<path class="gl" d="M1 12 L5 2.4 L19 12"/>`,
-    frag: () => ({ Env: { attack: 0.2, decay: 0.5 } }),
-  },
-  {
-    kind: "rand", tag: "Rand", name: "s&h rand", sort: "mod", group: "modulation",
-    ins: 0, modTarget: null, phi: "n_rand",
-    tags: ["random", "sample and hold", "stepped", "wander", "burble", "chance", "glide"],
-    blurb: "Holds a new random value at every tick. Glide smooths the steps, which is the difference between a burble and a wander.",
-    heard: "as instability. Two takes of the same sound differ, which is itself a thing to like.",
-    glyph: `<path class="gl" d="M1 9 h3 V4 h3 V11.2 h3 V6 h3 V8.6 h3 V3.4 h2"/>`,
-    frag: () => ({ Rand: { rate: 0.4, glide: 0.0 } }),
-  },
-  {
-    kind: "follow", tag: "Follow", name: "follower", sort: "mod", group: "modulation",
-    ins: 0, modTarget: null, phi: "n_follow",
-    tags: ["envelope follower", "dynamic", "react", "duck", "auto", "responsive", "self"],
-    blurb: "Listens to what is already going into this module and turns its loudness into modulation. The patch starts responding to itself.",
-    heard: "as a coupling between loudness and timbre: φ sees the result, not the cause.",
-    glyph:
-      `<path class="gl-ghost" d="M2 7 L3 3.6 L4 10.4 L5 4.2 L6 10 L7 4.8 L8 9.6 L9 5.4 L10 9 L11 5.9 L12 8.4 L13 6.3 L14 8 L15 6.6 L16 7.6 L17 6.9 L18 7.3"/>` +
-      `<path class="gl" d="M1 12.4 C2.6 3, 3.4 2.6, 5.2 3.2 C8.6 4.2, 13 9.4, 19 11.8"/>`,
-    frag: () => ({ Follow: { sens: 0.5, release: 0.4 } }),
-  },
-  {
-    kind: "euclid", tag: "Euclid", name: "euclid", sort: "mod", modSort: "leaf", group: "modulation",
-    ins: 0, modTarget: null, phi: "n_mod_logic",
-    tags: ["rhythm", "pattern", "clock", "pulse", "gate", "steps", "polyrhythm", "tick"],
-    blurb: "Spreads a number of pulses as evenly as it can across a number of steps: the pattern behind most drum machines. Cabled to a cutoff, a pad starts playing a rhythm.",
-    heard: "as movement on a grid. φ has no coordinate for rhythm; what reaches the model is that the sample stops sitting still.",
-    glyph:
-      `<path class="gl-rule" d="M0 12 H20"/>` +
-      `<path class="gl" d="M1.4 12 V5 M6.2 12 V5 M11 12 V5 M15.8 12 V5"/>` +
-      `<path class="gl-ghost" d="M3.8 12 V8.6 M8.6 12 V8.6 M13.4 12 V8.6 M18.2 12 V8.6"/>`,
-    frag: () => ({ Euclid: { rate: 0.45, steps: 0.35, pulses: 0.4 } }),
-  },
-  {
-    kind: "steps", tag: "Steps", name: "steps", sort: "mod", modSort: "leaf", group: "modulation",
-    // Counted with s&h rand in φ (`StructFeatures::n_stepped`): to the ear
-    // both are a value that jumps on a clock.
-    ins: 0, modTarget: null, phi: "n_rand",
-    tags: ["sequence", "sequencer", "step", "steps", "pattern", "rhythm", "stepped", "bars", "melody", "marbles"],
-    blurb: "Plays a short pattern of values on its own clock: up to eight steps, each one a bar you draw. Cabled to a cutoff or a fold, the timbre gets a rhythm of its own.",
-    heard: "as stepped movement, counted with s&h rand because the ear hears both as a value that jumps on a clock. φ cannot tell which values you drew.",
-    glyph:
-      `<path class="gl-rule" d="M0 12.5 H20"/>` +
-      `<path class="gl" d="M2.5 12.5 V9 M7.5 12.5 V5.2 M12.5 12.5 V2 M17.5 12.5 V7.4"/>` +
-      `<path class="gl-ghost" d="M1 9 h3 L6 5.2 h3 L11 2 h3 L16 7.4 h3"/>`,
-    frag: () => ({
-      Steps: { rate: 0.6, length: 0.35, slew: 0.2, values: [0.0, 0.4, 1.0, 0.6, 0.2, 0.8, 0.3, 0.9] },
-    }),
-  },
-
-  // ---- CV shapers: these WRAP the modulator already in the slot ----
-  {
-    kind: "quantize", tag: "Op", name: "quantize", sort: "mod", modSort: "op", group: "cvshape", params: ["root", "scale"],
-    ins: 0, modTarget: null, phi: "n_mod_shape",
-    tags: ["scale", "snap", "notes", "melody", "musical", "key", "semitone", "minor"],
-    blurb: "Snaps whatever is driving it onto the notes of a scale. This is what turns a random voltage into a melody instead of a siren.",
-    heard: "as pitch content that lands on a key. φ measures the spectrum, not the interval, so what it sees is the sample becoming less smeared.",
-    glyph: `<path class="gl" d="M1 11 h2.6 V8.6 h2.6 V6.2 h2.6 V3.8 h2.6 V6.2 h2.6 V8.6 h2.6 V11 h2"/>`,
-    frag: () => ({ Op: { kind: "quantize", p0: 0.0, p1: 0.4, input: { Rand: { rate: 0.5, glide: 0.0 } } } }),
-  },
-  {
-    kind: "slew", tag: "Op", name: "slew", sort: "mod", modSort: "op", group: "cvshape", params: ["rise", "fall"],
-    ins: 0, modTarget: null, phi: "n_mod_shape",
-    tags: ["glide", "smooth", "portamento", "lag", "ramp", "soften", "sand"],
-    blurb: "Limits how fast its input can move, with separate times up and down. Every step becomes a ramp: the difference between a burble and a wander.",
-    heard: "as slower spectral movement. The steps it removes were the part φ noticed most.",
-    glyph:
-      `<path class="gl-ghost" d="M1 10.5 h4 V4 h5 V10.5 h4 V4 h5"/>` +
-      `<path class="gl" d="M1 10.5 h2.6 L6.4 4 h2.2 L11 10.5 h2.4 L16 4 h3"/>`,
-    frag: () => ({ Op: { kind: "slew", p0: 0.35, p1: 0.5, input: { Rand: { rate: 0.5, glide: 0.0 } } } }),
-  },
-  {
-    kind: "rectify", tag: "Op", name: "rectify", sort: "mod", modSort: "op", group: "cvshape", params: ["mode"],
-    ins: 0, modTarget: null, phi: "n_mod_shape",
-    tags: ["fold", "abs", "positive", "negative", "half", "double", "polarity"],
-    blurb: "Folds a modulator onto one side of zero. A triangle through it comes out at twice the rate; a bipolar source comes out only ever pushing one way.",
-    heard: "as a doubling of the modulation rate, or as a modulator that only ever adds.",
-    glyph:
-      `<path class="gl-rule" d="M0 7 H20"/>` +
-      `<path class="gl-ghost" d="M1 3.4 L5 10.6 L9 3.4 L13 10.6 L17 3.4"/>` +
-      `<path class="gl" d="M1 3.4 L3 7 L5 3.4 L7 7 L9 3.4 L11 7 L13 3.4 L15 7 L17 3.4"/>`,
-    frag: () => ({ Op: { kind: "rectify", p0: 0.5, p1: 0.0, input: { Lfo: { wave: "Triangle", rate: 0.4 } } } }),
-  },
-  {
-    kind: "hold", tag: "Op", name: "hold", sort: "mod", modSort: "op", group: "cvshape", params: ["rate"],
-    ins: 0, modTarget: null, phi: "n_mod_shape",
-    tags: ["sample and hold", "step", "freeze", "latch", "clock", "stair"],
-    blurb: "Samples whatever is driving it on a clock and holds that value until the next tick. Unlike s&h rand it samples a modulator you chose, not noise.",
-    heard: "as stepped rather than continuous movement.",
-    glyph:
-      `<path class="gl-ghost" d="M1 7 q2.2 -4 4.4 0 t4.4 0 t4.4 0 t4.4 0"/>` +
-      `<path class="gl" d="M1 8.6 h3 V4.4 h3 V6.6 h3 V10.4 h3 V6.6 h3 V4 h2"/>`,
-    frag: () => ({ Op: { kind: "hold", p0: 0.45, p1: 0.0, input: { Lfo: { wave: "Sine", rate: 0.5 } } } }),
-  },
-
-  // ---- CV combiners: two modulators in, one out ----
-  // Six variants of one shape, so they share a glyph vocabulary: the two
-  // inputs on the left, the decision on the right.
-  ...[
-    ["min", "min", "the lower of the two, sample by sample: whichever modulator is quieter wins",
-     `<path class="gl-ghost" d="M1 4 L9 4"/><path class="gl-ghost" d="M1 10 L9 10"/><path class="gl" d="M9 4 L11 10 L19 10"/>`,
-     ["low", "floor", "smaller", "whichever"]],
-    ["max", "max", "the higher of the two: the loudest modulator at each instant takes over",
-     `<path class="gl-ghost" d="M1 4 L9 4"/><path class="gl-ghost" d="M1 10 L9 10"/><path class="gl" d="M9 10 L11 4 L19 4"/>`,
-     ["high", "ceiling", "larger", "whichever"]],
-    ["and", "and", "high only while both are high: the overlap of two patterns",
-     `<path class="gl-ghost" d="M1 4 h5 v0 M1 10 h7"/><path class="gl" d="M6 11 h2 V4 h4 V11 h7"/>`,
-     ["both", "overlap", "gate", "logic", "intersect"]],
-    ["or", "or", "high while either is high: two patterns laid over each other",
-     `<path class="gl-ghost" d="M1 4 h4 M1 10 h6"/><path class="gl" d="M1 11 h3 V4 h5 V11 h2 V4 h4 V11 h4"/>`,
-     ["either", "union", "gate", "logic", "merge"]],
-    ["xor", "xor", "high while exactly one is: two rhythms that never land together",
-     `<path class="gl-ghost" d="M1 4 h4 M1 10 h6"/><path class="gl" d="M1 11 h3 V4 h3 V11 h3 V4 h3 V11 h6"/>`,
-     ["exclusive", "either but not both", "polyrhythm", "logic", "cross"]],
-    ["switch", "switch", "passes one or the other depending on which is winning: a hard cut between two modulators",
-     `<path class="gl-ghost" d="M1 4 h6 M1 10 h6"/><path class="gl" d="M7 4 L11 4 M7 10 L10 10 L11 4 M11 4 h8"/>`,
-     ["route", "select", "either", "punch", "swap"]],
-  ].map(([kind, name, what, glyph, tags]) => ({
-    kind, tag: "Pair", name, sort: "mod", modSort: "pair", group: "cvlogic",
-    ins: 0, modTarget: null, phi: "n_mod_logic",
-    tags: [...tags, "combine", "two"],
-    blurb: `Takes two modulators and gives back ${what}.`,
-    heard: "as a modulation shape φ has no name for: it sees only the movement that results.",
-    glyph,
-    // `a` is the modulator already in the slot when you place this; `b` is a
-    // second one it needs to be worth having, so it arrives with an LFO
-    // rather than an empty branch the grammar would fold away.
-    frag: () => ({
-      Pair: {
-        // `ModOp`/`PairOp` serialise snake_case, and the palette's own kind
-        // strings already are — capitalising here sent `"Min"` at an enum
-        // spelled `"min"`, which failed to deserialise and rejected the whole
-        // edit.
-        kind,
-        a: { Lfo: { wave: "Triangle", rate: 0.4 } },
-        b: { Lfo: { wave: "Sine", rate: 0.62 } },
-      },
-    }),
-  })),
-];
-
-const MOD_BY_KIND = Object.fromEntries(MODULES.map((m) => [m.kind, m]));
-// The mod envelope is the one module whose engine spellings differ: `ModKind`
-// serialises as `env` (what a structural edit sends) while `RackModule.kind`
-// reads `modenv` (what the rack draws). Both resolve to the same entry, so no
-// surface has to know which one it is holding.
-MOD_BY_KIND.modenv = MOD_BY_KIND.env;
-// `Op` and `Pair` are one serde tag each across ten palette entries, so a bare
-// tag lookup would resolve every quantizer to whichever shaper was declared
-// last. Those two go through `modEntry` instead, which reads the inner kind.
-const MOD_BY_TAG = Object.fromEntries(
-  MODULES.filter((m) => m.tag !== "Op" && m.tag !== "Pair").map((m) => [m.tag, m]),
-);
-
-/** The palette entry a modulation fragment came from, Op/Pair included. */
-function modEntry(frag) {
-  const tag = nodeTag(frag);
-  if (tag === "Op" || tag === "Pair") {
-    return MOD_BY_KIND[String(frag[tag].kind).toLowerCase()] || null;
-  }
-  return MOD_BY_TAG[tag] || null;
-}
-const SOURCE_TAGS = MODULES.filter((m) => m.sort === "source").map((m) => m.tag);
-
-/** The palette's sections, in signal-flow order — which is deliberately not the
- *  order the grammar's categoricals are in. Enum order is an append-only wire
- *  format; this is how a person builds a patch. */
-const NB_GROUPS = [
-  { id: "sources", label: "sources", amber: false, note: "where the sound starts" },
-  { id: "shape", label: "shape", amber: false, note: "what dirties it" },
-  { id: "filter", label: "filter", amber: false, note: "what takes away" },
-  { id: "space", label: "space", amber: false, note: "where it sits" },
-  { id: "motion", label: "motion", amber: false, note: "what makes it move" },
-  { id: "dynamics", label: "dynamics", amber: false, note: "what a second signal controls" },
-  { id: "combine", label: "combine", amber: false, note: "how chains meet" },
-  { id: "modulation", label: "modulation", amber: true, note: "what moves the knobs" },
-  { id: "cvshape", label: "shape cv", amber: true, note: "what bends a modulator" },
-  { id: "cvlogic", label: "combine cv", amber: true, note: "two modulators, one cable" },
-];
-
-/** Modules that can be inserted into a wire (everything but a source). */
-const PROC_KINDS = MODULES.filter((m) => m.sort === "proc" || m.sort === "combine").map((m) => m.kind);
-/** Modules that can only replace a node, never splice into one. */
-const SOURCE_KINDS = MODULES.filter((m) => m.sort === "source").map((m) => m.kind);
-/** Modulation sources, in the order the ⋯ menu offers them. */
-const MOD_KINDS = MODULES.filter((m) => m.sort === "mod").map((m) => m.kind);
-
-/** Display name for an engine `kind` string. */
-function kindName(kind) {
-  return MOD_BY_KIND[kind]?.name ?? kind;
-}
-
-/** Does the module at this rack kind carry a modulation slot? */
-function kindModTarget(kind) {
-  return MOD_BY_KIND[kind]?.modTarget ?? null;
-}
-
 // ---------- patch-tree JSON utils (serde externally-tagged AudioNode) ----------
-function nodeTag(n) {
-  return typeof n === "string" ? n : Object.keys(n)[0];
-}
-
-/** The serde field names holding a module's children, in `/0`, `/1` order.
- *  Binary nodes do not agree on them — a mixer has `a`/`b`, a ducker has
- *  `input`/`key`, a vocoder has `carrier`/`modulator` — so the walker reads
- *  them from the table rather than assuming. */
-function childFields(m) {
-  return m.fields || (m.ins === 2 ? ["a", "b"] : m.ins === 1 ? ["input"] : []);
-}
-
-function nodeChildrenJSON(n) {
-  const tag = nodeTag(n);
-  const v = n[tag];
-  const m = MOD_BY_TAG[tag];
-  if (!m || !v) return [];
-  return childFields(m).map((f) => v[f]).filter(Boolean);
-}
-
-/** The child indices in a trace key: `node/0/1` → `[0, 1]`. */
-function keyIndices(key) {
-  return key === "node" ? [] : key.slice(5).split("/").map(Number);
-}
-
 function nodeAtKey(key) {
   if (!wb.tree) return null;
   return nodeAtIn(wb.tree, key);
-}
-
-/** `nodeAtKey`, but against a tree you are *holding* rather than the bench's.
- *  Every rewrite works on a clone, so it needs the walk without the global. */
-function nodeAtIn(tree, key) {
-  let cur = tree.root;
-  for (const i of keyIndices(key)) {
-    const ch = nodeChildrenJSON(cur);
-    if (!ch[i]) return null;
-    cur = ch[i];
-  }
-  return cur;
-}
-
-/** Put `node` at `key`. The parent's serde field name comes from the module
- *  table for the same reason `nodeChildrenJSON` reads it there: the binaries
- *  do not agree on their field names (`a`/`b`, `input`/`key`,
- *  `carrier`/`modulator`), and guessing one silently writes a field the
- *  engine will not deserialize. */
-function setNodeAtIn(tree, key, node) {
-  const path = keyIndices(key);
-  if (path.length === 0) { tree.root = node; return true; }
-  let cur = tree.root;
-  for (let d = 0; d < path.length - 1; d++) {
-    cur = nodeChildrenJSON(cur)[path[d]];
-    if (!cur) return false;
-  }
-  const tag = nodeTag(cur);
-  const field = childFields(MOD_BY_TAG[tag] || {})[path[path.length - 1]];
-  if (!field || !cur[tag]) return false;
-  cur[tag][field] = node;
-  return true;
-}
-
-/** Every audio node in a tree, with the key it sits at *now*. */
-function walkTreeKeys(tree, visit) {
-  const rec = (n, key) => {
-    visit(n, key);
-    const tag = nodeTag(n);
-    const v = n[tag];
-    if (!v) return;
-    childFields(MOD_BY_TAG[tag] || {}).forEach((f, i) => {
-      if (v[f]) rec(v[f], `${key}/${i}`);
-    });
-  };
-  if (tree && tree.root) rec(tree.root, "node");
-}
-
-/** Where a set of *node objects* ended up, as keys. A rewrite moves subtrees
- *  by reference, so object identity is the only handle on "the same node"
- *  that survives one — keys are positions and the positions are what moved.
- *  (A real `uid` is WS-4 §6; this is what there is until then.) */
-function keysOfNodes(tree, nodes) {
-  const out = new Set();
-  if (!nodes || nodes.length === 0) return out;
-  walkTreeKeys(tree, (n, key) => { if (nodes.includes(n)) out.add(key); });
-  return out;
-}
-
-/** Is `k` the key `root`, or a key inside its subtree? This is the cycle test:
- *  the term is a tree, so a module cannot be plugged into itself or into
- *  anything it already feeds. */
-function keyInside(k, root) {
-  return k === root || k.startsWith(`${root}/`);
-}
-
-/** The key of the module a socket is drawn on: an input jack `node/0/1` hangs
- *  off the plate at `node/0`. The root's socket is the exception — the tree's
- *  root is `node` and the plate that carries its jack is the amp, whose rack
- *  key is `amp` and is not a trace address at all. */
-function socketOwnerKey(childKey) {
-  if (childKey === "node") return "amp";
-  const i = childKey.lastIndexOf("/");
-  return i < 0 ? childKey : childKey.slice(0, i);
 }
 
 function modAtKey(key) {
@@ -21007,10 +19082,6 @@ function modAtKey(key) {
   if (!MOD_BY_TAG[tag]?.modTarget) return null;
   const m = n[tag].modulation;
   return m === "None" ? null : m;
-}
-
-function subtreeSize(n) {
-  return 1 + nodeChildrenJSON(n).reduce((s, c) => s + subtreeSize(c), 0);
 }
 
 // ---------- held modules (unplugged chains, waiting to go back) ----------
@@ -23169,17 +21240,6 @@ function logPriceOutcome(p, accepted, key) {
   );
 }
 
-/** A shaper's fragment, with whatever is already in the slot as its input.
- *  Leaves, and shapers landing on an empty slot, keep their own defaults. */
-function wrapMod(m, existing) {
-  const frag = m.frag();
-  if (!existing || (m.modSort !== "op" && m.modSort !== "pair")) return frag;
-  const tag = nodeTag(frag);
-  if (tag === "Op") frag.Op.input = existing;
-  else if (tag === "Pair") frag.Pair.a = existing;
-  return frag;
-}
-
 /** A click on a lit socket while something is armed. */
 function nbSocketClick(jack) {
   if (!armed) return false;
@@ -24062,6 +22122,7 @@ function startWireDrag(spec, ev) {
   // accident. A drag that began in the node bank has no rack anchor: the chip
   // it came from really is at a fixed place on the screen.
   if ($("rack-svg").contains(ev.target)) wire.anchor = clientToRack(ev.clientX, ev.clientY);
+  edgePanFrom(ev.clientX, ev.clientY); // from here on it counts what it goes to
   redrawWireBand();
   document.addEventListener("pointermove", onWireMove);
   document.addEventListener("pointerup", onWireUp, { once: true });

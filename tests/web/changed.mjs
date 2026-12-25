@@ -38,6 +38,20 @@ const ROOT = join(HERE, "..", "..");
 export const MODULES = {
   "apps/web/perform.js": ["perform_", "pad_keys", "responsive"],
   "apps/web/patch.js": ["patch_"],
+  // Where a cable runs as a plate moves and as the patch changes, and what a
+  // modulation cable says.
+  "apps/web/cables.js": ["patch_cables", "patch_canvas", "patch_motion", "patch_truth", "patch_touch"],
+  // How big a plate is and where each stands, in every layout; the lanes of
+  // AUDIO IN and CAPTURE are drawn in the room it gives them.
+  "apps/web/layout.js": ["patch_canvas", "patch_fit", "patch_motion", "patch_camera", "patch_little_room", "patch_truth", "audio_in"],
+  // The patch's tree: every edit of its structure is made on one, and the
+  // count of what is left under the engine's ceilings is taken from it.
+  "apps/web/tree.js": ["patch_editing", "patch_catalog", "patch_cables", "patch_from_nothing", "patch_fit", "patch_truth"],
+  // What a knob reads as: on the rack and in PERFORM's hood, and with SYNC on.
+  "apps/web/knobs.js": ["patch_truth", "patch_cables", "patch_canvas", "patch_editing", "patch_keys", "perform_truth", "perform_fits", "perform_dials"],
+  // The module table: the catalog, the ⋯ menus, what an edit builds and what
+  // the rack prints on a jack.
+  "apps/web/modules.js": ["patch_catalog", "patch_editing", "patch_from_nothing", "patch_guess", "patch_model_view", "patch_truth"],
   "apps/web/taste.js": ["taste_"],
   "apps/web/taste-geom.js": ["taste_"],
   "apps/web/audio-in.js": ["audio_in"],
@@ -149,7 +163,7 @@ export const SECTIONS = [
   [/^the model view/, ["shell"]],
   [/taste|TASTE|^profile$/, ["taste"]],
   [
-    /^undo\/redo|workbench|bench|^layout$|freeform|FREEFORM|^touch$|readout flash|cable|differential flow|flow animation|mod-slot|MOTION|focus retention|CANVAS|level of detail|silkscreen|fits and moves|minimap|pointer and wheel|plate|auto-pan|frame changed|structural edits|^locks|tree rewrites|sockets|SOCKETS|structure menu|destructive verbs|floating menu|knob geometry|rack keyboard|MODULE TABLE|patch-tree|held modules|NODE BANK|AUDITION|catalog|CONNECTION GRAMMAR|PICK-MODE|wire drawing|SCOPE|scope|IMAGE EXPORT|^selection$|^fonts$|style inlining|PNG tEXt|^an open reaches the voices/,
+    /^undo\/redo|workbench|bench|freeform|FREEFORM|^touch$|readout flash|cable|differential flow|flow animation|MOTION|focus retention|CANVAS|level of detail|silkscreen|fits and moves|minimap|pointer and wheel|plate|auto-pan|frame changed|structural edits|^locks|tree rewrites|sockets|SOCKETS|structure menu|destructive verbs|floating menu|knob geometry|rack keyboard|patch-tree|held modules|NODE BANK|AUDITION|catalog|CONNECTION GRAMMAR|PICK-MODE|wire drawing|SCOPE|scope|IMAGE EXPORT|^selection$|^fonts$|style inlining|PNG tEXt|^an open reaches the voices/,
     ["patch"],
   ],
   [/^the levels$|^the face carried between the levels|^a sound taken up from the bank|toast|^next step$|job slot|^the films and the guide$|^⌘K|engine failing/, ["shell"]],
