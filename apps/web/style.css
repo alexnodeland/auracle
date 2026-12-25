@@ -7572,6 +7572,15 @@ html.xl-on .alarm { z-index: 62; }
 @media (max-width: 1399px) {
   .pt-headacts :is(.pt-words, kbd) { display: none; }
 }
+/* A glyph alone, under a finger: painted round and small, 44 px from the
+   next, so its ring (focused, or refused) is clear of its neighbors'. The
+   last one's room is past the row's end, and what it paints is at it. */
+@media (max-width: 1399px) and (pointer: coarse) {
+  .pt-headacts .btn, #pt-revert { width: var(--ctl-s); min-width: 0; padding: 0; margin-inline: calc((var(--reach) - var(--ctl-s)) / 2); }
+  .pt-headacts .btn::after, #pt-revert::after { inset: calc((var(--ctl-s) - var(--reach)) / 2 - 1px); }
+  .pt-headacts { margin-right: calc((var(--ctl-s) - var(--reach)) / 2); }
+  #pt-revert { margin-right: 0; }
+}
 /* ⚡ EVOLVE FROM THIS and its ▾: one control, amber, the model's act. */
 .pt-evolve { position: relative; display: inline-flex; align-items: stretch; }
 .pt-evolve #rack-evolve { border-top-right-radius: 0; border-bottom-right-radius: 0; }
@@ -8588,13 +8597,20 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    has room for four figures. */
 @media (max-width: 439px) {
   .brand .word { display: none; }
-  /* The film's note, open: until it folds, TAUGHT's number stands aside and
-     its link is over the empty end of the wordmark's box, so its × is clear of
-     the sound in hand and a finger's width from the link. */
+  /* The film's link is its mark alone, which its title and its hidden word
+     name: "film" was cut to "f". Its note, open, is over the empty end of the
+     wordmark's box, and the bar is set closer until it folds: its × is a
+     finger's width from the link and clear of the sound in hand. */
+  .fc-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .fc-link { min-width: var(--ctl-s); justify-content: center; flex: none; }
+  .menubar:has(.film-chip.open) { gap: var(--s1); }
+  .film-chip.open { flex: none; margin-left: calc(-1 * var(--s6)); }
+  .fc-close { margin-inline: 14px var(--s1); } /* token-exempt: a finger's 44 px, less half of each and the gap */
+}
+/* Under 375 px four 44 px controls, the pill and the note leave TAUGHT's
+   number no room: it stands aside while the note is open, 15 s at most. */
+@media (max-width: 374px) {
   .menubar:has(.film-chip.open) .taught { display: none; }
-  .film-chip.open { margin-left: calc(-1 * var(--s5)); }
-  .film-chip.open .fc-link { min-width: 32px; justify-content: center; }
-  .fc-close { margin-left: var(--s3); }
 }
 @media (max-width: 380px) and (min-height: 501px) {
   /* Each column at least its name's width, the rest shared: LEARNING is the
@@ -8728,6 +8744,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-evolve { min-width: 0; flex: 0 1 auto; }
   .pt-evolve #rack-evolve { white-space: normal; text-wrap: balance; padding-block: 0; }
   .pt-evolve #rack-evolve { padding-left: var(--s2); padding-right: var(--s2); letter-spacing: 0.06em; }
+  /* A new patch's row has two more acts: closer letters keep ⚡'s words on one
+     line at 375 px. */
+  .pt-headacts:has(#patch-back) #rack-evolve { padding-inline: var(--s1); letter-spacing: 0; }
   .pt-sub { flex-wrap: wrap; row-gap: 0; }
   #view-patch .pt-sub .subject-meta { white-space: normal; overflow: visible; text-overflow: clip; }
   /* UNDER THE HOOD's rows, in the controls' own scroll here. */

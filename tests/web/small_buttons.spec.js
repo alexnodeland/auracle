@@ -12,6 +12,9 @@
 // - Its middle is 44 px or more from its nearest neighbor's, and no finger's
 //   room of one lies over another control.
 // - Its Close closes it (the comparison's in bank_lineage.spec.js).
+// - Its ring, focused or refused, is clear of the next one's and of the edit
+//   bar's edge; and what gave it that room lost nothing: ⚡'s words are on one
+//   line, no word in the menu bar is cut, and TAUGHT's number stays.
 //
 // parts.spec.js holds the parts themselves, on the page that shows them all,
 // under a mouse too, where a part answers only where it is painted.
@@ -80,6 +83,13 @@ const SMALL = () => {
   return { seen: small.map((e) => e.id || [...e.classList].filter((c) => !/^(btn|text|caps|fold|close)$/.test(c)).join(".")), wrong };
 };
 
+/** How many lines `q`'s words are drawn on. */
+const linesOf = (page, q) => page.locator(q).evaluate((e) => {
+  const words = document.createRange();
+  words.selectNodeContents(e);
+  return new Set([...words.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.bottom / 4))).size;
+});
+
 for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0, 2), ...SCREENS["a phone on its side"].sizes]) {
   test.describe(`on a phone, ${width} × ${height}`, () => {
     test.use({ ...TOUCH, viewport: { width, height } });
@@ -115,6 +125,11 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await page.locator("#film-chip").evaluate((c) => { c.classList.remove("hidden"); c.classList.add("open"); c.querySelector("#fc-text").textContent = "take the tour · 2:31"; });
       await look("the film's note", "fc-close");
       expect(await page.evaluate(() => document.querySelector(".inhand").getBoundingClientRect().left - document.getElementById("fc-close").getBoundingClientRect().right), "its × clear of the sound in hand").toBeGreaterThan(0);
+      expect(await page.evaluate(() => {
+        const [word, last] = [document.getElementById("fc-text"), document.getElementById("cmdk-btn").getBoundingClientRect()];
+        const drawn = word.getBoundingClientRect().width > 1;
+        return { cut: drawn && word.scrollWidth > word.clientWidth, taught: document.querySelector(".taught").getClientRects().length > 0, past: last.right > innerWidth };
+      }), "the menu bar beside the film's note").toEqual({ cut: false, taught: true, past: false });
       await press("#fc-close");
       await expect(page.locator("#film-chip")).not.toHaveClass(/\bopen\b/);
       await page.locator("#film-chip").evaluate((c) => c.classList.add("hidden"));
@@ -174,6 +189,10 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await expect(page.locator("#pt-editbar")).toBeVisible();
       await expect(page.locator("#rack-commit")).toBeEnabled();
       await look("an edit", "rack-commit", "pt-revert", "pt-add", "pt-how");
+      expect(await page.evaluate(() => {
+        const bar = document.getElementById("pt-editbar").getBoundingClientRect();
+        return Math.min(...["rack-commit", "pt-revert"].map((id) => document.getElementById(id).getBoundingClientRect()).flatMap((b) => [b.top - bar.top, bar.bottom - b.bottom, bar.right - b.right])) - 1; // its border
+      }), "a ring in the edit bar, from its edge").toBeGreaterThanOrEqual(2);
       await press("#pt-add");
       await expect(page.locator("#nodebank")).toBeVisible();
       await look("the catalog", "nb-collapse");
@@ -199,6 +218,11 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await expect(page.locator("#nodebank")).toBeVisible();
       await press("#nb-collapse");
       await look("a new patch", "pt-add", "patch-clear", "patch-back", "pt-how");
+      expect(await linesOf(page, "#rack-evolve"), "the lines of EVOLVE FROM THIS").toBe(1);
+      expect(await page.evaluate(() => {
+        const boxes = ["pt-evolve-more", "pt-add", "patch-clear", "patch-back", "pt-how"].map((id) => document.getElementById(id).getBoundingClientRect());
+        return Math.min(...boxes.slice(1).map((b, i) => b.left - boxes[i].right));
+      }), "two rings side by side, each 4 px past its button").toBeGreaterThanOrEqual(8);
       await press("#patch-back");
 
       await goLevel(page, "evolve");

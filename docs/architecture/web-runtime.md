@@ -1096,8 +1096,10 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   the foot. The line and the foot have an opaque ground, and the rack is cut between them, so their words can never be drawn
   over a module's name (#656). Their heights (`--pt-line`, `--pt-foot`) are
   the screen's, never what they say, so the rack holds still when a guess
-  lands, the model view comes up or a module is picked up. On a phone on its
-  side it holds still as the edit bar comes too: beside the subtitle where the
+  lands, the model view comes up or a module is picked up. On a desk and a
+  tablet it holds still as the edit bar comes too, which takes 32 px of its 36
+  from the line it is on: a frame that changes height is fitted again. So it
+  does on a phone on its side: beside the subtitle where the
   head has that row, and where it has none (a small phone, or the keys up)
   `holdWell` keeps the well's height and scrolls the level by what the head
   grew, and again when the page or the keys' drawer changes size and as PATCH

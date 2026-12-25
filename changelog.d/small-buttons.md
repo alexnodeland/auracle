@@ -16,3 +16,5 @@
 - **The edit bar fits a small phone,** where its last button ran off the
   screen, and a new patch's ＋ no longer stands on the arrow beside *EVOLVE
   FROM THIS*.
+- **On a tablet the first edit leaves the patch where it was.** The edit bar
+  made the patch's frame shorter as it came up, and the view was fitted again.
