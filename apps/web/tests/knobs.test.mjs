@@ -57,6 +57,8 @@ test("one site is two knobs where two modules have it, and a filter's resonance 
 
 test("a count reads as what it counts", () => {
   assert.deepEqual(reads("esteps", ENDS, "euclid"), ["4 steps", "10 steps", "16 steps"]);
+  // Counted up to the one it has reached, as the engine counts, not to the nearest.
+  assert.deepEqual(reads("esteps", [0.045, 0.958], "euclid"), ["4 steps", "16 steps"]);
   assert.deepEqual(reads("bands", ENDS, "vocoder"), ["4 bands", "10 bands", "16 bands"]);
   assert.deepEqual(reads("bits", [0, 1], "bitcrush"), ["1.0 bit", "16.0 bit"]);
   assert.deepEqual(reads("ratio", [0, 1], "comp"), ["1.0:1", "20.0:1"]);
