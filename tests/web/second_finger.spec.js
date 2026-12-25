@@ -10,7 +10,8 @@
 //
 // - On PERFORM, PATCH and EVOLVE, with a key held, a second finger's tap does
 //   what a tap alone does, once; and the held note is heard throughout, read
-//   at the page's output every 20 ms, until its own finger lifts.
+//   at the page's output every 20 ms, until its own finger lifts. PATCH's
+//   menu closes on the next press elsewhere, as it does for one finger.
 // - Offer and Take, pads that act as the finger lands, do so too, and the
 //   note goes on through both.
 // - Two buttons pressed at once both answer, whichever finger lifts first.
@@ -79,7 +80,11 @@ async function open(page, app, level) {
     async down(id, what, at) { on.set(id, { ...(await middle(what, at)), id }); await send("touchStart", [...on.values()]); },
     async move(id, dx, dy) { const p = on.get(id); on.set(id, { ...p, x: p.x + dx, y: p.y + dy }); await send("touchMove", [...on.values()]); },
     async up(id) { const p = on.get(id); on.delete(id); await send("touchEnd", on.size ? [p] : []); },
-    async tap(id, what) { await finger.down(id, what); await finger.up(id); },
+    // Both ends sent at once: a page slow to answer the first can't make it a long press.
+    async tap(id, what) {
+      const p = { ...(await middle(what)), id }, held = [...on.values()];
+      await Promise.all([send("touchStart", [...held, p]), send("touchEnd", held.length ? [p] : [])]);
+    },
   };
   const mark = () => page.evaluate(() => { window.__since = performance.now(); });
   return {
@@ -122,7 +127,13 @@ for (const [size, viewport] of SIZES) {
         await s.finger.tap(2, page.locator("#oct-up"));
         await expect(page.locator("#oct-label")).toHaveText("C5");
         expect(await s.quietest()).toBeGreaterThan(HEARD);
-        await expect.poll(s.clicks).toEqual(["ours", "ours"]);
+        // A menu just opened outlasts a press for 350 ms, one finger's too.
+        await s.mark();
+        expect(await s.quietest()).toBeGreaterThan(HEARD);
+        await s.finger.tap(2, page.locator("#oct-down"));
+        await expect(page.locator("#oct-label")).toHaveText("C4");
+        await expect(page.locator(".ctx-menu"), "a menu closes on a press elsewhere").toBeHidden();
+        await expect.poll(s.clicks).toEqual(["ours", "ours", "ours"]);
         await s.finger.up(1);
         await s.silent();
       });
@@ -208,6 +219,17 @@ for (const [size, viewport] of SIZES) {
       await s.finger.tap(2, card);
       await expect(page.locator("#duel-b")).toHaveClass(/live-sel/);
       await expect.poll(s.clicks).toEqual(["ours"]);
+    });
+
+    test(`with MODEL held down on ${size}, a card answers a second finger, and the model view goes with the first`, async ({ page, app }) => {
+      const s = await open(page, app, "evolve"), body = page.locator("body");
+      await s.finger.down(1, page.locator("#model-btn"));
+      await expect(body).toHaveClass(/model-view/);
+      await s.finger.tap(2, page.locator("#face-b"));
+      await expect(page.locator("#duel-b")).toHaveClass(/live-sel/);
+      await expect(body).toHaveClass(/model-view/);
+      await s.finger.up(1);
+      await expect(body).not.toHaveClass(/model-view/);
     });
 
     test(`a tap by itself on ${size} is still the browser's one click`, async ({ page, app }) => {

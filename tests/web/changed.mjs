@@ -91,7 +91,7 @@ export const MODULES = {
   // How much of the keybed a touch screen shows, a white key a finger wide.
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
   // A finger's press beside another finger, and the click a tap has answered.
-  "apps/web/taps.js": ["second_finger", "keys_touch", "perform_touch", "touch_gestures", "patch_touch"],
+  "apps/web/taps.js": ["second_finger", "keys_touch", "perform_touch", "touch_gestures", "patch_touch", "patch_camera", "shell_zoom", "bank_swipe", "parts"],
   // The parts the screens' controls are to be made of, on their own page: no
   // screen loads them yet.
   "apps/web/parts.js": ["parts"],

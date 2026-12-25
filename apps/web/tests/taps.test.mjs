@@ -24,6 +24,7 @@ test("a finger beside another presses, unless it moved, held, was taken, or may 
     ["a button whose other finger has pressed it", { answered: true }, [key], false],
     ["a card beside a held key", { control: null }, [key], true],
     ["a card held long: the model view's", { control: null, ms: 600 }, [key], false],
+    ["a card beside a finger on a button, MODEL held down", { control: null }, [finger()], true],
     ["a card beside a finger at rest: a pinch that never began", { control: null }, [rest()], false],
     ["a module's ⋯ beside a held key", { control: null, pinched: true }, [key], true],
     ["a module's ⋯ beside a finger on the rack", { control: null, pinched: true }, [finger({ taken, pinched: true })], false],

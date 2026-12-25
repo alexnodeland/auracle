@@ -23,11 +23,11 @@ const PINCHED = "#rack-scroll";
  *  hold, or where something took the press for itself (a key, a pad, a dial:
  *  each prevents its pointerdown, or its touchstart). And not where it may be
  *  half of a scroll or a pinch: another finger that nothing took has moved,
- *  or rests with this one on what isn't a control. */
+ *  or both rest on what isn't a control. */
 export function presses(f) {
   const beside = [...f.beside];
   if (!beside.length || f.moved || f.taken() || f.answered || (f.ms > HOLD_MS && !f.control)) return false;
-  return !beside.some((o) => (o.pinched && f.pinched) || (!o.taken() && (o.moved || !f.control)));
+  return !beside.some((o) => (o.pinched && f.pinched) || (!o.taken() && (o.moved || !(f.control || o.control))));
 }
 
 /** Send a tap's click where another finger keeps the browser from it. */
