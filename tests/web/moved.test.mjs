@@ -193,6 +193,8 @@ test("a name handed over as another thing than main.js read is a fault", () => {
     assert.match(r.faults.join("\n"), says, report(r));
     assert.equal(clean(r), false);
   }
+  // What main.js never had there is new, whatever main.js has by that name.
+  assert.deepEqual(part({ hand: "note, held: () => held, take: () => 1", body: "on += host.take(); return host.held() ? host.note(id, on) : { held: host.held() };" }).faults, []);
   // A name it does without is no fault, unless main.js had it there.
   assert.deepEqual(part({ frame: "const now = host.now ?? Date.now; host.ready?.();" }).faults, []);
   assert.match(part({ hand: "note", body: asks.replaceAll("host.held", "host.held?.()") }).faults.join("\n"), /doesn't hand createHold `held`/);
@@ -210,7 +212,7 @@ test("what main.js takes from a part is returned, is what left, and is no copy o
     [{ give: "hold: () => hold, on: () => on" }, /reads `hold`, which createHold returns as a function that gives it/],
     [{ take: "let { hold, on } = ", more: "function off() { on = 0; }" }, /main\.js:7 gives `on` a value, and it is createHold's/],
     [{ take: "const keys = ", use: "document.title = keys.hold(1) + keys.on();", more: "keys.on = 0;" }, /gives `keys\.on` a value/],
-    [{ take: "let on = 0;\nconst { hold } = ", use: still }, /main\.js still declares `on`, and createHold \(hold\.js\) has one of its own/],
+    [{ take: "let on = 0;\nconst { hold } = ", use: still }, /`on` was main\.js's, and is another one there/],
     [{ give: "..." + "all" }, /what createHold returns isn't written out/],
   ]) assert.match(part(way).faults.join("\n"), says, report(part(way)));
 });
@@ -314,6 +316,14 @@ test("a name that is there and is another thing is a fault: a file's own by that
   // Moved on from the file main.js had it from, as it was, it is the same.
   const here = plates("num.js").with(0, "export const clamp = (v) => v;");
   assert.equal(now(["import { box, PLATE, FOOT, clamp } from \"./plates.js\";"], here), "");
+});
+
+test("what main.js had from a third file is the same beside what moved, with other words above it, and not with another value", () => {
+  const was = { "main.js": ["import { H } from \"./lane.js\";", "export function box(n) { return n * H; }", "document.title = box(2);"], "lane.js": ["/** The lane. */", "export const H = 66;"] };
+  const beside = (...h) => run(was, { "main.js": ["import { box } from \"./layout.js\";", "document.title = box(2);"], "lane.js": ["export const K = 1;"], "layout.js": [...h, "export function box(n) { return n * H; }"] });
+  assert.deepEqual(beside("/** The lane. */", "export const H = 66;").faults, []);
+  assert.deepEqual(beside("/** Another file's lane. */", "export const H = 66;").faults, []);
+  assert.match(beside("/** The lane. */", "export const H = 60;").faults.join(), /`H` was main\.js's, and is another one there/);
 });
 
 test("a name main.js still gives a value after it left is a fault: an import can't be given one", () => {
@@ -528,10 +538,6 @@ test("from git: two commits, or the files as they are; 0 for a move, 1 for more,
     assert.match(said.at(-1), /2 arrived, 2 of them unchanged/);
     put({ "ink.js": INK.map((l) => l.replace("+ name", "+ 1")) });
     assert.equal(go(base), 1);
-    assert.equal(go("--pr", base), 0, "in a PR's run what changed on the way is only said");
-    put({ "ink.js": INK.map((l) => l.replace("export ", "")) });
-    assert.equal(go("--pr", base), 1, "and what can't be right is a failure");
-    put({ "ink.js": INK });
     assert.equal(go(base, "HEAD"), 0, "a commit is read, not the files");
     assert.equal(go("--from", "apps/web/ink.js", "HEAD"), 0, "and any script can be the one things leave");
     assert.throws(() => go("nosuch"));

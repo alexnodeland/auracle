@@ -5,10 +5,6 @@
 //   node moved.mjs [base] [head]     base: where this branch left origin/main;
 //                                    head: the files as they are now
 //   node moved.mjs --from apps/web/perform.js [base] [head]
-//   node moved.mjs --pr [base] [head]   the same report; what a PR took out or
-//                                    changed on the way is said, and it exits
-//                                    1 only for what can't be right (WRONG)
-//
 // What left is every statement at main.js's top level that it no longer has:
 // a declaration, or one that only does something (a listener, a loop, a
 // call). Each is looked for in the app's other scripts, at any depth, since a
@@ -44,8 +40,8 @@
 //   - a name is there, and is another thing: taken from a file that has its
 //     own by that name, or under another's name, here or in main.js's list;
 //   - main.js still uses a name that left, and has nothing by it, or gives it
-//     a value, which an import can't be given and a part would not hear of; or
-//     it still declares a variable that a part now has as well;
+//     a value, which an import can't be given and a part would not hear of;
+//     or it still declares a variable that what moved now has beside it;
 //   - a part asks its host for a name main.js doesn't hand it, or is handed
 //     another thing by that name, the value it had then of one that goes on
 //     changing, a function where the value was read, or a call that drops
@@ -62,6 +58,8 @@
 //   - what a list that isn't written out in the call has, what is asked of a
 //     host passed on whole, or what one part takes from another it is handed
 //     (`host.perform().x`).
+//   - who changes what is in an object (`perf.bpm = 90`): handed over it is
+//     the same object, so the code goes on working, with two owners.
 //   - that a name handed over as it is has a value by then: `const x` further
 //     down has none, and the start fails.
 //   - what now runs earlier or later than the rest of main.js did. The
@@ -595,13 +593,10 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
   })));
   const rest = [];
   const faults = [];
-  // In what arrived changed (`m`), a name may be another by intent.
-  const meant = new Set();
-  const fault = (text, m) => {
-    if (m?.differences.length) meant.add(text);
-    return faults.includes(text) || faults.push(text);
-  };
+  const fault = (text) => faults.includes(text) || faults.push(text);
   const say = (u) => (u.says ??= plain(u).map((x) => x.v).join(" "));
+  // The same thing by its code, whatever is said about it.
+  const same = (u, v) => [u, v].map((x) => plain(x).flatMap((i) => (i.comment ? [] : i.v)).join(" ")).every((x, _, all) => x === all[0]);
   const wasAs = new Map(); // a statement there is now → the one it was
 
   /** Pairs what a file had with what it has: the same as it was, then by
@@ -684,27 +679,27 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
   lost.sort((x, y) => x.range[0] - y.range[0]);
 
   // What each name main.js had is, where the code that uses it now is.
-  const isExported = ({ import: file, key, live }, who, m) => {
+  const isExported = ({ import: file, key, live }, who) => {
     const src = file && at(after, `${APP}${file}`);
-    if (!src) return fault(`${who} asks for ${file ?? "a file"} that is not there`, m);
+    if (!src) return fault(`${who} asks for ${file ?? "a file"} that is not there`);
     if (key === "*") return undefined;
     const names = exportsOf(src);
-    if (!names.has(key)) return fault(`${who} takes \`${key}\` from ${file}, which exports no such name`, m);
-    if (!live && changes(src, names.get(key))) fault(`${who} takes \`${key}\` from ${file} once, and ${file} goes on changing it`, m);
+    if (!names.has(key)) return fault(`${who} takes \`${key}\` from ${file}, which exports no such name`);
+    if (!live && changes(src, names.get(key))) fault(`${who} takes \`${key}\` from ${file} once, and ${file} goes on changing it`);
     return undefined;
   };
   // Is what a name now comes from what main.js had by it? What left is where
   // it arrived; what main.js had from a file is that file's, or was moved on
   // from it as it was.
-  const isSame = ({ import: file, key }, name, who, m) => {
+  const isSame = ({ import: file, key }, name, who) => {
     const src = file && at(after, `${APP}${file}`);
     if (!src || key === "*" || !exportsOf(src).has(key)) return undefined; // said already, or a whole module
     const is = exported(src, key);
     const left = moved.find((m) => m.was.names.includes(name) && !m.was.list);
-    if (left) return is === left.now || fault(`${who}: \`${name}\` is \`${key}\` of ${file}, and what left ${short(from)} is in ${short(left.now.src.file)}`, m);
+    if (left) return is === left.now || fault(`${who}: \`${name}\` is \`${key}\` of ${file}, and what left ${short(from)} is in ${short(left.now.src.file)}`);
     const { o, had } = hadFrom(name);
     if (!o || (o.import === file && o.key === key)) return undefined;
-    return (had && is && say(had) === say(is)) || fault(`${who}: \`${name}\` is \`${key}\` of ${file}, and was \`${o.key}\` of ${o.import}`, m);
+    return (had && is && same(had, is)) || fault(`${who}: \`${name}\` is \`${key}\` of ${file}, and was \`${o.key}\` of ${o.import}`);
   };
   /** What main.js had a name from, where that was another file: which, and the
    *  statement there that declares it. */
@@ -716,7 +711,7 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
   for (const m of moved) {
     const [a, b] = [m.was, m.now];
     const who = `${label(b)} (${b.src.file}:${b.line})`;
-    for (const name of m.sets) fault(`${who} sets \`host.${name}\`: what it changes has an owner, who is told what happened (ADR-030 rule 3)`, m);
+    for (const name of m.sets) fault(`${who} sets \`host.${name}\`: what it changes has an owner, who is told what happened (ADR-030 rule 3)`);
     const used = new Map(); // a name in it that was main.js's → was it given a value there?
     for (const r of a.src.refs.values()) {
       if (!within(a, r.identifier) || !isMains(a.src, r.identifier.range[0]) || a.names.includes(r.identifier.name)) continue;
@@ -734,28 +729,28 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
         // It was the page's (`document`), or it is new here: only the first
         // can have changed its meaning without a word changing.
         const wasPages = [...a.src.refs.values()].some((x) => x.identifier.name === name && within(a, x.identifier) && !x.resolved?.defs[0]);
-        if (wasPages && v?.defs[0]) fault(`${who}: \`${name}\` was the page's, and is ${b.src.file}'s own there`, m);
+        if (wasPages && v?.defs[0]) fault(`${who}: \`${name}\` was the page's, and is ${b.src.file}'s own there`);
         continue;
       }
       if (!v?.defs[0]) {
-        fault(`${who}: \`${name}\` was ${short(from)}'s, and nothing there has that name`, m);
+        fault(`${who}: \`${name}\` was ${short(from)}'s, and nothing there has that name`);
         continue;
       }
       const o = origin(b.src, v);
       if (o.import !== undefined) {
         m.imports.set(name, o.import);
-        isExported(o, who, m);
-        isSame(o, name, who, m);
-        if (used.get(name)) fault(`${who} gives \`${name}\` a value, and it is imported`, m);
+        isExported(o, who);
+        isSame(o, name, who);
+        if (used.get(name)) fault(`${who} gives \`${name}\` a value, and it is imported`);
       } else if (o.host) {
         m.through.add(name);
-        if (used.get(name)) fault(`${who} gives \`${name}\` a value, and it is its own copy of the host's`, m);
+        if (used.get(name)) fault(`${who} gives \`${name}\` a value, and it is its own copy of the host's`);
       } else if (![...arrived].some((x) => x.src === b.src && x.names.includes(name) && within(x, v.defs[0].name))) {
         // Beside it is what main.js had from a file: this one, or as it was.
         const { had } = hadFrom(name);
         const is = b.src.top.find((x) => within(x, v.defs[0].name));
-        if (had && is && say(had) === say(is)) continue;
-        fault(`${who}: \`${name}\` was ${short(from)}'s, and is another one there (${b.src.file}:${v.defs[0].name.loc.start.line})`, m);
+        if (had && is && same(had, is)) continue;
+        fault(`${who}: \`${name}\` was ${short(from)}'s, and is another one there (${b.src.file}:${v.defs[0].name.loc.start.line})`);
       }
     }
   }
@@ -778,27 +773,22 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
     for (const [x, without] of p.handed ? wants : []) {
       if (!p.handed.has(x) && (!without || arrivals.some((m) => m.through.has(x)))) fault(`${call} doesn't hand ${p.name} \`${x}\`, which ${file} asks for`);
     }
-    // One variable in both is two, and each goes its own way.
-    const lets = (v) => v?.defs[0]?.parent?.kind === "let" && v.defs[0].node.id.type === "Identifier";
-    for (const v of arrivals.length ? p.src.code.scopeManager.acquire(p.fn).variables : []) {
-      if (lets(v) && lets(maker.scope.set.get(v.name))) fault(`${main} still declares \`${v.name}\`, and ${p.name} (${file}) has one of its own`);
-    }
     // In what moved, `x` asked of the host has to be main.js's `x`, and as it
     // is when it is asked for.
     for (const m of arrivals) {
       for (const r of p.src.refs.values()) {
         const ask = within(m.now, r.identifier) && asks(p.src, r, m.now);
-        const e = ask && mains.has(ask.key) && p.handed?.get(ask.key);
+        const e = ask && m.through.has(ask.key) && p.handed?.get(ask.key);
         if (!e) continue;
         const [x, on, { callable }] = [ask.key, called(ask.node), mains.get(ask.key)];
         const who = `${label(m.now)} (${file}:${r.identifier.loc.start.line})`;
         const says = p.src.code.getText(ask.node);
-        if (!e.how || e.name !== x) fault(`${call} hands ${p.name}, as \`${x}\`, what isn't its \`${x}\`: ${e.text}`, m);
-        else if (e.how === AS_IT_IS && (goesOn(e.v, p.node.range[0]) || e.back?.how === LIVE)) fault(`${call} hands ${p.name} the value \`${x}\` has then, and it goes on changing: hand over \`${x}: () => ${x}\`, and ask \`host.${x}()\``, m);
-        else if (e.how === LIVE && ask.apart && goesOn(e.v)) fault(`${who} has \`${x}\` from the host as it was once, and it goes on changing`, m);
-        else if (e.how === ASKED && callable) fault(`${call} hands ${p.name} a function that gives \`${x}\`, where ${who} calls \`${x}\` itself`, m);
-        else if ((e.how === ASKED && !(on && !on.arguments.length)) || (e.how === CALLED && !on && goesOn(e.v))) fault(`${who} reads \`${says}\`, which is a function whatever \`${x}\` is: \`${says}()\` asks for it`, m);
-        else if (e.how === CALLED && on && on.arguments.length > e.takes && on.arguments.every((a) => a.type !== "SpreadElement")) fault(`${who} gives \`${says}\` ${on.arguments.length} arguments, and ${call} passes on ${e.takes}`, m);
+        if (!e.how || e.name !== x) fault(`${call} hands ${p.name}, as \`${x}\`, what isn't its \`${x}\`: ${e.text}`);
+        else if (e.how === AS_IT_IS && (goesOn(e.v, p.node.range[0]) || e.back?.how === LIVE)) fault(`${call} hands ${p.name} the value \`${x}\` has then, and it goes on changing: hand over \`${x}: () => ${x}\`, and ask \`host.${x}()\``);
+        else if (e.how === LIVE && ask.apart && goesOn(e.v)) fault(`${who} has \`${x}\` from the host as it was once, and it goes on changing`);
+        else if (e.how === ASKED && callable) fault(`${call} hands ${p.name} a function that gives \`${x}\`, where ${who} calls \`${x}\` itself`);
+        else if ((e.how === ASKED && !(on && !on.arguments.length)) || (e.how === CALLED && !on && goesOn(e.v))) fault(`${who} reads \`${says}\`, which is a function whatever \`${x}\` is: \`${says}()\` asks for it`);
+        else if (e.how === CALLED && on && on.arguments.length > e.takes && on.arguments.every((a) => a.type !== "SpreadElement")) fault(`${who} gives \`${says}\` ${on.arguments.length} arguments, and ${call} passes on ${e.takes}`);
       }
     }
     for (const t of p.gives ? p.takes.values() : []) {
@@ -845,7 +835,7 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
       if (a.now.src !== b.now.src || a.now.range[0] < b.now.range[0]) continue;
       const shared = [...x].filter((name) => y.has(name) && mains.has(name));
       const needs = shared.some((name) => a.was.names.includes(name) || b.was.names.includes(name)) || (shared.length && !(a.was.names.length && b.was.names.length));
-      if (needs) fault(`${short(a.now.src.file)}: ${label(a.now)} ran before ${label(b.now)} as ${short(from)} loaded, and runs after it (both have \`${shared[0]}\`)`, [a, b].find((x) => x.differences.length));
+      if (needs) fault(`${short(a.now.src.file)}: ${label(a.now)} ran before ${label(b.now)} as ${short(from)} loaded, and runs after it (both have \`${shared[0]}\`)`);
     }
   });
 
@@ -923,7 +913,7 @@ export function compare({ before, after, changed, scripts = changed, from = `${A
     rest.push({ file: c.file, line: 0, what: `a comment, gone: ${c.text.slice(0, 60)}`, lines: 0 });
   }
   rest.sort((x, y) => x.file.localeCompare(y.file) || x.line - y.line);
-  return { from, moved, lost, faults, sure: faults.filter((x) => !meant.has(x)), crossings, imports, rest };
+  return { from, moved, lost, faults, crossings, imports, rest };
 }
 
 /** Is it only a move? */
@@ -994,7 +984,6 @@ function git(cwd, args) {
 export function main(argv, { root = ROOT, print = console.log } = {}) {
   const rest = [...argv];
   let from;
-  const pr = rest.includes("--pr") && rest.splice(rest.indexOf("--pr"), 1);
   const i = rest.indexOf("--from");
   if (i >= 0) [, from] = rest.splice(i, 2);
   const base = rest[0] ?? git(root, ["merge-base", "origin/main", "HEAD"]).trim();
@@ -1009,7 +998,7 @@ export function main(argv, { root = ROOT, print = console.log } = {}) {
   const r = compare({ before: inCommit(base), after, changed, scripts, from });
   print(`${short(r.from)}, ${base.slice(0, 8)} to ${head ? head.slice(0, 8) : "the files as they are"}`);
   print(report(r));
-  return (pr ? !r.sure.length : clean(r)) ? 0 : 1;
+  return clean(r) ? 0 : 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
