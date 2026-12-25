@@ -514,11 +514,12 @@ for (const [what, file, , from] of NEEDED.slice(1, 6)) {
   });
 }
 
-test("a module whose first request alone is lost is asked for again, and the start says nothing", async ({ page, app }) => {
-  // The first is index.html's, made early: lost, it is
-  // main.js's import that asks again, in place or on a page loaded once more.
+for (const [what, file] of [NEEDED[2], NEEDED[4]]) test(`${what} whose first request alone is lost is asked for again, and the start says nothing`, async ({ page, app }) => {
+  // The first is index.html's, made early. Lost, it is main.js's import that
+  // asks for a module again, in place or on a page loaded once more, and the
+  // workers for the engine.
   let first = true;
-  const seen = await lose(page, /\/taste-geom\.js$/, () => first && !(first = false));
+  const seen = await lose(page, file, () => first && !(first = false));
   await serverAnswers(page);
   await app.boot({ wait: false });
   await app.booted();

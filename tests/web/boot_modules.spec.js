@@ -11,6 +11,9 @@
 // second fetch of the same file, kept by the browser on its own terms, so an
 // update could leave an old copy drawing the faces.
 //
+// The engine's binary, the largest file and the last the veil waits for, was
+// asked for later still, once main.js had run. It is asked for beside them.
+//
 // Each is held where it can be seen: a reply is not sent until what should not
 // wait for it has been asked for. Asked for in turn, it never is, and the wait
 // runs out. Which files the page must ask for is
@@ -46,11 +49,12 @@ function scriptsAsked(page) {
 /** The files the page asks for early: index.html's own list. */
 const early = (page) => page.evaluate(() => /var files = \(([^)]*)\)/.exec(document.getElementById("start").textContent)[1].match(/[\w-]+/g));
 
-test("the page asks for the modules main.js waits for while main.js is on its way, each module once and under the build's stamp", async ({ page, app }) => {
+test("the page asks for the engine and the modules main.js waits for while main.js is on its way, each module once and under the build's stamp", async ({ page, app }) => {
   const { asked, byPage, seen } = scriptsAsked(page);
+  const engineAsked = page.waitForRequest(/\/auracle_wasm_bg\.wasm\?v=[0-9a-f]{8,64}$/, { timeout: 8_000 }).then(() => true, () => false);
   let beside = null;
   await page.route(/\/main\.js/, async (route) => {
-    beside = await seen(await early(page));
+    beside = [await seen(await early(page)), await engineAsked];
     await route.continue();
   });
 
@@ -59,7 +63,7 @@ test("the page asks for the modules main.js waits for while main.js is on its wa
 
   const files = await early(page);
   expect(files).toEqual(expect.arrayContaining(["dom", "words", "taps", "levels"]));
-  expect(beside, "every module was asked for while main.js was still on its way").toBe(true);
+  expect(beside, "every module, and the engine, was asked for while main.js was still on its way").toEqual([true, true]);
 
   // Every script of the app but the first is asked for under the build's
   // stamp (main.js is named plainly in the page; the site's copy carries its

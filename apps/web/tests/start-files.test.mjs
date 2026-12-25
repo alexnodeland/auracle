@@ -67,7 +67,7 @@ function waitedFor(from = "main.js", source = read) {
 const STAMP = "0123456789abcdef";
 /** The page's start script, run as it stands: what it adds to the head and
  *  what it asks for, in order. */
-async function start({ importMaps = true, loses = () => false } = {}) {
+async function start({ importMaps = true, compiles = true, loses = () => false } = {}) {
   const script = read("index.html").match(/<script id="start">([\s\S]*?)<\/script>/)[1];
   const did = [];
   const lost = [];
@@ -76,14 +76,15 @@ async function start({ importMaps = true, loses = () => false } = {}) {
     getElementById: () => null, addEventListener() {},
   };
   const HTMLScriptElement = { supports: (what) => importMaps && what === "importmap" };
-  const window = { HTMLScriptElement, __aurStart: { failed: () => false, lost: (e) => { lost.push(e.message); } } };
-  const fetch = async () => ({ ok: true, json: async () => ({ build: STAMP }) });
-  new Function("window", "document", "HTMLScriptElement", "fetch", "indexedDB", "imported", script.replaceAll("import(", "imported("))(
+  const window = { HTMLScriptElement, __aurStart: { failed: () => false, lost: (e) => { lost.push(e.message); } }, __aurStamp: Promise.resolve({ build: STAMP }) };
+  const fetch = (href) => { did.push({ tag: "fetch", href }); return href; };
+  new Function("window", "document", "HTMLScriptElement", "fetch", "indexedDB", "WebAssembly", "imported", script.replaceAll("import(", "imported("))(
     window, document, HTMLScriptElement, fetch, { open: () => ({}) },
+    compiles ? { compileStreaming: async (what) => `compiled ${what}` } : {},
     (href) => { did.push({ tag: "import", href }); return loses(href) ? Promise.reject(new Error(`${href} is lost`)) : Promise.resolve(); },
   );
   await new Promise((resolve) => setImmediate(resolve)); // every promise of the start has settled
-  return { did, lost };
+  return { did, lost, window };
 }
 /** The modules it asks for ahead of main.js: every import before the last. */
 const early = (did) => did.filter((e) => e.tag === "import").slice(0, -1);
@@ -103,13 +104,13 @@ test("the page asks for every file main.js waits for, and for no other, under th
   assert.equal(new Set(asked).size, asked.length, "each is asked for once");
 });
 
-test("the import map comes before the first file asked for; then the modules, and main.js last", async () => {
+test("the import map comes before the first file asked for; then the modules, main.js and the engine", async () => {
   // A module asked for first turns the map off in some browsers.
   const { did } = await start();
   const tags = did.map((e) => e.tag);
-  assert.equal(tags[0], "script");
-  assert.ok(tags.length > 2 && tags.slice(1).every((t) => t === "import"));
-  assert.equal(did.at(-1).href, "./main.js");
+  assert.deepEqual([tags[0], tags.at(-1)], ["script", "fetch"]);
+  assert.ok(tags.length > 3 && tags.slice(1, -1).every((t) => t === "import"));
+  assert.deepEqual(did.slice(-2).map((e) => e.href), ["./main.js", `./pkg/auracle_wasm_bg.wasm?v=${STAMP}`]);
   // Without import maps they are asked for all the same.
   assert.deepEqual((await start({ importMaps: false })).did.map((e) => e.tag), tags.slice(1));
 });
@@ -119,6 +120,13 @@ test("a module lost early is not what the start reports: main.js asks again, and
   assert.ok(early(did).length > 0);
   assert.deepEqual(lost, []);
   assert.deepEqual((await start({ loses: (href) => href === "./main.js" })).lost, ["./main.js is lost"]);
+});
+
+test("main.js finds the engine compiled, or why it is not, and a browser that can't compile it as it comes still starts", async () => {
+  assert.equal(await (await start()).window.__aurWasm, `compiled ./pkg/auracle_wasm_bg.wasm?v=${STAMP}`);
+  const { did, window } = await start({ compiles: false });
+  assert.ok(did.some((e) => e.tag === "import"));
+  await assert.rejects(window.__aurWasm, TypeError);
 });
 
 test("a file imported by its bare name is on the import map, under the stamp", async () => {

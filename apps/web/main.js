@@ -25638,14 +25638,15 @@ function canShareModule(mod) {
   }
 }
 
-// The compiled binary, compiled once (for boot's crew, or where boot filled
-// serially for the first walk crew) and kept: every crew after that is N
-// instantiations, never N compiles. Null where it cannot be shared.
+// The compiled binary, compiled once and kept: every crew is N instantiations,
+// never N compiles. index.html asks for it before this file has come
+// (`__aurWasm`); a page without that (an old one, cached) asks here, for boot's
+// crew or the first walk crew. Null where it cannot be shared.
 let wasmModule;
 async function sharedModule() {
   if (wasmModule !== undefined) return wasmModule;
   try {
-    const mod = await WebAssembly.compileStreaming(fetch(`./pkg/auracle_wasm_bg.wasm?v=${BUILD}`));
+    const mod = await (window.__aurWasm || WebAssembly.compileStreaming(fetch(`./pkg/auracle_wasm_bg.wasm?v=${BUILD}`)));
     wasmModule = canShareModule(mod) ? mod : null;
   } catch (err) {
     // No shared module: the workers fetch it themselves. Slower start, and
@@ -25658,7 +25659,9 @@ async function sharedModule() {
 
 async function spawnFarm() {
   const n = farmWidth();
-  if (n === 0) return { ports: [], module: null };
+  // With no crew the engine's worker takes the module, where index.html has
+  // begun one, and nothing is compiled twice.
+  if (n === 0) return { ports: [], module: window.__aurWasm ? await sharedModule() : null };
   const mod = await sharedModule();
   // A start that failed meanwhile, or a page on its way out, has no use for
   // a crew.
