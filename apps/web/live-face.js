@@ -84,6 +84,7 @@
 // hear of it, and to nothing else. Pure over its canvas contexts and its
 // analysers, which are handed in, so it is unit-tested (tests/live-face.test.mjs).
 import { FACE_BANDS, FACE_FRAME, createLiveMeter, whiten, smooth } from "./faces.js";
+import { sq } from "./num.js";
 import { tint } from "./vessel.js";
 // Under this module's own stamp: the worker loads it on its own, with no
 // import map, so it imports nothing.
@@ -199,13 +200,12 @@ export function traceFadeStep(tr, now, still) {
 /** A vessel's outline points into `out` (`[x0, y0, x1, y1, …]`): exactly
  *  faces.js `vesselPoints`, up the right side and down the left, with nothing
  *  made new. */
-const sig = (x) => 1 / (1 + Math.exp(-x));
 export function pointsInto(out, dev, box, scale = 1) {
   const n = dev.length;
   const cx = box.x + box.w / 2;
   const R = box.w / 2;
   for (let i = 0; i < n; i++) {
-    const w = R * sig(dev[i] * 1.4) * scale;
+    const w = R * sq(dev[i] * 1.4) * scale;
     const y = box.y + box.h - (i / (n - 1)) * box.h;
     out[2 * i] = cx + w;
     out[2 * i + 1] = y;

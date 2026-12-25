@@ -39,8 +39,8 @@ function mark(name, detail, { once = false } = {}) {
 mark("boot-start");
 
 // index.html read the stamp before it started this module (`window.__aurBuild`:
-// it needs it for the import map that keeps one copy of faces.js and vessel.js
-// under the stamp's URL). Opened any other way, the stamp is read here.
+// it needs it for the import map that keeps one copy of faces.js, vessel.js
+// and num.js under the stamp's URL). Opened any other way, the stamp is read here.
 const BUILD = window.__aurBuild || await (async () => {
   try {
     const r = await fetch("./pkg/build.json", { cache: "no-cache" });

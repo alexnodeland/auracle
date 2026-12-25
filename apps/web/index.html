@@ -185,17 +185,19 @@ window.__aurStart = (function () {
   var start = function (build) {
     if (window.__aurStart.failed()) return; // the stylesheet was lost
     window.__aurBuild = build;
-    // faces.js and vessel.js are imported by vessel.js and live-face.js by
-    // their bare names, and a bare name carries no stamp: it would be a
-    // second copy of the module, fetched again, and the browser's cached one
-    // could be an older build's. The map sends it to the stamped URL main.js
-    // asks for, so there is one copy. A browser without import maps keeps
-    // the two copies, as before. It must come before the first module.
+    // faces.js, vessel.js and num.js are imported by faces.js, vessel.js and
+    // live-face.js by their bare names, and a bare name carries no stamp: it
+    // would be a second copy of the module, fetched again, and the browser's
+    // cached one could be an older build's. The map sends it to the stamped
+    // URL main.js asks for, so there is one copy. A browser without import
+    // maps keeps the two copies, as before. It must come before the first
+    // module.
     if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap")) {
       var map = document.createElement("script");
       map.type = "importmap";
       map.textContent = JSON.stringify({ imports: {
         "./faces.js": "./faces.js?v=" + build,
+        "./num.js": "./num.js?v=" + build,
         "./vessel.js": "./vessel.js?v=" + build,
       } });
       document.head.appendChild(map);
