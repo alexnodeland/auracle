@@ -115,7 +115,7 @@ test("nothing is pressed by a finger that lifts elsewhere, on what is disabled, 
   s.down(2, s.thing("disabled", { disabled: true })); s.up(2);
   s.down(2, s.thing("pad"), TAKES); s.up(2);
   s.down(2, s.thing("rack knob"), { takes: "touchstart" }); s.up(2);
-  s.down(2, s.thing("a slot's button")); s.up(2, { takes: true }); // parts.js: it acts on its release and prevents the touchend
+  s.down(2, s.thing("a slot's button")); s.up(2, { takes: true }); // a press on release: it answers, and prevents the touchend
   s.down(2, s.thing("card gone", { plain: true })); s.up(2, { over: other });
   assert.deepEqual(s.names(), []);
 });

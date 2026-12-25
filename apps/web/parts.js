@@ -1,7 +1,8 @@
 // What the parts do (parts.css draws them). Three rules of RFC-012 live here,
 // so no screen has to keep them itself:
-// - a press acts on what the button said when the press began, and a button
-//   that changed by itself takes no new press for a moment (`createSlot`);
+// - a press acts on what the button said when the press began (`wireSlot`, by
+//   taps.js), and a button that changed by itself takes no new press for a
+//   moment (`createSlot`);
 // - what is refused stays a button and says why (`refuse`);
 // - one sheet at a time, put back where it came from (`openSheet`).
 // Nothing here draws or names a screen's own controls.
