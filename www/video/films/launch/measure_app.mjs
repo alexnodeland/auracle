@@ -60,8 +60,8 @@ const M = () =>
       bankTabs: all(".btab"),
       bankFind: all(".bank-find-row"),
       bankRows: all(".bank-list > *").slice(0, 30),
-      rail: all(".rail-stop", (e) => ({ level: e.dataset.level, cur: e.getAttribute("aria-current") })),
-      railBits: all(".rail-line, .rail-branch, .rail-hint"),
+      places: all("#places button", (e) => ({ place: e.dataset.place, cur: e.getAttribute("aria-current") })),
+      halves: all("#depth .on button", (e) => ({ level: e.dataset.level, on: e.getAttribute("aria-pressed") })),
       keys: all(".pkey, .bkey", (e) => ({ down: e.classList.contains("down") })),
       keysSide: all(".keybar > *, .kb-side > *"),
       perform: {

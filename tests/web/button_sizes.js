@@ -4,7 +4,9 @@
 // Not a spec: `playwright.config.js` matches `*.spec.js` only.
 
 /** What is wrong with the buttons on the screen now, which there are, and which
- *  are filled: the words of each, once for the two halves of one. For a mouse
+ *  are filled: the words of each, once for the two halves of one. A place in
+ *  the bar and a half of the switch are held with them, as tall to look at as
+ *  the bar they stand in. For a mouse
  *  only what they paint is held: there a button answers where it is drawn. */
 const SMALL = () => {
   const wrong = [];
@@ -36,11 +38,11 @@ const SMALL = () => {
     });
   };
   const all = [...document.querySelectorAll("button, [role=button], [role=tab], input, select, a[href]")].filter((e) => !e.closest("svg") && shown(e));
-  const small = all.filter((e) => e.matches(".btn"));
+  const small = all.filter((e) => e.matches(".btn, .places button, .segment button"));
   /** What a finger can press: its box, and what parts.css adds round it. */
   const room = (e) => {
     const r = e.getBoundingClientRect();
-    if (!e.matches(".btn")) return r;
+    if (!small.includes(e)) return r;
     const [b, a] = [getComputedStyle(e), getComputedStyle(e, "::after")].map((s) => (side) => parseFloat(s[side]) || 0);
     return { left: r.left + b("borderLeftWidth") + a("left"), right: r.right - b("borderRightWidth") - a("right"), top: r.top + b("borderTopWidth") + a("top"), bottom: r.bottom - b("borderBottomWidth") - a("bottom") };
   };
@@ -53,7 +55,7 @@ const SMALL = () => {
   };
   const finger = matchMedia("(pointer: coarse)").matches;
   for (const e of small) {
-    const { height } = e.getBoundingClientRect();
+    const { height } = (e.closest(".places, .segment") || e).getBoundingClientRect();
     if (e.matches(".close") && !e.getAttribute("aria-label")?.trim()) wrong.push(`${name(e)} has no name: its × is drawn, not said`);
     if (height < 27.5 || height > 36.5) wrong.push(`${name(e)} is painted ${height.toFixed(1)} px tall`);
     if (!finger) continue;
@@ -79,7 +81,7 @@ const SMALL = () => {
   const amber = getComputedStyle(document.documentElement).getPropertyValue("--phos-b").trim();
   const filled = small.filter((e) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = getComputedStyle(e).backgroundColor; return c.fillStyle === amber; });
   return {
-    seen: small.map((e) => e.id || [...e.classList].filter((c) => !/^(btn|text|caps|fold|close|flat|small|go|is-yours|is-offer)$/.test(c)).join(".")),
+    seen: small.map((e) => e.id || e.dataset.place || e.dataset.level || [...e.classList].filter((c) => !/^(btn|text|caps|fold|close|flat|small|go|is-yours|is-offer)$/.test(c)).join(".")),
     filled: [...new Map(filled.map((e) => [e.closest(".split") || e, e])).keys()].map((e) => (e.matches(".split") ? e.querySelector(".btn") : e).textContent.trim()),
     wrong,
   };

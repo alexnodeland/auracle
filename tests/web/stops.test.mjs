@@ -25,11 +25,12 @@ const MAY = {
   "tests/web/stops.js": "the helper",
   "tests/web/stops.test.mjs": "this",
   "tests/web/shell_levels.spec.js": "about moving between the levels",
-  "tests/web/shell_zoom.spec.js": "about moving between the levels",
   "tests/web/shell_phone.spec.js": "about where it stands on a phone and a tablet",
-  "tests/web/bar_order.spec.js": "about its order",
+  "tests/web/bar.spec.js": "about it",
+  "tests/web/header.spec.js": "measures the line it stands on",
+  "tests/web/phone_fits.spec.js": "measures the lines it stands on",
+  "tests/web/toasts_keep_clear.spec.js": "asks that no toast is over it",
   "www/video/films/launch/measure_app.mjs": "measures it, to be drawn on the film's stage",
-  "www/video/stage/kit.js": "draws it on the film's stage",
 };
 
 const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "--", "tests", "scripts", "www/*.mjs", "www/video"], { cwd: ROOT, encoding: "utf8" })

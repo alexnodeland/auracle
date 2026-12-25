@@ -325,16 +325,16 @@ test.describe("every width", () => {
     await goLevel(page, "patch");
     await evolveFrom(page, app);
     await page.evaluate((name) => { document.getElementById("live-label").textContent = name; }, LONG_NAME);
-    const forms = new Set();
+    const forms = [];
     for (let width = 1300; width >= 320; width -= 20) {
       await page.setViewportSize({ width, height: 800 });
       // The slot's words are chosen as the window's own resize event comes.
       const line = () => page.evaluate((read) => { const { wrong, boxes } = eval(read)(true); return { width: innerWidth, wrong, stop: "#job-stop" in boxes }; }, `(${LINE})`);
       await expect.poll(line, `the header at ${width} px`).toEqual({ width, wrong: [], stop: true });
-      forms.add(await page.locator("#job-slot").getAttribute("data-form"));
+      forms.push(await page.locator("#job-slot").getAttribute("data-form"));
     }
     // Under 1000 px the places leave the line, and the words have their room.
-    expect([...forms], "a word, its words, then a phone's Stop alone").toEqual(["short", "", "icon"]);
+    expect(forms.filter((f, i) => f !== forms[i - 1]), "a word or two, its mark, then its words, until a phone's Stop alone").toEqual(["short", "icon", "", "short", "icon"]);
   });
 
   test("Space's wait for an edit is said whole inside the sound's capsule, in the place of the face, its lamp and the name, wherever there is room for its words", async ({ page, app }) => {

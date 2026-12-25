@@ -184,8 +184,9 @@ test("a step that names a button with only a sign shows the sign in the name's p
   const step = () => visit.el.children[0].children[1];
   assert.deepEqual(step().children.map((c) => (c.className ? [c.className, c.textContent] : c)), ["Tap ", "the sign", ["sr-only", "Keys"], ", then play"]);
   assert.match(step().title, /^Tap Keys, then play/);
+  // Turned, the window may have another way to do it.
   drawer = false;
-  g.refresh();
+  visit.keys(false);
   assert.deepEqual([step().textContent, step().children], ["Play a key", []]);
 });
 

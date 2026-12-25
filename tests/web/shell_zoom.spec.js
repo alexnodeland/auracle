@@ -13,7 +13,7 @@
 //   PERFORM's well face and PATCH's face at OUT as they are drawn once the
 //   move has landed, within 2 px.
 // - Under reduced motion a move is instant: one level on in the same task as
-//   the click, and no face, no puck, ever made.
+//   the click, and no face ever made.
 // - With no face for the sound you're playing (the engine has said none),
 //   the levels still move and nothing flies.
 // - Over PATCH's rack, ctrl and the wheel (a trackpad's pinch) zoom its
@@ -25,7 +25,7 @@
 //   the levels'.
 // - Two fingers spread on a touch screen zoom in, closed zoom out; over the
 //   rack they move no level.
-// - At the end of the axis a level key moves nothing and the rail nods.
+// - At the end of the axis a level key moves nothing and the bar nods.
 // - A pool row clicked at PERFORM or at LEARNING opens the sound where you
 //   are: no move, the sound in hand, and its face flies from the row to
 //   where that level draws it (PERFORM's well face, within 2 px).
@@ -54,7 +54,7 @@
 //   drawing the chip's face.
 // - Under reduced motion nothing flies, and the well and the chip show the
 //   new face in the click's own task: never an empty well.
-const { test, expect, goLevel, landed, bankTab } = require("./fixtures");
+const { test, expect, goLevel, atLevel, stopOf, STOPS, landed, bankTab } = require("./fixtures");
 
 // A player's pace between two moves (gesture pacing, in the page: the
 // second click comes this long after the first, on the app's own clock).
@@ -239,22 +239,23 @@ async function nothingLeft(page) {
 
 test("after a move exactly one level is on, however soon the next move follows", async ({ page, app }) => {
   await bootWithFaces(app);
-  const moves = [["perform", "taste"], ["evolve", "learning"], ["perform", "patch"], ["taste", "perform"]];
+  // Each a press on what stands in the bar as it is made: a place's first half
+  // from anywhere, a deeper half from its own place.
+  const moves = [["evolve", "taste"], ["perform", "patch"], ["taste", "learning"], ["evolve", "perform"]];
   const firstCut = [];
   for (const [i, gap] of GAPS.entries()) {
     const [first, last] = moves[i];
     const t0 = await app.now();
     await page.evaluate(async ([a, b, gap]) => {
-      const stop = (l) => document.querySelector(`.rail-stop[data-level="${l}"]`);
-      stop(a).click();
+      document.querySelector(a).click();
       if (gap) await new Promise((r) => setTimeout(r, gap));
-      stop(b).click();
-    }, [first, last, gap]);
+      document.querySelector(b).click();
+    }, [stopOf(first), stopOf(last), gap]);
     await landed(page);
     await expect(page.locator("section.view.on")).toHaveCount(1);
     await expect(page.locator(`#view-${last}`)).toHaveClass(/\bon\b/);
     await expect(page.locator("body")).toHaveAttribute("data-level", last);
-    await expect(page.locator(`.rail-stop[data-level="${last}"]`)).toHaveAttribute("aria-current", "location");
+    await atLevel(page, last);
     await nothingLeft(page);
     // Both landed, in order, the second whole.
     const marks = (await app.marks("level-landed", { after: t0 })).map((m) => m.detail);
@@ -284,20 +285,19 @@ test("the face lands where the level draws it, within 2 px", async ({ page, app 
 test.describe("under reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("a move is instant, and no face or puck is ever made", async ({ page, app }) => {
+  test("a move is instant, and no face is ever made", async ({ page, app }) => {
     await bootWithFaces(app);
     const t0 = await app.now();
-    for (const level of ["perform", "taste", "evolve", "patch"]) {
+    for (const level of ["taste", "evolve", "perform", "patch"]) {
       // Read in the click's own task: the move has already landed.
-      const on = await page.evaluate((l) => {
-        document.querySelector(`.rail-stop[data-level="${l}"]`).click();
+      const on = await page.evaluate((stop) => {
+        document.querySelector(stop).click();
         return [...document.querySelectorAll("section.view.on")].map((e) => e.id);
-      }, level);
+      }, stopOf(level));
       expect(on).toEqual([`view-${level}`]);
     }
     await nothingLeft(page);
     await expect(page.locator(".zoom-face")).toHaveCount(0);
-    await expect(page.locator(".rail-puck")).toHaveCount(0);
     expect(await app.marks("level-landed", { after: t0 })).toEqual([]);
   });
 });
@@ -306,7 +306,7 @@ test("with no face for the sound you're playing, the levels move and nothing fli
   // The engine's faces never reach the page: no face is known for any sound.
   await app.hold("faces");
   await app.boot();
-  await expect(page.locator(".rail-stop[data-level=perform]")).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "perform");
   // The sound's face would be at OUT by now (bootWithFaces), and is not.
   await goLevel(page, "patch");
   await expect(page.locator("#out-slot")).toBeVisible();
@@ -314,7 +314,8 @@ test("with no face for the sound you're playing, the levels move and nothing fli
   for (const level of ["perform", "taste", "patch"]) {
     const t0 = await app.now();
     await goLevel(page, level);
-    const [m] = await app.marks("level-landed", { after: t0 });
+    // From another place PATCH is two presses, and so two moves.
+    const m = (await app.marks("level-landed", { after: t0 })).at(-1);
     // It moved (a move that plays says it landed), and carried nothing.
     expect(m.detail).toMatchObject({ to: level, cut: false, flew: null });
   }
@@ -427,19 +428,19 @@ test("two fingers spread zoom in and closed zoom out; over the rack they move no
   await landed(page);
 });
 
-test("at the end of the axis a level key moves nothing, and the rail nods", async ({ page, app }) => {
+test("at the end of the axis a level key moves nothing, and the bar nods", async ({ page, app }) => {
   await app.boot();
   await goLevel(page, "patch");
-  // Every frame's offset of the rail, from just before the key.
-  await page.evaluate(() => {
-    const rail = document.getElementById("rail");
+  // Every frame's offset of the places, from just before the key.
+  await page.evaluate((places) => {
+    const bar = document.querySelector(places);
     window.__pwNod = [];
     const look = () => {
-      window.__pwNod.push(getComputedStyle(rail).translate);
+      window.__pwNod.push(getComputedStyle(bar).translate);
       if (window.__pwNod.length < 60) requestAnimationFrame(look);
     };
     look();
-  });
+  }, STOPS);
   const t0 = await app.now();
   await page.keyboard.press("Alt+ArrowDown");
   await expect.poll(() => page.evaluate(() => window.__pwNod.some((t) => t && t !== "none" && !/^0px( 0px)?$/.test(t)))).toBe(true);
@@ -469,7 +470,7 @@ async function openRowAt(app, level) {
   });
   await landed(page);
   await expect(page.locator("body")).toHaveAttribute("data-level", level);
-  await expect(page.locator(`.rail-stop[data-level="${level}"]`)).toHaveAttribute("aria-current", "location");
+  await atLevel(page, level);
   expect(await app.marks("level-landed", { after: t0 }), `no move from ${level}`).toEqual([]);
   expect(taken.detail.level).toBe(level);
   return taken;

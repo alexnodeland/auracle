@@ -3,10 +3,11 @@
 // name. Which toast is up, which wait and in what order is the queue's, in
 // toasts.js, whose `view` this is.
 //
-// One place, at every size: from beside ▶, along the line. What is running
-// keeps its Stop, and nothing but the line's own controls is ever covered
-// (`place`). Those are back the moment the toast starts to go, and a press on
-// its way to one of them as a toast came is still that control's (`settle`).
+// From beside ▶, along the line: what is running keeps its Stop, and nothing but
+// the line's own controls is ever covered (`place`). Those are back the moment
+// the toast starts to go, and a press on its way to one of them as a toast came
+// is still that control's (`settle`). On a phone on its side, whose line holds
+// the places too, it stands just under it and covers nothing there.
 const stamp = new URL(import.meta.url).search;
 const { $ } = await import(`./dom.js${stamp}`);
 const { motionMs } = await import(`./ink.js${stamp}`);
@@ -17,9 +18,6 @@ const { HOLD_MS, onSheet } = await import(`./parts.js${stamp}`);
 const GAP = 8;
 /** …and beside Stop on a phone, where the room is wanted. */
 const NEAR = 4;
-/** More than this from the first control after what runs to the line's end, and
- *  a toast on a phone stands there, in px. */
-const WIDE = 320;
 /** No wider than this, or with Stop standing on it, and a toast is tight: its
  *  action is on two lines at its end, clear of its words, in px. */
 const TIGHT = 320;
@@ -28,21 +26,20 @@ const WIDEST = 560;
 
 /** The places a toast may have on the line, from the least it covers to the
  *  most: each `{over, to, least, stop}`, `over` what it stands over (the
- *  sound's `name`, what runs' words with it (`job`), the `line` to its
- *  end, or the `rest` of it after what runs), `from`, where that isn't beside ▶,
- *  and `to`, its edges, `least` the narrowest it is made, and `stop`
- *  where Stop stands in it. The first its words fit in on two lines has it,
+ *  sound's `name`, what runs' words with it (`job`), or the `line` to its
+ *  end; nothing, `under` it), `from`, where that isn't beside ▶, and `to`, its
+ *  edges, `least` the narrowest it is made, and `stop` where Stop stands in it. The first its words fit in on two lines has it,
  *  and the last holds what none does, growing down (`place`).
  *
- *  `at` is the line (header.js `stretch`). On a phone held upright it may run
- *  to the line's end, over MODEL and …, which have other ways in: beside Stop
+ *  `at` is the line (header.js `stretch`). On a phone on its side the toast is
+ *  under it, from the capsule's own edge. On a phone held upright it may run
+ *  to the line's end, over the switch and …, which have other ways in: beside Stop
  *  there is room for two or three words to a line. Wider, it stops before the
  *  next control. */
 export function placesOn(at) {
   const from = at.from + GAP;
   const upTo = (over, to, more = {}) => ({ over, to, least: to - from, ...more });
-  // On its side there is room after Stop for a line or two.
-  if (at.narrow && at.stop && at.end - at.next > WIDE) return [{ over: "rest", from: at.next, to: at.end, least: at.end - at.next }];
+  if (at.under) return [{ over: "under", from: at.left, to: Math.min(at.end, at.left + WIDEST), least: 0 }];
   if (at.narrow) {
     return [
       at.stop ? upTo("job", at.stop.left - NEAR) : upTo("job", at.next - GAP),
@@ -114,15 +111,18 @@ export function createToastView(host) {
   // and on the model view's tag, which can stand in the header. Not on <body>,
   // where each would have the whole page styled again.
   const header = $("header"), marked = [header, holder, $("model-tag")];
+  // Under the line it covers nothing there, and only its own box says so.
   const mark = (k, v) => {
+    const free = (k === "said" ? v : holder.dataset.said) === "under";
     for (const el of marked) {
-      if (v == null) delete el.dataset[k];
+      if (v == null || (free && el !== holder)) delete el.dataset[k];
       else el.dataset[k] = v;
     }
   };
   // What stands over the line: the bank's sheet, ⌘K's list, a lesson, or a sheet
   // of the header's.
   const list = $("cmdk"), root = document.documentElement;
+  const alarm = $("alarm"); // it has the place under the line for as long as it is up
   const sheetOver = () => page.classList.contains("bank-open") || !list.classList.contains("hidden") || root.classList.contains("xl-on") || !!holder.closest("dialog");
 
   /** Stand the toast on the line, in the first of its places (`placesOn`) that
@@ -130,14 +130,17 @@ export function createToastView(host) {
    *  the toast's height, only where there is another place to go to. */
   function place(at = host.stretch()) {
     if (!shown || shown.classList.contains("out")) return;
-    // With a sheet over the line, Stop is under it with the rest.
-    const places = placesOn(sheetOver() ? { ...at, stop: null } : at);
+    // With a sheet over the line, Stop is under it with the rest, and there is
+    // nothing on the line to keep clear of.
+    const covered = sheetOver();
+    const places = placesOn({ ...at, stop: covered ? null : at.stop, under: at.under && !covered && alarm.classList.contains("hidden") });
     for (const [i, { over, to, least, stop, from = at.from + GAP }] of places.entries()) {
       holder.style.left = `${from}px`;
       holder.style.width = `${to - from}px`;
       holder.style.setProperty("--least", `${least}px`);
       if (stop) holder.style.setProperty("--beside", `${to - stop.left + NEAR}px`);
       mark("said", over);
+      if ("over" in holder.dataset) mark("over", ""); // from under the line onto it, or back
       mark("round", stop ? "" : null);
       // Its shape is the toast's own, and kept as it goes.
       shown.classList.toggle("tight", !!stop || to - from <= TIGHT);
@@ -188,7 +191,7 @@ export function createToastView(host) {
   // page moves it.
   window.addEventListener("resize", () => place());
   const slot = $("job-slot");
-  const now = () => `${slot.className} ${slot.dataset.form} ${sheetOver()}`;
+  const now = () => `${slot.className} ${slot.dataset.form} ${sheetOver()} ${alarm.className}`;
   let was = now();
   const line = new MutationObserver(() => {
     const is = now();
@@ -196,7 +199,7 @@ export function createToastView(host) {
     was = is;
   });
   line.observe(slot, { attributes: true, attributeFilter: ["class", "data-form"] });
-  for (const el of [page, list, root]) line.observe(el, { attributes: true, attributeFilter: ["class"] });
+  for (const el of [page, list, root, alarm]) line.observe(el, { attributes: true, attributeFilter: ["class"] });
 
   // A sheet is modal: nothing outside it can be pressed or heard. While one is
   // up the toasts are in it, and in the browser's top layer, so the sheet

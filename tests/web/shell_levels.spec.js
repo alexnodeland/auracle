@@ -1,27 +1,27 @@
-// The levels (Plan-008 PR A, ADR-017): the rail at the stage's right edge and
-// the level keys move between PERFORM, PATCH, EVOLVE, TASTE and LEARNING, the
-// header names where you are, and the keys bar keeps every control it had.
+// The levels (Plan-008 PR A, ADR-017) and the bar that goes to them (RFC-012):
+// three places, Perform, Evolve and Taste, the switch between a place's two
+// halves, and the level keys. The keys bar keeps every control it had.
 //
 // What this claims:
 //
 // - The app opens at PERFORM, with no hash and no saved level.
-// - A stop on the rail goes to its level; ⌥↑ zooms out and ⌥↓ in, ⌥← goes to
-//   EVOLVE and ⌥→ back to PERFORM, ⌥1–5 go to PERFORM, PATCH, EVOLVE, TASTE
-//   and LEARNING; the arrows on a focused stop walk the rail. After each has
-//   landed, exactly one level's section shows, its stop alone is
-//   `aria-current=location`, `body[data-level]` names it, and `#where` says
-//   its name and its line.
+// - A place goes to its first half (PERFORM, EVOLVE, TASTE) from any other
+//   place, and pressed where you are to its other half and back (PATCH,
+//   LEARNING); EVOLVE, which has none yet, stays. The switch goes to either
+//   half. ⌥1, ⌥2 and ⌥3 do what the places do, and ⌥4 and ⌥5 nothing; ⌥← and
+//   ⌥→ walk the places; ⌥↑ zooms out and ⌥↓ in, as they did before the bar.
+//   The arrows, Home and End on a focused place or half walk its row. After
+//   each has landed, exactly one level's section shows, its place alone is
+//   `aria-current=location`, its half alone is pressed in the switch,
+//   `body[data-level]` names it, and `#where` says the place and the half.
 // - A text field keeps ⌥ and an arrow (there it moves by word): ⌥↑ in PATCH's
 //   module search and in the tempo field changes no level. A modal dialog
 //   (⌘K's list) keeps them too. ⌥ alone is taken (Firefox and Edge on Windows open the
 //   window's menu on it).
-// - Pointing at the levels puts no names over the stage: pointed at each
-//   stop, the cross draws nothing it did not draw at rest (its boxes span the
-//   same width, and no style draws more `content`), and each stop holds its
-//   icon alone. A stop's name and key are its tooltip (`title`; which keys
-//   it prints on each platform is keys_for_the_platform.spec.js's claim),
-//   and its name, line and key a screen reader's (`aria-label`,
-//   `aria-keyshortcuts`).
+// - Each place says its own name, and its key in a tooltip (`title`; which
+//   keys it prints on each platform is keys_for_the_platform.spec.js's claim)
+//   and to a screen reader (`aria-keyshortcuts`); each half says its name, and
+//   what it is in a tooltip.
 // - Space plays the sound in hand at every level (ADR-016): the output
 //   sounds, the header's ▶ lights, and Space again stops it.
 // - A reload comes back to the level you were at; a link with a level's hash
@@ -33,7 +33,7 @@
 //
 // It reads the output level through an analyser on everything the app
 // connects to the destination, as space_after_a_click.spec.js does.
-const { test, expect, goLevel, openKeys, bankTab, openCatalog } = require("./fixtures");
+const { test, expect, goLevel, stopOf, youAreAt, openKeys, bankTab, openCatalog } = require("./fixtures");
 
 const INIT = `(() => {
   const connect = AudioNode.prototype.connect;
@@ -72,139 +72,127 @@ async function boot(page, app) {
   await app.boot();
 }
 
-const WHERE = {
-  perform: ["Perform", "the sound, under your hands"],
-  patch: ["Patch", "what the sound is made of"],
-  evolve: ["Evolve", "what it could become"],
-  taste: ["Taste", "the sound among all sounds"],
-  learning: ["Learning", "how it learns your taste"],
+/** What `#where` says at each level: the bar's own words. */
+const SAID = {
+  perform: "Perform, Controls",
+  patch: "Perform, Patch",
+  evolve: "Evolve",
+  taste: "Taste, Map",
+  learning: "Taste, Learning",
 };
+const PLACE = { perform: "perform", patch: "perform", evolve: "evolve", taste: "taste", learning: "taste" };
 
-/** One level on, its stop alone current, and the header naming it. A move
- *  carries the sound across (shell_zoom.spec.js): both levels show while it
- *  does, and one once it has landed. */
+/** One level on, its place alone current, its half alone pressed, and both
+ *  said. A move carries the sound across (shell_zoom.spec.js): both levels
+ *  show while it does, and one once it has landed. */
 async function expectAt(page, level) {
   await expect(page.locator("body")).toHaveAttribute("data-level", level);
   await expect(page.locator(`#view-${level}`)).toBeVisible();
   await expect(page.locator("section.view.on"), `one level shows at ${level}`).toHaveCount(1);
-  await expect(page.locator('.rail-stop[aria-current="location"]')).toHaveCount(1);
-  await expect(page.locator(`.rail-stop[data-level="${level}"]`)).toHaveAttribute("aria-current", "location");
-  await expect(page.locator("#where .where-n")).toHaveText(WHERE[level][0]);
-  await expect(page.locator("#where .where-d")).toHaveText(WHERE[level][1]);
+  await expect(page.locator(youAreAt(level))).toBeVisible();
+  const lit = await page.evaluate(() => ({
+    places: [...document.querySelectorAll('#places [aria-current="location"]')].map((b) => b.dataset.place),
+    halves: [...document.querySelectorAll('#depth [aria-pressed="true"]')].map((b) => b.dataset.level),
+    shown: [...document.querySelectorAll("#depth button")].filter((b) => b.checkVisibility({ visibilityProperty: true })).map((b) => b.dataset.level),
+  }));
+  const halves = { perform: ["perform", "patch"], taste: ["taste", "learning"], evolve: [] }[PLACE[level]];
+  expect(lit).toEqual({ places: [PLACE[level]], halves: halves.filter((l) => l === level), shown: halves });
+  await expect(page.locator("#where")).toHaveText(SAID[level]);
 }
 
-test("the rail and the level keys move between the levels, the header says where you are, and ⌥ alone is taken", async ({ page, app }) => {
+test("the places, the switch and the level keys move between the levels, a move is said, and ⌥ alone is taken", async ({ page, app }) => {
   await boot(page, app);
   // At rest is PERFORM.
   await expectAt(page, "perform");
   await expect(page).toHaveURL(/#perform$/);
 
-  // The rail, each stop.
-  for (const level of ["patch", "evolve", "taste", "learning", "perform"]) {
-    await goLevel(page, level);
+  // The places: from another, its first half; where you are, its other half.
+  const place = async (name, level) => {
+    await page.locator("#places").getByRole("button", { name, exact: true }).click();
     await expectAt(page, level);
-  }
+  };
+  await place("Perform", "patch");
+  await place("Perform", "perform");
+  await place("Evolve", "evolve");
+  await place("Evolve", "evolve");
+  await place("Taste", "taste");
+  await place("Taste", "learning");
+  await place("Perform", "perform");
+  // The switch goes to either half, and a half you are at stays.
+  const half = async (name, level) => {
+    await page.locator("#depth").getByRole("button", { name, exact: true }).click();
+    await expectAt(page, level);
+  };
+  await half("Patch", "patch");
+  await half("Patch", "patch");
+  await half("Controls", "perform");
+  await place("Taste", "taste");
+  await half("Learning", "learning");
+  await half("Map", "taste");
 
   // ⌥↑ zooms out, ⌥↓ in, and the axis ends.
   const key = async (k, level) => {
     await page.keyboard.press(k);
     await expectAt(page, level);
   };
-  await key("Alt+ArrowUp", "taste");
   await key("Alt+ArrowUp", "learning");
   await key("Alt+ArrowUp", "learning");
   await key("Alt+ArrowDown", "taste");
   await key("Alt+ArrowDown", "perform");
   await key("Alt+ArrowDown", "patch");
   await key("Alt+ArrowDown", "patch");
-  // ⌥← to EVOLVE, beside PERFORM; ⌥→ back; a step from EVOLVE is measured
-  // from PERFORM.
+  // ⌥→ and ⌥← walk the bar, from either half, each to a place's first half,
+  // and stop at its ends; a step from EVOLVE is measured from PERFORM.
+  await key("Alt+ArrowLeft", "patch");
+  await key("Alt+ArrowRight", "evolve");
+  await key("Alt+ArrowRight", "taste");
+  await key("Alt+ArrowRight", "taste");
   await key("Alt+ArrowLeft", "evolve");
-  await key("Alt+ArrowRight", "perform");
-  await key("Alt+ArrowLeft", "evolve");
+  await key("Alt+ArrowLeft", "perform");
+  await key("Alt+ArrowRight", "evolve");
   await key("Alt+ArrowUp", "taste");
-  // ⌥1–5.
-  for (const [d, level] of [["1", "perform"], ["2", "patch"], ["3", "evolve"], ["4", "taste"], ["5", "learning"]]) {
+  // ⌥1, ⌥2 and ⌥3 are the places', pressed again for the other half; ⌥4 and
+  // ⌥5, LEARNING's and TASTE's before the bar, are nobody's.
+  for (const [d, level] of [["1", "perform"], ["1", "patch"], ["1", "perform"], ["2", "evolve"], ["2", "evolve"], ["3", "taste"], ["3", "learning"], ["3", "taste"], ["4", "taste"], ["5", "taste"], ["1", "perform"]]) {
     await key(`Alt+Digit${d}`, level);
   }
-  // The arrows on a focused stop walk the rail, and the focus follows.
-  await page.locator('.rail-stop[data-level="learning"]').focus();
-  await page.keyboard.press("ArrowDown");
-  await expectAt(page, "taste");
-  await expect(page.locator('.rail-stop[data-level="taste"]')).toBeFocused();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowLeft");
-  await expectAt(page, "evolve");
-  await page.keyboard.press("End");
-  await expectAt(page, "patch");
+
+  // The arrows on a focused place walk the places, and the focus follows; so
+  // on a half, in the switch.
+  const on = (name) => expect(page.getByRole("button", { name, exact: true }).and(page.locator("#places button, #depth button"))).toBeFocused();
+  await page.locator(stopOf("perform")).focus();
+  await key("ArrowRight", "evolve");
+  await on("Evolve");
+  await key("End", "taste");
+  await on("Taste");
+  await key("Tab", "taste");
+  await on("Map");
+  await key("ArrowRight", "learning");
+  await on("Learning");
+  await key("Home", "taste");
+  await on("Map");
+  await key("Shift+Tab", "taste");
+  await key("ArrowLeft", "evolve");
+  await key("ArrowLeft", "perform");
+  await key("ArrowLeft", "perform");
+  await on("Perform");
 
   // ⌥ alone is taken before the window's menu can have it.
-  await page.locator("#view-patch").focus();
+  await page.locator("#view-perform").focus();
   await page.evaluate(() => { window.__pwAlt.length = 0; });
   await page.keyboard.press("Alt");
   expect(await page.evaluate(() => window.__pwAlt)).toEqual([true]);
 });
 
-// The cross as it is drawn, once every transition in it has run (a name that
-// fades in is measured faded in): the width its shown boxes span (a box
-// shows when it has a size and neither it nor anything between it and the
-// cross is transparent or hidden), and each `content` a style draws in it,
-// which no box measures (a name drawn with `::after` would be one).
-const DRAWN = async () => {
-  const rail = document.getElementById("rail");
-  const running = (a) => a.effect?.target && rail.contains(a.effect.target) && a.effect.getComputedTiming().endTime !== Infinity;
-  await Promise.all(document.getAnimations().filter(running).map((a) => a.finished.catch(() => {})));
-  const shows = (el) => {
-    if (getComputedStyle(el).visibility === "hidden") return false;
-    for (let e = el; e && e !== rail.parentElement; e = e.parentElement) {
-      if (Number(getComputedStyle(e).opacity) === 0) return false;
-    }
-    return true;
-  };
-  let left = Infinity;
-  let right = -Infinity;
-  const content = [];
-  for (const el of [rail, ...rail.querySelectorAll("*")]) {
-    for (const p of ["::before", "::after"]) {
-      const c = getComputedStyle(el, p).content;
-      if (c !== "none" && c !== "normal") content.push(`${el.getAttribute("data-level") || el.getAttribute("class")}${p} ${c}`);
-    }
-    const b = el.getBoundingClientRect();
-    if (!b.width || !b.height || !shows(el)) continue;
-    left = Math.min(left, b.left);
-    right = Math.max(right, b.right);
-  }
-  return { width: Math.round(right - left), content };
-};
-
-// The names that popped up beside every stop while the levels were pointed at
-// (#286) are gone: a stop's name and key are its tooltip, and its name, line
-// and key a screen reader's.
-test("pointing at the levels puts no names over the stage, and each stop keeps its name and key", async ({ page, app }) => {
+test("each place says its name and its key, and each half its name and what it is", async ({ page, app }) => {
   await boot(page, app);
-  // At rest, the pointer clear of the cross.
-  await page.mouse.move(10, 400);
-  const rest = await page.evaluate(DRAWN);
-  expect(rest.content, "no style draws words in the cross").toEqual([]);
-  const KEY = { perform: 1, patch: 2, evolve: 3, taste: 4, learning: 5 };
-  for (const [level, n] of Object.entries(KEY)) {
-    const [name, line] = WHERE[level];
-    const stop = page.locator(`.rail-stop[data-level="${level}"]`);
-    await stop.hover();
-    await expect.poll(() => stop.evaluate((el) => el.matches(":hover")), `${level}'s stop is pointed at`).toBe(true);
-    // Pointed at, the cross draws nothing it did not at rest, the stop holds
-    // its icon alone, and the levels hold no words but their ends' (out, in).
-    // As shown: on a phone the bar along the bottom prints each stop's name
-    // under its icon (shell_phone.spec.js), and here those names are hidden.
-    await expect.poll(() => page.evaluate(DRAWN), `the cross pointed at ${level}'s stop, against at rest`).toEqual(rest);
-    await expect(stop).toHaveText("", { useInnerText: true });
-    await expect(page.locator("#rail")).toHaveText(/^\s*out\s*in\s*$/, { useInnerText: true });
-    // Its tooltip names it and its key: "Taste · ⌥4" on a Mac, "Taste · Alt 4"
-    // elsewhere (keys_for_the_platform.spec.js holds which, on each).
-    await expect(stop).toHaveAttribute("title", new RegExp(`^${name} · (⌥|Alt )${n}$`));
-    await expect(stop).toHaveAttribute("aria-label", `${name}: ${line}`);
-    await expect(stop).toHaveAttribute("aria-keyshortcuts", `Alt+${n}`);
-  }
+  const says = (q) => page.locator(q).evaluateAll((all) => all.map((b) => ({ words: b.textContent, tip: b.title, keys: b.getAttribute("aria-keyshortcuts") })));
+  // "Taste · ⌥3" on a Mac, "Taste · Alt 3" elsewhere.
+  expect(await says("#places button")).toEqual(["Perform", "Evolve", "Taste"].map((name, i) => ({ words: name, tip: expect.stringMatching(new RegExp(`^${name} · (⌥|Alt )${i + 1}$`)), keys: `Alt+${i + 1}` })));
+  expect(await says("#depth button")).toEqual([
+    ["Controls", "The sound, under your hands"], ["Patch", "What the sound is made of"],
+    ["Map", "The sound among all sounds"], ["Learning", "How it learns your taste"],
+  ].map(([words, tip]) => ({ words, tip, keys: null })));
 });
 
 test("a text field and a modal dialog keep ⌥ and the arrows", async ({ page, app }) => {
@@ -217,7 +205,7 @@ test("a text field and a modal dialog keep ⌥ and the arrows", async ({ page, a
   await search.fill("grit vowel");
   await page.keyboard.press("Alt+ArrowUp");
   await page.keyboard.press("Alt+ArrowLeft");
-  await page.keyboard.press("Alt+Digit4");
+  await page.keyboard.press("Alt+Digit3");
   await expectAt(page, "patch");
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("grit vowel");
@@ -252,7 +240,9 @@ test("Space plays the sound in hand at every level, and the header's ▶ says so
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("Glass Pad", { timeout }), { ms: 60_000 });
   const play = page.locator("#inhand-play");
   await expect(play).toBeEnabled();
-  for (const level of ["perform", "patch", "evolve", "taste", "learning"]) {
+  // PERFORM last: gone to by its place, it has the keyboard, which the bank's
+  // row had from the click (Space there is the row's own).
+  for (const level of ["patch", "evolve", "taste", "learning", "perform"]) {
     await goLevel(page, level);
     await page.keyboard.press(" ");
     await app.engine((timeout) => expect.poll(() => page.evaluate(() => window.__pwPeakDb()), { timeout, message: `Space sounds at ${level}` }).toBeGreaterThan(-50), { ms: 30_000 });
@@ -335,15 +325,16 @@ test("a note held while ⌥ goes down is let go by its key", async ({ page, app 
 });
 
 // Every control a level shows, as it is drawn (clipped by any scrolling or
-// clipping box it sits in), against the levels' stops: none may lie under
-// one. EVOLVE's stop branches left of PERFORM's, so this is where a level
-// laid out to the stage's edge would lose a control.
+// clipping box it sits in), against the places and the switch: none may lie
+// under one. Held upright under 1000 px wide the places stand at the foot, over
+// the stage's end, so this is where a level laid out to the screen's edge would
+// lose a control.
 const COVERED = `(() => {
-  const stops = [...document.querySelectorAll(".rail-stop")].map((s) => s.getBoundingClientRect());
+  const stops = [...document.querySelectorAll("#places, #depth")].map((s) => s.getBoundingClientRect());
   const sel = "button, a[href], input, select, textarea, [role=slider], [role=button], [data-addr], .pf-knob, .nb-item, .bank-item";
   const out = [];
   for (const el of document.querySelectorAll(sel)) {
-    if (el.closest(".rail") || el.closest(".hidden")) continue;
+    if (el.closest("#places, #depth, .hidden")) continue;
     let r = el.getBoundingClientRect();
     if (!r.width || !r.height || getComputedStyle(el).visibility === "hidden") continue;
     let box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
@@ -365,17 +356,18 @@ const COVERED = `(() => {
   return out;
 })()`;
 
-for (const width of [1000, 1080, 1440]) {
-  test(`at ${width} px the levels cover no control at any level`, async ({ page, app }) => {
-    await page.setViewportSize({ width, height: 800 });
+for (const [width, height] of [[820, 1106], [1000, 800], [1080, 800], [1440, 800]]) {
+  test(`at ${width} × ${height} the places and the switch cover no control at any level`, async ({ page, app }) => {
+    // Opened where the bank is beside the stage, then looked at in this size.
     await boot(page, app);
     await bankTab(page, "presets");
     await page.locator(".bank-item", { hasText: "Glass Pad" }).first().click();
     await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("Glass Pad", { timeout }), { ms: 60_000 });
+    await page.setViewportSize({ width, height });
     for (const level of ["perform", "patch", "evolve", "taste", "learning"]) {
       await goLevel(page, level);
       await page.mouse.move(10, 400);
-      expect(await page.evaluate(COVERED), `controls under the levels at ${level}, ${width} px`).toEqual([]);
+      expect(await page.evaluate(COVERED), `controls under the bar at ${level}, ${width} × ${height}`).toEqual([]);
     }
   });
 }

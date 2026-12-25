@@ -28,7 +28,7 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
   Object.assign(page, { defaultView: page.window, elementFromPoint: () => null });
   const header = page.el("header"), slot = page.el("job-slot", { cls: "hidden", in: header });
   const lane = page.el("toasts");
-  page.el("alarm");
+  page.el("alarm", { cls: "hidden" });
   const tag = page.el("model-tag");
   page.el("cmdk", { cls: "hidden" });
   const at = { booth, line, tall, measured: 0, read: 0 };
@@ -136,6 +136,37 @@ test("the first place that holds a toast's words within the line's height has it
   v.at.tall = () => 40;
   v.note("Opened Glass Pad.");
   assert.deepEqual([v.stands(), v.over().said], [[100, 275], "job"]);
+});
+
+/** A phone on its side, a generation running. */
+const SIDE = { from: 92, left: 56, name: 180, slot: { left: 188, right: 246 }, stop: { left: 188, right: 246 }, next: 254, end: 855, height: 46, narrow: true, under: true };
+
+test("on a phone on its side a toast stands under the line from the capsule's own edge, as wide as its words, and covers nothing on it", async (t) => {
+  const v = setup(t, { line: SIDE, tall: () => 60 });
+  const el = v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
+  const marks = () => [v.lane, v.header, v.page.getElementById("model-tag")].map((e) => ({ ...e.dataset }));
+  assert.deepEqual([v.stands(), v.lane.style["--least"]], [[56, 56 + 560], "0px"]);
+  assert.deepEqual(marks(), [{ said: "under" }, {}, {}]);
+  v.wait(HOLD_MS);
+  assert.deepEqual(marks(), [{ said: "under", over: "" }, {}, {}], "its presses are its own, and the line's are the line's");
+  // The strip a condition stands in is under the line too: a toast is on it then.
+  const alarm = v.page.getElementById("alarm");
+  alarm.classList.remove("hidden");
+  v.page.changed();
+  assert.equal(v.over().said, "line");
+  alarm.classList.add("hidden");
+  v.page.changed();
+  assert.deepEqual(marks()[1], {});
+  // Over the bank's sheet, which has its own controls there, it is on the line.
+  v.page.body.classList.add("bank-open");
+  v.page.changed();
+  assert.deepEqual([v.over().said, "round" in v.over()], ["line", false]);
+  v.page.body.classList.remove("bank-open");
+  v.page.changed();
+  v.dropToast(el);
+  await null;
+  assert.deepEqual(marks(), [{}, {}, {}]);
+  assert.deepEqual(placesOn({ ...SIDE, end: 400 }).map((p) => [p.from, p.to]), [[56, 400]], "a small one");
 });
 
 test("a toast is placed with one look at the line, and one at its own height only where there is another place", (t) => {

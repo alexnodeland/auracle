@@ -163,7 +163,29 @@ test("⌥ pressed lights the header's LED half at the keydown, without the view,
   await expect(page.locator("#more-btn .led")).toBeHidden();
 });
 
-// A touch screen has no ⌥ to hold: MODEL is a button of its own there.
+// A phone held upright has no room for MODEL (the maintainer, 2026-12-25).
+for (const [width, height] of [[402, 725], [375, 547]]) {
+  test.describe(`a phone held upright, ${width} × ${height}`, () => {
+    test.use({ hasTouch: true, viewport: { width, height } });
+
+    test(`at ${width} × ${height} the model view is two taps, … and then its row, and two more put it away`, async ({ page, app }) => {
+      await boot(page, app);
+      await page.locator("#warm-skip").click();
+      await expect(page.locator("#model-btn"), "no button of its own").toBeHidden();
+      const row = page.locator("#more-model"), lamp = page.locator("#more-btn .led");
+      for (const up of [true, false]) {
+        await page.locator("#more-btn").tap();
+        await expect(row).toHaveAttribute("aria-pressed", String(!up));
+        await row.tap();
+        await expect(page.locator("#more-sheet"), "the menu goes with the choice").toBeHidden();
+        await expect.poll(() => body(page).evaluate((b) => b.classList.contains("model-view"))).toBe(up);
+        await expect(lamp, "the light on …").toBeVisible({ visible: up });
+      }
+    });
+  });
+}
+
+// Elsewhere a touch screen, which has no ⌥ to hold, has MODEL as a button.
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 

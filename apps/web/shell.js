@@ -190,6 +190,10 @@ export function createShell(host = {}) {
     // A long press on a touch screen is the hold, not the page's menu.
     modelBtn.addEventListener("contextmenu", (e) => e.preventDefault());
   }
+  // The way this screen has to it, for a tip that says one: ⌥ held, MODEL held,
+  // or where MODEL has no room (a phone held upright) its row in ….
+  const shows = (el) => el.getClientRects().length > 0;
+  const modelWay = () => (!matchMedia("(pointer: coarse)").matches ? "key" : shows(modelBtn) ? "button" : "row");
   // A long press on a touch screen is ⌥ held (#134): on
   // an EVOLVE card, a bank row or TASTE's map shows the model view (a module
   // on the rack keeps its own long press, its menu: main.js) for as long as it stays down, as holding MODEL does. A ring
@@ -1396,6 +1400,23 @@ export function createShell(host = {}) {
     where: () => WHERE[cur ?? "perform"],
     /** Is the model view up? */
     modelView: () => model.on,
+    /** How to bring it up here, as a tip's first words, and the button to light. */
+    modelTip: () => ({
+      key: { says: "Hold <kbd>⌥</kbd>", at: "more-btn" }, button: { says: "Hold <b>model</b>", at: "model-btn" },
+      row: { says: "Tap <b>⋯</b>, then <b>The model view</b>", at: "more-btn" },
+    })[modelWay()],
+    /** PERFORM's last first step (guide.js), ticked as the view comes up. */
+    modelStep: {
+      id: "model",
+      text: () => ({
+        key: host.platformKeys("Hold ⌥ to see what the model believes"), button: "Hold MODEL to see what the model believes", row: "Tap More, then The model view",
+      })[modelWay()],
+      sign: () => {
+        const way = modelWay();
+        if (way === "row") return ["More", document.querySelector("#more-btn svg")];
+        return way === "button" && !shows(modelBtn.querySelector(".mb-word")) ? ["MODEL", modelBtn.querySelector(".led")] : null;
+      },
+    },
     /** Keep it up, or put it away, as a tap on MODEL does. */
     setModelView: (on) => setModelView(on, { sticky: true }),
     /** Say the tag again: what it believes has changed (a pick, a fit). */

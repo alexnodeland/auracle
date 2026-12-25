@@ -19,6 +19,7 @@ function header(t, { room = 400, letters = 100 } = {}) {
   // What a browser gives a page and taps.js asks for.
   Object.assign(page, { defaultView: page.window, elementFromPoint: () => null });
   const at = { letters, job: null, hand: { ...PAD }, film: null, model: false, did: [] };
+  page.el("toasts");
   const line = page.el("header");
   page.el("wm-lamp", { cls: "lamp", in: line });
   const hand = page.el("inhand", { in: line, box: { left: 0, w: 230 } });
