@@ -313,18 +313,30 @@ test.describe("every width", () => {
     await goLevel(page, "patch");
     await evolveFrom(page, app);
     await page.evaluate((name) => { document.getElementById("live-label").textContent = name; }, LONG_NAME);
-    const seen = {}, forms = new Set(), noStop = [];
+    const forms = new Set();
     for (let width = 1300; width >= 320; width -= 20) {
       await page.setViewportSize({ width, height: 800 });
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
-      const { wrong, boxes } = await page.evaluate(LINE, true);
-      seen[width] = wrong;
-      noStop.push(...["#job-stop"].filter((q) => !boxes[q]).map(() => width));
+      // The slot's words are chosen as the window's own resize event comes.
+      const line = () => page.evaluate((read) => { const { wrong, boxes } = eval(read)(true); return { width: innerWidth, wrong, stop: "#job-stop" in boxes }; }, `(${LINE})`);
+      await expect.poll(line, `the header at ${width} px`).toEqual({ width, wrong: [], stop: true });
       forms.add(await page.locator("#job-slot").getAttribute("data-form"));
     }
-    expect(Object.entries(seen).filter(([, w]) => w.length)).toEqual([]);
-    expect(noStop, "the widths with no Stop").toEqual([]);
     expect([...forms], "its words, a word, the mark").toEqual(["", "short", "icon"]);
+  });
+
+  test("Space's wait for an edit is said whole inside the sound's capsule, clear of the lamp, wherever there is room for its words", async ({ page, app }) => {
+    await app.boot();
+    for (const width of [1300, 1000, 999, 820, 667, 600]) {
+      await page.setViewportSize({ width, height: 800 });
+      const wait = () => page.evaluate(() => {
+        const sign = document.getElementById("live-wait");
+        sign.textContent = "▶ waiting for the edit…"; // main.js SPACE_WAITS, as `paintLiveLabel` says it
+        document.getElementById("sound-btn").classList.add("waiting");
+        const r = sign.getBoundingClientRect(), [play, lamp, all] = ["#inhand-play", "#inhand .lamp", "#inhand"].map((q) => document.querySelector(q).getBoundingClientRect());
+        return { width: innerWidth, whole: r.width > 100 && sign.scrollWidth <= sign.clientWidth, after: r.left >= Math.max(play.right, lamp.right), inside: r.right <= all.right - 4 };
+      });
+      await expect.poll(wait, `at ${width} px`).toEqual({ width, whole: true, after: true, inside: true });
+    }
   });
 });
 

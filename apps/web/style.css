@@ -602,6 +602,7 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   #bank-btn { display: inline-flex; }
   .brand { display: none; }
   #inhand .lamp { display: block; margin: 0 var(--s1); }
+  .live-wait { left: calc(var(--ctl) + 3 * var(--s1) + 9px); } /* after the lamp */
 }
 @media (max-width: 599px) {
   .header { --edge: var(--s3); }

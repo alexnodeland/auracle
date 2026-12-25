@@ -21,5 +21,6 @@
 
 ### Removed: The film's note in the top row
 
-- The note that offered each level's film on your first visit is gone. The
-  film is in **⋯** and in ⌘K, at every visit.
+- The note that offered the tour, and each level's film the first time you
+  went there, is gone. The tour's film is still on the first screen a new
+  player sees, and each level's is in **⋯** and in ⌘K, at every visit.
