@@ -438,7 +438,7 @@ let learnedShown = false;
 let breeding = null;
 let evolvingFrom = null;
 const EVOLVE_WAITS_FOR_ZAP =
-  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. The header shows it.";
+  "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. It shows at the top of the screen.";
 const ZAP_WAITS_FOR_GENERATION =
   "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it at EVOLVE, or let it finish.";
 // The generation whose children the bank's "new" group holds (`lastBorn`).
@@ -17521,8 +17521,8 @@ function renderEvolveFrom() {
 function evolveFromWhy() {
   if (evolvingFrom) {
     return evolvingFrom.stoppable
-      ? "⚡ is evolving this sound, and the header shows it. ▾ has stop evolving"
-      : "⚡ is evolving this sound, and the header shows it";
+      ? "⚡ is evolving this sound. It shows at the top of the screen, and ▾ has stop evolving"
+      : "⚡ is evolving this sound. It shows at the top of the screen";
   }
   if (breeding) return ZAP_WAITS_FOR_GENERATION;
   return null;
