@@ -159,6 +159,8 @@ step moves what it keeps out of `main.js` before it changes it.
   takes to start on the reference profile, before and after. No budget holds
   that yet, and a local server hides what one more file costs, so it is measured
   with the network slowed.
+- `files` in `index.html` has the new file, so that the page asks for it before
+  `main.js` has come (`apps/web/tests/start-files.test.mjs` names it if not).
 - The full gate on GitHub (`scripts/ops/check_branch.sh`). A pure rule owes
   its Node tests as well.
 - `apps/web/AGENTS.md`'s table of files.
@@ -260,7 +262,8 @@ step moves what it keeps out of `main.js` before it changes it.
   maps from elsewhere, whether a job's estimate counts down, and where a large
   face is drawn in its picture. `SHORT_SCREEN` is declared beside `COARSE`: the
   keybed asks it too, and it is neither part's.
-- `main.js` went from 16,727 lines of code and 299 `let`s to 16,140 and 291.
+- `main.js` went from 16,727 lines of code and 299 `let`s to 16,140 and 291. With
+  #764 merged in it is 16,142.
 - **Left: the name of the sound in hand and its ▶** (`paintLiveLabel`,
   `setLiveLabel`, `refreshNames`, `paintPlayPending`). It reads `livePatchId`,
   `wb.subjectId`, `playOnSettle`, `renderWaits`, `currentView` and the bank's

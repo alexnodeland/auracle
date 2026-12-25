@@ -108,14 +108,21 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
 //  - taps.js: a finger's tap and its click: sent where another finger is down
 //    and the browser sends none (#726), and taken where the tap was answered.
-// The modules boot builds a little later (`bootPerform`, `bootExplain`,
-// `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
-// live-face.js asks for once it has come, asked for now, beside the rest
-// and the worker, so each is in the module map when its turn comes. A miss
-// here is not one: the import there asks again. PERFORM and the voices are
-// needed (`needed`, #629): lost there too, the start has failed. The rest are
-// not (`spare`).
-for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
+// index.html has asked for each of them already, beside this file (its
+// `files`, held to what is imported here by tests/start-files.test.mjs): these
+// find them there, and ask again for one that was lost.
+//
+// Two more are needed for the first screen (`needed`, #629: lost there too, the
+// start has failed) and are asked for now, beside the worker, so each is here
+// when its turn comes: the voices (`bootLiveAudio`) and PERFORM
+// (`bootPerform`). A miss here is not one: the import there asks again.
+//
+// What the first screen can do without waits. Everything on its way shares the
+// link, and the veil waits for the engine's binary: MIDI and the presets'
+// faces are asked for once that is in (`engineIn`), and explain and booth mode
+// when they are built (`spare`).
+const engineIn = Promise.resolve(window.__aurWasm).catch(() => {});
+for (const m of ["live-audio", "perform"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
   { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
@@ -743,6 +750,7 @@ let shippedFaces = null; // the file, read (`readPresetFaces`), once it has land
 let shippedFacesWaiting = true; // the file is on its way, and not given up on
 const shippedHeld = new Set(); // preset targets asked for meanwhile
 (async () => {
+  await engineIn; // nothing can render one before then either
   const load = fetch(`./preset-faces.json?v=${BUILD}`)
     .then((r) => (r.ok ? r.json() : null))
     .then((file) => {
@@ -6554,7 +6562,7 @@ async function bootBooth() {
 // ---------- live instrument ----------
 async function bootLiveAudio() {
   const { initLiveAudio } = await needed(import(`./live-audio.js?v=${BUILD}`));
-  live = await needed(initLiveAudio(audioCtx, BUILD, master), (err) => err.lost);
+  live = await needed(initLiveAudio(audioCtx, BUILD, master, window.__aurWasmBytes), (err) => err.lost);
   // The faces hear the voices from now on.
   bootLiveFaces();
   // An input opened before the voices existed is connected to them now.
@@ -10980,7 +10988,9 @@ document.addEventListener("visibilitychange", () => {
 // Every preset's tree and makeup as the app ships them (`make
 // perform-wirings`, beside each one's wiring; the same text PERFORM keys its
 // shipped wirings by), by name. Fetched once at boot and never waited for: a
-// preset clicked before it lands opens from memory or from the engine.
+// preset clicked before it lands opens from memory or from the engine. Not
+// held back for the engine's binary: the worker reads the same file, and the
+// first sound's controls come at once only if it has it by then.
 const presetShippedMap = new Map();
 fetch(`./perform-wirings.json?v=${BUILD}`)
   .then((r) => (r.ok ? r.json() : null))
@@ -24716,14 +24726,15 @@ function canShareModule(mod) {
   }
 }
 
-// The compiled binary, compiled once (for boot's crew, or where boot filled
-// serially for the first walk crew) and kept: every crew after that is N
-// instantiations, never N compiles. Null where it cannot be shared.
+// The compiled binary, compiled once and kept: every crew is N instantiations,
+// never N compiles. index.html asks for it before this file has come
+// (`__aurWasm`); a page without that (an old one, cached) asks here, for boot's
+// crew or the first walk crew. Null where it cannot be shared.
 let wasmModule;
 async function sharedModule() {
   if (wasmModule !== undefined) return wasmModule;
   try {
-    const mod = await WebAssembly.compileStreaming(fetch(`./pkg/auracle_wasm_bg.wasm?v=${BUILD}`));
+    const mod = await (window.__aurWasm || WebAssembly.compileStreaming(fetch(`./pkg/auracle_wasm_bg.wasm?v=${BUILD}`)));
     wasmModule = canShareModule(mod) ? mod : null;
   } catch (err) {
     // No shared module: the workers fetch it themselves. Slower start, and
@@ -24736,7 +24747,9 @@ async function sharedModule() {
 
 async function spawnFarm() {
   const n = farmWidth();
-  if (n === 0) return { ports: [], module: null };
+  // With no crew the engine's worker takes the module, where index.html has
+  // begun one, and nothing is compiled twice.
+  if (n === 0) return { ports: [], module: window.__aurWasm ? await sharedModule() : null };
   const mod = await sharedModule();
   // A start that failed meanwhile, or a page on its way out, has no use for
   // a crew.
@@ -24835,7 +24848,7 @@ renderTray();
 // which shows them when it is built (`bootPerform`).
 shell.start();
 bootLiveAudio();
-bootMidi();
+engineIn.then(bootMidi);
 // The pool the init asks for, and the veil's line says. Hand the app over at
 // 8 vetted patches and let the other 32 land behind it. A duel needs a bank
 // wide enough to hold an interesting question, not a full one — and 8
