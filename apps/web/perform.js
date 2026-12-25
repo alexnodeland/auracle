@@ -4093,7 +4093,7 @@ export function createPerform(host) {
   whyBody.id = "pf-why-body";
   whyBody.setAttribute("role", "region");
   whyBody.setAttribute("aria-label", "How it works");
-  const whyX = el("button", "pf-why-x util-btn sq", "×");
+  const whyX = el("button", "btn close pf-why-x");
   whyX.type = "button";
   whyX.setAttribute("aria-label", "Close how it works");
   whyX.title = "Close · Esc";
@@ -4317,7 +4317,7 @@ export function createPerform(host) {
     const head = el("div", "pp-head");
     const words = el("div", "pp-words");
     words.append(el("div", "pp-title", "Your controls"), el("p", "pp-sub mono", panelCount(n, PANEL_MAX)));
-    const x = el("button", "pp-x util-btn", "×");
+    const x = el("button", "btn close pp-x");
     x.type = "button";
     x.setAttribute("aria-label", "Close");
     x.title = "Close · Esc";
@@ -4434,7 +4434,7 @@ export function createPerform(host) {
       const k = (t) => el("kbd", "st-kbd", platformKeys(t));
       hint.append(k("A"), " to ", k("L"), " play · ", k("Space"), " plays the sound · ", k("⇧F"), " or ", k("Esc"), " leaves");
     }
-    const leave = el("button", "st-leave util-btn", "×");
+    const leave = el("button", "btn close st-leave");
     leave.type = "button";
     leave.setAttribute("aria-label", platformKeys("Leave stage mode (⇧F or Esc)"));
     leave.title = platformKeys("Leave · ⇧F");

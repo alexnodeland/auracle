@@ -8706,7 +8706,7 @@ function dealCards() {
 // carry the letter AND the name so PICK A / PICK B have an antecedent, and
 // names backfill when the bank lands (refreshInstruments re-calls this).
 // PATCH's TEACH: a chip at the well's foot (Plan-008 C2a) that unfolds the
-// strip over it. Folded at rest; ✕, Esc or the chip folds it again.
+// strip over it. Folded at rest; ×, Esc or the chip folds it again.
 let teachOpen = false;
 function setTeach(open) {
   teachOpen = !!open && !!currentDuel;
@@ -8752,7 +8752,7 @@ function renderPlayDuel() {
 }
 $("pt-teach").onclick = () => setTeach(!teachOpen);
 // From the keyboard (`detail` 0) the focus goes back to the chip; a pointer's
-// ✕ leaves it nowhere, so Space plays again (ADR-016, as for any control a
+// × leaves it nowhere, so Space plays again (ADR-016, as for any control a
 // pointer pressed).
 $("pd-fold").onclick = (ev) => {
   setTeach(false);
@@ -19297,7 +19297,7 @@ function fragParamStrip(frag) {
 }
 
 /** One thing set aside, as the shelf and the catalog both draw it: its jack
- *  (the drag source), its name, what it brings with it, and ✕. */
+ *  (the drag source), its name, what it brings with it, and ×. */
 function trayItemEl(t) {
   const el = document.createElement("div");
   el.className = "tray-item" + (t.isMod ? " mod" : "") + (t.pending ? " pending" : "");
@@ -19309,14 +19309,14 @@ function trayItemEl(t) {
     <div class="ti-head">
       <span class="t-jack" title="${esc(jackTitle)}"></span>
       <span class="ti-name">${esc(t.label)}${t.note ? ` <span class="ti-why">${esc(t.note)}</span>` : ""}</span>
-      <button class="t-x" title="Discard" aria-label="Discard">✕</button>
+      <button class="btn close t-x" type="button" title="Discard" aria-label="Discard"></button>
     </div>
     <div class="ti-params mono">${esc(params)}</div>`;
   // One line, so the parameter strip is clipped; the whole of it is one
   // hover away.
   el.title = `${t.label} · ${params}`;
   // Discarding something the engine is in the middle of accepting would race
-  // its own reply, so the ✕ waits with it.
+  // its own reply, so the × waits with it.
   el.querySelector(".t-x").onclick = () => {
     if (t.pending) return note("That one is going into the patch. Give it a moment.");
     unstage(t.uid);
@@ -19628,7 +19628,7 @@ function buildNodeBank() {
   );
   if (headH > 0) $("nodebank").style.setProperty("--nb-head-h", `${headH}px`);
 
-  // The keyboard's ✕ (`detail` 0) hands the focus back to ADD MODULE; a
+  // The keyboard's × (`detail` 0) hands the focus back to ADD MODULE; a
   // pointer's leaves it nowhere, so Space plays (ADR-016).
   $("nb-collapse").onclick = (ev) => closeCatalog(ev.detail === 0);
   nbSetCollapsed(true, true);
@@ -19660,7 +19660,7 @@ function openCatalog(focusSearch) {
   if (focusSearch) { $("nb-q").focus(); $("nb-q").select(); }
 }
 /** Close it. `returnFocus` true: the focus goes to ADD MODULE; false (a
- *  pointer's ✕): it is let go; left out (Esc, a toggle): it goes back to ADD
+ *  pointer's ×): it is let go; left out (Esc, a toggle): it goes back to ADD
  *  MODULE if it was inside. */
 function closeCatalog(returnFocus) {
   if (!catalogOpen()) return false;
@@ -20207,7 +20207,7 @@ function renderSpecDock() {
 }
 
 /** "What goes here?" at the module `key`. Its line has the well's top line
- *  until another module is selected, or its ✕. */
+ *  until another module is selected, or its ×. */
 let askedFrom = null; // the module selected as the place was asked about
 function askWhatGoes(key, opts) {
   askedFrom = plateSel;

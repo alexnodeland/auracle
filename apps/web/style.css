@@ -901,19 +901,8 @@ body.model-view .model-tag.aside { opacity: 0; }
 }
 .film-chip.open .fc-play { color: var(--phos-a); }
 .fc-lead { color: var(--silk); }
-.fc-close {
-  display: none;
-  background: none;
-  border: none;
-  border-radius: 3px;
-  color: var(--silk-dim);
-  font-size: var(--t-body);
-  line-height: 1;
-  padding: 2px var(--s1);
-  cursor: pointer;
-}
-.film-chip.open .fc-close { display: inline-block; }
-.fc-close:hover, .fc-close:focus-visible { color: var(--silk); }
+.fc-close { display: none; margin-left: var(--s2); }
+.film-chip.open .fc-close { display: inline-flex; }
 @keyframes fc-arrive { from { opacity: 0; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .film-chip.open .fc-link { animation: none; } }
 /* A narrower bar keeps the film's name and length and drops the greeting. */
@@ -970,7 +959,6 @@ body.model-view .model-tag.aside { opacity: 0; }
   border-color: var(--phos-b);
   box-shadow: 0 0 10px var(--phos-b-30), inset 0 0 6px var(--phos-b-12);
 }
-.util-btn.sq { width: 30px; padding: var(--s1) 0; text-align: center; position: relative; }
 
 .led-block { display: flex; align-items: center; gap: var(--s1); font-size: var(--t-label); letter-spacing: 0.18em; text-transform: uppercase; color: var(--silk-dim); }
 .led {
@@ -2383,7 +2371,7 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
 }
 .lineage-strip.hidden { display: none; }
 .lineage-strip .panel-label { display: flex; align-items: center; gap: var(--s2); }
-.lineage-x { margin-left: auto; }
+#lineage-x { margin-left: auto; }
 .lineage-body { display: flex; gap: var(--s4); align-items: stretch; }
 #lineage-spark {
   flex: 0 0 240px;
@@ -3316,20 +3304,6 @@ input, textarea, .bi-rename {
 }
 .nodebank[hidden] { display: none; }
 .nodebank .nb-body { width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.nb-collapse {
-  margin-left: var(--s1);
-  width: 24px;
-  height: 24px;
-  border: 1px solid transparent;
-  border-radius: var(--r1);
-  background: none;
-  color: var(--silk-dim);
-  cursor: pointer;
-  font-size: var(--t-label);
-  transition: color var(--d-press) ease-out;
-}
-.nb-collapse:hover, .nb-collapse:focus-visible { color: var(--silk); border-color: var(--hairline); }
-@media (pointer: coarse) { .nb-collapse { width: 40px; height: 40px; } }
 /* θ, what the model thinks of a module, is the model view's (⌥). */
 body:not(.model-view) #nodebank .ni-theta { display: none; }
 
@@ -3884,7 +3858,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
    unplugged the rack gave up those 64px and refitted smaller — at 1280×800
    the frame fell to 118px. Everything a held module needs is on one line: its
    jack (the drag source), its name, what it will bring with it (clipped, the
-   whole strip in its tooltip) and ✕. */
+   whole strip in its tooltip) and ×. */
 .tray {
   flex: 0 0 36px;
   display: flex;
@@ -3920,7 +3894,7 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
 /* A staged module is a small faceplate, not a name tag: its jack, its name,
    and the parameters it will bring with it — in a row, so the strip stays one
    line. The head's three parts join the row (`display: contents`) with the
-   parameters slotted in before the ✕. */
+   parameters slotted in before the ×. */
 .tray-item {
   position: relative;
   flex: 0 0 auto;
@@ -3964,11 +3938,6 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
   border-color: var(--phos-b);
   box-shadow: 0 0 6px var(--phos-b-35);
 }
-.tray-item .t-x {
-  background: none; border: none; color: var(--silk-dim);
-  font-size: var(--t-label); cursor: pointer; padding: 0 2px;
-}
-.tray-item .t-x:hover { color: var(--led-red); }
 /* On its way into the patch: it stays on the shelf until the engine has taken
    it (a shelf that empties on a promise is how a held chain got lost), but it
    is inert while it waits, so it cannot be placed twice. */
@@ -4153,11 +4122,6 @@ body:not(.model-view) #nodebank .ni-theta { display: none; }
   border-radius: 3px;
   padding: 0 3px;
 }
-.pick-chip-x {
-  background: none; border: none; padding: 0 2px; cursor: pointer;
-  color: var(--silk-dim); font-size: var(--t-label); line-height: 1;
-}
-.pick-chip-x:hover { color: var(--led-red); }
 
 /* The chooser's second line: what this row will do to the patch, in the
    patch's own words, before it happens. */
@@ -4586,7 +4550,7 @@ kbd { font-family: var(--font-mono); }
    Only .hw-btn had a focus ring, on a near-black palette where the UA default
    is invisible, and two rules actively removed outlines. Everything gets one.
    The :where() floor catches any HTML control the list below misses (the
-   warm-start ▶, the hood rows, a HELD item's ✕ all showed the browser's own
+   warm-start ▶, the hood rows, a HELD item's × all showed the browser's own
    ring), at zero specificity so every control-specific rule still wins. SVG
    is left out: the rack draws its own focus (.plate-focus, knob bodies). */
 :where(button, a[href], summary, label[tabindex], div[tabindex], canvas[tabindex], [role="button"]):focus-visible {
@@ -4603,7 +4567,6 @@ kbd { font-family: var(--font-mono); }
 .nb-fold:focus-visible,
 .nb-chip:focus-visible,
 .nb-inline:focus-visible,
-.nb-collapse:focus-visible,
 .cm-item:focus-visible,
 .warm-item:focus-visible,
 .bank-item:focus-visible,
@@ -4621,7 +4584,6 @@ kbd { font-family: var(--font-mono); }
 .btab:focus-visible,
 .wi-play:focus-visible,
 .pf-hood-row:focus-visible,
-.tray-item .t-x:focus-visible,
 .md-chip-pick:focus-visible,
 .md-chip-play:focus-visible,
 .toast-undo:focus-visible,
@@ -5126,17 +5088,6 @@ html:not(.engineer) .dn-sig { display: none; }
   text-transform: uppercase;
   color: var(--silk);
 }
-.compare .cmp-x {
-  min-width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: var(--t-body);
-  color: var(--silk-dim);
-}
-.compare .cmp-x:hover { color: var(--silk); }
 .compare .cmp-fig {
   display: block;
   width: 100%;
@@ -6814,7 +6765,7 @@ html.st-on { overflow: hidden; }
 .st-cat { font-size: var(--t-value); color: var(--silk-dim); }
 .st-hint { position: absolute; left: 50%; bottom: var(--s6); transform: translateX(-50%); font-size: var(--t-value); color: var(--silk-dim); white-space: nowrap; pointer-events: none; }
 .st-kbd { font-family: var(--font-mono); font-size: var(--t-label); color: var(--silk); padding: 0 var(--s1); border: 1px solid var(--plate-edge); border-radius: 3px; line-height: 1.3; }
-.st-leave { position: absolute; right: var(--s5); top: var(--s5); width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.st-leave { position: absolute; right: var(--s5); top: var(--s5); }
 /* A refusal said while the stage is on stays in sight: urgent toasts and the
    alarm are lifted over it. A receipt is not news on stage: it is hidden,
    and expires unseen behind it. A refusal's words are also said in the
@@ -7060,8 +7011,8 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
   align-items: center;
   gap: var(--s3);
   max-width: 100%;
-  height: 36px;
-  padding: 0 var(--s2) 0 var(--s4);
+  height: var(--ctl);
+  padding: 0 3px 0 var(--s4); /* its × as far from the pill's end as from its edges */
   border: 1px solid var(--plate-edge);
   border-radius: 999px;
   background: var(--panel-hi);
@@ -7075,14 +7026,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .guide .pips i.done { background: var(--phos-a); }
 .guide .pf-step { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .guide .pf-step.all { color: var(--phos-a); }
-.guide .x { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--silk-dim); cursor: pointer; }
-.guide .x:hover { color: var(--silk); background: var(--plate-edge); }
-.guide .x:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
-/* Under a finger, the pill and its × are a finger's size. */
-@media (pointer: coarse) {
-  .guide .next { height: 44px; }
-  .guide .x { width: 40px; height: 40px; }
-}
 @media (max-width: 1180px) {
   .guide { left: var(--s3); bottom: var(--s3); max-width: calc((100% - var(--rail-w)) / 2 - var(--s3)); }
   .guide .next { font-size: var(--t-value); gap: var(--s2); padding-left: var(--s3); }
@@ -7209,20 +7152,6 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
 .xp[data-side="left"]::before { right: -6px; top: calc(var(--cy) - 5px); border-bottom: 0; border-left: 0; }
 .xp-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .xp-title { font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--silk); }
-.xp-x {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: none;
-  border: 0;
-  color: var(--silk-mute);
-  font-size: var(--t-body);
-  cursor: pointer;
-}
-.xp-x:hover { color: var(--silk); background: var(--plate-hi); }
-.xp-x:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
 .xp-fig {
   display: block;
   width: 100%;
@@ -7376,7 +7305,7 @@ html.xl-on .alarm { z-index: 62; }
   gap: var(--s3);
 }
 .guess-read[hidden] { display: none; }
-/* The words, the live region: laid out as the line was before the ✕ moved
+/* The words, the live region: laid out as the line was before the × moved
    out of it. */
 .guess-read .gr-line {
   flex: 0 1 auto;
@@ -7408,20 +7337,7 @@ html.xl-on .alarm { z-index: 62; }
 /* The way back from a place asked about to the output's guess. */
 /* It starts the line: the words after it change as the answer lands, and a
    finger on its way to it is not left pressing something else. */
-.gr-back {
-  order: -1;
-  flex: none;
-  align-self: center;
-  border: 0;
-  background: none;
-  padding: 0 var(--s1);
-  font-size: var(--t-label);
-  line-height: 1;
-  color: var(--silk-dim);
-  cursor: pointer;
-}
-.gr-back:hover, .gr-back:focus-visible { color: var(--silk); }
-@media (pointer: coarse) { .gr-back { min-width: 44px; min-height: 44px; } }
+.gr-back { order: -1; align-self: center; }
 /* "What goes here?": where the guess asked for a place goes (after the
    drive, on the filter's cutoff, in the empty socket). */
 .gr-at {
@@ -7570,15 +7486,10 @@ html.xl-on .alarm { z-index: 62; }
   }
 }
 .ms-grab { flex: none; width: 40px; height: 4px; border-radius: 2px; background: var(--hairline); margin: var(--s2) auto; touch-action: none; }
-.ms-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); touch-action: none; }
+.ms-head { flex: none; min-height: var(--reach); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); touch-action: none; }
 .ms-title { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; }
 .ms-name { font-family: var(--font-silk); font-size: var(--t-title); font-weight: 500; color: var(--silk); }
 .ms-sub { font-family: var(--font-mono); font-size: var(--t-value); color: var(--silk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ms-x {
-  flex: none; width: 44px; height: 44px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: none; border: 0; color: var(--silk-dim); font-size: var(--t-body); cursor: pointer;
-}
 .ms-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; padding-bottom: var(--s1); }
 .ms-says { margin: var(--s1) 0 var(--s2); font-size: var(--t-body); line-height: 1.35; color: var(--silk-dim); }
 .ms-rows { display: grid; gap: var(--s2); }
@@ -8267,11 +8178,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .rack-frame:has(.pick-chip:not(.hidden)) .pt-lines { opacity: 0; pointer-events: none; }
 .rack-frame:has(.pick-chip:not(.hidden)) :is(.pt-worth, .gr-back) { visibility: hidden; }
 #view-patch .pick-chip { top: 0; min-height: calc(var(--pt-line) - 1px); }
-/* A finger's: ✕ is the line's own end, 44 px of it, whatever comes before
-   it, and ▶ is pressed 11 px around what is drawn of it. */
+/* A finger's: × stays at the line's own end, whatever comes before it, and ▶
+   is pressed 11 px around what is drawn of it. */
 @media (pointer: coarse) {
-  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: the width of the ✕ that is pinned there, not spacing */
-  .pick-chip-x { position: absolute; inset: -1px -1px -1px auto; width: 44px; }
+  #view-patch .pick-chip { min-height: var(--pt-line); padding-top: 0; padding-bottom: 0; padding-right: 44px; } /* token-exempt: what the × pinned there answers across, not spacing */
+  .pick-chip-x { position: absolute; right: var(--s2); top: calc(50% - var(--ctl-s) / 2); }
   .pv-play { position: relative; }
   .pv-play::after { content: ""; position: absolute; inset: -12px; }
 }
@@ -8381,9 +8292,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 .nb-aside-list .tray-item { max-width: none; }
 /* A finger needs more than the jack's 13 px to start a cable. */
 @media (pointer: coarse) {
+  .tray-item { min-height: var(--reach); }
   .tray-item .t-jack { position: relative; }
   .tray-item .t-jack::before { content: ""; position: absolute; inset: -14px; }
-  .tray-item .t-x { min-width: 40px; min-height: 40px; }
 }
 
 /* ---- TEACH (C2a): a chip at the foot, the strip over it ---- */
@@ -8397,8 +8308,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   z-index: 12;
   margin: 0;
 }
-.pd-fold { margin-left: var(--s1); }
-@media (pointer: coarse) { .pd-fold { min-width: 40px; min-height: 40px; } }
 /* The touch sheet's figure (C2a): the bench's face beside its settings. */
 .msheet .ms-body { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: var(--s3); align-items: start; }
 .ms-fig { margin: 0; position: sticky; top: 0; display: grid; justify-items: center; gap: var(--s1); }
@@ -8846,13 +8755,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (pointer: coarse) {
   .inhand-play, .model-btn, .util-btn, .hw-btn, .inspect-btn, .pf-disclose, .md-disclose,
   .ev-lineage-btn, .ts-tog, .ts-tplay, .btab, .bank-tour-btn, .midi-ind,
-  .pt-act, .pt-cam, .pt-evolve-more, .pt-evolve #rack-evolve, .guide .x,
-  .nb-collapse, .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
+  .pt-act, .pt-cam, .pt-evolve-more, .pt-evolve #rack-evolve,
+  .nb-q, .nb-chip, .nb-fold, .nb-item, .perf-sel, .pf-how-tab, .wi-play, .brand,
   .md-chip-pick, .md-chip-name, .md-chip-play, .md-more {
     min-height: 44px;
   }
-  .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-act, .pt-cam, .pt-evolve-more, .guide .x,
-  .nb-collapse, .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
+  .inhand-play, .model-btn, .util-btn, .ts-tplay, .bank-tour-btn, .pt-act, .pt-cam, .pt-evolve-more,
+  .nb-chip, .pf-how-tab, .wi-play, .brand, .md-chip-play { min-width: 44px; }
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
   .inspect-btn, .hw-btn, .pt-cam, .pf-disclose { white-space: nowrap; }
@@ -10134,7 +10043,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-read.sel:not(.patch) .pr-says { font-size: var(--t-value); }
   .pt-read.patch .pr-line { -webkit-line-clamp: 3; line-height: 14px; }
   .pt-read.patch .pr-says { font-size: var(--t-value); }
-  /* What is in hand has the whole of the line too: its ✕ stays where it is
+  /* What is in hand has the whole of the line too: its × stays where it is
      as a price lands before it. */
   .rack-frame .pick-chip { right: 0; }
   .rack-frame:not(.cat-open) .pick-chip { left: 0; }
