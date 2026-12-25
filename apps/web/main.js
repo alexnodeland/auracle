@@ -17233,8 +17233,8 @@ function edgePanFrom(clientX, clientY) {
   // Only on the rack: past the well's edge a drag asks for nothing, nor over
   // the catalog, which lies on the well from its top to its foot (a module
   // taken from low in it used to move the rack for as long as the hand
-  // rested there, #739). What is small enough to stand at an edge (‹ 2, the
-  // map, a toast) doesn't stop a drag that goes there.
+  // rested there, #739). What else stands at an edge (‹ 2, the map, the
+  // legend, a toast) doesn't stop a drag that goes there.
   if (clientX < f.left || clientX > f.right || clientY < f.top || clientY > f.bottom
     || document.elementFromPoint(clientX, clientY)?.closest("#nodebank")) return stopEdgePan();
   const { x, y, far } = edgePull(f, clientX, clientY, wire.far);
