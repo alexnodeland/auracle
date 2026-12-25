@@ -472,7 +472,7 @@ test("urgent: a refusal on its key leaves a waiting remark about the player's so
   assert.deepEqual(l.shown, [pick, refused, pick, bred]);
 });
 
-// "Opened the preset as … It replaced Tine." waits behind a pick's undo, and
+// "Opened First Bass. It replaced Tine." waits behind a pick's undo, and
 // three cuts follow (each an undo and a remark about the player's sounds).
 // The trim, finding no plain remark, cut the one nearest the front: the
 // preset's.
