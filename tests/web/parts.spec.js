@@ -108,7 +108,8 @@ const READERS = () => {
   // set, then the pixels it stands on once the words and marks are hidden
   const css = (e, p) => getComputedStyle(e, p);
   let inks = [];
-  const inkedOn = () => {
+  /** `edged`: the grounds a refused part's edge is measured on. */
+  const inkedOn = (edged) => {
     inks = [];
     const add = (e, what, floor, color, r) => inks.push({ what: `${what} over ${e.closest(".on").querySelector("small").textContent}`, floor, color, x: r.x, y: r.y, w: r.width, h: r.height });
     for (const on of document.querySelectorAll("#grounds .on")) {
@@ -130,7 +131,7 @@ const READERS = () => {
         const line = css(e, "::before"), { x, y, r } = center(e);
         add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
       }
-      for (const e of [...on.querySelectorAll('[aria-disabled="true"]')].filter(shown)) {
+      for (const e of [...on.querySelectorAll('[aria-disabled="true"]')].filter((e) => on.matches(edged) && shown(e))) {
         // A row of pixels from its top edge and one from its foot: glass is lit.
         const { r } = center(e), top = Math.round(r.top), foot = Math.round(r.bottom) - 1;
         for (const y of [top, foot]) add(e, `the edge of ${name(e)}`, 3, css(e).borderTopColor, { x: r.x + r.width / 4, y, width: r.width / 2, height: 1 });
@@ -257,7 +258,16 @@ const READERS = () => {
     for (let x = page.left + 1; x < page.right; x += 8) for (const py of [r.top + 1, r.top + r.height / 2, r.bottom - 1]) if (!top.contains(document.elementFromPoint(x, py))) over.push([x, py]);
     return { scrolled: scrollY, at: r.top, solid: css(top).backgroundColor === css(document.body).backgroundColor && css(top).opacity === "1", over };
   });
-  window.__see = { finger, mouse, inkedOn, contrast, shapes, cut, focused, places, header, paint, edge };
+  /** The keyboard's ring, 2 px out from a part's left edge, in a picture that
+   *  begins 8 px out: its contrast with what is just outside it, and inside. */
+  const ring = async (png) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const g = Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height }).getContext("2d");
+    g.drawImage(bmp, 0, 0);
+    const [out, on, gap] = [2.5, 4.5, 6.5].map((x) => [...g.getImageData(Math.floor(x), Math.floor(bmp.height / 2), 1, 1).data].slice(0, 3));
+    return Math.min(ratio(on, out), ratio(on, gap));
+  };
+  window.__see = { finger, mouse, inkedOn, ring, contrast, shapes, cut, focused, places, header, paint, edge };
 };
 
 /** The page of parts, drawn: its pictures in, its type loaded, and at rest. */
@@ -322,19 +332,47 @@ test.describe("under a mouse", () => {
     expect(seen.step, `from ${seen.from} to ${seen.to}`).toBeLessThan(6);
   });
 
-  for (const look of ["plain", "glass"]) {
+  // Plain is solid, so its edges are held over all four. Glass's are held over
+  // what does pass behind: the next test.
+  for (const [look, edged] of [["plain", ".on"], ["glass", ".dark"]]) {
     test(`in ${look} each word holds 4.5:1 and each mark 3:1, over the background and over solid green, amber and white`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 2000 }); // the four grounds at once
       await openParts(page, look);
-      await page.evaluate(() => window.__see.inkedOn());
+      await page.evaluate((edged) => window.__see.inkedOn(edged), edged);
       const png = (await page.screenshot({ animations: "disabled" })).toString("base64");
       const seen = await page.evaluate((p) => window.__see.contrast(p), png);
       expect(seen.grounds, "the grounds, as the picture has them").toEqual([[12, 13, 16], [142, 240, 177], [255, 180, 84], [255, 255, 255]]);
       expect(seen.words).toBeGreaterThan(80);
-      expect(seen.marks).toBeGreaterThan(60);
+      expect(seen.marks).toBeGreaterThan(50);
       expect(seen.low, `the least: a word ${seen.least.word}, a mark ${seen.least.mark}`).toEqual([]);
     });
   }
+
+  test("in glass a refused part's edge holds 3:1 over the white keys as a sheet dims them, the brightest thing behind any", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 2000 });
+    await openParts(page, "glass");
+    await page.addStyleTag({ content: "#grounds .on { background: linear-gradient(var(--black-25), var(--black-25)), var(--pkey-mapped-hi); }" });
+    await page.evaluate(() => window.__see.inkedOn(".on"));
+    const png = (await page.screenshot({ animations: "disabled" })).toString("base64");
+    const seen = await page.evaluate((p) => window.__see.contrast(p), png);
+    expect(seen.grounds[0][0], "their red").toBeGreaterThan(180);
+    expect(seen.low.filter((k) => k.startsWith("the edge"))).toEqual([]);
+  });
+
+  test("the keyboard's ring shows on every part, over white as over the background", async ({ page }) => {
+    await openParts(page, "glass");
+    const parts = page.locator("#grounds .on.white :is(button, input):visible");
+    await page.keyboard.press("Tab"); // the keyboard is what is in use
+    const seen = [];
+    for (const part of await parts.all()) {
+      await part.focus();
+      const r = await part.boundingBox();
+      const png = (await page.screenshot({ clip: { x: Math.round(r.x) - 8, y: r.y, width: 24, height: r.height } })).toString("base64");
+      seen.push([await part.evaluate((e) => (e.ariaLabel || e.textContent || e.className).trim()), await page.evaluate((p) => window.__see.ring(p), png)]);
+    }
+    expect(seen.length).toBeGreaterThan(20);
+    expect(seen.filter(([, ratio]) => !(ratio >= 3))).toEqual([]);
+  });
 
   test("each state has a shape and not only a color, and forced colors keep every shape and edge", async ({ page }) => {
     await openParts(page, "glass");
@@ -346,8 +384,10 @@ test.describe("under a mouse", () => {
 
   test("the page's header stays solid at the top, and nothing scrolls through its title", async ({ page }) => {
     await openParts(page);
-    const seen = await page.evaluate(() => window.__see.header([0, 210, 330, 900]));
-    expect(seen).toEqual([0, 210, 330, 900].map((scrolled) => ({ scrolled, at: 0, solid: true, over: [] })));
+    // At 360, 410 and 570 a pressed half, and a button that is on, are under it.
+    const ys = [0, 210, 330, 360, 410, 570, 900];
+    const seen = await page.evaluate((ys) => window.__see.header(ys), ys);
+    expect(seen).toEqual(ys.map((scrolled) => ({ scrolled, at: 0, solid: true, over: [] })));
   });
 
   test("the knob stands in the middle of its switch, as far from its end on as off", async ({ page }) => {
