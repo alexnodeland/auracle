@@ -73,15 +73,15 @@ test("both lamps are lit and say the job's words exactly while a job runs", (t) 
   assert.deepEqual([lamps(), h.shows()], [[[false, ""], [false, ""]], null]);
 });
 
-test("the line's own width chooses a job's words, all, a word or its mark, whatever they are", () => {
-  assert.deepEqual([1400, 740, 739, 600, 599, 320].map(wordsFor), ["", "", "short", "short", "icon", "icon"]);
+test("the room inside the line's margins chooses a job's words, all, a word or its mark, whatever they are", () => {
+  assert.deepEqual([1400, 716, 715, 574, 573, 320].map(wordsFor), ["", "", "short", "short", "icon", "icon"]);
 });
 
-test("words the slot has no room for give way to shorter ones, never cut; a job with no mark says nothing where only a mark fits", (t) => {
+test("words the slot has no room for give way to shorter ones, never cut, and ⚡ alone is drawn, not typed; a job with no mark says nothing where only a mark fits", (t) => {
   const says = (job, more) => { const h = header(t, more); h.job(job); return [h.shows(), h.$("job-short").textContent]; };
   assert.deepEqual(says(BREEDING), ["", ""]);
   assert.deepEqual(says(BREEDING, { width: 700 }), ["short", "⚡ 3/10"]);
-  assert.deepEqual(says(BREEDING, { width: 375 }), ["icon", "⚡"]);
+  assert.deepEqual(says(BREEDING, { width: 375 }), ["icon", ""]);
   assert.deepEqual(says(BREEDING, { letters: 10 }), ["short", "⚡ 3/10"], "a wide line with a font too wide for all of it");
   assert.deepEqual(says(REFIT, { width: 375 }), ["none", ""]);
 });

@@ -492,7 +492,7 @@ const cutIds = new Set();
 // Cuts awaiting the end of their undo window, id -> timer.
 const pendingCuts = new Map();
 // Model calibration on duels: forecasts made before each vote, scored after.
-// A local Brier tally, used only for the menubar readout in the moments
+// A local Brier tally, used only for the skill readout in the moments
 // before the engine's own (authoritative) calibration reply lands. Nothing
 // else is kept here: the engine holds every forecast (`WasmEngine::forecasts`).
 const calib = { n: 0, brier: 0 };
@@ -3349,7 +3349,7 @@ worker.onmessage = (e) => {
       engineCalib = m.calib;
       if (m.forecasts) engineForecasts = m.forecasts;
       if (m.facts) engineFacts = m.facts;
-      // The menubar's count was drawn on the vote's status, before this reply
+      // Taught's count was drawn on the vote's status, before this reply
       // — one forecast behind LEARNING's.
       renderSkill();
       if (taste) taste.onCalibration();
@@ -4969,7 +4969,7 @@ function renderTeach() {
   // Single-line copy: the duel bar is a grid now, and the sentence that
   // teaches the whole product should land whole. Name the payoff, not the
   // refit schedule. The count is the picks alone (`picksMade`, the share of
-  // TAUGHT that pairs are), so the line and the menubar move on the same
+  // TAUGHT that pairs are), so the line and the count move on the same
   // click, and stars and cuts never read as picks.
   const n = picksMade();
   const left = FIT_EVERY - into;
@@ -5335,7 +5335,7 @@ document.querySelector(".stage")?.addEventListener("scroll", tagLater, { capture
 // place, nor the pill's closing line kept unseen under it.
 for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => placeModelTag()).observe(el, { childList: true });
 
-// One number, one source. The menubar readout and the TRUST tab must not
+// One number, one source. The skill readout and the TRUST tab must not
 // disagree, so both prefer the engine's accounting and fall back to the
 // local tally only until the first `calibration()` reply lands.
 // Honesty gates: no percentage below 20 forecasts (3 forecasts can print
@@ -5345,7 +5345,7 @@ for (const el of [$("toasts"), $("guide")]) if (el) new MutationObserver(() => p
 // it "the number to trust", so the headline must not disagree.
 const SKILL_MIN_N = 20;
 
-// The ONE formatter for a skill percentage, shared by the menubar and the
+// The ONE formatter for a skill percentage, shared by the readout and the
 // TRUST tab so they can never disagree — and so a negative skill is always
 // clamped to honest words instead of "−7% sharper than chance".
 function skillLine(skill, n, tag) {
@@ -10305,7 +10305,7 @@ function openPreset(p, el) {
 }
 
 // The bank is one tab stop, not 280. Before this, reaching the rack from the
-// menubar took ~287 Tab presses through unlabelled star buttons.
+// header took ~287 Tab presses through unlabelled star buttons.
 let bankFilter = "pool";
 let bankRows = []; // the rows the rail currently shows
 let pinBudget = [0, 0]; // [used, cap], owned by the engine and echoed here

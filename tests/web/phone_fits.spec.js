@@ -197,7 +197,7 @@ const MISFITS = ({ primary, fits = true, lists = [] }) => {
     if (e.closest("svg, #piano, #rack-play") || e.matches(".nextstep.inert") || !reachable(e)) continue;
     const r = e.getBoundingClientRect();
     // A small control is painted under 44 px and answers across it (parts.css).
-    const [w, h] = e.matches(".btn") ? answers(e) : [r.width, r.height];
+    const [w, h] = e.matches(".btn, .capsule > button, .running > .stop") ? answers(e) : [r.width, r.height];
     if (w < 43.5 || h < 43.5) out.push(`${name(e)} is ${Math.round(w)} × ${Math.round(h)}`);
   }
   // The one control that says a reading under its own name: KEYS ⋯ on a phone

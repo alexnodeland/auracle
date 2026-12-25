@@ -1037,7 +1037,7 @@ export function createShell(host = {}) {
   /** Its face, from where the bank or a card showed it (`from`, a box in
    *  the page, and `key`, its render key), flies to where the level you're
    *  at draws the sound you're playing, or, at a level with no place for
-   *  it, to the sound in hand in the menu bar: in the caller's task, its
+   *  it, to the sound in hand in the header: in the caller's task, its
    *  first frame drawn before this returns (ADR-025). The caller has put
    *  the sound in your hands already and holds what the hands show (main.js
    *  `holdHand`), so the place it flies to reports this face's key while it
@@ -1099,7 +1099,7 @@ export function createShell(host = {}) {
   // typing: what this level does (This level), what any does (Anywhere: the
   // levels, the keys bar, files, your taste, the films, the guide's keys and
   // gestures), and the sounds (pool, saved, presets). ⌘K or Ctrl K opens
-  // it, as its button in the menu bar does, and `?` too wherever explain.js
+  // it, as its button in the header does, and `?` too wherever explain.js
   // has no control to ask about (ADR-017). It is drawn from what the page
   // already holds, never asking the engine: a
   // sound's face is the one the page has drawn, or an empty slot until it

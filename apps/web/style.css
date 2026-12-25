@@ -70,7 +70,7 @@
   /* shared shades: one value, used on more than one surface */
   --rack-lo: #0a0b0e;   /* below the rack: the landing page's foot, the docs' sidebar */
   --panel-lo: #12151a;  /* the foot of a raised panel; the docs' quotes and search results */
-  --pop-lo: #14161a;    /* the foot of a floating surface and of the menu bar; the docs' pop-ups */
+  --pop-lo: #14161a;    /* the foot of a floating surface; the docs' pop-ups */
   --recess-hi: #14171b; /* the top of a recessed panel (bank, node bank); a screw's shadow; an empty tile */
   --lifted: #1a1e24;    /* a lifted strip: a held tray item's top, a table's header row */
   --amber-off: #1a1410; /* an unlit amber cell: pips, lock dots */
@@ -140,7 +140,7 @@
   --tray-edge: #3a4048;           /* the tray's dashed edge */
   --kbd-edge: #333a45;            /* a printed key's edge: Z and X on the keys bar */
   --plate-edge: #2c313a;          /* the edge of a plate or well; the scrollbar's thumb */
-  --screw-rim: #30343c;           /* a screw's rim on the menu bar and the dock */
+  --screw-rim: #30343c;           /* a screw's rim on the dock */
   --knob-ring: #343a44;           /* a rack knob's ring */
   --knob-tick: #3a4049;           /* a knob's scale ticks */
   --port-rim: #3a3f48;            /* a module port's rim */
@@ -454,8 +454,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
    name, and what runs has a box of one width for each length of its words, its
    Stop at its end. What gives way on a narrower window: Find's words under
    1240 px; the wordmark's word under 1000, whose lamp is then in the capsule;
-   what runs' long words under 740 px of line, and its short ones under 600
-   (header.js `wordsFor`). There the capsule fills the line, and what runs
+   MODEL's word and then what runs' long words where the line has under 776 and
+   716 px inside its margins, and its short ones under 574 (header.js
+   `wordsFor`). There the capsule fills the line, and what runs
    takes its room from the end of the name. */
 .header {
   position: relative;
@@ -466,7 +467,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   gap: calc(var(--reach) - var(--ctl)); /* 44 px from one middle to the next */
   min-width: 0;
   white-space: nowrap;
-  padding: 0 var(--s4);
+  --edge: var(--s4);
+  padding: 0 calc(var(--edge) + env(safe-area-inset-right, 0px)) 0 calc(var(--edge) + env(safe-area-inset-left, 0px)); /* clear of a phone's notch, on its side */
+  container: header / inline-size;
 }
 .header > * { flex: none; }
 .header .btn svg { fill: none; stroke: currentColor; }
@@ -540,12 +543,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #job-slot > .time { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 #job-slot { max-width: 300px; }
 #job-slot.stops { width: 300px; }
-#job-slot.stops[data-form="short"] { width: 148px; }
+#job-slot.stops[data-form="short"] { width: 160px; }
 #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 78px; justify-content: center; gap: var(--s1); padding: 0 var(--s2); }
-#job-slot[data-form="icon"]:not(.stops) > .time { flex: none; }
-#job-slot[data-form="icon"] > #job-short { font-size: var(--t-wordmark); text-align: center; color: var(--silk); }
+#job-slot > .zap { display: none; width: 14px; height: 14px; fill: currentColor; }
+#job-slot[data-form="icon"] > .zap { display: block; }
 #job-slot:is([data-form="short"], [data-form="icon"]) > #job-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-#job-slot[data-form=""] > #job-short { display: none; }
+#job-slot:not([data-form="short"]) > #job-short { display: none; }
 /* A job with no mark, where only a mark has the room: its words are a screen
    reader's, and the lamp is lit. */
 #job-slot[data-form="none"] { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
@@ -584,7 +587,7 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   .model-btn { display: inline-flex; }
   #more-model, body:is(.model-arming, .model-view) #more-btn .led { display: none; }
 }
-@media (max-width: 739px) {
+@container header (width < 776px) {
   .model-btn { width: var(--ctl); padding: 0; }
   .model-btn .mb-word { display: none; }
 }
@@ -595,7 +598,7 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   #inhand .lamp { display: block; margin: 0 var(--s1); }
 }
 @media (max-width: 599px) {
-  .header { padding: 0 var(--s3); }
+  .header { --edge: var(--s3); }
   #inhand { flex: 1 1 0; width: auto; min-width: 0; max-width: none; }
   #cmdk-btn { display: none; }
   /* While something runs beside it the name takes the chevron's room, too. */

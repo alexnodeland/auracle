@@ -12,10 +12,11 @@ const stamp = new URL(import.meta.url).search;
 const { $ } = await import(`./dom.js${stamp}`);
 const { closeSheet, createSlot, openSheet, refuse, wireSlot } = await import(`./parts.js${stamp}`);
 
-/** The words of a job the line has room for, by the line's own width: all of
- *  them, a word or two, or the mark alone. */
-export function wordsFor(width) {
-  return width < 600 ? "icon" : width < 740 ? "short" : "";
+/** The words of a job the line has room for, by the room inside its margins:
+ *  all of them, a word or two, or the mark alone. Each is what the line's
+ *  controls take on a touch screen under 1000 px, the most they do. */
+export function wordsFor(room) {
+  return room < 574 ? "icon" : room < 716 ? "short" : "";
 }
 
 /** `host`:
@@ -74,15 +75,16 @@ export function createHeader(host) {
    *  doesn't cut. A job with no mark says nothing on a phone but its lamp:
    *  its words are in the sound's sheet, a tap away. */
   function fit(job) {
-    const box = $("job-slot"), short = $("job-short");
+    const box = $("job-slot"), short = $("job-short"), pad = getComputedStyle(line);
     const forms = ["", "short", "icon"];
     const words = { "": job.text, short: job.short, icon: job.icon ?? "" };
-    const least = forms.indexOf(wordsFor(line.clientWidth));
+    const least = forms.indexOf(wordsFor(line.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight)));
     for (const f of forms.slice(Math.max(least, form?.kind === job.kind ? forms.indexOf(form.form) : 0))) {
       form = { kind: job.kind, form: f };
       box.dataset.form = words[f] ? f : "none";
       box.classList.toggle("stops", !!job.stop);
-      short.textContent = f ? words[f] : "";
+      short.textContent = f === "short" ? words[f] : ""; // the mark is drawn: a font's ⚡ is any width, and on a phone may be a picture
+      if (f === "icon") break;
       const shown = f ? short : $("job-text");
       if (shown.scrollWidth <= shown.clientWidth + 0.5) break;
     }

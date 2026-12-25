@@ -324,6 +324,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
       <span class="done" aria-hidden="true"></span>
       <span class="time" id="job-text"></span>
       <span class="time" id="job-short" aria-hidden="true"></span>
+      <svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.6h5.6L9.5 21.5 19 9.9h-6.2z"/></svg>
       <button class="stop hidden" id="job-stop" type="button">Stop</button>
     </div>
     <!-- ⌘K: the one list of every command, with its key, and every sound, by
@@ -568,7 +569,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <button class="pt-edge l" id="pt-edge-l" type="button" hidden><span aria-hidden="true">‹</span><b></b></button>
               <button class="pt-edge r" id="pt-edge-r" type="button" hidden><b></b><span aria-hidden="true">›</span></button>
               <!-- The face at OUT: the bench's measured face, the same as the
-                   menu bar's chip, past the amp's OUT jack and moved with the
+                   header's capsule, past the amp's OUT jack and moved with the
                    camera (main.js `placeOutFace`). It is the rack's ▶: a
                    press plays the sound. Over it, dashed, the face of the
                    patch without the selected module, measured
@@ -1215,10 +1216,9 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
 </section>
 
 <!-- The scope's own panel (⌘K's Scope & analyzer…). It stands under the
-     menu bar's ⌘K rather than growing a second gear icon on the rack, and
+     header's Find rather than growing a second gear icon on the rack, and
      everything in it is persisted: a scope you have to re-aim on every
-     reload is a scope you stop configuring. Out of the menu bar, which
-     clips what hangs off it (it keeps to one row). -->
+     reload is a scope you stop configuring. -->
 <div class="scope-panel hidden" id="scope-panel" role="dialog" aria-label="Scope and analyzer settings">
   <div class="sp-head">
     <span class="sp-title">scope &amp; analyzer</span>
