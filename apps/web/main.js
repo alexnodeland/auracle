@@ -12599,12 +12599,6 @@ function plateStep(mod) {
   return MOD_BY_KIND[mod.kind]?.ins === 2 ? Math.max(1, step) : step;
 }
 
-/** Is this rack module an empty socket? One predicate, asked by the renderer,
- *  the layout and the bank, so the three cannot disagree about what is and is
- *  not there. A `silence` module is one by its kind, on any rack (a duel mini
- *  included: it is silent there too). `placeholders` is a set of **uids** (see
- *  `placeholderUids`) for the stand-ins older saves recorded; the amp is not a
- *  node and modulators are never holes. */
 /** The setting that says which kind of this module it is (a VCO's wave, a
  *  filter's mode): the specimen prints it in the plate's head, right of the
  *  name, and it is the control there. The sheet and the readout name it the
@@ -12618,6 +12612,12 @@ function bodyKnobs(mod) {
   return mod.knobs.map((k, i) => ({ k, i })).filter(({ k, i }) => k !== head && !isLaneKnob(mod, i));
 }
 
+/** Is this rack module an empty socket? One predicate, asked by the renderer,
+ *  the layout and the bank, so the three cannot disagree about what is and is
+ *  not there. A `silence` module is one by its kind, on any rack (a duel mini
+ *  included: it is silent there too). `placeholders` is a set of **uids** (see
+ *  `placeholderUids`) for the stand-ins older saves recorded; the amp is not a
+ *  node and modulators are never holes. */
 function isEmptySocket(mod, placeholders) {
   if (!mod || mod.is_mod || mod.kind === "amp") return false;
   if (mod.kind === "silence") return true;

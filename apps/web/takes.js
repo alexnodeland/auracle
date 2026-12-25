@@ -36,7 +36,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
  *  in its `ready`): `TAKE_SECONDS` in auracle-grammar. RECORD stops itself
  *  a little after it. */
 const TAKE_SECONDS_UNTIL_READY = 4;
-/** The lane under a CAPTURE's setting (rack units): see `drawLane`. */
+/** The lane under a CAPTURE's setting (rack units): takes.js `drawLane`. */
 export const TAKE_LANE_H = 30;
 
 export function createTakes(host) {
