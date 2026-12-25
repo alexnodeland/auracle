@@ -45,8 +45,9 @@ test("boot asks for its modules together, and each once under the build's stamp"
   // own hash, www/stamppage.py)…
   const unstamped = asked.filter((u) => u !== "/main.js" && !/\?v=[0-9a-f]{8,64}$/.test(u));
   expect(unstamped, "scripts asked for without the build's stamp").toEqual([]);
-  // …and once: the faces were drawn by a second copy of faces.js and vessel.js.
-  for (const name of ["faces", "vessel"]) {
+  // …and once: the faces were drawn by a second copy of faces.js and vessel.js,
+  // and the helpers are what every module wants (ADR-030).
+  for (const name of ["faces", "vessel", "ink"]) {
     expect(asked.filter((u) => u.startsWith(`/${name}.js`)), `${name}.js is asked for once`).toHaveLength(1);
   }
 });

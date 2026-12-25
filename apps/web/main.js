@@ -6,76 +6,6 @@
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-// Canvas and SVG attributes have no access to CSS custom properties, so the
-// painted surfaces (scopes, taste map, lineage, the rack's defs) read the token
-// layer through `tok`, once per name. Every colour comes from
-// www/brand/tokens.json by way of style.css, or the painted surfaces drift
-// away from the styled ones every time the palette moves; `make dev-check`
-// fails on a colour written here.
-const TOKENS = new Map();
-function tok(name) {
-  let v = TOKENS.get(name);
-  if (v === undefined) {
-    v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    if (v) TOKENS.set(name, v);
-  }
-  return v;
-}
-const INK = {
-  silk: tok("--silk"),
-  silkDim: tok("--silk-dim"),
-  green: tok("--phos-a"),
-  greenDim: tok("--phos-a-dim"),
-  amber: tok("--phos-b"),
-  amberDim: tok("--phos-b-dim"),
-  amberDeep: tok("--phos-b-deep"),
-};
-// Canvas text is set at the canvas floor, `--t-canvas` (12 px; TA20 found the
-// 10 px it had too small), in the mono family, scaled by the pixel ratio. A
-// canvas cannot read a custom property, and `make dev-check` counts a size
-// written into a `.font` string here.
-const CANVAS_PX = parseFloat(tok("--t-canvas"));
-const canvasFont = (dpr) => `${CANVAS_PX * dpr}px ${tok("--font-mono")}`;
-// A motion token's length in ms (`--d-press`, `--d-state`, `--d-move`,
-// `--d-zoom`), read when a motion starts rather than once: the reduced-motion
-// rule sets them to 0, and the setting can change with the app open. A
-// script's tween takes its length here, so it keeps the same four speeds, and
-// the same rule, as a CSS transition; `make dev-check` counts an animation's
-// literal `duration:`.
-const motionMs = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
-// Two phosphors and silk, and nothing else: every other colour the canvases
-// and the inline styles use is made *from* these tokens, so no third hue can
-// creep in as a literal and the whole instrument moves when the palette does.
-const inkRgb = (hex) => {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim());
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
-};
-// A token at an opacity (`inkAlpha(INK.amber, 0.05)`), for washes and trails.
-function inkAlpha(hex, a) {
-  const c = inkRgb(hex);
-  return c ? `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})` : hex;
-}
-// A token `t` of the way toward another, as hex: shades between two inks.
-function inkMix(a, b, t) {
-  const x = inkRgb(a);
-  const y = inkRgb(b);
-  if (!x || !y) return a;
-  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
-}
-// A token as [hue°, saturation %, lightness %], for ramps that turn around it.
-function inkHsl(hex) {
-  const c = inkRgb(hex) || [0, 0, 0];
-  const [r, g, b] = c.map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  const d = max - min;
-  if (d === 0) return [0, 0, l * 100];
-  const s = d / (1 - Math.abs(2 * l - 1));
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [(h * 60 + 360) % 360, s * 100, l * 100];
-}
-
 // Version-stamp the worker and all wasm fetches so a stale browser cache can
 // never pair an old engine with a newer UI.
 //
@@ -125,6 +55,8 @@ const BUILD = window.__aurBuild || await (async () => {
 // each waited on its predecessor's reply, and the engine's worker (below) did
 // not start until the last had come. Each is pure or a factory, so the order
 // they arrive in is no order at all, and the browser fetches them side by side.
+//  - ink.js: the design tokens for what a script paints or moves (`tok`,
+//    `INK`, `motionMs`).
 //  - taste-geom.js: the TASTE view's lengths (dot sizes, bars, whiskers), pure
 //    and unit-tested (tests/taste-geom.test.mjs). Awaited before the worker
 //    exists, so no reply can arrive while it loads.
@@ -174,6 +106,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // not (`spare`).
 for (const m of ["perform", "explain", "booth", "live-audio", "midi", "live-paint"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
+  { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl },
   geom, words, { createPatch, cableLight, cableCarries, meterLevels, meterDark, soundingDb, cableReach, RATE_HZ, rateHz, modRateOf, syncedStepHz, pulsePeriod, lockKnobsAddrs, nowhereToAdd, lockWiringAddrs }, { createTaste },
   { decodeFace, bankStats, statsMoved }, { readPresetFaces, presetFace }, { drawVessel, vesselBox, shownBox },
   { createLiveFaces }, { poolSupport, worthShown }, { createAudioIn, INPUT_LANE_H }, { createTakes, TAKE_LANE_H },
@@ -183,6 +116,7 @@ const [
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
   { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
 ] = await Promise.all([
+  import(`./ink.js?v=${BUILD}`),
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
   import(`./faces.js?v=${BUILD}`), import(`./shipped-faces.js?v=${BUILD}`), import(`./vessel.js?v=${BUILD}`),
