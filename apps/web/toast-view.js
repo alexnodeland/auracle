@@ -101,11 +101,12 @@ export function createToastView(host) {
   // ---------- where it stands ----------
   let shown = null; // the toast on screen
   let stands = ""; // its place, as one string: a place it has already is not a change
-  // What it covers, for the stylesheet: on the header, and on the toasts' own
-  // box. Not on <body>, where each would have the whole page styled again.
-  const header = $("header");
+  // What it covers, for the stylesheet: on the header, on the toasts' own box,
+  // and on the model view's tag, which can stand in the header. Not on <body>,
+  // where each would have the whole page styled again.
+  const header = $("header"), marked = [header, holder, $("model-tag")];
   const mark = (k, v) => {
-    for (const el of [header, holder]) {
+    for (const el of marked) {
       if (v == null) delete el.dataset[k];
       else el.dataset[k] = v;
     }

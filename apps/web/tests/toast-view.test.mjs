@@ -29,6 +29,7 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
   const header = page.el("header"), slot = page.el("job-slot", { cls: "hidden", in: header });
   const lane = page.el("toasts");
   page.el("alarm");
+  const tag = page.el("model-tag");
   page.el("cmdk", { cls: "hidden" });
   const at = { booth, line, tall, measured: 0, read: 0 };
   const width = () => parseFloat(lane.style.width);
@@ -42,7 +43,7 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
     /** Where it stands, and what it stands over. */
     stands: () => [parseFloat(lane.style.left), parseFloat(lane.style.left) + width()],
     over: () => {
-      assert.deepEqual({ ...lane.dataset }, { ...header.dataset }, "the toast and the line say the same");
+      for (const el of [lane, tag]) assert.deepEqual({ ...el.dataset }, { ...header.dataset }, "the toast, the line and the tag say the same");
       return { ...header.dataset };
     },
     press: (id) => page.send("pointerdown", header, { pointerId: id }),

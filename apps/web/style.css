@@ -4976,7 +4976,7 @@ body.bank-open .toasts, :is(.warm, .cmdk):not(.hidden) ~ .toasts, html.xl-on .to
 .header[data-round] #job-stop::before { content: ""; position: absolute; inset: 5px calc(1px - var(--s3)) 5px -1px; border: solid var(--white-18); border-width: 0 1px; }
 .header:is([data-said="job"], [data-said="line"]) #job-stop::after { inset: -5px calc(-1 * var(--s3)) -5px 0; }
 /* The model view's tag in the line's own gap (model-tag.js). */
-.header[data-said] ~ .model-tag.in-bar { opacity: 0; }
+body.model-view .model-tag.in-bar[data-said] { opacity: 0; }
 
 /* A condition, not a remark: this stays until it is resolved. */
 .alarm {

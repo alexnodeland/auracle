@@ -223,6 +223,9 @@ async function evolveFrom(page, app) {
 /** Tab. On a Mac, Safari's passes over buttons, and ⌥Tab doesn't. */
 const tabKey = (browserName) => (browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
 
+/** The line as it is at rest: a toast stands on it for a few seconds
+ *  (toasts_keep_clear.spec.js), the visit's first ones too. */
+const noToast = (page) => expect(page.locator("#toasts .toast"), "no toast on the line").toHaveCount(0, { timeout: 30_000 });
 /** A press on `q`, a finger's or a mouse's. */
 const pressBy = (page, touch) => (q) => (touch ? page.locator(q).tap() : page.locator(q).click());
 
@@ -267,6 +270,7 @@ for (const { width, height, touch, fresh, form } of SIZES) {
       await app.holdRequests("refine_from");
       await app.boot();
       await goLevel(page, "patch");
+      await noToast(page);
       const press = pressBy(page, touch);
       const rest = await page.evaluate(LINE, !!touch);
       expect(rest.wrong, "at rest").toEqual([]);
@@ -351,6 +355,7 @@ test.describe("a phone, 375 × 547, taught", () => {
     for (const i of [1, 4, 7]) await page.locator(".warm-cell .warm-item").nth(i).tap();
     await page.locator("#warm-go").tap();
     await expect(page.locator("#job-slot")).toHaveAttribute("data-form", "none");
+    await noToast(page);
     const held = await page.evaluate(LINE, true);
     expect([held.wrong, held.lit]).toEqual([[], true]);
     await openSound(page);

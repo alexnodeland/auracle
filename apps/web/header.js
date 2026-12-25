@@ -24,7 +24,7 @@ export function wordsFor(room) {
  *  and in it `stop`, with the edge it is given while a toast covers the rest
  *  (style.css); `next`, the first control after them; `end`, the last one's; the
  *  line's `height`; and whether it is a phone's held upright (`narrow`). With
- *  another screen over the line (stage mode) its × ends the room. */
+ *  another screen over the line (stage mode) its wordmark and its × are the ends. */
 export function stretch() {
   const box = (id) => { const r = $(id).getBoundingClientRect(); return r.width > 1 ? r : null; };
   const play = box("inhand-play"), name = box("inhand"), slot = box("job-slot"), stop = slot && box("job-stop");
@@ -35,7 +35,7 @@ export function stretch() {
     stop: stop && { left: stop.left - 4, right: slot.right },
   };
   const leave = document.querySelector(".st-leave")?.getBoundingClientRect();
-  if (leave) Object.assign(at, { slot: null, stop: null, next: leave.left, end: leave.left - 8 });
+  if (leave) Object.assign(at, { from: document.querySelector(".st-brand").getBoundingClientRect().right, slot: null, stop: null, next: leave.left, end: leave.left - 8 });
   return at;
 }
 

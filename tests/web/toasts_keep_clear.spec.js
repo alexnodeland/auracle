@@ -63,8 +63,11 @@ const WRONG = ({ words, under, taller, grows }) => {
   if (toast.classList.contains("fresh") || !("over" in document.getElementById("header").dataset)) out.push("it has only just come");
   if (t.left < 0 || t.right > innerWidth || t.top < line.top) out.push("it is off the screen");
   if (!grows && !taller && t.bottom > line.bottom) out.push(`it stands ${Math.round(t.bottom - line.bottom)} px under the line`);
-  const msg = toast.querySelector(".toast-msg");
-  if (msg.scrollWidth > msg.clientWidth + 1 || msg.scrollHeight > msg.clientHeight + 1) out.push("its words are cut");
+  // Its words, by the boxes they are drawn in: a font's own box is a px or two
+  // taller than a line of them.
+  const drawn = document.createRange();
+  drawn.selectNodeContents(toast.querySelector(".toast-msg"));
+  if ([...drawn.getClientRects()].some((r) => r.left < t.left || r.right > t.right || r.top < t.top - 3 || r.bottom > t.bottom + 3)) out.push("its words are cut");
   // Whose a press at the middle of `e` is, by the part of it that shows.
   const seen = (e) => {
     const b = e.getBoundingClientRect();
@@ -241,9 +244,7 @@ for (const size of [SIZES[0], SIZES.at(-1)]) {
       await app.boot();
       const sheet = page.locator("#sound-sheet");
       await pick(page, app);
-      await page.locator("#inhand-play").focus();
-      await page.keyboard.press("Tab"); // the name, under the toast
-      await page.keyboard.press("Enter");
+      await page.locator("#sound-btn").press("Enter"); // from the keyboard, the name under the toast
       await expect(sheet).toBeVisible();
       await receipt(page).locator(".toast-undo").click();
       await expect(receipt(page), "the pick taken back over the sheet").toHaveCount(0, { timeout: 2_000 });
