@@ -5237,9 +5237,9 @@ body[data-level="taste"] .toasts .toast .toast-stack { pointer-events: auto; }
 .cd-row { display: flex; gap: var(--s2); align-items: center; }
 .cd-row .btn { flex: 1; }
 .cd-hint { font-size: var(--t-value); }
-@media (pointer: coarse) { .cd-hint { display: none; } } /* keys, all of it */
 @media (max-width: 700px) {
   .cduel-grid { grid-template-columns: 1fr; }
+  .cd-hint { display: none; } /* keys, and CANCEL was cut to make room for them */
 }
 
 /* ---------- boot ---------- */

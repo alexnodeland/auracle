@@ -52,7 +52,8 @@ the face.
   a render of its own.
 - **[EVOLVE](./views/evolve.md)**, beside each card’s name.
 - **[PATCH](./views/play.md)**, at OUT past the amp (a click on it plays the
-  sound), on **A** and **B** in TEACH at the well's foot, in a module's sheet
+  sound), on **A** and **B** in TEACH at the well's foot (on a phone held
+  upright they are letters alone), in a module's sheet
   on a touch screen, and beside the model’s guess for the next module: the
   patch as it is, and the patch with that module, from the render the guess
   made of it.

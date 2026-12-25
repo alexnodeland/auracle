@@ -98,6 +98,8 @@ for (const [device, [width, height], use] of sizes) {
       await app.engine((timeout) => expect(page.locator("#cduel")).toBeVisible({ timeout }), { ms: 30_000 });
       await look("an edit beside its original", "", true);
       expect(new Set(await paintOf(page, ["cd-pick-a", "cd-pick-b"])).size, "the two answers painted alike").toBe(1);
+      const row = await page.locator("#cduel .cd-hint").evaluate((e) => ({ keys: e.checkVisibility(), cut: [...e.parentElement.querySelectorAll("button")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.id) }));
+      expect(row, "its keys are said wherever the row has room for them, and neither button is cut").toEqual({ keys: width > 700, cut: [] });
       await page.keyboard.press("Escape");
       await expect(page.locator("#cduel")).toBeHidden();
 
