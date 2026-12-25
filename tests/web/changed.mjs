@@ -90,6 +90,8 @@ export const MODULES = {
   "apps/web/unkept.js": ["patch_unkept"],
   // How much of the keybed a touch screen shows, a white key a finger wide.
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
+  // A finger's press beside another finger, and the click a tap has answered.
+  "apps/web/taps.js": ["second_finger", "evolve_truth", "keys_touch", "perform_touch", "touch_gestures", "patch_touch", "patch_camera", "shell_zoom", "bank_swipe", "parts"],
   // The parts the screens' controls are to be made of, on their own page: no
   // screen loads them yet.
   "apps/web/parts.js": ["parts"],
@@ -115,7 +117,7 @@ export const VIEWS = {
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "film_chip", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
       "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
-      "words_clear", "menu_bar_still",
+      "words_clear", "menu_bar_still", "second_finger",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },
