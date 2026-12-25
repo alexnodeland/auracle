@@ -2178,9 +2178,10 @@ long as its bytes take. `index.html`'s head and the top of `main.js` ask in
 this order:
 
 1. **The build stamp** (`pkg/build.json`), from a script ahead of the
-   stylesheet. Every address below carries it, and no script after a
-   stylesheet runs until that has come.
-2. **Once the stylesheet is in, together:** `main.js`; every file it waits for
+   stylesheets, `parts.css` and `style.css`, which are asked for together.
+   Every address below carries it, and no script after a stylesheet runs until
+   that has come.
+2. **Once the stylesheets are in, together:** `main.js`; every file it waits for
    before it does anything, and every file one of those waits for (after the
    import map, which a module asked for first turns off in some browsers); and
    the engine's binary, compiled as it comes (`__aurWasm`). `main.js` finds
