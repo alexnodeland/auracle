@@ -112,7 +112,7 @@ const WIRED = [
 
 test("a part's code arrives inside its createX, and a name that now comes through host is named and is no fault", () => {
   const r = run({ "main.js": WIRED }, {
-    "main.js": [...WIRED.slice(0, 4), "const [{ createHold }] = await Promise.all([import(\"./hold.js\")]);", "createHold({ note, wb: () => wb, held: () => held });"],
+    "main.js": [...WIRED.slice(0, 4), "const [{ createHold }] = await Promise.all([import(\"./hold.js\")]);", "createHold({ note, LIMIT, wb: () => wb, held: () => held });"],
     "hold.js": [
       "const LIMIT = 4;",
       "export function createHold(host) {",
@@ -203,6 +203,11 @@ test("a name that is there and is another thing is a fault: a file's own by that
   assert.match(now(use, plates("num.js").with(0, "import { near as clamp } from \"./num.js\";")), /`clamp` is `near` of num\.js, and was `clamp` of num\.js/);
   assert.match(now(["import { box, PLATE as FOOT, FOOT as PLATE } from \"./plates.js\";"], plates("num.js")), /`FOOT` is `PLATE` of plates\.js/);
   assert.match(now(["const { box, PLATE } = await import(\"./plates.js\");", "const { FOOT } = await import(\"./old.js\");"], plates("num.js"), { "old.js": "export const FOOT = 3;" }), /`FOOT` is `FOOT` of old\.js, and what left main\.js is in plates\.js/);
+  // main.js's own list too: a name it had from a file before, and has still.
+  const both = (list) => run({ "main.js": ["const [{ clamp, near }] = await Promise.all([import(\"./num.js\")]);", "document.title = clamp(near(1));"], "num.js": num, "odd.js": odd }, { "main.js": [list, "document.title = clamp(near(1));"], "num.js": num, "odd.js": odd }).faults.join("\n");
+  assert.equal(both("import { near, clamp } from \"./num.js\";"), "");
+  assert.match(both("const [{ clamp: near, near: clamp }] = await Promise.all([import(\"./num.js\")]);"), /`clamp` is `near` of num\.js, and was `clamp` of num\.js/);
+  assert.match(both("const [{ near }, { clamp }] = await Promise.all([import(\"./num.js\"), import(\"./odd.js\")]);"), /`clamp` is `clamp` of odd\.js, and was `clamp` of num\.js/);
   // Moved on from the file main.js had it from, as it was, it is the same.
   const here = plates("num.js").with(0, "export const clamp = (v) => v;");
   assert.equal(now(["import { box, PLATE, FOOT, clamp } from \"./plates.js\";"], here), "");
@@ -220,6 +225,56 @@ test("the same words on other lines can mean something else, and are not the sam
   assert.ok(same("function f(x) { return x + 1; }", "function f(x) {\n  return x\n    + 1;\n}"));
   assert.ok(!same("function f(x) { return x + 1; }", "function f(x) {\n  return\n  x + 1;\n}"));
   assert.ok(!same("function f(x, y) { x\ny++; return x; }", "function f(x, y) { x\ny\n++; return x; }".replace("y\n++;", "\n++\ny;")));
+});
+
+test("a call that main.js made as it loaded has not moved because something that did makes it too", () => {
+  const was = ["let on = false;", "function sync() { document.title = on; }", "function flip() {", "  on = !on;", "  sync();", "}", "document.addEventListener(\"click\", () => {", "  flip();", "  sync();", "});", "sync();"];
+  const now = (...more) => run({ "main.js": was }, { "main.js": "import \"./flip.js\";", "flip.js": [...was.slice(0, 10), ...more] });
+  assert.equal(clean(now("sync();")), true);
+  const r = now();
+  assert.deepEqual(r.lost.map((u) => u.line), [11], report(r));
+  // One left behind counts as well: `sync` alone is in the listener.
+  const kept = run({ "main.js": was }, { "main.js": was.slice(0, 6), "flip.js": ["export function createFlip(host) {", ...was.slice(6, 10), "}"] });
+  assert.deepEqual(kept.lost.map((u) => u.line), [11], report(kept));
+  // Made before the listener is given, it is still the call and not the listener's.
+  const first = run({ "main.js": [was[10], ...was.slice(0, 10)] }, { "main.js": was.slice(0, 6), "flip.js": ["export function createFlip(host) {", ...was.slice(6, 10), "}"] });
+  assert.deepEqual(first.lost.map((u) => u.line), [1], report(first));
+  // And a copy of what main.js keeps is new, whatever it calls.
+  const copy = run({ "main.js": was }, { "main.js": was.slice(0, 10), "flip.js": ["export function createFlip(host) {", ...was.slice(2, 6), "}"] });
+  assert.deepEqual(copy.lost.map((u) => u.line), [11], report(copy));
+  // Two calls that left are two arrivals.
+  assert.deepEqual(run({ "main.js": [...was, "sync();"] }, { "main.js": "", "flip.js": was }).lost.length, 1);
+});
+
+test("what is new around what moved is listed, wherever it is", () => {
+  const listener = WIRED.slice(8);
+  const now = (...lines) => run({ "main.js": WIRED }, { "main.js": WIRED.slice(0, 8), "keys.js": ["export function createKeys(host) {", ...lines, "}"].map((l) => l.replace("hold(held)", "host.hold(host.held())")) });
+  const around = (r) => r.rest.filter((x) => x.file.endsWith("keys.js")).map((x) => [x.line, x.what]);
+  assert.deepEqual(around(now(...listener)), [[1, "createKeys, new, around what moved"]]);
+  for (const [open, close] of [["if (false) {", "}"], ["setTimeout(() => {", "});"], ["for (const x of []) {", "}"], ["function start() {", "}"], ["try {", "} catch (_) { /* no keys */ }"]]) {
+    const r = now(open, ...listener, close);
+    assert.equal(r.moved.length, 1, open);
+    const said = around(r).slice(1);
+    assert.deepEqual(said.map(([line]) => line), [2], open);
+    assert.match(said[0][1], /^in createKeys: .+, new, around what moved$/, open);
+  }
+  assert.deepEqual(around(now("if (host.ready) {", "  setTimeout(() => {", ...listener, "  });", "}")).map(([l]) => l), [1, 2, 3]);
+});
+
+test("what runs as its file loads and has another turn is listed, in any file, and a function is not", () => {
+  const main = ["import { a } from \"./a.js\";", "function sync() { a(); }", "document.addEventListener(\"keydown\", sync);", "document.addEventListener(\"keyup\", a);", "const N = 3;", "sync();"];
+  const a = ["export function a() {}", "document.title = 1;", "document.title = 2;"];
+  const turns = (files) => run({ "main.js": main, "a.js": a }, { "main.js": main, "a.js": a, ...files }).rest.map((x) => `${x.file.slice(9)}:${x.line} ${x.what}`);
+  assert.deepEqual(turns({}), []);
+  assert.deepEqual(turns({ "main.js": [main[0], ...main.slice(2), main[1]] }), [], "a function is there from the start");
+  assert.deepEqual(turns({ "main.js": [0, 1, 3, 2, 4, 5].map((i) => main[i]) }), ["main.js:4 `document.addEventListener(\"keydown\", sync);`, the same, and runs at another turn (it was main.js:3)"]);
+  assert.deepEqual(turns({ "a.js": [1, 0, 2].map((i) => a[i]) }), [], "nor is one in another file");
+  assert.deepEqual(turns({ "a.js": [a[0], a[2], a[1]] }).length, 1);
+  // Moved, they are held to main.js's order, with nothing they share.
+  const split = (...lines) => run({ "main.js": main, "a.js": a }, { "main.js": [...main.slice(0, 2), main[4], main[5]], "a.js": a, "b.js": ["export function createB(host) {", ...lines.map((l) => l.replace("sync", "host.sync").replace("a)", "host.a)")), "}"] });
+  const again = (r) => r.rest.filter((x) => /another turn/.test(x.what)).map((x) => x.line);
+  assert.deepEqual(again(split(main[2], main[3])), []);
+  assert.deepEqual(again(split(main[3], main[2])), [3]);
 });
 
 test("two that run as their file loads keep their order, where one needs the other", () => {

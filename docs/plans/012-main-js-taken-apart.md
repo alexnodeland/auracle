@@ -98,12 +98,16 @@ step moves what it keeps out of `main.js` before it changes it.
 
 ## Each step checks
 
-- `node tests/web/moved.mjs` lists everything that left `main.js` since the
-  branch did and shows it arrived unchanged, its comments too, or says which
-  name now comes from an import or through `host`. It also finds a name that
-  means nothing where the code now is, which nothing else here looks for. What
-  it lists as *Not the move* is what a reviewer reads. A move it has checked
-  doesn't count toward ADR-029's 400 lines, since nobody has to read it twice.
+- `node tests/web/moved.mjs <commit>^ <commit>` on each move. It shows that
+  everything that left `main.js` is in another script with the same words, its
+  comments too, and that each name in it is still the thing it was, or says
+  which name now comes from an import or through `host`. What left and arrived
+  needn't be read again, and doesn't count toward ADR-029's 400 lines.
+- What it can't show is read. That is its list *Not the move*, and what
+  crosses `host`: it doesn't check that `main.js` hands over what a part asks
+  for, that it is the right thing, or that what the part returns is what is
+  taken from it. It has nothing to say of what runs earlier or later than it
+  did, which the start's specs do.
 - `tests/web/changed.mjs` names the module's specs (a helper reaches every
   view), and its section rules lose the headings that left.
 - `boot_modules.spec.js`, a start with the new file lost, and how long the app

@@ -7,37 +7,54 @@
 //   node moved.mjs --from apps/web/perform.js [base] [head]
 //
 // What left is every statement at main.js's top level that it no longer has:
-// a declaration, or one that only does something (a listener, a loop). Each
-// is looked for in the app's other scripts, at any depth, since a part's code
-// arrives inside its `createX(host)`. It is compared token by token, and its
-// comments word by word (the ones above it, in it and after it), so a new
-// indent or a comment wrapped again is no difference. `export` is none
-// either. Then every name in it that was main.js's is looked up where it now
-// is: declared beside it, having moved too; imported, and from which file; or
-// through `host`. These are named and are no fault.
+// a declaration, or one that only does something (a listener, a loop, a
+// call). Each is looked for in the app's other scripts, at any depth, since a
+// part's code arrives inside its `createX(host)`, but not inside a function
+// main.js already had by name: a `sync()` in there was there before. It is
+// compared token by token, and its comments word by word (the ones above it,
+// in it and after it), so a new indent or a comment wrapped again is no
+// difference. `export` is none either. Then every name in it that was
+// main.js's is looked up where it now is: declared beside it, having moved
+// too; imported, and from which file; or through `host`. These are named and
+// are no fault.
 //
-// It exits 1 when what left is not what arrived, and says how:
+// WHAT IT PROVES, when it exits 0: everything that left main.js is in another
+// script, once, with the same words in the same order, and each name in it is
+// the thing it was, as far as the app's own scripts say: what moved beside
+// it, or what the file it is taken from exports. It exits 1 when it isn't so,
+// and says how:
 //   - something arrived nowhere, or arrived changed (both texts are printed);
-//   - a name in it now means nothing there, or means something else there: a
-//     file is never linted for this, and the browser finds out when the line
-//     runs, or never does (`status` and `name` are the window's own);
+//   - a name in it now means nothing there, or means something else there: the
+//     browser finds out when the line runs, or never does (`status` and `name`
+//     are the window's own);
 //   - a name is asked of a file that exports no such name. An `import()`
 //     gives undefined for it and says nothing;
 //   - a variable is taken from an `import()` by a file that then keeps the
 //     value it had, while the file that has it now goes on changing it;
 //   - a name is there, and is another thing: taken from a file that has its
-//     own by that name, or under another's name;
+//     own by that name, or under another's name, here or in main.js's list;
 //   - main.js still uses a name that left, and has nothing by it, or gives it
 //     a value, which an import can't be given;
 //   - two things that run as their file loads arrived in the other order, and
 //     one needs what the other does.
 //
-// It says nothing of what now runs earlier than the rest of main.js did, or
-// later. The start's specs do.
+// WHAT IT DOESN'T:
+//   - anything of what crosses `host`, either way. That main.js hands over
+//     each name a part asks its host for, and the right thing by it; that it
+//     is asked for when it is wanted, and not kept from before; that what the
+//     part returns is what main.js, or anyone, takes from it.
+//   - what now runs earlier or later than the rest of main.js did. The
+//     start's specs show that.
+//   - whether what moved runs at all: what is new around it is listed, with
+//     the rest, and `if (false)` is only a line of that list.
+//   - what another script did with something main.js, or it, no longer has.
 //
-// Then, whatever it exits with, it lists all that changed in the app's
-// scripts and is not the move, with its lines of code: that is what a
-// reviewer still has to read.
+// So then, whatever it exits with, it lists all that changed in the app's
+// scripts and is not the move, with its lines of code: the statements that
+// are new, gone or changed, what is new around what moved, and what runs as
+// its file loads and now has another turn. A reviewer reads that list, and
+// main.js's `createX({ … })` against what the part asks of `host`. They need
+// not read again what left and arrived.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -345,6 +362,9 @@ function exported(src, key) {
   return own ? src.top.find((u) => u.names.includes(own)) : undefined;
 }
 
+/** Is one statement, or name, inside another? */
+const within = (u, v) => v.range[0] >= u.range[0] && v.range[1] <= u.range[1];
+
 /** The names a statement at the top level reads or changes as its file loads,
  *  and declares. Not those a function in it will, unless the function is
  *  called there and then, or handed to a call. None for a function. */
@@ -389,6 +409,7 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
   const rest = [];
   const faults = [];
   const say = (u) => items(u).map((x) => x.v).join(" ");
+  const wasAs = new Map(); // a statement there is now → the one it was
 
   /** Pairs what a file had with what it has: the same as it was, then by
    *  name, then a list of names by the names, then a statement by likeness.
@@ -396,7 +417,11 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
   function pairUp(a, b, file) {
     const byText = new Map();
     for (const u of b) byText.set(say(u), [...(byText.get(say(u)) ?? []), u]);
-    let gone = a.filter((u) => !byText.get(say(u))?.shift());
+    let gone = a.filter((u) => {
+      const v = byText.get(say(u))?.shift();
+      if (v) wasAs.set(v, u);
+      return !v;
+    });
     let fresh = [...byText.values()].flat();
     const pair = (match) => {
       for (const u of [...gone]) {
@@ -404,6 +429,7 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
         if (!v) continue;
         gone = gone.filter((x) => x !== u);
         fresh = fresh.filter((x) => x !== v);
+        wasAs.set(v, u);
         const { differences } = against(u, v, null);
         if (differences.length) rest.push({ file, line: differences[0].line, what: `${label(v)}, changed`, differences, lines: new Set(differences.flatMap((d) => d.on)).size });
       }
@@ -420,16 +446,22 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
   for (const file of others) {
     const [a, b] = [at(before, file) ?? none, at(after, file) ?? none];
     const had = new Set(a.all.map(say));
-    places.push({ file, a, b, open: b.all.filter((u) => !had.has(say(u))) });
+    // What main.js had by name it has, or it arrives as that: nothing in it
+    // is an arrival of its own.
+    const whole = b.all.filter((u) => u.names.some((name) => mains.get(name)?.callable));
+    places.push({ file, a, b, open: b.all.filter((u) => !had.has(say(u)) && !whole.some((x) => x !== u && within(x, u))) });
   }
 
   // Where each thing that left has arrived: under its name, else as it was
-  // word for word, else a statement most like it.
+  // word for word, else a statement most like it. The ones with a name first,
+  // then the longest: what is inside one that arrived came with it, and is no
+  // arrival of its own.
   const moved = [];
   const lost = [];
   const arrived = new Set();
-  for (const u of here.gone) {
-    const open = places.flatMap((p) => p.open).filter((v) => !arrived.has(v) && v.own.type === u.own.type);
+  const long = (u) => (u.names.length ? Infinity : u.range[1] - u.range[0]);
+  for (const u of here.gone.toSorted((x, y) => (long(x) === long(y) ? 0 : long(y) - long(x)))) {
+    const open = places.flatMap((p) => p.open).filter((v) => v.own.type === u.own.type && ![...arrived].some((x) => x.src === v.src && within(x, v)));
     const found = (u.names.length ? open.filter((v) => v.names.join() === u.names.join()) : open)
       .map((v) => ({ v, ...against(u, v, mains) }))
       .filter((m) => u.names.length || m.agree > 0.6)
@@ -439,8 +471,12 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
       continue;
     }
     arrived.add(found.v);
+    wasAs.set(found.v, u);
     moved.push({ was: u, now: found.v, through: found.through, sets: found.sets, differences: found.differences, imports: new Map() });
   }
+
+  moved.sort((x, y) => x.was.range[0] - y.was.range[0]);
+  lost.sort((x, y) => x.range[0] - y.range[0]);
 
   // What each name main.js had is, where the code that uses it now is.
   const isExported = ({ import: file, key, live }, who) => {
@@ -472,7 +508,6 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
     const o = v ? origin(was, v) : {};
     return o.import === undefined || o.key === "*" ? {} : { o, had: exported(at(before, `${APP}${o.import}`), o.key) };
   };
-  const within = (u, v) => v.range[0] >= u.range[0] && v.range[1] <= u.range[1];
   for (const m of moved) {
     const [a, b] = [m.was, m.now];
     const who = `${label(b)} (${b.src.file}:${b.line})`;
@@ -534,13 +569,19 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
   // main.js without what left.
   const imports = new Map();
   const missing = new Map();
+  const again = new Set(); // a name main.js had from a file, and still has
   for (const r of now.refs.values()) {
     const name = r.identifier.name;
     if (!mains.has(name)) continue;
     if (!r.resolved?.defs[0]) missing.set(name, missing.get(name) ?? r.identifier.loc.start.line);
-    else if (r.resolved.scope === now.scope && here.gone.some((u) => u.names.includes(name))) {
+    else if (r.resolved.scope === now.scope) {
       const o = origin(now, r.resolved);
       if (o.import === undefined) continue;
+      if (!here.gone.some((u) => u.names.includes(name))) {
+        if (!again.has(name)) isSame(o, name, from);
+        again.add(name);
+        continue;
+      }
       if (r.isWrite() && !r.init) faults.push(`${from}:${r.identifier.loc.start.line} gives \`${name}\` a value, and it is imported`);
       if (imports.get(o.import)?.has(name)) continue;
       imports.set(o.import, (imports.get(o.import) ?? new Set()).add(name));
@@ -560,6 +601,7 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
     const kept = inside.filter((x) => !arrived.has(x) && !holds(x) && !inside.some((y) => y !== x && within(y, x) && !holds(y)));
     rest.push({ file, line: u.line, what: `${label(u)}, new, around what moved`, lines: 1 });
     for (const x of kept) add(file, x, `in ${label(u)}: ${label(x)}, new`);
+    for (const x of inside.filter(holds)) rest.push({ file, line: x.line, what: `in ${label(u)}: ${label(x)}, new, around what moved`, lines: 1 });
     return undefined;
   };
   for (const u of here.fresh) add(from, u, `${label(u)}, new`);
@@ -567,6 +609,18 @@ export function compare({ before, after, changed, from = `${APP}main.js` }) {
     const { gone, fresh } = pairUp(a.top, b.top.filter((u) => !arrived.has(u)), file);
     for (const u of gone) rest.push({ file, line: 0, what: `${label(u)}, gone`, lines: 0 });
     for (const u of fresh) read1(file, u);
+  }
+  // What runs as its file loads (or as the part it is in is made), and had
+  // another turn among those that came from the same file.
+  for (const src of [now, ...places.map((p) => p.b)]) {
+    const runs = src.all.filter((u) => wasAs.has(u) && !/^(Import|Function|Class)Declaration$/.test(u.own.type)).sort((x, y) => x.range[0] - y.range[0]);
+    for (const old of new Set(runs.map((u) => wasAs.get(u).src))) {
+      const is = runs.filter((u) => wasAs.get(u).src === old);
+      const had = is.toSorted((x, y) => wasAs.get(x).range[0] - wasAs.get(y).range[0]);
+      for (const [, , j, j2] of diff(had, is).hunks) {
+        for (const u of is.slice(j, j2)) rest.push({ file: src.file, line: u.line, what: `${label(u)}, the same, and runs at another turn (it was ${short(old.file)}:${wasAs.get(u).line})`, lines: 1 });
+      }
+    }
   }
   // Comments that belong to no statement: a file's first, a section's. One
   // that a blank line has joined to a statement, or parted from it, is there.
