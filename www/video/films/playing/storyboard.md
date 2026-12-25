@@ -31,8 +31,8 @@ A line: `a s d g h` (C D E G A).
 
 **Selectors.** Named controls `.pf-knob[data-i='0'…'5']` (Bright, Snap,
 Motion, Body, Grit, Space), Blend `.pf-knob[data-i='6']`, Wander
-`.pf-knob[data-i='7']`; pads `.pf-pad:has-text('Keep'|'Back'|'Take'|'Peek'|'Freeze')`,
-Offer `.pf-pad.primary`; B strip `.pf-offer` (`.pf-offer.ready` once an offer
+`.pf-knob[data-i='7']`; pads `[data-pad=keep|back|take|peek|freeze]`,
+Offer `[data-pad=offer]`; B strip `.pf-offer` (`.pf-offer.ready` once an offer
 is in); XY `.pf-xy-field`; touch row `.pf-touch`, its menu `#pf-touch-sel`,
 depth `#pf-touch-depth`; hood `.pf-hood`; status `.pf-status`. Dock:
 `#hold-btn`, `#uni-btn`, `#arp-btn`, `#sync-btn`, `#glide`, `#arp-ctl`,
@@ -130,7 +130,7 @@ end.
 - **Set-up:** **taught** · Slow Weather · view perform · measured · re-checked ·
   `wait 9000` (a spare offer grows ahead).
 - **Marks:** `wander: .pf-knob[data-i='7']`, `status: .pf-status`,
-  `offer: .pf-offer`, `hood: .pf-hood`, `freeze: .pf-pad:has-text('Freeze')`.
+  `offer: .pf-offer`, `hood: .pf-hood`, `freeze: [data-pad=freeze]`.
 - **Actions:** `at 0.2` hold F (`f h k`) `ms: "end"`. `wander1:Wander` → drag
   Wander `dy −30` (ideas): let go in a new zone, it asks 1.5 s later, and the
   spare lands in B at once (stamp `offered`; no cut). `wander2:More` →
@@ -154,9 +154,9 @@ end.
 - **Set-up:** **taught** · Slow Weather · view perform · measured · `wait 9000`
   (a spare offer grows in the background after about six steady seconds, so
   Offer hands it over at once, as in `p-offer`).
-- **Marks:** `offer-pad: .pf-pad.primary`, `offer: .pf-offer`,
-  `blend: .pf-knob[data-i='6']`, `peek: .pf-pad:has-text('Peek')`,
-  `take: .pf-pad:has-text('Take')`.
+- **Marks:** `offer-pad: [data-pad=offer]`, `offer: .pf-offer`,
+  `blend: .pf-knob[data-i='6']`, `peek: [data-pad=peek]`,
+  `take: [data-pad=take]`.
 - **Actions:** `at 0.2` hold C `ms: "end"`. `offer1:press` → click Offer.
   `offer3:Peek` → `press` Peek 1600 ms. `offer3:Blend` → drag Blend `dy −120`
   over 2000 ms (past half: this is what makes B *heard*). `offer4:Take` →

@@ -99,7 +99,7 @@ await page.waitForTimeout(1500);
 await page.mouse.move(1916, 1076);
 out.perform = await M();
 await page.screenshot({ path: path.join(OUT, "m-perform.png") });
-await page.locator(".pf-pad.primary").click();
+await page.locator("[data-pad=offer]").click();
 await page.waitForFunction(() => document.querySelector(".pf-well")?.classList.contains("offered") && document.querySelector(".pf-offer .face"), null, { timeout: 90000 }).catch(() => console.log("no offer face"));
 await page.waitForTimeout(2500);
 await page.mouse.move(1916, 1076);

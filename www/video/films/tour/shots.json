@@ -28,14 +28,14 @@
         {"op": "measured", "name": "Slow Weather"},
         {"op": "log", "name": "wiring", "js": "[...document.querySelectorAll('.pf-knob')].slice(0, 6).map((k) => k.querySelector('.pf-k-name').textContent + ':' + (k.classList.contains('search') ? 'search' : k.classList.contains('half-lo') ? 'up' : k.classList.contains('half-hi') ? 'down' : 'both')).join(' ')"},
         {"op": "wait", "ms": 1500},
-        {"op": "click", "sel": ".pf-pad.primary"},
+        {"op": "click", "sel": "[data-pad=offer]"},
         {"op": "until", "sel": ".pf-offer.ready", "ms": 120000},
         {"op": "wait", "ms": 1500},
         {"op": "log", "name": "B", "js": "document.querySelector('.pf-offer').textContent.trim().slice(0, 140)"},
-        {"op": "log", "name": "offer pad", "js": "document.querySelector('.pf-pad.primary').textContent + ' · ' + (document.querySelector('.pf-pad.primary').dataset.sub || '')"},
+        {"op": "log", "name": "offer pad", "js": "document.querySelector('[data-pad=offer]').textContent + ' · ' + (document.querySelector('[data-pad=offer]').dataset.sub || '')"},
         {"op": "until", "js": "!document.querySelector('#toasts .toast')", "ms": 45000}
       ],
-      "marks": {"deck": ".pf-deck", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']", "up": ".pf-knob:is([data-i='0'], [data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired):not(.half-hi) >> nth=0", "take": ".pf-pad:has-text('Take')", "name": ".pf-name"},
+      "marks": {"deck": ".pf-deck", "offer": ".pf-offer", "blend": ".pf-knob[data-i='6']", "up": ".pf-knob:is([data-i='0'], [data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired):not(.half-hi) >> nth=0", "take": "[data-pad=take]", "name": ".pf-name"},
       "actions": [
         {"at": 0.55, "op": "hold", "keys": ["a", "d", "g"], "until": 0.6, "until_snap": "bar"},
         {"at": 0.95, "op": "drag", "sel": ".pf-knob:is([data-i='0'], [data-i='1'], [data-i='2'], [data-i='3'], [data-i='4'], [data-i='5']):not(.search):not(.unwired):not(.half-hi) >> nth=0", "dy": -60, "ms": 1900},
@@ -43,9 +43,9 @@
         {"at": 3.7071428571428573, "op": "drag", "sel": ".pf-knob[data-i='6']", "dy": -120, "ms": 2600},
         {"at": 3.4571428571428573, "op": "hold", "keys": ["f", "h", "k"], "snap": "bar", "ms": 2830},
         {"at": 6.314285714285714, "op": "hold", "keys": ["g", "j", "l"], "snap": "bar", "ms": 2830},
-        {"at": 9.52142857142857, "op": "click", "sel": ".pf-pad:has-text('Take')"},
+        {"at": 9.52142857142857, "op": "click", "sel": "[data-pad=take]"},
         {"at": 10.371428571428572, "op": "mark", "name": "toast", "sel": "#toasts .toast"},
-        {"at": 10.371428571428572, "op": "log", "name": "after take", "js": "document.querySelector('.pf-name').textContent + ' | ' + document.querySelector('.pf-pad.primary').textContent + ' | ' + document.querySelector('.pf-offer').textContent.trim().slice(0, 100) + ' | ' + document.querySelector('.pf-status').textContent + ' | ' + document.getElementById('toasts').textContent.slice(0, 160)"},
+        {"at": 10.371428571428572, "op": "log", "name": "after take", "js": "document.querySelector('.pf-name').textContent + ' | ' + document.querySelector('[data-pad=offer]').textContent + ' | ' + document.querySelector('.pf-offer').textContent.trim().slice(0, 100) + ' | ' + document.querySelector('.pf-status').textContent + ' | ' + document.getElementById('toasts').textContent.slice(0, 160)"},
         {"at": 9.17142857142857, "op": "hold", "keys": ["a", "d", "g"], "snap": "bar", "ms": "end"},
         {"at": 15.28, "op": "rec", "on": false}
       ]
