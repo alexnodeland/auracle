@@ -96,7 +96,7 @@ export const MODULES = {
   // Both workers open the render cache's store through it, at boot; the
   // fixture writes and reads the store through it too (`reuseRenders`).
   "apps/web/render-store.js": ["faces", "farm_close", "evolve_breeds_beside_you", "evolve_generation_timing", "fixture_renders"],
-  // The toast lane's queue: main.js's `note` hands it every toast.
+  // The toast lane's queue: toast-view.js's `note` hands it every toast.
   "apps/web/toasts.js": ["failure_flows", "evolve_truth", "fixture_tap", "toasts_keep_clear"],
   // A toast on the page and where the lane stands, and the lists of what is on
   // a level, which the model view's tag keeps clear of too.
