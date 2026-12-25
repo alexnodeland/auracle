@@ -1509,6 +1509,16 @@ function benchBelief() {
   }
 }
 
+/** Are two trees one sound, `b` being the pool's? By what is in them, as an
+ *  import finds its twin. The same text says so at once; another text does not
+ *  say otherwise: each tab numbers its own nodes, and a build that gives a
+ *  module a new field writes it. */
+function sameSound(a, b) {
+  if (a === b) return true;
+  const twin = engine.bank_twin_of(a);
+  return twin > 0 && twin === engine.bank_twin_of(b);
+}
+
 function postBench(extra) {
   const buf = engine.edit_render();
   const arr = new Float32Array(buf);
@@ -4263,7 +4273,8 @@ async function dispatch(m) {
         post({ type: "bench_opening", more: true, id: m.id, json: early, makeup: engine.makeup_of(m.id), first: performFirst(early), names: namesOf(m.id) });
       }
       const ok = engine.edit_begin(m.id);
-      if (ok) postBench({ subject: m.id });
+      // `own`: the sound a saved edit is of, as its tree was. Is this it?
+      if (ok) postBench({ subject: m.id, ...(m.own && { own: sameSound(m.own, early) }) });
       else post({ type: "bench_missing", id: m.id });
       break;
     }

@@ -9,8 +9,8 @@ const bench = (over = {}) => ({
   locks: new Set(["41#cut"]), holes: new Set([12]), ...over,
 });
 
-test("an edit is saved with its sound, its tree, its locks and its empty sockets", () => {
-  assert.deepEqual(editOf(bench()), { of: 7, tree: '{"a":2}', makeup: 1.5, why: null, locks: ["41#cut"], holes: [12] });
+test("an edit is saved with its sound and that sound's own tree, its tree, its locks and its empty sockets", () => {
+  assert.deepEqual(editOf(bench()), { of: 7, own: '{"a":1}', tree: '{"a":2}', makeup: 1.5, why: null, locks: ["41#cut"], holes: [12] });
   assert.equal(editOf(bench({ why: "taken offer" })).why, "taken offer");
 });
 
@@ -40,8 +40,9 @@ test("a save without an edit, or with one of another shape, has none", () => {
 test("a field of another shape costs that field, not the edit", () => {
   assert.deepEqual(
     readEdit({ of: 7, tree: "{}", makeup: "loud", why: 4, locks: [1, "41#cut"], holes: "no" }),
-    { of: 7, tree: "{}", makeup: null, why: null, locks: ["41#cut"], holes: [] },
+    { of: 7, own: null, tree: "{}", makeup: null, why: null, locks: ["41#cut"], holes: [] },
   );
+  assert.equal(readEdit({ of: 7, tree: "{}", own: { a: 1 } }).own, null);
   assert.equal(readEdit({ of: 7, tree: "{}", makeup: -1 }).makeup, null);
 });
 
@@ -51,7 +52,7 @@ test("two edits are the same only where every part is", () => {
   assert.ok(sameEdit(null, undefined));
   assert.ok(!sameEdit(edit, null));
   assert.ok(!sameEdit(null, edit));
-  for (const over of [{ of: 8 }, { tree: "{}" }, { makeup: 2 }, { why: "taken offer" }, { locks: [] }, { locks: ["x"] }, { holes: [13] }]) {
+  for (const over of [{ of: 8 }, { own: "{}" }, { own: null }, { tree: "{}" }, { makeup: 2 }, { why: "taken offer" }, { locks: [] }, { locks: ["x"] }, { holes: [13] }]) {
     assert.ok(!sameEdit(edit, { ...edit, ...over }), JSON.stringify(over));
   }
 });

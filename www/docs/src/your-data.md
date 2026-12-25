@@ -47,7 +47,8 @@ What isn’t saved is a change still on its way as you close the page, and an
 edit to a sound that joined the pool only seconds before, or made in the first
 seconds of a first visit. If the sound you were editing is no longer in the
 pool, a later version can’t read the edit, or the engine crashes twice running
-with it open, the edit is lost and the rest of the session is not.
+with it open, the edit is lost and the rest of the session is not. One crash is
+enough if it comes as the edit is being put back on its sound.
 
 AUDIO IN’s input is played and measured in the tab, and only the clips are
 kept. Monitoring is never kept: it starts off every time.
