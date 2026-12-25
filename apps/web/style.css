@@ -418,7 +418,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    YLES", "T RUST", "PATC H". Fractional (unhinted) advances close it, and
    run a few pixels narrower. Only the tracked caps: on running text the same
    switch re-wraps paragraphs, and there is no gap there to close. */
-.panel-label, .tab, .util-btn, .hw-btn, .toggle,
+.panel-label, .tab, .counter-label, .util-btn, .hw-btn, .toggle,
 .pc-cap, .pf-k-name, .pf-pad, .pf-xy-cap, .pf-hood-h,
 .sp-title, .midi-h, .toast-undo, .tray-label, .ce-title {
   text-rendering: geometricPrecision;
@@ -2129,6 +2129,9 @@ body.model-view .preset-item:not(:hover, .under) .pb-in { right: var(--s1); back
    task 2) may take it for every level. */
 /* EVOLVE's cap line: the level, and its generations. */
 .ev-cap { flex: none; display: flex; align-items: baseline; gap: var(--s4); padding: 0 var(--s1); }
+/* How many generations: its word, then the count in the model's amber. */
+.counter { font-family: var(--font-mono); font-size: var(--t-body); font-weight: 500; color: var(--phos-b); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.counter-label { color: var(--silk-dim); font-family: var(--font-silk); font-size: var(--t-label); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-right: var(--s1); }
 .lv-eyebrow {
   font-family: var(--font-silk);
   font-size: var(--t-label);
