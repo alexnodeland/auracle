@@ -1,12 +1,14 @@
 // Unit tests for the patch's tree (tree.js): its modules by their keys, what
-// hangs under one, and how near it is to the engine's ceilings. The same walk
-// against the engine's own rack is tests/worker/rack.test.mjs's.
+// hangs under one, what an edit leaves of it, and how near it is to the
+// engine's ceilings. The same walk and edits against the engine are
+// tests/worker/rack.test.mjs's.
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
+import { MODULES, MOD_BY_KIND } from "../modules.js";
 import {
-  budgetState, keyInside, keysOfNodes, modEntry, nodeAtIn, nodeChildrenJSON, nodeTag, refusedCeilings, setNodeAtIn, socketOwnerKey,
-  subtreeSize, treeBudget, walkTreeKeys,
+  budgetState, bypassIn, emptyIn, headFragment, keyInside, keysOfNodes, modEntry, nodeAtIn, nodeChildrenJSON, nodeTag, placeholderNode,
+  refusedCeilings, setNodeAtIn, socketOwnerKey, subtreeSize, treeBudget, treeSounds, uidOfJSON, unplugIn, walkTreeKeys, wrapMod,
 } from "../tree.js";
 
 const vco = (name) => ({ Vco: { name, modulation: "None" } });
@@ -113,4 +115,79 @@ test("a refusal names the ceilings the patch would have passed", () => {
   assert.deepEqual(said(24, 6), ["size", "depth"], "an older engine named the ceilings themselves");
   assert.deepEqual(refusedCeilings("modulation chain would exceed depth 3", max), ["mod"]);
   for (const other of ["no such module", "", null, undefined]) assert.deepEqual(refusedCeilings(other, max), []);
+});
+
+test("a module bypassed leaves its first input in its place, and a source has none to leave", () => {
+  const tree = patch();
+  assert.equal(bypassIn(tree, "node/0"), null);
+  assert.deepEqual(walked(tree), [["node", "Reverb"], ["node/0", "Mix"], ["node/0/0", "Vco"], ["node/0/1", "Vco"]]);
+  assert.equal(bypassIn(tree, "node"), null, "the last module too");
+  assert.equal(nodeTag(tree.root), "Mix");
+  const was = structuredClone(tree);
+  assert.match(bypassIn(tree, "node/1"), /source/);
+  assert.match(bypassIn(tree, "node/7"), /moved/);
+  assert.match(bypassIn({ root: { Reverb: {} } }, "node"), /Nothing is plugged/);
+  assert.deepEqual(tree, was, "refused, and nothing changed");
+});
+
+test("a module set aside takes what is under it, and leaves its socket empty", () => {
+  const tree = patch();
+  const hole = placeholderNode();
+  assert.equal(emptyIn(tree, "node/0", hole), null);
+  assert.equal(nodeAtIn(tree, "node/0"), hole);
+  assert.equal(subtreeSize(tree.root), 2);
+  assert.match(emptyIn(tree, "node/0/0"), /moved/);
+  assert.equal(emptyIn(tree, "node"), null);
+  assert.equal(nodeTag(tree.root), "Silence");
+  assert.notEqual(placeholderNode(), placeholderNode(), "each empty socket is one of its own");
+});
+
+test("a modulator unplugged empties its slot, and an empty one says there is nothing in it", () => {
+  const tree = patch();
+  nodeAtIn(tree, "node/0/0/1").Vco.modulation = { Lfo: {} };
+  assert.equal(unplugIn(tree, "node/0/0/1"), null);
+  assert.deepEqual(tree, patch());
+  for (const key of ["node/0/0/1", "node/0"]) assert.match(unplugIn(tree, key), /Nothing is plugged/, key);
+  assert.match(unplugIn(tree, "node/4"), /moved/);
+});
+
+test("a patch makes a sound while any source is left in it", () => {
+  const tree = patch();
+  assert.equal(treeSounds(tree), true);
+  emptyIn(tree, "node/0/0");
+  assert.equal(treeSounds(tree), true, "the second input's noise");
+  emptyIn(tree, "node/0/1");
+  assert.equal(treeSounds(tree), false);
+  assert.deepEqual([treeSounds(null), treeSounds({})], [false, false]);
+});
+
+test("a module on the shelf keeps its settings and not what fed it, and the patch keeps both", () => {
+  const tree = patch();
+  const mix = nodeAtIn(tree, "node/0/0");
+  mix.Mix.balance = 0.3;
+  const head = headFragment(mix);
+  assert.equal(head.Mix.balance, 0.3);
+  assert.equal(subtreeSize(head), 3, "a stand-in on its first input; its second is its own");
+  assert.equal(head.Mix.a.Vco.name, undefined);
+  assert.equal(head.Mix.b.Vco.name, "b");
+  assert.equal(mix.Mix.a.Vco.name, "a");
+  assert.deepEqual(headFragment(vco("a")), vco("a"), "a source is all there is of it");
+});
+
+test("a module has the engine's number once it has one, and none before", () => {
+  assert.equal(uidOfJSON({ Vco: { uid: 12 } }), 12);
+  for (const n of [vco("a"), placeholderNode(), { Vco: { uid: "12" } }, "None", null, undefined]) assert.equal(uidOfJSON(n), 0);
+});
+
+test("a shaper put on a modulated input takes the modulator as its own, and a new source of motion takes its place", () => {
+  const was = { Lfo: { rate: 0.5 } };
+  for (const m of MODULES.filter((x) => x.sort === "mod")) {
+    const frag = wrapMod(m, was);
+    const held = JSON.stringify(frag).includes(JSON.stringify(was));
+    assert.equal(held, m.modSort === "op" || m.modSort === "pair", m.kind);
+    assert.deepEqual(wrapMod(m, null), m.frag(), `${m.kind} on an empty one`);
+  }
+  assert.equal(wrapMod(MOD_BY_KIND.slew, was).Op.input, was);
+  const pair = MODULES.find((m) => m.modSort === "pair");
+  assert.equal(wrapMod(pair, was).Pair.a, was, "a pair's first side");
 });
