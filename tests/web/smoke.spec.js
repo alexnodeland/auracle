@@ -88,6 +88,9 @@ test("the instrument boots clean: no console errors, worklet registered, engine 
 // nothing, and a generation's end in the window can still refuse the pick.
 test("the engine binary exports the walk surface the worker calls", async ({ page }) => {
   expect(fs.existsSync(PKG), `no built engine at ${PKG} — run \`make wasm\` first`).toBe(true);
+  // Any page of the app's origin will do. Chrome itself (`make site-boot` on CI)
+  // asks for an icon where the page names none, which Playwright's doesn't.
+  await page.route("**/favicon.ico", (route) => route.fulfill({ status: 204 }));
   await page.goto("/pkg/build.json");
   const got = await page.evaluate(async () => {
     const mod = await import(`/pkg/auracle_wasm.js?v=${Date.now()}`);

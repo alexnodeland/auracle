@@ -22,6 +22,10 @@
 // apps/web/tests/start-files.test.mjs's.
 const { test, expect } = require("./fixtures");
 
+/** Asked for with no stamp: main.js, which the repo's page names plainly. The
+ *  site's copy (`make site-boot`) has none: www/stamppage.py stamps it there. */
+const PLAIN = process.env.AURACLE_APP_DIR ? [] : ["/main.js"];
+
 /** The app's scripts as they are asked for: `asked`, every one with its
  *  stamp, and `byPage`, the names of those the page asked for (a worker runs
  *  a copy of its own: the engine's asks for words.js, and the face painter,
@@ -68,10 +72,8 @@ test("the page asks for the engine and the modules main.js waits for while main.
   expect(beside, "every module, and the engine, was asked for while main.js was still on its way").toEqual([true, true]);
 
   // Every script of the app but the first is asked for under the build's
-  // stamp (main.js is named plainly in the page; the site's copy, which
-  // `make site-boot` runs this on, carries its own hash, www/stamppage.py)…
-  const plain = process.env.AURACLE_APP_DIR ? [] : ["/main.js"];
-  const unstamped = asked.filter((u) => !plain.includes(u) && !/\?v=[0-9a-f]{8,64}$/.test(u));
+  // stamp…
+  const unstamped = asked.filter((u) => !PLAIN.includes(u) && !/\?v=[0-9a-f]{8,64}$/.test(u));
   expect(unstamped, "scripts asked for without the build's stamp").toEqual([]);
   // …and once by the page: the faces were drawn by a second copy of faces.js
   // and vessel.js, and the helpers and the rules are what other modules want

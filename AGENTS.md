@@ -150,7 +150,7 @@ contributor guide; this file does not repeat it.
 | Rust coverage, as CI holds it | `make coverage` (each crate at its floor, every changed line covered; `make coverage-floors` in a PR that raises one; [`crates/AGENTS.md` § Coverage](crates/AGENTS.md#coverage)) |
 | The specs a change reaches | `make browser-changed` (against `origin/main`, `BASE=` for another; for `main.js` the specs of the views it changed; `REPEAT=3` repeats the specs it adds or edits). What a branch owes before its PR is ADR-029's rule 2; the PR's CI burns in its new and edited specs (*Burn-in*, as many as fit), and the queue runs the rest; `REPEAT=3` for the files its summary lists *Not burned in*, and those of the tests it lists *Not run every time* |
 | The instrument, locally | `make serve`, then <http://localhost:8642> |
-| The site | `make site && make site-check` (needs `make site-tools` once) |
+| The site | `make site && make site-check` (needs `make site-tools` once); `make site-boot` boots the instrument in it, whose scripts are published without their comments |
 | A φ-touching change | `make revalidate` before and after, then diff; then `make perform-wirings` and `make preset-faces` |
 | A PR's CI, until it finishes | `gh run list --workflow ci.yml --branch <branch>`, then `gh run view <id> --json jobs` (wait on the state, never a fixed time) |
 | A merge | Open the PR with `--label queue`, which queues it (`@mergifyio queue` puts back a PR that left the queue); it enters the merge queue once its own `CI` (the fast lane), `PR checks` and `Mutants in the changed code` are green, and the queue merges it once the full gate is green on its batch, on top of `main` ([`docs/process.md`](docs/process.md#ci-and-merging)) |

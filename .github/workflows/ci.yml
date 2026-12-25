@@ -912,6 +912,14 @@ jobs:
   # why this job is not in Playwright's image and the browser smoke test is
   # a job of its own (`smoke`, below).
   #
+  # The scripts and stylesheets at /play/ go out without their comments
+  # (www/leanplay.mjs, #763), and every other browser test runs the files as
+  # they are written, so the copy is booted here, in the build the deploy
+  # publishes and before that build is kept: one that does not start is a red
+  # Site, in the queue and on main. In the runner's own Chrome, which needs no
+  # download and no apt step; it follows the runner's image, where every other
+  # browser job's follows the lockfile.
+  #
   # The site's sources are the Rust, the app and everything under www/ and
   # docs/, so it runs in the fast lane when any of them changed, and always
   # in the queue's run and on main.
@@ -962,6 +970,21 @@ jobs:
             cargo install mdbook-katex --version "$MDBOOK_KATEX_VERSION" --locked --root ~/.local
           fi
 
+      # The parsers that take the comments out, and Playwright: tests/web's
+      # locked packages, with npm cut at three minutes as in the web job.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - run: |
+          cd tests/web
+          timeout -k 10 180 npm ci --no-audit --no-fund || {
+            s=$?
+            if [ "$s" = 124 ] || [ "$s" = 137 ]; then
+              echo "::error::npm ci took over three minutes: the npm registry (registry.npmjs.org) is slow or unreachable from this runner, not the change. Re-run the job."
+            fi
+            exit "$s"
+          }
+
       # Tee'd so the grep below can read it: mdbook-katex reports an undefined
       # macro as a WARNING and exits 0, so a book full of raw `\E[u_\theta]` would
       # otherwise build, deploy and be discovered by a reader.
@@ -981,6 +1004,22 @@ jobs:
 
       - name: Check every link and asset resolves
         run: make site-check
+
+      # Five tests, seconds each. The limit is Playwright's own, well under
+      # the job's, so one that hangs is stopped with its trace.
+      - name: Boot the instrument as it is published
+        env:
+          AURACLE_CHANNEL: chrome
+          AURACLE_GLOBAL_TIMEOUT_MIN: 6
+        run: make site-boot
+      - name: Keep the trace of a failed boot
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-boot-test-results-${{ github.sha }}-${{ github.run_attempt }}
+          path: tests/web/test-results/
+          retention-days: 3
+          if-no-files-found: ignore
 
       # What the deploy job publishes once `CI` is green: this build, the one
       # just checked. Last, so a red Site never kept one; named for the

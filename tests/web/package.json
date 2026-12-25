@@ -5,7 +5,7 @@
   "scripts": {
     "test": "playwright test",
     "smoke": "playwright test smoke.spec.js failure_flows.spec.js",
-    "published": "AURACLE_APP_DIR=../../site/play playwright test smoke.spec.js boot_modules.spec.js"
+    "published": "AURACLE_APP_DIR=../../site/play playwright test -x smoke.spec.js boot_modules.spec.js"
   },
   "devDependencies": {
     "@csstools/css-tokenizer": "4.0.3",

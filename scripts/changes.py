@@ -175,7 +175,7 @@ EVERY_RUN = ("dev-voice", "dev-changelog")
 # The jobs of the fast lane `make check` does not run, and the command that
 # runs each locally.
 BEYOND = (
-    ("site", "Site", "make site && make site-check"),
+    ("site", "Site", "make site && make site-check && make site-boot"),
     ("worker", "Worker protocol", "make worker-test, after make wasm"),
     ("smoke", "Browser smoke", "make smoke"),
     ("reach", "the specs it reaches, and Burn-in for the ones it adds or edits", "make browser-changed REPEAT=3"),
