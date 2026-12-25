@@ -165,6 +165,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
 //    finger wide (#518): as many octaves as fit, or C to B.
 //  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
+//  - taps.js: a finger's tap and its click.
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -181,7 +182,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
+  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick },
 ] = await Promise.all([
   import(`./taste-geom.js?v=${BUILD}`), import(`./words.js?v=${BUILD}`),
   import(`./patch.js?v=${BUILD}`), import(`./taste.js?v=${BUILD}`),
@@ -194,7 +195,7 @@ const [
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
   import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
-  import(`./unkept.js?v=${BUILD}`),
+  import(`./unkept.js?v=${BUILD}`), import(`./taps.js?v=${BUILD}`),
 ]);
 const { directionsScale, pullMark } = geom;
 const {
@@ -23796,24 +23797,6 @@ function tapReach(ev, target) {
   if (!key) return false;
   beginConnectPick(key, hit.jack.classList.contains("modjack") ? "mod" : "audio");
   return true;
-}
-/** The click a finger's tap makes after its lift, at (x, y), when the tap
- *  has already been answered: taken, once; the next press, or a moment,
- *  lets it go. */
-function eatTapClick(x, y) {
-  const eat = (c) => {
-    if (Math.hypot(c.clientX - x, c.clientY - y) > 10) return;
-    c.stopPropagation();
-    c.preventDefault();
-    done();
-  };
-  const done = () => {
-    window.removeEventListener("click", eat, true);
-    window.removeEventListener("pointerdown", done, true);
-  };
-  window.addEventListener("click", eat, true);
-  window.addEventListener("pointerdown", done, true);
-  setTimeout(done, 800);
 }
 /** A finger's press on bare panel that means a lit socket is handed to it
  *  (as a press on the socket itself), before the rack's pan and its long
