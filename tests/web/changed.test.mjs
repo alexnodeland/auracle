@@ -70,6 +70,15 @@ test("the move between the levels runs its own spec when any module it is drawn 
   for (const f of ["apps/web/shell.js", "apps/web/levels.js", "apps/web/vessel.js"]) assert.ok(pick([f]).specs.includes("shell_zoom.spec.js"), f);
 });
 
+test("the parts' script, styles and page each run the parts' spec, and nothing else", () => {
+  for (const f of ["apps/web/parts.js", "apps/web/parts.css", "apps/web/parts.html"]) {
+    for (const views of [false, true]) {
+      const got = pick([f], { views });
+      assert.deepEqual([got.specs, got.wide], [["parts.spec.js"], []], f);
+    }
+  }
+});
+
 test("with --views, a change in one of main.js's views runs that view's specs and no other's", () => {
   const got = pick(["apps/web/main.js"], { views: true, sections: { "apps/web/main.js": ["cable routing", { title: "keyboard", parent: "PICK-MODE FEEDBACK" }] } });
   assert.deepEqual(got.reached, [{ file: "apps/web/main.js", views: ["patch"], every: false, unnamed: [] }]);

@@ -177,7 +177,7 @@ already defines (the later one would silently win) or one another surface owns;
 and on a color written
 outside a block in any of these (the `SCANNED` list in `tokens.py`):
 
-- the app: `apps/web/*.css`, `*.js` and `index.html`;
+- the app: `apps/web/*.css`, `*.js`, `index.html` and `parts.html`;
 - the landing page: `www/landing/*.css`, `*.js` and `index.html`;
 - the docs theme: `www/theme/css/*.css`, `highlight.css`, `index.hbs` and
   `fonts/auracle.css`;

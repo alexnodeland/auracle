@@ -90,6 +90,11 @@ export const MODULES = {
   "apps/web/unkept.js": ["patch_unkept"],
   // How much of the keybed a touch screen shows, a white key a finger wide.
   "apps/web/keybed.js": ["keys_touch", "shell_phone"],
+  // The parts the screens' controls are to be made of, on their own page: no
+  // screen loads them yet.
+  "apps/web/parts.js": ["parts"],
+  "apps/web/parts.css": ["parts"],
+  "apps/web/parts.html": ["parts"],
 };
 export const EVERYWHERE = /^(apps\/web\/(main\.js|worker\.js|index\.html|style\.css)|crates\/|Cargo\.(toml|lock)$)/;
 
@@ -113,12 +118,12 @@ export const VIEWS = {
   },
 };
 // Specs no view draws: the fixture's own tests (its tap, the renders a boot
-// reuses, and the reference profile it boots the budgets on), and the
-// engine's, which opens no page (the browser's engine deals what the native
-// one deals). A change to the engine runs the engine's beside the samples,
+// reuses, and the reference profile it boots the budgets on), the parts'
+// (a page of their own, which main.js draws none of), and the engine's, which
+// opens no page (the browser's engine deals what the native one deals). A change to the engine runs the engine's beside the samples,
 // and the profile's, which renders through the engine's exports and the
 // address worker.js imports them from.
-export const NO_VIEW = ["fixture_tap", "fixture_renders", "reference_profile", "boot_agrees"];
+export const NO_VIEW = ["fixture_tap", "fixture_renders", "reference_profile", "parts", "boot_agrees"];
 export const ENGINE_SPECS = ["boot_agrees", "reference_profile"];
 
 // main.js's sections, by their headings, and the views each draws. The first
