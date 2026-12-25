@@ -1030,7 +1030,8 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   in the head (`.plate-set`), its lock dot in the plate's right margin, clear
   of the module's name on the narrowest plate; the body draws the rest
   (`bodyKnobs`, which `moduleBox`, `knobPos` and `bodyBottom` share), each
-  knob's value then its label, a setting as its printed value (`enumShown`)
+  knob's value in its own units (`knobs.js`) then its label, a setting as its
+  printed value (`enumShown`)
   over a dotted rule. The amp's head draws `paintEnvFig` from its four knobs
   (repainted in `paintKnob`). ⋯ and the lock sit in a pocket on the plate's
   top edge (`WELL_Y`), which is why `STACK_GAP` is 36. Automatic detail switches to
@@ -1043,7 +1044,7 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   name under the app's type floor (`--t-label`, the `name` tier) prints
   larger at any zoom under 1× (#519). Compact keeps AUDIO
   IN's and CAPTURE's lanes. Audio cables
-  are level S-curves (`wirePathD`); a cable into a module placed behind its
+  are level S-curves (`wirePathD` in `cables.js`); a cable into a module placed behind its
   source by hand takes a right-angle run below both instead. The rack's
   motion (`startRackMotion`) redraws every cable on each frame. A cable
   fading in with the change takes the run it will rest in, so it stays a
