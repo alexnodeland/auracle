@@ -20852,12 +20852,8 @@ const NB_GROUPS = [
   { id: "cvlogic", label: "combine cv", amber: true, note: "two modulators, one cable" },
 ];
 
-/** Modules that can be inserted into a wire (everything but a source). */
-const PROC_KINDS = MODULES.filter((m) => m.sort === "proc" || m.sort === "combine").map((m) => m.kind);
 /** Modules that can only replace a node, never splice into one. */
 const SOURCE_KINDS = MODULES.filter((m) => m.sort === "source").map((m) => m.kind);
-/** Modulation sources, in the order the ⋯ menu offers them. */
-const MOD_KINDS = MODULES.filter((m) => m.sort === "mod").map((m) => m.kind);
 
 /** Display name for an engine `kind` string. */
 function kindName(kind) {
