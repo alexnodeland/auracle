@@ -14,3 +14,7 @@
   sounds' names pushed them past the edge: A and B are their letters there.
 - **On a phone on its side the panel that compares an edit with its original
   scrolls,** where its top and its foot were cut off.
+- **On an iPhone three buttons show their signs again.** iOS drew the ⚡ of
+  *EVOLVE FROM THIS* as a yellow picture on its amber, and the square of
+  *SILENCE* and of *STOP*, while you record, as black on black. They are drawn
+  in the button's own color.

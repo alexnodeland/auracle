@@ -497,7 +497,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
               <!-- The act the whole app is for: amber, the model's. Its ▾ holds
                    the locks that prepare it, and stop while it runs. -->
               <div class="pt-evolve split">
-                <span class="tt evolve-slot" title="Pick a sound from the bank first"><button class="btn go caps" id="rack-evolve" type="button" disabled>⚡ evolve from this</button></span>
+                <span class="tt evolve-slot" title="Pick a sound from the bank first"><button class="btn go caps" id="rack-evolve" type="button" aria-label="⚡ evolve from this" disabled><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.6h5.6L9.5 21.5 19 9.9h-6.2z"/></svg><span>evolve from this</span></button></span>
                 <button class="btn go" id="pt-evolve-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pt-evmenu" aria-label="Locks for evolving" title="Locks for evolving">▾</button>
                 <div class="pt-menu pt-evmenu hidden" id="pt-evmenu" role="menu" aria-label="Locks for evolving">
                   <span class="tt" title="Pick a sound from the bank first"><button class="pt-mi" id="lock-knobs" type="button" role="menuitem" disabled>lock knobs</button></span>
@@ -1079,7 +1079,7 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
                 <option value="48">4 oct</option>
               </select>
             </label>
-            <button class="btn flat caps small" id="panic-btn" type="button" title="Silence all voices" aria-label="Panic: silence all voices">◼ silence</button>
+            <button class="btn flat caps small" id="panic-btn" type="button" title="Silence all voices" aria-label="Panic: silence all voices"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15v15h-15z"/></svg>silence</button>
           </div>
         </div>
       </div>

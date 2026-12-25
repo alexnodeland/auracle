@@ -7571,7 +7571,7 @@ $("rec-btn").onclick = () => {
   $("rec-btn").classList.toggle("lit", recording);
   // The mark and the word apart, so a phone's one-row drawer can show the
   // mark alone (#134).
-  $("rec-btn").innerHTML = recording ? '<span class="rec-mark">◼</span> <span class="rec-w">stop</span>' : '<span class="rec-mark">●</span> <span class="rec-w">rec</span>';
+  $("rec-btn").innerHTML = recording ? '<span class="rec-mark"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15v15h-15z"/></svg></span> <span class="rec-w">stop</span>' : '<span class="rec-mark">●</span> <span class="rec-w">rec</span>';
   live.rec(recording);
   // One slot for the recording's toasts, so "saved" replaces "recording" the moment
   // you stop, rather than waiting out its window (2–3 s late on camera).
@@ -17713,7 +17713,9 @@ function startEvolveFrom(id) {
 function renderEvolveFrom() {
   const btn = $("rack-evolve");
   if (!btn) return;
-  btn.textContent = evolvingFrom ? "⚡ evolving…" : "⚡ evolve from this";
+  const says = evolvingFrom ? "evolving…" : "evolve from this";
+  btn.lastElementChild.textContent = says;
+  btn.setAttribute("aria-label", `⚡ ${says}`);
   btn.classList.toggle("evolving", !!evolvingFrom);
   const hasRack = !!(wb.rack && wb.rack.modules && wb.rack.modules.length > 0);
   btn.disabled = !!evolvingFrom || !!breeding || !hasRack;

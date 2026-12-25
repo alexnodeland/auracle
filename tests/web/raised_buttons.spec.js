@@ -26,6 +26,12 @@ const paintOf = (page, ids) => page.evaluate((all) => all.map((id) => {
   return [s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.color, s.opacity, s.boxShadow].join(" ");
 }), ids);
 
+/** The buttons on screen whose words hold a sign iOS draws as a colored picture
+ *  (one-button.test.mjs says which it draws in the button's own ink). */
+const pictures = (page) => page.evaluate(() => [...document.querySelectorAll(".btn")]
+  .filter((e) => e.checkVisibility() && /\p{Extended_Pictographic}/u.test(e.textContent.replace(/[▶★☆✎]/g, "")))
+  .map((e) => `${e.id || e.className}: ${e.textContent.trim()}`));
+
 /** The keys' panel, opened or shut by its ⋯: on a phone the keys come first. */
 async function keysPanel(page, phone, open) {
   const steps = phone ? ["#keys-toggle", "#keys-btn"] : ["#keys-btn"];
@@ -52,6 +58,7 @@ for (const [device, [width, height], use] of sizes) {
           filled[where] = got.filled;
           return { wrong: got.wrong, filled: got.filled };
         }, { message: where, timeout: 8_000 }).toEqual({ wrong: [], filled: one ? [one] : [] });
+        expect(await pictures(page), `typed pictures: ${where}`).toEqual([]);
       };
       const press = (q) => page.locator(q).filter({ visible: true }).first().click();
 
@@ -93,7 +100,9 @@ for (const [device, [width, height], use] of sizes) {
       await page.locator("#rack-svg .rack-controls g[data-addr]").first().focus();
       await page.keyboard.press("ArrowUp");
       await expect(page.locator("#rack-commit")).toBeEnabled();
-      await look("PATCH, edited", "⚡ evolve from this");
+      await look("PATCH, edited", "evolve from this");
+      const act = page.getByRole("button", { name: "⚡ evolve from this", exact: true });
+      expect(await act.evaluate((e) => { const s = e.querySelector("svg"); return [s.getBoundingClientRect().width, getComputedStyle(s).fill === getComputedStyle(e).color]; }), "its bolt, drawn in the ink of its words").toEqual([14, true]);
       await page.locator("#rack-commit").click();
       await app.engine((timeout) => expect(page.locator("#cduel")).toBeVisible({ timeout }), { ms: 30_000 });
       await look("an edit beside its original", "", true);
@@ -117,6 +126,11 @@ for (const [device, [width, height], use] of sizes) {
       await app.engine((timeout) => expect(page.locator("#evolve-stop")).toBeVisible({ timeout }), { ms: 60_000 });
       await look("EVOLVE, breeding", "", true);
       await press("#evolve-stop");
+      // Recording, a phone shows the mark alone: it is drawn, in the button's ink.
+      for (const q of ["#keys-toggle", "#rec-btn"].slice(Number(!phone))) await press(q);
+      await expect(page.locator("#rec-btn")).toHaveText("stop");
+      expect(await page.locator("#rec-btn svg").evaluate((s) => [s.getBoundingClientRect().width, getComputedStyle(s).fill === getComputedStyle(s.closest(".btn")).color]), "STOP's square").toEqual([14, true]);
+      await press("#rec-btn");
       await quiet.evaluate((e) => e.remove());
       expect(Object.keys(filled), "the screens looked at").toHaveLength(10);
     });

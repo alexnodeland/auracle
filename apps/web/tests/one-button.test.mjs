@@ -42,6 +42,18 @@ test("style.css says where these buttons stand, and never how they are painted",
   assert.ok(seen > 10, `${seen} rules read`);
 });
 
+test("no button's words hold a sign iOS draws as a colored picture", () => {
+  // Seen in Safari on iOS 18.1 and 26.0: ⚡ was yellow on EVOLVE FROM THIS's
+  // amber, and SILENCE's ◼ black on black. These four are drawn in the
+  // button's own ink there.
+  const inInk = /[▶★☆✎]/g;
+  const typed = [...read("index.html").matchAll(/<button\b[^>]*\bclass="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)]
+    .filter(([, c]) => c.split(/\s+/).includes("btn"))
+    .map(([, , inner]) => inner.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())
+    .filter((t) => /\p{Extended_Pictographic}/u.test(t.replace(inInk, "")));
+  assert.deepEqual(typed, [], "draw it, as EVOLVE FROM THIS's bolt is (`.sign` in parts.css)");
+});
+
 test("the filled button is one act on each screen", () => {
   // The model's own act there: TEACH IT, EVOLVE POOL, EVOLVE FROM THIS with
   // its ▾ (one button in two halves), and PERFORM's OFFER.
