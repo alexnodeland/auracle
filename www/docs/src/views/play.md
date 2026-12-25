@@ -110,7 +110,9 @@ changes the patch. Pressed when it can't go, it says why: *Already as it was
 opened*, *Waiting for the last edit to land*, *Waiting for the sound you
 opened to arrive* (another sound is on its way, and these changes are the
 sound you are leaving). Past the 60 steps undo keeps it says so and leaves the
-rest to <kbd>⌘Z</kbd>.
+rest to <kbd>⌘Z</kbd>. An edit you haven’t kept is still there when you come
+back, as one change
+([your data](../your-data.md#what-is-kept)).
 
 ## The well
 
