@@ -73,7 +73,7 @@ UPDATE = "python3 www/checkwords.py --update"
 # entries; `all` surfaces take only `all` entries (a `player` word such as
 # "duel" is the reference's own term). Em dashes and spellings count on all.
 SURFACES = [
-    ("app", "player", [("apps/web/index.html", "html"), ("apps/web/*.js", "js")]),
+    ("app", "player", [("apps/web/index.html", "html"), ("apps/web/parts.html", "html"), ("apps/web/*.js", "js")]),
     # The app's words that the engine writes: every Rust file a string reaches
     # the screen from, read whole. The preset library's names and
     # descriptions; the rack's module titles, knob labels and options, and the

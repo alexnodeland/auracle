@@ -23,9 +23,8 @@
   h2 { font: 500 var(--t-title) / 1.2 var(--font-silk); margin: var(--s7) 0 var(--s2); }
   p { max-width: 62ch; line-height: 1.5; color: var(--silk-dim); }
   /* Solid, and as wide as the page's text and its margins, so what scrolls
-     under it is never read through it; and over style.css's lift for every
-     control that holds a state (35). */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); position: sticky; top: 0; z-index: 40; margin: 0 calc(-1 * var(--s4)); padding: var(--s3) var(--s4); background: var(--rack); }
+     under it is never read through it. */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); position: sticky; top: 0; z-index: 1; margin: 0 calc(-1 * var(--s4)); padding: var(--s3) var(--s4); background: var(--rack); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--s4); margin-top: var(--s4); }
   /* What is behind the parts. The dark one is every screen; the others are the
      worst there can be, solid. */

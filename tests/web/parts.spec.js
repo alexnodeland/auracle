@@ -15,6 +15,9 @@
 //   page, whatever the computed style says);
 // - that each state has a shape and not only a color, with forced colors too;
 // - that text 25% larger is not cut;
+// - that a sheet is put away whole and at once, whatever closes it: opened
+//   again in the same go it works, it takes the keyboard back only where nothing
+//   else has it, and it stands by its button, or where that was;
 // - what the keyboard does on each part, and that Tab never lands under the
 //   page's header;
 // - that a press means what the button said as the press began, by a mouse, a
@@ -105,7 +108,8 @@ const READERS = () => {
   // set, then the pixels it stands on once the words and marks are hidden
   const css = (e, p) => getComputedStyle(e, p);
   let inks = [];
-  const inkedOn = () => {
+  /** `edged`: the grounds a refused part's edge is measured on. */
+  const inkedOn = (edged) => {
     inks = [];
     const add = (e, what, floor, color, r) => inks.push({ what: `${what} over ${e.closest(".on").querySelector("small").textContent}`, floor, color, x: r.x, y: r.y, w: r.width, h: r.height });
     for (const on of document.querySelectorAll("#grounds .on")) {
@@ -127,7 +131,7 @@ const READERS = () => {
         const line = css(e, "::before"), { x, y, r } = center(e);
         add(e, `the line of ${name(e)}`, 3, parseFloat(line.borderTopWidth) ? line.borderTopColor : line.borderLeftColor, { x: x - r.width / 4, y: y - r.height / 4, width: r.width / 2, height: r.height / 2 });
       }
-      for (const e of [...on.querySelectorAll('[aria-disabled="true"]')].filter(shown)) {
+      for (const e of [...on.querySelectorAll('[aria-disabled="true"]')].filter((e) => on.matches(edged) && shown(e))) {
         // A row of pixels from its top edge and one from its foot: glass is lit.
         const { r } = center(e), top = Math.round(r.top), foot = Math.round(r.bottom) - 1;
         for (const y of [top, foot]) add(e, `the edge of ${name(e)}`, 3, css(e).borderTopColor, { x: r.x + r.width / 4, y, width: r.width / 2, height: 1 });
@@ -254,7 +258,16 @@ const READERS = () => {
     for (let x = page.left + 1; x < page.right; x += 8) for (const py of [r.top + 1, r.top + r.height / 2, r.bottom - 1]) if (!top.contains(document.elementFromPoint(x, py))) over.push([x, py]);
     return { scrolled: scrollY, at: r.top, solid: css(top).backgroundColor === css(document.body).backgroundColor && css(top).opacity === "1", over };
   });
-  window.__see = { finger, mouse, inkedOn, contrast, shapes, cut, focused, places, header, paint, edge };
+  /** The keyboard's ring, 2 px out from a part's left edge, in a picture that
+   *  begins 8 px out: its contrast with what is just outside it, and inside. */
+  const ring = async (png) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const g = Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height }).getContext("2d");
+    g.drawImage(bmp, 0, 0);
+    const [out, on, gap] = [2.5, 4.5, 6.5].map((x) => [...g.getImageData(Math.floor(x), Math.floor(bmp.height / 2), 1, 1).data].slice(0, 3));
+    return Math.min(ratio(on, out), ratio(on, gap));
+  };
+  window.__see = { finger, mouse, inkedOn, ring, contrast, shapes, cut, focused, places, header, paint, edge };
 };
 
 /** The page of parts, drawn: its pictures in, its type loaded, and at rest. */
@@ -319,19 +332,47 @@ test.describe("under a mouse", () => {
     expect(seen.step, `from ${seen.from} to ${seen.to}`).toBeLessThan(6);
   });
 
-  for (const look of ["plain", "glass"]) {
+  // Plain is solid, so its edges are held over all four. Glass's are held over
+  // what does pass behind: the next test.
+  for (const [look, edged] of [["plain", ".on"], ["glass", ".dark"]]) {
     test(`in ${look} each word holds 4.5:1 and each mark 3:1, over the background and over solid green, amber and white`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 2000 }); // the four grounds at once
       await openParts(page, look);
-      await page.evaluate(() => window.__see.inkedOn());
+      await page.evaluate((edged) => window.__see.inkedOn(edged), edged);
       const png = (await page.screenshot({ animations: "disabled" })).toString("base64");
       const seen = await page.evaluate((p) => window.__see.contrast(p), png);
       expect(seen.grounds, "the grounds, as the picture has them").toEqual([[12, 13, 16], [142, 240, 177], [255, 180, 84], [255, 255, 255]]);
       expect(seen.words).toBeGreaterThan(80);
-      expect(seen.marks).toBeGreaterThan(60);
+      expect(seen.marks).toBeGreaterThan(50);
       expect(seen.low, `the least: a word ${seen.least.word}, a mark ${seen.least.mark}`).toEqual([]);
     });
   }
+
+  test("in glass a refused part's edge holds 3:1 over the white keys as a sheet dims them, the brightest thing behind any", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 2000 });
+    await openParts(page, "glass");
+    await page.addStyleTag({ content: "#grounds .on { background: linear-gradient(var(--black-25), var(--black-25)), var(--pkey-mapped-hi); }" });
+    await page.evaluate(() => window.__see.inkedOn(".on"));
+    const png = (await page.screenshot({ animations: "disabled" })).toString("base64");
+    const seen = await page.evaluate((p) => window.__see.contrast(p), png);
+    expect(seen.grounds[0][0], "their red").toBeGreaterThan(180);
+    expect(seen.low.filter((k) => k.startsWith("the edge"))).toEqual([]);
+  });
+
+  test("the keyboard's ring shows on every part, over white as over the background", async ({ page }) => {
+    await openParts(page, "glass");
+    const parts = page.locator("#grounds .on.white :is(button, input):visible");
+    await page.keyboard.press("Tab"); // the keyboard is what is in use
+    const seen = [];
+    for (const part of await parts.all()) {
+      await part.focus();
+      const r = await part.boundingBox();
+      const png = (await page.screenshot({ clip: { x: Math.round(r.x) - 8, y: r.y, width: 24, height: r.height } })).toString("base64");
+      seen.push([await part.evaluate((e) => (e.ariaLabel || e.textContent || e.className).trim()), await page.evaluate((p) => window.__see.ring(p), png)]);
+    }
+    expect(seen.length).toBeGreaterThan(20);
+    expect(seen.filter(([, ratio]) => !(ratio >= 3))).toEqual([]);
+  });
 
   test("each state has a shape and not only a color, and forced colors keep every shape and edge", async ({ page }) => {
     await openParts(page, "glass");
@@ -343,8 +384,10 @@ test.describe("under a mouse", () => {
 
   test("the page's header stays solid at the top, and nothing scrolls through its title", async ({ page }) => {
     await openParts(page);
-    const seen = await page.evaluate(() => window.__see.header([0, 210, 330, 900]));
-    expect(seen).toEqual([0, 210, 330, 900].map((scrolled) => ({ scrolled, at: 0, solid: true, over: [] })));
+    // At 360, 410 and 570 a pressed half, and a button that is on, are under it.
+    const ys = [0, 210, 330, 360, 410, 570, 900];
+    const seen = await page.evaluate((ys) => window.__see.header(ys), ys);
+    expect(seen).toEqual(ys.map((scrolled) => ({ scrolled, at: 0, solid: true, over: [] })));
   });
 
   test("the knob stands in the middle of its switch, as far from its end on as off", async ({ page }) => {
@@ -487,6 +530,116 @@ test.describe("the keyboard", () => {
   });
 });
 
+test.describe("a sheet", () => {
+  test.use(DESK);
+
+  /** The menu open from its button. `window.P` is parts.js, the page's own. */
+  async function openMenu(page) {
+    await openParts(page);
+    await page.evaluate(async () => { window.P = await import("./parts.js"); });
+    const more = page.locator("#dots"), menu = page.locator("#more");
+    await more.click();
+    await expect(menu).toBeFocused();
+    return { more, menu, row: (name) => menu.locator(".row", { hasText: name }) };
+  }
+
+  for (const [how, close] of [["closeSheet", () => window.P.closeSheet()], ["the dialog's own close", () => document.getElementById("more").close()]]) {
+    test(`closed by ${how} and opened again in one go, or opened while it is open, works as it did the first time`, async ({ page }) => {
+      const { more, menu, row } = await openMenu(page);
+      const again = () => page.evaluate(`(${close})(); for (let i = 0; i < 2; i++) window.P.openSheet(document.getElementById("more"), document.getElementById("dots"));`);
+      await again();
+      await expect(menu).toBeFocused();
+      for (const name of ["Find", "Share"]) {
+        await page.keyboard.press("ArrowDown");
+        await expect(row(name), "one row at a time").toBeFocused();
+      }
+      await page.evaluate(() => window.P.openSheet(document.getElementById("more"), document.getElementById("dots")));
+      await expect(row("Share"), "asked for while it is up, it stays as it is").toBeFocused();
+      await menu.getByText("Close").click();
+      await expect(menu).toBeHidden();
+      await expect(more).toHaveAttribute("aria-expanded", "false");
+      await expect(more).toBeFocused();
+      await more.click();
+      await again();
+      await page.mouse.click(5, 5);
+      await expect(menu, "a press outside it").toBeHidden();
+      await more.click();
+      await again();
+      await page.evaluate(() => window.P.closeSheet());
+      await expect(menu).toBeHidden();
+    });
+
+    test(`a row that closes it by ${how} and gives the keyboard to a field leaves it there`, async ({ page }) => {
+      const { menu, row } = await openMenu(page), field = page.locator("#states .field");
+      await page.evaluate(`document.querySelector("#more .row").addEventListener("click", () => { (${close})(); document.querySelector("#states .field").focus(); })`);
+      // The dialog says it closed a task later, which is when the keyboard went.
+      const closed = menu.evaluate((d) => new Promise((done) => { d.addEventListener("close", () => setTimeout(done), { once: true }); }));
+      await row("Find").click();
+      await closed;
+      await expect(field).toBeFocused();
+      await page.keyboard.type("bell");
+      await expect(field).toHaveValue("bell");
+    });
+  }
+
+  for (const [how, first] of [["while that one is up", false], ["once the row has closed that one", true]]) {
+    test(`opened from a row of another ${how}, it stands where that one stood, and Esc gives the keyboard to that one's button`, async ({ page }) => {
+      const { more, menu, row } = await openMenu(page), was = await menu.boundingBox();
+      await page.evaluate((first) => {
+        document.body.insertAdjacentHTML("beforeend", '<dialog class="sheet" id="second" aria-label="Share"><button class="row" type="button">Picture</button></dialog>');
+        const share = [...document.querySelectorAll("#more .row")].find((r) => r.textContent.startsWith("Share"));
+        share.onclick = () => { if (first) window.P.closeSheet(); window.P.openSheet(document.getElementById("second"), share); };
+      }, first);
+      await row("Share").click();
+      const second = page.locator("#second");
+      await expect(second).toBeFocused();
+      await expect(menu).toBeHidden();
+      expect(await second.boundingBox()).toMatchObject({ x: was.x, y: was.y });
+      await page.keyboard.press("Escape");
+      await expect(second).toBeHidden();
+      await expect(more).toBeFocused();
+      await expect(more).toHaveAttribute("aria-expanded", "false");
+    });
+  }
+
+  test("its button gone, it stays where it is as the window changes, and gives the keyboard to what is beside where the button was", async ({ page }) => {
+    const { more, menu } = await openMenu(page), was = await menu.boundingBox();
+    await more.evaluate((b) => b.remove());
+    await page.setViewportSize({ width: 1430, height: 890 });
+    await expect.poll(() => page.evaluate(() => [innerWidth, innerHeight])).toEqual([1430, 890]);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(await menu.boundingBox()).toMatchObject({ x: was.x });
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(page.locator("#states").getByRole("button", { name: "Sounds" })).toBeFocused();
+  });
+
+  test("with no rows in it, an arrow, Home and End do nothing", async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.evaluate((d) => { for (const r of d.querySelectorAll(".row")) r.remove(); });
+    for (const key of ["ArrowDown", "ArrowUp", "Home", "End"]) await page.keyboard.press(key);
+    await expect(menu).toBeFocused(); // and an error on the page fails the test
+  });
+
+  test("a drag over a field's words let go outside it leaves it open, and a press outside it closes it", async ({ page }) => {
+    const { menu } = await openMenu(page);
+    await menu.evaluate((d) => d.insertAdjacentHTML("beforeend", '<input class="field" aria-label="Name" value="Soft Bell 2">'));
+    const field = await menu.getByLabel("Name").boundingBox(), box = await menu.boundingBox();
+    await page.mouse.move(field.x + 60, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 60, field.y + 10, { steps: 4 });
+    await page.mouse.up();
+    await expect(menu).toBeVisible();
+    await page.mouse.move(box.x - 60, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(field.x + 60, field.y + 10, { steps: 4 });
+    await page.mouse.up();
+    await expect(menu, "nor does one let go inside").toBeVisible();
+    await page.mouse.click(box.x - 60, field.y + 10);
+    await expect(menu).toBeHidden();
+  });
+});
+
 test.describe("a menu on a phone", () => {
   test.use(phone(402, 725));
 
@@ -506,9 +659,7 @@ test.describe("a menu on a phone", () => {
     await page.touchscreen.tap(200, 80);
     await expect(menu).toBeHidden();
     await open();
-    // A finger's pull ends in no click. A mouse's does, on the handle it holds,
-    // which closes the sheet by itself: that click is left out.
-    await menu.locator(".grab").evaluate((g) => g.addEventListener("click", (e) => e.stopPropagation()));
+    // By a mouse, whose pull ends in a click on the handle, which is a Close too.
     const grab = await menu.locator(".grab").boundingBox();
     const pull = async (px) => {
       await page.mouse.move(201, grab.y + 10);
@@ -522,6 +673,14 @@ test.describe("a menu on a phone", () => {
     await expect(menu).toBeVisible();
     await pull(100);
     await expect(menu).toBeHidden();
+    await open();
+    await pull(40);
+    await menu.locator(".grab").press("Enter");
+    await expect(menu, "its Close, by a key, after a pull").toBeHidden();
+    await open();
+    await pull(40);
+    await menu.locator(".grab").click();
+    await expect(menu, "and by a press").toBeHidden();
   });
 });
 

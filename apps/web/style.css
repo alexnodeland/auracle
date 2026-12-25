@@ -270,7 +270,7 @@
   --glass-mark-25: rgba(84, 89, 98, 0.25);
   --glass-mark-38: rgba(84, 89, 98, 0.38);
   --glass-mark-55: rgba(84, 89, 98, 0.55);
-  --silk-70: rgba(217, 212, 200, 0.7);
+  --silk-60: rgba(217, 212, 200, 0.6);
 
   /* families */
   --font-silk: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
