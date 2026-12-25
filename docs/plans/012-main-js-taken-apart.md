@@ -98,8 +98,11 @@ step moves what it keeps out of `main.js` before it changes it.
 
 ## Each step checks
 
-- A script lists every declaration that left `main.js` and shows it arrived
-  unchanged, or says which name now comes through `host`. A move it has checked
+- `node tests/web/moved.mjs` lists everything that left `main.js` since the
+  branch did and shows it arrived unchanged, its comments too, or says which
+  name now comes from an import or through `host`. It also finds a name that
+  means nothing where the code now is, which nothing else here looks for. What
+  it lists as *Not the move* is what a reviewer reads. A move it has checked
   doesn't count toward ADR-029's 400 lines, since nobody has to read it twice.
 - `tests/web/changed.mjs` names the module's specs (a helper reaches every
   view), and its section rules lose the headings that left.
@@ -117,8 +120,29 @@ step moves what it keeps out of `main.js` before it changes it.
 
 | Step | Issue | State |
 | --- | --- | --- |
-| 1 to 6 | #690 | Waiting for the open branches to merge |
+| 1: the limit, the check on a move, `ink.js`, `num.js`, and `dom.js` with what `main.js` had | #690 | Built |
+| 1: the other modules give up their own makers | #690 | Next |
+| 2 to 6 | #690 | After it |
 
 ## As built
 
-Nothing yet.
+### Step 1, the first half
+
+- 17 declarations left `main.js`, 61 lines of code, and arrived unchanged. It
+  is at 17,942 lines and 299 `let`s: `HELD` in
+  `apps/web/tests/main-size.test.mjs` has the numbers as they come down.
+- **How a module reaches a helper.** `main.js` asks for the three with the rest
+  of its list, under the build's stamp. A module that wants one carries its own
+  stamp over (`` await import(`./dom.js${new URL(import.meta.url).search}`) ``),
+  as seven modules do for each other today. `faces.js` and `live-face.js` import
+  by plain names, which `index.html`'s import map sends to the stamped
+  addresses, so `num.js` is on the map.
+- **`ink.js` needs a page as it loads,** because `INK` is read off the
+  stylesheet then. A module that imports it can no longer be loaded in Node
+  without one (`tests/ink.test.mjs` gives it one), and tests load `perform.js`
+  and `patch.js`. `dom.js` and `num.js` need none.
+- `num.js` has `clamp` and the logistic, the one piece of arithmetic that three
+  files wrote out the same. `perform.js` and `explain.js` keep a `clamp` each:
+  with the bounds crossed, `main.js`'s gives the lower to a value under it and
+  the upper to the rest, `perform.js`'s always the upper and `explain.js`'s
+  always the lower.

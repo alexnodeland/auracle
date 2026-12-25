@@ -9,10 +9,10 @@
 // the same file, kept by the browser on its own terms, so an update could
 // leave an old copy drawing the faces.
 //
-// The first is held where it can be seen: taste-geom.js is the first module
-// main.js asks for, and its reply is not sent until words.js, the second, has
-// been asked for. Asked one at a time, words.js is never asked for while
-// taste-geom.js waits, and the wait runs out.
+// The first is held where it can be seen: taste-geom.js's reply is not sent
+// until words.js, the next in main.js's list, has been asked for. Asked one at
+// a time, words.js is never asked for while taste-geom.js waits, and the wait
+// runs out.
 const { test, expect } = require("./fixtures");
 
 test("boot asks for its modules together, and each once under the build's stamp", async ({ page, app }) => {
@@ -45,8 +45,9 @@ test("boot asks for its modules together, and each once under the build's stamp"
   // own hash, www/stamppage.py)…
   const unstamped = asked.filter((u) => u !== "/main.js" && !/\?v=[0-9a-f]{8,64}$/.test(u));
   expect(unstamped, "scripts asked for without the build's stamp").toEqual([]);
-  // …and once: the faces were drawn by a second copy of faces.js and vessel.js.
-  for (const name of ["faces", "vessel"]) {
+  // …and once: the faces were drawn by a second copy of faces.js and vessel.js,
+  // and the helpers are what every module wants (ADR-030).
+  for (const name of ["faces", "vessel", "dom", "ink", "num"]) {
     expect(asked.filter((u) => u.startsWith(`/${name}.js`)), `${name}.js is asked for once`).toHaveLength(1);
   }
 });
