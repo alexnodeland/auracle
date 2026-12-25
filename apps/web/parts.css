@@ -199,6 +199,11 @@ html.glass {
 }
 .btn.go:is(:disabled, [aria-disabled="true"]) { background: var(--panel-hi); }
 .btn:disabled { transform: none; cursor: default; }
+/* Before your picks have taught the model a filled one is a guess: dashed
+   amber, and it can be pressed (ADR-012). */
+.btn.go.untaught { background: none; border: 1px dashed var(--phos-b-dim); color: var(--phos-b); box-shadow: var(--ring); }
+/* At work: its own progress bar, whose fill its screen draws. */
+.btn.go.breeding { background: var(--panel-hi); border: 1px solid var(--white-13); color: var(--phos-b); }
 .btn:is([aria-pressed="true"], .playing) { color: var(--phos-a); border-color: var(--phos-a-dim); }
 /* Its sound is still rendering; and pressed while it is: it plays when it
    comes. */
@@ -403,7 +408,7 @@ html.glass {
 
 @media (hover: hover) {
   .btn:not(.go, :disabled):hover, .capsule:hover, .running:hover { border-color: var(--white-35); }
-  .btn.go:not(:disabled, [aria-disabled="true"]):hover { background: var(--evolve-hi); }
+  .btn.go:not(:disabled, [aria-disabled="true"], .untaught):hover { background: var(--evolve-hi); }
   .btn.close:hover { border-color: transparent; color: var(--silk); }
   .btn.text:not(:disabled, [aria-disabled="true"]):hover { border-color: transparent; background: var(--panel-hi); }
   .btn.text:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]):hover { color: var(--silk); }

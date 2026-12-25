@@ -120,7 +120,7 @@ export function createToastView(host) {
     let entry = null;
     if (opts.undo) {
       const b = document.createElement("button");
-      b.className = "toast-undo";
+      b.className = "btn flat caps small toast-undo";
       b.textContent = opts.undoLabel || "undo";
       b.onclick = () => {
         opts.undo();

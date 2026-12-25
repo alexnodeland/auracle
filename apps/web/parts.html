@@ -164,6 +164,7 @@ const states = [
   ["close", close],
   ["the one filled", btn(`${I.gem}Offer`, "go") + btn("Take it", "go") + btn("Evolve from this", "go")],
   ["one act, two halves", split() + split("disabled")],
+  ["a guess so far, and at work", btn("Evolve pool", "go untaught") + btn("Breeding 3/10", "go breeding", "disabled")],
   ["refused", btn("Take it", "go", "disabled") + btn("Take it", "flat", "disabled") + btn("Undo", "flat small", "disabled")],
   ["refused, says why", btn("Evolve pool", "", 'id="refused"') + '<span id="why" role="status" class="silk-dim"></span>'],
   ["round", btn(I.sounds, "round", 'aria-label="Sounds" aria-pressed="false"') + btn(I.keys, "round", 'aria-label="Keys" aria-pressed="true"') + btn(I.more, "round", 'aria-label="More" aria-haspopup="dialog" id="dots"')],
