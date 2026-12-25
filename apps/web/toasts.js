@@ -314,6 +314,7 @@ export function createToastLane({
       const i = queue.indexOf(t);
       if (i >= 0) queue.splice(i, 1);
       view.remove(t.el);
+      renderStack();
       return;
     }
     cancel(t.timer);

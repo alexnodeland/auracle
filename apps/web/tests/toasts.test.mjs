@@ -292,6 +292,20 @@ test("drop: a toast taken back goes at once, and the count beside the screen fol
   assert.equal(l.onScreen(), "next");
 });
 
+test("the count beside a toast is how many wait, whatever takes one out of the line (#766)", (t) => {
+  const l = setup(t);
+  l.say("on screen", { undo: () => {} });
+  const [undone, gone, spent] = ["undone", "gone", "spent"].map((words) => l.say(words, { undo: () => {} }));
+  const counted = () => [l.onScreen(), l.stacks.get("on screen"), l.waiting().length];
+  assert.deepEqual(counted(), ["on screen", 3, 3]);
+  l.lane.retire(undone.el); // the edit it told of was undone
+  assert.deepEqual(counted(), ["on screen", 2, 2]);
+  l.lane.drop(gone.el);
+  assert.deepEqual(counted(), ["on screen", 1, 1]);
+  l.lane.dismiss(spent, true);
+  assert.deepEqual(counted(), ["on screen", 0, 0]);
+});
+
 test("trim: a remark about the player's sounds is never cut, nor counted against the three waiting", (t) => {
   const l = setup(t);
   l.say("live");
