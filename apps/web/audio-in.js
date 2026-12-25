@@ -72,8 +72,6 @@ const FACE_PX = 3;
 /** The most characters the input line holds: 26 mono characters at the
  *  rack's label size fill the 168 units left of the face slot. */
 const LINE_CHARS = 26;
-/** The lane's height under the knobs (rack units): see `drawLane`. */
-export const INPUT_LANE_H = 66;
 /** How long the stream a first ask opened is kept for the edit that placed
  *  the module to land (ms). */
 const ASK_HOLD_MS = 15000;
