@@ -60,8 +60,12 @@ const SMALL = () => {
     const [x, y] = middle(e);
     const reach = (dx, dy) => { let n = 0; while (n < 44 && e.contains(document.elementFromPoint(x + dx * n, y + dy * n))) n += 0.5; return n; };
     // A press is taken to a whole pixel, so 43 of the 44 is all of it.
-    const [across, down] = [reach(1, 0) + reach(-1, 0), reach(0, 1) + reach(0, -1)];
-    if (across < 43 || down < 43) wrong.push(`${name(e)} answers ${across} × ${down} px`);
+    const to = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => [dx, dy, reach(dx, dy)]);
+    const [across, down] = [to[0][2] + to[1][2], to[2][2] + to[3][2]];
+    if (across < 43 || down < 43) {
+      const past = to.map(([dx, dy, n]) => { const o = document.elementFromPoint(x + dx * n, y + dy * n); return `${n} px to ${o ? name(o) : "the screen's edge"}`; });
+      wrong.push(`${name(e)} answers ${across} × ${down} px: left, right, up and down ${past.join(", ")}`);
+    }
     const mine = room(e);
     for (const o of all) {
       if (o === e || o.contains(e) || e.contains(o)) continue;
@@ -100,7 +104,10 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await goLevel(page, "perform");
       await app.reached();
       // Receipts have specs of their own (toasts_keep_clear): out of the way.
-      await page.addStyleTag({ content: "#toasts { display: none !important; }" });
+      // And so is a Mac's own scrollbar, which WebKit there draws over a list
+      // that has just scrolled and gives the presses on its 15 px: a phone's
+      // takes none.
+      await page.addStyleTag({ content: "#toasts { display: none !important; } * { scrollbar-width: none !important; }" });
 
       await look("PERFORM", "pf-why-btn", "pf-arrange", "x");
       await press(".pf-why-btn");
