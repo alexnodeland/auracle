@@ -547,12 +547,14 @@ test("a pick is for the pair its press began on: a mouse held through another pi
   await app.boot();
   await goLevel(page, "evolve");
   const pick = page.locator("#choose-a"), table = await votes(page, app);
-  await table.once("a mouse held while the keyboard picks", async () => {
+  const held = (key) => async () => {
     await pick.hover();
     await page.mouse.down();
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press(key);
     await page.mouse.up();
-  });
+  };
+  await table.once("a mouse held while the keyboard picks the other", held("ArrowRight"));
+  await table.once("a mouse held while the keyboard picks the same", held("ArrowLeft"));
   await table.once("a double click", () => pick.dblclick());
   await table.once("Enter held down", async () => {
     await pick.focus();
@@ -560,10 +562,11 @@ test("a pick is for the pair its press began on: a mouse held through another pi
     await page.keyboard.up("Enter");
   });
   await table.once("Space, let go after the keyboard picks", async () => {
+    await pick.focus();
     await page.keyboard.down("Space");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.up("Space");
   });
   await table.once("a click", () => pick.click());
-  await expect.poll(table.sent).toHaveLength(5);
+  await expect.poll(table.sent).toHaveLength(6);
 });

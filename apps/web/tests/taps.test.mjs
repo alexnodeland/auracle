@@ -158,6 +158,7 @@ test("a press means what it was for as it began, through a key's repeats and a d
   assert.equal(click(0), "third", "no press sent this one: a screen reader's");
   hear("pointerdown"); up = "fourth";
   assert.equal(click(0, false), "fourth", "the app's own click()");
+  assert.equal(click(1), "third", "which leaves a press still going on what it was");
   hear("pointerdown"); up = "fifth";
   assert.equal(click(1, false), "fourth", "a second finger's, which this file sends");
   hear("pointerdown"); hear("pointercancel"); up = "sixth";

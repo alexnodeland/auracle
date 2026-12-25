@@ -104,9 +104,9 @@ export function pressedOn(button, now) {
     began = { on: first };
   });
   return (click) => {
-    const press = click.isTrusted || click.detail ? began : null;
+    if (!click.isTrusted && !click.detail) return now(); // and a press still going on is not over
+    if (click.detail < 2) last = began ? began.on : now();
     began = null;
-    if (click.detail < 2) last = press ? press.on : now();
     return last;
   };
 }

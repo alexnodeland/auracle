@@ -93,10 +93,12 @@ async function open(page, app, level, { keys = true } = {}) {
     async up(id) { const p = on.get(id); on.delete(id); await send("touchEnd", on.size ? [p] : []); },
     /** Every finger at once. */
     async allUp() { on.clear(); await send("touchEnd", []); },
-    // Both ends sent at once: a page slow to answer the first can't make it a long press.
-    async tap(id, what) {
+    // All sent at once: a page slow to answer can't make it a long press, nor
+    // a double tap two taps.
+    async tap(id, what, times = 1) {
       const p = { ...(await middle(what)), id }, held = [...on.values()];
-      await Promise.all([send("touchStart", [...held, p]), send("touchEnd", held.length ? [p] : [])]);
+      const one = () => [send("touchStart", [...held, p]), send("touchEnd", held.length ? [p] : [])];
+      await Promise.all(Array.from({ length: times }, one).flat());
     },
   };
   const mark = () => page.evaluate(() => { window.__since = performance.now(); });
@@ -279,10 +281,7 @@ for (const [size, viewport] of SIZES) {
           await s.finger.tap(2, A);
           await s.finger.up(1);
         });
-        await table.once("one finger's double tap", async () => {
-          await s.finger.tap(1, A);
-          await s.finger.tap(1, A);
-        });
+        await table.once("one finger's double tap", () => s.finger.tap(1, A, 2));
         await table.once("a tap", () => s.finger.tap(1, B));
         await expect.poll(table.sent).toHaveLength(5);
       });
@@ -292,10 +291,7 @@ for (const [size, viewport] of SIZES) {
       const s = await open(page, app, "evolve"), A = page.locator("#choose-a");
       const table = await votes(page, app);
       await s.hold();
-      await table.once("a double tap beside a key", async () => {
-        await s.finger.tap(2, A);
-        await s.finger.tap(2, A);
-      });
+      await table.once("a double tap beside a key", () => s.finger.tap(2, A, 2));
       await s.finger.up(1);
       const card = page.locator("#duel-b"), tall = await card.evaluate((c) => c.offsetHeight);
       const swipe = async (meanwhile = () => {}) => {
