@@ -83,12 +83,13 @@ a control by its number: Bright, Snap, Motion, Body, Grit, Space. New ones can
 be added after them, and none can be taken away.
 
 They are not equally useful today. From the measurements the app ships
-(`apps/web/perform-wirings.json`), these are the built-in sounds each one moves
-by at least half a standard deviation of what it measures across the pool:
+(`apps/web/perform-wirings.json`), by Perform's own rule for which controls turn
+(`rangeOf` in `perform.js`), these are the built-in sounds each one turns on:
 
-| Bright | Snap | Motion | Body | Grit | Space |
-| --- | --- | --- | --- | --- | --- |
-| 47 of 62 | 50 | 53 | 38 | 3 | 16 |
+| | Bright | Snap | Motion | Body | Grit | Space |
+| --- | --- | --- | --- | --- | --- | --- |
+| Turns | 49 of 62 | 51 | 42 | 24 | 4 | 14 |
+| of those, one way only | 4 | 34 | 29 | 14 | 0 | 12 |
 
 Where a control moves nothing, the DAW shows *No change on this sound* as its
 value. Making Grit reach more sounds is work on Perform, and helps the browser
@@ -121,8 +122,9 @@ Each stage ends in something to play.
 
 Stage 1 is first because it can end the plan or change it, and it is small:
 the experiment already builds the AU. It should need no Apple account, since
-the plugin is built on the Mac that runs it. That is untested, and one answer
-on Apple's forum says GarageBand opens only plugins Apple has checked, so
+the plugin is built on the Mac that runs it. That is untested. One answer on
+Apple's forum says GarageBand opens only plugins Apple has checked, while
+GarageBand's own permissions say it may open others, so
 whether GarageBand opens ours at all is the first thing stage 1 finds out. If
 it doesn't, Waveform carries the trial and the account is needed sooner.
 Stages 1 and 2 don't touch each other, so they can run side by side.
@@ -132,13 +134,30 @@ before the window. The window comes first here: evolving inside the song is
 the reason to choose this plugin over another, and files already bring a
 player's own sounds in.
 
+### What the trial says so far
+
+Built and installed on the maintainer's Mac on 2026-12-25, with nothing opened
+yet. `spikes/plugin/TRIAL.md` on `claude/plugin-spike` is the list for the
+session that opens it.
+
+- Apple's own check, `auval`, passes the AU, out of process too. Steinberg's
+  validator, `pluginval` and `clap-validator` pass it but for one known test of
+  the wrapper's and two preset checks that hang in the tool itself.
+- All 62 sounds can be chosen by name, and a small Auracle window opens. In
+  Waveform we expect *Program 1* to *128* in its own list, which is MIDI's.
+- 21 of the 62 sounds don't start again as they first did after a stop, as
+  the experiment found: stage 2's reset.
+- The heaviest sound at eight voices takes 19% of a core.
+
 ## What could go wrong
 
 - **The keyboard inside a DAW.** A web view in a plugin takes the keys: other
   developers report the space bar no longer starting the song, and typed notes
   not reaching it. Keys the app doesn't use should go back to the program, and
   the app's letter keys stay off in a plugin until asked for. The plan rests on
-  this, so stage 1 tries it with an empty window.
+  this, so stage 1 tries it with an empty window. A web view gives a key back as
+  it is pressed and not as it is let go, so notes typed over our window would
+  hang: stage 3 needs its own handling of keys, below the page.
 - **A song that jumps, and stop and play.** Today 21 of the 62 built-in sounds
   bounce differently after a stop. That is a real reset, in stage 2.
 - **Old or busy Macs.** The heaviest sounds at eight voices would need more
