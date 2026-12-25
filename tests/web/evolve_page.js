@@ -2,6 +2,8 @@
 // one copy, so what a pick's receipt does while it breeds
 // (toasts_keep_clear.spec.js) and what the bar says on a phone
 // (shell_phone.spec.js) are of the same replies.
+// And the picks cast, each held to the pair that was up (`votes`).
+const { expect } = require("./fixtures");
 
 /** What EVOLVE POOL's bar says through `generation`'s first half. */
 const BAR_WORDS = [
@@ -61,4 +63,24 @@ async function generation(page, app, facts, { end = false } = {}) {
   }, end ? ends : begins);
 }
 
-module.exports = { generation, BAR_WORDS };
+/** The picks from here on, and the pair each was for. `once(what, press)`
+ *  waits until the next pair is dealt ahead, so a pick puts it up at once,
+ *  presses, and holds that this was one vote, on the pair that was up. */
+async function votes(page, app) {
+  const sent = async () => (await app.sent({ type: "duel_pred" })).filter((m) => !m.pre).map((m) => `${m.a},${m.b}`);
+  const up = async () => { const { a, b } = (await app.sent("duel_shown")).at(-1); return `${a},${b}`; };
+  // None while a deal is out: a pick would wait for that one.
+  const ahead = async () => ((await app.sentCount("duel")) > (await app.count("duel")) ? 0 : (await app.replies("duel", { where: { ahead: true, pair: true } })).length);
+  const cast = await sent();
+  return {
+    sent,
+    async once(what, press) {
+      await app.engine((timeout) => expect.poll(ahead, { message: `${what}: the next pair is ready`, timeout }).toBeGreaterThan(cast.length), { ms: 60_000 });
+      cast.push(await up());
+      await press();
+      await expect.poll(sent, `${what}: one vote, for the pair that was up`).toEqual(cast);
+    },
+  };
+}
+
+module.exports = { generation, votes, BAR_WORDS };

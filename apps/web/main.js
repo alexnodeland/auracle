@@ -104,6 +104,8 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - keybed.js: how much of the keybed a touch screen shows, a white key a
 //    finger wide (#518): as many octaves as fit, or C to B.
 //  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
+//  - taps.js: a finger's tap and its click: sent where another finger is down
+//    and the browser sends none (#726), and taken where the tap was answered.
 // The modules boot builds a little later (`bootPerform`, `bootExplain`,
 // `bootBooth`, `bootLiveAudio`, `bootMidi`), and live-paint.js, which
 // live-face.js asks for once it has come, asked for now, beside the rest
@@ -132,7 +134,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { editOf, readEdit, sameEdit, crashedWith, crashesStarts },
+  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
   import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`), import(`./tree.js?v=${BUILD}`),
@@ -147,8 +149,9 @@ const [
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
   import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
-  import(`./unkept.js?v=${BUILD}`),
+  import(`./unkept.js?v=${BUILD}`), import(`./taps.js?v=${BUILD}`),
 ]);
+pressBesideFingers();
 const { directionsScale, pullMark } = geom;
 const {
   count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal,
@@ -7653,6 +7656,9 @@ const COMPUTER_KEY_VEL = 0.78;
 
 function buildPiano() {
   const piano = $("piano");
+  // A finger holding a key through this is the keybed's from here on: its key
+  // goes, and its hold on the finger, so the note would end off the keys.
+  for (const id of pianoPointers.keys()) try { piano.setPointerCapture(id); } catch (_) { /* gone */ }
   piano.innerHTML = "";
   keyEls.clear();
   // The keybed follows the octave shift. It used to be pinned at C3–C6 while
@@ -7700,11 +7706,18 @@ function buildPiano() {
   paintHints();
   // A latched chord survives the rebuild visually as well as audibly.
   for (const n of heldNotes) paintKey(n, true);
+  for (const p of pianoPointers.values()) {
+    paintKey(p.n, true);
+    p.over = Number(document.elementFromPoint(p.x, p.y)?.closest(".bkey, .pkey")?.dataset.note ?? p.over);
+  }
   paintSpan();
 }
 
 // The pointers on the keybed now, each with the note it plays.
-const pianoPointers = new Map(); // pointerId -> midi
+// pointerId -> { n: the note it holds, over: the key under it, x, y }. The two
+// differ once an octave has moved the keybed under the finger: the note goes
+// on until the finger reaches another key.
+const pianoPointers = new Map();
 // A touch screen's keybed shows what fits its width (`keybedSpan`), so a
 // new width (the screen turned, the keys' drawer brought up) may show
 // another span: built again then, but never under a finger (a key is not
@@ -7778,7 +7791,7 @@ function attachPianoPointers(piano) {
     const n = noteOf(ev.target);
     if (n == null) return;
     ev.preventDefault();
-    pointerNote.set(ev.pointerId, n);
+    pointerNote.set(ev.pointerId, { n, over: n, x: ev.clientX, y: ev.clientY });
     // A pen or touch that reports real pressure should use it.
     const vel = ev.pointerType === "pen" && ev.pressure > 0
       ? 0.25 + 0.75 * ev.pressure
@@ -7786,14 +7799,16 @@ function attachPianoPointers(piano) {
     liveNoteOn(n, vel);
   });
   piano.addEventListener("pointermove", (ev) => {
-    if (!pointerNote.has(ev.pointerId)) return;
+    const at = pointerNote.get(ev.pointerId);
+    if (!at) return;
+    Object.assign(at, { x: ev.clientX, y: ev.clientY });
     const el = document.elementFromPoint(ev.clientX, ev.clientY);
     const n = noteOf(el);
-    const prev = pointerNote.get(ev.pointerId);
-    if (n != null && n !== prev) {
+    const prev = at.n;
+    if (n != null && n !== at.over) {
       liveNoteOff(prev);
       if (hold) { live.noteOff(prev); heldNotes.delete(prev); paintKey(prev, false); }
-      pointerNote.set(ev.pointerId, n);
+      at.n = at.over = n;
       // Same strike-position law as pointerdown. Without it a glissando began
       // velocity-sensitive and then pinned every subsequent note to 1.0 — a
       // +9 dB jump mid-gesture with no change in finger position, which is
@@ -7802,7 +7817,7 @@ function attachPianoPointers(piano) {
     }
   });
   const release = (ev) => {
-    const n = pointerNote.get(ev.pointerId);
+    const n = pointerNote.get(ev.pointerId)?.n;
     if (n == null) return;
     pointerNote.delete(ev.pointerId);
     liveNoteOff(n);
@@ -8738,8 +8753,6 @@ $("pd-fold").onclick = (ev) => {
 };
 $("pd-a").onclick = () => selectDuelSide("a");
 $("pd-b").onclick = () => selectDuelSide("b");
-$("pd-pick-a").onclick = () => choose("a");
-$("pd-pick-b").onclick = () => choose("b");
 $("pd-skip").onclick = () => anotherPair();
 // A pair put up asks for its sounds in the same task (`placePair`, and
 // `retractVote` for a pair a taken-back pick puts back), ahead of the refit
@@ -9620,7 +9633,15 @@ function markTableGone() {
   renderPlayDuel();
 }
 
-function choose(side) {
+/** The pair on the table, to tell it from the next. */
+const tablePair = () => String(currentDuel);
+
+/** PICK A or B, `pair` being the one on the table when the press began. The
+ *  next pair comes up under the hand, in the same two buttons, so a press that
+ *  outlives its pair (both PICKs at once, a thumb left on one, a double click)
+ *  would vote on two sounds never heard: it is dropped. */
+function choose(side, pair) {
+  if (pair !== tablePair()) return;
   if (dealing) {
     // Deliberately dropped, not queued. A queued click would vote on a pair
     // the user has never seen or heard, which is a worse failure than the one
@@ -9772,8 +9793,10 @@ function auditionDuelSide(i, btn) {
 }
 $("play-a").onclick = () => auditionDuelSide(0, $("play-a"));
 $("play-b").onclick = () => auditionDuelSide(1, $("play-b"));
-$("choose-a").onclick = () => choose("a");
-$("choose-b").onclick = () => choose("b");
+for (const id of ["choose-a", "choose-b", "pd-pick-a", "pd-pick-b"]) {
+  const pair = pressedOn($(id), tablePair);
+  $(id).onclick = (e) => choose(id.at(-1), pair(e));
+}
 // On a touch screen, a card swiped up is picked (#134): the card follows
 // the finger up, and let go past a third of its height (or swiped fast) it
 // presses its own PICK, so the pick takes PICK's whole path (its undo
@@ -9808,7 +9831,7 @@ $("choose-b").onclick = () => choose("b");
       if (e.touches.length > 1) { if (g && g.axis === "y") settle(false); g = null; return; }
       if (e.target.closest?.("button, input, a, .mini-rack")) { g = null; return; }
       const t = e.touches[0];
-      g = { x: t.clientX, y: t.clientY, t: e.timeStamp, axis: null, dy: 0, lastT: e.timeStamp, lastY: t.clientY, v: 0 };
+      g = { pair: tablePair(), x: t.clientX, y: t.clientY, t: e.timeStamp, axis: null, dy: 0, lastT: e.timeStamp, lastY: t.clientY, v: 0 };
     }, { passive: true });
     card.addEventListener("touchmove", (e) => {
       if (!g) return;
@@ -9843,7 +9866,7 @@ $("choose-b").onclick = () => choose("b");
       const far = -was.dy > (card.offsetHeight || 0) / 3;
       const fresh = e.timeStamp - was.lastT < SWIPE_STALE_MS;
       const fast = fresh && was.v > SWIPE_PX_PER_MS && -was.dy > LOCK_PX * 4;
-      settle(e.type === "touchend" && (far || fast));
+      settle(e.type === "touchend" && (far || fast) && was.pair === tablePair());
     };
     card.addEventListener("touchend", end);
     card.addEventListener("touchcancel", end);
@@ -22220,24 +22243,6 @@ function tapReach(ev, target) {
   if (!key) return false;
   beginConnectPick(key, hit.jack.classList.contains("modjack") ? "mod" : "audio");
   return true;
-}
-/** The click a finger's tap makes after its lift, at (x, y), when the tap
- *  has already been answered: taken, once; the next press, or a moment,
- *  lets it go. */
-function eatTapClick(x, y) {
-  const eat = (c) => {
-    if (Math.hypot(c.clientX - x, c.clientY - y) > 10) return;
-    c.stopPropagation();
-    c.preventDefault();
-    done();
-  };
-  const done = () => {
-    window.removeEventListener("click", eat, true);
-    window.removeEventListener("pointerdown", done, true);
-  };
-  window.addEventListener("click", eat, true);
-  window.addEventListener("pointerdown", done, true);
-  setTimeout(done, 800);
 }
 /** A finger's press on bare panel that means a lit socket is handed to it
  *  (as a press on the socket itself), before the rack's pan and its long

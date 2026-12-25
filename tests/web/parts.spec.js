@@ -18,7 +18,8 @@
 // - what the keyboard does on each part, and that Tab never lands under the
 //   page's header;
 // - that a press means what the button said as the press began, by a mouse, a
-//   finger, a second finger and a key, and that what is left of it goes nowhere;
+//   finger, a second finger (beside the app's own rule for one, taps.js, too)
+//   and a key, and that what is left of it goes nowhere;
 // - that the page's timing says so when there is no glass to time.
 //
 // What it does not claim: how glass feels on a slow machine (the page's own
@@ -689,6 +690,42 @@ test.describe("a second finger on the main action", () => {
     await expect.poll(() => page.evaluate(() => window.sent.at(-1))).toBe("pointerup on the key");
     await expect.poll(() => page.evaluate(() => window.sent.filter((t) => /click|cancel/.test(t)))).toEqual([]);
     await expect.poll(did).toEqual(["Offer", "Offer", "Offer"]);
+  });
+
+  test("is pressed once with the app's own rule for a second finger (taps.js) at work too, the first at rest or sliding", async ({ page, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
+    test.skip(browserName !== "chromium", "two fingers at once are the browser's own touches (CDP, Chromium)");
+    const { at, did } = await openSlot(page);
+    await page.evaluate(async ({ x, y }) => {
+      (await import("/taps.js")).pressBesideFingers();
+      // A key, and a button pressed by a click, which shows the rule at work.
+      document.body.insertAdjacentHTML("beforeend", `<i id="key" style="position: fixed; left: 300px; top: ${y - 30}px; width: 60px; height: 60px; touch-action: none; z-index: 99"></i>
+        <button id="plain" style="position: fixed; left: ${x - 30}px; top: ${y - 120}px; width: 60px; height: 44px; z-index: 99">plain</button>`);
+      document.getElementById("key").addEventListener("pointerdown", (e) => e.preventDefault());
+      document.getElementById("plain").addEventListener("click", () => window.did.push("plain"));
+      window.unstoppable = [];
+      addEventListener("touchend", (e) => { if (!e.cancelable) window.unstoppable.push(e.changedTouches[0].target.id); }, true);
+    }, at);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, ...points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+    const first = { id: 1, x: 330, y: at.y };
+    const second = { id: 2, ...at }, plain = { id: 2, x: at.x, y: at.y - 98 };
+    for (const p of [second, plain]) {
+      await touch("touchStart", first);
+      await touch("touchStart", first, p);
+      await touch("touchEnd", p);
+      await touch("touchStart", first, p);
+      for (const up of [10, 20, 30, 40]) {
+        await touch("touchMove", { ...first, y: at.y - up }, p);
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+      }
+      await touch("touchEnd", p);
+      await touch("touchEnd");
+    }
+    await expect.poll(did).toEqual(["Offer", "Offer", "plain", "plain"]);
+    // The slide is the hard half: the slot can't stop that release, so the
+    // rule sends it a click.
+    await expect.poll(() => page.evaluate(() => window.unstoppable)).toContain("time");
   });
 });
 
