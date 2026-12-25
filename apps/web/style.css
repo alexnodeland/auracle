@@ -8662,7 +8662,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .nb-chip, .pf-how-tab { display: inline-flex; align-items: center; justify-content: center; }
   .nb-head .panel-label { white-space: nowrap; }
   .inspect-btn, .hw-btn { white-space: nowrap; }
-  .pf-ctlhead { min-height: var(--reach); } /* its column scrolls on a tablet, and its top edge cut what a finger has over the words */
+  .pf-actions { min-height: var(--reach); } /* a line of 44 px for the words, under the tabs or beside them: a tablet's column cut what a finger has over them, and 320 px wraps them */
   /* With other controls over or under them, or the end of what scrolls: the
      room a finger has past what they paint. */
   #lineage-btn, #md-more, .pt-foot .btn, .pt-headacts .btn { margin-block: calc((var(--reach) - var(--ctl-s)) / 2); }
