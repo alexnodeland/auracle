@@ -3,7 +3,8 @@
 // a failed run's time is how long it took to fail (a timeout's is the
 // timeout), so it never counts, except in the nightly Speed budgets' own
 // timings (`--failed`), kept for each browser (`--by-project`), which its
-// deal (`plan`) weighs each browser's tests by. And `budgets`: the table of
+// deal (`plan`) weighs each browser's tests by. `size`: how many runners the
+// full gate takes, by those times. And `budgets`: the table of
 // budgets over their limit, and the other failures, that the run's summary
 // and that job's issue comment show. And `cut`: what a run stopped for time
 // says where its repeats may be cut, the Burn-in's, with the order Playwright
@@ -39,6 +40,26 @@ function fold(timings, reports) {
   execFileSync(process.execPath, [join(HERE, "shard.mjs"), "timings", "--out", out, ...paths], { stdio: "pipe" });
   return JSON.parse(readFileSync(out, "utf8"));
 }
+
+test("the tier takes as many runners as keep each under nine and a half planned minutes, from 12 to 20, and says when that is too few", () => {
+  const size = (mins) => {
+    const out = join(mkdtempSync(join(tmpdir(), "shard-")), "timings.json");
+    // Tests of half a minute each, so many minutes in all.
+    if (mins != null) writeFileSync(out, JSON.stringify(Object.fromEntries(Array.from({ length: mins * 2 }, (_, i) => [`a.spec.js › ${i}`, 30]))));
+    const r = spawnSync(process.execPath, [join(HERE, "shard.mjs"), "size", "--timings", out], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return [r.stdout, r.stderr];
+  };
+  assert.deepEqual(size(150), ["16\n", ""]); // the tier on 2026-12-25
+  assert.deepEqual(size(152), ["16\n", ""]); // 9.5 each
+  assert.deepEqual(size(153), ["17\n", ""]);
+  assert.deepEqual(size(75), ["12\n", ""]);
+  assert.deepEqual(size(190), ["20\n", ""]);
+  const [n, said] = size(191);
+  assert.equal(n, "20\n");
+  assert.match(said, /^::warning::The browser tier is 191\.0 min of tests, more than 20 runners can hold/);
+  assert.deepEqual(size(null), ["16\n", ""]); // no times at all
+});
 
 test("a test's time is the median of its runs that passed; a failed run's time does not count", () => {
   const t = fold(null, [report([

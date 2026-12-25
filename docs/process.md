@@ -150,7 +150,7 @@ in a plan's prose, a session's notes or a conversation.
   does, the full gate once as well; sound, learning or saved data, everything.
 - **Browser tests run on GitHub, from the first commit.**
   `scripts/ops/check_branch.sh <worktree>`, as a background task, runs the full
-  gate on the branch's last commit, on up to twelve runners, and says what
+  gate on the branch's last commit, on sixteen runners or so, and says what
   failed. Two such runs go at once; a third waits its turn. The Mac is for
   looking, and for the spec being written, through the browser queue on the
   branch's own port. No repeated run is owed before the push: the PR's own
@@ -353,7 +353,7 @@ in two lanes ([ADR-023](decisions/023-the-gate-runs-in-the-queue.md)):
 - **The merge queue's run is the full gate.** Everything, but for a long job
   that already passed on the same files (below):
   Lint, Web, Site, Coverage, the Doctests, Worker protocol and the browser
-  tier on twelve runners, about twelve minutes, on the tree the batch makes on top of
+  tier on sixteen runners or so, about fourteen minutes, on the tree the batch makes on top of
   `main`. It is CI on a draft PR the queue opens from a branch under
   `mergify/merge-queue/`.
   - It waits for at most three runners in a row: *What changed* (which
