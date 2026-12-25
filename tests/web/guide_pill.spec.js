@@ -156,7 +156,6 @@ test("with TASTE the last step, reached from EVOLVE, the closing line waits to b
   await goLevel(page, "perform");
   await expect(page.locator("#guide .pf-step.all")).toContainText("That is the loop");
   await expect(page.locator("#guide .pips i.done"), "every step's pip").toHaveCount(5);
-  // (Said once no toast stands over it, as one may on a phone.)
   await expect.poll(line, { timeout: 20_000 }).toEqual({ ended: ["perform"], owed: [] });
   // Left in its seven seconds, it stays PERFORM's: PATCH shows its own step.
   await goLevel(page, "patch");

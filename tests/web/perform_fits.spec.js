@@ -37,8 +37,7 @@
 //   frame to the hood filled with the measurement, the status line, the
 //   controls, the hood and the pads keep their boxes (±0.5 px), and in
 //   Chromium the layout shift of PERFORM's column and well is under 0.01
-//   (the toast lane's own moves are not counted: they are the lane's,
-//   #517; nor the head's share button, which moves aside for the sound's
+//   (the head's share button is not counted, which moves aside for the sound's
 //   name as it first lands; Firefox records no layout shift, and the test
 //   says so in its annotations).
 // - Upright, and on a tablet or a desk, the tick saying velocity plays
@@ -67,13 +66,6 @@
 //   empties B, and B's box has the same top and height: the face makes room
 //   beside it and never shrinks (it stood 20 px tall beside B at 375 × 667,
 //   against 46 alone).
-// - On a phone held upright (@slow too; 360 × 640 as well, where the band
-//   between the corner's buttons and BLEND is shorter than a toast and it
-//   stands beside those buttons, as it does at 375 × 547), with the guide pill up, NEXT's
-//   toast (*Skipped B. …*), with the next offer already in B, covers
-//   neither B nor a control; with the pill gone it covers no control, B
-//   being the first thing it may stand over. On a tablet held upright
-//   (768 × 1024, 810 × 1080) it covers neither, pill or no pill.
 // - Under the hood, from 701 × 900 to 2560 × 1300 with a mouse and on five
 //   touch tablets, at least as many of Glass Pad's knobs are in sight as
 //   before #526, and every name and value is whole. On Two Minds no bar
@@ -93,10 +85,7 @@
 // - On a phone, a sound none of whose controls turns a knob shows under the
 //   hood its heading and says so, where the pane was blank.
 //
-// What it does not claim: anything else of the toast lane, which may stand
-// over the well (#517), over B on a desk or a tablet on its side, and over
-// the controls on a phone on its side, where nothing is free of one
-// (web-runtime.md § Toasts); that the sound's face holds still sideways when
+// What it does not claim: that the sound's face holds still sideways when
 // B fills (it makes room), or, on a tablet or a desk, up and down (on a touch screen the two faces step down under
 // the corner's row, a layout shift of the well under 0.01, and in a well
 // under 486 px wide they stand two lines higher); B's second line on a
@@ -128,8 +117,8 @@ const SIZES = [
 ];
 
 // The layout shift of PERFORM's column and well: an entry one of whose
-// sources is in either and moved (an entry also names what it found still,
-// and the toast lane's own moves come in entries with them). Summed from
+// sources is in either and moved (an entry also names what it found still).
+// Summed from
 // the page's start, or from a time on its clock.
 const SHIFTS = `(() => {
   window.__pfShifts = [];
@@ -508,46 +497,6 @@ const FACES = () => {
   };
   return { a: at(".pf-faces > .pf-face"), b: at(".pf-offer") };
 };
-/** What a toast on screen stands over: B (its label, its words, and its face
- *  where the picture is painted, not its slot, which can be taller), or a
- *  control of PERFORM's (each by its name); empty when it covers neither,
- *  `["no toast"]` with none up. */
-const COVERED = () => {
-  const toasts = [...document.querySelectorAll("#toasts .toast")].filter((t) => !t.classList.contains("out") && t.getBoundingClientRect().height).map((t) => t.getBoundingClientRect());
-  if (!toasts.length) return ["no toast"];
-  const shown = (e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true });
-  const meets = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  const over = (q) => [...document.querySelectorAll(q)].filter(shown).filter((e) => toasts.some((t) => meets(t, e.getBoundingClientRect())));
-  // Where B's face is painted: the box of its picture's pixels more than half
-  // opaque (its glow and its reflection are fainter), placed as
-  // `object-fit: contain` places it.
-  const painted = () => {
-    const img = document.querySelector(".pf-offer img.face");
-    if (!img || !shown(img)) return [];
-    const [w, h] = [img.naturalWidth, img.naturalHeight];
-    if (!w || !h) return ["B's face is not drawn"]; // its next picture is still loading
-    const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
-    const g = canvas.getContext("2d");
-    g.drawImage(img, 0, 0);
-    const px = g.getImageData(0, 0, w, h).data;
-    const at = [w, h, -1, -1];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 127) {
-      at[0] = Math.min(at[0], x);
-      at[1] = Math.min(at[1], y);
-      at[2] = Math.max(at[2], x + 1);
-      at[3] = Math.max(at[3], y + 1);
-    }
-    const r = img.getBoundingClientRect();
-    const k = Math.min(r.width / w, r.height / h);
-    const [left, top] = [r.left + (r.width - w * k) / 2, r.top + (r.height - h * k) / 2];
-    return at[2] < 0 ? ["B's face is not drawn"] : toasts.some((t) => meets(t, { left: left + at[0] * k, right: left + at[2] * k, top: top + at[1] * k, bottom: top + at[3] * k })) ? ["B"] : [];
-  };
-  return [
-    ...new Set([...(over(".pf-offer-label, .pf-offer-body").length ? ["B"] : []), ...painted()]),
-    ...over("#view-perform :is(button, input, [role=slider], [role=tab])").map((e) => e.getAttribute("aria-label") || e.textContent),
-  ];
-};
-
 /** What is wrong with B's line when a module, the one it became and the next
  *  change's first word are in it (173 px: B's column is 100 to 140): cut, or
  *  past the well or over BLEND. */
@@ -569,23 +518,6 @@ const CHANGE_CUT = () => {
   return out;
 };
 
-/** Keeps what every ResizeObserver on the page watches, in `__sized`. */
-const SIZED = () => {
-  const on = new Set();
-  window.__sized = on;
-  window.ResizeObserver = class extends window.ResizeObserver {
-    observe(e, o) {
-      on.add(e);
-      super.observe(e, o);
-    }
-
-    unobserve(e) {
-      on.delete(e);
-      super.unobserve(e);
-    }
-  };
-};
-
 /** B's pads by their names, pressed as a finger does. */
 const pressPad = (page, name) => page.locator("[data-pad]", { hasText: name }).first().dispatchEvent("pointerdown");
 /** NEXT, on an offer not heard: B passed on, and its toast (*Skipped B. …*)
@@ -595,14 +527,6 @@ async function passOn(page, app) {
   await pressPad(page, /^Next/);
   await app.toast("Skipped B.", { since });
 }
-// How long NEXT's toast is given to settle: well inside its seven seconds, so
-// a failure names what it covers, not that it went.
-const SETTLE_MS = 5_000;
-/** The offers the engine has handed the page, but perform_budget.js's probes
- *  (as perform_next.spec.js counts them): with one more than B has held, the
- *  next is grown, and NEXT puts it in B in the press's own task. */
-const grown = async (app) => (await app.replies("perform_offered")).filter((r) => r.req < 8_000_000 && r.offer && r.offer.tree).length;
-
 // On a phone the sound in hand's face keeps its height and its floor from
 // before OFFER is pressed, through the offer landing, NEXT passing on it
 // while the next one grows and lands, to TAKE: it makes room for B beside
@@ -627,50 +551,6 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
       await pressPad(page, /^Take/);
       await expect(offer).toHaveClass(/\bempty\b/);
       await expect.poll(() => page.evaluate(FACES), "the face with B taken").toEqual({ a, b: null });
-    });
-  });
-}
-
-// NEXT's toast keeps off B while there is room free of every control: with
-// the guide pill up, in the pill's place. With the pill gone the well is the
-// one band free of controls, and the toast stands over B there, never over a
-// control (at 360 × 640, beside the corner's buttons: across the screen it
-// met them or BLEND; at 375 × 547, whose well is 82 px tall then, there as one
-// row). A tablet held upright has room in the well clear of
-// both faces, pill or no pill, and it never stands over B (`may`). Each NEXT here has
-// the next offer grown and waiting, so B is full while its toast is up,
-// whatever the machine.
-for (const { width, height, touch, may } of [
-  ...[{ width: 360, height: 640, touch: PHONE }, ...SIZES.filter((s) => s.phone && !s.side)].map((s) => ({ ...s, may: ["B"] })),
-  { width: 768, height: 1024, touch: { hasTouch: true }, may: [] },
-  { width: 810, height: 1080, touch: { hasTouch: true }, may: [] },
-]) {
-  test.describe(`${width} × ${height}, NEXT's toast`, () => {
-    test.use({ viewport: { width, height }, ...touch });
-
-    test(`NEXT's toast stands over neither B nor a control, ${may.length ? "and over B before a control once the guide pill has gone" : "the guide pill up or gone"}, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
-      await page.addInitScript(SIZED);
-      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await openOnPerform(page, app, "Glass Pad", true);
-      const OFFER_MS = await app.offerBudget({ waits: 3 });
-      const offer = page.locator(".pf-offer");
-      await pressPad(page, /^Offer/);
-      await expect(offer).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-      await expect.poll(() => grown(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(2);
-      await expect(page.locator("#guide")).toBeVisible();
-      await passOn(page, app);
-      await expect(offer).toHaveClass(/\bready\b/);
-      await expect.poll(() => page.evaluate(COVERED), { message: "what NEXT's toast covers, B full", timeout: SETTLE_MS }).toEqual([]);
-      // The pill put away once the toast has gone: the well takes its room.
-      await expect.poll(() => grown(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(3);
-      await expect(page.locator("#toasts .toast")).toHaveCount(0, { timeout: 15_000 });
-      await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
-      await expect(page.locator("#guide")).toBeHidden();
-      await passOn(page, app);
-      await expect(offer).toHaveClass(/\bready\b/);
-      await expect.poll(async () => (await page.evaluate(COVERED)).filter((c) => !may.includes(c)), { message: "what NEXT's toast covers that it may not, the pill gone and B full", timeout: SETTLE_MS }).toEqual([]);
-      // Each offer's words are a new element: the lane watches the one there.
-      await expect.poll(() => page.evaluate(() => [...window.__sized].filter((e) => !e.isConnected && e.matches(".pf-offer-body")).length), "past offers' words the lane still watches").toBe(0);
     });
   });
 }

@@ -253,8 +253,8 @@ On a phone held upright:
   anything off. No level scrolls sideways; in PATCH the line along the well's
   top does (the model's guess, and the model view's chips), and so does what
   adds up to the belief line.
-- The header is one line: the bank’s button, the sound in hand (**▶**, the
-  lamp, its face and its name), and **⋯**, whose first row is **Find or do
+- The header is one line: the bank’s button, the sound in hand (**▶**, its
+  face with the lamp on its corner, and its name), and **⋯**, whose first row is **Find or do
   anything**. While <kbd>Space</kbd> waits for an edit, **▶**’s dotted ring
   says so, and a screen reader hears the words. While ⚡ or a generation
   breeds, ⚡ and its **Stop** stand beside the name; while a refit runs, an
@@ -303,41 +303,17 @@ beside the stops, never under them, and PERFORM keeps its controls wide
 enough that each dial's two ends (*dark · bright*) read on one line, its well
 taking the rest.
 
-A toast keeps clear of every control and each level's heading, but in two
-places: PERFORM on some phones, and EVOLVE on a small phone when it has no
-room (below). It stands
-nearest the stage's bottom right, in free space or over the level's picture
-(PERFORM's well, an EVOLVE card's, the rack, TASTE's map), and higher up the
-level when nothing lower is free. On a phone held upright it is a banner as
-wide as its words up to the screen's: one or two lines with its action
-beside them, one at a time, in the free band of the level nearest its foot
-(on PERFORM inside the well, over its floor under the sound's face, where
-the well is tall enough; on EVOLVE under the cards' corners, away from the
-thumb that swipes a card up).
-Over PATCH's rack, when the patch is wider than the well, it is narrowed to
-stand beside the edges (*n ›*, *‹ n*) rather than across them.
-On a phone on its side it stands where it is free, as on a wider screen, on
-EVOLVE often between **ANOTHER PAIR** and **EVOLVE POOL**. It moves there only
-off something that has come under it: once as a generation begins and **STOP**
-comes up beside **EVOLVE POOL**, and not back as it ends. EVOLVE has nowhere
-free at 568 × 320, nor, while a generation breeds, on one with under about
-740 px of width once any notch has taken its own, nor on the smallest phone
-held upright with the browser's bars showing (320 × 454): there a pick's
-receipt stands over the cards' **CIRCUIT** and **PATCH** for its moment.
-Where PERFORM has no other room (on a phone: with the XY pad or HOW IT
-WORKS filling the well, with an offer in B, with the keys up, on a small one
-or with larger text), the first-steps pill steps aside while the toast
-stands in its place: unseen, its × out of reach until the toast goes, its
-step still read as it comes up. On a phone the banner then keeps to one row
-if two would not fit, its words beside its action. While B holds an offer a
-toast keeps off B as well, but stands over B before it stands over a
-control. With the keys up on a phone with larger text, and on a phone on its
-side (with the keys up, or with HOW IT WORKS filling the well; on a small
-one, for any toast with an action, such as a pick's receipt), PERFORM has no
-room left even so, and a toast stands over its knobs for its moment (the
-foot of them, or their labels; at 667 × 375 the top edge of the well's two
-buttons too), their middles still free to press. Swipe it up to put it away
-(taking it back is its action's, as before).
+A toast is in one place at every level and every size: at the top of the screen,
+beside **▶**, in the place of the sound’s name, for four seconds, or seven with
+an undo. The name is back when it goes. It covers no other control, but on a
+phone held upright, where it can run on over **MODEL** and **⋯**. **▶** stays in
+reach beside it, and so does **Stop** while something runs. A press on its way to
+that line as it comes still does what you meant. Its words are one or two lines,
+and a longer one grows down over the top of the level for its seconds.
+
+A toast shows over what is open too (the bank on a phone, what the sound’s name
+or **⋯** opens, <kbd>⌘K</kbd>), and its undo works there. On a touch screen,
+swipe it up to put it away (taking back what it says is its button’s).
 
 ## Hit targets
 

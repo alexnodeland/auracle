@@ -83,8 +83,8 @@ html.glass {
   :root, html.glass { --float-ink: var(--silk); }
 }
 
-/* What floats: a button, the bar, a sheet. Never one inside another. */
-.btn, .segment, .places, .capsule, .running, .sheet {
+/* What floats: a button, the bar, a sheet, a toast. Never one inside another. */
+.btn, .segment, .places, .capsule, .running, .sheet, .toast {
   background: var(--float-fill) border-box; /* or a gradient starts again under the edge */
   -webkit-backdrop-filter: var(--float-blur);
   backdrop-filter: var(--float-blur);
@@ -355,8 +355,9 @@ div.running > .stop::after { content: ""; position: absolute; inset: 0; border-r
 .sheet .head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s1) var(--s2) var(--s3); }
 .sheet .head h2 { font: 500 var(--t-control) / 1.2 var(--font-silk); }
 .sheet .grab { display: none; }
-/* Inside a sheet a button is a mark on it, not a second thing floating. */
-.sheet .btn:not(.go) { background: var(--float-flat); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+/* Inside a sheet, or on a toast, a button is a mark on it, not a second thing
+   floating. */
+:is(.sheet, .toast) .btn:not(.go) { background: var(--float-flat); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 .sheet .btn:is(.text, .close) { color: var(--float-ink); }
 .row {
   position: relative;

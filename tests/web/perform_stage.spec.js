@@ -258,23 +258,35 @@ test("Tab stays inside stage mode, and focus comes back where it was", async ({ 
   expect(await page.evaluate(() => document.querySelector(".app").inert)).toBe(false);
 });
 
-test("a refusal said in stage mode is in sight", async ({ page, app }) => {
-  await boot(page, app);
-  await toPerform(page, app);
-  await page.keyboard.press("Shift+F");
-  const stage = page.locator(".st-stage");
-  await expect(stage).toBeVisible();
-  // ⌘Z with nothing to take back, outside PATCH, refuses and says why.
-  await page.keyboard.press("ControlOrMeta+z");
-  const toast = page.locator(".toast.urgent", { hasText: "Nothing to undo here" });
-  await expect(toast).toBeVisible({ timeout: 5_000 });
-  // It is on top of the stage where it stands, not under it.
-  const onTop = await toast.evaluate((t) => {
-    const r = t.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return !!hit && t.contains(hit);
+for (const [width, height] of [[1440, 900], [375, 547]]) test.describe(`stage mode, ${width} × ${height}`, () => {
+  test.use({ viewport: { width, height } });
+
+  test(`at ${width} × ${height} a refusal said in stage mode is in sight, clear of the wordmark, its lamp and the ×`, async ({ page, app }) => {
+    await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+    await app.level("perform");
+    await app.reached();
+    await page.keyboard.press("Shift+F");
+    const stage = page.locator(".st-stage");
+    await expect(stage).toBeVisible();
+    // ⌘Z with nothing to take back, outside PATCH, refuses and says why.
+    await page.keyboard.press("ControlOrMeta+z");
+    const toast = page.locator(".toast.urgent", { hasText: "Nothing to undo here" });
+    await expect(toast).toBeVisible({ timeout: 5_000 });
+    // It is on top of the stage where it stands, not under it.
+    await expect.poll(() => toast.evaluate((t) => {
+      const r = t.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!hit && t.contains(hit);
+    }), "the toast is over the stage").toBe(true);
+    // …between what stands at the stage's two ends.
+    await expect.poll(() => toast.evaluate((t) => {
+      const r = t.getBoundingClientRect();
+      return [".st-brand .word", ".st-brand .lamp", ".st-leave"].filter((q) => {
+        const o = document.querySelector(q).getBoundingClientRect();
+        return o.width > 0 && o.left < r.right && o.right > r.left && o.top < r.bottom && o.bottom > r.top;
+      });
+    }), "what the toast covers").toEqual([]);
+    // …and the stage's own line says it too.
+    await expect(stage.locator(".st-hint")).toContainText("Nothing to undo here");
   });
-  expect(onTop, "the toast is over the stage").toBe(true);
-  // …and the stage's own line says it too.
-  await expect(stage.locator(".st-hint")).toContainText("Nothing to undo here");
 });

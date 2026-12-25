@@ -1,14 +1,12 @@
 // Unit tests for the toast lane's queue (toasts.js): the order toasts reach
 // the screen, each one's window, `replace`, `urgent`, the backlog's trim and
 // the stale drop. The DOM is a fake that records what the lane did with each
-// toast, and the clock and the timers are node:test's mock timers. Then where
-// the lane stands (`placeLane`, and on a phone the column a banner is narrowed
-// to between a picture's side controls, `bannerColumn`), on rects measured
-// from the app at its sizes.
+// toast, and the clock and the timers are node:test's mock timers. Where a toast
+// stands is toast-view.test.mjs's.
 // Run: node --test apps/web/tests
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createToastLane, placeLane, bannerColumn, besideCorner, MAX_TOASTS, UNDO_WINDOW_MS, TOAST_MS, TOAST_STALE_MS, LANE_GAP, LANE_INSET } from "../toasts.js";
+import { createToastLane, MAX_TOASTS, UNDO_WINDOW_MS, TOAST_MS, TOAST_STALE_MS } from "../toasts.js";
 
 /** The fade's length in these tests (the app's is `--d-move`). */
 const FADE = 500;
@@ -290,6 +288,20 @@ test("drop: a toast taken back goes at once, and the count beside the screen fol
   assert.equal(l.stacks.get("picked"), 1);
   l.lane.drop(live.el);
   assert.equal(l.onScreen(), "next");
+});
+
+test("the count beside a toast is how many wait, whatever takes one out of the line (#766)", (t) => {
+  const l = setup(t);
+  l.say("on screen", { undo: () => {} });
+  const [undone, gone, spent] = ["undone", "gone", "spent"].map((words) => l.say(words, { undo: () => {} }));
+  const counted = () => [l.onScreen(), l.stacks.get("on screen"), l.waiting().length];
+  assert.deepEqual(counted(), ["on screen", 3, 3]);
+  l.lane.retire(undone.el); // the edit it told of was undone
+  assert.deepEqual(counted(), ["on screen", 2, 2]);
+  l.lane.drop(gone.el);
+  assert.deepEqual(counted(), ["on screen", 1, 1]);
+  l.lane.dismiss(spent, true);
+  assert.deepEqual(counted(), ["on screen", 0, 0]);
 });
 
 test("trim: a remark about the player's sounds is never cut, nor counted against the three waiting", (t) => {
@@ -604,177 +616,4 @@ test("takeBack: behind a plain remark on screen it waits behind every refusal, u
   l.say("Picked A over B.", { ...TAKE_BACK, replace: "vote" });
   assert.equal(l.onScreen(), "plain 1");
   assert.deepEqual(l.waiting(), ["Saved Glass Pad.", "an edit's undo", "Picked A over B.", "plain 2"]);
-});
-
-// ---------- where the lane stands (rule 2) ----------
-
-/** A rect from [left, top, right, bottom], as the page measures one. */
-const R = ([left, top, right, bottom]) => ({ left, top, right, bottom });
-/** Does `t` (at `at`, of `size`) overlap `r`? */
-const overlaps = (at, size, r) => at.left < r.right && at.left + size.w > r.left && at.top < r.bottom && at.top + size.h > r.top;
-
-// EVOLVE at 1280 × 720, as measured (#517): the receipt of a pick, 360 × 58,
-// stood at the corner over EVOLVE POOL and what each generation did.
-const EVOLVE_LAPTOP = {
-  size: { w: 360, h: 58 },
-  bounds: R([288, 62, 1264, 632]),
-  reserved: [
-    R([304, 80, 835, 181]), // the question, its pips and line
-    R([900, 80, 1160, 220]), // the small TASTE map
-    R([542, 249, 698, 272]), R([991, 249, 1147, 272]), // the cards' corners
-    R([304, 514, 500, 548]), R([753, 514, 950, 548]), // the cards' names
-    R([515, 514, 711, 548]), R([965, 514, 1160, 548]), // PLAY and PICK
-    R([304, 564, 639, 587]), // another pair and how the pair was dealt
-    R([1040, 564, 1160, 598]), R([933, 602, 1160, 626]), // EVOLVE POOL, the lineage
-    R([1232, 230, 1272, 470]), // the levels' stops
-  ],
-  pictures: [R([304, 236, 711, 502]), R([753, 236, 1160, 502])],
-};
-
-test("placeLane: with the corner taken, the lane stands in the free spot nearest it, over a picture and inside it", () => {
-  const at = placeLane(EVOLVE_LAPTOP);
-  assert.ok(at, "a spot");
-  for (const r of EVOLVE_LAPTOP.reserved) assert.ok(!overlaps(at, EVOLVE_LAPTOP.size, r), `clear of ${JSON.stringify(r)}`);
-  // Inside card B's well, its inset from the well's right and bottom edges.
-  assert.deepEqual(at, { left: 1160 - LANE_INSET - 360, top: 502 - LANE_INSET - 58 });
-});
-
-test("placeLane: a free corner is the lane's", () => {
-  // PERFORM at 1440 × 900: a one-line toast fits under the pads.
-  const at = placeLane({ size: { w: 300, h: 38 }, bounds: R([288, 62, 1424, 812]), reserved: [R([828, 685, 1320, 773])] });
-  assert.deepEqual(at, { left: 1124, top: 774 });
-});
-
-test("placeLane: beside a control it keeps the gap", () => {
-  // A control in the corner: the nearest spot is over it (68 px away), not
-  // beside it (158 px), and the gap is kept either way.
-  const at = placeLane({ size: { w: 200, h: 40 }, bounds: R([0, 0, 1000, 600]), reserved: [R([850, 540, 1000, 600])] });
-  assert.deepEqual(at, { left: 800, top: 540 - LANE_GAP - 40 });
-  // With the band above it taken too, beside it.
-  const beside = placeLane({ size: { w: 200, h: 40 }, bounds: R([0, 0, 1000, 600]), reserved: [R([850, 540, 1000, 600]), R([700, 300, 1000, 535])] });
-  assert.deepEqual(beside, { left: 850 - LANE_GAP - 200, top: 560 });
-});
-
-test("placeLane: never across a picture's edge", () => {
-  // The free spots nearest the corner would straddle the well's left edge;
-  // the lane stands wholly inside it, or wholly beside it.
-  const well = R([500, 100, 900, 500]);
-  const at = placeLane({ size: { w: 300, h: 50 }, bounds: R([0, 0, 1000, 600]), reserved: [R([0, 520, 1000, 600])], pictures: [well] });
-  const t = { left: at.left, top: at.top, right: at.left + 300, bottom: at.top + 50 };
-  const inside = t.left >= well.left + LANE_INSET && t.right <= well.right - LANE_INSET && t.top >= well.top + LANE_INSET && t.bottom <= well.bottom - LANE_INSET;
-  const clear = t.right <= well.left || t.left >= well.right || t.bottom <= well.top || t.top >= well.bottom;
-  assert.ok(inside || clear, JSON.stringify(t));
-});
-
-// PERFORM on a phone, 390 × 844, as measured: the banner stood under the menu
-// bar over the title's share button and KEEP/BACK's slot (#517).
-const PERFORM_PHONE = {
-  size: { w: 374, h: 46 },
-  bounds: R([8, 58, 382, 776]),
-  reserved: [
-    R([8, 60, 382, 104]), // the head: the title, share, KEEP/BACK's slot
-    R([273, 125, 369, 169]), // the well's corner: XY and the stage
-    R([8, 357, 181, 407]), // the panes' tabs
-    R([8, 412, 382, 430]), // the status line
-    R([8, 439, 382, 644]), // the controls
-    R([8, 652, 382, 722]), // the pads
-    R([12, 730, 378, 774]), // the guide pill
-  ],
-  pictures: [R([8, 112, 382, 349])],
-};
-
-test("placeLane: a phone's banner stands in the free band nearest the bottom, over the floor of PERFORM's well", () => {
-  const at = placeLane({ ...PERFORM_PHONE, prefer: "bottom" });
-  assert.deepEqual(at, { left: 8, top: 349 - LANE_INSET - 46 });
-});
-
-test("placeLane: from the top, the first free band under the head and the well's corner", () => {
-  const at = placeLane({ ...PERFORM_PHONE, prefer: "top" });
-  assert.deepEqual(at, { left: 8, top: 169 + LANE_GAP });
-});
-
-test("placeLane: nowhere free is null, for the caller's fallback", () => {
-  assert.equal(placeLane({ size: { w: 300, h: 50 }, bounds: R([0, 0, 400, 300]), reserved: [R([0, 0, 400, 300])] }), null);
-  assert.equal(placeLane({ size: { w: 0, h: 0 }, bounds: R([0, 0, 400, 300]) }), null);
-});
-
-// PATCH on a phone, 375 × 667, at its fit, as measured (#519): the patch is
-// wider than the well, so n › runs down the well's right side, from 48 px
-// below its top to 48 px above its foot.
-const PATCH_PHONE = {
-  bounds: R([8, 58, 367, 601]),
-  reserved: [
-    R([12, 64, 363, 190]), // the head, with its action row
-    R([318, 247, 362, 552]), // n ›
-    R([27, 494, 287, 538]), // FIT, the zoom, MAP, the layout
-    R([210, 544, 350, 588]), // TEACH
-    R([25, 492, 350, 588]), // the well's foot
-  ],
-  pictures: [R([13, 199, 362, 600])],
-};
-const EDGE_L = R([13, 247, 57, 552]); // ‹ n, once the camera is inside the patch
-
-test("placeLane: on PATCH on a phone with n › up, a banner across the screen finds no free band", () => {
-  // The band over the well above n › is 32 px; a one-row banner is 46.
-  assert.equal(placeLane({ ...PATCH_PHONE, size: { w: 359, h: 46 }, prefer: "bottom" }), null);
-});
-
-test("bannerColumn: the rack's inside left of n ›, the gap clear of it; with ‹ n up too, between them", () => {
-  const [rack] = PATCH_PHONE.pictures;
-  assert.deepEqual(bannerColumn(rack, PATCH_PHONE.reserved), { left: 13 + LANE_INSET, right: 318 - LANE_GAP });
-  assert.deepEqual(bannerColumn(rack, [...PATCH_PHONE.reserved, EDGE_L]), { left: 57 + LANE_GAP, right: 318 - LANE_GAP });
-});
-
-test("placeLane: a banner in the column stands over the rack's floor above its foot, clear of n ›", () => {
-  const c = bannerColumn(PATCH_PHONE.pictures[0], PATCH_PHONE.reserved);
-  const size = { w: c.right - c.left, h: 70 };
-  const at = placeLane({ ...PATCH_PHONE, bounds: { ...PATCH_PHONE.bounds, left: c.left, right: c.right }, size, prefer: "bottom" });
-  assert.deepEqual(at, { left: c.left, top: 494 - LANE_GAP - 70 });
-  for (const r of PATCH_PHONE.reserved) assert.ok(!overlaps(at, size, r), `clear of ${JSON.stringify(r)}`);
-});
-
-// PERFORM's well at 360 × 640 with the guide pill gone and B full, measured
-// from the app: XY and the stage button in its corner, BLEND at its foot.
-const SHORT_WELL = {
-  well: R([8, 112, 352, 229]),
-  xy: R([243, 125, 287, 169]),
-  stage: R([295, 125, 339, 169]),
-  blend: R([25, 206, 231, 224]),
-};
-
-test("besideCorner: the well's inside left of its corner's two buttons, BLEND at its foot no part of the corner", () => {
-  const { well, xy, stage, blend } = SHORT_WELL;
-  const column = { left: 8 + LANE_INSET, right: 243 - LANE_GAP };
-  assert.deepEqual(besideCorner(well, [xy, stage, blend]), column);
-  assert.deepEqual(besideCorner(well, [blend, stage, xy]), column, "in any order");
-  // The other corner, mirrored.
-  const flip = (r) => ({ ...r, left: 360 - r.right, right: 360 - r.left });
-  assert.deepEqual(besideCorner(flip(well), [xy, stage].map(flip)), { left: 117 + LANE_GAP, right: 352 - LANE_INSET });
-});
-
-test("besideCorner: none where no corner holds a control, or only one outside the picture or away from its sides", () => {
-  const { well, blend } = SHORT_WELL;
-  assert.equal(besideCorner(well, []), null);
-  assert.equal(besideCorner(well, [R([200, 125, 244, 169])]), null, "a control away from the sides");
-  assert.equal(besideCorner(well, [R([295, 235, 339, 279])]), null, "a control under the well");
-  assert.equal(besideCorner(well, [blend]), null, "BLEND, across the middle");
-});
-
-test("placeLane: where no band across the screen is free, a banner beside the corner covers neither its buttons nor BLEND", () => {
-  const { well, xy, stage, blend } = SHORT_WELL;
-  const reserved = [xy, stage, blend];
-  const bounds = { left: 8, right: 352, top: 112, bottom: 229 };
-  assert.equal(placeLane({ size: { w: 344, h: 46 }, bounds, reserved, pictures: [well], prefer: "bottom" }), null);
-  const c = besideCorner(well, reserved);
-  const size = { w: c.right - c.left, h: 66 };
-  const at = placeLane({ size, bounds: { ...bounds, left: c.left, right: c.right }, reserved, pictures: [well], prefer: "bottom" });
-  assert.deepEqual(at, { left: c.left, top: 206 - LANE_GAP - 66 });
-  for (const r of reserved) assert.ok(!overlaps(at, size, r), `clear of ${JSON.stringify(r)}`);
-});
-
-test("bannerColumn: none for a picture with no control along its sides", () => {
-  // PERFORM's well on a phone: XY and the stage in its corner are a control
-  // inside it, but not a side's length; the rest lie outside it.
-  assert.equal(bannerColumn(PERFORM_PHONE.pictures[0], PERFORM_PHONE.reserved), null);
-  assert.equal(bannerColumn(R([0, 0, 400, 300])), null);
 });

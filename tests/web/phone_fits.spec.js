@@ -82,9 +82,8 @@
 //   scrolls instead of cutting: nothing scrolls sideways, nothing is out of
 //   reach, and what a finger reaches is still its size.
 //
-// - A toast covers none of a level's primary controls (it stands in the
-//   level's free band: toasts_keep_clear.spec.js holds it to every control
-//   and heading).
+// - A toast covers none of a level's primary controls (it stands on the
+//   header's line).
 //
 // What it does not claim: that a toast covers no other control for the
 // seconds it is up (toasts_keep_clear.spec.js holds that, with a pick's
