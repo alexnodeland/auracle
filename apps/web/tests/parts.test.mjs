@@ -181,6 +181,7 @@ test("the other keys are not presses", () => {
 test("arrows walk a list round, and Home and End go to its ends", () => {
   assert.deepEqual(["ArrowUp", "ArrowDown", "Home", "End", "a"].map((k) => arrow(k, 0, 3)), [2, 1, 0, 2, null]);
   assert.equal(arrow("ArrowDown", 2, 3), 0);
+  assert.deepEqual(["ArrowUp", "ArrowDown", "Home", "End"].map((k) => arrow(k, -1, 0)), [null, null, null, null], "an empty one has no stops");
   assert.deepEqual(["ArrowLeft", "ArrowRight", "ArrowDown"].map((k) => arrow(k, 1, 3, { across: true })), [0, 2, null]);
 });
 
