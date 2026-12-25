@@ -3237,7 +3237,7 @@ B and back as the bar's words grew and went, and a tap where **NOT WHAT I
 MEANT** had just been took B in hand. So a pair still sliding in is measured
 where it will stand (`restingRect`); EVOLVE POOL's bar and STOP take their
 whole width from the press to the generation's end, the widest the bar can say
-standing unseen in it (`renderEvolveBtn`, `.eb-room`: 252 px on a phone on its
+standing unseen in it (`renderEvolveBtn`, `.eb-room`: 234 px on a phone on its
 side, where what a walk came back as stands under its count; upright they have
 half of the foot, whatever the bar says); and the receipt moves at most once,
 as a generation begins.
