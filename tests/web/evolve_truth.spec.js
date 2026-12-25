@@ -34,7 +34,7 @@
 // (`app.inject`) as an engine that dealt that pair would. Sessions are seeded
 // (the films' own Math.random), so the pool and the sides are the same run to
 // run.
-const { test, expect, goLevel } = require("./fixtures");
+const { test, expect, goLevel, stopOf } = require("./fixtures");
 const { votes } = require("./evolve_page");
 
 // What this spec watches besides the engine: where the requests stood when
@@ -399,7 +399,7 @@ test("after clicking EVOLVE's stop on the rail, → picks", async ({ page, app }
   await expect(page.locator("#toasts .toast-msg")).toContainText("Picked ");
   // A keyboard user on the rail walks the levels with the arrows: from
   // EVOLVE, → goes back to PERFORM, and is not a pick.
-  await page.locator('.rail-stop[data-level="evolve"]').focus();
+  await page.locator(stopOf("evolve")).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("#view-perform")).toBeVisible();
   expect(await picks(page)).toBe(n0 + 1);

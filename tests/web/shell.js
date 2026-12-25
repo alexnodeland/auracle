@@ -1,27 +1,34 @@
-// The shell's ways in, for the specs (Plan-008): the level rail, KEYS ⋯, the
+// The shell's ways in, for the specs (Plan-008): the way to a level (stops.js), KEYS ⋯, the
 // bank's tabs, the model view, PATCH's catalog and ⌘K's list, and the header's sheets. They use the
-// app's own hooks (the rail's `aria-current`, KEYS ⋯'s popover, the tabs'
+// app's own hooks (`aria-current` on a level's control, KEYS ⋯'s popover, the tabs'
 // `aria-selected`, `body.model-view`, the list's options), never a
 // test-only attribute.
 const { expect } = require("@playwright/test");
+const { stopOf, STOPS, STOP_NAMES, MOVING, pressTo } = require("./stops");
 
-/** Go to a level by its stop on the rail, as a player does, and wait until
- *  the rail says you are there and the move has landed: its level alone on,
+/** Go to a level by its own control, as a player does, and wait until the
+ *  control says you are there and the move has landed: its level alone on,
  *  nothing scaled or flying (shell.js `settle`), so what a spec reads next
  *  is where it rests. `level` is perform, patch, evolve, taste or
  *  learning. */
 async function goLevel(page, level) {
-  const stop = page.locator(`.rail-stop[data-level="${level}"]`);
-  await stop.click();
-  await expect(stop).toHaveAttribute("aria-current", "location");
+  await pressTo(page, level);
+  await atLevel(page, level);
   await landed(page);
 }
 
+/** The app says you are at `level`, however you came; `opts` is the
+ *  assertion's own (`{ timeout }`). It says nothing about the move having
+ *  landed (`landed`). */
+async function atLevel(page, level, opts) {
+  await expect(page.locator(stopOf(level)), `at ${level}`).toHaveAttribute("aria-current", "location", opts);
+}
+
 /** The move between the levels in flight has landed (shell.js `settle`):
- *  one level on, the rail's puck home, and no face in flight. */
+ *  one level on, nothing still on its way, and no face in flight. */
 async function landed(page) {
   await expect(page.locator("section.view.on")).toHaveCount(1);
-  await expect(page.locator("#rail")).not.toHaveClass(/\btraveling\b/);
+  await expect(page.locator(MOVING)).toHaveCount(0);
   await expect(page.locator(".zoom-face.on")).toHaveCount(0);
 }
 
@@ -154,4 +161,4 @@ async function notch(page, px) {
   await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
-module.exports = { goLevel, landed, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };
+module.exports = { goLevel, atLevel, landed, stopOf, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };

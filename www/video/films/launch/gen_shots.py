@@ -99,7 +99,8 @@ def perform():
 
 # The session every take opens: taught, with six picks after the first fit.
 TAUGHT_SETUP = taught(votes=6)
-RAIL = lambda level: f".rail-stop[data-level='{level}']"  # noqa: E731
+# What is pressed to go to a level, as a mark (footage.mjs).
+STOP = lambda level: f"level:{level}"  # noqa: E731
 
 shots = []
 
@@ -169,22 +170,22 @@ shots.append({
         QUIET,
         SUBS, HOOD, HEAD, FACE_A, CHROME,
     ],
-    "marks": {"patch": RAIL("patch"), "taste": RAIL("taste"), "learning": RAIL("learning"), "well": ".pf-well"},
+    "marks": {"patch": STOP("patch"), "taste": STOP("taste"), "learning": STOP("learning"), "well": ".pf-well"},
     "actions": [
         # A chord held through the beat, so the face (live at every level
         # since #379) answers the sound as it flies from level to level and
         # as Bright turns the cutoff. The film does not hear it: a take is
         # heard only in its demos (app_audio.py --demos).
         {"at": "depth1-0.4", "op": "hold", "keys": CHORD, "ms": DEPTH_HOLD_MS},
-        {"at": "depth1:Open", "op": "click", "sel": RAIL("patch")},
+        {"at": "depth1:Open", "op": "view", "v": "patch"},
         {"at": "depth1:Open+1.2", "op": "log", "name": "face", "js": "document.querySelector('#out-face .face')?.src || ''"},
         {"at": "depth1:Open+1.2", "op": "mark", "name": "filter", "sel": "#rack-svg g[data-mid]:has(text:text-is('filter'))"},
         {"at": "depth1:Every", "op": "midi", "cc": 74, "values": [72, 112, 52], "ms": 2600},
         {"at": "depth1:watch", "op": "midi", "cc": 74, "values": [52, 118, 30, 90], "ms": 2400},
         {"at": "depth1:Every+1.3", "op": "log", "name": "performed", "js": "[...document.querySelectorAll('#rack-svg g.performed')].map((g) => g.dataset.addr + ' ' + (g.querySelector('.knob-value')?.textContent || '')).join(' | ')"},
-        {"at": "depth2:Underneath", "op": "click", "sel": RAIL("taste")},
+        {"at": "depth2:Underneath", "op": "view", "v": "taste"},
         {"at": "depth2:bets", "op": "log", "name": "taste", "js": "document.querySelector('#view-taste')?.innerText.slice(0, 200) || ''"},
-        {"at": "depth2:keeps-0.8", "op": "click", "sel": RAIL("learning")},
+        {"at": "depth2:keeps-0.8", "op": "view", "v": "learning"},
         {"at": "depth2:keeps", "op": "mark", "name": "fc", "sel": "#md-fc"},
         {"at": "depth2:keeps", "op": "mark", "name": "strip", "sel": "#md-strip-cv"},
         {"at": "depth2:public", "op": "log", "name": "learning", "js": "document.querySelector('#view-learning')?.innerText.slice(0, 400) || ''"},

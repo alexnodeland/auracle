@@ -49,7 +49,8 @@
 //   - query: this shot's URL query, in place of the film's (`?film` needed).
 //   - own_setup: replace the film's common set-up with the shot's own.
 //   - marks: {name: selector}, measured when recording starts; a `mark`
-//     action measures one mid-shot. stage/walk.js pins callouts to them.
+//     action measures one mid-shot. `level:patch` is what is pressed to go to
+//     PATCH, and so on (tests/web/stops.js). stage/walk.js pins callouts to them.
 //   - clips: a cut inside the beat, [[film, from, rate?], …]. From narration
 //     time `film` ("line:word±s", or seconds from the beat's start) the film
 //     shows the shot from `from` (shot-clock seconds, or "@stamp±s"), at
@@ -87,7 +88,7 @@
 //   snap {name}                         a rehearsal screenshot (nothing when recording)
 //   log {js, name?}                     evaluate js in the page; the value goes into the sidecar
 //   click {sel, force?}  dblclick {sel} a click; a double-click (renaming a bank row)
-//   view {v}                            a level, by its stop on the rail: perform, patch,
+//   view {v}                            a level, by its own control (tests/web/stops.js): perform, patch,
 //                                       evolve, taste, learning ("play", PATCH's old
 //                                       name, still means PATCH)
 //   preset {name}                       open a preset from the preset bank, and wait for it
@@ -140,6 +141,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
 const { chromium } = require(path.join(ROOT, "tests/web/node_modules/playwright"));
+const { pressTo, stopOf } = require(path.join(ROOT, "tests/web/stops.js"));
 
 const film = process.argv[2];
 if (!film || film.startsWith("--")) {
@@ -481,7 +483,7 @@ async function step(page, s, ctx = {}) {
     case "dblclick":
       return page.locator(s.sel).first().dblclick({ force: !!s.force });
     case "view":
-      return page.locator(`.rail-stop[data-level="${s.v === "play" ? "patch" : s.v}"]`).click();
+      return pressTo(page, s.v === "play" ? "patch" : s.v);
     case "preset": {
       await page.locator('[role=tab][data-bank="presets"]').click();
       // By its exact name: "Loom" must not open a preset whose blurb says "looming".
@@ -681,7 +683,8 @@ async function shoot(browser, port, shot) {
   // the arrow with it instead of leaving it pointing at the wrong control.
   const rects = {};
   for (const [name, sel] of Object.entries(shot.marks || {})) {
-    const b = await page.locator(sel).first().boundingBox({ timeout: 3000 }).catch(() => null);
+    const at = sel.startsWith("level:") ? stopOf(sel.slice("level:".length)) : sel;
+    const b = await page.locator(at).first().boundingBox({ timeout: 3000 }).catch(() => null);
     if (b) rects[name] = { x: b.x, y: b.y, w: b.width, h: b.height };
     else errors.push(`mark ${name}: nothing matches ${sel}`);
   }

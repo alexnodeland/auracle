@@ -22,7 +22,7 @@
 // not a number of seconds, so a slow runner cannot pass a regression or fail
 // a fix. The engine worker is reached through the fixture's tap: what was
 // asked and answered, and when, in the page's clock.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, atLevel } = require("./fixtures");
 
 // The controls as the player first sees them after a Take: a beat after the
 // swap, inside the taken offer's own measurement (seconds of renders).
@@ -76,7 +76,7 @@ test("teach it opens PERFORM on the first pick, named at once", async ({ page, a
   await page.addInitScript(() => { try { localStorage.setItem("auracle-view", "patch"); } catch (_) {} });
   await boot(page, app, { warmed: false });
   await app.engine((timeout) => expect(page.locator("#warmstart")).not.toHaveClass(/\bhidden\b/, { timeout }), { ms: 30_000 });
-  await expect(page.locator(".rail-stop[data-level='patch']")).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "patch");
   const cards = page.locator(".warm-cell .warm-item");
   for (const i of [2, 5, 8]) await cards.nth(i).click();
   const pick = (await cards.nth(2).locator(".wi-name").textContent()).trim();
@@ -84,7 +84,7 @@ test("teach it opens PERFORM on the first pick, named at once", async ({ page, a
   // The view is PERFORM at once, and it names the pick — as the patch on its
   // way, or as the patch under the keys — never another patch beside
   // "opening the patch you picked…".
-  await expect(page.locator(".rail-stop[data-level='perform']")).toHaveAttribute("aria-current", "location", { timeout: 2_000 });
+  await atLevel(page, "perform", { timeout: 2_000 });
   await expect
     .poll(async () => {
       const name = (await page.locator(".pf-name").textContent()).trim();

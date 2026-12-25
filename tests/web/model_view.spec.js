@@ -15,7 +15,7 @@
 // first). A tapped view is remembered across a reload, and PATCH's old LEANS
 // switch, left on, comes back as one. Its words say "the model view", never
 // "lens" (www/brand/voice.md).
-const { test, expect, goLevel, bankTab, modelView, notch } = require("./fixtures");
+const { test, expect, goLevel, atLevel, bankTab, modelView, notch } = require("./fixtures");
 const { rackAtRest } = require("./patch_page");
 const fs = require("fs");
 const path = require("path");
@@ -92,7 +92,7 @@ test("holding ⌥ shows each row's guess and the pool in the order it rates them
 test("⌥ and an arrow move a level and never flash the model view", async ({ page, app }) => {
   await boot(page, app);
   await page.locator("#warm-skip").click();
-  await expect(page.locator(".rail-stop[data-level=perform]")).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "perform");
   await page.evaluate(() => { window.__pwModelSeen = 0; });
   // ⌥ goes down and ↑ follows at once, as a hand plays the chord, in one
   // task so a loaded machine cannot stretch the gap past the 220 ms hold;
@@ -107,7 +107,7 @@ test("⌥ and an arrow move a level and never flash the model view", async ({ pa
     send("keydown", "ArrowUp", "ArrowUp");
     send("keyup", "ArrowUp", "ArrowUp");
   });
-  await expect(page.locator(".rail-stop[data-level=taste]")).toHaveAttribute("aria-current", "location");
+  await atLevel(page, "taste");
   await app.quiet();
   expect(await page.evaluate(() => window.__pwModelSeen), "the model view showed during ⌥↑").toBe(0);
   await key("keyup", "Alt", "AltLeft", false);
