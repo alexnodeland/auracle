@@ -458,7 +458,8 @@ issue is caught only when the test fails, and then the suite goes red. No retrie
 - **A finger's room is measured where the finger lands: `pressed.js`.** A
   small control is painted 28 px and answers across 44, so its box says
   nothing of its touch area: `pressed(page, selector)` gives the px it
-  answers, across and down through its middle.
+  answers, across and down through its middle, once no toast is up (on a phone
+  on its side one stands over the top of the level for its seconds).
 - **Words over words: `words_drawn.js`.** `wordsDrawn(page)` waits for the
   screen to stand still with no toast up, then says which texts are drawn
   through each other and which something lies over, from their lines as laid
