@@ -14,7 +14,8 @@
 - **⋯ holds what belongs to the level you're at:** *Find or do anything*, the
   model view, the level's film, and what it learned from (picks, stars and
   cuts). On a tablet, and on a phone on its side, *MODEL* is still a button of
-  its own, to hold or to tap; on a phone held upright it is in **⋯**.
+  its own, to hold or to tap; on a phone held upright, or a small one on its
+  side, it's in **⋯**.
 - **The floating controls are glass where the browser draws it well.** In
   Firefox they are solid. *Plain controls*, in ⌘K, makes them solid anywhere,
   and keeps your choice.

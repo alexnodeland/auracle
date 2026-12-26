@@ -40,7 +40,8 @@ title.
 **The model view.** Holding <kbd>⌥</kbd> (Alt) shows it, under the same
 rules; **The model view** in **⋯** is a button whose <kbd>Enter</kbd> or
 <kbd>Space</kbd> keeps it up (`aria-pressed`, and remembered across a reload),
-and so is **MODEL** in the header on a tablet or a phone on its side, and
+and so is **MODEL** in the header on a tablet or a phone on its side (a small
+one has no room for it), and
 <kbd>Esc</kbd> ends it once nothing nearer takes the press. Its
 tag, saying what the model believes and from how many picks, is a status, read
 once as the view comes up. In PATCH, the belief line in the subtitle is a

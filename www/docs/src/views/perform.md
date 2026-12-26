@@ -571,7 +571,7 @@ get smoother, and one with no tail can’t get closer.
 ### Which way your taste leans
 
 Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
-hold **MODEL** in the header (on a phone held upright, tap **⋯**, then **The
+hold **MODEL** in the header (on a phone held upright, or a small one on its side, tap **⋯**, then **The
 model view**), and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in

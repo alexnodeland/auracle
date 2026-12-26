@@ -114,7 +114,7 @@ Hold <kbd>⌥</kbd> (Alt off Apple platforms) for a moment, at any level, and
 what the model believes comes up over it; let go and it goes. To keep it up,
 choose **The model view** in the header’s **⋯**; on a tablet, or a phone on
 its side, press and hold **MODEL** beside it for a look, or tap it to keep the
-view. It is up until you choose or tap it again, or press <kbd>Esc</kbd> with
+view (a small phone has no room for that button). It is up until you choose or tap it again, or press <kbd>Esc</kbd> with
 nothing nearer to close: a press closes the nearest thing first (a menu, a
 panel, PERFORM’s XY, a sound’s card on TASTE’s map, the module you selected in
 PATCH), and the view goes on the press after. A tapped view is still up after

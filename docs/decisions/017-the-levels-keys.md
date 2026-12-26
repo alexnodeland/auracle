@@ -59,8 +59,9 @@ everything, and `-` and `=` to zoom.
 - **Holding ⌥ shows the model view** (after 220 ms; released, it goes; another
   key pressed meanwhile cancels it, so ⌥↑ never flashes it). Built in
   Plan-008 PR B. Where there is no ⌥, a finger holds the header's own button
-  for it, or taps it to keep the view up; on a phone held upright, which has no
-  room for that button, it is a row of … that keeps it up (below).
+  for it, or taps it to keep the view up; on a phone held upright, or a small one
+  on its side, neither of which has room for that button, it is a row of … that
+  keeps it up (below).
 - **⌘K (Ctrl K) opens the one list** of levels, actions and sounds. Built in
   PR D, which takes in ⋯ and the ? card.
 - **`?` explains the control it is over** (explain.js), **and elsewhere opens
@@ -74,7 +75,10 @@ things on 2026-12-25, from pictures of each choice:
 
 - **Held upright, the model view is in the … menu,** as its row *The model
   view*: two taps, and the view stays up until it is chosen again. The hold for
-  a quick look goes with the button, at that size only.
+  a quick look goes with the button. The answer was about phones held upright.
+  A small one on its side, under 660 px wide (640 × 360, 568 × 320), has the row
+  and not the button too: that follows from the same lack of room on its line,
+  and was not asked.
 - **Held upright, the bar stays at the bottom, under the keys.** Nothing in it
   moves as they open or close, and one spot does both.
 - **On its side, a message stands just under the line at the top,** from the

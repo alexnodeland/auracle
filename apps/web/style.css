@@ -445,11 +445,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
    line moves because of what it shows: the capsule is one width whatever the
    name, and what runs has a box of one width for each length of its words, its
    Stop at its end. What gives way on a narrower window: Find's words under
-   1240 px; the wordmark's word under 1000, whose lamp is then in the capsule;
-   MODEL's word and then what runs' long words where the line has under 776 and
-   716 px inside its margins, and its short ones under 574 (header.js
-   `wordsFor`). There the capsule fills the line, and what runs
-   takes its room from the end of the name. */
+   1240 px (1320 with a finger); MODEL's word under 1140; the wordmark under
+   1080, whose lamp is then in the capsule; and what runs' long words, then its
+   short ones, by the room between the capsule and the next control (header.js
+   `wordsFor`). On a phone the capsule fills the line, and what runs takes its
+   room from the end of the name. */
 .header {
   position: relative;
   z-index: 5;

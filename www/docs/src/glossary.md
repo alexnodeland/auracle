@@ -120,7 +120,8 @@ space](./levels.md#k-find-anything)), and **⋯**. The sound’s name opens its
 sheet: your stars for it, and **Save**. **⋯** says which level you’re at and
 holds what belongs to it: **Find or do anything**, **The model view**, the
 film of that level once it’s out, and [**Taught**](#taught). On a tablet, and
-on a phone on its side, **MODEL** is a button of its own beside **⋯**, and on
+on a phone on its side, **MODEL** is a button of its own beside **⋯** (a small
+phone has no room for it, so it stays in **⋯**), and on
 a window under 1080 px wide there is no wordmark and the lamp is on the corner
 of the sound’s face. Under 1000 px the bank’s button comes first (on a phone
 held upright, at the foot).
