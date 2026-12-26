@@ -118,7 +118,7 @@ so the patches that leave are exactly the ones evicting one child at a time
 would have removed, but a patch saved (pinned) at any point before the end is
 never among them. Kept candidates are always exempt.
 
-So are the sounds on the table: the app holds the pair EVOLVE shows and the
+So are the sounds on the table: the app holds the pair Evolve shows and the
 pair of a pick still in its undo window (`set_on_table`, at most
 `ON_TABLE_MAX`, four; read at the end as pins are, and never saved), so the vote that pick becomes when
 its window closes finds both its sides in the pool. One rule,

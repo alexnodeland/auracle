@@ -11,8 +11,8 @@
   lamp first. A line under its words shows how much is done.
 - **Nothing on the line moves as work starts or ends,** or as a name gets
   longer. On a phone the end of the sound's name makes the room.
-- **⋯ holds what belongs to the level you're at:** *Find or do anything*, the
-  model view, the level's film, and what it learned from (picks, stars and
+- **⋯ holds what belongs to the place you're at:** *Find or do anything*, the
+  model view, the place's film, and what it learned from (picks, stars and
   cuts). On a tablet, and on a phone on its side, *MODEL* is still a button of
   its own, to hold or to tap; on a phone held upright, or a small one on its
   side, it's in **⋯**.
@@ -22,6 +22,6 @@
 
 ### Removed: The film's note in the top row
 
-- The note that offered the tour, and each level's film the first time you
+- The note that offered the tour, and each place's film the first time you
   went there, is gone. The tour's film is still on the first screen a new
-  player sees, and each level's is in **⋯** and in ⌘K, at every visit.
+  player sees, and each place's is in **⋯** and in ⌘K, at every visit.

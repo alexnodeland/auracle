@@ -153,7 +153,7 @@ have to.
   away every cached render each time a player captured one.
 - **The farm’s stored key**, `"<namespace>/<render_key>"`, therefore carries
   the clip for exactly the patches that listen.
-- **PERFORM’s wiring key** (`wireKey` in `perform.js`) appends the clips to
+- **Perform’s wiring key** (`wireKey` in `perform.js`) appends the clips to
   the key of a sound with an AUDIO IN, and to no other, named as `render_key`
   names them (`clipKey` in `clips.js`): the one clip’s id when every input the
   sound reads hears it, which is the key such a sound had before an input

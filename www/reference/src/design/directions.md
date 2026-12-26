@@ -337,8 +337,8 @@ plugin.
 
 ## 7. Explanation stops at the coefficients
 
-TASTE reports the [map](../../docs/views/taste.html#reading-the-map), with
-each pick drawn as the direction it taught, and LEARNING the
+In Taste the model reports the [map](../../docs/views/taste.html#reading-the-map),
+with each pick drawn as the direction it taught, and in Learning the
 [styles and $\theta$ with credible intervals](../../docs/views/learning.html#what-it-weighs)
 and the [forecasts, scored](../../docs/views/learning.html#its-forecasts).
 That is already more than the genre offers, and it is *descriptive*: it says

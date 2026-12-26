@@ -81,7 +81,7 @@ its check fails:
 |---|---|---|
 | A knob, the octave, a wavetable position | At once, as a parameter written into the running voices | The voices are muted until a check passes, and the alarm says so |
 | A structural edit (a module placed, removed or rewired) | As a new tree, as soon as the engine has made the edit (`tree_json`), at the previous tree’s makeup until the check’s reply corrects it | The same mute |
-| An undo or a redo; PERFORM’s Take | As a tree before its render, at the makeup it was measured at (an undo or redo lands on a tree measured when it was made, `edit_known_makeup`; a Take on the offer, measured as it grew). An undo or redo of a tree no longer remembered waits for its render | The same mute |
+| An undo or a redo; Perform’s Take | As a tree before its render, at the makeup it was measured at (an undo or redo lands on a tree measured when it was made, `edit_known_makeup`; a Take on the offer, measured as it grew). An undo or redo of a tree no longer remembered waits for its render | The same mute |
 | Any other selector (a VCO’s wave, a filter’s mode) | With the check’s reply, after its render, at the makeup the render measured | Never reaches them: the voices keep the tree before it |
 
 So an unchecked edit can sound for as long as its render takes (a fraction

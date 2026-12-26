@@ -10,20 +10,20 @@
   them, brings the keys up over them, one octave across the screen with each
   key a finger wide, and puts them away from the same spot.
 - **Under 1000 px the bank is a sheet.** The button of three lines opens it
-  over the level, from the left, or on a phone from the bottom with a handle
+  from the left, or on a phone from the bottom with a handle
   to pull it down. A sound chosen in it opens and the sheet goes; a tap beside
   it or <kbd>Esc</kbd> puts it away too.
-- **Each level is one column on a phone, and scrolls.** PERFORM's sound and
-  well come first, then its controls, hood and pads; EVOLVE's cards keep
-  **PLAY** and **PICK** under each name; PATCH's head stacks over the well;
+- **Each place is one column on a phone, and scrolls.** Perform's sound and
+  well come first, then its controls, hood and pads; Evolve's cards keep
+  **PLAY** and **PICK** under each name; Patch's head stacks over the well;
   nothing scrolls sideways. On a phone on its side the places and the keys'
   button are on the line at the top.
 - **A phone prints no keys.** The keys beside buttons and the letters on the
   keybed are left off (a tablet keeps them, since it may have a keyboard).
-  On a touch screen PERFORM's first step says to tap the keybed, or on a
+  On a touch screen Perform's first step says to tap the keybed, or on a
   phone to bring up the keys first.
 
-### Changed: PERFORM says once what its amber controls and its waiting pads need
+### Changed: Perform says once what its amber controls and its waiting pads need
 
 - **The amber controls no longer each say *turn to ask for it*.** A search
   control (amber, a dashed ring: this patch’s knobs can’t make that change)

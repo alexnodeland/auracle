@@ -81,7 +81,7 @@ For a kiosk or a show floor:
 What happens:
 
 - **It plays itself.** With nobody at the keys, the instrument plays itself in
-  PERFORM, through a set of presets. It holds a chord progression, moves two
+  Perform, through a set of presets. It holds a chord progression, moves two
   named controls under an invisible hand (their dials turn), lets Wander turn
   the knobs, then grows an offer in B and blends it in.
 - **It hands over.** Any key, click, touch, wheel, or MIDI note stops it on
@@ -90,16 +90,16 @@ What happens:
   pick.
 - **The next visitor.** <kbd>⇧Esc</kbd> (or *New visitor* in ⌘K)
   forgets the visitor’s taste and starts again with the warm start, on a new
-  pool (it takes `?seed` off the address). Booth mode and PERFORM’s measured
+  pool (it takes `?seed` off the address). Booth mode and Perform’s measured
   controls are kept, so the set stays instant.
 - **It measures ahead.** As soon as booth mode is on, it measures the set’s
-  presets for PERFORM in the background (Glass Pad, Acid Line, Loom, Undertow,
+  presets for Perform in the background (Glass Pad, Acid Line, Loom, Undertow,
   Sub & Sparkle, Detune Dream, Wobble Board, and Cathedral), one at a time and
-  only in a quiet moment. PERFORM keeps each measurement across reloads, so
+  only in a quiet moment. Perform keeps each measurement across reloads, so
   after the machine’s first boot no visitor waits for one.
 
 A MIDI controller with eight knobs is picked up with nothing to set: the first
-eight knobs you turn take the first eight controls on PERFORM’s deck: with
+eight knobs you turn take the first eight controls on Perform’s deck: with
 the six named controls on the panel, those six, BLEND, and WANDER.
 
 ## Browser support
@@ -140,7 +140,7 @@ hover-to-reveal means never.
   workers, or two if the device reports 4 GB of memory or less. Add `?farm=0`
   to the address to boot without them.
 - **While you play:** four voices of modular sound on a real-time audio thread,
-  and four more while PERFORM’s B holds an offer. Modest, but heavy work in
+  and four more while Perform’s B holds an offer. Modest, but heavy work in
   another tab can cause dropouts. When the sound starts to fall behind (a
   slower laptop), Auracle protects it for as long as that lasts: B stays
   silent at BLEND’s home, and what the instrument does on its own (filling

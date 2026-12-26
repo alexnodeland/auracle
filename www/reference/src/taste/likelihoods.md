@@ -169,7 +169,7 @@ The tag is what makes the claim auditable. `Provenance` distinguishes:
 | `Duel` | A dealt pair the player listened to |
 | `HeardEdit` | An edit committed through a heard comparison |
 | `SelfReport` | An edit committed by ticking the box |
-| `PerformOffer` | A PERFORM offer heard against the sound being played, then taken (offer wins) or passed by asking for another (the played sound wins) |
+| `PerformOffer` | A Perform offer heard against the sound being played, then taken (offer wins) or passed by asking for another (the played sound wins) |
 
 These make the same claim in the log, and there is no reason to believe they
 are equally reliable. [Calibration](./calibration.md#by-provenance) scores them
@@ -195,7 +195,7 @@ stationarity is the wrong assumption about a person.
 
 ## Implicit signals are logged, not modeled
 
-Play counts, opening a pair’s sound in PATCH, and the editor’s stream of edits
+Play counts, opening a pair’s sound in Patch, and the editor’s stream of edits
 and reverts are logged as `ImplicitEvent`s (`Engine::log_event`). **None of
 them enters the likelihood.** Listen time and hover duration are not recorded
 at all.
