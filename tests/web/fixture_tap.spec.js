@@ -205,10 +205,10 @@ for (const [whose, open] of [
   // Read once the page has gone, as a worker's file was after a reset.
   const fetched = new Promise((ok) => late.route("**/dom.js", async (route) => {
     const response = await route.fetch();
-    ok();
+    ok(response.status());
     await closed;
     await route.fulfill({ response, body: await response.text() });
   }));
   await late.evaluate(() => { fetch("/dom.js").catch(() => {}); });
-  await fetched;
+  expect(await fetched, "fetched, and not read yet").toBe(200);
 });
