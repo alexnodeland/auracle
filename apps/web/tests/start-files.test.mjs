@@ -76,12 +76,13 @@ async function start({ importMaps = true, compiles = true, ok = true, loses = ()
     getElementById: () => null, addEventListener() {},
   };
   const HTMLScriptElement = { supports: (what) => importMaps && what === "importmap" };
-  const window = { HTMLScriptElement, __aurStart: { failed: () => false, lost: (e) => { lost.push(e.message); } }, __aurStamp: Promise.resolve({ build: STAMP }) };
+  const guard = { failed: () => false, lost: (e) => { lost.push(e.message); }, owed: 1, pieces: 0, heard() { this.pieces++; } };
+  const window = { HTMLScriptElement, __aurStart: guard, __aurStamp: Promise.resolve({ build: STAMP }) };
   // A reply as a browser has it: read once, and copied only before that.
   const reply = (href) => ({
     ok, status: ok ? 200 : 404, read: false,
     clone() { if (this.read) throw new TypeError("already read"); return reply(href); },
-    async arrayBuffer() { return `the bytes of ${href}`; },
+    body: new Blob(["the bytes of ", href]).stream(),
   });
   const fetch = async (href) => { did.push({ tag: "fetch", href }); return reply(href); };
   new Function("window", "document", "HTMLScriptElement", "fetch", "indexedDB", "WebAssembly", "imported", script.replaceAll("import(", "imported("))(
@@ -89,8 +90,9 @@ async function start({ importMaps = true, compiles = true, ok = true, loses = ()
     compiles ? { async compileStreaming(what) { what.read = true; if (!what.ok) throw new TypeError("not ok"); return "compiled"; } } : {},
     (href) => { did.push({ tag: "import", href }); return loses(href) ? Promise.reject(new Error(`${href} is lost`)) : Promise.resolve(); },
   );
+  await window.__aurWasmBytes?.catch(() => {}); // read off a stream, in its own time
   await new Promise((resolve) => setImmediate(resolve)); // every promise of the start has settled
-  return { did, lost, window };
+  return { did, lost, window, guard };
 }
 /** The modules it asks for ahead of main.js: every import before the last. */
 const early = (did) => did.filter((e) => e.tag === "import").slice(0, -1);
@@ -125,7 +127,9 @@ test("a module lost early is not what the start reports: main.js asks again, and
   const { did, lost } = await start({ loses: (href) => href !== "./main.js" });
   assert.ok(early(did).length > 0);
   assert.deepEqual(lost, []);
-  assert.deepEqual((await start({ loses: (href) => href === "./main.js" })).lost, ["./main.js is lost"]);
+  const without = await start({ loses: (href) => href === "./main.js" });
+  assert.deepEqual([without.lost, without.guard.owed], [["./main.js is lost"], 1]);
+  assert.equal((await start()).guard.owed, 0, "main.js has run");
 });
 
 test("main.js finds the engine compiled, or why it is not, and a browser that can't compile it as it comes still starts", async () => {
@@ -138,8 +142,9 @@ test("main.js finds the engine compiled, or why it is not, and a browser that ca
 test("the voices have the engine's bytes from the same download, or hear that it did not come", async () => {
   const engine = `./pkg/auracle_wasm_bg.wasm?v=${STAMP}`;
   for (const compiles of [true, false]) {
-    const { did, window } = await start({ compiles });
-    assert.equal(await window.__aurWasmBytes, `the bytes of ${engine}`);
+    const { did, window, guard } = await start({ compiles });
+    assert.equal(new TextDecoder().decode(await window.__aurWasmBytes), `the bytes of ${engine}`);
+    assert.ok(guard.pieces > 0, "each piece says that the engine is still coming");
     assert.equal(did.filter((e) => e.href === engine).length, 1);
   }
   // A page that says the file isn't there has a body too, and it is no engine.

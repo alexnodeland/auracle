@@ -1,4 +1,5 @@
-// A start that fails (#629): index.html's `__aurStart`, run as the page has it.
+// A start that fails (#629, #789): index.html's `__aurStart`, run as the page
+// has it.
 // Run: node --test apps/web/tests
 //
 // The guard is inline, because it must work when every other script is lost,
@@ -28,16 +29,16 @@ function tab({ keeps = "yes" } = {}) {
 
 /** One load of the page in `t`. `server` is what a HEAD of the page comes to:
  *  "answers", "refuses", an HTTP status, or "hangs", or a list of them, one
- *  for each time it is asked. `parsed` false is a body still on its way. */
+ *  for each time it is asked. `parsed` false is a body still on its way.
+ *  `p.files` is how many files have arrived, and `p.seconds(n)` lets n go by. */
 function page(t, { server = "answers", parsed = true } = {}) {
   const el = (id) => ({ id, dataset: {}, textContent: "", inert: false, hidden: false, classes: [], focused: 0, classList: { add(c) { this.of.push(c); }, of: null }, focus() { this.focused++; } });
   const [boot, app, line, button, status] = ["boot", "app", "boot-lost", "boot-reload", "boot-status"].map(el);
   boot.classList.of = boot.classes;
   boot.querySelectorAll = (of) => (of === "[data-wait]" ? [status] : assert.fail(of));
   button.hidden = true; // as the page has it
-  line.dataset.lost = "it did not load";
   const ready = [];
-  const p = { reloads: 0, asked: [], timers: [], hears: [], boot, app, line, button, status, parsed };
+  const p = { reloads: 0, asked: [], timers: [], hears: [], ticks: new Set(), files: 0, written: "", boot, app, line, button, status, parsed };
   const window = {
     addEventListener: (type, fn, capture = false) => { p.hears.push({ type, fn, capture }); },
     removeEventListener: (type, fn, capture = false) => { p.hears = p.hears.filter((h) => !(h.type === type && h.fn === fn && h.capture === capture)); },
@@ -46,6 +47,9 @@ function page(t, { server = "answers", parsed = true } = {}) {
     getElementById: (id) => (p.parsed ? [boot, app, line, button].find((e) => e.id === id) ?? null : null),
     addEventListener: (type, fn) => { assert.equal(type, "DOMContentLoaded"); ready.push(fn); },
     body: { children: [app, boot] },
+    get readyState() { return p.parsed ? "complete" : "loading"; },
+    // What is written takes the page's place, and holds what `say` looks for.
+    open() {}, write(html) { p.written += html; }, close() { p.parsed = true; },
   };
   const fetch = (url, how) => {
     p.asked.push([url, how.method, how.cache]);
@@ -54,15 +58,18 @@ function page(t, { server = "answers", parsed = true } = {}) {
     if (says === "hangs") return new Promise(() => {});
     return Promise.resolve({ ok: says === "answers" });
   };
-  new Function("window", "document", "sessionStorage", "fetch", "location", "setTimeout", "console", guard)(
+  new Function("window", "document", "sessionStorage", "fetch", "location", "setTimeout", "console", "setInterval", "clearInterval", "performance", guard)(
     window, document, t.storage, fetch,
     { href: "http://here/?seed=1", reload: () => { p.reloads++; } },
     (fn, ms) => p.timers.push({ fn, ms }),
     { error() {} },
+    (fn, ms) => { assert.equal(ms, 1000); p.ticks.add(fn); return fn; }, (fn) => p.ticks.delete(fn),
+    { getEntriesByType: (type) => { assert.equal(type, "resource"); return Array(p.files); } },
   );
   p.start = window.__aurStart;
   /** The timers of `ms` set so far come due. */
   p.pass = (ms) => p.timers.filter((x) => x.ms === ms).forEach((x) => { p.timers.splice(p.timers.indexOf(x), 1); x.fn(); });
+  p.seconds = (n) => { for (let i = 0; i < n; i++) for (const tick of [...p.ticks]) tick(); };
   p.parse = () => { p.parsed = true; ready.splice(0).forEach((fn) => fn()); };
   p.said = () => line.textContent !== "";
   p.leave = () => p.hears.filter((h) => h.type === "beforeunload").forEach((h) => h.fn());
@@ -78,6 +85,11 @@ function page(t, { server = "answers", parsed = true } = {}) {
 const settle = () => new Promise((r) => setImmediate(r));
 // The pause before the server is asked a second time.
 const AGAIN_MS = Number(guard.match(/AGAIN_MS = (\d+)/)[1]);
+// How long a page that began to go has to be gone.
+const LEAVE_MS = Number(guard.match(/LEAVE_MS = (\d+)/)[1]);
+// The seconds with nothing arriving that end a start.
+const QUIET_S = Number(guard.match(/QUIET_S = (\d+)/)[1]);
+const LOST = guard.match(/LOST = "([^"]+)"/)[1];
 
 test("the first failure reloads the page, once, and says nothing", async () => {
   const p = page(tab());
@@ -299,10 +311,80 @@ test("a server that never answers is waited on for a second, not for good", asyn
   assert.equal(p.reloads, 0);
 });
 
-test("no clock runs before a failure: a slow start is never called a failed one", () => {
+test("the page's own reload lost: still here five seconds on, it says so, and a page that comes after all has no reload of its own", async () => {
+  // Safari's engine keeps the page a failed reload was asked from, and tells
+  // it nothing; every browser keeps it while the reload is not answered.
+  const t = tab();
+  const p = page(t);
+  p.start.lost("taste-geom.js");
+  await settle();
+  assert.equal(p.reloads, 1);
+  p.leave(); // as the reload begins, in the browsers that say so
+  assert.equal(p.said(), false);
+  p.pass(LEAVE_MS);
+  await settle();
+  assert.equal(p.said(), true);
+  // It came late, and lost a file too: it says so, and does not go round.
+  const late = page(t);
+  late.start.lost("taste-geom.js");
+  await settle();
+  assert.deepEqual([late.reloads, late.said()], [0, true]);
+  // RELOAD, pressed on the first, clears the way for a start with its retry.
+  const u = tab();
+  const q = page(u);
+  q.start.lost("gone");
+  await settle();
+  q.pass(LEAVE_MS);
+  await settle();
+  assert.equal(u.kept.size, 1);
+  q.button.onclick();
+  assert.deepEqual([q.reloads, u.kept.size], [2, 0]);
+});
+
+test("a start in which nothing arrives for a minute has failed, and one in which anything does is waited for, however long it takes", async () => {
+  // A file that is never answered is no error in any browser (#789).
   const p = page(tab());
-  assert.deepEqual(p.timers, []);
-  assert.deepEqual(p.asked, []);
+  for (let i = 0; i < 20; i++) {
+    p.seconds(QUIET_S - 1);
+    if (i % 2) p.files++; else p.start.heard(); // a whole file, or a piece of the engine
+  }
+  await settle();
+  assert.deepEqual([p.reloads, p.asked.length], [0, 0], "twenty minutes, and it is still coming");
+  p.seconds(QUIET_S + 1);
+  await settle();
+  assert.equal(p.reloads, 1);
+});
+
+test("what is told that nothing arrives is main.js's to choose, with the veil down too, and nobody is once all it needs is in", () => {
+  const told = [];
+  const p = page(tab());
+  p.start.stalled = (why) => told.push(why);
+  p.start.owed++; // PERFORM, on its way
+  p.start.owed--; // main.js has run
+  p.start.up();
+  p.seconds(QUIET_S + 1);
+  assert.equal(told.length, 1);
+  p.seconds(10 * QUIET_S);
+  assert.equal(told.length, 1, "once");
+  const well = page(tab());
+  well.start.stalled = () => assert.fail("nothing was missing");
+  well.start.owed--;
+  well.seconds(10 * QUIET_S);
+  assert.equal(well.ticks.size, 0, "and nothing is listened for any more");
+});
+
+test("a page whose own markup never comes is written over with the message, by itself where a failure had been heard", async () => {
+  // A stylesheet that is never answered holds the page back, its veil too.
+  for (const heard of [false, true]) {
+    const p = page(tab({ keeps: "drops" }), { parsed: false }); // no retry of its own: said at once
+    if (heard) p.start.lost("parts.css");
+    await settle();
+    assert.equal(p.said(), false);
+    p.seconds(QUIET_S + 1);
+    await settle();
+    assert.equal(p.line.textContent, LOST);
+    for (const id of ["boot", "boot-lost", "boot-reload"]) assert.match(p.written, new RegExp(`id="${id}"`));
+  }
 });
 
 for (const keeps of ["throws", "drops"]) {
@@ -321,7 +403,8 @@ test("what it says: the line in the live region, RELOAD focused, and nothing beh
   await settle();
   assert.equal(p.said(), false, "the body is still on its way");
   p.parse();
-  assert.equal(p.line.textContent, "it did not load");
+  assert.equal(p.line.textContent, LOST);
+  assert.equal(p.written, "", "the page's own veil says it");
   assert.deepEqual(p.boot.classes, ["lost"]);
   assert.equal(p.button.focused, 1);
   assert.equal(p.app.inert, true);
