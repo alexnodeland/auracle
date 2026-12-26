@@ -141,11 +141,11 @@ hover-to-reveal means never.
   workers, or two if the device reports 4 GB of memory or less. Add `?farm=0`
   to the address to boot without them.
 - **While you play:** four voices of modular sound on a real-time audio thread,
-  and four more while Perform’s B holds an offer. Modest, but heavy work in
+  and four more while Perform has an offer up. Modest, but heavy work in
   another tab can cause dropouts. When the sound starts to fall behind (a
-  slower laptop), Auracle protects it for as long as that lasts: B stays
-  silent while the switch is at Yours, and what the instrument does on its own (filling
-  the bank, a generation’s walks, Wander, measuring in the background) waits
+  slower laptop), Auracle protects it for as long as that lasts: the offer
+  stays silent while the switch is at Yours, and what the instrument does on
+  its own (filling the bank, a generation’s walks, Wander, measuring in the background) waits
   while notes sound and for a second after, going on a step at a time after
   eight seconds of playing.
 - **At a refit:** a few seconds of work at most, off the audio thread. You can keep playing

@@ -97,7 +97,7 @@ it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps them), and they
 come back when the keys go.
 
-<img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with B's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
+<img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
 On the left, the sound:
 
