@@ -80,6 +80,7 @@ export const MODULES = {
   // refit, a file on its way, an edit kept first.
   "apps/web/jobs.js": ["evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "header", "patch_press_acks", "taste_press_acks"],
   // The slot that says it, the lamp, and the sheets of the sound and of ….
+  "apps/web/bar.js": ["shell_levels", "shell_zoom", "shell_phone", "phone_fits", "bar", "header"],
   "apps/web/header.js": ["header", "small_buttons", "evolve_breeds_beside_you", "evolve_generation_timing", "evolve_truth", "header", "patch_press_acks", "taste_press_acks"],
   "apps/web/shell.js": ["shell_levels", "shell_zoom", "model_view", "model_view_tag", "guide_pill", "cmdk"],
   "apps/web/levels.js": ["shell_levels", "shell_zoom", "cmdk"],
@@ -141,7 +142,7 @@ export const VIEWS = {
     specs: [
       "shell_levels", "shell_zoom", "model_view", "guide_pill", "cmdk", "first_run", "warm_start", "header", "text_fits", "type_scale",
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
-      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar_order", "toasts_keep_clear", "keys_touch",
+      "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar", "toasts_keep_clear", "keys_touch",
       "words_clear", "header", "second_finger", "small_buttons", "raised_buttons",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],

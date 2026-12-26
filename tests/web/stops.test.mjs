@@ -14,21 +14,23 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
-const { stopOf, STOPS, STOP_NAMES, MOVING, pressTo } = require("./stops.js");
+const { stopOf, youAreAt, STOPS, STOP_NAMES, pressTo } = require("./stops.js");
 
-/** The control's own names, as a selector or a class writes them. */
-const NAMED = /(?<![\w-])(?:#rail\b|\.rail\b|rail-(?:stop|keys|puck|line|mid|branch|hint)\b)|getElementById\(["'`]rail["'`]\)/;
+/** The bar's own names, as a selector or a script writes them: the places, the
+ *  switch between two halves, and what each button in them is known by. */
+const NAMED = /#(?:places|depth)\b|getElementById\(["'`](?:places|depth)["'`]\)|\[data-place\b/;
 
 /** Who may name it, and why. */
 const MAY = {
   "tests/web/stops.js": "the helper",
   "tests/web/stops.test.mjs": "this",
   "tests/web/shell_levels.spec.js": "about moving between the levels",
-  "tests/web/shell_zoom.spec.js": "about moving between the levels",
   "tests/web/shell_phone.spec.js": "about where it stands on a phone and a tablet",
-  "tests/web/bar_order.spec.js": "about its order",
+  "tests/web/bar.spec.js": "about it",
+  "tests/web/header.spec.js": "measures the line it stands on",
+  "tests/web/phone_fits.spec.js": "measures the lines it stands on",
+  "tests/web/toasts_keep_clear.spec.js": "asks that no toast is over it",
   "www/video/films/launch/measure_app.mjs": "measures it, to be drawn on the film's stage",
-  "www/video/stage/kit.js": "draws it on the film's stage",
 };
 
 const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "--", "tests", "scripts", "www/*.mjs", "www/video"], { cwd: ROOT, encoding: "utf8" })
@@ -44,12 +46,41 @@ test("no spec, screenshot or film names the control of a level but those about i
 });
 
 test("the helper's own names are the control's", () => {
-  for (const s of [stopOf("patch"), STOPS, STOP_NAMES, MOVING]) assert.match(s, NAMED);
+  for (const sel of [stopOf("patch"), stopOf("perform"), youAreAt("evolve"), youAreAt("learning"), STOPS, STOP_NAMES]) assert.match(sel, NAMED);
   assert.match(stopOf("patch"), /"patch"/);
 });
 
-test("pressing the way to a level presses its control once", async () => {
+/** A page at `level`, with a bar that goes where levels.js says a press does. */
+function pageAt(level) {
+  const place = (l) => ({ patch: "perform", learning: "taste" })[l] ?? l;
   const pressed = [];
-  await pressTo({ locator: (sel) => ({ click: async () => pressed.push(sel) }) }, "taste");
-  assert.deepEqual(pressed, [stopOf("taste")]);
+  const here = (sel) => sel === youAreAt(level) || sel === `${stopOf(place(level))}[aria-current="location"]`;
+  return {
+    pressed,
+    get level() { return level; },
+    locator: (sel) => ({
+      count: async () => (here(sel) ? 1 : 0),
+      evaluate: async () => {},
+      click: async () => {
+        pressed.push(sel);
+        const to = /"(\w+)"/.exec(sel)[1];
+        if (!sel.includes("data-place") || place(level) !== to) level = to;
+        else level = { perform: "patch", patch: "perform", taste: "learning", learning: "taste" }[level] ?? level;
+      },
+    }),
+  };
+}
+
+test("the way to every level, from every level: a place, then the switch, and nothing where you are", async () => {
+  const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
+  for (const from of LEVELS) for (const to of LEVELS) {
+    const page = pageAt(from);
+    await pressTo(page, to);
+    assert.equal(page.level, to, `${to} from ${from}`);
+    assert.ok(page.pressed.length <= 2, `${to} from ${from} in ${page.pressed.length}`);
+    if (from === to) assert.deepEqual(page.pressed, []);
+  }
+  const page = pageAt("evolve");
+  await pressTo(page, "learning");
+  assert.deepEqual(page.pressed, [stopOf("taste"), stopOf("learning")]);
 });

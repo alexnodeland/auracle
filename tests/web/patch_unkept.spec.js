@@ -34,7 +34,7 @@
 //   visitor leaves none behind.
 //
 // What is saved and what can be read back is apps/web/tests/unkept.test.mjs's.
-const { test, expect, openApp, bankTab, runCommand } = require("./fixtures");
+const { test, expect, goLevel, openApp, bankTab, runCommand } = require("./fixtures");
 const { openPreset, benchTree, settled, knobInReach } = require("./patch_page");
 
 // A desktop's window in every browser, WebKit's phone profile (the config's)
@@ -472,7 +472,7 @@ for (const [what, change, heard] of [
   await expect.poll(() => savedEdit(app)).toBeNull();
   // The bench is free: another edit lands on it, and ⇧⌘Z has nothing left of
   // the one that was lost.
-  await page.keyboard.press("Alt+Digit2");
+  await goLevel(page, "patch");
   await edit(app);
   await expect(page.locator("#pt-ed-n")).toHaveText("1 change");
 });

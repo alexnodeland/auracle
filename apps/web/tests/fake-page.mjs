@@ -33,6 +33,11 @@ class FakeElement extends EventTarget {
     el.parentElement = this;
     return el;
   }
+  append(...els) { for (const el of els) this.appendChild(el); }
+  replaceWith(el) {
+    this.before(el);
+    this.remove();
+  }
   before(el) {
     this.parentElement.appendChild(el);
     const all = this.parentElement.children;
@@ -78,7 +83,7 @@ export function fakePage(t, { width = 1000, height = 700, media = () => false, t
   const observers = [], watchers = [];
   let frames = [];
   const make = (tag, more) => new FakeElement(page, tag, more);
-  Object.assign(page, { activeElement: null, pointerOver: null, createElement: (tag) => make(tag) });
+  Object.assign(page, { activeElement: null, pointerOver: null, createElement: (tag) => make(tag), createComment: () => make("#comment") });
   page.body = make("body");
   page.documentElement = make("html");
   page.getElementById = (id) => page.body.querySelector(`#${id}`);
@@ -92,7 +97,7 @@ export function fakePage(t, { width = 1000, height = 700, media = () => false, t
   }
   const given = {
     document: page, window, innerWidth: width, innerHeight: height, ResizeObserver, MutationObserver: class { constructor(fn) { watchers.push(fn); } observe() {} },
-    getComputedStyle: (el) => ({ paddingLeft: "0", paddingRight: "0", ...el.computed, getPropertyValue: (name) => tokens[name] ?? "" }),
+    getComputedStyle: (el) => ({ paddingLeft: "0", paddingRight: "0", getPropertyValue: (name) => tokens[name] ?? "", ...el.computed }),
     requestAnimationFrame: (fn) => frames.push(fn),
     DOMRect: class { constructor(left, top, w, h) { Object.assign(this, { left, top, right: left + w, bottom: top + h, width: w, height: h }); } },
   };

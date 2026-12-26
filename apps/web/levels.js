@@ -11,9 +11,14 @@ export const ASIDE = "evolve";
 /** Where the app opens with no hash and no saved level (RFC-006: at rest is
  *  PERFORM). */
 export const HOME = "perform";
-/** ⌥1 to ⌥5, in the order ADR-017 gives them. */
-export const BY_DIGIT = ["perform", "patch", "evolve", "taste", "learning"];
-/** Each level's name and the line under it in the header (`#where`). */
+/** The three places in the bar, in its order and ⌥1 to ⌥3's (RFC-012), each
+ *  called by its first half. */
+export const PLACES = ["perform", "evolve", "taste"];
+/** The deeper half of a place that has two. EVOLVE's is its own step's. */
+export const DEEPER = { perform: "patch", taste: "learning" };
+/** Every level, in the order ⌘K lists them: each place, then its deeper half. */
+export const LISTED = PLACES.flatMap((p) => (DEEPER[p] ? [p, DEEPER[p]] : [p]));
+/** Each level's name and its line, as … and ⌘K show them. */
 export const WHERE = {
   learning: ["Learning", "how it learns your taste"],
   taste: ["Taste", "the sound among all sounds"],
@@ -29,18 +34,40 @@ export function isLevel(name) {
   return typeof name === "string" && ALL.includes(name);
 }
 
-/** The key that goes straight to a level ("⌥1" … "⌥5"). */
-export function digitKey(level) {
-  const i = BY_DIGIT.indexOf(level);
-  return i < 0 ? "" : `⌥${i + 1}`;
+/** The place a level is in: its own, or the one it is the deeper half of. */
+export function placeOf(level) {
+  return PLACES.find((p) => p === level || DEEPER[p] === level) ?? null;
+}
+
+/** Pressing a place, in the bar or by its key, from `cur`: from another place,
+ *  its first half; where you are, its other half; null where it has one. */
+export function pressPlace(cur, place) {
+  if (!PLACES.includes(place)) return null;
+  if (placeOf(cur) !== place) return place;
+  return cur === place ? DEEPER[place] ?? null : place;
+}
+
+/** The place beside yours in the bar, `by` -1 or 1: its first half, or null at
+ *  the bar's ends. */
+export function walkPlaces(cur, by) {
+  return PLACES[PLACES.indexOf(placeOf(cur)) + by] ?? null;
+}
+
+/** The keys that go to `level` from `cur`: its place's, pressed again for the
+ *  deeper half from anywhere but the place itself. */
+export function keysTo(cur, level) {
+  const place = placeOf(level);
+  if (!place) return "";
+  const key = `⌥${PLACES.indexOf(place) + 1}`;
+  return level === place || placeOf(cur) === place ? key : `${key} ${key}`;
 }
 
 /** Which way a move from `a` to `b` goes: "in" toward PATCH, "out" toward
- *  LEARNING, "left" into EVOLVE, "right" back out of it; null for no move. */
+ *  LEARNING; to or from EVOLVE, "left" or "right" as the bar has them; null for
+ *  no move. */
 export function dirOf(a, b) {
   if (a === b || !isLevel(b)) return null;
-  if (b === ASIDE) return "left";
-  if (a === ASIDE) return "right";
+  if (b === ASIDE || a === ASIDE) return PLACES.indexOf(placeOf(b)) > PLACES.indexOf(placeOf(a)) ? "right" : "left";
   return LEVELS.indexOf(b) > LEVELS.indexOf(a) ? "in" : "out";
 }
 
@@ -52,15 +79,6 @@ export function step(cur, dir) {
   const i = LEVELS.indexOf(from) + (dir === "in" ? 1 : dir === "out" ? -1 : 0);
   if (i === LEVELS.indexOf(from) || i < 0 || i >= LEVELS.length) return null;
   return LEVELS[i];
-}
-
-/** The stops a move passes on the rail. The rail is a cross: EVOLVE branches
- *  off PERFORM, so a trip between EVOLVE and another level turns the corner
- *  at PERFORM. */
-export function railPath(a, b) {
-  if (a === b) return [a];
-  const corner = (a === ASIDE) !== (b === ASIDE) && a !== HOME && b !== HOME;
-  return corner ? [a, HOME, b] : [a, b];
 }
 
 /** A saved level as this build names it. PATCH was the view "play" before
@@ -89,11 +107,10 @@ export function startLevel(hash, saved) {
 export function levelForKey(cur, key, code) {
   if (key === "ArrowUp") return step(cur, "out");
   if (key === "ArrowDown") return step(cur, "in");
-  if (key === "ArrowLeft") return cur === ASIDE ? null : ASIDE;
-  if (key === "ArrowRight") return cur === ASIDE ? HOME : null;
-  const m = /^Digit([1-5])$/.exec(code || "");
-  if (m) return BY_DIGIT[Number(m[1]) - 1];
-  return null;
+  if (key === "ArrowLeft") return walkPlaces(cur, -1);
+  if (key === "ArrowRight") return walkPlaces(cur, 1);
+  const m = /^Digit([1-3])$/.exec(code || "");
+  return m ? pressPlace(cur, PLACES[Number(m[1]) - 1]) : null;
 }
 
 // ---------- moving between them (Plan-008 §2.3, the specimen's morph) ----------
@@ -119,7 +136,7 @@ export const MORPH = {
 export const MORPH_GONE = 0.45;
 export const MORPH_SHOWN = 0.4;
 
-/** How far the rail nods at the end of the axis, in px. */
+/** How far the bar nods at the end of the axis, in px. */
 export const NOD_PX = 6;
 
 /** The face's flight, from where the level you leave draws the sound (`from`,
@@ -206,7 +223,7 @@ export const PINCH_OUT = 0.77;
 
 /** A pinch at `ratio` (the fingers' distance over where they started): the
  *  way to move once it has gone far enough, and otherwise which way it
- *  leans and how far (0..1), for the rail to lean toward that level. */
+ *  leans and how far (0..1), for what shows where it would go. */
 export function pinchStep(ratio) {
   if (!Number.isFinite(ratio) || ratio <= 0) return { dir: null, lean: null };
   if (ratio > PINCH_IN) return { dir: "in", lean: null };

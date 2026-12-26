@@ -7,8 +7,7 @@
   PERFORM's well, the face at OUT, its mark on TASTE's map. Where a level
   doesn't draw it (a sound you have edited has no mark on the map) the face
   fades rather than fly to a place that isn't it, and while a sound is still
-  on its way to you one level simply fades into the next. The level's name slides
-  in from the way you went, and a light runs along the levels' stops. With
+  on its way to you one level simply fades into the next. With
   reduced motion set, every move is instant (`shell_zoom.spec.js`, #131).
 - **Hold ⌥ and turn the wheel to zoom between the levels,** one level a
   turn, anywhere on the stage. Over a list that can still scroll that way,

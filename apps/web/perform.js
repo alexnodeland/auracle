@@ -4238,13 +4238,14 @@ export function createPerform(host) {
     if (back && state.visible) arrangeBtn.focus({ preventScroll: true });
   }
   arrangeBtn.onclick = () => (palOpen() ? closePalette() : openPalette());
-  // Over the deck it arranges, as wide as it needs; on a narrow screen, a
-  // sheet along the bottom (style.css).
+  // Over the deck it arranges, as wide as it needs, and no further to the right
+  // than the deck goes, so its Close is clear of the screen's edge; on a narrow
+  // screen, a sheet along the bottom (style.css).
   function placePalette() {
     if (!palOpen()) return;
     const r = deck.getBoundingClientRect();
     if (!r.width) return;
-    pal.style.left = `${Math.round(r.left)}px`;
+    pal.style.left = `${Math.round(Math.max(0, Math.min(r.left, r.right - pal.offsetWidth)))}px`;
     pal.style.top = `${Math.round(r.top)}px`;
   }
   window.addEventListener("resize", placePalette);
@@ -4734,14 +4735,15 @@ export function createPerform(host) {
   // adds after them), or all but the turn on a sound no control reaches. Per
   // visitor: the booth's "new visitor" brings it back.
   const coarse = () => !!window.matchMedia?.("(pointer: coarse)").matches;
-  const keysInDrawer = () => {
-    const t = document.getElementById("keys-toggle");
-    return !!t && getComputedStyle(t).display !== "none" && t.getAttribute("aria-expanded") !== "true";
-  };
+  const keysSign = () => host.guide?.keysSign() ?? null;
   const STEPS = [
-    // On a phone the keys are a drawer, under KEYS in the bar along the
-    // bottom (#134): the step says where they are.
-    { id: "play", text: () => (keysInDrawer() ? "Tap KEYS, then play the keybed" : coarse() ? "Play it: tap the keybed" : "Play a key: A to L, or tap the keybed") },
+    // On a phone the keys are a drawer, opened by Keys beside the places
+    // (#134): the step shows its sign.
+    {
+      id: "play",
+      text: () => (keysSign() ? "Tap Keys, then play the keybed" : coarse() ? "Play it: tap the keybed" : "Play a key: A to L, or tap the keybed"),
+      sign: keysSign,
+    },
     // Left out while the sound in hand is one no control reaches (#480):
     // the pips and the closing line count the steps left, and it is back
     // with a sound a control turns (done after the closing line was said,

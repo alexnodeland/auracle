@@ -19,8 +19,7 @@
 - **A word on a phone stands just under the menu bar**, never over it, as
   wide as its words, on one or two lines with its action beside it. Swipe it
   up to put it away.
-- **The bar along the bottom of a phone runs PERFORM, PATCH, TASTE,
-  LEARNING**, then EVOLVE and KEYS.
+
 - **A bank row on a phone shows its name and its ▶.** Swipe it left to slide
   out its ★, save and cut; swipe it back, scroll the list or tap another row
   and they go.

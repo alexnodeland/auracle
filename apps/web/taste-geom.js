@@ -241,7 +241,7 @@ export const MAP_EDGE_GAP = 4;
  *  largest marks) up and down below the switch's corner, whatever their
  *  number, so the map's left is theirs too (taste-geom.test.mjs). A phone
  *  held upright never draws its map shorter (style.css, `.ts`). A shorter
- *  narrow map (a small phone on its side, 640 × 360 with a map 176 px tall)
+ *  narrow map (a short, narrow window's, 540 × 400 say)
  *  keeps the label beside the track: over it, the bar would leave no sound
  *  a place below the switch. */
 export const MAP_TRACK_OVER_MIN_H = 216;

@@ -8,10 +8,11 @@
 // takes ⌘. www/brand/voice.md: "The app shows the platform's own." Off
 // Apple platforms they read Ctrl Z, Ctrl Shift Z, Shift Esc, spelled as the
 // guide spells them ("⌘K (Ctrl K)"); one helper (words.js `platformKeys`,
-// unit-tested) writes every one, the list's as it draws them. The levels'
-// stops carry their key in a tooltip written in the page (`title`, "Taste ·
-// ⌥4"), which the app rewrites at boot with every other: off Apple platforms
-// it reads Taste · Alt 4.
+// unit-tested) writes every one, the list's as it draws them. The bar's
+// places carry their key in a tooltip written in the page (`title`, "Taste ·
+// ⌥3"), which the app rewrites at boot with every other: off Apple platforms
+// it reads Taste · Alt 3. PATCH's in the list, read from PERFORM, is its
+// place's own, pressed again.
 //
 // The platform is set by replacing `navigator.platform` and
 // `navigator.userAgentData` before the app runs, so the spec reads the same
@@ -32,7 +33,7 @@ async function boot(page, app, platform, uaPlatform) {
 }
 
 const mapTip = (page) => page.locator("span.tt:has(#rack-map-btn)");
-const tasteStop = (page) => page.locator(stopOf("taste"));
+const tastePlace = (page) => page.locator(stopOf("taste"));
 
 /** The keys ⌘K's list prints beside `label`. */
 const keysOf = (page, label) => commandRow(page, label).locator(".cmdk-hint kbd");
@@ -66,23 +67,23 @@ test("off Apple platforms ⌘K's keys, booth mode's New visitor and the tooltips
   await boot(page, app, "Win32", "Windows");
   await expect(page.locator("#cmdk-btn")).toHaveAttribute("title", "Find or do anything · Ctrl K");
   const all = await listKeys(page, {
-    k: "Ctrl K", z: "Ctrl Z", patch: "Alt 2", take: "Shift ↵", actual: "Ctrl 0", out: "Ctrl −", in: "Ctrl =", redo: "Ctrl Shift Z", visitor: "Shift Esc",
+    k: "Ctrl K", z: "Ctrl Z", patch: "Alt 1", take: "Shift ↵", actual: "Ctrl 0", out: "Ctrl −", in: "Ctrl =", redo: "Ctrl Shift Z", visitor: "Shift Esc",
   });
   expect(all).not.toMatch(/[⌘⇧⌥]/);
   await page.keyboard.press("Escape");
   await expect(mapTip(page)).toHaveAttribute("title", /Shift 1–9 jumps to one/);
   await expect(mapTip(page)).not.toHaveAttribute("title", /⇧/);
-  await expect(tasteStop(page)).toHaveAttribute("title", "Taste · Alt 4");
+  await expect(tastePlace(page)).toHaveAttribute("title", "Taste · Alt 3");
 });
 
 test("on an Apple platform the same places print ⌘, ⌥ and ⇧", async ({ page, app }) => {
   await boot(page, app, "MacIntel", "macOS");
   await expect(page.locator("#cmdk-btn")).toHaveAttribute("title", "Find or do anything · ⌘K");
   const all = await listKeys(page, {
-    k: "⌘K", z: "⌘Z", patch: "⌥2", take: "⇧↵", actual: "⌘0", out: "⌘−", in: "⌘=", redo: "⇧⌘Z", visitor: "⇧Esc",
+    k: "⌘K", z: "⌘Z", patch: "⌥1", take: "⇧↵", actual: "⌘0", out: "⌘−", in: "⌘=", redo: "⇧⌘Z", visitor: "⇧Esc",
   });
   expect(all).not.toMatch(/\bCtrl [Z0]/);
   await page.keyboard.press("Escape");
   await expect(mapTip(page)).toHaveAttribute("title", /⇧1–9 jumps to one/);
-  await expect(tasteStop(page)).toHaveAttribute("title", "Taste · ⌥4");
+  await expect(tastePlace(page)).toHaveAttribute("title", "Taste · ⌥3");
 });

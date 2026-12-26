@@ -78,9 +78,8 @@ PERFORM, PATCH, EVOLVE, TASTE and LEARNING are levels of one space
 unit-tested (`tests/levels.test.mjs`):
 
 - **`show(level, {chosen, focus})`** puts one level's section `.on` (the
-  others are `display: none`), sets `body[data-level]`, names it in the
-  header's `#where` (a visually hidden polite live region), lights its stop on the rail
-  (`aria-current=location`),
+  others are `display: none`), sets `body[data-level]`, says the place and its half in the header's `#where` (a visually hidden polite
+  live region: *Perform, Patch*), has the bar paint them (below),
   saves it as `auracle-view` and puts it in the address's hash
   (`history.replaceState`, so Back still leaves the instrument). Then it calls
   `host.levelChanged(prev, next, {chosen})`, where main keeps every side effect
@@ -95,7 +94,8 @@ unit-tested (`tests/levels.test.mjs`):
   shows them when it is built.
 - **The keys** (ADR-017) are taken in the capture phase, before any control's
   own handler: ⌥↑/⌥↓ step along the axis (from EVOLVE, measured from
-  PERFORM), ⌥← goes to EVOLVE and ⌥→ back, ⌥1–5 by `event.code`. A text field
+  PERFORM), ⌥← and ⌥→ walk the places, and ⌥1–3 go to them by `event.code`, or to the
+  other half of the one you are at (`pressPlace`). A text field
   keeps them (`typing`), and so does any modal dialog showing (`host.blocked`:
   a connected, visible `[aria-modal="true"]`, which is the warm start, the
   commit pair, ⌘K's list, PERFORM's stage mode and explain's lesson); a
@@ -103,8 +103,28 @@ unit-tested (`tests/levels.test.mjs`):
   keyup, or Firefox and Edge on Windows open the window's menu. The wordmark's
   click is a move like the others (`show("perform")`, the address replaced),
   its `href` kept for a middle click.
-  A focused stop walks the rail with the plain arrows and Home/End, taken on
-  the rail so EVOLVE's ←/→ never hear them.
+  - **The bar** (`bar.js`, RFC-012) is the three places (`#places`) and the
+  switch between a place's two halves (`#depth`, one `.segment` a place, all in
+  one grid cell, so EVOLVE, which has none yet, keeps the room and nothing on
+  the line moves). It paints (`paint(level)`: `aria-current="location"` on the
+  place, `aria-pressed` on the half) in the same task as `show`, before the
+  level is laid out, and asks (`host.show`); which level a press leads to is
+  `levels.js`'s. A pointer's press gives the level the focus; the plain arrows
+  and Home/End walk either row and keep it, taken there so EVOLVE's ←/→ never
+  hear them. The buttons are plain clicks, so beside a held key `taps.js`
+  supplies them.
+- **Where the bar stands** is the stylesheet's to say: on the header's line, or
+  in a window held upright under 1000 px wide on `#foot`, with what its
+  `--holds` names (on a phone the bank's button, the places and Keys, in that
+  order). Each is one element, moved: the header is a
+  container and, in glass, a backdrop, and either would hold a fixed child. The
+  script that moves them is inline, right after `#foot` (`dock` in
+  `index.html`), so the first frame has them where they stay, and it runs again
+  as the window turns, the keyboard kept on what it moves. On a tablet the foot
+  is the end of the stage's own cell, over the keys, and `.stage` ends above it
+  (`--foot-h`); on a phone it is a row of the page's grid under the keys'
+  drawer, which opens over it and moves nothing in it. Either way nothing drawn
+  or measured is under it, and Tab never lands there.
 - **A move carries the sound's face** (Plan-008 §2.3, the specimen's morph).
   `show` reads where the level being left draws the sound you're playing,
   puts the new level `.on` at opacity 0 and the old one `.leaving` (still on,
@@ -113,17 +133,17 @@ unit-tested (`tests/levels.test.mjs`):
   where it draws the sound, then animates both sections for `--d-zoom`
   (`levels.js` `MORPH`: in, out or aside; the old gone by 45%, the new from
   40%) while the face flies on one fixed canvas over the page
-  (`.zoom-face`, under the toasts), the header's name slides in the way the
-  move went and a puck travels the rail's stops (`railPath`). Each move is
+  (`.zoom-face`, under the toasts), and EVOLVE's slide is from the side its place
+  is on in the bar (`dirOf`). Each move is
   numbered: a move in flight is landed (`settle`) before the next starts (a
   wheel's or a pinch's step while one is in flight moves nothing), and
   `settle` leaves exactly one
   section `.on` with no transform, fade or `inert` on any; a page running no
   frames lands it on a timer. Each animated move leaves the mark
   `level-landed` (`{from, to, dir, cut, flew}`, `flew` the box the face was
-  last drawn at). At the end of the axis a level key or gesture nods the rail
-  (its `translate`). Under reduced motion `--d-zoom` is 0: the swap is
-  instant and no canvas or puck is ever made.
+  last drawn at). At the end of the axis a level key or gesture nods the bar
+  (`bar.nod`, its `translate`). Under reduced motion `--d-zoom` is 0: the swap is
+  instant and no canvas is ever made.
 - **Which face, and where** (ADR-012). The face is the bench's own render's
   (`heldFace`: `faceOf` on `benchTreeJson`, the engine's `face_of_key`),
   none while an open or an edit is still at the engine. Each level registers
@@ -143,8 +163,8 @@ unit-tested (`tests/levels.test.mjs`):
   the wheel (a trackpad's pinch) move a level too, except over
   `#rack-scroll`, whose camera keeps them (Plan-008 Q9; the rack's own
   wheel handler leaves ⌥ to the stage). Two touch pointers
-  spread past 1.3× or closed under 0.77× move a level (`pinchStep`), the puck
-  leaning toward it on the way; pointers that start on the rack are the
+  spread past 1.3× or closed under 0.77× move a level (`pinchStep`), with
+  nothing drawn on the way; pointers that start on the rack are the
   rack's. `.stage` is `touch-action: pan-x pan-y`, so the browser leaves the
   pinch to it.
 - **A sound taken up** (`shell.takeUp(from, key, {ready, landed})`, #522).
@@ -192,12 +212,13 @@ unit-tested (`tests/levels.test.mjs`):
 ### The model view
 
 Holding ⌥ (220 ms, `MODEL_HOLD_MS`), or pressing **MODEL** (`#model-btn`, 280
-ms for a hold; on a touch screen only, where there is no ⌥), or **The model
-view** in the header's … (`#more-model`, a tap) raises what the model believes over whatever level shows
+ms for a hold; on a touch screen only, where there is no ⌥, and there only where
+the line has room for it: not on a phone held upright, nor on one on its side
+under 660 px wide), or **The model view** in the header's … (`#more-model`, a tap)
+raises what the model believes over whatever level shows
 (Plan-008 §2.5). `shell.js` owns the gesture and the DOM: `body.model-view`,
 `body.model-arming` while a hold is not yet long enough, MODEL's `aria-pressed`
-(true only for a tapped view), and the tag. The header's LED (`.led`, on MODEL,
-or on … with a mouse) is lit by those two classes; and the tag
+(true only for a tapped view), and the tag. The header's LED (`.led`, on MODEL, or on … where that is a row in it) is lit by those two classes; and the tag
 (`#model-tag`, a status; its words are `host.modelTag()`,
 `words.modelTagParts` from the counts TASTE's line uses). Where the tag stands
 is `model-tag.js`'s (`placeModelTag`, #525): in the header, in the gap between its
@@ -316,7 +337,8 @@ in a text field, and neither key under another modal dialog (`host.blocked`).
   `title` may be functions, read each time the list draws (a setting's
   *on*); `when()` false leaves one out; `title` is the row's tooltip, where
   a label can't say what the command does (*Show measurements*, *Booth
-  mode*, *New visitor*: the ⋯ items' tooltips). The shell registers the levels (their `⌥1`–`⌥5`) and the
+  mode*, *New visitor*: the ⋯ items' tooltips). The shell registers the levels (their keys from where you are, `keysTo`: PATCH
+  is `⌥1` at PERFORM and `⌥1 ⌥1` from elsewhere) and the
   model view; main.js the rest of Anywhere (the sound in hand, `⌘Z` through
   `undoKey`, `[ ]`, Z/X, VOL, MIDI, ● REC, every KEYS ⋯ setting, what ⋯
   held, the bank tour, the film of the level shown when publish.py has
@@ -2993,7 +3015,8 @@ the voices' input in the worklet, and each input's clip in the engine.
 One line over every level (`#header`, #770, RFC-012), of the parts in
 `parts.css`: the bank's button where the bank has no column, the wordmark and
 its lamp, the sound in hand's capsule (▶, then its face and its name, which
-open its sheet), the job slot, Find, MODEL on a touch screen, and …. It is a
+open its sheet), the job slot, the places and the switch (§ The levels), Find,
+MODEL on a touch screen, and …. It is a
 part (ADR-030, `header.js`'s `createHeader(host)`): the sound, its name and ▶
 are main.js's (`paintLiveLabel`), the model view and Find the shell's, what
 runs `jobs.js`'s, and each is handed to it.
@@ -3003,9 +3026,12 @@ capsule is one width whatever the name (230 px), and the job slot has a box of
 one width for each length of its words while the job can be stopped, so its
 Stop stays where it is as an estimate counts down. Nothing measures the line's
 parts against each other. What gives way on a narrower window, by CSS: Find's
-words under 1240 px; the wordmark under 1000, whose lamp is then a mark on the
-corner of the capsule's face; Find itself under 600 (a phone held upright), where it is the first
-row of …. There the capsule fills the line, with ▶ first and the slot at its
+words under 1240 px (1320 with a finger, where MODEL is on the line); MODEL's word under 1140; the
+wordmark under 1080, whose lamp is then a mark on the
+corner of the capsule's face; Find itself on a phone (up to 700 held upright, and
+under 1000 on its side), where it is the first row of …; and MODEL on one held
+upright and on one under 660 on its side, where it is a row there too. On a
+phone the capsule fills the line, with ▶ first and the slot at its
 end, so what a job takes comes out of the end of the name, which no control is
 in; while it runs the chevron goes too. With ⚡ running that leaves the name
 84 px at 402 px, about ten letters, and 57 px at 375, six and an ellipsis; the
@@ -3032,14 +3058,15 @@ counts down from the worker's last one (`breedLeft`), in words.js's words
 (`jobEta`), and a line along the slot's foot is as long as what is done
 (`--done`).
 
-The room inside the line's margins chooses how much a job says (`wordsFor`):
-all its words from 716 px, a word or two from 574 (`short`: *⚡ 3/10*, *⚡
+The room between the capsule and the next control chooses how much a job says
+(`wordsFor`): all its words from 300 px, a word or two from 160 (`short`: *⚡ 3/10*, *⚡
 evolving*, *refitting…*, *keeping…*, *Opening…*, *Downloading…*, the words
 voice.md's table holds), and under that ⚡ alone (`icon`, drawn and not typed:
 a font's ⚡ is wider on Linux than on a Mac, and a phone may draw a picture;
-on a phone under 340 px wide the Stop stands without it),
-or for a job with no mark nothing but the lamp (`none`). MODEL gives up its
-word first, under 776 px (a container query). `fit` gives a job a shorter form when its box
+on a phone its box is its Stop's, 52 px, which shows ⚡ while there is no Stop:
+until a generation's first child, once its Stop is pressed, and for an ⚡ the
+engine runs itself),
+or for a job with no mark nothing but the lamp (`none`). `fit` gives a job a shorter form when its box
 would cut the words, whatever a font makes of their width, and keeps it until
 the next job or a resize: never words cut short (#521). `#job-text` keeps the
 words for a screen reader at every size, and the sound's sheet shows them.
@@ -3108,9 +3135,11 @@ remark nearest the front of the queue is cut (a queue position, not an age:
 and a refusal last of all. An undo and a refusal are never dropped for their
 age.
 
-**One place, at every level and size: the header's line, beside ▶, where the
-sound's name is** (#770, the maintainer's call of 2026-12-25). A toast used to
-look for a spot clear of every control at each level, measuring them each time
+**One place, at every level: the header's line, beside ▶, where the sound's name
+is** (#770, the maintainer's call of 2026-12-25), and just under that line on a
+phone on its side, where the line holds the places too (#782, the same day), and
+on the header's second row under 350 px wide, where the switch has a row of its
+own. A toast used to look for a spot clear of every control at each level, measuring them each time
 one came and each time the page changed under it. A small phone has no such
 spot (#517, #604), and one toast cost 150 to 190 measured boxes and 3 to 14
 layouts.
@@ -3132,7 +3161,9 @@ model view's tag (`data-said`), and the stylesheet draws the line for it (on
 | --- | --- | --- |
 | `name` | 600 px and wider | The sound's face and name. As wide as its words, from the capsule's width up to 560 px or Find |
 | `job` | While something runs, and first on a phone held upright | The words of what runs too, to Stop; on a phone held upright with nothing running, the sound's name alone |
-| `line` | A phone held upright | To the line's end, over MODEL and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
+| `line` | A phone held upright | To the line's end, over the switch and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
+| `under` | A phone on its side (the stylesheet's `--stands` on `#toasts`) | Nothing of the line's, which isn't marked: the top of the level, from the capsule's left edge, as wide as its words up to 560 px. While the alarm's strip is up, which stands there, or a sheet is over the line, it is on the line as on a phone held upright |
+| `under` | A header of two rows, under 350 px wide (`--stands: second`) | The switch, whose row it takes from end to end. Beside ▶ there is no room there for both Stop and an action. The rest of the line isn't covered or marked, and with a sheet over the line it is on the first row, to its end |
 
 - **▶ and Stop are never under it.** Each is a button of its own while the
   capsule it stands in is under a toast: `.header` is over `.toasts` (37 over
@@ -3155,8 +3186,8 @@ model view's tag (`data-said`), and the stylesheet draws the line for it (on
 - **Two lines, or it grows down.** The header holds two lines of a toast's words.
   A longer one is whole, and stands over the top of the level for its seconds. On
   a phone held upright its action is on two lines at its end, and the words go
-  beside it and then under it. Where it stands to the line's end, or round Stop,
-  there is no room for its counter.
+  beside it and then under it. There, where it stands to the line's end, and round
+  Stop, there is no room for its counter.
 - **What is open over the line leaves it in sight.** The bank's sheet, the warm
   start, ⌘K's list and the lesson are under it (`z-index` 62), and with them Stop
   is out of reach like the rest of the line, so the toast has its room. A sheet
@@ -3171,7 +3202,7 @@ model view's tag (`data-said`), and the stylesheet draws the line for it (on
 The live region is `#toasts` as before: a screen reader hears each toast as it
 comes on screen, and one that comes while a sheet is open is said in it.
 `toasts_keep_clear.spec.js` holds a pick's receipt to this at every level at an
-iPhone's four sizes in Safari, a tablet both ways and a desk. An alarm
+iPhone's four sizes in Safari, two under 350 px wide, a tablet both ways and a desk. An alarm
 (`#alarm`) is a condition and not a toast: it stays where it was, under the
 header, until it is resolved.
 
