@@ -182,7 +182,7 @@ keyboard and a mouse: focus in the row slides them out as a swipe does. Where
 **MODEL** is a button of its own, its press and hold is the model view under a
 finger; on a phone held upright **The model view** in **⋯** keeps it up. Two
 fingers spread or pinched on the stage zoom in and out of the sound (two that
-start on the rack in Patch don’t, and a finger that is turning a control is not
+start on the rack in Patch don’t, and a finger already turning a control is not
 one of the two); a tap on a place, or on a half, takes you
 there too. The stage keeps a pinch for that, so the browser does not zoom the
 page there, by a pinch or by a double tap. A pinch still zooms the page over

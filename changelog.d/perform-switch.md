@@ -29,5 +29,6 @@
 
 - **Turning a dial with each hand no longer zooms the screen.** Two fingers on a
   touch screen that moved apart or together were taken for a pinch, and moved you
-  to another place in the middle of a phrase. A finger that is turning something
-  isn't counted now. Two anywhere else still zoom.
+  to another place in the middle of a phrase. A finger that is already turning
+  something isn't counted now. Two that come down together still zoom, on the
+  dials too.

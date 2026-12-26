@@ -621,7 +621,7 @@ async function shotPerform(page, preset = "Ceiling") {
     await page.waitForTimeout(120);
     await page.keyboard.up(k);
   }
-  // OFFER's own key, N: B fills with a variant, and PEEK, TAKE and PASS
+  // OFFER's own key, N: B fills with a variant, and TAKE and PASS
   // stop saying they need one (their data-wait).
   if (await page.locator('.pf-pads [data-wait="needs an offer"]').count()) {
     await page.mouse.move(PARK.x, PARK.y);

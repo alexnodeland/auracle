@@ -19,14 +19,15 @@
 // - a MIDI knob on Blend moves it, is kept to where it can't pour an offer in,
 //   and can't take one away from a held B;
 // - with two real fingers (Chromium: the only browser Playwright can give them)
-//   one on a dial and one on the switch are not a pinch, and a finger drawn
+//   one turning a dial and one on the switch are not a pinch, two that come down
+//   together on the dials are one (levels.test.mjs has the rule), and a finger drawn
 //   from one end of it to the other opens no sheet and leaves you where you are;
 // - at each size here, the keys up or down, nothing outside the two faces moves
 //   as an offer comes or goes, and it is whole, clear and a finger's size.
 //
 // The offers are put in at the tap (offer_page.js): what the engine grows is
 // other specs'.
-const { test, expect, PERFORM_SEED, setKeys } = require("./fixtures");
+const { test, expect, PERFORM_SEED, atLevel, goLevel, landed, setKeys } = require("./fixtures");
 const { HEARD_MS, holdOffers, landOffer, lastMix, blendOf, saysOf, goTo } = require("./offer_page");
 const { SCREENS } = require("./screens");
 
@@ -295,6 +296,29 @@ test.describe("with two real fingers", () => {
   // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
   test.skip(({ browserName }) => browserName !== "chromium", "only Chromium can be given real touches");
 
+  test("two that come down together on the dials are a pinch: closed, out to Taste, and spread, in to Patch", async ({ page, app }) => {
+    await noPill(page);
+    await boot(page, app);
+    await page.setViewportSize({ width: 402, height: 725 });
+    const cdp = await page.context().newCDPSession(page);
+    const pinch = async (from, to) => {
+      const y = await dial(page, "Bright").evaluate((e) => e.getBoundingClientRect().top + 30);
+      const at = (d) => [{ x: 201 - d / 2, y, id: 0 }, { x: 201 + d / 2, y, id: 1 }];
+      // The bank slides away as the window narrows: the dials are what is there.
+      await expect.poll(() => page.evaluate((at) => at.map(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".pf-knob")), at(from)), "both on a dial").toEqual([true, true]);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(from) });
+      for (const k of [0.25, 0.5, 0.75, 1]) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(from + (to - from) * k) });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await pinch(260, 90);
+    await atLevel(page, "taste");
+    await landed(page);
+    await goLevel(page, "perform");
+    await landed(page);
+    await pinch(90, 260);
+    await atLevel(page, "patch");
+  });
+
   test("one on a dial and one on the switch is no pinch, and one drawn along it opens no sheet, a key held or not", async ({ page, app }) => {
     await noPill(page);
     await boot(page, app);
@@ -322,9 +346,10 @@ test.describe("with two real fingers", () => {
     };
     const t0 = await app.now();
     const held = dial(page, "Space");
-    // The dial turned a little, short of what would bring the switch back from
-    // where it goes, while the other finger takes the thumb the whole way along.
+    // The dial turned a little, then left where it is, while the other finger
+    // takes the thumb the whole way along.
     await finger.down(1, await at(held, 0.5, 0.25));
+    await finger.move(1, 0, -12, 3);
     await finger.down(2, await at(blendOf(page), 0.1));
     await finger.move(2, 280, 0);
     await expect(saysOf(page)).toHaveText("Offer");
@@ -333,6 +358,7 @@ test.describe("with two real fingers", () => {
     await still("a dial held");
     // Closed: from the far end back toward the dial.
     await finger.down(1, await at(held, 0.5, 0.25));
+    await finger.move(1, 0, -12, 3);
     await finger.down(2, await at(blendOf(page), 0.9));
     await finger.move(2, -280, 0);
     await expect(saysOf(page)).toHaveText("Yours");
