@@ -165,6 +165,21 @@ test("a press the system takes away leaves it where it was", (t) => {
   assert.equal(s.last(), 0.4);
 });
 
+test("a press whose pointer is lost is over, and leaves it where it was", (t) => {
+  const s = blend(t);
+  s.down(at(0.1), { by: "touch" });
+  s.move(at(0.1) + 12, { by: "touch" });
+  s.move(at(0.6), { by: "touch" });
+  s.page.send("lostpointercapture", s.it.el, { pointerId: 1 });
+  assert.equal(s.it.held, false);
+  assert.equal(s.last(), 0);
+  // After an ordinary lift it says nothing more.
+  s.tap(at(0.9), "touch");
+  const n = s.did.mix.length;
+  s.page.send("lostpointercapture", s.it.el, { pointerId: 1 });
+  assert.equal(s.did.mix.length, n);
+});
+
 test("the last finger down on it has it: the first one's lift does nothing", (t) => {
   const s = blend(t);
   s.down(at(0.1), { id: 1, by: "touch" });
@@ -208,6 +223,7 @@ test("B held plays all of the offer and shows it, and let go leaves the thumb wh
   assert.equal(s.says()[0], "Offer");
   s.it.set(0.3); // a MIDI knob turned meanwhile waits under it
   assert.equal(s.last(), 1);
+  assert.equal(s.it.at, 0.3, "and reads where the thumb is, not what B plays");
   s.it.peek(false);
   assert.equal(s.last(), 0.3);
   assert.equal(s.says()[0], "30%");

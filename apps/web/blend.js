@@ -146,11 +146,12 @@ export function createBlend(host) {
     const { sliding, end, was } = press;
     drop();
     // Taken away (the page began to scroll, a call came in), it did nothing.
-    if (e.type === "pointercancel") { if (at !== was) choose(was); } else if (!sliding) choose(end);
+    if (e.type !== "pointerup") { if (at !== was) choose(was); } else if (!sliding) choose(end);
     draw();
   };
-  el.addEventListener("pointerup", lift);
-  el.addEventListener("pointercancel", lift);
+  // One whose end never comes (its capture taken) is a press taken away too:
+  // held for ever, it would keep every measurement waiting for the hand.
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, lift);
 
   el.addEventListener("keydown", (e) => {
     const to = e.altKey || e.ctrlKey || e.metaKey ? null : keyTo(e.key, level(), e.shiftKey);
@@ -164,7 +165,11 @@ export function createBlend(host) {
   draw();
   return {
     el,
+    /** How much of the offer is heard. */
     level,
+    /** Where the thumb was left, whatever B plays over it: what a MIDI knob
+     *  picks up, and an encoder's tick moves from. */
+    get at() { return at; },
     /** Under a hand now. */
     get held() { return !!press; },
     /** An offer came: at Yours, wherever a MIDI knob was left (one near the
