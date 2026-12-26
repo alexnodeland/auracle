@@ -5,7 +5,7 @@
 // waited a whole period, 36 s at the left of the zone, counted from the last
 // move), turning it counted as a touch so the status line said "paused — your
 // hands are on it" as it was being turned up, the dial had no marks for its
-// zones, the middle zone was called "offer" like the pad and Blend's end, and
+// zones, the middle zone was called "offer" like the pad and the switch's end, and
 // its state was one more clause on PERFORM's status line.
 //
 // Now: let go in a new zone and the first move is asked for about 1.5 s later;

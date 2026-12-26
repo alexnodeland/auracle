@@ -77,8 +77,8 @@ seen, and can change after a refit. Before the pool has a standardizer at all,
 `perform_wire` returns `null` and the view says there is nothing to measure
 against yet.
 
-The other two controls, Blend and Wander, are not directions in φ and live in
-the instrument, not in this module.
+The other two controls, Blend (the switch between your sound and an offer) and
+Wander, are not directions in φ and live in the instrument, not in this module.
 
 ## The Jacobian, by one-sided differences
 
@@ -937,8 +937,8 @@ m \leftarrow m + 0.002\,(m^\ast - m).
 $$
 
 The one-pole has a time constant of 500 samples, about 10 ms at 48 kHz, so a
-Peek is a gesture rather than a click. The gains satisfy $g_A^2 + g_B^2 = 1$,
-which holds the summed power constant when A and B are uncorrelated. When they
+press of the switch, or of the B key, is heard as a gesture rather than a
+click. The gains satisfy $g_A^2 + g_B^2 = 1$, which holds the summed power constant when A and B are uncorrelated. When they
 are nearly identical the sum rises by up to 3 dB at $m = \tfrac12$, since
 $\cos 45° + \sin 45° = \sqrt2$. An equal-gain law would have the opposite
 error, flat for identical sources and 3 dB down for unrelated ones. An offer

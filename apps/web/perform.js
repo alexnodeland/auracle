@@ -1,7 +1,7 @@
 // PERFORM — the instrument as something you play rather than something you
 // edit. Up to eight controls named for what you hear, from a palette of
 // eighteen (the six to start), the well (the sound's face, B beside it with
-// Blend under them, XY and How it works), Wander and four pads, the moved
+// the switch between them, blend.js; XY and How it works), Wander and three pads, the moved
 // bar's Keep and Back, the pad keys (ADR-018); stage mode.
 //
 // The named controls are directions in the audio half of φ (Bright is
@@ -35,6 +35,7 @@ const { createLiveMeter, FACE_BANDS, FACE_FRAME } = await import(`./faces.js${ne
 const { drawVessel, tint } = await import(`./vessel.js${new URL(import.meta.url).search}`);
 const { createTrace, traceHear, traceFade, traceDraw } = await import(`./live-face.js${new URL(import.meta.url).search}`);
 const { heldOrTouched } = await import(`./hand.js${new URL(import.meta.url).search}`);
+const { createBlend, hearsOffer } = await import(`./blend.js${new URL(import.meta.url).search}`);
 
 const NS = "http://www.w3.org/2000/svg";
 const KNOB_MAX = 1 - 1e-6;
@@ -97,7 +98,7 @@ export function wireKeyOf(json, set, clip) {
 const indexOf = (w) => (w && Number.isInteger(w.index) ? w.index : w ? PALETTE.findIndex((c) => c.name === w.name) : -1);
 // Wander landmarks on the dial's 0..1 travel: still, then ideas (variants
 // appear in B), drift and roam. The middle zone was called "offer", the Offer
-// pad's word and Blend's; it is "ideas", as the films say.
+// pad's word; it is "ideas", as the films say.
 const WANDER_IDEAS = 0.15;
 const WANDER_DRIFT = 0.4;
 const WANDER_ROAM = 0.75;
@@ -161,12 +162,12 @@ export function growingOffer(pending, gen) {
   }
   return null;
 }
-// What PEEK or TAKE (`pad`) says pressed with nothing in B (#523): while an
-// offer grows, that it is on its way and what the press will do then (a
-// PEEK still held hears it as it lands, `presentOffer`); with none growing,
+// What B held (`"peek"`) or TAKE says with no offer up (#523): while an
+// offer grows, that it is on its way and what the press will do then (a B
+// still held hears it as it lands, `blend.came`); with none growing,
 // that none was asked for. Pure, for the unit tests.
 export function notOffered(pad, growing) {
-  if (growing) return pad === "peek" ? "Still growing an offer. Keep holding Peek to hear it as it lands." : "Still growing an offer. Take it once it’s in B.";
+  if (growing) return pad === "peek" ? "Still growing an offer. Keep holding B to hear it as it lands." : "Still growing an offer. Take it once it’s in B.";
   return pad === "peek" ? "Nothing offered yet. Press Offer first." : "Nothing offered yet. Press Offer, or turn Wander up.";
 }
 // The palette indices of the controls a wiring reaches.
@@ -448,7 +449,6 @@ export function createPerform(host) {
     wander: 0,
     wanderSettled: "still", // Wander's zone where it was last let go
     hold: false,
-    blend: 0,
     offer: null, // {json, makeup}
     req: 0,
     // Every reply is checked against the patch it was asked about: a patch
@@ -646,9 +646,27 @@ export function createPerform(host) {
   // performer reaches for first. A mode of the well: the face dims behind
   // it, and the knobs it moves stay in sight on the right.
   const xy = el("div", "pf-xy");
-  // Blend: from the sound in hand to B, under the two faces, while B holds an
-  // offer (`bMix`). Built with the deck (`buildDeck`).
+  // The switch between the sound in hand and the offer, there while there is
+  // one (blend.js). Each face is as bright as its share of what is heard: said
+  // on the face, so a copy of B on its way out (`snapshot`) keeps its own. It
+  // is made once, not with the deck, so nothing rebuilds it under a hand.
+  const blend = createBlend({
+    mix: (level) => { if (state.offer) host.live()?.bMix(state.visible ? level : 0); },
+    drawn: ({ yours, offer }) => { heldFace.style.opacity = String(yours); offerFace.style.opacity = String(offer); },
+    // Its slot for MIDI and the booth is the one after the panel's controls.
+    moved: () => host.controlMoved?.(state.panel.length),
+    touched: () => touchControl(),
+    // Letting go is a touch, as a dial's and the XY pad's are (`handsBusy`).
+    letGo: () => { touchControl(); queueMicrotask(panelLater); },
+  });
   const blendSlot = el("div", "pf-blend-slot");
+  blendSlot.append(blend.el);
+  // Under the two faces; and where a phone's keys are up and the well is not
+  // drawn, with the pads, after OFFER.
+  const standSwitch = () => {
+    if (well.offsetParent) return blendSlot.parentElement !== well && well.append(blendSlot);
+    if (blendSlot.parentElement !== pads) padEls.offer.after(blendSlot);
+  };
   // The well's corner: stage mode and the XY pad.
   const corner = el("div", "pf-corner");
   // The marquee: in booth mode the attract band is laid over the top of the
@@ -778,52 +796,6 @@ export function createPerform(host) {
     knobs.push(k);
     return k;
   }
-  // Blend, a slider under the two faces in the well (`blendSlot`), shown only
-  // while B holds an offer: it mixes the sound in hand with B (`bMix`). Still
-  // a slot on the deck for MIDI and the keys (`setControl`, the slot after
-  // the panel's controls), so a pot learned on it keeps working, and kept
-  // in the page while hidden so a pot's write lands somewhere.
-  function makeBlend(i, spec) {
-    const wrap = el("div", "pf-blend");
-    wrap.dataset.i = String(i);
-    const lab = el("span", "pf-blend-l", "home");
-    const input = document.createElement("input");
-    input.type = "range";
-    input.min = "0";
-    input.max = "1";
-    input.step = "0.01";
-    input.className = "pf-blend-in";
-    input.setAttribute("aria-label", spec.name);
-    const end = el("span", "pf-blend-r", "B");
-    const sub = el("span", "pf-blend-v mono", "");
-    wrap.append(lab, input, end, sub);
-    wrap.title = "Blend: from the sound in hand to the offer in B. Peek is all of B while you hold it.";
-    const k = { i, spec, wrap, input, sub, svg: null, value: spec.initial || 0 };
-    input.addEventListener("input", () => {
-      if (k.tween) cancelAnimationFrame(k.tween), (k.tween = null);
-      k.drawn = null;
-      k.value = clamp(Number(input.value), 0, 1);
-      touchControl();
-      paintKnob(k);
-      onKnob(k);
-    });
-    input.addEventListener("pointerdown", () => (k.held = true));
-    const up = () => {
-      k.held = false;
-      // Letting go is a touch, as a dial's and the XY pad's are (`handsBusy`).
-      touchControl();
-      queueMicrotask(panelLater);
-      // As a dial's: a pointer's slide leaves no focus, so the pad keys and
-      // ↵ KEEP work straight after it.
-      if (document.activeElement === input) input.blur();
-    };
-    input.addEventListener("pointerup", up);
-    input.addEventListener("pointercancel", up);
-    blendSlot.append(wrap);
-    knobs.push(k);
-    return k;
-  }
-
   const ARC_R = 44;
   const angleOf = (v, bipolar) => (bipolar ? v * 135 : -135 + v * 270);
   const polar = (deg) => {
@@ -858,7 +830,7 @@ export function createPerform(host) {
   }
 
   function paintKnob(k) {
-    if (k.spec.kind === "blend") return paintBlend(k);
+    if (k.spec.kind === "blend") return; // it draws itself
     if (k.spec.kind === "named" && typeof paintXY === "function" && (k.i === XY.x || k.i === XY.y)) queueMicrotask(paintXY);
     const bipolar = k.spec.kind === "named" || k.spec.kind === "blend-bipolar";
     const v = k.value;
@@ -985,18 +957,6 @@ export function createPerform(host) {
       if (count) count.setAttribute("d", left == null ? "" : arcAt(-135, -135 + 270 * (1 - left), 39));
     }
   }
-  // Blend's slider: where it is (on its way home after a pass, `k.drawn`),
-  // and how much of B it lets in. Out of sight with no offer to blend.
-  function paintBlend(k) {
-    const v = k.drawn != null ? k.drawn : k.value;
-    if (document.activeElement !== k.input || k.drawn != null) k.input.value = String(v);
-    k.input.setAttribute("aria-valuenow", k.value.toFixed(2));
-    k.input.setAttribute("aria-valuetext", state.offer ? `${Math.round(k.value * 100)} percent offer` : "no offer yet");
-    k.sub.textContent = state.offer ? `${Math.round(k.value * 100)}% offer` : "no offer yet";
-    k.wrap.classList.toggle("unwired", !state.offer);
-    blendSlot.classList.toggle("on", !!state.offer);
-  }
-
   // The model view's lean on a named control: which way your taste leans
   // along it at the sound in hand (`Engine::lean`, a posterior slope and its
   // ±σ), drawn on the dial from 12 o'clock toward the end it leans to, its
@@ -1744,12 +1704,9 @@ export function createPerform(host) {
       const w = state.wire && state.wire[k.i];
       if (turns(w)) {
         push();
+        blend.turned();
         if (Math.abs(k.value) > 0.2) stepDone("turn");
       }
-    } else if (k.spec.kind === "blend") {
-      state.blend = k.value;
-      const live = host.live();
-      if (live && state.offer) live.bMix(state.blend);
     } else if (k.spec.kind === "wander") {
       state.wander = k.value;
       renderWander();
@@ -1893,6 +1850,7 @@ export function createPerform(host) {
       return;
     }
     touchControl();
+    blend.turned(); // the sweep is of your sound
     if (k.sweep) {
       k.sweep.t0 = performance.now();
       return;
@@ -2394,8 +2352,8 @@ export function createPerform(host) {
   // ---------- offers are duels ----------
   // An offer is the model's proposal played against the sound in your hands:
   // the same question an EVOLVE duel asks, asked without stopping the music.
-  // Once B has been *heard* — Peek held, or Blend past half, for a second
-  // while notes sound — the player's answer is recorded as a duel tagged
+  // Once B has been *heard* — B held, or the switch past the middle, for a
+  // second while notes sound — the player's answer is recorded as a duel tagged
   // `perform_offer`: Take is "B over what I had", asking for another offer is
   // "what I had over B". Both directions, or the model would only ever hear
   // itself agreed with. An offer taken or passed unheard teaches nothing.
@@ -2422,7 +2380,7 @@ export function createPerform(host) {
     if (state.visible && (state.hold || wanderZone(state.wander) !== "still")) renderWander();
     const o = state.offer;
     if (!o || !state.visible) return;
-    if ((state.peeking || state.blend >= 0.5) && host.heldCount() > 0) o.heardMs = (o.heardMs || 0) + 250;
+    if (hearsOffer(blend.level()) && host.heldCount() > 0) o.heardMs = (o.heardMs || 0) + 250;
   }, 250);
 
   // An answer waits out a short window before it is sent, counted from when
@@ -2581,13 +2539,8 @@ export function createPerform(host) {
       why: state.offerWhy || "",
       aim: offer.aim ? { ...offer.aim, moved: offer.moved } : null,
     };
-    const live = host.live();
-    if (live) {
-      live.bPatch(state.offer.json, state.offer.makeup);
-      // A PEEK held since before it landed (B's key down while it grew) is
-      // heard at once: all of B, as a press on PEEK now would be.
-      live.bMix(state.visible ? (state.peeking ? 1 : state.blend) : 0);
-    }
+    host.live()?.bPatch(state.offer.json, state.offer.makeup);
+    blend.came();
     renderOffer();
     // An undone pass brings back an offer already grown: it is not grown
     // again, so it does not grow again on screen.
@@ -2633,8 +2586,8 @@ export function createPerform(host) {
     const from = heldFace.getBoundingClientRect();
     const to = offerCard.getBoundingClientRect();
     if (!from.width || !to.width) return;
-    // While it grows it passes through the pads below it, and a press on
-    // PEEK or TAKE in that moment must reach the pad, not B.
+    // While it grows it passes over the switch and the pads below it, and a
+    // press on either in that moment must reach it, not B.
     offerCard.classList.add("moving");
     const grown = offerCard.animate([{ transform: onto(from, to), opacity: 0.25 }, { transform: "none", opacity: 1 }], { duration: ms, easing: easeOf("--e-settle") });
     const still = () => offerCard.classList.remove("moving");
@@ -2759,10 +2712,7 @@ export function createPerform(host) {
     state.offer = null;
     const live = host.live();
     if (live) live.bClear();
-    // B is empty: Blend comes home, as it does after a Take. Left past half,
-    // it read "67% offer" over an empty B, and the next offer arrived at that
-    // level over what the player was playing, without being asked for.
-    blendHome();
+    blend.gone();
     renderOffer();
     knobs.forEach(paintKnob);
     if (!o || state.quiet) return;
@@ -2817,43 +2767,6 @@ export function createPerform(host) {
     state.offerWhy = o.why;
     presentOffer(o.src, o.at, true);
     state.offer.heardMs = o.heardMs || 0;
-  }
-
-  // Blend back to *home*: at once for the sound and the control's value (B
-  // is empty or emptying), and over `--d-move` for the pointer, drawn
-  // (`k.drawn`) as a re-centre is, so the eye sees where it went. A hand on
-  // Blend stops the glide (bindDrag).
-  //
-  // A MIDI pot on Blend is let go, not re-anchored as a re-centred control's
-  // is: the pot has to come back down through home before it drives Blend
-  // again. Re-anchored at home, a pot left near the top spread the whole
-  // blend over the little travel it had left (from 0.9, all of it in about
-  // thirteen steps), so the next nudge poured the next offer in over what the
-  // player had just chosen, which is what bringing Blend home is for.
-  // Home over `--d-move`.
-  function blendHome() {
-    const k = knobs.find((x) => x.spec.kind === "blend");
-    state.blend = 0;
-    if (!k) return;
-    if (k.tween) cancelAnimationFrame(k.tween);
-    k.tween = null;
-    const v0 = k.drawn != null ? k.drawn : k.value;
-    k.value = 0;
-    k.drawn = null;
-    host.controlMoved?.(k.i);
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (!v0 || still) return paintKnob(k);
-    const t0 = performance.now();
-    const ms = motionMs("--d-move");
-    const step = () => {
-      const u = ms > 0 ? clamp((performance.now() - t0) / ms, 0, 1) : 1;
-      k.drawn = u >= 1 ? null : v0 * (1 - u * u * (3 - 2 * u));
-      paintKnob(k);
-      k.tween = u < 1 ? requestAnimationFrame(step) : null;
-    };
-    k.drawn = v0;
-    paintKnob(k);
-    k.tween = requestAnimationFrame(step);
   }
 
   function requestOffer(why, aim) {
@@ -3781,7 +3694,7 @@ export function createPerform(host) {
     return shape(a) !== shape(b);
   }
 
-  // PEEK or TAKE (`pad`) pressed with nothing in B says so (`notOffered`).
+  // B held or TAKE pressed with nothing in B says so (`notOffered`).
   // A toast saying an offer is still growing is kept, by pad
   // (`growingNotes`), so it goes the moment B stops growing (`renderOffer`):
   // the offer landed, the walk came back empty, or the sound changed under
@@ -3819,14 +3732,10 @@ export function createPerform(host) {
     // not the old sound's, and B hands over with no jump.
     const makeup = state.offer.makeup;
     // B keeps sounding until A has rebuilt as the offer, then fades out: at
-    // any Blend position the handover has no gap and no jump.
+    // any place of the switch the handover has no gap and no jump.
     state.offer = null;
     const live = host.live();
     if (live) live.bClear({ afterSwap: true });
-    // …and Blend comes home. What was in B *is* A now, and B is empty: left
-    // turned toward "offer", the next offer would sound at that level the
-    // moment it arrived, over the sound the player just chose.
-    blendHome();
     // The controls stay under the hands through the handover (see
     // `patchChanged`): the wiring measured on the sound being left carries
     // over to the one taken until the offer's own measurement lands.
@@ -3837,6 +3746,7 @@ export function createPerform(host) {
     // A guess stays a guess across the Take (#290): carried over, it is still
     // not measured on the sound it was carried to.
     state.taking = { at: performance.now(), key: treeShape(json), wire: state.wire, guess: state.guess, shot: snapshot("taken") };
+    blend.gone(); // after the copy of B is taken, as bright as it was heard
     renderOffer();
     knobs.forEach(paintKnob);
     host.commitTree(json, "taken offer", makeup);
@@ -3847,23 +3757,9 @@ export function createPerform(host) {
     state.offer = null;
     const live = host.live();
     if (live) live.bClear();
+    blend.gone();
     renderOffer();
     knobs.forEach(paintKnob);
-  }
-
-  // Peek: all of B while held (the pad, or B held down, ADR-018), then back
-  // to Blend's mix. Heard time counts while it is held and notes sound.
-  function peekOn() {
-    const live = host.live();
-    state.peeking = true;
-    if (live && state.offer) live.bMix(1);
-    else sayNotOffered("peek");
-  }
-  function peekOff() {
-    if (!state.peeking) return;
-    state.peeking = false;
-    const live = host.live();
-    if (live && state.offer) live.bMix(state.blend);
   }
 
   // The head's words: the family where the engine has one (`host.family`, a
@@ -4040,7 +3936,7 @@ export function createPerform(host) {
       const what = el("span", "pf-offer-line");
       if (state.offer.changes) what.append(el("b", "pf-offer-what", state.offer.changes));
       if (aim) what.append(document.createTextNode(state.offer.changes ? " · " : ""), aimNote(aim));
-      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · offered · ${touchOnly ? "hold Peek to hear it" : "hold B to peek"}`);
+      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · ${touchOnly ? "on offer · switch over to play it" : "offered · hold B to peek"}`);
       if (what.childNodes.length) body.append(what);
       body.append(how);
       offerCard.title = [what.textContent, how.textContent].filter(Boolean).join(" · ");
@@ -4053,17 +3949,16 @@ export function createPerform(host) {
     host.face?.(offerFace, "wellb", state.offer ? state.offer.json : null);
     offerCard.append(lab, offerFace, body);
     paintPads();
-    knobs.forEach((k) => k.spec.kind === "blend" && paintKnob(k));
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
   }
-  // Take and Peek act on an offer; until there is one they look it.
+  // Take and Pass act on an offer; until there is one they look it.
   // Waiting, not broken: a disabled pad is dashed, and what they wait for is
-  // said once, under OFFER (below), where the same words under each of the
-  // three crowded the row (#134). An offer not heard yet can still be taken
+  // said once, under OFFER (below), where the same words under each of
+  // them crowded the row (#134). An offer not heard yet can still be taken
   // (the heard rule decides only whether the answer counts, `holdAnswer`).
   function paintPads() {
-    for (const k of ["take", "peek", "pass"]) {
+    for (const k of ["take", "pass"]) {
       if (!padEls[k]) continue;
       padEls[k].disabled = !state.offer;
     }
@@ -4074,7 +3969,7 @@ export function createPerform(host) {
     const op = padEls.offer;
     if (op) {
       op.textContent = state.offer ? "Next" : "Offer";
-      padHint.textContent = state.offer ? "passes on B" : "then peek, take or pass";
+      padHint.textContent = state.offer ? "passes on B" : "then take or pass";
       op.title = state.offer ? "Pass on the offer in B and hear the next one" : "Grow a variant from here into B";
     }
   }
@@ -4199,7 +4094,7 @@ export function createPerform(host) {
   });
   // A click on the sound plays it, as Space does (the specimen's well), and
   // stage mode's tap: on a touch screen there is no Space.
-  // A click on B is not on the sound in hand: B is heard with PEEK or B.
+  // A click on B is not on the sound in hand: B is heard with the switch or a held B.
   faces.addEventListener("click", (e) => {
     if (wellMode !== "face" || e.target.closest("button, input, .pf-offer")) return;
     host.play?.();
@@ -4396,6 +4291,8 @@ export function createPerform(host) {
   new ResizeObserver(() => {
     if (corner.offsetWidth) well.style.setProperty("--pf-corner-w", `${corner.offsetWidth}px`);
   }).observe(corner);
+  // …and tells of the well shown or not, as a phone's keys come up.
+  new ResizeObserver(standSwitch).observe(well);
   let stageOn = null; // {root, cv, trail, name, raf, entered, back, …}
   const fullScreen = stageScreen(document, () => closeStage());
   // `liveSlots`' answer, made once.
@@ -4521,7 +4418,7 @@ export function createPerform(host) {
   // was (ADR-009's status note). Matched on the key's character, as the
   // keymap is, so a Dvorak or Colemak F is F. Only Shift and F, nothing else
   // held, and never while typing. Esc leaves; Tab stays on the stage.
-  // A range input (Blend) is a control, not text entry: the keys stay, as
+  // A range input (the switch's) is a control, not text entry: the keys stay, as
   // main.js keeps the note keys for it.
   const typing = (t) => !!t?.closest?.("input:not([type=range]), textarea, select, [contenteditable]");
   window.addEventListener(
@@ -4578,8 +4475,8 @@ export function createPerform(host) {
       if (e.repeat || peekKey) return;
       peekKey = true;
       touch();
-      padEls.peek?.classList.add("down");
-      peekOn();
+      blend.peek(true);
+      if (!state.offer) sayNotOffered("peek");
     } else if (k === "Enter" && e.shiftKey) {
       if (e.target?.closest?.(ENTER_OWNERS)) return;
       e.preventDefault();
@@ -4604,8 +4501,7 @@ export function createPerform(host) {
   const endPeekKey = () => {
     if (!peekKey) return;
     peekKey = false;
-    padEls.peek?.classList.remove("down");
-    peekOff();
+    blend.peek(false);
   };
   document.addEventListener("keyup", (e) => {
     if (e.key === "b" || e.key === "B") endPeekKey();
@@ -4749,7 +4645,7 @@ export function createPerform(host) {
     // with a sound a control turns (done after the closing line was said,
     // it ticks off without a second: guide.js says it once).
     { id: "turn", text: turnStep, skip: () => reachesNone(state.wire) },
-    { id: "offer", text: () => (coarse() ? "Press OFFER, then hold PEEK or TAKE it" : "Press OFFER or N, then hold B to peek, or TAKE it") },
+    { id: "offer", text: () => (coarse() ? "Press OFFER, then switch over to play it" : "Press OFFER or N, then hold B to peek, or TAKE it") },
   ];
   // Step 2 names a control that turns on *this* patch. It used to say "Turn a
   // lit control: BRIGHT is a good start" on every patch, when the only
@@ -4937,7 +4833,7 @@ export function createPerform(host) {
       clearTimeout(k.keyTimer);
       clearTimeout(k.bumpTimer);
     }
-    for (const k of knobs) if (k.spec.kind !== "named") k.wrap.remove();
+    for (const k of knobs) if (k.spec.kind === "wander") k.wrap.remove();
     knobs.length = 0;
     deck.innerHTML = "";
     controls().forEach((c, i) =>
@@ -4945,8 +4841,9 @@ export function createPerform(host) {
     );
     const n = state.panel.length;
     // Blend and Wander keep the slots after the panel's controls (MIDI's and
-    // the keys' `setControl`), wherever they are drawn.
-    makeBlend(n, { kind: "blend", name: "Blend", low: "home", high: "offer", initial: state.blend });
+    // the keys' `setControl`), wherever they are drawn. Blend's is the switch,
+    // which holds its own state.
+    knobs.push({ i: n, spec: { kind: "blend", name: "Blend" }, get value() { return blend.at; }, get held() { return blend.held; } });
     makeKnob(n + 1, { kind: "wander", name: "Wander", low: "still", high: "roam", initial: state.wander });
     // Three columns hold the six, as the specimen sets them; a longer panel
     // takes four (a count, not a size).
@@ -5090,17 +4987,16 @@ export function createPerform(host) {
   movedBar.append(el("span", "pf-moved-w mono", "moved"));
   pad("keep", "Keep", "Make this sound home: Back returns here · ↵", keep, null, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
   pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", back, null, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
-  // The pad row: Wander (built with the deck), then the model's three acts
-  // on B and a pass. The printed keys are ADR-018's.
+  // The pad row: Wander (built with the deck), then the model's two acts on B
+  // and a pass. The printed keys are ADR-018's.
   pad("offer", "Offer", "Grow a variant from here into B · N", () => requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
-  pad("peek", "Peek", "Hold to hear the offer; let go to come back · hold B", peekOn, peekOff, { kbd: "B", keys: "B" });
   pad("take", "Take", "Make the offer in B your sound · ⇧↵", take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
   // A pass on B without growing another (Next is a pass and an Offer):
   // recorded as Next's pass is, once B has been heard, with its UNDO.
   pad("pass", "Pass", "Pass on the offer in B without growing another", () => passOffer());
   // What OFFER's press does beyond its name, on a line of its own under the
   // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
-  // twice the height of PEEK, TAKE and PASS (#520). The line keeps its height
+  // twice the height of the others (#520). The line keeps its height
   // whatever it says, so the row never moves when B fills or empties (#526).
   padHint.id = "pf-pad-hint";
   pads.append(padHint);
@@ -5424,8 +5320,7 @@ export function createPerform(host) {
       // and a control placed on the panel is measured once it is in sight.
       if (state.cur && !state.wire && !state.measuring) wire();
       else if (state.cur && state.wire && !state.carried && state.wire.some((w) => w.pending)) measurePanel();
-      const live = host.live();
-      if (live && state.offer) live.bMix(state.blend);
+      blend.again();
       freshLean();
       renderStatus();
       knobs.forEach(paintKnob);
@@ -5438,8 +5333,7 @@ export function createPerform(host) {
       state.visible = false;
       endPeekKey();
       closePalette(false);
-      const live = host.live();
-      if (live && state.offer) live.bMix(0);
+      blend.again();
       // Out of sight, a measurement is nobody's to wait on. It still
       // finishes, and is cached for coming back, but in the engine's
       // background lane, where the player's own long work elsewhere — ⚡, a
@@ -5484,6 +5378,7 @@ export function createPerform(host) {
       if (k.spec.kind === "wander") wanderGrab();
       else touchControl();
       ensureWired();
+      if (k.spec.kind === "blend") return blend.set(v01);
       // A pot takes the pointer from a glide home, as a hand does.
       if (k.tween) cancelAnimationFrame(k.tween), (k.tween = null);
       k.drawn = null;

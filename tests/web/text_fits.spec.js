@@ -66,7 +66,7 @@ for (const [width, height] of [[1000, 800], [1280, 800]]) {
     test(`every PERFORM control caption is whole at ${width} px, and the knob row keeps its height`, async ({ page, app }) => {
       await app.boot();
       await goLevel(page, "perform");
-      await expect(page.locator(".pf-knob .pf-k-sub")).toHaveCount(7); // the six and Wander (Blend is a slider in the well)
+      await expect(page.locator(".pf-knob .pf-k-sub")).toHaveCount(7); // the six and Wander (Blend is a switch, there with an offer)
       await expect(page.locator(".pf-deck")).toBeVisible();
       // Every caption state in every column, measured in the same task, so
       // nothing repaints between the write and the read. Twice: as this

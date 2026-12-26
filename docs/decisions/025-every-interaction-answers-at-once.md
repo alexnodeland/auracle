@@ -65,7 +65,7 @@ above is what those issues are written to.
    idle `later`, which yields to the player's work.
 2. **Three targets.**
    - **Direct manipulation** (a knob or slider drag, the XY pad, a key, a MIDI
-     note or CC, Peek, Blend) is heard at the next audio quantum after the
+     note or CC, the switch to an offer, B held) is heard at the next audio quantum after the
      event and seen in the next frame. Nothing between the event and the
      voices waits on the engine worker. The target includes the audio thread:
      its work per quantum stays under half a quantum on the reference machine.

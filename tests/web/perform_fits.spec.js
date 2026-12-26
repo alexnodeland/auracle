@@ -6,7 +6,7 @@
 // (phones on their side), 1024 × 768 (a touch tablet), 1280 × 800 and
 // 1440 × 900:
 //
-// - The pads (OFFER, PEEK, TAKE, PASS) share one height, their names stand
+// - The pads (OFFER, TAKE, PASS) share one height, their names stand
 //   on one baseline (±1 px) and each pad's words are whole in it; WANDER's
 //   name stands clear of OFFER (4 px or more where they share a row), and
 //   where WANDER takes a row of its own its word stands on its name's line
@@ -16,7 +16,7 @@
 // - On a phone held upright shorter than 760 px (375 × 667, 390 × 664), with
 //   the guide pill up, what to do stays on screen: the line over the
 //   controls (*… controls reach this patch · turn an amber one to ask for
-//   it*, on two lines at most) and OFFER's hint (*then peek, take or
+//   it*, on two lines at most) and OFFER's hint (*then take or
 //   pass*), each whole; the well keeps what is left, 80 px or more with a
 //   face 48 px or more tall (88 and 54 at 375 × 667 here: it was a 2 px
 //   strip before #520) and its XY and stage buttons inside it, whole. At
@@ -45,7 +45,7 @@
 //   where it plays it: on a sound where BRIGHT turns one way there is none.
 // - With B holding an offer (a test of its own, @slow: it waits on the
 //   engine growing one): B's label stands under none of the well's
-//   controls (XY, stage mode, BLEND), B's words stand clear of BLEND, and
+//   controls (XY, stage mode, the switch), B's words stand clear of the switch, and
 //   the status line, the controls, the hood and the pads keep their boxes
 //   from before the press, with the layout shift under 0.01 in Chromium.
 //   B's label is one line, clear of those controls and inside the well, in
@@ -58,7 +58,7 @@
 //   size a screen reader reads both.
 // - On a phone on its side with the guide pill gone (@slow), where the two
 //   faces stand under the corner, B's line holds a module and what it became
-//   (*chorus → wavefolder*), inside the well and clear of BLEND: it was cut
+//   (*chorus → wavefolder*), inside the well and clear of the switch: it was cut
 //   at its first word.
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
 //   its top and its height from before OFFER is pressed, as the offer
@@ -173,7 +173,7 @@ const PADS = () => {
   for (const p of pads) if (p.scrollWidth > p.clientWidth) out.push(`${p.textContent} is ${p.scrollWidth} in ${p.clientWidth}`);
   const offer = document.querySelector("[data-pad=offer]");
   const hint = document.getElementById(offer.getAttribute("aria-describedby"));
-  if (!hint || !/then peek, take or pass|passes on B/.test(hint.textContent)) out.push("OFFER's hint is not its description");
+  if (!hint || !/then take or pass|passes on B/.test(hint.textContent)) out.push("OFFER's hint is not its description");
   // (A short phone's is read by a screen reader only.)
   if (hint && getComputedStyle(hint).clipPath === "none" && rect(hint).top < rect(offer).bottom) out.push("OFFER's hint is not under the pads");
   const wander = document.querySelector(".pf-pads .pf-wander");
@@ -203,7 +203,7 @@ const WELL = ({ minWell, minFace, short }) => {
       if (lines > 2 && e.textContent.trim()) out.push(`${q} takes ${lines} lines`);
     };
     said(".pf-status", /controls reach this patch/);
-    said(".pf-pad-hint", /^then peek, take or pass$/);
+    said(".pf-pad-hint", /^then take or pass$/);
   }
   const well = document.querySelector(".pf-well").getBoundingClientRect();
   const face = document.querySelector(".pf-faces > .pf-face img.face, .pf-faces > .pf-face canvas");
@@ -499,7 +499,7 @@ const FACES = () => {
 };
 /** What is wrong with B's line when a module, the one it became and the next
  *  change's first word are in it (173 px: B's column is 100 to 140): cut, or
- *  past the well or over BLEND. */
+ *  past the well or over the switch. */
 const CHANGE_CUT = () => {
   const line = document.querySelector(".pf-offer-line");
   const was = line.textContent;
@@ -512,7 +512,7 @@ const CHANGE_CUT = () => {
   const out = [
     ...(line.scrollHeight > line.clientHeight + 1 || line.scrollWidth > line.clientWidth + 1 ? ["cut"] : []),
     ...(t.left < well.left || t.right > well.right ? ["past the well"] : []),
-    ...(t.bottom > blend.top + 1 ? ["over BLEND"] : []),
+    ...(t.bottom > blend.top + 1 ? ["over the switch"] : []),
   ];
   line.textContent = was;
   return out;

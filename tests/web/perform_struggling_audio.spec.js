@@ -1,7 +1,7 @@
 // The protections for a slow machine come on only when the audio is
 // struggling (#288): main reads how far the audio clock falls behind the
 // page's (`getOutputTimestamp`), and while it keeps falling behind it tells
-// the worklet (`strain`: an offer in B rests at BLEND's home) and, while
+// the worklet (`strain`: an offer in B rests while the switch is at Yours) and, while
 // notes sound, the engine worker (`make_room`, never answered: background
 // work steps aside). With headroom it says neither. This holds the page's
 // half, on an audio clock the spec writes: one that falls half a second

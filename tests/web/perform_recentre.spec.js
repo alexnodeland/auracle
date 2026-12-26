@@ -9,15 +9,16 @@
 // re-check leaves the controls where they are unless it wired them to
 // different knobs.
 //
-// Blend is the exception for a MIDI pot. When B empties (a pass, a Take),
-// Blend comes home and a pot on it is let go: it has to come back down through
-// home before it drives Blend again. It used to be re-anchored at home like a
+// Blend, the switch to the offer, is the exception for a MIDI pot. An offer
+// comes at Yours, and a pot left high by the one before is let go: it has to
+// come back down through Yours before it moves the switch again. It used to be re-anchored at home like a
 // re-centred control, so a pot left at 0.9 spread the whole blend over its
 // last tenth of travel, and the next nudge poured the next offer in.
 //
 // A MIDI device is stood in for by replacing navigator.requestMIDIAccess
 // before the app runs, with one input the spec sends control changes from.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { holdOffers, landOffer, saysOf } = require("./offer_page");
 
 const FAKE_MIDI = `(() => {
   const input = { id: "pw", name: "Test pot", manufacturer: "", state: "connected", onmidimessage: null };
@@ -115,40 +116,35 @@ test("a re-centred control glides home with a fading ghost, and a background re-
   }
 });
 
-test("a pot on Blend is let go when Blend comes home, and takes it again from home", async ({ page, app }) => {
+test("a pot on Blend is let go when an offer goes, and takes the next one's switch again from Yours", async ({ page, app }) => {
+  await holdOffers(page, app);
   await boot(page, app, { midi: true });
   await app.openOnPerform("Glass Pad");
-  const OFFER_MS = await app.offerBudget({ waits: 1 });
-  await page.locator("[data-pad]", { hasText: "Offer" }).click();
-  await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
+  await landOffer(page, app);
   // CC 20 learned onto Blend (the seventh row of the MIDI panel).
   await page.locator("#midi-ind").click();
   await page.locator("#midi-panel .midi-row").nth(6).locator("button", { hasText: "learn" }).click();
   await page.evaluate(() => window.__cc(20, 0));
   await expect(page.locator("#midi-panel .midi-row").nth(6)).toContainText("CC 20");
   await page.locator("#midi-ind").click();
-  const blend = page.locator('.pf-blend[data-i="6"] input');
-  const at = async () => Number(await blend.getAttribute("aria-valuenow"));
-  // The pot picks Blend up at home and turns it most of the way to the offer.
-  for (const v of [2, 20, 45, 70, 95, 115]) await page.evaluate((v) => window.__cc(20, v), v);
-  expect(await at()).toBeCloseTo(115 / 127, 2);
-  // Next passes on B: B empties and Blend comes home.
-  await page.locator("[data-pad]", { hasText: "Next" }).click();
-  await expect(blend).toHaveAttribute("aria-valuenow", "0.00", { timeout: 2_000 });
-  // The pot, still near the top, is let go: nudging it on does nothing.
-  const up = [];
-  for (const v of [117, 120, 124, 127]) {
-    await page.evaluate((v) => window.__cc(20, v), v);
-    up.push(await at());
-  }
-  console.log(`Blend under the pot's last steps after coming home: ${up.join(", ")}`);
-  expect(up).toEqual([0, 0, 0, 0]);
-  // Brought back down through home, it takes Blend again and follows.
-  for (const v of [90, 50, 10]) await page.evaluate((v) => window.__cc(20, v), v);
-  expect(await at()).toBe(0);
-  await page.evaluate(() => window.__cc(20, 2));
-  await page.evaluate(() => window.__cc(20, 40));
-  expect(await at()).toBeCloseTo(40 / 127, 2);
+  const turn = (...values) => page.evaluate((all) => all.forEach((v) => window.__cc(20, v)), values);
+  // The pot picks the switch up at Yours and turns it most of the way over.
+  await turn(2, 20, 45, 70, 95, 115);
+  await expect(saysOf(page)).toHaveText("91%");
+  await page.locator("[data-pad=pass]").click();
+  await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
+  // The next one comes at Yours, and the pot, still near the top, is let go:
+  // nudging it on does nothing.
+  await landOffer(page, app);
+  await turn(117, 120, 124, 127);
+  await app.quiet(300);
+  await expect(saysOf(page)).toHaveText("Yours");
+  // Brought back down through Yours, it takes the switch again and follows.
+  await turn(90, 50, 10);
+  await app.quiet(300);
+  await expect(saysOf(page)).toHaveText("Yours");
+  await turn(2, 51);
+  await expect(saysOf(page)).toHaveText("40%");
 });
 
 // A wiring that lands never moves a control under the hand (#304): a control
@@ -305,6 +301,7 @@ for (const [name, hand] of Object.entries(HANDS)) {
 // until 1.5 s had passed. Read on the page: from the press until the app's
 // own `perform-wired` mark, the status line never says it waits.
 test("a sound opened just after a pad press plays its kept wiring at once", { tag: "@slow" }, async ({ page, app }) => {
+  await holdOffers(page, app); // the pad is OFFER: what it asks for is not this's
   await boot(page, app);
   await app.openOnPerform("First Bass");
   await page.locator(".bank-item", { hasText: "Glass Pad" }).first().waitFor();
@@ -312,7 +309,7 @@ test("a sound opened just after a pad press plays its kept wiring at once", { ta
     const status = document.querySelector(".pf-status");
     window.__said = [];
     new MutationObserver(() => window.__said.push(status.textContent)).observe(status, { childList: true, subtree: true, characterData: true });
-    const b = [...document.querySelectorAll("[data-pad]")].find((p) => /Peek/.test(p.textContent));
+    const b = [...document.querySelectorAll("[data-pad]")].find((p) => /Offer/.test(p.textContent));
     b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
     const t = performance.now();

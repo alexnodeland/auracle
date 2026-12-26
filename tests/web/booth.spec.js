@@ -26,8 +26,9 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
   await expect(page.locator("#booth-attract")).toHaveClass(/hidden/, { timeout: 5000 });
   // Given the time to, nothing it did is counted as a pick.
   await app.quiet();
-  // Blend (the slider in the well) and Wander (at the start of the pads) home.
-  await expect(page.locator('.pf-blend[data-i="6"] input')).toHaveAttribute("aria-valuenow", "0.00");
+  // Blend at Yours, with no offer up, and Wander (at the start of the pads)
+  // home.
+  await expect(page.locator("#view-perform .blend input")).toHaveValue("0");
   await expect(page.locator('.pf-knob[data-i="7"]')).toHaveAttribute("aria-valuenow", "0.00");
   expect(await page.locator("#duel-count").textContent()).toBe(picks);
   // Nor was one on its way: no pick was sent to the engine, from EVOLVE's

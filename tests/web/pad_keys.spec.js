@@ -3,7 +3,8 @@
 // ANOTHER PAIR in EVOLVE.
 //
 // - N asks for an offer, and with one in B it passes on it and asks again.
-//   B held is PEEK held (the pad pressed while the key is down). ⇧↵ takes B.
+//   B held goes to the offer, and let go comes back to where the switch
+//   between the two was. ⇧↵ takes B.
 // - ↵ keeps only when no control has focus: with a dial focused it is the
 //   dial's own (its long-press sweep), and nothing is kept. ⇧⌫ goes back. With
 //   the sound at home, each says there is nothing to do.
@@ -12,6 +13,7 @@
 //
 // The offers asked for are read through the fixture's tap.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { blendOf, saysOf } = require("./offer_page");
 
 const blur = (page) => page.evaluate(() => document.activeElement?.blur());
 // The offers a press or a key asks for (not a spare grown in the background).
@@ -28,16 +30,17 @@ async function drag(page, loc, dy) {
   await page.mouse.up();
 }
 
-/** Slide Blend, under the faces, most of the way to B with the mouse. */
+/** Slide the switch, under the faces, most of the way to B with the mouse. */
 async function slideBlend(page) {
-  const b = await page.locator(".pf-blend input").boundingBox();
-  await page.mouse.move(b.x + 2, b.y + b.height / 2);
+  const b = await blendOf(page).boundingBox();
+  await page.mouse.move(b.x + 20, b.y + b.height / 2);
   await page.mouse.down();
-  await page.mouse.move(b.x + b.width * 0.8, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.move(b.x + b.width * 0.7, b.y + b.height / 2, { steps: 8 });
   await page.mouse.up();
+  await expect(saysOf(page)).toHaveText(/^[5-9]\d%$/);
 }
 
-test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ takes, after Blend too", { tag: "@slow" }, async ({ page, app }) => {
+test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ takes, after a slide too", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 2 });
@@ -46,27 +49,27 @@ test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ t
   await expect.poll(() => offersAsked(app)).toBe(n0 + 1);
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
-  // Blend slid with the mouse, then B held is PEEK held; let go, it is up.
+  // The switch slid with the mouse, then B held is all of the offer; let go,
+  // it is where the slide left it.
   await slideBlend(page);
-  expect(Number(await page.locator(".pf-blend input").getAttribute("aria-valuenow"))).toBeGreaterThan(0.3);
-  const peekPad = page.locator("[data-pad]", { hasText: "Peek" });
+  const slid = await saysOf(page).textContent();
   await page.keyboard.down("b");
-  await expect(peekPad).toHaveClass(/\bdown\b/);
+  await expect(saysOf(page)).toHaveText("Offer");
   await page.keyboard.up("b");
-  await expect(peekPad).not.toHaveClass(/\bdown\b/);
-  // With Blend focused from the keyboard (a range is a control, not a text
+  await expect(saysOf(page)).toHaveText(slid);
+  // With the switch focused from the keyboard (a range is a control, not a text
   // field), N is still Next: a pass on B (unheard, so not counted) and
   // another offer.
-  await page.locator(".pf-blend input").focus();
+  await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("n");
   await expect(page.locator("#toasts")).toContainText("Skipped B.");
   await expect.poll(() => offersAsked(app)).toBe(n0 + 2);
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  // Blend slid again with the mouse (which leaves no focus), and focused from
+  // Slid again with the mouse (which leaves no focus), and focused from
   // the keyboard too: ⇧↵ takes either way, and the sound in hand is the offer.
   await slideBlend(page);
   expect(await page.evaluate(() => document.activeElement === document.body), "a slide leaves no focus").toBe(true);
-  await page.locator(".pf-blend input").focus();
+  await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("Shift+Enter");
   await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 60_000 });
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
@@ -121,13 +124,15 @@ test("the pad keys yield to a text field and a modal, the note keys still play, 
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const n0 = await offersAsked(app);
-  // Typed into Find a sound: letters, not an offer or a peek.
+  // Typed into Find a sound: letters, not an offer asked for (n), nor one asked
+  // after (b, which says so with none up).
+  const t0 = await app.toastMark();
   const find = page.locator("#bank-find");
   await find.click();
   await page.keyboard.type("nb");
   await expect(find).toHaveValue("nb");
+  expect((await app.toasts(t0)).filter((t) => /offer/i.test(t))).toEqual([]);
   await find.fill("");
-  await expect(page.locator("[data-pad]", { hasText: "Peek" })).not.toHaveClass(/\bdown\b/);
   // Under ⌘K's list (a modal, opened here by ?): nothing either; the n is
   // the list's field's.
   await blur(page);

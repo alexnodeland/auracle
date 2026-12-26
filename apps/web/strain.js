@@ -2,10 +2,10 @@
 // short of the audio thread's time: the output underruns, which is heard as
 // a crackle, and the audio clock falls behind the page's. Only while it does
 // does the instrument protect the audio: an offer in PERFORM's B rests at
-// BLEND's home instead of rendering, and the engine's and the farm's
+// Yours instead of rendering, and the engine's and the farm's
 // background work makes room while notes sound (main.js `strainChanged`). On
-// a machine with headroom neither happens: B renders always, so PEEK and
-// BLEND are heard at the next quantum, and nothing waits on playing.
+// a machine with headroom neither happens: B renders always, so a held
+// B and the switch are heard at the next quantum, and nothing waits on playing.
 //
 // Pure: main.js samples the audio context every `STRAIN_TICK_MS` and hands
 // each sample here; tests/strain.test.mjs holds the rule on samples it

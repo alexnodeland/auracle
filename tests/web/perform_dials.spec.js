@@ -23,7 +23,7 @@
 //   Firefox, made focus a script gives count as the keyboard's: the ring
 //   came up under the mouse). A dial reached with Tab still shows it, and
 //   its arrows still turn it.
-// - PEEK and TAKE pressed (by their keys: the pads wait, dashed) while an
+// - B held and TAKE pressed (by its key: the pad waits, dashed) while an
 //   offer grows say it is still growing, not "Nothing offered yet", and the
 //   toasts go as it lands. B held until the offer lands plays it at once,
 //   all of B; TAKE pressed while it grew takes nothing. Every offer is kept
@@ -287,7 +287,7 @@ test("a dial or the XY pad pressed with the mouse shows no focus ring, and a dia
   await expect(dial).toHaveCSS("outline-style", "solid");
 });
 
-test("PEEK and TAKE pressed while an offer grows say it is growing until it lands, B held until then plays all of it, and TAKE takes nothing", async ({ page, app }) => {
+test("B held and TAKE pressed while an offer grows say it is growing until it lands, B held until then plays all of it, and TAKE takes nothing", async ({ page, app }) => {
   // What B is told to play at, each time (the worklet's `b_mix`), and the
   // toasts on screen the moment B holds the offer (read after the task that
   // put it there, so a toast that task took down is gone).
@@ -312,9 +312,9 @@ test("PEEK and TAKE pressed while an offer grows say it is growing until it land
   const b = page.locator(".pf-offer");
   await expect(b).toContainText("growing an offer…");
   const t0 = await app.toastMark();
-  // PEEK held (its key: the pad waits, dashed), then TAKE.
+  // B held, then TAKE (by its key: the pad waits, dashed).
   await page.keyboard.down("b");
-  await app.toast("Still growing an offer. Keep holding Peek to hear it as it lands.", { since: t0 });
+  await app.toast("Still growing an offer. Keep holding B to hear it as it lands.", { since: t0 });
   await page.keyboard.press("Shift+Enter");
   await app.toast("Still growing an offer. Take it once it’s in B.", { since: t0 });
   const said = await app.toasts(t0);
@@ -329,15 +329,15 @@ test("PEEK and TAKE pressed while an offer grows say it is growing until it land
   await expect(b).toHaveClass(/\bready\b/);
   // The toasts said B was growing: they went as it landed, not when their
   // window ran out (4.2 s on, beside the offer B showed). This reads the one
-  // on screen (TAKE's, which took the floor); PEEK's, waiting behind it, is
+  // on screen (TAKE's, which took the floor); the held B's, waiting behind it, is
   // taken out of the queue by the same drop, which toasts.test.mjs holds
   // ("drop: a toast taken back goes at once").
   const asItLanded = await page.evaluate(() => window.__toastsAsBLanded);
   expect(asItLanded, "the toasts on screen as B landed").not.toBeNull();
   expect(asItLanded.filter((t) => /Still growing/.test(t)), "a toast still saying B is growing as it lands").toEqual([]);
-  await expect.poll(lastMix, { message: "B is all of what is heard while PEEK is held" }).toBe(1);
+  await expect.poll(lastMix, { message: "the offer is all of what is heard while B is held" }).toBe(1);
   await page.keyboard.up("b");
-  await expect.poll(lastMix, { message: "let go, B goes back to Blend's home" }).toBe(0);
+  await expect.poll(lastMix, { message: "let go, it is back at Yours" }).toBe(0);
   // TAKE pressed while it grew took nothing: B is still in B.
   await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
   await expect(b).toHaveClass(/\bready\b/);

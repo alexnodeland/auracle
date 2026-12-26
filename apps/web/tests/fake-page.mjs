@@ -59,6 +59,7 @@ class FakeElement extends EventTarget {
   querySelectorAll(selector) { return this.children.flatMap((c) => [...(matches(c, selector) ? [c] : []), ...c.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
   focus() { this.page.activeElement = this; }
+  setPointerCapture() {} // a test sends a pointer's events where they belong itself
   blur() { this.page.activeElement = this.page.body; }
   get ownerDocument() { return this.page; }
   getClientRects() { return this.isConnected && !this.classList.contains("hidden") ? [this.getBoundingClientRect()] : []; }

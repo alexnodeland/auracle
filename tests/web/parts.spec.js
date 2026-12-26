@@ -44,7 +44,7 @@ const PHONES = [[402, 725], [375, 547], [874, 330], [667, 331]];
 // a field can have none.
 const PAINTED = {
   button: [36], "small button": [28], "text button": [28], close: [28], "round button": [36], "filled button": [36], capsule: [36], "part of a capsule": [34], running: [36],
-  "segmented switch": [36], half: [28], "bar of places": [36], place: [28], "on/off switch": [24], field: [36], row: [36],
+  "segmented switch": [36], blend: [36], half: [28], "bar of places": [36], place: [28], "on/off switch": [24], field: [36], row: [36],
 };
 const PAINTED_TOUCH = { ...PAINTED, field: [44], row: [44] };
 // A sheet has a handle where it comes up from the bottom.
@@ -53,7 +53,7 @@ const PAINTED_UPRIGHT = { ...PAINTED_TOUCH, handle: [24] };
 /** What the tests read, put in the page before it loads. */
 const READERS = () => {
   const KINDS = [
-    ["half", ".segment button"], ["place", ".places button"], ["segmented switch", ".segment"], ["bar of places", ".places"],
+    ["half", ".segment button"], ["place", ".places button"], ["segmented switch", ".segment"], ["blend", ".blend"], ["bar of places", ".places"],
     ["part of a capsule", "div.capsule > button"], ["capsule", ".capsule"], ["running", ".running, div.running > .stop"], ["text button", ".btn.text"], ["close", ".btn.close"], ["small button", ".btn.small"], ["round button", ".btn.round"],
     ["filled button", ".btn.go"], ["button", ".btn"], ["on/off switch", ".toggle-in"], ["field", ".field"], ["row", ".row"], ["handle", ".grab"],
   ];
@@ -191,6 +191,7 @@ const READERS = () => {
     const told = {
       "a pressed half": ['.segment button[aria-pressed="true"]', '.segment button[aria-pressed="false"]'],
       "the place you are at": ['.places button[aria-current="location"]', ".places button:not([aria-current])"],
+      "the end the blend is at": ['.blend[data-at="yours"] .thumb', '.blend[data-at="between"] .thumb'],
       "a button that is on": ['.btn.round[aria-pressed="true"]', ".btn.round:not([aria-pressed])"],
       "a refused button": ['.btn[aria-disabled="true"]', ".btn:not([aria-disabled], .go, .round, .small, .text, .close)"],
       "a refused filled one": [".btn.go:disabled", ".btn.go:enabled"],
@@ -204,7 +205,7 @@ const READERS = () => {
       forced: matchMedia("(forced-colors: active)").matches,
       blurred: all().filter((e) => (css(e).backdropFilter || css(e).webkitBackdropFilter || "none") !== "none").length,
       byColorAlone: Object.entries(told).filter(([, [a, b]]) => shape(a) === shape(b)).map(([k]) => k),
-      unedged: all().filter((e) => e.matches(".btn, .segment, .places, .capsule, .running, .field, .toggle-in") && !parseFloat(css(e).borderTopWidth)).map(name),
+      unedged: all().filter((e) => e.matches(".btn, .segment, .blend, .places, .capsule, .running, .field, .toggle-in") && !parseFloat(css(e).borderTopWidth)).map(name),
     };
   };
 
@@ -234,7 +235,8 @@ const READERS = () => {
   /** The control the keyboard is on, whether that shows, and whether the
    *  page's header, or the window's end, covers it. */
   const focused = () => {
-    const e = document.activeElement, r = e.getBoundingClientRect(), s = css(e);
+    // The blend's own slider has the keyboard, under what is drawn and ringed.
+    const e = document.activeElement.closest(".blend") ?? document.activeElement, r = e.getBoundingClientRect(), s = css(e);
     const inTop = !!e.closest(".top");
     return {
       kind: e.matches(KINDS.map(([, q]) => q).join()) ? kind(e) : e.tagName,
@@ -483,7 +485,7 @@ test.describe("the keyboard", () => {
     const stops = await tabBack(page, browserName);
     expect(stops.at(-1).first, "back at the page's first control").toBe(true);
     const parts = stops.filter((s) => s.kind !== "DIALOG"); // a sheet that scrolls is a stop of its own in some browsers
-    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["button", "capsule", "close", "field", "filled button", "half", "on/off switch", "part of a capsule", "place", "round button", "row", "running", "small button", "text button"]);
+    expect([...new Set(parts.map((s) => s.kind))].sort()).toEqual(["blend", "button", "capsule", "close", "field", "filled button", "half", "on/off switch", "part of a capsule", "place", "round button", "row", "running", "small button", "text button"]);
     expect(parts.filter((s) => !s.ring), "no ring").toEqual([]);
     expect(parts.filter((s) => s.covered), "under the header, or past the window's end").toEqual([]);
   });
