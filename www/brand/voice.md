@@ -636,8 +636,8 @@ The check reads this list: the old spelling, and the one that replaces it. It
 reads every surface but the films, and leaves out what is written from them
 and the releases already out. A name inside a longer label passes with no
 exception to write: beside another word in capitals (EVOLVE POOL, NEW PATCH,
-PATCH · BASS), or beside a slash. A label that is a name alone doesn't pass, so
-say what it is ("the switch's other side").
+PATCH · BASS), or beside a slash, with no blank line between them. A label that
+is a name alone doesn't pass, so say what it is ("the switch's other side").
 
 ```names
 PERFORM | Perform
