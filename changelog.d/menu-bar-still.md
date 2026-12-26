@@ -29,7 +29,7 @@
   under the bar says the job's words and what it is, with STOP while the job
   can be stopped. A tap anywhere else, or Esc, closes it; Tab reaches the
   lamp, Enter opens it, and Tab past it closes it and goes on along the menu
-  bar. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ on
+  bar. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ in
   Patch, still stop it too. Nothing in the bar moves as the sheet opens or
   as a job starts or ends.
 - **The model view's tag no longer covers what's under it.** *What it
@@ -41,7 +41,7 @@
   Perform, where none of its lines has the room (on a small phone, or scrolled
   past them in a low window), the first steps' pill makes way for it, but
   never while it says its last line. Where nothing can make way, the tag isn't
-  shown and MODEL's light says the view is up: on Patch while the belief line,
-  which only this view shows, says what the model makes of the sound, on
-  Learning on a small phone on its side, and on Perform then, when the pill
+  shown and MODEL's light says the view is up: in Patch while the belief line,
+  which only this view shows, says what the model makes of the sound, in
+  Learning on a small phone on its side, and in Perform then, when the pill
   can't, or is gone.

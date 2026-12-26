@@ -98,7 +98,7 @@ To bring it back, or to move a taught model to another machine:
 While the file is read the job slot says *Opening auracle-profile.json…*,
 with the lamp lit (on a phone held upright, the lamp alone). Once it’s open, the model fits from the file: *Opened that taste file: 52
 picks, 4 stars, and 2 cuts. Redrawing your taste map…* Until that fit lands
-there is no guess yet, and [Taste](./views/taste.md) draws every glow as a
+there is no guess yet, and every glow in [Taste](./views/taste.md) is a
 dashed ring.
 
 ### A patch

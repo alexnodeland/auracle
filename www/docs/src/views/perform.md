@@ -414,7 +414,7 @@ after your hand rests, it is measured again, and the last figure stays,
 dimmed, under *measuring…* until the new one is drawn. A control placed from
 the palette and asked about before it has been measured says so, and answers
 once it has. <kbd>Esc</kbd>, the ×, a click
-elsewhere, a move to another place, or booth mode's attract puts it away. **HEAR IT**
+elsewhere, a move to Patch or to another place, or booth mode's attract puts it away. **HEAR IT**
 plays the long-press sweep. <kbd>Space</kbd> still plays the sound while it
 is open, after a click on one of its buttons too, and <kbd>?</kbd>
 answers for the control under the pointer, or one you reached with the
@@ -925,8 +925,8 @@ moment*, and a turn is a gesture, not a verdict.
 ```admonish info collapsible=true title="How it works: why both answers count"
 A log that recorded only takes would be the model hearing its own proposals
 agreed with. Answers enter the model exactly as Evolve’s picks do, tagged as
-offers, so Learning grades them as their own stream (*offers you took or
-passed*) beside the pairs it deals. If answers given mid-performance turn out
+offers, so in Learning they are graded as their own stream (*offers you took or
+passed*), beside the dealt pairs. If answers given mid-performance turn out
 less reliable than dealt ones, that is where it will show.
 ```
 

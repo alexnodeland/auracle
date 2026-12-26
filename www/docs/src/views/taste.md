@@ -127,7 +127,7 @@ the last 200 moments and is saved with your session; a reset clears it.
 
 ## A pick, drawn as what it teaches
 
-When you pick between two sounds, Taste draws an arrow from the sound you
+When you pick between two sounds, an arrow is drawn in Taste from the sound you
 passed to the sound you picked, and every glow on the map moves at once.
 
 Every glow moves because a pick is not only about the two sounds you heard.
@@ -188,6 +188,6 @@ In Taste, [⌘K’s list](../levels.md#k-find-anything) starts with THIS PLACE:
 - Open a big, bright dot: a sound the model guesses you’d like but isn’t sure
   of.
 - Make a pick in Evolve, then open Taste, and watch which way the glows move.
-- [Learning](./learning.md) shows what it weighs to make those guesses, and
+- In [Learning](./learning.md) you see what it weighs to make those guesses, and
   [Reading what it learned](../reading-the-model.md) has the habits that keep
   you from over-reading it.

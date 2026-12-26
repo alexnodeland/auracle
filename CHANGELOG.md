@@ -423,7 +423,7 @@ written before that folder existed.
   one offer had got when another began no longer changes what either finds.
   They are the same kind of walk on the same target as before.
 
-### Added: Patch builds from nothing, guesses the next module, and lights each cable by its level
+### Added: build a patch from nothing in Patch, with the next module guessed and each cable lit by its level
 
 - **NEW PATCH** empties the sound you're playing down to its amp envelope, so
   you can build one module at a time. It is named *New patch*, its caption
@@ -452,7 +452,7 @@ written before that folder existed.
   each knob as a wide slider with − and + steps, each named setting as its
   choices, and REMOVE MODULE at its foot.
 
-### Changed: Taste draws each pick, and Learning is the model room
+### Changed: each pick is drawn in Taste, and Learning is the model room
 
 - **A pick draws as an arrow on Taste's map, and every glow moves with
   it.** The map changed only when the model fitted again, every sixth pick,

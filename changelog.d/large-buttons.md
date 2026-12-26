@@ -5,7 +5,7 @@
   face with a hard shadow. They are flat and round-ended now. A finger still
   has 44 px to press each one, and no two share any of it.
 - **One button on a screen is filled amber:** the one the model works on next.
-  That is *OFFER* at Perform, *EVOLVE FROM THIS* at Patch, *EVOLVE POOL* at
+  That is *OFFER* in Perform, *EVOLVE FROM THIS* in Patch, *EVOLVE POOL* in
   Evolve, and *TEACH IT* once you have picked three sounds. The two *PICK*s are
   drawn alike, so neither leans on your answer.
 - **You can tell a button's state without its color.** What plays or is on has

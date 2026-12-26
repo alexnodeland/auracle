@@ -38,9 +38,8 @@ you can turn, rewire, and lock, live while you edit it.</figcaption>
   plays. There is no crossover: every child grows from one seed.
 - **It learns your taste, and says how sure it is.** Your taste can have
   several sides, each a *style*, so you can like unrelated sounds at once.
-  Before every pick it guesses which you’ll pick, and
-  [Learning](./views/learning.md#its-forecasts) grades those
-  guesses.
+  Before every pick it guesses which you’ll pick, and those guesses are
+  graded in [Learning](./views/learning.md#its-forecasts).
 - **New sounds grow toward you.** What the model learns shapes where breeding
   steps, not only what it keeps. Lock the parts you love, and breeding leaves
   them alone.

@@ -63,7 +63,7 @@
   *←* and *N*. A keyboard you connect still works them
   (`shell_phone.spec.js`, #529).
 
-### Fixed: Learning fits a phone on its side, and takes a finger
+### Fixed: the Learning panel fits a phone on its side, and takes a finger
 
 - **Learning's panel is as wide as the screen on a phone on its side.** It
   took less than half of it, with the map in it about 70 px tall, and 13 with

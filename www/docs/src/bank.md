@@ -32,12 +32,12 @@ reads **+12** beside its count.
 The **?** at the end of the find row walks you through the three tabs and
 what a generation is, starting at the tab you’re on.
 
-On a window under 1000 px wide the bank is not on the left: the button of
-three lines, at the start of the header, opens it as a sheet (from the left, or
-on a phone held upright from the bottom). A sound chosen in it opens and the
-sheet goes; a row's **▶**, **★**, save and cut leave it up. A tap beside it,
-<kbd>Esc</kbd>, that button again, or on a phone its handle pulled down, puts it
-away.
+On a window under 1000 px wide the bank is not on the left: the button of three
+lines, at the start of the header, opens it as a sheet from the left. On a phone
+held upright that button is at the foot, before the places, and the sheet comes
+from the bottom. A sound chosen in it opens and the sheet goes; a row's **▶**,
+**★**, save and cut leave it up. A tap beside it, <kbd>Esc</kbd>, that button
+again, or on a phone its handle pulled down, puts it away.
 
 ## Find a sound
 

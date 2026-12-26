@@ -1,6 +1,6 @@
 ### Changed: LOCK KNOBS, then ⚡, keeps your sound and adds movement
 
-- **With every knob locked on Patch, ⚡ EVOLVE FROM THIS used to hand you the
+- **With every knob locked in Patch, ⚡ EVOLVE FROM THIS used to hand you the
   same sound again.** From a preset, about nine walks in ten changed nothing you
   could hear. Now it keeps every module and every locked knob, and looks for
   something to add that moves the sound, such as an LFO in an empty modulation

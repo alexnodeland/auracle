@@ -1,8 +1,8 @@
 ### Changed: The text buttons are smaller, and every panel closes with the same ×
 
-- **The buttons that are only words** (*HOW IT WORKS* and *ARRANGE* at Perform;
+- **The buttons that are only words** (*HOW IT WORKS* and *ARRANGE* in Perform;
   *ADD MODULE*, *NEW PATCH*, *FIT*, *MAP*, *CHAIN*, *TEACH* and the edit bar's
-  two at Patch; *WHAT EACH GENERATION DID* at Evolve; *THE MATH* at Learning)
+  two in Patch; *WHAT EACH GENERATION DID* in Evolve; *THE MATH* in Learning)
   are drawn one way and one size, 28 px tall where a touch screen drew most of
   them 40 or 44. The ones that unfold something where they stand share one
   small arrow, and one that can't be pressed now has a dashed edge.

@@ -1,4 +1,4 @@
-### Fixed: Patch reads at its fit on every screen, a phone's included
+### Fixed: in Patch, a big patch reads at its fit on every screen, a phone's included
 
 - **A big patch opens at a size you can read, and the rest is a swipe
   away.** The camera used to shrink the whole patch into the well whatever
