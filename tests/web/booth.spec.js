@@ -26,7 +26,7 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
   await expect(page.locator("#booth-attract")).toHaveClass(/hidden/, { timeout: 5000 });
   // Given the time to, nothing it did is counted as a pick.
   await app.quiet();
-  // Blend at Yours, with no offer up, and Wander (at the start of the pads)
+  // Blend at Yours, with no offer up, and Wander (the last of the dials)
   // home.
   await expect(page.locator("#view-perform .blend input")).toHaveValue("0");
   await expect(page.locator('.pf-knob[data-i="7"]')).toHaveAttribute("aria-valuenow", "0.00");
