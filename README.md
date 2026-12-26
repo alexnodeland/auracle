@@ -179,7 +179,7 @@ it keeps what you teach it, across sessions, and breeds toward it.
   included, where it bends pitch.
 - **Modulation chains.** A cable can carry `s&h rand → quantize → slew` before
   it reaches a cutoff, with a depth bound so the grammar's parsimony still
-  applies. PATCH's catalog shows what each module does to a signal, where it can
+  applies. Patch's catalog shows what each module does to a signal, where it can
   go, and, only where the evidence supports it (under the model view), what the
   model has learned about it.
 
@@ -198,7 +198,7 @@ it keeps what you teach it, across sessions, and breeds toward it.
   local Metropolis–Hastings walk from each of the sounds it rates highest, on
   the Boltzmann target (the pool moves uphill on `π_β`; it is not sampled from
   it), with the grammar's proposal weights tilted by what it has learned about
-  structure. Lock what you love in PATCH, and ⚡ EVOLVE FROM THIS walks
+  structure. Lock what you love in Patch, and ⚡ EVOLVE FROM THIS walks
   everything else.
 - **It keeps your session.** The whole session (the bank, names, the taste log,
   lineage, and style names) saves itself to IndexedDB. Taste profiles and
@@ -210,12 +210,12 @@ it keeps what you teach it, across sessions, and breeds toward it.
 
 <table>
 <tr>
-<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/perform.html"><img src="www/landing/assets/screens/perform.webp" alt="PERFORM: the sound you're playing, with its controls"></a><br><sub><b>PERFORM</b>: play the sound, turn it, and take or pass on what it offers</sub></td>
-<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/play.html"><img src="www/landing/assets/screens/play.webp" alt="PATCH: the sound's modules and cables in the rack"></a><br><sub><b>PATCH</b>: open the sound, every module, knob, and cable</sub></td>
+<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/perform.html"><img src="www/landing/assets/screens/perform.webp" alt="Perform: the sound you're playing, with its controls"></a><br><sub><b>Perform</b>: play the sound, turn it, and take or pass on what it offers</sub></td>
+<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/play.html"><img src="www/landing/assets/screens/play.webp" alt="Patch: the sound's modules and cables in the rack"></a><br><sub><b>Patch</b>: open the sound, every module, knob, and cable</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/evolve.html"><img src="www/landing/assets/screens/evolve.webp" alt="EVOLVE: two sounds side by side"></a><br><sub><b>EVOLVE</b>: pick between two sounds, and breed the pool</sub></td>
-<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/taste.html"><img src="www/landing/assets/screens/taste-map.webp" alt="TASTE: every sound placed on a map of what the model learned"></a><br><sub><b>TASTE</b>: see what it learned, and every sound among all sounds</sub></td>
+<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/evolve.html"><img src="www/landing/assets/screens/evolve.webp" alt="Evolve: two sounds side by side"></a><br><sub><b>Evolve</b>: pick between two sounds, and breed the pool</sub></td>
+<td width="50%"><a href="https://auracle.alexnodeland.com/docs/views/taste.html"><img src="www/landing/assets/screens/taste-map.webp" alt="Taste: every sound placed on a map of what the model learned"></a><br><sub><b>Taste</b>: see what it learned, and every sound among all sounds</sub></td>
 </tr>
 </table>
 
@@ -267,7 +267,7 @@ flowchart LR
 | `auracle-taste` | The max-of-experts utility, three likelihoods, recency weighting, the MCMC posterior, label alignment, and portable profiles |
 | `auracle-session` | The two-loop engine: the pool, dealing pairs (at random by default; BALD selectable), locked refinement, taste-tilted proposals, and session persistence |
 | `auracle-wasm` | `WasmEngine` (the worker's engine) and `LivePoly` (the worklet's instrument) |
-| `apps/web` | The instrument: PERFORM, PATCH, EVOLVE, TASTE and LEARNING as levels of one space, the bank, the keyboard dock, and MIDI |
+| `apps/web` | The instrument: Perform, Patch, Evolve, Taste and Learning as levels of one space, the bank, the keyboard dock, and MIDI |
 
 Auracle builds on [`quiver-dsp`](https://crates.io/crates/quiver-dsp)
 (patch-graph DSP), [`fugue-ppl`](https://crates.io/crates/fugue-ppl), and

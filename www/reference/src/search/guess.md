@@ -6,7 +6,7 @@ output, in the structural design's order, scores each by the posterior's
 draws of what it adds, and leads with the one whose lower bound is
 highest.</p>
 
-PATCH starts from nothing and grows a module at a time. The guess is the
+Patch starts from nothing and grows a module at a time. The guess is the
 model's answer to "what next?": GUESS · FILTER at the output, with its reason
 in the model's italic. It lives in `auracle_session::guess` and reaches the
 browser as `guess_plan`, `guess_rank`, `guess_skip` and `guess_take` on
@@ -34,7 +34,7 @@ measured (three of them in the table below) have 20 to 30 such candidates,
 and an empty patch has six. A deeper wire is ranked only when asked for by
 its module's key (`at`); the note found that deeper sockets add
 candidates the model rates highly by extrapolating, not ones a listener
-likes more, so the guess PATCH shows unasked looks at the output, and a
+likes more, so the guess Patch shows unasked looks at the output, and a
 deeper place is ranked only when the player asks *what goes here?* of a
 module (its ⋯, or <kbd>Q</kbd>).
 
@@ -122,7 +122,7 @@ A guess's reason is the largest part of its gain under the style most
 responsible for its sound, with $\Delta z = z_c - z_p$ and that style's
 posterior mean $\bar\theta$ (`GuessWhy::part`). The parts considered are:
 
-- each of PERFORM's six [named directions](./perform.md#a-named-control-is-a-direction)
+- each of Perform's six [named directions](./perform.md#a-named-control-is-a-direction)
   $\hat e$: the gain's projection on it, $(\bar\theta^\top \hat e)(\hat e^\top
   \Delta z)$, named by the end word the guess moves toward ("it moves toward
   dark"). The projection is positive only when the move and the lean point
@@ -224,7 +224,7 @@ failed. A taken guess is `edit_structure` with the guess attached
 
 PATCH (`apps/web/patch.js`) asks for a guess once the bench has settled after
 an open or a structural edit, after each refit, and after a skip, only while
-PATCH is in sight, and never after a knob turn alone. A ranking made on a
+Patch is in sight, and never after a knob turn alone. A ranking made on a
 structure the bench has since left is dropped and asked again. It shows the
 first guess of the ranking:
 

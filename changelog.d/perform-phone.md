@@ -1,4 +1,4 @@
-### Fixed: PERFORM on a phone keeps its well, and its controls hold still
+### Fixed: Perform on a phone keeps its well, and its controls hold still
 
 - **On a small phone the sound's face is back, and what to do stays.** At
   375 × 667 (an iPhone SE) the well holding the sound's face shrank to a
@@ -12,7 +12,7 @@
   peek, take or pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
   first steps' pill up, a face 54 pixels tall, and 144 once the pill has
   gone, a face of 102.
-- **PERFORM holds together inside a browser's bars.** Safari leaves an
+- **Perform holds together inside a browser's bars.** Safari leaves an
   iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
   SE the well was a strip 12 pixels tall and the first steps' pill stood over
   **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
@@ -84,22 +84,22 @@
   sound.*), where the pane was blank.
 - **Two modules of a kind are numbered wherever a knob is named.** On a
   sound with two LFOs, a control's line and tooltip, B's line, a toast,
-  **UNDER THE HOOD** and PATCH's knobs said *LFO rate* for either. Now each
+  **UNDER THE HOOD** and Patch's knobs said *LFO rate* for either. Now each
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
   2 rate*), and has the same number in every place. The line under a control
   leaves the module out where the knob's own name is enough (*rate*).
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.
-- **Words on a narrow phone fit.** PERFORM's **under the hood** tab, cut by
+- **Words on a narrow phone fit.** Perform's **under the hood** tab, cut by
   two pixels at 375 wide, **HOW IT WORKS**, cut by the column's edge on a
   phone on its side (with a notch or without), the controls' names and each one's *listening…* there,
-  which ran into the next one's (from 660 pixels wide), and EVOLVE's **⇄ CIRCUIT**, a pixel past
+  which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ CIRCUIT**, a pixel past
   its box at 360, are whole (narrower still, its arrow and **↓ PATCH**'s
   stand over their words); *re-checking* no longer breaks at its hyphen; on a
   phone held upright, a tablet or a desk the *vel* tick stands clear of
-  BRIGHT's dial; and EVOLVE's *◇ random pair · a fair test* breaks after
+  BRIGHT's dial; and Evolve's *◇ random pair · a fair test* breaks after
   its dot, never before it.
-- **The first steps' last line waits for you.** When the last of PERFORM's
-  first steps was done on another level (going to **TASTE**, or holding the
+- **The first steps' last line waits for you.** When the last of Perform's
+  first steps was done on another level (going to **Taste**, or holding the
   model view there), *That is the loop…* came and went while you were away,
-  or was never said. It now waits until you are back in PERFORM.
+  or was never said. It now waits until you are back in Perform.

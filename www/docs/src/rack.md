@@ -1,6 +1,6 @@
 # Reading and editing the rack
 
-<p class="lede">The rack in PATCH's well is the patch itself, in signal order.
+<p class="lede">The rack in Patch's well is the patch itself, in signal order.
 This page is about reading it, getting around it, turning its knobs, keeping an
 edit as a new sound, and locking what you like before you breed from it.</p>
 
@@ -58,7 +58,7 @@ everywhere in the instrument.
   pulses at its modulator’s rate, so you can see a 0.2 Hz sweep before you
   hear it, and it says how far and how fast it moves the knob: *depth 25% ·
   0.51 Hz*, the module's mod depth and the modulator's rate as they sound now,
-  **PERFORM**'s moves and **SYNC** included. A step sequencer's or a clocked
+  **Perform**'s moves and **SYNC** included. A step sequencer's or a clocked
   modulator's pulses once a step. Past
   three times a second it holds still and leaves the rate to the words, since
   faster flashing can be harmful. One from an envelope or a follower, which
@@ -119,7 +119,7 @@ leaves it where you put it; another sound opens where it starts.
 |---|---|
 | <kbd>←</kbd> / <kbd>→</kbd> | The next module in signal order (the model's guess is one of them) |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Into a module's modulators, and back out |
-| <kbd>Home</kbd> / <kbd>End</kbd> | The first module, and the last (the amp, at OUT); from anywhere in PATCH |
+| <kbd>Home</kbd> / <kbd>End</kbd> | The first module, and the last (the amp, at OUT); from anywhere in Patch |
 | <kbd>PageDown</kbd> / <kbd>PageUp</kbd> | The rest of its line in the readout, and back, where the line scrolls (under the model view, on a touch screen, and in a narrow window) |
 | <kbd>Enter</kbd> | Into the module's knobs (on the guess: add it) |
 | <kbd>F2</kbd>, or the menu key | Its [⋯ menu](#the--menu) |
@@ -145,7 +145,7 @@ sequencer’s bars are knobs too: press one where you want the step and drag
 ([the step sequencer](./wiring.md#the-step-sequencer)).
 
 A knob always shows the value you last set, and a mark where it was when the
-sound was kept, once you have turned it. Once you turn it here, PERFORM
+sound was kept, once you have turned it. Once you turn it here, Perform
 plays from your value too ([opening the
 circuit](./views/perform.md#opening-the-circuit)).
 
@@ -196,7 +196,7 @@ EVOLVE FROM THIS on an edited sound waits the same way, and says the same.
 - **SKIP COMPARING** keeps the edit as new and teaches nothing.
 - **PICK THE EDIT**, ticked before you press KEEP AS NEW, skips the card once:
   it keeps the edit as new and tells the model you’d pick it, without hearing
-  the two side by side. Then it unticks itself. [LEARNING’s forecasts](./views/learning.md#its-forecasts)
+  the two side by side. Then it unticks itself. [Learning’s forecasts](./views/learning.md#its-forecasts)
   grades the edits you heard and the ones you asserted apart.
 
 **⚡ EVOLVE FROM THIS** on an edited sound asks the same question before it
@@ -261,7 +261,7 @@ What each lock holds:
 
 With LOCK KNOBS and LOCK WIRING both pressed, nothing is left to change. To
 breed a few knobs and nothing else, press both, then unlock those knobs.
-PERFORM’s OFFER keeps to the same locks.
+Perform’s OFFER keeps to the same locks.
 
 When ⚡ finds nothing, or only a patch that plays exactly the same audio, it adds
 nothing to the bank and its toast says the sound *came back unchanged*. With

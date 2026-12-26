@@ -1,19 +1,19 @@
-# TASTE: the sound among all sounds
+# Taste: the sound among all sounds
 
-<p class="lede">TASTE is the map of your pool: every sound placed by how it
+<p class="lede">Taste is the map of your pool: every sound placed by how it
 sounds, with an amber glow for how much the model guesses you’d like it. Each
 pick draws as an arrow, and every glow moves with it.</p>
 
 <!-- film:view-taste --><!-- /film:view-taste -->
 
-TASTE only shows; nothing here changes the model. What it has learned in
+Taste only shows; nothing here changes the model. What it has learned in
 detail (the weights, which way liking rises, how its guesses have scored) is
-one level up, in [LEARNING](./learning.md).
+one level up, in [Learning](./learning.md).
 
-1. Make a few picks in [EVOLVE](./evolve.md). The glows light once the model
+1. Make a few picks in [Evolve](./evolve.md). The glows light once the model
    first fits: at the sixth pick, or right after the warm start.
-2. Go to **TASTE**: **Taste** in the bar, <kbd>⌥3</kbd>, or <kbd>⌥↑</kbd> from
-   PERFORM ([the levels](../levels.md)).
+2. Go to **Taste**: **Taste** in the bar, <kbd>⌥3</kbd>, or <kbd>⌥↑</kbd> from
+   Perform ([the levels](../levels.md)).
 3. Point at a sound to see its card, and click it to open it.
 
 On the way, the face of the sound you’re playing flies to its mark on the
@@ -33,14 +33,14 @@ fits your taste.*).
 | **Amber glow** | How much it guesses you’d like the sound: brighter and wider is more |
 | **The sound's mark** | Its [face](../faces.md), or a dot until the face arrives. The face of the sound you’re playing lights up while you play it |
 | **Mark size** | How unsure it is: bigger is less sure |
-| **Dashed ring** | No guess yet: before the first fit, and after you open a taste file until its fit lands, with **TASTE** on, every glow is a dashed ring |
+| **Dashed ring** | No guess yet: before the first fit, and after you open a taste file until its fit lands, with **Taste** on, every glow is a dashed ring |
 | **Green ring** | The sound you’re playing |
 | **Dotted ring** | A sound on its way to you, after a click, when it can’t play yet |
 
 The legend at the top right says which you are looking at: *it likes more*
 beside two glows, or *still a guess* beside a dashed ring.
 
-## SOUND and TASTE
+## SOUND and Taste
 
 The switch at the map’s top left chooses how the sounds are shown. No
 sound is drawn under it, or under the track along the map’s foot, so every
@@ -49,13 +49,13 @@ under the switch sits just below it or beside it.
 
 - **SOUND**, the default, shows the sounds as they are. Once the model has
   fitted, their glows show too; before that, there are none.
-- **TASTE** colors the map by what the model thinks you’d like: every sound
+- **Taste** colors the map by what the model thinks you’d like: every sound
   is dimmed by how little it is liked, so the ones it guesses you’d reach for
   stand out. Before the first fit it shows every glow as a dashed ring, a
   guess.
 
 Holding <kbd>⌥</kbd> for [the model view](../reading-the-model.md#the-model-view)
-switches the map to its **TASTE** side while you hold it (or while the
+switches the map to its **Taste** side while you hold it (or while the
 view is kept up), and back to where you left the switch when it goes. While the
 view is up the switch rests, dimmed, and its tooltip says why. On a touch
 screen, a long press on the map shows the model view while your finger stays
@@ -127,7 +127,7 @@ the last 200 moments and is saved with your session; a reset clears it.
 
 ## A pick, drawn as what it teaches
 
-When you pick between two sounds, TASTE draws an arrow from the sound you
+When you pick between two sounds, Taste draws an arrow from the sound you
 passed to the sound you picked, and every glow on the map moves at once.
 
 Every glow moves because a pick is not only about the two sounds you heard.
@@ -136,11 +136,11 @@ two, so its rating of every sound moves with it: the ones that differ the same
 way rise, and the ones that differ the other way fall.
 
 - **When.** The arrow appears when the pick reaches the model, as its
-  seven-second undo window closes. Picks you made while TASTE wasn’t showing
+  seven-second undo window closes. Picks you made while Taste wasn’t showing
   are drawn in turn when you open it, up to the last six.
 - **Stars and cuts** move the glows without an arrow: they rate one sound,
   not a direction between two.
-- **A PERFORM offer** you took or passed moves the glows too, but draws no
+- **A Perform offer** you took or passed moves the glows too, but draws no
   arrow: an offer never joins the pool, so it has no place on the map.
 
 The arrow stays a moment and goes. With reduced motion set on your system it
@@ -179,7 +179,7 @@ reply to the pick. The dot’s size is how far that rating could be off.
 
 ## In ⌘K
 
-At TASTE, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL:
+At Taste, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL:
 *Color by taste* (it says *on* while the map is colored by taste) and
 *Replay how your taste moved*, the track’s ▶.
 
@@ -187,7 +187,7 @@ At TASTE, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL:
 
 - Open a big, bright dot: a sound the model guesses you’d like but isn’t sure
   of.
-- Make a pick in EVOLVE, then open TASTE, and watch which way the glows move.
-- [LEARNING](./learning.md) shows what it weighs to make those guesses, and
+- Make a pick in Evolve, then open Taste, and watch which way the glows move.
+- [Learning](./learning.md) shows what it weighs to make those guesses, and
   [Reading what it learned](../reading-the-model.md) has the habits that keep
   you from over-reading it.

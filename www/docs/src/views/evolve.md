@@ -1,18 +1,18 @@
-# EVOLVE: breeding sounds you’d reach for
+# Evolve: breeding sounds you’d reach for
 
-<p class="lede">EVOLVE is where you teach the model and breed from what it
+<p class="lede">Evolve is where you teach the model and breed from what it
 learned. It plays you two sounds, you pick the one you’d reach for, and
 EVOLVE POOL grows new sounds toward your picks.</p>
 
 <!-- film:view-evolve --><!-- /film:view-evolve -->
 
-EVOLVE is [the level](../levels.md) beside PERFORM, and the middle place in the
+Evolve is [the level](../levels.md) beside Perform, and the middle place in the
 bar: **Evolve**, or <kbd>⌥2</kbd>, goes there from anywhere. Zooming from it is
-measured from PERFORM: <kbd>⌥↑</kbd> goes to TASTE, <kbd>⌥↓</kbd> to PATCH.
+measured from Perform: <kbd>⌥↑</kbd> goes to Taste, <kbd>⌥↓</kbd> to Patch.
 
 <figure>
-<img src="../img/evolve.webp" alt="EVOLVE: the question Pick the one you’d reach for, with six pips and a teaching line under it and a small TASTE map at its right; two cards, each with its sound’s face large in a well, its name, and PLAY and PICK; ANOTHER PAIR and EVOLVE POOL under them." loading="eager" width="1440" height="900">
-<figcaption><strong>EVOLVE.</strong> Two sounds and one question. The line
+<img src="../img/evolve.webp" alt="Evolve: the question Pick the one you’d reach for, with six pips and a teaching line under it and a small Taste map at its right; two cards, each with its sound’s face large in a well, its name, and PLAY and PICK; ANOTHER PAIR and EVOLVE POOL under them." loading="eager" width="1440" height="900">
+<figcaption><strong>Evolve.</strong> Two sounds and one question. The line
 under it counts down to the next refit; the small map shows the pair among
 every sound.</figcaption>
 </figure>
@@ -45,8 +45,8 @@ generation, not a preset or a patch file you open. So a pick on a whole pair
 counts, unless a generation ended in the moment the pair went up
 ([below](#breed-a-generation)).
 
-<kbd>⌘Z</kbd> in EVOLVE only ever takes back a pick or a cut. With none to
-take back it says *Nothing to undo here. PATCH edits undo in PATCH.*
+<kbd>⌘Z</kbd> in Evolve only ever takes back a pick or a cut. With none to
+take back it says *Nothing to undo here. Patch edits undo in Patch.*
 
 ## What you see
 
@@ -58,7 +58,7 @@ take what the words, the map and the foot leave, so **PLAY** and **PICK** are
 in sight. On a phone on its side under about 370 px tall (a small one, or a
 large one with the browser's bars showing) the faces keep a height of their
 own instead, and on one under about 330 px the foot's last line is a scroll
-away. **CIRCUIT** and **PATCH** are a row of their own at the top of each
+away. **CIRCUIT** and **Patch** are a row of their own at the top of each
 card's well, over the face rather than on it, and the foot reads one line
 each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
 what each generation did. On a phone on its side what the model guessed comes
@@ -76,9 +76,9 @@ card where it is. A long press on a card shows the model view while your
 finger stays down (as holding <kbd>⌥</kbd> does).
 
 **The head.** *Pick the one you’d reach for.*, with the six pips and the
-teaching line under it (below), and at its right a small [TASTE](./taste.md)
+teaching line under it (below), and at its right a small [Taste](./taste.md)
 map: every sound in the pool where the map puts it, with A and B ringed where
-they are on it. Click it to go to TASTE.
+they are on it. Click it to go to Taste.
 
 **The cards.** Each card is one sound: its [face](../faces.md), large, in a
 well, then its name, its family and blurb where it has them (a sound opened
@@ -90,7 +90,7 @@ its well and its **▶ PLAY** is dimmed; press it anyway and a dotted amber
 ring says your press was taken, and the phrase plays the moment the audio
 arrives. In the well’s corner, **⇄ CIRCUIT** flips the face to the patch’s
 modules (and back, **⇄ FACE**), and **↓ PATCH** opens the sound in
-[PATCH](./play.md) without picking, its face flying from the card to the
+[Patch](./play.md) without picking, its face flying from the card to the
 sound in hand in the header as you go. (On a phone held upright and under
 360 pixels wide, or with larger text, each arrow stands over its word.) Hold <kbd>⌥</kbd> for [the model
 view](../reading-the-model.md#the-model-view) and each card also shows the
@@ -110,7 +110,7 @@ the line says how far it is:
   Pick the one you’d reach for.*;
 - *● learning from your last 6 picks…* while the refit runs;
 - *● it just learned: see what changed ▸* when it lands. The link opens the
-  [TASTE](./taste.md) map, and the line says so until your next pick.
+  [Taste](./taste.md) map, and the line says so until your next pick.
 
 During a generation or a ⚡ walk the line reads *● it will learn from these 6
 when breeding finishes* instead, because a refit waits for them.
@@ -126,7 +126,7 @@ the model refits while the pair is up, the card’s guess is asked again.
 window has the width, *◇ random pair · a fair test* says that every pair is
 dealt at random from the pool. The model doesn’t choose what you hear, so
 every pick is a fair test of its guess.
-[its forecasts in LEARNING](./learning.md#its-forecasts) are graded on them all.
+[its forecasts in Learning](./learning.md#its-forecasts) are graded on them all.
 
 **EVOLVE POOL**, at the right under the cards, with **WHAT EACH GENERATION
 DID** under it. It’s the next section. Until your picks have taught the model
@@ -169,7 +169,7 @@ again or **ANOTHER PAIR** shows the same pairs, however fast their sounds
 arrived.
 
 Those renders wait behind what you ask for: a sound you open, a ▶ you press,
-and PERFORM’s offers and first measurements. When no pair is waiting (right
+and Perform’s offers and first measurements. When no pair is waiting (right
 after a cut, say), the cards dim, their buttons off, until the next is dealt.
 A deal that takes longer says why on the cards, for example *dealing: the
 engine is breeding (seed 4/10)*.
@@ -222,7 +222,7 @@ shows it at every level: the walks with the time left (*⚡ breeding 3/10 ·
 about 40 s*) and **Stop**, *⚡ 3/10* and **Stop** where the header has less
 room, or on a phone held upright ⚡ and **Stop**, where a tap on the sound’s
 name shows the words.
-**GENERATIONS**, at the top of EVOLVE beside its name, counts the generation
+**GENERATIONS**, at the top of Evolve beside its name, counts the generation
 once its first child lands. Hover **EVOLVE POOL** while it breeds and the bank marks this
 generation’s seeds, and **WILL BE REPLACED** on the sounds its end will
 replace so far, passing over the pair on the table while it’s up; each child
@@ -259,7 +259,7 @@ three and a half minutes. While the sound is running short on a slower
 computer ([Blend, Peek, and B](perform.md#blend-peek-and-b)), the walks not
 yet under way wait while notes sound, and go on a second after the last one.
 The instrument goes on answering while it breeds. A pick deals its next pair
-at once, a ▶ plays, a sound opens, and PERFORM measures and grows offers.
+at once, a ▶ plays, a sound opens, and Perform measures and grows offers.
 
 **STOP** ends the generation with the children bred so far. Then, as at any
 generation’s end, the pool goes back to its size.
@@ -338,7 +338,7 @@ gen 0 ✎ your edit from Glass Rain → Glass Rain 2 · cutoff 1.78 kHz → 20 k
   like the child than its seed, when the step was made.
 - **exploring** marks a bred step it rated lower: the walk stepping sideways or
   down. Your picks decide whether it was worth it.
-- **✎ your edit** marks a sound you kept as new in PATCH. It records
+- **✎ your edit** marks a sound you kept as new in Patch. It records
   everything that made a sound, not only breeding.
 
 The sparkline to the left has one point per step, oldest to newest: amber for
@@ -353,7 +353,7 @@ put a new sound in the pool.*).
 
 ## In ⌘K
 
-At EVOLVE, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL,
+At Evolve, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL,
 each with its key: *Play A* (<kbd>1</kbd>) and *Play B* (<kbd>2</kbd>), *Pick
 A* (<kbd>←</kbd>) and *Pick B* (<kbd>→</kbd>) while a pair is dealt,
 *Another pair* (<kbd>N</kbd>), *Evolve pool: breed a generation from the
@@ -363,8 +363,8 @@ seeds it marks*, and *What each generation did*.
 
 1. Make picks until the line says *● it just learned*. Ten to fifteen is a
    good first batch.
-2. Open [TASTE](./taste.md), and see whether a style has separated out.
+2. Open [Taste](./taste.md), and see whether a style has separated out.
 3. Press **EVOLVE POOL**, and play the children.
-4. When a child is one you’d reach for, open it in [PATCH](./play.md), lock
+4. When a child is one you’d reach for, open it in [Patch](./play.md), lock
    what you like, and press [⚡ evolve from this](../rack.md#locks-and-evolving-from-here)
    for variations around it.

@@ -9,22 +9,22 @@ is Alt ↑, and the app shows them that way there.
 
 ## The levels
 
-PERFORM, PATCH, EVOLVE, TASTE and LEARNING are levels of one space around the
-sound you’re playing: TASTE is zoomed out (the sound among all sounds),
-PATCH zoomed in (what it is made of), LEARNING past TASTE, and EVOLVE beside
-PERFORM. A bar of three places, **Perform**, **Evolve** and **Taste**, shows
+Perform, Patch, Evolve, Taste and Learning are levels of one space around the
+sound you’re playing: Taste is zoomed out (the sound among all sounds),
+Patch zoomed in (what it is made of), Learning past Taste, and Evolve beside
+Perform. A bar of three places, **Perform**, **Evolve** and **Taste**, shows
 where you are, and a click on one goes there; a switch beside it holds the two
 halves of Perform (**Controls**, **Patch**) and of Taste (**Map**,
-**Learning**). The app opens at PERFORM, or at the level you were at last time.
+**Learning**). The app opens at Perform, or at the level you were at last time.
 
 | | |
 |---|---|
-| <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Zoom out / in: PATCH, PERFORM, TASTE, LEARNING. From EVOLVE, out goes to TASTE and in to PATCH. At either end the bar nods and nothing else moves |
+| <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Zoom out / in: Patch, Perform, Taste, Learning. From Evolve, out goes to Taste and in to Patch. At either end the bar nods and nothing else moves |
 | <kbd>⌥←</kbd> / <kbd>⌥→</kbd> | The place to the left / right in the bar: Perform, Evolve, Taste, each at its first half |
-| <kbd>⌥1</kbd>, <kbd>⌥2</kbd>, <kbd>⌥3</kbd> | Perform, Evolve, Taste, from anywhere. Pressed where you are, <kbd>⌥1</kbd> changes between PERFORM and PATCH and <kbd>⌥3</kbd> between TASTE and LEARNING; <kbd>⌥2</kbd> does nothing more |
-| <kbd>⌥</kbd> and the wheel | Zoom: up in, down out, one level a turn, anywhere on the stage (over PATCH's patch too). Over a list or a panel that can still scroll that way, such as PATCH's catalog, they scroll it instead, and the model view stays up |
-| <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over PATCH's patch, where they zoom the patch itself |
-| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on PATCH's patch move no level |
+| <kbd>⌥1</kbd>, <kbd>⌥2</kbd>, <kbd>⌥3</kbd> | Perform, Evolve, Taste, from anywhere. Pressed where you are, <kbd>⌥1</kbd> changes between Perform and Patch and <kbd>⌥3</kbd> between Taste and Learning; <kbd>⌥2</kbd> does nothing more |
+| <kbd>⌥</kbd> and the wheel | Zoom: up in, down out, one level a turn, anywhere on the stage (over Patch's patch too). Over a list or a panel that can still scroll that way, such as Patch's catalog, they scroll it instead, and the model view stays up |
+| <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over Patch's patch, where they zoom the patch itself |
+| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on Patch's patch move no level |
 | A click or a tap on a place | The same as its key. The bar is at the foot of a window held upright |
 | Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over the level you’re at. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, at every level) |
 
@@ -41,9 +41,9 @@ with <kbd>Tab</kbd>, <kbd>←</kbd> and <kbd>→</kbd> walk it, and <kbd>Home</k
 and <kbd>End</kbd> go to its ends.
 
 A move carries the face of the sound you’re playing from where one level
-draws it to where the next does: PERFORM’s well, the face at **OUT** in
-PATCH, its mark on TASTE’s map, its ring on LEARNING’s, and the card in
-EVOLVE that holds it, if one does. Where a level doesn’t draw it (an edited
+draws it to where the next does: Perform’s well, the face at **OUT** in
+Patch, its mark on Taste’s map, its ring on Learning’s, and the card in
+Evolve that holds it, if one does. Where a level doesn’t draw it (an edited
 sound has no mark on the map), the face fades instead of flying, and while
 the sound is still on its way to you (just opened, or an edit not yet
 rendered) one level simply fades into the next. With reduced motion set on
@@ -61,7 +61,7 @@ white:  a  s  d  f  g  h  j  k  l  ;  '
 | | |
 |---|---|
 | <kbd>a</kbd> <kbd>w</kbd> <kbd>s</kbd> <kbd>e</kbd> <kbd>d</kbd> <kbd>f</kbd> <kbd>t</kbd> <kbd>g</kbd> <kbd>y</kbd> <kbd>h</kbd> <kbd>u</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>o</kbd> <kbd>l</kbd> <kbd>p</kbd> <kbd>;</kbd> <kbd>'</kbd> | Play notes |
-| <kbd>Shift</kbd> and a note key | The note, harder: an accent. In PERFORM, <kbd>⇧F</kbd> is stage mode instead (below) |
+| <kbd>Shift</kbd> and a note key | The note, harder: an accent. In Perform, <kbd>⇧F</kbd> is stage mode instead (below) |
 | <kbd>z</kbd> / <kbd>x</kbd> | Octave down / up |
 
 ```admonish note
@@ -70,7 +70,7 @@ list is open, so typing a name doesn’t play a melody. Everywhere else they pla
 knob focused, which is why the save key is <kbd>m</kbd> rather than
 <kbd>s</kbd>. Two letters are the exception, where something focused uses
 them: <kbd>p</kbd> in the presets list plays the preset, and <kbd>L</kbd> on a
-module or a knob in PATCH locks; neither plays its note then. PERFORM’s drop-downs (the XY
+module or a knob in Patch locks; neither plays its note then. Perform’s drop-downs (the XY
 pad’s axes, and **Velocity plays** in ARRANGE) hand the keys back as soon as
 you choose, unless you are stepping through them with the arrow keys.
 ```
@@ -79,15 +79,15 @@ you choose, unless you are stepping through them with the arrow keys.
 
 | | |
 |---|---|
-| <kbd>Space</kbd> | Hear the sound you’re playing as it stands on the rack: your edits in PATCH, and what you kept or took in PERFORM, without a control turned since or Wander’s drift. The ▶ beside the sound’s name at the top does the same. Pressed while an edit is on its way, it plays once the edit lands: that ▶ wears a dotted ring, and outside PATCH *▶ waiting for the edit…* stands in for the sound’s name until then (on a phone, the ring alone, and a screen reader hears the words). It plays with a knob or a PERFORM control focused. |
+| <kbd>Space</kbd> | Hear the sound you’re playing as it stands on the rack: your edits in Patch, and what you kept or took in Perform, without a control turned since or Wander’s drift. The ▶ beside the sound’s name at the top does the same. Pressed while an edit is on its way, it plays once the edit lands: that ▶ wears a dotted ring, and outside Patch *▶ waiting for the edit…* stands in for the sound’s name until then (on a phone, the ring alone, and a screen reader hears the words). It plays with a knob or a Perform control focused. |
 | <kbd>[</kbd> / <kbd>]</kbd> | Step through the bank |
 | <kbd>1</kbd>–<kbd>5</kbd> | Rate the sound you’re on |
 | <kbd>m</kbd> | Save the sound you’re on |
-| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, at any level. Otherwise, in PATCH, undo an edit; elsewhere it changes nothing and says *Nothing to undo here. PATCH edits undo in PATCH.* |
-| <kbd>⇧⌘Z</kbd> | In PATCH, redo an edit |
+| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, at any level. Otherwise, in Patch, undo an edit; elsewhere it changes nothing and says *Nothing to undo here. Patch edits undo in Patch.* |
+| <kbd>⇧⌘Z</kbd> | In Patch, redo an edit |
 | <kbd>⌘K</kbd> | [The one list](./levels.md#k-find-anything): every command, with its key, and every sound, found by typing. <kbd>⌘K</kbd> again or <kbd>Esc</kbd> closes it |
-| <kbd>?</kbd> | What the PERFORM control under the pointer, or in focus, does (its figure); anywhere else, ⌘K’s list |
-| <kbd>Esc</kbd> | Close a dialog, put PERFORM’s palette away, or put down a module you picked up: one thing a press, so an open menu or sheet goes first, and a tapped [model view](./reading-the-model.md#the-model-view) goes last. In PATCH it walks out one thing at a time: a menu or panel, a knob, the module, the catalog, then a new patch |
+| <kbd>?</kbd> | What the Perform control under the pointer, or in focus, does (its figure); anywhere else, ⌘K’s list |
+| <kbd>Esc</kbd> | Close a dialog, put Perform’s palette away, or put down a module you picked up: one thing a press, so an open menu or sheet goes first, and a tapped [model view](./reading-the-model.md#the-model-view) goes last. In Patch it walks out one thing at a time: a menu or panel, a knob, the module, the catalog, then a new patch |
 
 ## In ⌘K’s list
 
@@ -103,16 +103,16 @@ Everything else you press while it is open goes into its field: no note
 plays and no level moves. [One space](./levels.md#k-find-anything) says what
 it lists.
 
-## In EVOLVE
+## In Evolve
 
 | | |
 |---|---|
 | <kbd>1</kbd> / <kbd>2</kbd> | Hear A / B |
-| <kbd>←</kbd> / <kbd>→</kbd> | Pick A / B, from the moment you click EVOLVE’s stop in the levels |
-| <kbd>n</kbd> | Another pair: N means next, as it does in PERFORM |
+| <kbd>←</kbd> / <kbd>→</kbd> | Pick A / B, from the moment you click Evolve’s stop in the levels |
+| <kbd>n</kbd> | Another pair: N means next, as it does in Perform |
 | <kbd>⌘Z</kbd> | Take back your last pick, the sixth included, within seven seconds |
 
-## PATCH's canvas
+## Patch's canvas
 
 | | |
 |---|---|
@@ -127,7 +127,7 @@ it lists.
 | <kbd>⇧1</kbd>–<kbd>⇧9</kbd> | Jump to a bookmark |
 | <kbd>/</kbd> | Open the catalog, in its search (**ADD MODULE**) |
 
-## PATCH's modules
+## Patch's modules
 
 <kbd>Tab</kbd> reaches the patch as a single stop. On a module:
 
@@ -158,7 +158,7 @@ Inside a module:
 | <kbd>Esc</kbd> | Back to the module |
 
 Elsewhere on the page <kbd>Space</kbd> plays the sound, a knob or a module
-focused included. The menus in PATCH's head and corner (⚡'s ▾, the layout's
+focused included. The menus in Patch's head and corner (⚡'s ▾, the layout's
 ▾) walk with <kbd>↑</kbd> <kbd>↓</kbd> and close with <kbd>Esc</kbd>.
 
 ## The bank
@@ -212,7 +212,7 @@ The search finds a module by sound as well as by name: *grit*, *vowel*,
 | Drag a module by its face | Move it (on a layout by hand); <kbd>Shift</kbd> to ignore the grid |
 | Click the face at OUT | Play the sound |
 
-## In PERFORM
+## In Perform
 
 The pads’ keys, printed on each pad:
 
@@ -250,7 +250,7 @@ drag does.
 With the mouse: drag up or down, <kbd>Shift</kbd> for fine, double-click a
 named control to center it (BLEND and WANDER ignore a double-click),
 long-press to hear it, and tap WANDER to freeze it. See
-[PERFORM](./views/perform.md).
+[Perform](./views/perform.md).
 
 ## MIDI
 
@@ -262,9 +262,9 @@ with knobs, and they work too.
 | Note on and off | Plays, with velocity |
 | Pitch bend | Bends every voice. Two semitones each way by default; 7, 12, 24, or 48 in the MIDI panel |
 | Sustain pedal (CC 64) | Sustains. Notes you release while it’s down ring until it lifts |
-| Mod wheel (CC 1) | Adds MOTION on top of where the control sits, unless you learn CC 1 onto a control. With MOTION off PERFORM’s panel, it adds nothing |
+| Mod wheel (CC 1) | Adds MOTION on top of where the control sits, unless you learn CC 1 onto a control. With MOTION off Perform’s panel, it adds nothing |
 | Channel pressure | Adds BRIGHT on top of where the control sits: press harder, brighter. With BRIGHT off the panel, it adds nothing |
-| Any other CC | The first eight you move take PERFORM’s first eight controls, in order (the panel’s, then BLEND and WANDER). Reserved CCs are never taken (below) |
+| Any other CC | The first eight you move take Perform’s first eight controls, in order (the panel’s, then BLEND and WANDER). Reserved CCs are never taken (below) |
 | MIDI clock | Sets the tempo |
 | CC 120, CC 123 | All sound off, all notes off: the same as **◼ SILENCE** in **KEYS ⋯** |
 | CC 121 | Reset all controllers: the mod wheel and pressure add nothing until they move again |
@@ -285,9 +285,9 @@ others read *midi ○*, and play nothing from MIDI until you click in one.
    control (*CC 21 now moves Snap.*). Any knob it replaces is unbound.
 3. Press **CLEAR** to unbind a row. It shows only on a row with a knob bound.
 
-The panel lists PERFORM’s first eight controls (the panel’s in its order,
+The panel lists Perform’s first eight controls (the panel’s in its order,
 then BLEND and WANDER) and what drives each. A row is a place in that order:
-after you [arrange PERFORM’s
+after you [arrange Perform’s
 panel](./views/perform.md#the-palette), a row names whatever sits there now. A row with no
 knob bound says what does drive it: *mod wheel* on MOTION, *pressure* on
 BRIGHT, and *·* elsewhere. Below the rows: a switch for *first knobs you turn
@@ -295,7 +295,7 @@ claim free controls*, the bend range, and the incoming clock’s tempo.
 
 ### Knobs you turn
 
-With that switch on, the first eight different knobs you move take PERFORM’s
+With that switch on, the first eight different knobs you move take Perform’s
 controls in the order you move them, in that order: with the six,
 BRIGHT, SNAP, MOTION, BODY, GRIT, SPACE, BLEND, and WANDER. With seven on the
 panel, WANDER falls past the eighth, and with eight BLEND does too: MIDI
@@ -314,7 +314,7 @@ So a keyboard that sets its bend range over RPN can’t take a control that
 way.
 
 A sound’s controls have to be measured before they turn anything. Moving a
-mapped knob measures the sound you’re playing if PERFORM hasn’t already, so the
+mapped knob measures the sound you’re playing if Perform hasn’t already, so the
 knobs work from any level.
 
 ### Endless encoders
@@ -343,7 +343,7 @@ pad. Without pickup, the first nudge of a knob left at three o’clock would
 jump a control that is now at nine. So whenever a control is set some other
 way, the knobs bound to it have to pick it up again.
 
-PERFORM also re-centers its controls, after a KEEP, a TAKE, a fresh
+Perform also re-centers its controls, after a KEEP, a TAKE, a fresh
 measurement, or a Wander glide, without moving the sound. A knob you’re using
 isn’t let go then: the control’s new center is where the knob is now. The
 knob’s next movement moves the control from there, scaled so each end of the
@@ -443,12 +443,12 @@ What a key does, a finger does like this:
 | <kbd>Space</kbd> | **▶** in the header, before the sound in hand |
 | <kbd>A</kbd>–<kbd>L</kbd> and the row above | The keybed (on a phone, the keybed’s own button first) |
 | <kbd>⌘K</kbd> | The magnifying glass in the header, or on a phone the first row of **⋯** |
-| Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an EVOLVE card, a bank row or TASTE's map; a tap on **MODEL** keeps it up. On a phone held upright, **The model view** in **⋯** keeps it up |
-| <kbd>←</kbd> / <kbd>→</kbd> in EVOLVE | Swipe card A / B up past a third of its height (or tap its **PICK**) |
+| Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an Evolve card, a bank row or Taste's map; a tap on **MODEL** keeps it up. On a phone held upright, **The model view** in **⋯** keeps it up |
+| <kbd>←</kbd> / <kbd>→</kbd> in Evolve | Swipe card A / B up past a third of its height (or tap its **PICK**) |
 | <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Pinch two fingers on the stage / spread them |
 | <kbd>⌥1</kbd>–<kbd>⌥3</kbd> | A tap on a place in the bar, and on the one you’re at for its other half |
 | <kbd>1</kbd>–<kbd>5</kbd>, <kbd>m</kbd> on a bank row | Its **★** and save; on a phone, swipe the row left first to slide them out (with cut), and back to put them away |
 | <kbd>Esc</kbd> | **×** on what is open, or a tap beside a sheet |
-| <kbd>?</kbd> on PERFORM's controls | Hold a finger on one until its ring fills |
+| <kbd>?</kbd> on Perform's controls | Hold a finger on one until its ring fills |
 
 Swipe a toast up to put it away.

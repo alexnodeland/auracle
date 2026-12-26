@@ -53,7 +53,7 @@ device connected); click it for the mapping panel.
 
 A controller with knobs works too, with nothing to set up. The first eight
 knobs you turn take the first eight of
-[PERFORM](./views/perform.md)’s controls (its panel, then BLEND and WANDER), in the order you turn them, and the panel’s **LEARN** remaps any of them. Channel
+[Perform](./views/perform.md)’s controls (its panel, then BLEND and WANDER), in the order you turn them, and the panel’s **LEARN** remaps any of them. Channel
 pressure brightens the sound, the mod wheel drives MOTION, and incoming MIDI
 clock sets the tempo. The mapping is remembered for each device.
 
@@ -127,7 +127,7 @@ On a touch tablet the octave and the controls sit on a line of their own,
 with the keybed the width of the screen under them. On a phone the keys are a
 drawer (the round button with a keybed on it), and **KEYS ⋯** rises from it, as
 wide as the screen. On a phone on its side the drawer is one row, and **⇕ TALL**
-leaves it so, which keeps PERFORM's pads above it in reach. It says *Taller keys
+leaves it so, which keeps Perform's pads above it in reach. It says *Taller keys
 need a taller screen*, and keeps your choice for when you turn the phone. What
 the controls beside the keys say never changes the keys’ width there: **KEYS ⋯**
 says what **ARP** or **SYNC** is set to under its own name (*arp 1/8*, *120*),
@@ -212,4 +212,4 @@ Check in this order:
 
 - Latch a chord with **HOLD**, turn **ARP** on, and set the rate against it.
 - Turn **SYNC** on with a patch that has a step sequencer.
-- Play a sound in [PERFORM](./views/perform.md) with the named controls.
+- Play a sound in [Perform](./views/perform.md) with the named controls.

@@ -5,7 +5,7 @@
   two sounds of a pick you could still take back, and when the seven seconds
   were up the pick was refused (*Soft Wash was replaced, so the pick wasn’t
   recorded.*) and **TAUGHT** went back down. Now nothing replaces the two
-  sounds of that pick, nor the pair on EVOLVE’s table, until the pick counts,
+  sounds of that pick, nor the pair on Evolve’s table, until the pick counts,
   you take it back, or the pair is put away.
 - **Hovering EVOLVE POOL marks up to four more sounds *may be replaced*.**
   When a generation ends it passes over the pair up then, and a pick you can

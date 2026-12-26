@@ -7,13 +7,13 @@
   learns and breeds with drew each step's choice from its random numbers
   one way in the browser and another way outside it, so the random seed in
   a bug report dealt the same pool everywhere but not the taste fitted to
-  your picks, the sounds a generation bred or the offers PERFORM grew
+  your picks, the sounds a generation bred or the offers Perform grew
   (`boot_agrees.spec.js`, #143). For a given random seed and the same
   picks, what the browser learns differs from before.
 
 ### Changed: breeding and offers move a knob the same way wherever it sits
 
-- **A generation and PERFORM's offers now step a knob the same distance
+- **A generation and Perform's offers now step a knob the same distance
   wherever it is set, and fold the step back at either end of its range.**
   The step used to grow with the knob's setting, so a knob set near zero
   barely moved. Over twelve presets, an offer of eight steps on the knobs

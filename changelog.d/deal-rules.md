@@ -1,6 +1,6 @@
-### Fixed: EVOLVE says when there is no pair left to deal
+### Fixed: Evolve says when there is no pair left to deal
 
-- **When fewer than two sounds in the pool are left uncut, EVOLVE says
+- **When fewer than two sounds in the pool are left uncut, Evolve says
   there is nothing to pair.** Cutting a sound on the table when it and the
   other were the last two left uncut used to bring the buttons back live
   with no pair behind them and no reason given. Now the cards stay dimmed

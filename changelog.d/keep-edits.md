@@ -2,7 +2,7 @@
 
 - **A reload, a crashed tab or a phone that drops the page no longer loses
   your edit.** Only sounds you had kept were saved, so an edit still open at
-  PATCH was gone when the page came back, and nothing said so. Now the sound
+  Patch was gone when the page came back, and nothing said so. Now the sound
   opens with your edit on it, locks included: **KEEP AS NEW** keeps it, and
   **UNDO TO AS OPENED** goes back to the sound as it was before you started.
   It comes back as one change, so the steps in between can’t be undone one by

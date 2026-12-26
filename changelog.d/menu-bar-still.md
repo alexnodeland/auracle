@@ -30,18 +30,18 @@
   can be stopped. A tap anywhere else, or Esc, closes it; Tab reaches the
   lamp, Enter opens it, and Tab past it closes it and goes on along the menu
   bar. EVOLVE POOL's STOP, and STOP EVOLVING in ⚡'s ▾ on
-  PATCH, still stop it too. Nothing in the bar moves as the sheet opens or
+  Patch, still stop it too. Nothing in the bar moves as the sheet opens or
   as a job starts or ends.
 - **The model view's tag no longer covers what's under it.** *What it
   believes, from 8 picks* stood centered under the menu bar, over KEEP and
-  BACK on a desktop, over CONTROLS on a laptop, and on a phone over EVOLVE's
+  BACK on a desktop, over CONTROLS on a laptop, and on a phone over Evolve's
   question and each level's title. It covers no control, word or picture now.
   It stands in the menu bar where there's room, and otherwise takes the place
   of the level's own line, which is back once the tag has said its words. On
-  PERFORM, where none of its lines has the room (on a small phone, or scrolled
+  Perform, where none of its lines has the room (on a small phone, or scrolled
   past them in a low window), the first steps' pill makes way for it, but
   never while it says its last line. Where nothing can make way, the tag isn't
-  shown and MODEL's light says the view is up: on PATCH while the belief line,
+  shown and MODEL's light says the view is up: on Patch while the belief line,
   which only this view shows, says what the model makes of the sound, on
-  LEARNING on a small phone on its side, and on PERFORM then, when the pill
+  Learning on a small phone on its side, and on Perform then, when the pill
   can't, or is gone.

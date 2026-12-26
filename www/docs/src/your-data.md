@@ -38,7 +38,7 @@ It is kept as you play:
 | The clips | The seconds of each input AUDIO IN captured for the model, with the session |
 | Takes | Each CAPTURE’s take, with the sound that holds it. A take you record is an edit: until you keep the edit as new it’s saved with that edit, and goes if you leave it. A sound kept safe keeps its unreadable take as it was |
 | Your inputs | Which microphone or interface each AUDIO IN input number means: the browser’s id for it and its name |
-| Taste over time | What the model posted at each of your last 200 moments (picks, stars, cuts, redraws): TASTE’s track and LEARNING’s **REPLAY**. A reset clears it, and a taste file doesn’t carry it |
+| Taste over time | What the model posted at each of your last 200 moments (picks, stars, cuts, redraws): Taste’s track and Learning’s **REPLAY**. A reset clears it, and a taste file doesn’t carry it |
 
 An edit is saved as each change lands on the sound: let go of a knob, and it’s
 saved a moment later. A sound you keep as new is saved within a few seconds;
@@ -98,7 +98,7 @@ To bring it back, or to move a taught model to another machine:
 While the file is read the job slot says *Opening auracle-profile.json…*,
 with the lamp lit (on a phone held upright, the lamp alone). Once it’s open, the model fits from the file: *Opened that taste file: 52
 picks, 4 stars, and 2 cuts. Redrawing your taste map…* Until that fit lands
-there is no guess yet, and [TASTE](./views/taste.md) draws every glow as a
+there is no guess yet, and [Taste](./views/taste.md) draws every glow as a
 dashed ring.
 
 ### A patch

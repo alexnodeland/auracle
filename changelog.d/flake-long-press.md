@@ -1,6 +1,6 @@
-### Fixed: every sound on TASTE's map can be tapped and clicked
+### Fixed: every sound on Taste's map can be tapped and clicked
 
-- TASTE's map could draw a sound at its top left under the **SOUND / TASTE**
+- Taste's map could draw a sound at its top left under the **SOUND / TASTE**
   switch, where a tap, a click or a long press went to the switch instead of
   the sound. The map now keeps every sound out of the switch's corner, and
   clear of the track along its foot, so a tap or a click on any sound opens

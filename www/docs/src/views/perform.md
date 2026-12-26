@@ -1,19 +1,19 @@
-# PERFORM: the sound under your hands
+# Perform: the sound under your hands
 
-<p class="lede">PERFORM is for playing a sound. It shows the sound large, in
+<p class="lede">Perform is for playing a sound. It shows the sound large, in
 a well, and gives you up to eight controls named for what you hear, chosen
 from a palette of eighteen, WANDER and four pads, and nothing in it stops to
 ask you a question.</p>
 
 <!-- film:view-perform --><!-- /film:view-perform -->
 
-[PATCH](./play.md) shows what a sound is made of, knob by knob. PERFORM is for
+[Patch](./play.md) shows what a sound is made of, knob by knob. Perform is for
 playing it: you reach for *brighter*, not for a filter’s cutoff, and the
 instrument works out which of this patch’s knobs make it brighter. It plays
 the sound already under your fingers, and the keybed below is the same one
 every level shares. It is the middle of [the levels](../levels.md), where the
-app opens: zoom out (<kbd>⌥↑</kbd>) to TASTE, in (<kbd>⌥↓</kbd>) to PATCH, or go
-along the bar (<kbd>⌥→</kbd>) to EVOLVE.
+app opens: zoom out (<kbd>⌥↑</kbd>) to Taste, in (<kbd>⌥↓</kbd>) to Patch, or go
+along the bar (<kbd>⌥→</kbd>) to Evolve.
 
 ## Play it
 
@@ -32,7 +32,7 @@ along the bar (<kbd>⌥→</kbd>) to EVOLVE.
 
 Until you have done five first steps once, a pill at the bottom left shows
 them one at a time, with a pip for each, and ticks each off as you do it: the
-first three above, then zoom out to [TASTE](./taste.md) (<kbd>⌥↑</kbd>, or a
+first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
 pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen,
 or on a phone held upright **The model view** in **⋯**) to see what the model
 believes. Its second step names a control that turns on this sound (*Turn
@@ -44,7 +44,7 @@ then take or pass, teaches it what you like.*) and goes; where you did the
 last one on another level, it says so when you are back. It says that only
 once, so a turn it comes back for later just ticks off. Its **×** stops it
 showing. The pill steps aside for the model view’s tag, where none of
-PERFORM’s lines has room for it (on a small phone, or scrolled past them in a
+Perform’s lines has room for it (on a small phone, or scrolled past them in a
 low window), while the tag says what the model believes, unless the pill is
 saying its last line, or it stands over a control. On a phone on its side with
 less than 390 pixels of height (a browser's bars leave about 330) there is no
@@ -53,7 +53,7 @@ down.
 
 ## What you see
 
-On a phone PERFORM is one screen that stands still (but on the smallest,
+On a phone Perform is one screen that stands still (but on the smallest,
 below): the sound's name and its well on top, then two tabs, **controls** and
 **under the hood**, beside **ARRANGE** and **HOW IT WORKS**. Under **controls** are the controls and the
 pad row, Wander at its head (its dial and its name); under **under the hood**
@@ -80,7 +80,7 @@ steps' pill up (a face 54 pixels tall) and 144 once it has gone (102).
 A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
 On a phone held upright under 600 pixels tall the well keeps 80, and the line
 over the controls and the line under the pads are for a screen reader only.
-All of PERFORM is on the screen once the first steps' pill has gone. While the
+All of Perform is on the screen once the first steps' pill has gone. While the
 pill is up, or with the keys up, it scrolls, and the pads stay at its foot. On
 one from 600 to 639 pixels tall it scrolls only while the pill is up.
 
@@ -97,7 +97,7 @@ it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps them), and they
 come back when the keys go.
 
-<img src="../img/perform.webp" alt="PERFORM: on the left the sound's family and name, large, and a well holding its face, with B's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
+<img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with B's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
 On the left, the sound:
 
@@ -127,7 +127,7 @@ On the right, what you turn:
 
 - **CONTROLS**, with **ARRANGE** (see [the palette](#the-palette)) and
   **HOW IT WORKS** (see [How it works](#how-it-works)), then a status line
-  saying what PERFORM is doing with the sound: *4 of 6 controls reach this
+  saying what Perform is doing with the sound: *4 of 6 controls reach this
   patch* once it is measured; *listening…* while a sound you haven't played
   is measured behind controls that already turn, naming the ones still
   waiting for it (*listening to Motion, Body…*), with the count once the
@@ -139,7 +139,7 @@ On the right, what you turn:
   engine fails partway, it says so instead: *couldn’t measure this patch*,
   or, after the count, *couldn’t re-check this patch* when the controls
   still play on their last measurement. After the engine has crashed,
-  PERFORM asks it for nothing more: an offer it would have to grow says
+  Perform asks it for nothing more: an offer it would have to grow says
   *the engine crashed: reload to continue* (one grown ahead before the
   crash still comes into B).
 - **Your controls**, three to a row: to start, **BRIGHT**, **SNAP**,
@@ -176,7 +176,7 @@ it reaches, and a note naming the knobs velocity moves. The control it plays
 carries a small *vel* in its corner.
 
 Each note sets those knobs at its own velocity when it starts, so a chord can
-hold a soft dark note beside a hard bright one. While notes are held, PATCH
+hold a soft dark note beside a hard bright one. While notes are held, Patch
 draws the knobs where the last note you struck plays them (see [opening the
 circuit](#opening-the-circuit)).
 
@@ -197,12 +197,12 @@ The name is fixed, and the knobs behind it are not. Each control is wired to
 at most four of this patch’s knobs: the ones that move the sound most purely
 in its direction. A full turn moves any one knob at most half its range. Hover
 a control to see which knobs it moves, how purely, and how far it measured.
-The knobs are named as PATCH’s rack names them, from the moment a sound
+The knobs are named as Patch’s rack names them, from the moment a sound
 opens, with the module beside a name two of them share. Where the patch has
 two modules of a kind, they are numbered in the order the rack lays them
 out, left to right (*LFO 1 rate*, *LFO 2 rate*), and a module has the same
 number wherever it is named: under a control, in its tooltip, in a toast, in
-B's line, under the hood and on PATCH's knobs. The line under a control
+B's line, under the hood and on Patch's knobs. The line under a control
 leaves the module out where the knob's own name is enough: *rate* there is
 *LFO rate* in the tooltip and under the hood.
 
@@ -224,7 +224,7 @@ A named control is in one of five states, each with its own look:
 
 Measuring a sound takes a render for every knob and a few more for each
 control, seconds on a fast computer and a minute or more on a slow one, so a
-sound you haven't played starts on a wiring PERFORM has without rendering: a
+sound you haven't played starts on a wiring Perform has without rendering: a
 sound of the same shape that it has measured (the same modules, selectors
 included: the one a sound was bred from, a preset you changed only by turning
 its knobs), lending how its controls turn the knobs, or else what each kind of
@@ -233,7 +233,7 @@ like the ones in your pool. That second kind plays only the controls it gets
 right well more often than not, **Bright**, **Snap** and **Space** among the
 six today; the others say *listening…* until the sound is measured, as before.
 Some sounds still wait for their measurement with every control listening: one
-none of whose controls PERFORM can start this way; one changed in PATCH by a
+none of whose controls Perform can start this way; one changed in Patch by a
 selector, or by an undo whose render is still on its way; and the sound a
 graft just changed, until its measurement says whether the graft reached the
 control (another sound you open meanwhile starts at once). The controls that
@@ -292,7 +292,7 @@ loudness only, and a note says which. Reordering costs nothing at all: the
 same controls are the same measurement.
 
 ```admonish info collapsible=true title="How it works: measuring a sound’s controls"
-The first time PERFORM plays a sound, it nudges each of the patch’s knobs
+The first time Perform plays a sound, it nudges each of the patch’s knobs
 once, renders the result, and measures how the sound moved. Each control is a
 direction in what the instrument can hear, and it is wired to the knobs that
 move the sound that way and little else. Each half of the control is then
@@ -310,7 +310,7 @@ it would turn with fewer controls beside it.
 
 The presets don’t wait: each was measured when the app was built, so its six
 controls work the moment it opens. That measurement used a standard pool
-rather than yours, so PERFORM measures the preset again in the background,
+rather than yours, so Perform measures the preset again in the background,
 with *re-checking* on the status line meanwhile. A sound you have played
 before is as quick, from its last measurement, even after a reload.
 
@@ -454,7 +454,7 @@ sound wherever focus is in the lesson (NEXT and DONE take <kbd>Enter</kbd>).
    shape marks the cutoff you hold, before its render too. The browser's
    filter goes after the whole sound, and the instrument's inside it, so the
    two can differ until the render lands. The cutoff is the knob's value in its own unit on the
-   held note, as PATCH shows a filter's cutoff.
+   held note, as Patch shows a filter's cutoff.
 
    A sound with no room for one more module (about one pool sound in ten;
    none of the presets) gets the filter after it instead, at one cutoff for
@@ -472,7 +472,7 @@ sound as it was. The keyboard plays the sound without it.
 
 ```admonish info collapsible=true title="How it works: a figure"
 A control is a direction in what the instrument can hear, wired to the knobs
-of each sound, so its figure can't be drawn from a recipe. PERFORM hands the
+of each sound, so its figure can't be drawn from a recipe. Perform hands the
 engine the sound as you are playing it, twice, and the engine renders and
 measures each: its spectrum, its first note's attack, its level, its held
 note's brightness and harmonics, and the same measurements the model is
@@ -587,7 +587,7 @@ The longer the arc, the more the model’s rating of a sound changes as it moves
 that way: the whole panel is drawn on one scale. Behind it, a thin arc shows
 how far that could be off. When that thin arc crosses 12 o’clock, the model
 can’t yet tell which way you lean, so the lean is drawn as a guess: dashed and
-faint, its words ending in **?**, as LEARNING marks one. Before the model has
+faint, its words ending in **?**, as Learning marks one. Before the model has
 fitted anything there is no lean, and nothing is drawn.
 
 A lean is about your taste, not the knobs. An amber, dashed search control
@@ -626,8 +626,8 @@ half-closed controls, search controls, and WANDER.
 
 ## Opening the circuit
 
-Everything PERFORM does lands on real knobs, and PATCH shows it while it
-happens. A knob PERFORM is playing away from its kept value carries a second,
+Everything Perform does lands on real knobs, and Patch shows it while it
+happens. A knob Perform is playing away from its kept value carries a second,
 **amber** pointer at the value sounding, and its readout shows that value in
 amber. The green pointer is the kept value. Hover the amber pointer to see
 what is moving it: a control, a glide, Wander, or *velocity* for the knobs
@@ -635,10 +635,10 @@ your last struck note plays, which fold back when the note ends (the sustain ped
 
 **KEEP** writes the amber into the patch, and the two pointers become one.
 Velocity's part belongs to the note, so KEEP leaves it out.
-It works the other way too: a knob you turn in PATCH is the kept value from
-that moment, PERFORM plays from it, and BACK glides home to it.
+It works the other way too: a knob you turn in Patch is the kept value from
+that moment, Perform plays from it, and BACK glides home to it.
 
-Click a knob under **UNDER THE HOOD** to open its module in [PATCH](./play.md),
+Click a knob under **UNDER THE HOOD** to open its module in [Patch](./play.md),
 pulsing where it is.
 
 ## The XY pad
@@ -757,14 +757,14 @@ The line under WANDER says what it is doing:
 - *frozen* while it is frozen;
 - *nothing better nearby* when the walk finds nothing it prefers, and stays.
 
-Wander runs only while PERFORM is on screen. While the sound is running
+Wander runs only while Perform is on screen. While the sound is running
 short on a slower computer ([Blend, Peek, and B](#blend-peek-and-b)), a walk
 waits while notes sound, so the line reads *walking…* longer: it starts a
 second after your last note, and after eight seconds of playing it goes on a
 step at a time.
 
 **Structure never changes on its own.** Drift and roam move knob values only,
-and they respect the locks you set in PATCH. A new module only ever arrives as
+and they respect the locks you set in Patch. A new module only ever arrives as
 an offer in B, and becomes your sound only if you take it.
 
 **Hands on, it waits.** Touching any other control or pad, or moving one from
@@ -804,7 +804,7 @@ end, it is **KEEP** and **BACK** alone.
 
 | | Key | What it does |
 |---|---|---|
-| **KEEP** | <kbd>↵</kbd>, with nothing focused | Makes the sound you hear home: *Kept: this is home now. Back returns here.* The controls’ positions are written into the patch as one undo step, so PATCH shows it, and the controls re-center on it |
+| **KEEP** | <kbd>↵</kbd>, with nothing focused | Makes the sound you hear home: *Kept: this is home now. Back returns here.* The controls’ positions are written into the patch as one undo step, so Patch shows it, and the controls re-center on it |
 | **BACK** | <kbd>⇧⌫</kbd> | Glides back to home: the last sound you kept or opened |
 
 With a control you reached with <kbd>Tab</kbd> focused, <kbd>↵</kbd> is that
@@ -815,16 +815,16 @@ says there is nothing to keep or go back to. None of the pad keys act while
 you type in a field or a dialog is open ([the key map](../keyboard.md#in-perform)).
 
 KEEP changes the sound you’re playing, not the bank. To keep the result as a
-sound of its own, press **KEEP AS NEW** in [PATCH](./play.md). Until a sound
+sound of its own, press **KEEP AS NEW** in [Patch](./play.md). Until a sound
 you opened has arrived, KEEP and TAKE change nothing and say why: *Take waits
 for Acid Line to finish opening. Try again in a moment.*
 
 ```admonish info collapsible=true title="How it works: opening a sound"
 A sound you open plays the moment you click it, whether it is a row in the
-bank, a card in EVOLVE or TEACH, a sound on TASTE’s map, a preset or the first
+bank, a card in Evolve or TEACH, a sound on Taste’s map, a preset or the first
 of your picks when you teach it: the app already holds what the keys need, and
-the engine catches up behind it, so PATCH’s rack shows it once the engine has
-rendered it. Its controls work at once if PERFORM has measured it, and every
+the engine catches up behind it, so Patch’s rack shows it once the engine has
+rendered it. Its controls work at once if Perform has measured it, and every
 preset ships measured. Its face is here already too: opened from the bank
 (a row, or a sound in ⌘K’s list while its row is in the bank’s view), it
 flies from its row into the well, which keeps the face it had until the new
@@ -838,7 +838,7 @@ sound your keys still play, dimmed, until the new one lands.
 
 ## Stage mode
 
-In PERFORM, <kbd>⇧F</kbd>, or **⇧F** in the well’s corner, puts the sound
+In Perform, <kbd>⇧F</kbd>, or **⇧F** in the well’s corner, puts the sound
 you’re playing on the whole screen, for a gig or a stream: the wordmark and
 the model’s lamp at the top left, × at the top right, its name and *family ·
 in hand* at the bottom left (the family only where it has one), the keys along
@@ -856,14 +856,14 @@ it was. <kbd>Tab</kbd> stays on the stage: nothing behind it can be reached
 until you leave. A refusal said while it is on (*Nothing to undo here*) shows
 over the stage, and in its line at the bottom for a few seconds.
 
-In PERFORM, <kbd>⇧F</kbd> takes the place of F’s accent (Shift with a note key
+In Perform, <kbd>⇧F</kbd> takes the place of F’s accent (Shift with a note key
 plays it harder). F on its own is still a note, and at every other level
 <kbd>⇧F</kbd> is the accented F it always was.
 
 ## Nothing opens a dialog
 
-Nothing PERFORM does on its own opens a dialog. A player in the middle of a
-phrase can’t answer a question, so everything PERFORM needs to tell you arrives
+Nothing Perform does on its own opens a dialog. A player in the middle of a
+phrase can’t answer a question, so everything Perform needs to tell you arrives
 as a line: the status line, B’s words in the well, or a toast. Everything it offers you
 is a pad you can ignore. The dialogs you can open from it are your own
 choice: ⌘K’s list, [stage mode](#stage-mode) (<kbd>⇧F</kbd>) and the lesson
@@ -871,7 +871,7 @@ on filters, and <kbd>Esc</kbd> closes each.
 
 ## In ⌘K
 
-At PERFORM, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
+At Perform, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
 LEVEL: the pads and the buttons, each with its key. *Offer: grow a variant
 into B* (<kbd>N</kbd>), *Take the offer in B* (<kbd>⇧↵</kbd>), *Pass on the
 offer in B*, and once the sound has moved *Keep: make the sound home*
@@ -886,7 +886,7 @@ on the panel.
 Offers and drift walk toward your taste. Before there is a fitted model there
 is no taste to walk toward, so they are drawn from the grammar instead. They
 still only land on sounds that pass the [vetting gate](../glossary.md#vetting).
-PERFORM says which you’re hearing:
+Perform says which you’re hearing:
 
 ```text
 drift · gliding · no taste yet
@@ -897,10 +897,10 @@ The first is the line under WANDER, the second B’s words in the well. Once the
 been fitted, the first loses *· no taste yet*, and the second reads *grown
 toward your taste*.
 
-## What PERFORM teaches the model
+## What Perform teaches the model
 
 **An offer you heard and answered is a pick.** An offer is the model’s
-proposal, played against the sound in your hands: the question an EVOLVE pair
+proposal, played against the sound in your hands: the question an Evolve pair
 asks, without stopping the music. Once you have heard B, your answer counts:
 
 | You | It records |
@@ -924,8 +924,8 @@ moment*, and a turn is a gesture, not a verdict.
 
 ```admonish info collapsible=true title="How it works: why both answers count"
 A log that recorded only takes would be the model hearing its own proposals
-agreed with. Answers enter the model exactly as EVOLVE’s picks do, tagged as
-offers, so LEARNING grades them as their own stream (*offers you took or
+agreed with. Answers enter the model exactly as Evolve’s picks do, tagged as
+offers, so Learning grades them as their own stream (*offers you took or
 passed*) beside the pairs it deals. If answers given mid-performance turn out
 less reliable than dealt ones, that is where it will show.
 ```
@@ -933,7 +933,7 @@ less reliable than dealt ones, that is where it will show.
 ## MIDI
 
 Plug in a controller and turn its first eight knobs: they take the first eight
-of PERFORM’s slots, in the order you turn them: the panel’s controls in its
+of Perform’s slots, in the order you turn them: the panel’s controls in its
 order, then BLEND and WANDER. A slot is a place in that order, so after you
 rearrange the panel the same knob turns whatever is in its place now. Channel pressure brightens, and the mod wheel drives MOTION,
 wherever they sit on the panel; while one is off it, its source adds
@@ -945,7 +945,7 @@ learn, endless encoders, and soft takeover.
 - Turn WANDER into *ideas*, and let the offers come to you.
 - Turn an amber control past its notch, and hear what B grows.
 - Hold <kbd>⌥</kbd>, and see which way your taste leans along each control.
-- Open the sound in [PATCH](./play.md), and watch the amber pointers move as
+- Open the sound in [Patch](./play.md), and watch the amber pointers move as
   you play.
 - [Performance: named controls and the drift walk](../../reference/search/perform.html)
   has the measurements and the math.

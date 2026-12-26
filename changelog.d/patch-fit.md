@@ -1,4 +1,4 @@
-### Fixed: PATCH reads at its fit on every screen, a phone's included
+### Fixed: Patch reads at its fit on every screen, a phone's included
 
 - **A big patch opens at a size you can read, and the rest is a swipe
   away.** The camera used to shrink the whole patch into the well whatever
@@ -23,7 +23,7 @@
   however small the module is drawn. The face at OUT is at least 44 px
   across (`patch_fit.spec.js`, #519).
 
-### Fixed: PATCH's structure menu and its ceilings stay out of the way
+### Fixed: Patch's structure menu and its ceilings stay out of the way
 
 - **A module's ⋯ menu opens where it fits.** Opened on a module low in the
   well, the menu ran down over the well's foot, covering the readout about

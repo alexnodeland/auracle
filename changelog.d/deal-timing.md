@@ -1,7 +1,7 @@
 ### Fixed: the same random seed deals the same pairs on any machine
 
 - **A random seed in the address deals the same pairs however fast its pool
-  fills.** EVOLVE hands you a pair once eight sounds have arrived and fills
+  fills.** Evolve hands you a pair once eight sounds have arrived and fills
   the rest of the pool while you pick. Each pair is dealt at once from the
   sounds that have arrived, so a pick never waits for more, but that
   meant the same random seed (`?seed=`) dealt other pairs on a faster
@@ -26,9 +26,9 @@
   depending on how soon that one’s sounds had rendered. Now it never does,
   as when you pick again (`deal.test.mjs`).
 
-### Fixed: EVOLVE says when it couldn’t deal a pair
+### Fixed: Evolve says when it couldn’t deal a pair
 
-- **When the engine can’t deal a pair, EVOLVE says so and waits for ANOTHER
+- **When the engine can’t deal a pair, Evolve says so and waits for ANOTHER
   PAIR.** It used to turn **▶ PLAY**, **PICK A**, **PICK B** and the cards’
   corners back on with no pair behind them. Now they stay off, the cards say
   *Couldn’t deal a pair. ANOTHER PAIR tries again.*, and **ANOTHER PAIR** (or

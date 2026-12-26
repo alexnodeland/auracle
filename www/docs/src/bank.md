@@ -54,8 +54,8 @@ preset is found by that preset’s too. Typing in the field plays no notes.
 
 1. Click a row to open it as the sound you’re playing. You stay at the level
    you’re at, and its face flies from the row at once to where that level
-   shows it (PERFORM’s well, its mark on TASTE’s map), or to the sound in
-   hand in the header (from EVOLVE, and from PATCH, whose rack follows once
+   shows it (Perform’s well, its mark on Taste’s map), or to the sound in
+   hand in the header (from Evolve, and from Patch, whose rack follows once
    the sound has opened). The well keeps the face it had until the new one
    lands; with reduced motion set, the new face is simply there.
 2. Point at a row (or put the bank’s cursor on it) and its actions appear on
@@ -119,10 +119,10 @@ lineage line shares that line and passes under them.</figcaption>
   says what the patch gained and lost: a module that moved from one place in
   the patch to another isn’t a change, and a swap (`filter → delay`) is said
   only where one module went and another came. Click the line, the row’s
-  EVOLVE mark among its actions, or press <kbd>c</kbd> on the row, to
+  Evolve mark among its actions, or press <kbd>c</kbd> on the row, to
   [compare](#compare-a-sound-beside-its-seed) the sound with its seed.
 - **The actions**, on the line under the name, at the row’s end, when you
-  point at it or the cursor is on it: the EVOLVE mark for a bred sound
+  point at it or the cursor is on it: the Evolve mark for a bred sound
   (compare), **▶**, **★**, the save icon and **×**. Out of sight they can’t be
   pressed either. Every row keeps that line, so a row is as tall with its
   actions or its stars showing as without, and none moves when you point at
@@ -192,7 +192,7 @@ under its name, as before.
 
 ## Compare a sound beside its seed
 
-Click the line under a bred sound’s name, its EVOLVE mark among the row’s
+Click the line under a bred sound’s name, its Evolve mark among the row’s
 actions, or press <kbd>c</kbd> with the bank’s cursor on it. Compare opens
 beside the bank:
 
@@ -240,15 +240,15 @@ for teaching; **save** is what keeps.
 
 ## A sound you keep as new is safe until it’s been in a pick
 
-A sound you make in PATCH and [keep as new](./views/play.md), or open from a
+A sound you make in Patch and [keep as new](./views/play.md), or open from a
 [patch file](./your-data.md#a-patch), isn’t replaced until it has been in a
 pick. Until then nothing replaces it, not a generation, not a preset you open,
 not a ⚡ child, even when the model rates it lowest of all: it hasn’t heard an
 answer about it yet. These end the wait, with the sound on either side,
 whatever you picked:
 
-- **a pair in EVOLVE** (or PATCH’s TEACH) with it in it;
-- **an offer in PERFORM** you [heard and answered](./views/perform.md#what-perform-teaches-the-model)
+- **a pair in Evolve** (or Patch’s TEACH) with it in it;
+- **an offer in Perform** you [heard and answered](./views/perform.md#what-perform-teaches-the-model)
   while playing it, TAKE or NEXT, counted when the answer is (after its
   window), and only if you had kept the sound before you answered;
 - **keeping an edit of it as new** with an answer: you picked between your
@@ -277,20 +277,20 @@ and when the generation ends (or you stop it), it replaces the lowest-rated
 sounds it can to bring it back to 40: not a saved sound, nor one you kept as
 new that is still waiting for its first pick
 ([above](#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)), nor
-the pair on EVOLVE’s table or a pick you can still take back. The
+the pair on Evolve’s table or a pick you can still take back. The
 toast counts them: *Generation 3: 4 new sounds, 4 replaced.* (*Generation 3,
 stopped: …* for one you stopped, *While you were away: …* for one that ended
 while the page was closed). A child bred and then replaced in the same
 generation is in neither count; **POOL** says how many under **NEW**. Press the
 message’s **WHAT HAPPENED?** to see the names.
 
-1. Hover **EVOLVE POOL** in EVOLVE (or move the focus to it). The ten sounds
+1. Hover **EVOLVE POOL** in Evolve (or move the focus to it). The ten sounds
    the next generation would breed from get a solid amber rail and **SEED**;
    the sounds it may replace get a dashed rail and **MAY BE REPLACED**. No
    other sound can be replaced when it ends, but for a sound you kept as new
    that has its first pick while the generation runs. A saved sound is never
    marked, and nor is a sound you kept as new that hasn’t been in a pick yet. The
-   pair on EVOLVE’s table can be marked: nothing replaces it while it’s up,
+   pair on Evolve’s table can be marked: nothing replaces it while it’s up,
    but you’ll have put it away long before the generation ends. Up to four
    more sounds are marked than the generation can replace, because when it
    ends it passes over the pair up then, and a pick you can still take back,
@@ -308,7 +308,7 @@ you stop it now or let it finish: none before its first child, then one more
 with each child it takes in. That isn’t all that can go: each child still to
 come can add the next lowest-rated sound it can replace. A save still keeps a sound
 while the generation runs: its mark goes, and the sound that will be replaced
-in its place is marked instead. The pair on EVOLVE’s table, and a pick you can
+in its place is marked instead. The pair on Evolve’s table, and a pick you can
 still take back, are kept the same way, but only while they’re there: once a
 pair is put away, its marks come back.
 

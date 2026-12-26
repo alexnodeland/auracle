@@ -9,8 +9,8 @@
   is the way you zoom between them. Pressing the place you are at switches,
   too.
 - **<kbd>⌥1</kbd>, <kbd>⌥2</kbd> and <kbd>⌥3</kbd> go to the three places**
-  (Alt off a Mac), and pressed again to the other half: PATCH is
-  <kbd>⌥1</kbd> twice, LEARNING <kbd>⌥3</kbd> twice. <kbd>⌥←</kbd> and
+  (Alt off a Mac), and pressed again to the other half: Patch is
+  <kbd>⌥1</kbd> twice, Learning <kbd>⌥3</kbd> twice. <kbd>⌥←</kbd> and
   <kbd>⌥→</kbd> go along the bar. <kbd>⌥4</kbd> and <kbd>⌥5</kbd> do nothing
   now; <kbd>⌥↑</kbd> and <kbd>⌥↓</kbd> zoom as before.
 - **Each level has the width the stops took at the right edge,** about 100 px.

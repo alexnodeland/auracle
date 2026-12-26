@@ -4,7 +4,7 @@
 standardized φ. Which knobs it turns is measured per patch, checked on real
 renders, and refused when the knobs cannot honestly produce it.</p>
 
-PERFORM, the instrument’s first view, needs two things from the machinery. It
+Perform, the instrument’s first view, needs two things from the machinery. It
 needs **controls whose names mean the same thing on every patch**, which a knob
 address cannot give: `node/0#cut` is a brightness control in one patch and a
 wavefolder’s drive in another. And it needs **motion that stays inside the
@@ -481,7 +481,7 @@ attached.
 | `cargo run -p auracle-features --example leverage_probe --release > leverage.csv` | Per-knob leverage for every preset |
 | `cargo run -p auracle-session --example perform_wiring --release -- "First Bass"` | The shipped wiring on named presets: knobs, purity, reach, position, search |
 | `cargo run -p auracle-session --example offer_cost --release -- 12 3 20` | What an offer, an aimed offer and a drift cost, per preset and as a distribution, and how much of it is renders (`offer_cost.mjs` in `auracle-wasm`'s examples is the wasm twin) |
-| `cargo run -p auracle-session --example perform_inserts --release` | For each preset’s search controls, whether PERFORM’s graft is transparent and whether it makes the control reachable |
+| `cargo run -p auracle-session --example perform_inserts --release` | For each preset’s search controls, whether Perform’s graft is transparent and whether it makes the control reachable |
 | `cargo run -p auracle-session --example reach_census --release -- 24 7` | How many controls reach the patches of a fresh session pool, with verification, and how the gate would read with purity against the whole of φ |
 | `cargo run -p auracle-wasm --example palette_census --release -- 3 --prototype` | The [palette](#the-palette-eighteen-directions): the eighteen directions, their cosines, how often each reaches the presets, and what measuring them costs natively |
 | `node crates/auracle-wasm/examples/palette_cost.mjs 4` | The same measurement’s cost in wasm, the six against the eighteen (`make wasm` first) |
@@ -496,7 +496,7 @@ runs the shipped path (`Engine::wire_controls`) with verification.
 ## The palette: eighteen directions
 
 [RFC-006](https://github.com/alexnodeland/auracle/blob/main/docs/proposals/006-the-sound-at-the-centre.md)
-turns PERFORM’s controls into a palette of eighteen in six families, of which
+turns Perform’s controls into a palette of eighteen in six families, of which
 the player places up to eight. The engine defines all eighteen (`PALETTE` in
 `perform.rs`) and measures any of them exactly as it measures the six: one
 Jacobian, the ridge solve onto at most four knobs, the purity and reach gate,
@@ -504,7 +504,7 @@ separation, and verification on real renders (`Engine::wire_named`; the
 arithmetic alone, unverified and without a render, is `wire_set`). The first
 six entries are `CONTROLS`, at the same indices, so an index names the same
 control in either list. The app wires the controls the player has placed on
-PERFORM’s panel, at most eight (`PANEL_MAX` in `perform.js`): for the six it
+Perform’s panel, at most eight (`PANEL_MAX` in `perform.js`): for the six it
 sends no `controls`, so the request is the one it always was, and for any
 other panel it sends the panel’s set.
 
@@ -686,7 +686,7 @@ needs all eighteen. To keep within today’s budget:
    retried at half travel.
 
 The app does the second and the third: it measures the panel’s set and
-nothing off the panel, on the sound in hand, when PERFORM is in sight
+nothing off the panel, on the sound in hand, when Perform is in sight
 (`measurePanel` in `perform.js`), and the engine’s memo holds the Jacobian
 from the six’s measurement. The first, a preview of every palette entry by
 prediction, is not built (below).
@@ -830,7 +830,7 @@ invites another turn.
 
 **The census.** $\gamma$ and the walk count were chosen by
 `make offer-census` (`offer_census`): 16 presets (every third in the bank),
-every control PERFORM draws as a search control on each (verified, as the app
+every control Perform draws as a search control on each (verified, as the app
 wires them: Grit on 14, Body on 14, Space on 12, and a few of the rest), turned
 both ways, two seeded offers of 20 steps a walk per arm, the same seeds in
 every arm so the arms are paired and $0{\times}1$ is the Offer pad’s walk
@@ -895,7 +895,7 @@ from a generator of its own.
 ## Before any evidence: `VetOnlyFitness`
 
 With no posterior there is no utility to climb, and the first version of
-PERFORM returned nothing for drift and offers until the player had made picks.
+Perform returned nothing for drift and offers until the player had made picks.
 But the posterior before any evidence is not undefined. It is the prior.
 
 With a zero-mean prior on $\theta$ and a single style, the prior expectation of
@@ -986,14 +986,14 @@ utility per unit of $z$ moved toward the control’s high word), and draws it on
 the control’s dial: an arc from 12 o’clock toward the end it leans to, its
 $\pm 1$ SD interval behind it, every control of the panel on one scale. A lean
 whose interval crosses zero ($\lvert \text{mean} \rvert < \text{SD}$) is
-drawn as a guess, the rule LEARNING’s weights and PATCH’s worth chips use.
+drawn as a guess, the rule Learning’s weights and Patch’s worth chips use.
 Before the first fit there is no posterior and `perform_lean` answers `null`:
 nothing is drawn. Opening a taste file takes the posterior away until it is
 fitted again from the file (a file with nothing taught in it asks for no
 fit), and the leans go with it.
 
-The lean is taken at the tree PERFORM measures, with no overrides. That
-tree's render is in the engine's memo once PERFORM has measured it (the
+The lean is taken at the tree Perform measures, with no overrides. That
+tree's render is in the engine's memo once Perform has measured it (the
 measurement renders it first) or the bench has opened it, and then the lean
 is a few dot products per draw; a tree not in the memo costs one render, as
 ▶ does. A control turned since is not part of it, and it is asked again when
@@ -1008,7 +1008,7 @@ reweighting, a taste file opened), never per frame.
   control’s offer tilts the target along $\hat e$ (above); it does not aim at a
   reference sound. Breeding a generation toward a recording is
   [a sound of your own](../features/own-sound.md#breeding-toward-it), which
-  the engine has and PERFORM's offers do not use. Nor is the aim itself tuned per patch or per player:
+  the engine has and Perform's offers do not use. Nor is the aim itself tuned per patch or per player:
   repeated turns the same way do not ask harder, and Wander’s offers are not
   aimed at the last control turned (RFC-002’s open questions).
 - **The palette doesn’t preview.** A palette entry not on the panel is not

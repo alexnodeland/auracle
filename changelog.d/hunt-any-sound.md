@@ -1,6 +1,6 @@
 ### Fixed: a cable that can't go anywhere says so at once
 
-- **Tapping the last module's out ○ in PATCH answers right away.** Its cable
+- **Tapping the last module's out ○ in Patch answers right away.** Its cable
   already goes to the amp, so there is nowhere else to plug it, and a toast
   says so. That toast used to wait its turn behind whatever was already up:
   on a sound just opened, a tap on the ○ (or, on a touch screen, beside it)
@@ -14,7 +14,7 @@
 
 ### Fixed: a tap on NOISE's or LFO's name no longer locks its setting
 
-- **In PATCH, a tap on a narrow module's name opens its settings again.** The
+- **In Patch, a tap on a narrow module's name opens its settings again.** The
   small dot that locks a module's color or wave lay on the middle of NOISE's
   name and over the end of LFO's. A tap or a click on it locked the setting,
   which breeding then left alone, and on a touch screen the module's settings

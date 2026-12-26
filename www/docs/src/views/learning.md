@@ -1,16 +1,16 @@
-# LEARNING: how it learns
+# Learning: how it learns
 
-<p class="lede">LEARNING is the model room: what the model weighs, which way
+<p class="lede">Learning is the model room: what the model weighs, which way
 liking rises on the map, how its guesses have scored, your taste as JSON, and
 the math behind all of it.</p>
 
-LEARNING only shows; nothing here changes the model, except a style’s name.
-It is [the level](../levels.md) above [TASTE](./taste.md), out at the top,
+Learning only shows; nothing here changes the model, except a style’s name.
+It is [the level](../levels.md) above [Taste](./taste.md), out at the top,
 for when you want to see inside.
 
-1. Make a few picks in [EVOLVE](./evolve.md). LEARNING fills in once the model
+1. Make a few picks in [Evolve](./evolve.md). Learning fills in once the model
    first fits: at the sixth pick, or right after the warm start.
-2. Go to **LEARNING**: **Taste** in the bar, then **Learning** on the switch, or
+2. Go to **Learning**: **Taste** in the bar, then **Learning** on the switch, or
    <kbd>⌥3</kbd> twice.
 3. Choose a style, read what it weighs, and name it.
 
@@ -18,7 +18,7 @@ The line under the title says what the model was fitted from (*From 18
 picks.*), or how far its first fit is (*3 more picks and it fits your
 taste.*).
 
-On a phone LEARNING is one screen: three tabs under the title (beside it, on
+On a phone Learning is one screen: three tabs under the title (beside it, on
 a phone on its side) show one of its panels at a time, **where liking rises**
 (the map, first), **what it weighs** (a list that scrolls, its foot fading
 while there is more below) and **its forecasts**, with **COPY AS JSON** and
@@ -55,7 +55,7 @@ fold*), the technical name beside it, a bar, and the weight.
   lean could go either way. Early on nearly every row is hollow.
 
 The bars move with every pick. A pick reweights the model’s draws, and after
-each one LEARNING asks for the weights under the reweighted draws and moves
+each one Learning asks for the weights under the reweighted draws and moves
 every bar to them; a refit, a generation or a file you open moves them too.
 A pick's new weights that land while your pointer is on the bars move only
 their lengths; the rows take their new order, sliding there, when you move off
@@ -76,7 +76,7 @@ weight the pick moved most; a step across a refit, a generation or a file
 says that it moved, and a step across moments that weren’t kept (a quick run
 of picks keeps only the last one’s weights) says what moved since the moment
 before. It ends on now, and starts from the first moment the session kept, as
-TASTE’s track does.
+Taste’s track does.
 
 On a narrow window the six that weigh most show, and **ALL 44 WEIGHTS** opens
 the rest. Before the first fit there are none: the panel holds the one line
@@ -118,7 +118,7 @@ it.
 - **By kind,** once there is more than one: *dealt pairs*, *edits you heard*,
   *edits you asserted*, *offers you took or passed*, each with its own skill.
 
-Pairs in EVOLVE and PATCH’s strip, **KEEP AS NEW**’s comparison and PERFORM’s
+Pairs in Evolve and Patch’s strip, **KEEP AS NEW**’s comparison and Perform’s
 offers are all forecast. Nothing is forecast before the first fit (the
 panel says *none yet: it starts guessing when it first fits*), so the warm
 start’s picks have none, and after it the panel says *none yet: it guesses
@@ -134,10 +134,10 @@ of the forecasts, which rewards being sure only when being sure is earned.
 Always saying 50% scores 0.25, and skill is measured against that: 0 is a coin
 flip, and 1 is perfect.
 
-Fair-test picks are the pairs dealt at random, which is every pair EVOLVE and
-PATCH deal you: they grade its guesses without the model’s own choice of
+Fair-test picks are the pairs dealt at random, which is every pair Evolve and
+Patch deal you: they grade its guesses without the model’s own choice of
 question leaning on the answer. The comparisons you choose yourself (an edit
-against its original, a PERFORM offer) are left out of them. [Calibration](../../reference/taste/calibration.html)
+against its original, a Perform offer) are left out of them. [Calibration](../../reference/taste/calibration.html)
 in the reference has the math.
 ```
 
@@ -169,13 +169,13 @@ The [reference](../../reference/taste/utility.html) goes further.
 
 ## In ⌘K
 
-At LEARNING, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
+At Learning, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
 LEVEL: *Replay what it weighs* (<kbd>R</kbd>), *Copy as JSON*, and *The
 math* (it says *open* while the math is open).
 
 ## What to try next
 
-- Name your largest style for what it leans on, then find the name in PATCH’s
+- Name your largest style for what it leans on, then find the name in Patch’s
   catalog (point at a module).
 - Make six picks, and watch a hollow row turn solid at the refit.
 - Copy the JSON and look at a forecast: the chance it gave, and what you

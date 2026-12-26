@@ -14,13 +14,13 @@ well, and what the app does to keep a guess looking like a guess.</p>
 </figure>
 <!-- /film:math -->
 
-[TASTE](./views/taste.md) and [LEARNING](./views/learning.md) say what they
+[Taste](./views/taste.md) and [Learning](./views/learning.md) say what they
 show. This page is about reading them well.
 
 ## Five states, and what each means
 
 The app tells five states apart, and never lets two of them look alike. A
-module’s spec card in PATCH's catalog says them in these words:
+module’s spec card in Patch's catalog says them in these words:
 
 | The card says | It means |
 |---|---|
@@ -41,13 +41,13 @@ both.
 In the catalog, under the model view (hold <kbd>⌥</kbd>), *still a guess* is
 a hollow bar whose whisker crosses zero, and a lean it’s sure of is a solid
 bar. The three silences before them
-are a dash. LEARNING’s weights draw the same two marks.
+are a dash. Learning’s weights draw the same two marks.
 
 ## Read the whisker, not the bar
 
 This is the one habit worth keeping.
 
-In [LEARNING’s weights](./views/learning.md#what-it-weighs), every bar has a
+In [Learning’s weights](./views/learning.md#what-it-weighs), every bar has a
 whisker for how far it could be off. **If the whisker crosses the center line,
 the model hasn’t settled that lean.** The bar is a guess that happens to point
 somewhere, and it will likely point elsewhere after ten more picks. The app
@@ -75,7 +75,7 @@ three hundred.
 
 ## On the map, size is doubt
 
-On the [TASTE map](./views/taste.md#reading-the-map), **glow** is how much it
+On the [Taste map](./views/taste.md#reading-the-map), **glow** is how much it
 guesses you’d like a sound, and **size** is how unsure it is. People read the
 glow and miss the size.
 
@@ -104,7 +104,7 @@ Two things follow:
   up to five and lets your answers decide how many it uses. Two live styles and
   three idle ones isn’t a fault: your taste, as these measurements hear it, has
   two sides.
-- **You can rename them, and it helps.** Click a chip’s name in LEARNING and
+- **You can rename them, and it helps.** Click a chip’s name in Learning and
   type. Once a style is called what you’d call it, every place it appears
   reads at a glance, and the name is kept.
 
@@ -116,23 +116,23 @@ choose **The model view** in the header’s **⋯**; on a tablet, or a phone on
 its side, press and hold **MODEL** beside it for a look, or tap it to keep the
 view. It is up until you choose or tap it again, or press <kbd>Esc</kbd> with
 nothing nearer to close: a press closes the nearest thing first (a menu, a
-panel, PERFORM’s XY, a sound’s card on TASTE’s map, the module you selected in
-PATCH), and the view goes on the press after. A tapped view is still up after
+panel, Perform’s XY, a sound’s card on Taste’s map, the module you selected in
+Patch), and the view goes on the press after. A tapped view is still up after
 a reload. Its light is lit while the view is up, and a tag says what it is
 reading from: *what it believes, from 18 picks*, or *still guessing · 4 more
 picks and it fits* before its first fit. The tag covers no control, word or
 picture. It stands in the header where there’s room; elsewhere it takes the
-place of the level’s own line (EVOLVE’s *Play both. Pick the one you’d reach
-for.*, TASTE’s *From 18 picks.*), and the line is back when the view goes, or,
+place of the level’s own line (Evolve’s *Play both. Pick the one you’d reach
+for.*, Taste’s *From 18 picks.*), and the line is back when the view goes, or,
 with the view tapped on, once the tag has said its words. Where a phone has no
-room for all of them it leaves out the stars and the cuts, which TASTE’s line
-and **Taught** still count. On PERFORM, where none of its lines has the room
+room for all of them it leaves out the stars and the cuts, which Taste’s line
+and **Taught** still count. On Perform, where none of its lines has the room
 (on a small phone, or scrolled past them in a low window), it takes the place
 of the first steps’ pill, unless the pill is saying its last line, or it
 already stands over a control. A toast that comes where it is stands over it
 for its seconds. Where the header has no room and nothing there can make way,
-the tag isn’t shown, as on PATCH while the belief line is up, on LEARNING on
-the smallest phone on its side, and on PERFORM on a phone on its side with the
+the tag isn’t shown, as on Patch while the belief line is up, on Learning on
+the smallest phone on its side, and on Perform on a phone on its side with the
 keys up, when the pill can’t make way, or is gone. The light on **⋯** (or on
 **MODEL**, where that is a button of its own) still says the view is up, and a
 screen reader still reads the tag. A key pressed while you hold <kbd>⌥</kbd>
@@ -143,19 +143,19 @@ It shows only what the engine has:
 
 - **The bank:** each row’s guess, a percentage and a bar (below), and the pool
   in the order the model rates it, which the rows glide into and back out of.
-- **TASTE:** the halos, and the map’s TASTE side, as if you had switched the
+- **Taste:** the halos, and the map’s Taste side, as if you had switched the
   toggle; dashed rings before the first fit, when there is no rating to draw.
-- **EVOLVE:** its guess for the pair on the table before you pick, on the card
+- **Evolve:** its guess for the pair on the table before you pick, on the card
   it favours (*it guesses this · 62% · leaning*), and each card’s
   [style](#styles-are-leanings-not-genres). The guess is the same one the line
   after your pick reads, asked again if the model refits before you pick.
-- **PATCH:** the belief line in place of the subtitle (*it’d like this 62% ·
+- **Patch:** the belief line in place of the subtitle (*it’d like this 62% ·
   leaning · was 58% ▲*), what adds up to it in the readout at the well's
   foot (on a phone, under the belief line), what the model makes of the selected module's family, each module's
   edge tinted by which way your taste leans on its family, a chip per family
   with what one more is worth, and the guess's two runners-up with their
-  lower bounds ([the model view in PATCH](./views/play.md#the-model-view-in-patch)).
-- **PERFORM:** which way your taste leans along each control, from the sound
+  lower bounds ([the model view in Patch](./views/play.md#the-model-view-in-patch)).
+- **Perform:** which way your taste leans along each control, from the sound
   in your hands: an amber arc toward the end it leans to, and *it leans
   brighter* under the control; dashed, with a **?**, while it is still a guess
   ([which way your taste leans](./views/perform.md#which-way-your-taste-leans)).
@@ -174,7 +174,7 @@ row is a way to rank sounds, not a measurement.
 
 ## Its forecasts, over time
 
-[LEARNING’s forecasts](./views/learning.md#its-forecasts) say whether the
+[Learning’s forecasts](./views/learning.md#its-forecasts) say whether the
 rest deserves belief. A realistic course:
 
 | Stage | What the forecasts say |
@@ -196,8 +196,8 @@ Two shapes are worth recognizing:
 
 The number to watch is the skill on **fair-test picks**, the line that ends
 *the number to trust*. Fair-test picks are the pairs dealt at random, which is
-every pair EVOLVE and PATCH deal you. The overall number also counts
-comparisons you chose yourself (an edit against its original, a PERFORM
+every pair Evolve and Patch deal you. The overall number also counts
+comparisons you chose yourself (an edit against its original, a Perform
 offer), and those aren’t a fair sample.
 
 ```admonish note title="Why a low score early is the honest one"
@@ -213,14 +213,14 @@ You’ll hear it before the numbers say so:
 - More pairs hold two sounds you’d reach for. The pairs are still dealt at
   random; it’s the pool that has grown toward you.
 - Generations bring children you want to keep, not ones you skip.
-- The guess above the rack in PATCH names your own reason for liking a sound.
+- The guess above the rack in Patch names your own reason for liking a sound.
 - A style’s name is one you’d have written yourself.
 
 That last one is the real milestone.
 
 ## What to try next
 
-- Open LEARNING, and count the solid bars. Those are the leans the model is
+- Open Learning, and count the solid bars. Those are the leans the model is
   sure of.
 - Open a big, bright dot from the map.
 - [Calibration](../reference/taste/calibration.html) in the reference has the

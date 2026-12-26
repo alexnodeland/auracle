@@ -1,4 +1,4 @@
-### Fixed: the bank, ⚡ and EVOLVE's pair no longer move what you're reaching for
+### Fixed: the bank, ⚡ and Evolve's pair no longer move what you're reaching for
 
 - **The bank's rows stay put under your pointer.** Each child of a
   generation landed at the top of the bank and pushed every row below it
@@ -23,7 +23,7 @@
   sounding. Otherwise it waits at the top of the bank, and its
   toast says why with **OPEN IT**.
 - **A generation's end no longer swaps the pair you're about to pick.** When
-  it replaced one of the two sounds on EVOLVE's cards, another pair went up
+  it replaced one of the two sounds on Evolve's cards, another pair went up
   under your pointer. Now it leaves the pair on the cards alone. Only a
   generation that ends in the instant a new pair goes up can still replace
   one of its sounds, and then the pair stays: the replaced sound's card says

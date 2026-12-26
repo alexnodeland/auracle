@@ -1,6 +1,6 @@
 # One space: the levels
 
-<p class="lede">PERFORM, PATCH, EVOLVE, TASTE and LEARNING are not pages. They
+<p class="lede">Perform, Patch, Evolve, Taste and Learning are not pages. They
 are levels of one space around the sound you’re playing: zoom out to hear it
 among every sound, zoom in to see what it is made of, and step beside it to
 breed what it could become. ⌘K finds anything in any of them.</p>
@@ -11,42 +11,42 @@ breed what it could become. ⌘K finds anything in any of them.</p>
 
 | Level | Where it is | What it is |
 |---|---|---|
-| [LEARNING](./views/learning.md) | Past TASTE, out at the top | How it learns your taste |
-| [TASTE](./views/taste.md) | Zoomed out | The sound among all sounds |
-| [PERFORM](./views/perform.md) | In the middle, where the app opens | The sound, under your hands |
-| [PATCH](./views/play.md) | Zoomed in | What the sound is made of |
-| [EVOLVE](./views/evolve.md) | Beside PERFORM | What it could become |
+| [Learning](./views/learning.md) | Past Taste, out at the top | How it learns your taste |
+| [Taste](./views/taste.md) | Zoomed out | The sound among all sounds |
+| [Perform](./views/perform.md) | In the middle, where the app opens | The sound, under your hands |
+| [Patch](./views/play.md) | Zoomed in | What the sound is made of |
+| [Evolve](./views/evolve.md) | Beside Perform | What it could become |
 
 Three places hold them, in one bar: **Perform**, **Evolve** and **Taste**. It
 is at the top of the screen, and in a window held upright (a phone, a tablet)
 at the foot of it. Two places have two halves, on a switch at the top:
-**Controls** and **Patch** in Perform (PERFORM and PATCH), **Map** and
-**Learning** in Taste (TASTE and LEARNING). A line under its word marks the
-place you’re at, and the half. The app opens at PERFORM, or at
+**Controls** and **Patch** in Perform (Perform and Patch), **Map** and
+**Learning** in Taste (Taste and Learning). A line under its word marks the
+place you’re at, and the half. The app opens at Perform, or at
 the level you were at last time, and a link that ends in a level’s name
 (`…/play/#taste`) opens that level.
 
 ## Move between them
 
 1. Click a place in the bar. From another place it opens on its first half
-   (PERFORM, TASTE); click the place you’re at for its other half, and again
-   to come back. EVOLVE has one half. Or click a half on the switch.
+   (Perform, Taste); click the place you’re at for its other half, and again
+   to come back. Evolve has one half. Or click a half on the switch.
 2. Or press <kbd>⌥↑</kbd> to zoom out and <kbd>⌥↓</kbd> to zoom in,
-   and <kbd>⌥←</kbd> and <kbd>⌥→</kbd> to go along the bar. From EVOLVE, out
-   goes to TASTE and in to PATCH.
+   and <kbd>⌥←</kbd> and <kbd>⌥→</kbd> to go along the bar. From Evolve, out
+   goes to Taste and in to Patch.
 3. Or press <kbd>⌥1</kbd>, <kbd>⌥2</kbd> or <kbd>⌥3</kbd> for Perform, Evolve
    or Taste (Alt off Apple platforms). Each does what a click on its place
-   does, so <kbd>⌥1</kbd> pressed twice from TASTE is PATCH.
+   does, so <kbd>⌥1</kbd> pressed twice from Taste is Patch.
 4. Or hold <kbd>⌥</kbd> and turn the wheel, one level a turn; a trackpad’s
-   pinch does the same, except over PATCH’s patch, which it zooms instead.
+   pinch does the same, except over Patch’s patch, which it zooms instead.
 5. On a touch screen, spread two fingers to zoom in and pinch to zoom out.
 
 As you move, the face of the sound you’re playing flies from where one level
-draws it to where the next does: PERFORM’s well, the face at **OUT** in
-PATCH, its mark on TASTE’s map, its ring on LEARNING’s, and the card in
-EVOLVE that holds it, if one does. Where a level doesn’t draw it, the face
+draws it to where the next does: Perform’s well, the face at **OUT** in
+Patch, its mark on Taste’s map, its ring on Learning’s, and the card in
+Evolve that holds it, if one does. Where a level doesn’t draw it, the face
 fades instead of flying. Played as it flies, the face keeps drawing what you
-hear over it ([while you play it](./faces.md#while-you-play-it)). EVOLVE comes
+hear over it ([while you play it](./faces.md#while-you-play-it)). Evolve comes
 in from the side its place is on. At either end of the zoom the bar nods and
 nothing else moves. With reduced motion set on your system every move is
 instant.
@@ -61,9 +61,9 @@ Hold <kbd>⌥</kbd> for a moment, at any level, and what the model believes
 comes up over it (a light on the header’s **⋯** comes on halfway as you press,
 and fully when the view comes up; <kbd>⌥</kbd> with an arrow or a digit moves
 a level, and the view never shows): each bank row’s guess and the pool in the
-model’s order, TASTE’s halos, EVOLVE’s guess before you pick, PATCH’s belief
+model’s order, Taste’s halos, Evolve’s guess before you pick, Patch’s belief
 line and which way your taste leans on each module, and which way your taste
-leans along each of PERFORM’s controls, from the sound in your hands (*it
+leans along each of Perform’s controls, from the sound in your hands (*it
 leans brighter*). Let go and it goes. **The model view** in **⋯** keeps it up
 until you choose it again or press <kbd>Esc</kbd>. On a tablet, or a phone on
 its side, **MODEL** beside **⋯** does both: held, it shows the view while you
@@ -74,7 +74,7 @@ learned](./reading-the-model.md#the-model-view) says what each mark means.
 
 <kbd>⌘K</kbd> (Ctrl K off Apple platforms), or **Find or do anything** in the
 header (on a phone held upright, the first row of **⋯**), opens one list of everything the instrument can do and every sound
-it holds. So does <kbd>?</kbd>, anywhere but over one of PERFORM’s controls,
+it holds. So does <kbd>?</kbd>, anywhere but over one of Perform’s controls,
 where <kbd>?</kbd> shows what that control does instead.
 
 1. Type part of what you want: a sound’s name, a level, or what to do
@@ -86,9 +86,9 @@ where <kbd>?</kbd> shows what that control does instead.
 It lists, in three groups:
 
 - **THIS LEVEL:** what the level you’re at does, its pads and buttons: at
-  PERFORM, OFFER, TAKE, PASS, KEEP, BACK, ARRANGE, stage mode and *What does
-  BRIGHT do?*; at PATCH, ADD MODULE, the camera, the layouts, the locks and
-  NEW PATCH; at EVOLVE, PLAY and PICK for each card and ANOTHER PAIR.
+  Perform, OFFER, TAKE, PASS, KEEP, BACK, ARRANGE, stage mode and *What does
+  BRIGHT do?*; at Patch, ADD MODULE, the camera, the layouts, the locks and
+  NEW PATCH; at Evolve, PLAY and PICK for each card and ANOTHER PAIR.
 - **ANYWHERE:** the levels; play the sound you’re playing; save or cut the
   sound you’re on; the bank’s previous and next; <kbd>⌘Z</kbd>; the model view; the keys
   bar (the octave, VOL, MIDI, ● REC and every setting in **KEYS ⋯**); your
@@ -114,7 +114,7 @@ and a sound whose face it hasn’t got yet keeps an empty place for it.
 
 ## What to try next
 
-- Play the sound under your hands: [PERFORM](./views/perform.md).
-- See what it is made of: [PATCH](./views/play.md).
-- Teach the model what you like: [EVOLVE](./views/evolve.md).
+- Play the sound under your hands: [Perform](./views/perform.md).
+- See what it is made of: [Patch](./views/play.md).
+- Teach the model what you like: [Evolve](./views/evolve.md).
 - Every key in one place: [the keyboard map](./keyboard.md).

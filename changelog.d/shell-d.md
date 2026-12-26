@@ -10,11 +10,11 @@
   the key that does the same, so the list teaches the keys as you go. A
   sound you choose is in your hands at the level you're at
   (`cmdk.spec.js`, #132).
-- **? anywhere but over one of PERFORM's controls opens the same list.**
+- **? anywhere but over one of Perform's controls opens the same list.**
   Over a control, ? still shows what that control does (`cmdk.spec.js`,
   #132).
-- **The guide has a page for the levels:** *One space*, on how PERFORM,
-  PATCH, EVOLVE, TASTE and LEARNING fit together, how to move between them,
+- **The guide has a page for the levels:** *One space*, on how Perform,
+  Patch, Evolve, Taste and Learning fit together, how to move between them,
   the model view, and ⌘K (#132).
 
 ### Removed: the ⋯ menu and the ? card
@@ -25,5 +25,5 @@
   analyzer…, Re-run the three-pick warm start, Reset your taste…, Show
   measurements, Booth mode, New visitor and Watch the films. The ? card's
   key map lives in the guide's keyboard page, which *Keys and gestures* in
-  the list opens, and its link to a level's film is *Watch PERFORM in
+  the list opens, and its link to a level's film is *Watch Perform in
   depth* (and the others) once that film is out (#132).

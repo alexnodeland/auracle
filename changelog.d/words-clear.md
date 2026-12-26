@@ -1,6 +1,6 @@
-### Fixed: at PATCH, no words are drawn over other words
+### Fixed: at Patch, no words are drawn over other words
 
-- **Every word at PATCH has a place of its own, on every screen.** On a phone
+- **Every word at Patch has a place of its own, on every screen.** On a phone
   the model view's figures, the model's guess, a module's line, the camera's
   buttons and **TEACH** were drawn over the patch and over each other, so that
   neither could be read. The patch now has the middle of the well to itself,
@@ -20,7 +20,7 @@
   sound's name. *It's learned something. Breed a generation* was a line 24 px
   tall that lay over the level's name on the smallest phones.
 - **On a tablet and a phone, a module's line can be read whole.** What the
-  selected module does, and which of PERFORM's controls turn it, was cut short
+  selected module does, and which of Perform's controls turn it, was cut short
   beside the camera's buttons. It reads along the well's top now, with the keys
   up too, and fades where there is more of it to swipe to.
 - **What is in your hand can be put down on every phone.** On a small one the
