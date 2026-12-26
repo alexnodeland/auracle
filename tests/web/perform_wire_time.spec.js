@@ -191,7 +191,8 @@ test("a sound playing on a guess whose measurement fails keeps playing, says it 
 // `wire_predicted`, `KnobTable::passes`): on a pool sound nobody has played,
 // the controls the engine's `first` wired turn at once and say they are not
 // measured yet (in the tooltip and to a screen reader), and every other
-// control on the panel waits for the measurement, saying listening…. When the
+// control on the panel waits for the measurement, saying its two ends until the
+// engine begins it and listening… while it runs. When the
 // measurement lands, none is a guess any more. Which controls pass is the
 // shipped table's (`shipped_wirings.rs` pins them); this is the page's half.
 test("a predicted panel plays the controls the gate passes and listens on the rest", { tag: "@slow" }, async ({ page, app }) => {
@@ -219,13 +220,18 @@ test("a predicted panel plays the controls the gate passes and listens on the re
     // Wired from the guess in the show's own task, as a rule; bounded, so a
     // sound that is never wired fails here and not at the test's timeout.
     while (!wired() && performance.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 2));
+    // …and which of them say they are listened to from here on.
+    const heard = (window.__heard = new Set());
+    const note = () => { for (const k of document.querySelectorAll(".pf-knob[data-index]")) if (k.querySelector(".pf-k-sub").textContent === "listening…") heard.add(Number(k.dataset.index)); };
+    note();
+    new MutationObserver(note).observe(document.querySelector(".pf-deck"), { subtree: true, childList: true, characterData: true });
     return {
       how: wired()?.detail.how ?? "never wired",
       knobs: [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => ({
         index: Number(k.dataset.index),
         guess: k.classList.contains("guess"),
         unwired: k.classList.contains("unwired"),
-        waiting: k.querySelector(".pf-k-wait").textContent,
+        waiting: k.querySelector(".pf-k-sub").textContent,
         title: k.title,
         said: k.getAttribute("aria-description"),
       })),
@@ -244,11 +250,15 @@ test("a predicted panel plays the controls the gate passes and listens on the re
   }
   for (const k of listening) {
     expect(k.unwired, `${k.index} turns nothing`).toBe(true);
-    expect(k.waiting, `${k.index} says it is waiting`).toBe("listening…");
+    expect(k.waiting, `${k.index} says its two ends, or that it is listened to`).toMatch(/^(\S+\s· \S+|listening…)$/);
   }
   // The measurement lands: nothing is a guess, and nothing says so.
   const asked = (await app.sent({ type: "perform_wire" }, { after: since })).pop();
   await app.replyTo(asked);
+  // (Which of them, if any: a measurement that had waited may need no render
+  // more. That one running says so is perform_truth.spec.js's.)
+  const heard = await page.evaluate(() => [...window.__heard]);
+  expect(turning.filter((k) => heard.includes(k.index)), "a control playing on the prediction said it was listened to").toEqual([]);
   await expect(page.locator(".pf-knob.guess")).toHaveCount(0);
   await expect(page.locator('.pf-knob[aria-description="not measured yet"]')).toHaveCount(0);
   await expect(page.locator(".pf-knob[data-index]").first()).not.toHaveAttribute("title", /not measured yet/);
@@ -519,8 +529,8 @@ test("a pool sound opened after a panel change plays the guess for that panel, n
 // A sound's first measurement never re-centres a control under the hand
 // (#304). A pool sound the engine could not predict (its `first` taken off
 // the opening) plays the shipped or cached wiring's guess on the controls it
-// covers and listens on the rest; one that listens is turned and held still,
-// or the XY pad is, while the measurement lands. It keeps listening, drawn where
+// covers and waits on the rest; one that waits is turned and held still,
+// or the XY pad is, while the measurement lands. It stays unwired, drawn where
 // the hand holds it, and writes nothing to the voices, and the status line
 // says the controls turn after you let go; let go, the control springs back,
 // the line says they turn in a moment (no hand is left to let go of), and the
@@ -579,7 +589,7 @@ for (const [name, hand] of Object.entries(FIRST_HANDS)) {
     await app.countLiveWrites();
     expect(await app.release(), "the measurement was held for the hand").toBeGreaterThan(0);
     await app.quiet(2_500);
-    await expect(hand.listening(page, i).first(), "still listening under the hand").toBeAttached();
+    await expect(hand.listening(page, i).first(), "still not wired under the hand").toBeAttached();
     expect(await hand.shown(page, i), "nothing moved under the hand").toBe(shown);
     expect(await app.liveWrites(), "and nothing was written to the voices").toEqual([]);
     expect((await app.marks("perform-wired", { after: held })).map((m) => m.detail?.how), "not wired yet").toEqual([]);

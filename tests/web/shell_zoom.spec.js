@@ -365,7 +365,7 @@ test("ctrl and the wheel over the rack zoom its camera; ⌥ and the wheel move a
 });
 
 test.describe("in a window where PERFORM scrolls", () => {
-  test.use({ viewport: { width: 1000, height: 600 } });
+  test.use({ viewport: { width: 1000, height: 520 } });
 
   test("⌥ and the wheel scroll what can scroll that way, under the model view, and move a level where nothing can", async ({ page, app }) => {
     await app.boot();

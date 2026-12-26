@@ -114,10 +114,9 @@ import {
   knobLabel,
   knobName,
   knobNames,
-  knobCaption,
-  CAPTION_CHARS,
-  CAPTION_LINE,
-  captionParts,
+  knobLine,
+  dialWord,
+  DIAL_TURNED,
   keepTogether,
   placeTitle,
   longestOf,
@@ -1028,60 +1027,59 @@ test("a control's knobs are named bare, with the module only where two share a n
   assert.deepEqual(knobNames([k("", "cutoff"), k("", "cutoff")]), ["cutoff", "cutoff"]);
 });
 
-test("a control's caption names two knobs, or one and how many more, and never says a word twice", () => {
-  assert.equal(knobCaption([]), "");
-  assert.equal(knobCaption(["cutoff"]), "cutoff");
-  assert.equal(knobCaption(["cutoff", "resonance"]), "cutoff · resonance");
-  assert.equal(knobCaption(["mod depth", "lfo rate", "chorus rate", "depth"]), "mod depth · lfo rate +2");
-  // Two that would run past the line's 24 characters: one, and how many more.
-  assert.equal(knobCaption(["wavefolder mod depth", "vco mod depth"]), "wavefolder mod depth +1");
-  // Two filters' cutoffs (the same module's name and the knob's), and two
-  // known only by their name: one, and how many more. It read "cut · cut +1".
-  assert.equal(knobCaption(["filter cutoff", "filter cutoff", "mix"]), "filter cutoff +2");
-  assert.equal(knobCaption(["cutoff", "cutoff", "mix"]), "cutoff +2");
-  // A word shared, not the whole name: "chorus rate · lfo rate" says rate twice.
-  assert.equal(knobCaption(["chorus rate", "lfo rate"]), "chorus rate +1");
-  assert.equal(knobCaption(["mod depth", "depth"]), "mod depth +1");
-  // A module's name is no word of its own ("env / out": the slash is not
-  // shared).
-  assert.equal(knobCaption(["a / b", "c / d", "e"]), "a / b · c / d +1");
-  // Every caption from a long name fits the line.
-  for (const names of [["pitch shift mod depth", "x", "y", "z"], ["compressor threshold", "a", "b", "c"]]) {
-    assert.ok(knobCaption(names).length <= CAPTION_CHARS, knobCaption(names));
+test("under a dial: its two ends at rest, the end it is turned to, or what it is waiting for", () => {
+  const bright = { low: "dark", high: "bright" };
+  const said = (at) => dialWord({ ...bright, ...at });
+  assert.deepEqual(said({}), ["dark\u00a0· bright", "rest"]);
+  assert.deepEqual(said({ turn: 0.6 }), ["bright", "turned"]);
+  assert.deepEqual(said({ turn: -0.01 }), ["dark", "turned"]);
+  // Center to a screen reader is rest on screen.
+  assert.deepEqual(said({ turn: DIAL_TURNED - 0.001 }), said({}));
+  // One way only: which way, until it is turned that way.
+  assert.deepEqual(said({ only: "dark" }), ["toward dark", "rest"]);
+  assert.deepEqual(said({ only: "dark", turn: -0.4 }), ["dark", "turned"]);
+  // No knob here reaches it, and a hand turning it to ask doesn't change what
+  // it is for; not measured yet, it says so and nothing else.
+  assert.deepEqual(said({ ask: true }), ["ask for it", "ask"]);
+  assert.deepEqual(said({ ask: true, turn: 0.8 }), ["ask for it", "ask"]);
+  assert.deepEqual(said({ listening: true, turn: 0.8 }), ["listening…", "rest"]);
+});
+
+test("a word that takes two lines under its dial breaks after the dot, or after toward", () => {
+  for (const { low, high } of PALETTE) {
+    for (const at of [{}, { only: low }, { only: high }, { turn: 1 }, { turn: -1 }]) {
+      const [word] = dialWord({ low, high, ...at });
+      const parts = word.split(" ");
+      assert.ok(parts.length <= 2, `${word}: more than one place to break`);
+      if (parts.length === 2) assert.match(parts[0], /\u00a0·$|^toward$/, word);
+    }
   }
 });
 
-test("a caption that takes two lines on a phone breaks between its knobs, or between a knob's module and its name, and every part fits a line", () => {
-  assert.deepEqual(captionParts("decay · chorus rate +2", "decay"), ["decay ·", "chorus rate +2"]);
-  assert.deepEqual(captionParts("filter resonance +1", "resonance"), ["filter", "resonance +1"]);
-  assert.deepEqual(captionParts("env / out attack +3", "attack"), ["env / out", "attack +3"]);
-  assert.deepEqual(captionParts("filter 1 cutoff +1", "cutoff"), ["filter 1", "cutoff +1"]);
-  // One knob by its own name, or by a name with no label known: one part.
-  assert.deepEqual(captionParts("mod depth +2", "mod depth"), ["mod depth +2"]);
-  assert.deepEqual(captionParts("cutoff"), ["cutoff"]);
-  assert.deepEqual(captionParts(""), [""]);
-  // Two knobs that would not each stand on a line: the first, and how many more.
-  assert.equal(knobCaption(["depth", "flanger rate", "a", "b"]), "depth +3");
-  assert.equal(knobCaption(["filter 1 cutoff", "mix", "a"]), "filter 1 cutoff +2");
-  // Every caption a rack can give, from the grammar's own words: any one or
-  // two knobs, bare or with any module, numbered or not, and up to two more
-  // (a control turns at most four knobs). Its text is its parts in a line.
+test("a dial's knobs are named in full where the line has room, else as many as fit and how many more", () => {
+  const four = ["mod depth", "lfo rate", "chorus rate", "depth"];
+  assert.equal(knobLine(four, 60), "mod depth · lfo rate · chorus rate · depth");
+  assert.equal(knobLine(four, 40), "mod depth · lfo rate · chorus rate +1");
+  assert.equal(knobLine(four, 30), "mod depth · lfo rate +2");
+  assert.equal(knobLine(four, 12), "mod depth +3");
+  assert.equal(knobLine(["cutoff"], 40), "cutoff");
+  assert.equal(knobLine([], 40), "");
+});
+
+test("the narrowest line over the dials holds the first knob's name and how many more, whatever the rack", () => {
+  // 320 px less its margins, 40 characters of 7.2 px, less the vel tag's five.
+  const room = 35;
   const labels = [...new Set(Object.values(KNOB_LABELS))];
   const titles = [...rackTitles()];
   assert.ok(titles.length > 30 && titles.includes("pitch shift"), `the rack's titles read: ${titles.join(", ")}`);
-  const names = labels.flatMap((label) => [{ module: "", label }, ...titles.flatMap((t) => [t, `${t} 2`]).map((module) => ({ module, label }))]);
-  const long = new Set();
-  const held = (caption, label) => {
-    const parts = captionParts(caption, label);
-    assert.equal(parts.join(" "), caption);
-    for (const part of parts) if (part.length > CAPTION_LINE) long.add(`${part} (${caption})`);
-  };
-  for (const a of names) {
-    const first = knobName(a, true);
-    for (const more of [[], ["x"], ["x", "x"], ["x", "x", "x"]]) held(knobCaption([first, ...more.map((_, i) => `${first}${i}`)]), knobName(a));
-    for (const label of labels) held(knobCaption([first, label, "x", "y"]), knobName(a));
+  const long = [];
+  for (const label of labels) for (const t of titles) {
+    const name = knobName({ module: `${t} 2`, label }, true);
+    // A control turns at most four knobs.
+    const line = knobLine([name, name, name, name], room);
+    if (line.length > room) long.push(line);
   }
-  assert.deepEqual([...long], [], "parts longer than a line");
+  assert.deepEqual(long, []);
 });
 
 test("a line of phrases breaks between them: its mark keeps to its word, each separator to the phrase before it", () => {
@@ -1139,10 +1137,10 @@ test("a rack's knobs are named with their module numbered where it has two of a 
     ["node/m/1#rate", "lfo 2", "rate"],
   ]);
   // Two LFOs' rates on one control: each said with its number, never "lfo
-  // rate" twice, and the caption the first and how many more.
+  // rate" twice.
   const names = knobNames(rackKnobNames(rack).slice(2).map(([, module, label]) => ({ module, label })));
   assert.deepEqual(names, ["lfo 1 rate", "lfo 2 rate"]);
-  assert.equal(knobCaption(names), "lfo 1 rate +1");
+  assert.equal(knobLine(names, 40), "lfo 1 rate · lfo 2 rate");
   // No rack: no names; a module with no title or label is named "".
   assert.deepEqual(rackKnobNames(null), []);
   assert.deepEqual(rackKnobNames([{ key: "x", column: 0, knobs: [{ addr: "x#k" }] }]), [["x#k", "", ""]]);

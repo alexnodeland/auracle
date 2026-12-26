@@ -4,11 +4,6 @@
 //   no card runs past the viewport, and no
 //   card's words run past the card. Its third column was pushed off the
 //   right edge once its words were 11 and 14 px.
-// - At 1000 px, the narrowest window with the bank in its column, every PERFORM control
-//   caption is whole in every state it can say: wrapped, never cut with an
-//   ellipsis or a clamp. The knob row keeps one height whatever the captions
-//   say, so it does not jump when one changes (Wander's does, every few
-//   seconds). The same at 1280.
 // - At 1000 and 1080 px, PATCH's callout is whole in each of its short
 //   states: the step it names and its ▸.
 const { test, expect, goLevel } = require("./fixtures");
@@ -38,99 +33,6 @@ for (const width of [390, 360]) {
         return bad;
       });
       expect(out, "cards or words past their edge").toEqual([]);
-    });
-  });
-}
-
-// Every state a control's caption can be in (perform.js `paintKnob`), with
-// the longest words each can carry. A knob list is what words.js
-// `knobCaption` makes: two names while they fit 24 characters, each a line
-// of a phone's (14), and share no word, else one and how many more; the
-// longest one name is a module's and a knob's ("pitch shift mod depth").
-const WORDS = ["dark", "bright", "bloom", "snap", "still", "restless", "thin", "full", "smooth", "rough", "close", "far"];
-const CAPTIONS = [
-  "turn further to ask", "let go to add a wavefolder", "let go to add a distortion",
-  ...WORDS.map((w) => `let go to ask for ${w}`),
-  ...WORDS.map((w) => `turns toward ${w} only`),
-  "listening…",
-  "resonance · threshold +1", "sustain · pluck decay +2", "cutoff · resonance +3", "wavefolder mod depth +2",
-  "env / out attack +2", "wavefolder threshold", "pitch shift mod depth +3", "filter cutoff +2", "s&h rand glide +1",
-  "frozen", "still", "paused 3 s", "drift · gliding · no taste yet", "roam · gliding · no taste yet", "roam · walking…",
-  "ideas · one on offer", "ideas · growing…", "nothing better nearby", "drift · next in 12 s",
-];
-
-for (const [width, height] of [[1000, 800], [1280, 800]]) {
-  test.describe(`a ${width} px window`, () => {
-    test.use({ viewport: { width, height } });
-
-    test(`every PERFORM control caption is whole at ${width} px, and the knob row keeps its height`, async ({ page, app }) => {
-      await app.boot();
-      await goLevel(page, "perform");
-      await expect(page.locator(".pf-knob .pf-k-sub")).toHaveCount(7); // the six and Wander (Blend is a switch, there with an offer)
-      await expect(page.locator(".pf-deck")).toBeVisible();
-      // Every caption state in every column, measured in the same task, so
-      // nothing repaints between the write and the read. Twice: as this
-      // machine draws it, and with each character widened to 7.2 px.
-      // Linux's Chromium (CI) sets the same 11 px Plex Mono wider than
-      // macOS's 6.6 px, and a caption that fitted macOS by a hair took a
-      // fourth line there; 7.2 px is wider than either, so a caption passes
-      // on both renderers or fails on both.
-      for (const advance of [null, 7.2]) {
-        const out = await page.evaluate(([caps, advance]) => {
-          const subs = [...document.querySelectorAll(".pf-knob .pf-k-sub")];
-          const deck = document.querySelector(".pf-deck");
-          const was = subs.map((s) => s.textContent);
-          // This renderer's advance: twenty digits of the caption's font.
-          const probe = document.createElement("span");
-          probe.className = subs[0].className;
-          Object.assign(probe.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre", display: "inline", minHeight: "0" });
-          probe.textContent = "01234567890123456789";
-          document.body.appendChild(probe);
-          const own = probe.getBoundingClientRect().width / 20;
-          probe.remove();
-          const spacing = advance == null ? "normal" : `${Math.max(0, advance - own).toFixed(2)}px`;
-          subs.forEach((s) => { s.style.letterSpacing = spacing; });
-          const lineH = parseFloat(getComputedStyle(subs[0]).lineHeight);
-          const lines = {};
-          const height = () => deck.getBoundingClientRect().height;
-          subs.forEach((s) => { s.textContent = "still"; });
-          const base = height();
-          const bad = [];
-          let tallest = base;
-          for (const c of caps) {
-            subs.forEach((s) => { s.textContent = c; });
-            tallest = Math.max(tallest, height());
-            // Lines the words take, unwrapped from the reserved height.
-            subs[0].style.minHeight = "0";
-            lines[c] = Math.round(subs[0].getBoundingClientRect().height / lineH);
-            subs[0].style.minHeight = "";
-            for (const s of subs) {
-              const cs = getComputedStyle(s);
-              const cut = s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1;
-              const clamped = cs.webkitLineClamp !== "none" && cs.webkitLineClamp !== "" && cs.overflow !== "visible";
-              if (cut || clamped || cs.textOverflow === "ellipsis") {
-                bad.push(`"${c}" in ${Math.round(s.getBoundingClientRect().width)} px: ${s.scrollWidth}×${s.scrollHeight} in ${s.clientWidth}×${s.clientHeight}`);
-                break;
-              }
-            }
-          }
-          subs.forEach((s, i) => { s.textContent = was[i]; s.style.letterSpacing = ""; });
-          const column = subs[0].closest(".pf-knob").clientWidth;
-          return { bad, base: Math.round(base), tallest: Math.round(tallest), lines, column, own: own.toFixed(2), spacing };
-        }, [CAPTIONS, advance]);
-        // On a miss, every caption's line count, so the one that ran long names itself.
-        const counts = Object.entries(out.lines).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${n}  ${c}`).join("\n");
-        const say = `this renderer's advance ${out.own} px, letter-spacing ${out.spacing}, a ${out.column} px column; lines per caption:\n${counts}`;
-        expect(out.bad, `captions cut (${say})`).toEqual([]);
-        expect(Math.max(...Object.values(out.lines)), `a caption past three lines (${say})`).toBeLessThanOrEqual(3);
-        expect(out.tallest, `the knob row's height with the longest captions, against the shortest (${say})`).toBe(out.base);
-      }
-      // Nothing else in a knob cuts its words either.
-      const ends = await page.evaluate(() =>
-        [...document.querySelectorAll(".pf-knob .pf-k-ends, .pf-knob .pf-k-name")]
-          .filter((e) => e.scrollWidth > e.clientWidth + 1)
-          .map((e) => e.textContent));
-      expect(ends, "control names and ends cut").toEqual([]);
     });
   });
 }

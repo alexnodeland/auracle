@@ -1928,10 +1928,14 @@ async function measure(m) {
   const ctl = Array.isArray(m.controls) ? JSON.stringify(m.controls) : undefined;
   if (typeof engine.perform_wire_plan !== "function") {
     // A binary without the plan (see this file's header): the one call.
+    answer(m, { type: "perform_measuring", more: true, req: m.req, on: true });
     performReply(m, "perform_wired", "data", true, () => JSON.parse(engine.perform_wire(m.tree, ov, ctl)));
     return;
   }
   const failed = m.failed || (m.failed = []);
+  // The page says *listening…* only while a measurement runs, and only this
+  // thread knows when one does: it may wait behind another, or give way.
+  let runs = false;
   try {
     // A measurement is at most three rounds (see `Engine::wire_plan`); the cap
     // only guards against a memo evicting under it, in which case the finish
@@ -1940,6 +1944,7 @@ async function measure(m) {
       const need = JSON.parse(engine.perform_wire_plan(m.tree, ov, JSON.stringify(failed), ctl));
       if (!need.length) break;
       for (const job of need) {
+        if (!runs) answer(m, { type: "perform_measuring", more: true, req: m.req, on: (runs = true) });
         if (!engine.memo_render(job.tree)) failed.push(job.key);
         // Nobody waiting on it (`idleOnly`): it also gives way to anything
         // else in `later` (a cable probe, a guess, a face lookup, a refit),
@@ -1948,6 +1953,7 @@ async function measure(m) {
         // back into sight (`promote`) makes a demoted one the player's again.
         if ((await breathe(laneOf(m), m)) || (idleOnly(m) && (laterWaiting() || seenFaceWaiting(lanes)))) {
           lanes[LATER].unshift(m);
+          answer(m, { type: "perform_measuring", more: true, req: m.req, on: false });
           return;
         }
       }
@@ -4398,7 +4404,8 @@ async function dispatch(m) {
       break;
     }
     // ---- performance surface (PERFORM) ----
-    // Each of these replies exactly once, with the caller's `req` echoed, so
+    // Each of these replies exactly once (a measurement also says when it
+    // starts and gives way: `measure`), with the caller's `req` echoed, so
     // main can drop a reply for a patch it has since moved away from.
     // PERFORM's four questions. Every one answers, even on a throw: the page
     // tracks each request until its reply lands, and a missing reply would

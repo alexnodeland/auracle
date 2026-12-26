@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobCaption: captionOf, captionParts, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobLine, dialWord, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -36,8 +36,9 @@ const { drawVessel, tint } = await import(`./vessel.js${new URL(import.meta.url)
 const { createTrace, traceHear, traceFade, traceDraw } = await import(`./live-face.js${new URL(import.meta.url).search}`);
 const { heldOrTouched } = await import(`./hand.js${new URL(import.meta.url).search}`);
 const { createBlend, hearsOffer } = await import(`./blend.js${new URL(import.meta.url).search}`);
+const { ASK_AT, LEAN_R, WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM, angleOf, arcAt, arcPath, createDeck, polar, radial, wanderZone } = await import(`./deck.js${new URL(import.meta.url).search}`);
+const { el, pointerFocus } = await import(`./dom.js${new URL(import.meta.url).search}`);
 
-const NS = "http://www.w3.org/2000/svg";
 const KNOB_MAX = 1 - 1e-6;
 // The panel: which of the palette's eighteen controls sit on PERFORM, in the
 // player's order, as palette indices (`perform::PALETTE`). The six are the
@@ -96,12 +97,6 @@ export function wireKeyOf(json, set, clip) {
 // A palette index from a wiring entry: its `index`, or for a wiring kept
 // before the engine sent one, the palette entry of the same name.
 const indexOf = (w) => (w && Number.isInteger(w.index) ? w.index : w ? PALETTE.findIndex((c) => c.name === w.name) : -1);
-// Wander landmarks on the dial's 0..1 travel: still, then ideas (variants
-// appear on offer), drift and roam. The middle zone was called "offer", the Offer
-// pad's word; it is "ideas", as the films say.
-const WANDER_IDEAS = 0.15;
-const WANDER_DRIFT = 0.4;
-const WANDER_ROAM = 0.75;
 // Hands on, it waits: no autonomous move within this long of a touch.
 const HANDS_OFF_MS = 3500;
 // Let go of Wander in a new zone and its first move comes this long after:
@@ -308,32 +303,6 @@ export function hoodNone({ rows, cur, wire, measuring, wireError }) {
   }
   if (measuring) return { words: "listening to this sound…", echo: true };
   return wireError ? { words: wireError, echo: true } : { words: null, echo: false };
-}
-// How far a search control has to be turned before letting go asks for
-// something (a graft or an offer). Short of it, it springs back and asks
-// nothing; the dial draws a notch there while it is being turned.
-const ASK_AT = 0.3;
-// The model view's lean (`paintLean`) sits just outside a control's ring, at
-// this radius in the dial's viewBox (the ring is 44, the viewBox ±50).
-const LEAN_R = 49;
-const el = (tag, cls, text) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-};
-const svg = (tag, attrs, cls) => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
-  if (cls) e.setAttribute("class", cls);
-  return e;
-};
-
-function wanderZone(w) {
-  if (w < WANDER_IDEAS) return "still";
-  if (w < WANDER_DRIFT) return "ideas";
-  if (w < WANDER_ROAM) return "drift";
-  return "roam";
 }
 
 // Seconds between autonomous moves, and walk length, by dial position. Drift
@@ -625,12 +594,14 @@ export function createPerform(host) {
   const offerFace = el("span", "pf-face");
   const faces = el("div", "pf-faces");
 
-  const deck = el("div", "pf-deck");
-  deck.setAttribute("role", "group");
-  deck.setAttribute("aria-label", "Performance controls");
   const pads = el("div", "pf-pads");
   pads.setAttribute("role", "group");
   pads.setAttribute("aria-label", "Performance pads");
+  const { deck, line: movesLine, knobs, makeKnob, sayWord, sayLine } = createDeck({
+    state, turns, spanOf, moves, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
+    touchControl, wanderGrab, wanderLetGo, toggleHold, panelLater,
+    askHold: (wrap) => host.askHold?.(wrap),
+  });
   // The line under the pads: what OFFER's press does beyond its name.
   const padHint = el("div", "pf-pad-hint mono", "");
   // What velocity plays: a row of the Arrange panel (`renderPalette`).
@@ -693,7 +664,7 @@ export function createPerform(host) {
   }
   root.dataset.pane = "controls";
   ctlHead.append(ctlCap, panes, ctlActs);
-  right.append(ctlHead, statusEl, deck, hood, pads);
+  right.append(ctlHead, statusEl, movesLine, deck, hood, pads);
   grid.append(left, right);
   root.append(grid);
   // First steps live in the guide pill (guide.js): the whole loop in three
@@ -703,132 +674,6 @@ export function createPerform(host) {
   const growingNotes = new Map();
 
   // ---------- knobs ----------
-  const knobs = [];
-  function makeKnob(i, spec) {
-    const wrap = el("div", "pf-knob");
-    wrap.dataset.i = String(i);
-    const s = svg("svg", { viewBox: "-50 -50 100 100", width: 96, height: 96 });
-    // The travel is drawn as its two halves, low (7:30 → 12 o'clock) and high
-    // (12 → 4:30), so a half the patch's renders closed can be drawn closed
-    // and the half you can turn toward drawn open. It used to be one circle
-    // with a dash pattern, which assumed a circle's stroke starts at 12
-    // o'clock; it starts at 3, so the ring was drawn on the closed side.
-    const pointer = svg("g", {}, "pf-k-turn");
-    pointer.append(svg("line", { x1: 0, y1: -12, x2: 0, y2: -30 }, "pf-k-ptr"));
-    const where = svg("circle", { r: 3.2, cx: 0, cy: -44 }, "pf-k-where");
-    where.append(svg("title"));
-    s.append(
-      svg("path", { d: arcPath(-135, 0) }, "pf-k-half pf-k-lo"),
-      svg("path", { d: arcPath(0, 135) }, "pf-k-half pf-k-hi"),
-      // The stop at the centre of a half-closed control.
-      svg("line", { x1: 0, y1: -49.5, x2: 0, y2: -38.5 }, "pf-k-stop"),
-      svg("path", { d: "" }, "pf-k-arc"),
-      // Where letting go of a search control starts to ask (±ASK_AT).
-      svg("path", { d: `${radial(-ASK_AT * 135, 39, 49)} ${radial(ASK_AT * 135, 39, 49)}` }, "pf-k-notch"),
-      svg("circle", { r: 34 }, "pf-k-body"),
-      pointer,
-      where,
-    );
-    // Where a re-centred control was, fading (see `recentre`).
-    if (spec.kind === "named") s.insertBefore(svg("path", { d: "" }, "pf-k-ghost"), s.querySelector(".pf-k-body"));
-    // Under the model view, which way your taste leans along it
-    // (`paintLean`): its interval, the arc from 12 o'clock toward the end it
-    // leans to, a dot at the arc's end, and a tick where an interval runs
-    // past the travel. Just outside the ring, clear of the green value arc.
-    // Its parts are kept on the control, so a repaint looks nothing up.
-    let lean = null;
-    if (spec.kind === "named") {
-      lean = {
-        iv: svg("path", { d: "" }, "pf-k-lean-iv"),
-        bar: svg("path", { d: "" }, "pf-k-lean-bar"),
-        cut: svg("path", { d: "" }, "pf-k-lean-cut"),
-        at: svg("circle", { r: 2.4, cx: 0, cy: -LEAN_R }, "pf-k-lean-at"),
-      };
-      const leanG = svg("g", {}, "pf-k-lean");
-      leanG.append(lean.iv, lean.bar, lean.cut, lean.at);
-      s.append(leanG);
-    }
-    if (spec.kind === "wander") {
-      // Where the zones begin (ideas, drift, roam): three short ticks just
-      // outside the ring, and inside it a thin arc that fills toward
-      // Wander's next move.
-      const at = (v) => -135 + v * 270;
-      const ticks = [WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM].map((v) => radial(at(v), 45, 49)).join(" ");
-      s.insertBefore(svg("path", { d: ticks }, "pf-k-zone"), s.querySelector(".pf-k-body"));
-      s.insertBefore(svg("path", { d: "" }, "pf-k-count"), s.querySelector(".pf-k-body"));
-    }
-    const name = el("div", "pf-k-name", spec.name);
-    const ends = el("div", "pf-k-ends mono", `${spec.low} · ${spec.high}`);
-    const sub = el("div", "pf-k-sub mono", "");
-    // A control being measured says so in its own box over the line under
-    // it (#live-wait's sign: the line keeps its box, hidden, so nothing
-    // moves). The status line above the deck is the one that announces it.
-    const wait = el("div", "pf-k-wait mono", "");
-    wait.setAttribute("aria-hidden", "true");
-    // The model's words for the lean, over the same box under the view
-    // (the caption returns when the view goes): `paintLean`.
-    const leanW = el("div", "pf-k-leanw", "");
-    leanW.setAttribute("aria-hidden", "true");
-    const line = el("div", "pf-k-line");
-    line.append(sub, wait, leanW);
-    wrap.append(s, name, ends, line);
-    if (spec.kind === "named") {
-      // Velocity plays this control (Arrange): a tick over the ring's corner.
-      const vel = el("span", "pf-k-vel mono", "vel");
-      vel.title = "Your velocity plays this control (Arrange › Velocity plays)";
-      wrap.append(vel);
-    }
-    if (spec.kind === "named") wrap.dataset.index = String(spec.index);
-    wrap.tabIndex = 0;
-    wrap.setAttribute("role", "slider");
-    wrap.setAttribute("aria-label", spec.name);
-    wrap.setAttribute("aria-valuemin", "-1");
-    wrap.setAttribute("aria-valuemax", "1");
-    const k = { i, spec, wrap, svg: s, sub, wait, lean, leanAt: null, leanSaid: null, leanW, value: spec.initial || 0 };
-    bindDrag(k);
-    // Wander leads the pad row, ringed in amber (the model's walk); the
-    // panel's controls fill the grid.
-    if (spec.kind === "wander") {
-      wrap.classList.add("pf-wander");
-      wrap.setAttribute("aria-keyshortcuts", "Enter");
-      pads.prepend(wrap);
-    } else deck.append(wrap);
-    knobs.push(k);
-    return k;
-  }
-  const ARC_R = 44;
-  const angleOf = (v, bipolar) => (bipolar ? v * 135 : -135 + v * 270);
-  const polar = (deg) => {
-    const r = (deg - 90) * (Math.PI / 180);
-    return [ARC_R * Math.cos(r), ARC_R * Math.sin(r)];
-  };
-  function arcPath(a0, a1) {
-    if (Math.abs(a1 - a0) < 0.5) return "";
-    const [x0, y0] = polar(Math.min(a0, a1));
-    const [x1, y1] = polar(Math.max(a0, a1));
-    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${ARC_R} ${ARC_R} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  }
-  // An arc like arcPath's at another radius (Wander's countdown sits inside
-  // the ring).
-  function arcAt(a0, a1, R) {
-    if (Math.abs(a1 - a0) < 0.5) return "";
-    const p = (deg) => {
-      const r = (deg - 90) * (Math.PI / 180);
-      return [R * Math.cos(r), R * Math.sin(r)];
-    };
-    const [x0, y0] = p(Math.min(a0, a1));
-    const [x1, y1] = p(Math.max(a0, a1));
-    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  }
-  // A short radial tick at `deg`, from radius r0 out to r1.
-  function radial(deg, r0, r1) {
-    const r = (deg - 90) * (Math.PI / 180);
-    const p = (R) => `${(R * Math.cos(r)).toFixed(2)} ${(R * Math.sin(r)).toFixed(2)}`;
-    return `M ${p(r0)} L ${p(r1)}`;
-  }
-
   function paintKnob(k) {
     if (k.spec.kind === "blend") return; // it draws itself
     if (k.spec.kind === "named" && typeof paintXY === "function" && (k.i === XY.x || k.i === XY.y)) queueMicrotask(paintXY);
@@ -850,12 +695,11 @@ export function createPerform(host) {
       // control this patch can't reach.
       const pending = !w || !!w.pending;
       const listening = w ? !!w.pending : state.measuring;
-      // Listening for real: a measurement that will wire this control is
-      // out (a first one, a re-check, or the panel's new set).
-      const waiting = pending && (state.measuring || state.revalidating || inFlight("perform_wire"));
+      // Listened to now: a measurement that will wire this control is being
+      // made. One that waits (for the hand, or its turn) is the status line's
+      // and the title's to say.
+      const waiting = pending && listensTo(k.spec.index);
       k.wrap.classList.toggle("waiting", waiting);
-      const waitWord = !waiting ? "" : waitsForHand() ? waitWords(handHolding()) : "listening…";
-      if (k.wait.textContent !== waitWord) k.wait.textContent = waitWord;
       k.wrap.classList.toggle("search", search);
       // A guess until this patch's measurement lands (#290, ADR-012): it
       // turns, and says it is not measured yet.
@@ -877,6 +721,11 @@ export function createPerform(host) {
       hiHalf.classList.toggle("closed", halfHi);
       loHalf.classList.toggle("open", !halfLo);
       hiHalf.classList.toggle("open", !halfHi);
+      // What the player can do, not where the app infers the sound sits: a
+      // half closes because the renders did not confirm it, which is not the
+      // same as the sound being at that end, and the dot often said otherwise.
+      sayWord(k, dialWord({ low: k.spec.low, high: k.spec.high, only: halfLo ? k.spec.high : halfHi ? k.spec.low : "", turn: pending ? 0 : v, listening: waiting, ask: search }));
+      sayLine();
       if (w && !pending) {
         // Where the sound measures on this axis: z through a soft squash onto
         // the dial's travel, so "very bright for this bank" sits near the stop.
@@ -890,26 +739,6 @@ export function createPerform(host) {
         where.style.display = placed ? "" : "none";
         const dotSays = `The amber dot is where this sound measures on ${w.name}, compared with the sounds in your session.`;
         where.querySelector("title").textContent = dotSays;
-        // What the player can do, not where the app infers the sound sits: a
-        // half closes because the renders did not confirm it, which is not
-        // the same as the sound being at that end, and the dot often said
-        // otherwise. Short enough for the cell at 1280 px: a caption cut off
-        // with an ellipsis reads as broken, whatever it was going to say.
-        // A search control says nothing at rest: its amber, dashed ring marks
-        // it, and the status line says once what turning one does ("turn an
-        // amber one to ask for it", `renderStatus`), where the same words
-        // under each of them crowded the deck (#134). Turned, it says what
-        // letting go will ask for.
-        // A half-closed control says which way it turns; on a phone the
-        // line is its end's word behind an arrow (`data-short`), whole on
-        // one line, the sentence kept for a screen reader and in its
-        // title (#134).
-        const oneWay = halfLo ? w.high : halfHi ? w.low : null;
-        if (!search && oneWay) k.sub.dataset.short = `→ ${oneWay}`;
-        else delete k.sub.dataset.short;
-        if (search) k.sub.textContent = k.asking ? askWords(w, v) : "";
-        else if (oneWay) k.sub.textContent = `turns toward ${oneWay} only`;
-        else paintCaption(k.sub, w.knobs.map(([a]) => a));
         // A sentence a player can read, not the measurement: addresses,
         // purity and σ are the engineer's, and live in the docs and the
         // under-the-hood strip, not on the knob.
@@ -928,29 +757,31 @@ export function createPerform(host) {
         where.style.display = "none";
         const handWait = listening && waitsForHand();
         const held = handWait && handHolding();
-        k.sub.textContent = handWait ? waitWords(held) : listening ? "listening…" : "";
         k.wrap.title = handWait
           ? `${k.spec.name}: this sound is heard. It turns ${held ? "after you let go of the controls" : "in a moment"}.`
           : listening
           ? `${k.spec.name}: listening to how this sound moves. It turns once that is done.`
           : k.spec.name;
       }
-      k.wrap.setAttribute("aria-valuetext", Math.abs(v) < 0.005 ? "center" : `${v > 0 ? k.spec.high : k.spec.low} ${Math.round(Math.abs(v) * 100)}%`);
+      k.wrap.setAttribute("aria-valuetext", Math.abs(v) < DIAL_TURNED ? "center" : `${v > 0 ? k.spec.high : k.spec.low} ${Math.round(Math.abs(v) * 100)}%`);
       // What velocity plays (Arrange's "Velocity plays"): a small "vel" tick
       // in the control's cell, over the ring's corner, so no word moves.
-      k.wrap.classList.toggle("vel", k.i === state.touch.i && state.touch.sites.length > 0);
+      k.wrap.classList.toggle("vel", playedByVelocity(k));
       paintLean(k);
     } else if (k.spec.kind === "wander") {
       where.style.display = "none";
       const [words, left] = wanderState();
-      k.sub.textContent = words;
-      // Frozen (a tap on Wander, or Enter on it): the ring lit and the word
-      // under it. A slider cannot also be a toggle button (aria-pressed is
-      // not allowed on role=slider), so the state is in its value's words.
+      // Under it its zone, or that it is frozen (a tap on it, or Enter), its
+      // ring lit with it. A slider cannot also be a toggle button (aria-pressed
+      // is not allowed on role=slider), so what it is doing is in its value's
+      // words, and in its title.
+      sayWord(k, [state.hold ? "frozen" : wanderZone(v), "rest"]);
       k.wrap.classList.toggle("held", state.hold);
       k.wrap.dataset.frozen = String(state.hold);
-      k.wrap.setAttribute("aria-valuetext", words);
-      k.wrap.title = wanderTitle();
+      // (While it is turned, the zone alone: the rest once it is let go.)
+      k.wrap.setAttribute("aria-valuetext", state.wanderGrab && !state.hold ? wanderZone(v) : words);
+      sayLine();
+      k.wrap.title = wanderTitle(words);
       // The wait for the next move, as a thin arc filling clockwise from the
       // dial's start: drawn only while Wander is counting down to one.
       const count = k.svg.querySelector(".pf-k-count");
@@ -1079,185 +910,10 @@ export function createPerform(host) {
     return lo === hi ? [-1, 1] : [lo, hi];
   }
 
-  // A drag that runs into the stop of a half-closed control: the pointer
-  // gives a small bump toward the closed side and back (120 ms; none under
-  // reduced motion, see style.css). Once per arrival at the stop.
-  function bump(k, dir) {
-    const cls = dir < 0 ? "bump-lo" : "bump-hi";
-    k.wrap.classList.remove("bump-lo", "bump-hi");
-    void k.wrap.getBoundingClientRect();
-    k.wrap.classList.add(cls);
-    clearTimeout(k.bumpTimer);
-    k.bumpTimer = setTimeout(() => k.wrap.classList.remove(cls), 160);
-  }
-
-  // Focus taken by a press (a dial's, the XY pad's), so the keys go to it
-  // while it is held: a pointer's, never the keyboard's, so it draws no
-  // ring. The press's own default is prevented (no text selected, no
-  // scroll), so the browser does not focus it, and a focus a script gives
-  // is shown as the keyboard's once a key has been pressed anywhere (any key
-  // in Chromium, Tab in Firefox): the ring came up under the mouse.
-  // `focusVisible: false` says it is not; a control the keyboard had already
-  // focused is let go first, so its ring goes for the drag too. The ring
-  // stays `:focus-visible`'s, for Tab and the arrows.
-  function pointerFocus(node) {
-    if (document.activeElement === node) node.blur();
-    node.focus({ preventScroll: true, focusVisible: false });
-  }
-
-  function bindDrag(k) {
-    let startY = 0;
-    let startV = 0;
-    let pressT = 0;
-    let moved = false;
-    let hearTimer = null;
-    const lo = () => (k.spec.kind === "named" ? -1 : 0);
-    const set = (v, fine) => {
-      // The hand takes the control from a sweep (`hearIt`): the value is
-      // the hand's from here.
-      endSweep(k, { back: false });
-      if (k.tween) cancelAnimationFrame(k.tween), (k.tween = null);
-      k.drawn = null;
-      const [sLo, sHi] = spanOf(k);
-      k.value = clamp(v, sLo, sHi);
-      // A half-closed control's stop at the centre is felt, not only seen.
-      const half = k.spec.kind === "named" && (sLo === 0 || sHi === 0) && sLo !== sHi;
-      const pushed = half ? (v < sLo - 1e-9 ? -1 : v > sHi + 1e-9 ? 1 : 0) : 0;
-      if (pushed && !k.atStop) bump(k, pushed);
-      k.atStop = !!pushed;
-      // A light detent at the centre of a bipolar control: home is findable
-      // by feel.
-      if (k.spec.kind === "named" && !fine && Math.abs(k.value) < 0.03) k.value = 0;
-      // A search control being turned says what letting go would do.
-      k.asking = k.spec.kind === "named" && !!state.wire?.[k.i]?.search;
-      k.wrap.classList.toggle("asking", k.asking);
-      paintKnob(k);
-      onKnob(k);
-    };
-    k.wrap.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      // A press on a control sweeping takes it back where the sweep began,
-      // and a drag starts from there, not from wherever the sweep had it.
-      endSweep(k, { push: true });
-      k.held = true;
-      if (k.tween) cancelAnimationFrame(k.tween), (k.tween = null);
-      k.drawn = null;
-      k.atStop = false;
-      pointerFocus(k.wrap);
-      k.wrap.setPointerCapture(e.pointerId);
-      startY = e.clientY;
-      startV = k.value;
-      pressT = performance.now();
-      moved = false;
-      // Turning Wander is not a hand on the sound: it must not pause Wander
-      // itself ("paused — your hands are on it" as you turned it up). A key
-      // gesture still settling hands over to the pointer: it must not let
-      // go of Wander under the pointer 450 ms in.
-      if (k.spec.kind === "wander") {
-        clearTimeout(k.keyTimer);
-        wanderGrab();
-      } else touchControl();
-      if (k.spec.kind === "named") {
-        const touchHold = e.pointerType === "touch";
-        hearTimer = setTimeout(() => {
-          // On touch a long press asks what the control does (explain.js:
-          // its figure, which can play the same sweep); with a mouse it is
-          // still the sweep by ear.
-          if (moved) return;
-          if (touchHold && host.askHold?.(k.wrap)) return;
-          hearIt(k);
-        }, 550);
-      }
-    });
-    k.wrap.addEventListener("pointermove", (e) => {
-      if (!k.wrap.hasPointerCapture(e.pointerId)) return;
-      const dy = startY - e.clientY;
-      if (Math.abs(dy) > 3) moved = true;
-      // A long press's sweep (`hearIt`) goes on through a tremor of the
-      // pointer; a turn takes the control from it (`set`).
-      if (k.sweep && !moved) return;
-      const span = e.shiftKey ? 900 : 180;
-      set(startV + (dy / span) * (1 - lo()), e.shiftKey);
-      if (k.spec.kind !== "wander") touchControl();
-    });
-    const end = (e) => {
-      clearTimeout(hearTimer);
-      k.held = false;
-      // Letting go is a touch: a background result waits 1.5 s from here
-      // (`handsBusy`), not from the last move, which a hand held still
-      // left behind long ago.
-      if (k.spec.kind !== "wander") touchControl();
-      queueMicrotask(panelLater);
-      const held = k.wrap.hasPointerCapture(e.pointerId);
-      if (held) k.wrap.releasePointerCapture(e.pointerId);
-      // One of three: a turn is let go (`onRelease`, which springs back a
-      // control with nothing to turn); Wander pressed without turning is let
-      // go, a tap also holding or releasing it; a nudge too small to count as
-      // a turn still lets go of a control that has nothing to turn, which
-      // springs back rather than sitting off-centre.
-      if (moved) onRelease(k);
-      else if (k.spec.kind === "wander") {
-        if (performance.now() - pressT < 300) toggleHold();
-        wanderLetGo();
-      } else if (held && k.spec.kind === "named" && !turns(state.wire?.[k.i])) springBack(k);
-      // A pointer's turn leaves no focus behind (as a click leaves none on a
-      // button): ↵ is then KEEP, not this control's own Enter (ADR-018).
-      // That holds for a control the keyboard had reached too: the press
-      // took its focus as the pointer's (`pointerFocus`), and Tab reaches it
-      // again.
-      if (document.activeElement === k.wrap) k.wrap.blur();
-    };
-    k.wrap.addEventListener("pointerup", end);
-    k.wrap.addEventListener("pointercancel", end);
-    k.wrap.addEventListener("dblclick", () => {
-      set(k.spec.kind === "named" ? 0 : k.value);
-      onRelease(k);
-    });
-    k.wrap.addEventListener("keydown", (e) => {
-      const step = e.shiftKey ? 0.01 : 0.05;
-      // ⇧↵ is Take (ADR-018): it goes on to the page's keys. ↵ sweeps the
-      // control by ear (`hearIt`, a hand on the control while it sweeps),
-      // which is no turn: nothing is logged as one, or asked for, when the
-      // keys go quiet, and a ↵ the control refuses touches nothing.
-      if (e.key === "Enter" && !e.shiftKey && k.spec.kind === "named") {
-        e.preventDefault();
-        e.stopPropagation();
-        // Held down, it is the one press: a repeat would start it again.
-        if (e.repeat) return;
-        hearIt(k);
-        return;
-      }
-      // An arrow on a control sweeping steps from where the sweep began.
-      if (/^(Arrow(Up|Down|Left|Right)|Home)$/.test(e.key)) endSweep(k, { push: true });
-      if (e.key === "ArrowUp" || e.key === "ArrowRight") set(k.value + step, true);
-      else if (e.key === "ArrowDown" || e.key === "ArrowLeft") set(k.value - step, true);
-      else if (e.key === "Home") set(k.spec.kind === "named" ? 0 : 0);
-      // Enter on Wander freezes it, as a tap does; it is not a turn.
-      else if (e.key === "Enter" && !e.shiftKey && k.spec.kind === "wander") {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleHold();
-        return;
-      } else return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (k.spec.kind === "wander") wanderGrab();
-      else touchControl();
-      // A run of arrow presses is one gesture: logged, and a search control
-      // asked, once the keys go quiet. The id goes when it fires: `hearIt`
-      // reads it as a run still settling, which it lets go itself.
-      clearTimeout(k.keyTimer);
-      k.keyTimer = setTimeout(() => {
-        k.keyTimer = null;
-        onRelease(k);
-      }, 450);
-    });
-  }
-
   // Wander waits HANDS_OFF_MS after any touch, and says so for that long
-  // ("paused 3 s"). That is Wander's own state, and it is said on Wander,
-  // under its name, with a thin arc counting down to the next move (see
-  // `wanderState`). The status line keeps to the patch: it used to carry
+  // ("paused 3 s"). That is Wander's own state, and it is said on Wander, in
+  // its title and its value's words, with a thin arc counting down to the next
+  // move (see `wanderState`). The status line keeps to the patch: it used to carry
   // "wander: drift" and "paused — your hands are on it" beside the
   // measurement, in the least-read place on the screen.
   function touch() {
@@ -1329,14 +985,15 @@ export function createPerform(host) {
     return [from, Math.max(at, off)];
   }
 
-  // What Wander is doing, in a few words for the line under it, and how much
+  // What Wander is doing, in a few words for its title and its value, and how much
   // of the wait for its next move is left (0..1), or null when it is not
   // counting down to one.
   function wanderState() {
     const z = wanderZone(state.wander);
     if (state.hold) return ["frozen", null];
     if (z === "still") return ["still", null];
-    if (state.wanderGrab) return [z, null];
+    // Turned to another zone and not let go: its first move comes after that.
+    if (state.wanderGrab && z !== state.wanderSettled) return [z, null];
     const now = performance.now();
     if (handsOn()) return [`paused ${Math.max(1, Math.ceil((state.lastTouch + HANDS_OFF_MS - now) / 1000))} s`, null];
     if (state.glide && state.glide.why === "Wander") return [`${z} · gliding${state.wanderTaste === false ? " · no taste yet" : ""}`, null];
@@ -1349,13 +1006,16 @@ export function createPerform(host) {
     if (state.wanderStay && now - state.wanderStay < 6000) return ["nothing better nearby", null];
     const [from, at] = wanderDue();
     const left = Math.max(0, at - now);
+    if (state.wanderGrab && !left) return [z, null]; // due, and it waits for the hand
     const span = Math.max(1, at - from);
-    return [`${z} · next in ${Math.max(1, Math.ceil(left / 1000))} s`, Math.min(1, left / span)];
+    // (No arc under the hand that turns it.)
+    return [`${z} · next in ${Math.max(1, Math.ceil(left / 1000))} s`, state.wanderGrab ? null : Math.min(1, left / span)];
   }
-  function wanderTitle() {
+  function wanderTitle(doing) {
     const base = "Wander: how alive the sound is. Still, ideas (variants appear on offer), drift (small steps toward your taste, glided), roam (bigger, faster). Tap to freeze it. Enter does the same when it has focus.";
-    return state.wanderWhy ? `${base}\nLast move: ${state.wanderWhy}.` : base;
+    return `${base}\n${doing}${state.wanderWhy ? `\nLast move: ${state.wanderWhy}.` : ""}`;
   }
+  const playedByVelocity = (k) => k.i === state.touch.i && state.touch.sites.length > 0;
   function renderWander() {
     const k = knobs.find((x) => x.spec.kind === "wander");
     if (k) paintKnob(k);
@@ -1649,9 +1309,9 @@ export function createPerform(host) {
   // sound (`host.knobInfo`); else its label alone, in the rack's words
   // (`knobLabel`), never the site it is addressed by ("cut"). Each source
   // numbers two modules of one title (LFO 1, LFO 2: words.js `placeTitle`,
-  // #526), so a module has one number in a control's caption, its tooltip, a
-  // toast, HOW IT WORKS and the hood (a caption may leave the module out:
-  // `knobNames`).
+  // #526), so a module has one number in the line over the dials, a control's
+  // tooltip, a toast, HOW IT WORKS and the hood (the line may leave the module
+  // out: `knobNames`).
   function knobOf(addr) {
     const json = state.cur && state.cur.json;
     const hit = (json && named.get(json)?.get(addr)) || shippedRack(json)?.get(addr);
@@ -1673,21 +1333,20 @@ export function createPerform(host) {
     return knobNames(addrs.map(knobOf)).join(" · ");
   }
 
-  // The caption under a control (words.js `knobCaption`): two of its knobs by
-  // name, then how many more, or one where two would run long or say a word
-  // twice.
-  function knobCaption(addrs) {
-    return captionOf(knobNames(addrs.map(knobOf)));
-  }
-
-  // …drawn in its parts (words.js `captionParts`), which a phone keeps each
-  // whole on a line (the stylesheet's `.pf-k-part`): the words are the same
-  // text. Written only when they change.
-  function paintCaption(sub, addrs) {
-    const text = knobCaption(addrs);
-    if (sub.textContent === text && (sub.firstElementChild || !text)) return;
-    const parts = captionParts(text, addrs.length ? knobWord(addrs[0]) : "");
-    sub.replaceChildren(...parts.flatMap((p, i) => (i ? [" ", el("span", "pf-k-part", p)] : [el("span", "pf-k-part", p)])));
+  // What the line over the dials says of the one in the hand, in `room`
+  // characters, and whether velocity plays it: the knobs it moves, what letting
+  // go of a search control would ask for, or when a control not measured yet
+  // will turn. Of Wander, which moves the knobs itself, what it is doing: a
+  // finger has no tooltip to read it in.
+  const VEL_ROOM = 5; // the vel tag's width and its gap, in characters
+  function moves(k, room) {
+    if (k.spec.kind === "wander") return [wanderState()[0], false];
+    if (k.spec.kind !== "named") return ["", false];
+    const w = state.wire && state.wire[k.i];
+    if (w && w.search) return [k.asking ? askWords(w, k.value) : "", false];
+    if (!turns(w)) return [waitsForHand() ? waitWords(handHolding()) : "", false];
+    const vel = playedByVelocity(k);
+    return [knobLine(knobNames(w.knobs.map(([a]) => knobOf(a))), room - (vel ? VEL_ROOM : 0)), vel];
   }
 
   function onKnob(k, fromMidi) {
@@ -1892,6 +1551,7 @@ export function createPerform(host) {
     const s = k.sweep;
     if (!s) return;
     k.sweep = null;
+    sayLine();
     if (back) {
       k.value = s.start;
       state.c[k.i] = s.start;
@@ -1935,6 +1595,14 @@ export function createPerform(host) {
   // Is a request of this kind already out for the current patch?
   function inFlight(kind) {
     for (const p of state.pending.values()) if (p.kind === kind && p.gen === state.gen) return true;
+    return false;
+  }
+
+  // Is the engine making a measurement of this sound that wires the palette's
+  // control `index`? One out may still wait its turn there (worker.js
+  // `measure` says when it runs), or be of another set, or a pre-warm.
+  function listensTo(index) {
+    for (const p of state.pending.values()) if (p.runs && p.gen === state.gen && !p.prewarm && p.set.includes(index)) return true;
     return false;
   }
 
@@ -3080,6 +2748,15 @@ export function createPerform(host) {
   function onWorker(m) {
     const p = state.pending.get(m.req);
     if (!p) return false;
+    // Not its answer: its measurement runs from here, or gives way.
+    if (m.type === "perform_measuring") {
+      p.runs = m.on;
+      if (p.kind === "perform_wire" && p.gen === state.gen && (!state.wire || state.wire.some((w) => !w || w.pending))) {
+        knobs.forEach(paintKnob);
+        renderPalette();
+      }
+      return true;
+    }
     state.pending.delete(m.req);
     const then = state.applyThen.get(m.req);
     state.applyThen.delete(m.req);
@@ -3518,7 +3195,7 @@ export function createPerform(host) {
     // tree reaches PERFORM before the bench's rack names its modules, so rows
     // built then read the knobs' labels alone and are rebuilt once the
     // modules arrive (`knobOf`: two of one title numbered, LFO 1 and LFO 2,
-    // as the controls' captions and tooltips name them, #526).
+    // as the line over the dials and their tooltips name them, #526).
     const info = knobOf;
     // With no rows, what is true instead (`hoodNone`). "-": nothing to say.
     const said = hoodNone({ rows: addrs.length, cur: state.cur, wire: state.wire, measuring: state.measuring, wireError: state.wireError });
@@ -4004,9 +3681,9 @@ export function createPerform(host) {
   const howAll = el("div", "pf-how-all");
   howAll.innerHTML =
     "<p>Each control is a direction in what the instrument can hear. When a sound opens, the instrument nudges every knob once and measures how the sound responds; each control is then wired to the few knobs that move the sound most purely in its direction, and each half is checked on real renders. Hover a control to see which knobs and how purely.</p>" +
-    "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound says so under its name (<i>turns toward far only</i>): its ring is solid on that side, and it stops at the center on the other. One that reads <i>listening…</i> hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
+    "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound says so under its name (<i>toward far</i>): its ring is solid on that side, and it stops at the center on the other. One that reads <i>listening…</i> hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
     "<p>A control drawn in amber can’t be reached by this patch’s knobs (a patch with no drive can’t get grittier by turning a filter). Turn it past the notch and let go, and it adds what is missing or asks for a variant that can, aimed the way you turned it, which arrives on offer, saying how far it went (<i>grittier by 1.8σ</i>, σ being the spread of your session’s sounds) or that it didn’t get there. Short of the notch it springs back and asks nothing.</p>" +
-    "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear on offer), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the line under it says what it is doing and when it moves next, and the thin arc inside its ring fills toward that move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
+    "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear on offer), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the thin arc inside its ring fills toward its next move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
   whyBody.append(whyX, howList, howOne, howAll);
   // Which control How it works opens on: the one last touched (a palette
   // index), else the panel's first.
@@ -4164,8 +3841,7 @@ export function createPerform(host) {
   function markOf(i) {
     const w = state.wire && state.wire[i];
     if (!w || w.pending) {
-      const waiting = state.measuring || state.revalidating || inFlight("perform_wire");
-      return waiting ? ["listening", "listening…"] : ["unmeasured", "not measured on this sound yet"];
+      return listensTo(state.panel[i]) ? ["listening", "listening…"] : ["unmeasured", "not measured on this sound yet"];
     }
     if (w.search) return ["search", "nothing here turns it: turn it to ask for an offer"];
     return ["turns", `turns ${knobWords(w.knobs.map(([a]) => a))}`];
@@ -4836,7 +4512,6 @@ export function createPerform(host) {
       clearTimeout(k.keyTimer);
       clearTimeout(k.bumpTimer);
     }
-    for (const k of knobs) if (k.spec.kind === "wander") k.wrap.remove();
     knobs.length = 0;
     deck.innerHTML = "";
     controls().forEach((c, i) =>
@@ -4848,10 +4523,11 @@ export function createPerform(host) {
     // which holds its own state.
     knobs.push({ i: n, spec: { kind: "blend", name: "Blend" }, get value() { return blend.at; }, get held() { return blend.held; } });
     makeKnob(n + 1, { kind: "wander", name: "Wander", low: "still", high: "roam", initial: state.wander });
-    // Three columns hold the six, as the specimen sets them; a longer panel
-    // takes four (a count, not a size).
-    deck.style.setProperty("--pf-cols", String(n <= 6 ? 3 : 4));
+    // `--pf-n`: all of them, the one row of a phone on its side with its keys up.
+    deck.classList.toggle("many", n + 1 > 8);
+    deck.style.setProperty("--pf-n", String(n + 1));
     knobs.forEach(paintKnob);
+    sayLine();
   }
   buildDeck();
 
@@ -4990,8 +4666,7 @@ export function createPerform(host) {
   movedBar.append(el("span", "pf-moved-w mono", "moved"));
   pad("keep", "Keep", "Make this sound home: Back returns here · ↵", keep, null, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
   pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", back, null, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
-  // The pad row: Wander (built with the deck), then the model's two acts on B
-  // and a pass. The printed keys are ADR-018's.
+  // The pad row: the model's two acts on B and a pass. The printed keys are ADR-018's.
   pad("offer", "Offer", "Grow a variant of this sound · N", () => requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
   pad("take", "Take", "Make the offer your sound · ⇧↵", take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
   // A pass on B without growing another (Next is a pass and an Offer):
@@ -5087,7 +4762,7 @@ export function createPerform(host) {
     marquee,
     // PATCH's rack changed (a bench reply or a rebuild), and an open reaches
     // PERFORM before the rack does: the hood's rows and the controls'
-    // captions and tooltips are named again from it where nothing sent with
+    // tooltips are named again from it where nothing sent with
     // the tree named them (`knobOf`). In the next frame, once main has landed
     // the reply (until then it still counts the voices ahead of the rack,
     // `voicesAheadOfRack`); painted in place, never rebuilt, so a control
@@ -5394,7 +5069,9 @@ export function createPerform(host) {
       k.keyTimer = setTimeout(() => {
         k.keyTimer = null;
         onRelease(k);
+        sayLine();
       }, 450);
+      sayLine();
     },
     // The control's position as 0..1, what a MIDI pot is compared against
     // for pickup.

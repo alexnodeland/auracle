@@ -48,7 +48,7 @@ test("a request made during PERFORM's measurement is answered before its next re
   // A bank row's ▶, asked for during the measurement's third render.
   const play = { type: "render", id: 2 };
   w.post(play, { during: { call: "memo_render", nth: 3 } });
-  const [wired] = await w.send({ type: "perform_wire", req: 1, tree, overrides: [] });
+  const wired = (await w.send({ type: "perform_wire", req: 1, tree, overrides: [] })).at(-1);
   const [render] = await w.answers(play);
   assert.ok(render.buffer.length > 0, "the render was answered with its sound");
   assert.ok(wired.data, "the measurement landed whole");
@@ -138,7 +138,7 @@ test("PERFORM's lean is nothing before a fit, and after one each control asked f
   // The model view comes up during the measurement's third render.
   const ask = { type: "perform_lean", req: 3, tree, overrides: [], controls: [16, 3] };
   w.post(ask, { during: { call: "memo_render", nth: 3 } });
-  const [wired] = await w.send({ type: "perform_wire", req: 2, tree, overrides: [] });
+  const wired = (await w.send({ type: "perform_wire", req: 2, tree, overrides: [] })).at(-1);
   const [leaned] = await w.answers(ask);
   assert.ok(wired.data, "the measurement landed whole");
   assert.equal(leaned.req, 3);

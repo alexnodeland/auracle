@@ -246,10 +246,10 @@ On the switch between your sound and the offer, the arrows move 5% (1% with
 <kbd>Shift</kbd>), <kbd>Home</kbd> goes to **Yours** and <kbd>End</kbd> to
 **Offer**.
 
-A run of arrow presses is one turn. An amber search control, or one still
-*listening…*, springs back to the center about half a second after the last
-press. A search control turned past its notch then asks, as letting go of a
-drag does.
+A run of arrow presses is one turn. An amber search control, or one not
+measured on this sound yet, springs back to the center about half a second
+after the last press. A search control turned past its notch then asks, as
+letting go of a drag does.
 
 With the mouse: drag up or down, <kbd>Shift</kbd> for fine, double-click a
 named control to center it (WANDER ignores a double-click),

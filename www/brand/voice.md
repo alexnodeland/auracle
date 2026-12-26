@@ -481,7 +481,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **▶ PLAY** | An Evolve card's button: its phrase | SAMPLE, audition |
 | **↓ patch** | An Evolve card's corner: open its sound in Patch without picking | open in patch, promote |
 | **⇄ face** | An Evolve card's corner, flipped to its circuit: back to its face | wave |
-| **Velocity plays**, **vel** | ARRANGE's row for which control a note's velocity drives, and the tick on that control | TOUCH, velo |
+| **Velocity plays**, **vel** | ARRANGE's row for which control a note's velocity drives, and the tick on that control and, while it is held, after its knobs in the line over the dials | TOUCH, velo |
 | *Took the offer. Not counted: you hadn’t heard it.* | Perform's toast for a TAKE on an offer not yet heard: it is your sound, and nothing is recorded; the twin of *Passed on the offer. Not counted: …* | counted as a pick, ignored, discarded |
 | *Still growing an offer. Keep holding B to hear it as it lands.* / *Still growing an offer. Take it once it’s here.* | Perform's toast from B held / TAKE (⇧↵) pressed while an offer is growing; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
 | *restoring your bank & taste…* (a return) / *listening to 40 sounds: you start as soon as the first 8 land* (a first visit) | The boot veil's line under the tagline: what the wait is, first visit or return | loading, please wait, welcome back |
@@ -505,7 +505,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **or** | The word between Evolve's two cards, a silk label | vs, versus |
 | **listening…** | Perform measuring a sound's controls | measuring… (that is a figure's) |
 | **not measured yet** | A Perform control playing on a wiring borrowed from a measured relative or predicted from the knob table, until the sound's measurement lands | a guess, estimate, provisional |
-| *after you let go* / *in a moment* | Perform's wait for a measurement held back from the controls: *after you let go* while a hand is on a control or the XY pad, *in a moment* when nothing is held and only a control's sweep or the second and a half after a touch is left; on a waiting control's label and tooltip (*It turns after you let go of the controls.* / *It turns in a moment.*), the XY pad's note and the status line (*heard: the controls turn after you let go* / *… in a moment*) | wait, soon, release, when you're done |
+| *after you let go* / *in a moment* | Perform's wait for a measurement held back from the controls: *after you let go* while a hand is on a control or the XY pad, *in a moment* when nothing is held and only a control's sweep or the second and a half after a touch is left; in the line over the dials while a waiting one is held, on its tooltip (*It turns after you let go of the controls.* / *It turns in a moment.*), the XY pad's note and the status line (*heard: the controls turn after you let go* / *… in a moment*) | wait, soon, release, when you're done |
 | **measuring…** | Renders on their way for an answer or the lesson: a figure, or the lesson's shape, while the engine renders and measures the sound in hand | listening… (that is Perform's), loading… |
 | **rating…** | The model rating an edited sound again, on the guess above the rack | re-measuring…, listening… (that is Perform's) |
 | **style** | One cluster of your taste, named for its pull ("like Warm Wash") | lens, "1st style" |
@@ -540,7 +540,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **TEACH ▸**, **TEACH · N PICKS ▸** | The folded quick picks at the well's foot, counting to the first refit | train, rate, vote |
 | **SET ASIDE n** | The chip for modules unplugged or deleted, waiting to go back; it opens the shelf | tray, HELD, trash |
 | **leans** | The lean edges: amber or red plate edges by family under the model view (⌥ / MODEL); stronger when surer; in Perform, a control's lean: an amber arc from 12 o'clock toward the end your taste leans to, its interval behind it, dashed while it is a guess | belief, belief tint |
-| *it leans brighter* / *it leans brighter?* | Under the model view, the line under a Perform control in place of its caption, and its aria-description: it names the way your taste leans with the palette's comparative (*softer*, *more restless*), and a **?** while it is a guess | it leans bright (the control's end word) |
+| *it leans brighter* / *it leans brighter?* | Under the model view, the line under a Perform control in place of its word, and its aria-description: it names the way your taste leans with the palette's comparative (*softer*, *more restless*), and a **?** while it is a guess | it leans bright (the control's end word) |
 | **knob** | One setting of one module | parameter (outside the reference), dial |
 | **control** | A named control on Perform (BRIGHT, MOTION), or the WANDER control | dial, macro |
 | **LFO 1 rate**, **LFO 2 rate** | A knob of one of two modules of one kind, the two numbered left to right as the rack lays them out, everywhere a knob is named: Perform's captions, tooltips, toasts, HOW IT WORKS and UNDER THE HOOD, and Patch's knobs (a plate's silkscreen is its title alone) (approved by the maintainer, 2026-11-01) | LFO rate (for either of two), LFO A, the second LFO |

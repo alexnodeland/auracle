@@ -1,11 +1,12 @@
-// dom.js: text made safe for a template, and an SVG element made, on a page
-// that only remembers what it is told.
+// dom.js: an element made, text made safe for a template, and the focus a
+// press takes, on a page that only remembers what it is told.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { $, SVG_NS, esc, svgEl } from "../dom.js";
+import { $, SVG_NS, el, esc, pointerFocus, svgEl } from "../dom.js";
 
 globalThis.document = {
   getElementById: (id) => (id === "rack" ? { id } : null),
+  createElement: (tag) => ({ tag }),
   createElementNS: (ns, tag) => ({ ns, tag, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }),
 };
 
@@ -29,4 +30,19 @@ test("an SVG element is made in SVG's namespace, with its attributes and its cla
 test("an element by its id, or none", () => {
   assert.equal($("rack").id, "rack");
   assert.equal($("nowhere"), null);
+});
+
+test("an element has its class and its words, and neither is set where none is given", () => {
+  assert.deepEqual(el("div", "pf-deck", ""), { tag: "div", className: "pf-deck", textContent: "" });
+  assert.deepEqual(el("span"), { tag: "span" });
+});
+
+test("a press's focus draws no ring, on a control the keyboard had already too", () => {
+  const did = [];
+  const node = { blur: () => did.push("blur"), focus: (how) => did.push(how) };
+  const quiet = { preventScroll: true, focusVisible: false };
+  pointerFocus(node);
+  globalThis.document.activeElement = node;
+  pointerFocus(node);
+  assert.deepEqual(did, [quiet, "blur", quiet]);
 });

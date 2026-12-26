@@ -37,6 +37,8 @@ const ROOT = join(HERE, "..", "..");
 // An app module, and the spec-name prefixes that exercise what it draws.
 export const MODULES = {
   "apps/web/perform.js": ["perform_", "pad_keys", "responsive"],
+  // What PERFORM's dials are made of, and the hand on one.
+  "apps/web/deck.js": ["perform_", "text_fits", "phone_fits", "shell_phone"],
   "apps/web/patch.js": ["patch_"],
   // Where a cable runs as a plate moves and as the patch changes, and what a
   // modulation cable says.

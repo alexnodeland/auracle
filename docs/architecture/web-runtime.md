@@ -306,7 +306,7 @@ and TASTE's selected point among them). Main does the rest in
   taste file is opened until its refit lands). `paintLean` draws it on the
   dial (`.pf-k-lean`, an arc from 12 o'clock toward the end it leans to with
   its ±σ interval, on one scale for the panel: taste-geom's `leanMarks`) and
-  the model's words over the caption (`.pf-k-leanw`, `words.leanWord`: *it
+  the model's words in place of the dial's own (`.pf-k-leanw`, `words.leanWord`: *it
   leans brighter*), and a lean whose interval crosses zero as the guess
   `pullMark` makes it (dashed, faint, its words ending in "?"). CSS shows it
   only under the view. It is asked when the view comes up over PERFORM,
@@ -446,7 +446,7 @@ PATCH's outline of the patch without the selected module, Plan-008 C2b),
 which it held back 15 s on a 16-core M3 Max when it did not. Back in sight, PERFORM gives the player
 back what was theirs (`promote`, to `soon`): a first measurement, a Take's
 (its controls play on the wiring carried over and the ones it lost read
-listening… until it lands) and a control just placed; one asked in the
+listening… while it runs) and a control just placed; one asked in the
 background (a re-check, a pre-warm) stays there. The app opens at PERFORM, so the
 sound it boots with is being measured when the player first goes to PATCH or
 opens another sound; held on the floor, that measurement kept PATCH's cable
@@ -563,7 +563,7 @@ engine never renders back to back. A step on this thread has ended by the
 time the thread asks again; one on the farm ends when its answer comes
 (`backgroundStepDone`), or is taken as ended after `ROOM_STEP_STALE_MS` (5 s,
 a lost worker). Wander's drift and PERFORM's spare offers are `later` work, so
-while room is made Wander waits (its line reads *walking…* meanwhile), and
+while room is made Wander waits (its tooltip reads *walking…* meanwhile), and
 OFFER's next offer is not grown ahead. The rules run as written in
 `apps/web/tests/worker-lanes.test.mjs` (the clock, `veilDown`, `runnable`,
 `nextLong`, `breathe`, `serveNow`, over a clock the test moves) and end to
@@ -750,6 +750,7 @@ type. A request with several replies marks all but its last with
 | `readmit_held` | `readmitted`, then `held_sounds` (when the sound was let back in) |
 | `refine` | `pool_trimmed` (when a restored pool was over size), `refine_progress` and `refine_child` as the generation goes, then `refined` |
 | `refine_from` | `evolve_started`, then `evolved_from` |
+| `perform_wire` | `perform_measuring` (`on: true`) as its first render starts, again with `on: false` each time it gives way to other work and `on: true` as it goes on, then `perform_wired`. A measurement that needs no render says only the last |
 
 A request whose handler throws is answered with `engine_error`, carrying its
 `re`. What the worker says of its own accord carries no `re`: `busy` and
@@ -1940,8 +1941,8 @@ without changing its structure), centred on this tree's knob values, and the
 predicted one. The predicted one holds only the controls the table's gate
 passes (`KnobTable::passes`: how often the prediction turned the control the
 named way on held-out pool sounds, its Wilson lower bound at `PREDICT_GATE`)
-and that it can reach; the rest are left out, and read *listening…* until the
-measurement, as before. A borrowed wiring is not gated: it was measured. A
+and that it can reach; the rest are left out, and read *listening…* while the
+measurement runs. A borrowed wiring is not gated: it was measured. A
 borrowed or predicted wiring is a guess (`state.guess`): its controls turn,
 their travel wears the not-measured look (thin and dim, never the dashed
 amber of a search control: ADR-012's dashed amber for a guess is, in PERFORM,
@@ -1963,7 +1964,8 @@ control turns, so nothing you hear moves and a turned control keeps its
 place (unless the measurement closed the half it is on, where it stops at
 the centre).
 
-A control names the knobs it turns (its caption, its tooltip, the hood) as
+A control names the knobs it turns (the line above the dials while it is
+held, its tooltip, the hood) as
 PATCH's rack names them, from the moment its sound opens (#532). Beside
 `first` the same three carry `names`, each knob of the tree's rack
 description as `[addr, module, label]` (`describe_of` for a pool member,
@@ -1977,27 +1979,36 @@ to it (`voicesAheadOfRack`), when it is still the last sound's, and
 knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
-The caption is two names, or one and how many more where two would run
-past 24 characters or say a word twice (`knobCaption`), or where either
-would run past a line of a phone's cell, 14 characters (`CAPTION_LINE`:
-98 px of a 112 px cell at 360 px wide). On a phone held upright a caption
-that takes two lines breaks between its parts and nowhere else: between the
-two names (*decay ·* over *chorus rate +2*), or between a module and its
-knob (*filter* over *resonance +1*). `captionParts` cuts it there and
-`paintCaption` sets each part whole on a line (`.pf-k-part`); left to break
-where the words fitted, *decay · chorus* stood over *rate +2*, and which
-captions broke so was the dealt sound's. Where a rack has
+Under a dial, at rest, stands one plain word or two and never a knob's name
+(`dialWord`, #806): the two ends of a control that turns both ways (*dark ·
+bright*), the end of one that turns one way (*toward bloom*), the end a
+turned one has been turned to (green), *listening…*, or *ask for it* (amber).
+*Listening…* is said only while the engine makes a measurement of this sound
+that wires the control (`listensTo`): the worker says when one starts and when
+it gives way (`perform_measuring`), since only it knows whose turn it is. A
+control whose measurement waits, for the hand or its turn, says its two ends.
+The words come from the palette, so their longest is known, and each dial
+keeps the room of its own longest unseen (`data-ends`, `data-toward`): no
+measurement and no turn moves one. The knobs' names are the rack's and as
+long as they like, so they have one line above all the dials (`.pf-moves`,
+`sayLine` in `deck.js`), written only while a dial is held (a pointer down,
+or a dial being turned by its arrow keys, MIDI or its own sweep) and with its
+room always kept. Of two held at once it is about the last one taken
+(`took`), however the other turns; of Wander it says what Wander is doing
+(`wanderState`), which a finger has no tooltip to read. `knobLine` gives it as
+many whole names as fit the width a `ResizeObserver` last read, then how many more; it is `aria-hidden`, since the
+dial's `title`, its description for a screen reader, names them all. Where a rack has
 two modules of one title, each is numbered, left to right as the rack lays
 them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
 source above: the worker numbers the `names` it sends (`rackKnobNames`,
 imported at `init` beside the engine), PERFORM reads a preset's shipped rack
 through the same function, and main's `knobInfo` numbers the bench's. So a
-module has one number in its knob's control's caption and tooltip, a toast, HOW
+module has one number above the dials, in its control's tooltip, a toast, HOW
 IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
 rack of the sound in hand) and PATCH's knobs (their names for a screen
 reader, a step's tooltip, the refusal of an edit to a knob the patch no
 longer has), from the click on; a plate's silkscreen is its title alone.
-The names are not all as long: a caption gives a knob's label alone unless
+The names are not all as long: the line above the dials gives a knob's label alone unless
 two of its control's knobs share it (`knobNames`), where the tooltip, HOW IT
 WORKS and the hood always give its module too (*rate*, *lfo rate*).
 Until then the hood alone numbered them, and a tooltip said *raises lfo
@@ -2032,8 +2043,10 @@ quarter-second tick (`landDeferred`): a first measurement wires the controls
 `applyRechecked`, which takes a re-check in place when it turns the same
 knobs and re-centres through `applyWired` when it does not, or when it
 replaces a wiring a Take carried over. Until then a control already playing
-keeps its wiring and its place, and one with nothing to turn says what it
-waits for (`waitWords`): *after you let go* while a hand holds a control or
+keeps its wiring and its place, and one with nothing to turn says its two
+ends, with nothing being measured. What it waits for (`waitWords`) is said by
+the status line, its tooltip, the XY pad's note and, while it is held, the
+line over the dials: *after you let go* while a hand holds a control or
 the XY pad (`handHolding`, not a sweep), *in a moment* when none does and
 only a sweep or the 1.5 s after a touch is left. The quarter-second tick
 draws the words again when a hand takes or lets go (`state.waitHeld`).
@@ -2154,7 +2167,8 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 **The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
 (the head, and the well with the held face, B, the switch between the two, XY
 and How it works)
-and `.pf-right` (CONTROLS, the deck, the hood, the pad row). A hood row's
+and `.pf-right` (CONTROLS, the line above the dials, the deck, the hood, the
+pad row). A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning
@@ -2164,8 +2178,8 @@ columns from 400 px of hood and three from 720, and in one in a phone's pane
 mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend is the switch under the faces
-([below](#the-switch-between-your-sound-and-the-offer)), Wander the first cell
-of the pad row; Freeze is a tap or Enter on Wander (`toggleHold`). PASS is
+([below](#the-switch-between-your-sound-and-the-offer)), Wander the deck's
+last dial; Freeze is a tap or Enter on Wander (`toggleHold`). PASS is
 `passOffer`, the pass Next makes before it grows another. The moved bar shows
 exactly when `movedFromHome()` (a `movedOn` reason for any knob, or a
 structure other than home's), checked where `renderHood` already runs each

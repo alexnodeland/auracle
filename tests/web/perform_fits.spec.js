@@ -7,10 +7,7 @@
 // 1440 × 900:
 //
 // - The pads (OFFER, TAKE, PASS) share one height, their names stand
-//   on one baseline (±1 px) and each pad's words are whole in it; WANDER's
-//   name stands clear of OFFER (4 px or more where they share a row), and
-//   where WANDER takes a row of its own its word stands on its name's line
-//   (±1.5 px). OFFER's hint is under the row, as OFFER's description (its
+//   on one baseline (±1 px) and each pad's words are whole in it. OFFER's hint is under the row, as OFFER's description (its
 //   description alone at 375 × 547: perform_short.spec.js holds that size's
 //   well, pads and reach).
 // - On a phone held upright shorter than 760 px (375 × 667, 390 × 664), with
@@ -21,18 +18,13 @@
 //   face 48 px or more tall (88 and 54 at 375 × 667 here: it was a 2 px
 //   strip before #520) and its XY and stage buttons inside it, whole. At
 //   390 × 844, 100 px of well or more and a face 64 px or more.
-// - On a phone on its side a one-way control's arrow and its end's word
-//   stand whole in the line's room under the control, none taller than it
-//   (every word of the palette's ends, on each control; the word was cut,
-//   the arrow alone shown, at 667 × 375).
-//   The row over the controls shows its names whole there: the two tabs,
-//   ARRANGE and HOW IT WORKS (its last letter was cut at 844 × 390, and at
-//   667 × 375 it read "HC"). The controls' own names stand 4 px or more
-//   apart, inside the column (*SNAP* and *MOTION* overlapped at 667 × 375).
-//   And with every control saying *listening…*, as each may while a sound
-//   is measured, none stands over the next one's or past the column (six
-//   across, each is wider than its cell). At 800 × 360 too, where HOW IT
-//   WORKS was 2 px past the column.
+// - On a phone on its side the row over the controls shows its names whole:
+//   the two tabs, ARRANGE and HOW IT WORKS (its last letter was cut at
+//   844 × 390, and at 667 × 375 it read "HC"). The controls' own names stand
+//   4 px or more apart, inside the column (*SNAP* and *MOTION* overlapped at
+//   667 × 375). At 800 × 360 too, where HOW IT WORKS was 2 px past the
+//   column. (The word under each control, the longest it can say of every
+//   kind, is held at these sizes by perform_deck.spec.js.)
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
 //   frame to the hood filled with the measurement, the status line, the
 //   controls, the hood and the pads keep their boxes (±0.5 px), and in
@@ -40,7 +32,7 @@
 //   (the head's share button is not counted, which moves aside for the sound's
 //   name as it first lands; Firefox records no layout shift, and the test
 //   says so in its annotations).
-// - Upright, and on a tablet or a desk, the tick saying velocity plays
+// - The tick saying velocity plays
 //   BRIGHT stands clear of its dial's ring (2 px or more), on Glass Pad,
 //   where it plays it: on a sound where BRIGHT turns one way there is none.
 // - With B holding an offer (a test of its own, @slow: it waits on the
@@ -94,16 +86,9 @@
 // B fills (it makes room), or, on a tablet or a desk, up and down (on a touch screen the two faces step down under
 // the corner's row, a layout shift of the well under 0.01, and in a well
 // under 486 px wide they stand two lines higher); B's second line on a
-// phone's screen (a screen reader reads it); the velocity tick on a phone on its side, where the
-// dial (44 px) is as wide as its cell and the tick stands over the ring's
-// corner; a one-way control's word on its side when it is wider than its
-// cell (*restless*, *thumping*: it runs into the gap beside it, never
-// broken); on its side under 660 px, HOW IT WORKS, whose end is still
-// cut, and the controls' names, which still meet at 568 × 320, where the two
-// longest aims also reach the sound's face by up to 13 px; a control's *after you
-// let go*, said in place of *listening…* while a control or the XY pad is
-// held (106 px), which on a phone on its side runs into the next one on its line
-// under 932 px; or the synced
+// phone's screen (a screen reader reads it); on its side under 660 px, HOW
+// IT WORKS, whose end is still cut, and at 568 × 320 the two longest aims,
+// which reach the sound's face by up to 13 px; or the synced
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
@@ -184,16 +169,6 @@ const PADS = () => {
   if (!hint || !/then take or pass|passes on the offer/.test(hint.textContent)) out.push("OFFER's hint is not its description");
   // (A short phone's is read by a screen reader only.)
   if (hint && getComputedStyle(hint).clipPath === "none" && rect(hint).top < rect(offer).bottom) out.push("OFFER's hint is not under the pads");
-  const wander = document.querySelector(".pf-pads .pf-wander");
-  const name = wander.querySelector(".pf-k-name");
-  const o = rect(offer);
-  const n = rect(name);
-  const k = rect(wander);
-  // Sharing a row with OFFER: clear of it by 4 px.
-  if (k.bottom > o.top && k.top < o.bottom && o.left - Math.max(n.right, k.right) < 4) out.push(`WANDER is ${Math.round(o.left - Math.max(n.right, k.right))} px from OFFER`);
-  // Its word beside its name (a row of its own): on its name's line.
-  const word = wander.querySelector(".pf-k-sub");
-  if (word.getClientRects().length && rect(word).left >= n.right && Math.abs(base(word) - base(name)) > 1.5) out.push(`WANDER's word is ${Math.round(base(word) - base(name))} px off its name's line`);
   return out;
 };
 
@@ -242,64 +217,19 @@ const VEL_CLEAR = () => {
   return Math.round((Math.hypot(nx - cx, ny - cy) - r) * 10) / 10;
 };
 
-/** Which of the words a one-way control can say behind its arrow, every end
- *  of the palette's, any control's line cuts: the arrow and the word
- *  (`data-short`) taller than the line's room, so cut under the arrow or run
- *  down into the pads. Its width is not read: a word wider than its cell
- *  (*restless*, 53 px in 38 at 667 × 375) runs into the gap beside it, never
- *  broken and never clipped, which the header does not claim. */
-const ARROWS_CUT = async () => {
-  const { PALETTE } = await import("/words.js");
-  const subs = [...document.querySelectorAll(".pf-deck .pf-k-sub")].filter((e) => e.getClientRects().length);
-  const own = subs.map((e) => e.dataset.short);
-  const out = PALETTE.flatMap((c) => [c.low, c.high]).flatMap((word) => {
-    for (const e of subs) e.dataset.short = `→ ${word}`;
-    return subs.flatMap((e, i) => (e.scrollHeight > e.clientHeight + 1 ? [`${word} on control ${i}: ${e.scrollHeight} px in ${e.clientHeight}`] : []));
-  });
-  subs.forEach((e, i) => (own[i] === undefined ? delete e.dataset.short : (e.dataset.short = own[i])));
-  return subs.length < 6 ? [`${subs.length} controls`] : out;
-};
-
-/** The controls' names in their row: two with under 4 px between them, or
- *  one past the column's edge. */
+/** The controls' names in their rows: two side by side with under 4 px
+ *  between them, or one past the column's edge. */
 const NAMES_MEET = () => {
   const col = document.querySelector(".pf-right").getBoundingClientRect();
   const names = [...document.querySelectorAll(".pf-deck .pf-k-name")].map((n) => {
     const range = document.createRange();
     range.selectNodeContents(n);
     const r = range.getBoundingClientRect();
-    return { says: n.textContent, left: r.left, right: r.right };
+    return { says: n.textContent, left: r.left, right: r.right, top: r.top };
   });
   const out = names.filter((n) => n.left < col.left - 0.5 || n.right > col.right + 0.5).map((n) => `${n.says} past the column's edge`);
-  names.slice(1).forEach((n, i) => n.left - names[i].right < 4 && out.push(`${names[i].says} ${(n.left - names[i].right).toFixed(1)} px from ${n.says}`));
-  return names.length < 6 ? [`${names.length} controls`] : out;
-};
-
-/** Every control saying *listening…*, as each can while a sound is
- *  measured: what stands over the next one's, or past the column's edge.
- *  Written and read in one go, so no repaint comes between. */
-const LISTENING_MEETS = () => {
-  const col = document.querySelector(".pf-right").getBoundingClientRect();
-  const words = [...document.querySelectorAll(".pf-deck .pf-k-wait")];
-  const own = words.map((w) => w.textContent);
-  for (const w of words) w.textContent = "listening…";
-  const boxes = words.map((w) => {
-    // As wide as the word, as tall as its line: the glyphs' own box is 16 px
-    // in Firefox, which rounds it up, on a line of 14.3.
-    const range = document.createRange();
-    range.selectNodeContents(w);
-    const { left, right } = range.getBoundingClientRect();
-    const { top, bottom } = w.getBoundingClientRect();
-    return { left, right, top, bottom };
-  });
-  const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-  const out = [];
-  boxes.forEach((a, i) => {
-    if (a.left < col.left - 0.5 || a.right > col.right + 0.5) out.push(`${i} past the column's edge`);
-    boxes.slice(i + 1).forEach((b, j) => meets(a, b) && out.push(`${i} over ${i + 1 + j}`));
-  });
-  words.forEach((w, i) => (w.textContent = own[i]));
-  return words.length < 6 ? [`${words.length} controls`] : out;
+  names.slice(1).forEach((n, i) => Math.abs(n.top - names[i].top) < 4 && n.left - names[i].right < 4 && out.push(`${names[i].says} ${(n.left - names[i].right).toFixed(1)} px from ${n.says}`));
+  return names.length < 7 ? [`${names.length} dials`] : out;
 };
 
 /** The names in the row over PERFORM's controls (its two tabs, ARRANGE and
@@ -460,9 +390,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
   });
 }
 
-// On its side a phone's dial is as wide as its cell, and the tick stands over
-// the ring's corner there (not claimed).
-for (const { width, height, touch, phone } of SIZES.filter((s) => !s.side)) {
+for (const { width, height, touch, phone } of SIZES) {
   test.describe(`${width} × ${height}, the velocity tick`, () => {
     test.use({ viewport: { width, height }, ...touch });
 
@@ -669,15 +597,12 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, heig
       await expect.poll(() => page.evaluate(CHANGE_CUT), "what is wrong with B's line").toEqual([]);
     });
 
-    test(`a one-way control's arrow and its end's word are whole, and so are the names over and under the controls and each one's listening…, at ${width} × ${height}`, async ({ page, app }) => {
+    test(`the names over the controls and under them are whole, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await asShipped(app);
       await openOnPerform(page, app, "Glass Pad", true);
-      await expect(page.locator(".pf-deck .pf-k-sub[data-short]").first(), "a control of Glass Pad's that turns one way").toBeVisible();
-      expect(await page.evaluate(ARROWS_CUT), "the words a one-way control's line cuts").toEqual([]);
       expect(await page.evaluate(HEAD_CUT), "the names over the controls that are cut").toEqual([]);
       expect(await page.evaluate(NAMES_MEET), "the controls' names that touch or leave the column").toEqual([]);
-      expect(await page.evaluate(LISTENING_MEETS), "what the controls' listening… stand over").toEqual([]);
     });
   });
 }
@@ -781,8 +706,8 @@ test.describe("a laptop, 1280 × 800", () => {
     await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood").toEqual([]);
     // Every knob is in sight here. In a shorter window it scrolls: the count
     // is of the rows in sight, and the cut edge fades.
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood at 1280 × 720").toEqual([]);
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood at 1024 × 700").toEqual([]);
     await expect(hood).toHaveClass(/\bscrolls\b/);
     await expect(hood).toHaveClass(/\bcut-bottom\b/);
     await expect(hood).not.toHaveClass(/\bcut-top\b/);

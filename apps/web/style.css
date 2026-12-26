@@ -5516,8 +5516,8 @@ input[type="range"]::-moz-range-thumb {
 /* ===================== PERFORM ===================== */
 /* To the specimen (Plan-008 C1, `a-perform-doors.png`): the sound on the
    left (its family, its name, its blurb, and the well holding its face),
-   what you turn on the right (CONTROLS, the knobs, the hood strip and the
-   pad row). Built by perform.js; nothing here opens a modal. */
+   what you turn on the right (CONTROLS, the dials and the line over them,
+   the hood strip and the pad row). Built by perform.js; nothing here opens a modal. */
 .view.perform {
   overflow-y: auto;
   padding: var(--s5) var(--s5) var(--s4);
@@ -5536,6 +5536,9 @@ input[type="range"]::-moz-range-thumb {
   min-width: 0;
   min-height: 0;
 }
+/* In a window too low for the well's 280 px it is as tall as what is in it, so
+   the room kept under the well for the first steps' pill can be scrolled to. */
+@media (min-width: 1000px), (min-width: 701px) and (min-height: 501px) { .pf-left { min-height: auto; } }
 .pf-right {
   display: flex;
   flex-direction: column;
@@ -5759,20 +5762,57 @@ input[type="range"]::-moz-range-thumb {
 .pf-status { min-height: 2.6em; line-height: 1.3; font-size: var(--t-value); color: var(--silk-dim); }
 .pf-status .nobr { white-space: nowrap; }
 
+/* The dials: four across, Wander the last of them, each its name and one word
+   under it. How large one is (`--dial`) is said here and nowhere else: what the
+   screen's other parts leave it. Past eight they are five across, so two rows
+   whatever is on the panel, a little smaller, for in columns that narrow more
+   of the words take two lines (`many`: perform.js `buildDeck`). */
 .pf-deck {
+  --dial: 76px;
   display: grid;
-  /* The panel's controls: three columns hold the six, as the specimen sets
-     them, four a longer panel (perform.js buildDeck sets the count). */
-  grid-template-columns: repeat(var(--pf-cols, 3), minmax(0, 1fr));
-  gap: var(--s3) var(--s2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s5) var(--s1);
 }
+.pf-deck.many { --less: 5px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .pf-deck { --dial: 68px; row-gap: var(--s4); } }
+@media (max-height: 840px) { .pf-deck { --dial: 56px; row-gap: var(--s2); } }
+@media (max-height: 760px) { .pf-deck { --dial: 52px; row-gap: var(--s1); } }
+/* A phone held upright. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .pf-deck { --dial: clamp(40px, 7dvh, 58px); row-gap: var(--s2); }
+  body.keys-open .view.perform .pf-deck { --dial: clamp(44px, 8dvh, 58px); }
+}
+@media (max-width: 700px) and (min-height: 680px) and (max-height: 799px) { body.keys-open .view.perform .pf-deck { --dial: clamp(54px, 8.4dvh, 66px); } } /* no well there */
+/* The last word clear of the pads (with a phone's keys up the switch's room is
+   between them), and the model's two lines on a phone's side. */
+@media (max-width: 700px) and (min-height: 600px), (max-height: 500px) and (max-width: 999px) { body:not(.keys-open) .pf-deck { margin-bottom: var(--s1); } }
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 679px) {
+  .pf-deck { row-gap: var(--s1); }
+  body.keys-open .view.perform .pf-deck { --dial: clamp(32px, calc(40dvh - 216px), 54px); row-gap: 2px; }
+}
+/* On its side, and there one row of them all with the keys up. */
+@media (max-height: 500px) and (max-width: 999px) {
+  .pf-deck { --dial: clamp(34px, calc(50dvh - 131px), 52px); row-gap: var(--s1); }
+  body.keys-open .pf-deck { --dial: clamp(40px, calc(50dvh - 126px), 46px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); }
+}
+/* With a phone's keys up they take the column's height. What is over goes
+   above them, the line keeping close to the dials it names, and between their
+   rows: none under them, where the switch's room is already empty. */
+@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
+  body.keys-open .pf-moves { flex: 1 0 16px; }
+  body.keys-open .pf-deck { flex: 1 0 auto; align-content: space-between; }
+}
+/* Two lines of a word in each of five columns, out of the dials' own height
+   where a small phone's keys leave no more: most with the keys TALL. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 679px) { body.keys-open .many { --less: 9px; } }
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 799px) { body.keys-open .bigkeys .many { --less: 12px; } }
 .pf-knob {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: var(--s1) 2px;
+  min-width: 0;
+  container: pf-dial / inline-size;
   border-radius: var(--r1);
   cursor: ns-resize;
   touch-action: none;
@@ -5780,7 +5820,7 @@ input[type="range"]::-moz-range-thumb {
   outline: none;
 }
 .pf-knob:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-.pf-knob svg { width: 100%; max-width: 84px; height: auto; overflow: visible; }
+.pf-knob svg { --at: max(27px, var(--dial) - var(--less, 0px)); width: var(--at); height: var(--at); overflow: visible; }
 /* The travel, as its two halves (perform.js makeKnob). Open: the way the
    control turns. Closed: a dotted hairline, with a stop at 12 o'clock. */
 .pf-k-half { fill: none; stroke: var(--silk-mute); stroke-width: 3; }
@@ -5809,69 +5849,104 @@ input[type="range"]::-moz-range-thumb {
 .pf-k-ptr { stroke: var(--silk); stroke-width: 3; stroke-linecap: round; }
 .pf-k-where { fill: var(--phos-b); }
 .pf-k-name {
-  margin-top: var(--s1);
+  margin: 3px 0 2px; /* token-exempt: its capitals' own box, so the word under it can stand close */
   font-family: var(--font-silk);
   font-size: var(--t-label);
+  line-height: 1;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--silk);
 }
-.pf-k-ends { font-size: var(--t-label); color: var(--silk-dim); }
-.pf-k-sub {
-  font-size: var(--t-label);
-  color: var(--phos-a-dim);
-  max-width: 100%;
-  /* Whole, never cut: a knob list like "cutoff · resonance · drive" is the
-     answer to "what does this turn?", and a caption that ends in an
-     ellipsis reads as broken. It wraps instead, and the block keeps three
-     lines' height, so the row does not jump when a caption changes length
-     (Wander's does, every few seconds). */
-  min-height: 3.9em;
-  line-height: 1.3;
+/* The word under it (words.js `dialWord`): at rest its two ends or the one way
+   it turns, in the instrument's gray; turned, the end it is turned to, in the
+   sound's green; amber where no knob here reaches it. Its box is as tall as the
+   longest word the dial can say takes in this column, laid out unseen (`data-ends`,
+   `data-toward`): where that is two lines, one line keeps the room, so
+   nothing moves when it needs it. */
+.pf-k-line {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding-inline: 2px; /* token-exempt: with the columns' gap, 8 px between two words */
+  font: 400 var(--t-value) / 1.25 var(--font-silk);
   text-align: center;
-  /* Even lines read as a caption; a word left alone on the last as a
-     mistake. */
   text-wrap: balance;
-  overflow-wrap: break-word;
+  color: var(--silk-dim);
 }
-/* What velocity plays (Arrange › Velocity plays): a tick over the ring's
-   corner, so no word in the cell moves for it, in the cell's own corner,
-   where the round dial leaves room on a phone held upright, a tablet and a
-   desk (an inset of s1 brought it onto the ring: 0.3 px clear at
-   1024 x 768, touching at 360 px, #520). On a phone on its side the dial
-   (44 px) is as wide as its cell, and the tick stands over the ring's
-   corner there. */
+.pf-k-line > .pf-k-sub, .pf-k-line::before, .pf-k-line::after { grid-area: 1 / 1; }
+.pf-k-line::before { content: attr(data-ends); visibility: hidden; }
+.pf-k-line::after { content: attr(data-toward); visibility: hidden; }
+.pf-k-sub.on { color: var(--phos-a); }
+/* In narrow columns (up to 375 px upright, 667 on its side, nine dials) the
+   words are a size smaller, only the columns' gap between two. Linux sets
+   them up to 5 % wider than a Mac: what fits here fits with room for that. */
+@container pf-dial (max-width: 88px) { .pf-k-line { font-size: var(--t-label); padding-inline: 0; } }
+@container pf-dial (max-width: 80px) { .pf-k-name { letter-spacing: 0.02em; } }
+/* On a tablet and a desk only the columns' gap is between two words, and the
+   smaller size comes sooner: THROB's two ends, the longest, are then one line
+   on a tablet held upright. */
+@media (min-width: 1000px), (min-width: 701px) and (min-height: 501px) {
+  .pf-k-line { padding-inline: 0; }
+  @container pf-dial (max-width: 100px) { .pf-k-line { font-size: var(--t-label); } }
+  @container pf-dial (min-width: 88px) and (max-width: 100px) { .pf-k-line { width: calc(100% + 4px); } } /* into half the gap at each side */
+}
+.many .pf-k-line { font-size: var(--t-label); }
+/* The line over the dials, in the mono: the knobs that the one in the hand moves,
+   and the vel tag where velocity plays it (deck.js `sayLine`). Empty at rest,
+   its room kept. */
+.pf-moves {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--s2);
+  height: 16px;
+  font-size: var(--t-value);
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--silk-dim);
+}
+/* The smallest screens have no room to keep for it: a phone held upright
+   under 600 px tall with its keys up (or under 540 without), and one on its
+   side under 660 wide. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 539px), (max-height: 500px) and (max-width: 659px) { .pf-moves { display: none; } }
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) { body.keys-open .pf-moves { display: none; } }
+/* What velocity plays (Arrange › Velocity plays): a tick in the tile's corner,
+   clear of the ring, so no word moves for it. In the line over the dials it has
+   an edge, for it is no knob's name. */
 .pf-k-vel {
   position: absolute;
-  top: 0;
+  top: -3px;
   left: 0;
   display: none;
   font-size: var(--t-label);
+  line-height: 1;
   color: var(--phos-a-dim);
-  border: 1px solid var(--phos-a-deep);
-  border-radius: 3px;
-  padding: 0 3px; /* token-exempt: a tag's inset under the 4px step */
   pointer-events: none;
 }
-.pf-knob.vel .pf-k-vel { display: block; }
+/* In a narrow tile the ring comes near its corner: the tick is set closer and
+   goes up a little, never out past the column's edge, which cuts it. */
+@container pf-dial (max-width: 80px) { .pf-k-vel { top: -5px; letter-spacing: -0.05em; } }
+.many .pf-k-vel { top: -6px; }
+.pf-knob.vel .pf-k-vel, .pf-moves.vel .pf-k-vel { display: block; }
+.pf-moves .pf-k-vel { position: static; padding: 0 3px 1px; border: 1px solid var(--phos-a-deep); border-radius: 3px; } /* token-exempt: a tag's inset under the 4px step */
 /* Unreachable by this patch's knobs: amber, and the gesture asks for an offer. */
 .pf-knob.search .pf-k-arc { stroke: var(--phos-b); }
 .pf-knob.search .pf-k-half { stroke: var(--phos-b-deep); stroke-dasharray: 3 5; }
 .pf-knob.search .pf-k-name { color: var(--phos-b-dim); }
-.pf-knob.search .pf-k-sub { color: var(--phos-b-dim); }
+.pf-knob.search .pf-k-sub { color: var(--phos-b); }
 
 .pf-knob.unwired .pf-k-ptr { stroke: var(--silk-mute); }
 .pf-knob.unwired .pf-k-arc { stroke: var(--silk-mute); }
 /* Listening: not measured yet (no wiring, or a control a Take carried over
    with nothing to turn). The ring stays neutral and quiet, never the dashed
-   amber of "can't"; only its waiting sign (.pf-k-wait) is amber, and only
-   while a measurement is out. */
+   amber of "can't", and its word is "listening…". */
 .pf-knob.pending .pf-k-half { stroke-width: 1; opacity: 0.6; }
-.pf-knob.pending .pf-k-name, .pf-knob.pending .pf-k-sub { color: var(--silk-dim); }
+.pf-knob.pending .pf-k-name { color: var(--silk-dim); }
 /* A guess (#290, ADR-012): a control playing on a wiring borrowed from a
    measured relative or predicted from the knob table, until this sound's own
-   measurement lands. It turns, and its caption says what it turns; only its
+   measurement lands. It turns, and its word says which way; only its
    travel wears the not-measured look above, never the dashed amber of
    "can't", and settles when the measurement lands. */
 .pf-knob.guess .pf-k-half { stroke-width: 1; opacity: 0.6; }
@@ -5892,16 +5967,13 @@ input[type="range"]::-moz-range-thumb {
 .pf-touch input[type=range] { width: 120px; }
 .pf-touch-n { flex-basis: 100%; color: var(--phos-a-dim); }
 
-/* The pad row: Wander, ringed in amber (the model's walk; a tap freezes
-   it), then OFFER, TAKE and PASS. */
+/* The pad row: OFFER, TAKE and PASS. */
 .pf-pads {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.95fr);
   align-items: center;
   gap: var(--s1) var(--s2);
 }
-/* Wander stands beside the pads and the line under them. */
-.pf-pads > .pf-wander { grid-row: 1 / span 2; }
 /* One line each, a name and its key, all one height (#520); and a press on one
    is held, never a scroll. */
 .pf-pads .btn { gap: var(--s1); padding-inline: var(--s1); touch-action: none; }
@@ -5916,7 +5988,7 @@ input[type="range"]::-moz-range-thumb {
    the line keeps its height whatever it says, so nothing moves when B fills
    or empties (#526). */
 .pf-pad-hint {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   min-height: 1.3em;
   font-size: var(--t-label);
   line-height: 1.3;
@@ -5924,50 +5996,14 @@ input[type="range"]::-moz-range-thumb {
   white-space: nowrap;
 }
 @keyframes pf-flash { from { color: var(--phos-a); box-shadow: 0 0 18px var(--phos-a-50); } }
-/* Wander in the pad row: its dial, and beside it its name and the word for
-   what it is doing (its ends, still and roam, are its tooltip's and its
-   ticks'). The word keeps two lines' height, so the row never jumps. */
-.pf-knob.pf-wander {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  grid-template-areas: "dial name" "dial line";
-  align-items: center;
-  justify-items: start;
-  column-gap: var(--s2);
-  row-gap: 0;
-  padding: var(--s1);
-}
-.pf-wander svg { grid-area: dial; max-width: 44px; }
-.pf-wander .pf-k-name { grid-area: name; align-self: end; margin-top: 0; color: var(--phos-b); }
-.pf-wander .pf-k-ends { display: none; }
-.pf-wander .pf-k-line { grid-area: line; align-self: start; }
-.pf-wander .pf-k-sub { text-align: left; min-height: 3.9em; }
+/* Wander's dial is ringed in amber: the model's walk. */
+.pf-wander .pf-k-name { color: var(--phos-b); }
 .pf-wander .pf-k-half { stroke: var(--phos-b-deep); }
 .pf-wander .pf-k-arc { stroke: var(--phos-b); }
-/* Frozen: the ring lit and the word under it. */
+/* Frozen (a tap): the ring lit and the word under it. */
 .pf-wander.held .pf-k-half { stroke: var(--phos-b); }
 .pf-wander.held svg { filter: drop-shadow(0 0 6px var(--phos-b-45)); }
-.pf-knob.held .pf-k-sub { color: var(--phos-b); }
-/* Narrower, the row takes two lines: Wander across the first, the three pads
-   under it (the same order). */
-@media (max-width: 1360px) {
-  .pf-pads { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s1); }
-  .pf-pads .pf-wander { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; grid-template-columns: 36px auto minmax(0, 1fr); grid-template-areas: "dial name line"; }
-  .pf-pad-hint { grid-column: 1 / -1; }
-  .pf-wander svg { max-width: 36px; }
-  /* Its word on its name's line, both in the middle of the dial: the dial
-     is taller than two lines of the word, so the row keeps its height
-     without the word keeping room it does not use (with that room kept,
-     "still" stood a line above WANDER's baseline, #520). */
-  .pf-wander .pf-k-name, .pf-wander .pf-k-line { align-self: center; }
-  .pf-wander .pf-k-name, .pf-wander .pf-k-sub { line-height: 1.3; }
-  .pf-wander .pf-k-sub { min-height: 0; }
-}
-/* With a mouse Wander's row is as tall as its dial (a finger keeps 44 px),
-   and the hood has the rest. */
-@media (max-width: 1360px) and (pointer: fine) {
-  .pf-pads .pf-wander { padding-top: 0; padding-bottom: 0; }
-}
+.pf-wander.held .pf-k-sub { color: var(--phos-b); }
 
 /* Under the hood: the strip between the controls and the pads. */
 /* Its room is kept whatever it lists (a height, not its rows'), so the
@@ -5976,7 +6012,7 @@ input[type="range"]::-moz-range-thumb {
    deck and the pads. Short of room the column takes it down to its floor,
    which depends on the window, never on the rows. */
 .pf-hood { flex: 0 1 auto; height: 9.5em; min-height: 5.5em; max-height: 9.5em; display: flex; flex-direction: column; overflow: hidden; container: pf-hood / inline-size; }
-.pf-ctlhead, .pf-status, .pf-deck, .pf-pads { flex: none; }
+.pf-ctlhead, .pf-status, .pf-moves, .pf-deck, .pf-pads { flex: none; }
 /* Its heading stays while its rows scroll under it, and says how many are
    in sight when they don't all fit (perform.js `paintHoodScroll`: "3 of
    7"), on its own line's room, so it moves nothing when it comes. */
@@ -6083,11 +6119,10 @@ input[type="range"]::-moz-range-thumb {
 .pf-why-body b { color: var(--silk); font-weight: 600; }
 .pf-why-x { position: absolute; top: var(--s3); left: var(--s3); }
 
-/* Under 1180 px the two columns narrow, and the dials with them. */
+/* Under 1180 px the two columns narrow. */
 @media (max-width: 1180px) {
   .pf-grid { gap: var(--s4); }
   .view.perform { padding: var(--s4) var(--s3) var(--s3); }
-  .pf-knob svg { max-width: 68px; }
 }
 @media (max-width: 1180px) and (pointer: fine) { .pf-moved .btn::after { display: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -6097,26 +6132,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* ---------- PERFORM: the palette, How it works, the offer's moments ---------- */
-/* A control being measured (perform.js paintKnob): "listening…" in its own
-   box over the line under the control, #live-wait's sign. The line keeps
-   its box, hidden, so nothing around it moves. */
-.pf-k-line { position: relative; width: 100%; }
-.pf-k-wait {
-  position: absolute;
-  inset: 0 0 auto 0;
-  font-size: var(--t-label);
-  line-height: 1.3;
-  text-align: center;
-  color: var(--phos-b);
-  white-space: nowrap;
-}
-.pf-k-wait:empty { display: none; }
-.pf-knob.waiting .pf-k-sub { visibility: hidden; }
 /* The model view's lean on a control (perform.js `paintLean`): which way your
    taste leans along it at the sound in hand, an arc from 12 o'clock toward
    the end it leans to, just outside the ring, its interval behind it, and
-   the model's words over the line under the control in place of the
-   caption. Amber, the model's color. A guess (its interval crosses zero)
+   the model's words in place of the word under the control. Amber, the model's color. A guess (its interval crosses zero)
    is dashed and faint with its interval at full strength (their opacities
    are taste-geom's `pullMark`, set on the paths). Only under the model view,
    and only once the engine has a lean: before the first fit nothing. */
@@ -6130,19 +6149,22 @@ body.model-view .pf-knob.leaning .pf-k-lean { display: inline; }
 .pf-knob.lean-guess .pf-k-lean-at { fill: none; stroke: var(--phos-b); stroke-width: 1; }
 .pf-k-leanw {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0 0 auto;
   display: none;
-  font-family: var(--font-voice);
-  font-style: italic;
-  font-size: var(--t-body);
-  line-height: 1.3;
-  text-align: center;
+  font: italic 400 var(--t-label) / 1.1 var(--font-voice);
   color: var(--phos-b);
+}
+/* Where it takes two lines, they stand in the word's one and the gap under it. */
+@container pf-dial (max-width: 120px) { .pf-k-leanw { top: -1px; line-height: 1; } }
+@container pf-dial (max-width: 92px) { .pf-k-leanw { top: -2px; } }
+/* Nine dials beside the well of a phone 568 px wide: 50 px each. */
+@container pf-dial (max-width: 52px) {
+  .pf-k-name { letter-spacing: 0; }
+  .pf-k-leanw { letter-spacing: -0.02em; }
 }
 .pf-knob.lean-guess .pf-k-leanw { color: var(--phos-b-dim); }
 body.model-view .pf-knob.leaning .pf-k-leanw { display: block; }
-body.model-view .pf-knob.leaning .pf-k-sub,
-body.model-view .pf-knob.leaning .pf-k-wait { visibility: hidden; }
+body.model-view .pf-knob.leaning .pf-k-sub { visibility: hidden; }
 
 /* The palette: a panel over the deck, never a modal; a sheet on a narrow
    screen. Among the popovers on the ladder above (40–45). */
@@ -6567,19 +6589,10 @@ body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-
    lower pads, less air). */
 @media (max-height: 840px) {
   .pf-right { gap: var(--s2); }
-  .pf-deck { row-gap: var(--s1); }
-  .pf-knob svg { max-width: 56px; }
   /* The hood asks for its room as on a taller screen and gives way to its
      floor here: how much it gives depends on the window, never its rows. */
   .pf-hood { min-height: 3.6em; }
 }
-/* A short laptop window, where Wander has a row of its own: the dials are a
-   little smaller, and the hood shows two whole lines (four knobs at 1280 x
-   720, where it showed one). */
-@media (max-width: 1360px) and (min-height: 501px) and (max-height: 740px) and (pointer: fine) {
-  .pf-knob svg { max-width: 50px; }
-}
-
 /* ---------- Explain anything (explain.js, Plan-005 task 10) ----------
    The ? chip beside a control, a touch's hold ring, the answer (a figure, a
    sentence) and the lesson on filters. The chip and the answer are fixed
@@ -8099,7 +8112,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      room for it at its foot; the well needs none. */
   body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: 0; }
   .pf-head { gap: 0; }
-  .pf-knob svg { max-width: 60px; }
   .pf-cap-row { min-height: 0; }
   /* The row keeps its height (the moved bar's, shown or not), so the
      controls under it never move under a finger when the sound leaves
@@ -8107,7 +8119,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-name { font-size: var(--t-title); }
   .pf-well { height: clamp(120px, 22dvh, 300px); min-height: 0; }
   .pf-right { overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--s7) + var(--s5)); gap: var(--s3); }
-  .pf-k-ends, .pf-k-sub { letter-spacing: 0; }
 
   /* EVOLVE: the pair fills what the words and the map leave, PLAY and PICK
      always on the screen. */
@@ -8232,20 +8243,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* On a touch tablet */
 @media (pointer: coarse) and (min-width: 701px) and (min-height: 501px) {
-  /* PERFORM's controls keep the room for three dials whose two ends read
-     whole on one line: the palette's longest, steady · throbbing, is 18
-     letters. The column is measured in those letters, by an unseen line of
-     the ends' own type standing in it (6 px more a dial: its tile's 4, and
-     2 to spare), since how wide a letter is drawn is the screen's to say:
-     6.6 px on an iPad, a whole 7 at one pixel a point in Chromium on Linux.
-     The well takes the rest. At 820 px the ends had 105 px, and still ·
-     restless wrapped (#529). A finger scrolls the column by what is in it: a
-     bar 9 px wide, where the browser draws one in the column (WebKit's own
-     at 1180 x 820), came out of the dials and wrapped it again. */
-  .pf-grid { grid-template-columns: minmax(0, 1fr) minmax(auto, 1fr); }
-  .pf-grid::before { content: ""; grid-area: 1 / 2; align-self: start; height: 0; width: calc(3 * (18ch + 6px) + 2 * var(--s2)); font: var(--t-label) var(--font-mono); }
-  .pf-left { grid-area: 1 / 1; }
-  .pf-right { grid-area: 1 / 2; }
+  /* A finger scrolls PERFORM's column by what is in it: a bar 9 px wide, where
+     the browser draws one in the column (WebKit's own at 1180 x 820), came out
+     of the dials. */
   .pf-right::-webkit-scrollbar { width: 0; }
 }
 
@@ -8259,10 +8259,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pt-headacts:not(:has(#patch-back)) #rack-evolve > .sign { display: none; }
 }
 
-/* A control's two ends, its line and EVOLVE's rule for the pair: on one
-   line where they fit, else two lines of a length, never a word or two
-   stood alone (#134). */
-.pf-k-ends, .pf-k-sub, .duel-rule { text-wrap: balance; }
+/* EVOLVE's rule for the pair: on one line where it fits, else two lines of a
+   length, never a word or two stood alone (#134). */
+.duel-rule { text-wrap: balance; }
 /* On a phone, a line of status or guidance that takes two lines takes two
    of a length too. */
 @media (max-width: 999px) {
@@ -8418,7 +8417,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-ctlhead .lv-panes { flex: 1 1 auto; }
   .pf-actions { gap: var(--s1); margin-right: 0; }
   #view-perform[data-pane="controls"] .pf-hood { display: none; }
-  #view-perform[data-pane="hood"] :is(.pf-deck, .pf-pads, .pf-status) { display: none; }
+  #view-perform[data-pane="hood"] :is(.pf-moves, .pf-deck, .pf-pads, .pf-status) { display: none; }
   #view-perform[data-pane="hood"] .pf-hood { container-name: pf-hood-pane; flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
   #view-perform[data-pane="hood"] .pf-hood.echo { visibility: visible; }
   .view.perform .pf-right { padding-bottom: 0; }
@@ -8532,21 +8531,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-cap-row .pf-moved.on { pointer-events: auto; }
   .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
   .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .pf-k-line, .pf-k-sub { min-height: 0; }
-  /* Whole, never cut: two lines of a length where one will not hold it. */
-  .pf-k-sub { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; letter-spacing: 0; }
   .pf-title { min-height: 0; }
   .pf-well { flex: 1 1 0; height: auto; min-height: 0; }
   .pf-left { flex: 1 1 0; min-height: 64px; }
   .pf-right { flex: none; gap: var(--s2); }
-  .pf-deck { row-gap: var(--s1); }
-  .pf-knob svg { max-width: 52px; }
   body.keys-open .view.perform .pf-right { flex: 1 1 0; min-height: 0; }
-  /* With the keys up the controls take the column's height: their rows
-     share it, the dials as large as it allows, with no band left empty. */
-  body.keys-open .view.perform .pf-deck { flex: 1 1 auto; grid-auto-rows: 1fr; align-items: center; }
   body.keys-open .pf-status { display: none; }
-  body.keys-open .pf-k-ends { display: none; }
 
   /* EVOLVE: the line of what to do (its pips), the small map, the pair,
      the foot. Its cap and headline go: the bar names the level, and the
@@ -8643,16 +8633,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 501px) {
   /* A level's cap names it again under the bar that names it. */
   :is(#view-taste, #view-learning) .lv-eyebrow, #view-patch .pt-cap:not(.pt-family) { display: none; }
-  /* PERFORM's controls: the dial a thumb's size, its words close under it. */
-  .pf-knob { padding: 0; }
-  .pf-knob svg { width: 48px; height: 48px; max-width: none; }
-  .pf-k-name { margin-top: 0; }
-  .pf-deck { gap: var(--s2) var(--s1); }
   .pf-ctlhead { flex-wrap: nowrap; }
   .pf-ctlhead .lv-panes [role="tab"] { font-size: var(--t-label); }
   .pf-actions .btn { padding: 0 var(--s1); }
   .pf-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.keys-open .pf-knob svg { width: 44px; height: 44px; }
   /* The keys' drawer on one row: the octave, the volume, MIDI, REC and
      KEYS ⋯ close together. */
   .keys-side { flex: none; }
@@ -8673,11 +8657,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open :is(#view-taste, #view-learning) :is(.lv-sub) { display: none; }
 }
 
-/* PERFORM, third look (#134): each control's own line says what it is
-   listening to, so the column's line of it goes; with the keys up the
-   offer pad's hint does too. On a phone on its side the controls are one
-   row of six, without their two ends' words, and with the keys up the
-   well gives the room to them. */
+/* PERFORM, third look (#134): each control's own word says it is being
+   listened to, so the column's line of it goes; with the keys up the
+   offer pad's hint does too, and on a phone on its side the well gives the
+   controls its room. */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   /* The column's line (how many controls reach the patch, what it is
      listening to, turn an amber one to ask) on one or two lines of a length
@@ -8688,34 +8671,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open .pf-pad-hint { display: none; }
 }
 @media (max-height: 500px) and (max-width: 999px) {
-  .pf-deck { --pf-cols: 6 !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s1); }
-  /* Six across, a control's line keeps only what fits whole: its one-way
-     arrow; the knobs it turns are under the hood's tab and in its title. */
-  .pf-k-sub:not([data-short]) { visibility: hidden; }
-  .pf-k-ends { display: none; }
-  .pf-knob svg { width: 44px; height: 44px; }
-  .pf-k-line, .pf-k-sub { min-height: 0; }
-  /* Whole, never cut: two lines of a length where one will not hold it. */
-  .pf-k-sub { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; letter-spacing: 0; }
   .view.perform .pf-cap { display: none; }
   body.keys-open .view.perform .pf-left { display: none; }
   body.keys-open .view.perform .pf-grid { grid-template-columns: minmax(0, 1fr); }
 }
-/* WANDER at the head of the pad row, its dial and its name, so the row is
-   one line; its state is its ring's (lit while frozen), and its words are
-   its aria-valuetext. */
-@media (max-width: 700px) and (min-height: 501px) {
-  .pf-pads { grid-template-columns: auto repeat(3, minmax(0, 1fr)); column-gap: var(--s1); }
-  .pf-pads .pf-wander { grid-column: auto; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; }
-  .pf-pads .pf-wander svg { width: 40px; height: 40px; max-width: none; }
-  .pf-pads .pf-wander :is(.pf-k-line, .pf-k-ends) { display: none; }
-  .pf-pads .pf-wander .pf-k-name { font-size: var(--t-label); letter-spacing: 0.06em; }
-  /* WANDER's name stands clear of OFFER's edge (it ran into it, #520). */
-  .pf-pads .pf-wander { margin-right: var(--s1); }
-  .pf-pad-hint { grid-column: 2 / -1; }
-  body.keys-open .pf-pads .pf-wander { grid-row: auto; }
-}
-
 /* The keys' drawer on a phone held upright, one row on every phone
    (312 to 430 px wide; #134): the octave's arrows drawn small inside their
    44 px, the volume as short as a thumb's throw, REC its dot (its words
@@ -8981,20 +8940,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    controls; a taller one keeps the name and the well over them. */
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 799px) {
   body.keys-open .view.perform .pf-left { display: none; }
-  /* The switch stands over the pads then (perform.js `standSwitch`), beside
-     WANDER, which is as tall as the two rows. Its row is there with no offer
-     too: nothing moves as one comes or goes. */
+  /* The switch stands over the pads then (perform.js `standSwitch`). Its row
+     is there with no offer too: nothing moves as one comes or goes. */
   body.keys-open .pf-pads { grid-template-rows: var(--ctl) auto; row-gap: var(--s2); padding-bottom: var(--s1); }
-  body.keys-open .pf-pads .pf-wander { grid-row: 1 / span 2; }
   body.keys-open .pf-pads > .btn { grid-row: 2; }
-  .pf-pads > .pf-blend-slot { grid-area: 1 / 2 / auto / -1; }
-}
-/* Under 680 px tall the controls make the room for it, so what fit there with
-   the keys up still does: the two rows closer, and the dials as large as the
-   height leaves, 44 px from 660. */
-@media (max-width: 700px) and (min-height: 501px) and (max-height: 679px) {
-  body.keys-open .pf-deck { row-gap: 2px; }
-  body.keys-open .pf-deck .pf-knob svg { --dial: clamp(32px, calc(40dvh - 220px), 44px); width: var(--dial); height: var(--dial); }
+  .pf-pads > .pf-blend-slot { grid-area: 1 / 1 / auto / -1; }
 }
 @media (max-width: 700px) and (min-height: 800px) {
   body.keys-open .view.perform .pf-left { flex: 1 1 0; min-height: 0; }
@@ -9008,12 +8958,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-width: 700px) and (min-height: 800px) and (max-height: 899px) {
   body.keys-open .view.perform .pf-left:has(.pf-well[data-mode="face"]) :is(.pf-blurb, .pf-head:not(:has(.pf-moved.on)) .pf-title) { display: none; }
 }
-/* And under 850 the dials give it 12 px each: 52, and 48 with the keys down. */
-@media (max-width: 700px) and (min-height: 800px) and (max-height: 849px) {
-  body.keys-open .view.perform .pf-deck .pf-knob svg { width: 52px; height: 52px; }
-}
 @media (max-width: 700px) and (min-height: 501px) {
-  body.keys-open .pf-knob svg { width: clamp(44px, 8dvh, 64px); height: clamp(44px, 8dvh, 64px); }
   /* EVOLVE: CIRCUIT and PATCH on a row of their own at the well's top, the
      face under them, never under the buttons. */
   .duel-well > .face-slot { inset: calc(var(--ctl-s) + 2 * var(--s2)) var(--s2) var(--s2); }
@@ -9035,15 +8980,16 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 @media (max-width: 700px) and (min-height: 800px) {
   /* Tall enough to keep the well with the keys up: the controls take their
-     own height (and the guide pill's room), the well the rest. */
+     own height (and the guide pill's room), the well the rest. The pads'
+     reach under them is in it, or the column slid by its 4 px. */
   body.keys-open .view.perform .pf-right { flex: none; }
+  body.keys-open .pf-pads { padding-bottom: var(--s1); }
 }
 
 /* Nothing on a phone's levels is cut with an ellipsis (#134): a control's
    line, a name and a tab say their words whole, on two lines of a length
    where one will not hold them. */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  .pf-k-sub, .pf-k-ends { letter-spacing: 0; }
   .duel-name, .pf-name, .lv-panes [role="tab"] { text-overflow: clip; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
@@ -9061,16 +9007,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #lineage-btn { grid-area: lineage; justify-self: end; width: min-content; white-space: normal; text-align: left; } /* two lines: a no-break space holds the second together */
 }
 
-/* A half-closed control's line on a phone: the arrow and its end's word
-   (perform.js `data-short`) is drawn; the sentence stays its text, for a
-   screen reader and the control's title. */
-@media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
-  .pf-k-sub[data-short] { font-size: 0; }
-  .pf-k-sub[data-short]::after { content: attr(data-short); font-size: var(--t-label); }
-}
 @media (max-height: 500px) and (max-width: 999px) {
   /* On its side the column has no room for the line over the controls:
-     each control's own line says what it is listening to. */
+     each control's own word says it is being listened to. */
   .view.perform .pf-status { display: none; }
 }
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
@@ -9316,47 +9255,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* ---- PERFORM on a phone keeps its well (#520) and holds still (#526) ----
    A phone held upright stacks the sound (its name and its well) over the
-   controls, and the well takes what the controls leave. So that the well
-   keeps a face to read and nothing moves under a finger: */
-@media (max-width: 700px) and (min-height: 501px) {
-  /* Each control's line keeps two lines' room, empty or not: a line landing
-     with the measurement grew the column and moved every control under it
-     (29 px at 375 x 667). Two lines hold a list of knobs at 360 px; a
-     one-way arrow takes one. In the label's own size: an arrow's line sets
-     its words at 0 (`data-short`), and an em of it is nothing. */
-  .pf-k-sub { min-height: calc(2 * 1.3 * var(--t-label)); line-height: 1.3; }
-  /* A list of knobs that takes both lines breaks between its two names, a
-     knob's name between its module and its own (words.js `captionParts`),
-     and nowhere else: broken where the words fitted, "decay · chorus" stood
-     over "rate +2". Each part fits a line at 360 px (`CAPTION_LINE`), so the
-     words take two lines at most, whatever the sound. */
-  .pf-k-part { white-space: nowrap; }
-}
-@media (max-width: 359px) and (min-height: 501px) {
-  /* With larger text (312 px wide) a cell is 96 px and a part of 14
-     characters 98 in Chromium on Linux (92 elsewhere): a caption takes 2 px
-     of the gap at each side. */
-  .pf-deck .pf-k-sub { max-width: none; margin-left: -2px; margin-right: -2px; }
-}
+   controls, and the well takes what the controls leave. */
 /* A shorter phone (375 x 667, 390 x 664 with Safari's bars) keeps what to
    do: the line over the controls (how many reach the patch, turn an amber
    one to ask for it) and the line under the pads (OFFER's: then take
    or pass) stay, as the maintainer decided (#520). It gives the well the
    room of the blurb (shown nowhere else on this phone for the sound in
    hand: in the bank a preset's is its name's tooltip, for a mouse, and is
-   read with its row; EVOLVE's card shows a sound's on the table) and of each
-   control's two ends (How it works names them), and the column draws
-   closer: a gap of s1 between its rows and the controls', and smaller dials
-   (40 px; WANDER's 30). The well keeps what is left: with the guide pill up
-   88 px at 375 x 667 (a face 54 px tall), 85 at 390 x 664, 61 at 360 x 640;
+   read with its row; EVOLVE's card shows a sound's on the table), and the
+   column draws closer: a gap of s1 between its rows. The well keeps what is left: with the guide pill up
+   100 px at 375 x 667 (a face 66 px tall), 97 at 390 x 664, 77 at 360 x 640;
    56 px more once the pill has gone. With the two lines out it was 114 at
    375 x 667. */
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 759px) {
-  .view.perform .pf-blurb, .view.perform .pf-k-ends { display: none; }
+  .view.perform .pf-blurb { display: none; }
   .view.perform .pf-right { gap: var(--s1); }
-  .pf-deck { row-gap: var(--s1); }
-  .pf-knob svg { width: 40px; height: 40px; }
-  .pf-pads .pf-wander svg { width: 30px; height: 30px; }
 }
 @media (max-width: 700px) and (min-height: 600px) {
   /* …and never less than the corner's buttons, whole. (At 80 px, on a
@@ -9514,28 +9427,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 @media (max-height: 500px) and (max-width: 999px) {
   body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: calc(var(--s7) + var(--s4)); }
 }
-/* On a phone on its side a line's room is kept, shown or not (only a
-   control's arrow is drawn, and a hidden line kept its words' height): a
-   line landing with a measurement moved the pads under it. A control's is
-   two lines, its arrow over its end's word where the six-across cell (42 px
-   at 667 x 375) is narrower than both: in one line the word was cut, and
-   only the arrow showed (#520). The word is never broken: a longer one than
-   its cell runs into the gap beside it. WANDER's, beside its name, is one. */
-@media (max-height: 500px) and (max-width: 999px) {
-  .pf-k-sub { height: calc(1.3 * var(--t-label)); min-height: 0; overflow: hidden; }
-  .pf-deck .pf-k-sub { height: calc(2 * 1.3 * var(--t-label)); }
-  .pf-deck .pf-k-sub[data-short] { overflow: visible; overflow-wrap: normal; }
-}
-/* "listening…" (66 px) is wider than a cell six across (42 px at 667 x 375,
-   56 at 844 x 390), and each ran into the next. A control's line has two
-   lines' room there: every other control says it on the second, each over
-   its own cell's middle, the row's first and last inside the column. */
-@media (max-height: 500px) and (max-width: 999px) {
-  body:not(.keys-open) .pf-deck .pf-k-wait { left: 50%; right: auto; transform: translateX(-50%); }
-  body:not(.keys-open) .pf-deck .pf-knob:nth-child(6n + 1) .pf-k-wait { left: 0; transform: none; }
-  body:not(.keys-open) .pf-deck .pf-knob:nth-child(6n) .pf-k-wait { left: auto; right: 0; transform: none; }
-  body:not(.keys-open) .pf-deck .pf-knob:nth-child(even) .pf-k-wait { top: calc(1.3 * var(--t-label)); }
-}
 /* Narrow phones, word by word (#520): PERFORM's two tabs each take their
    words' width and share the rest (in two equal halves "under the hood"
    was cut, 80 px in 78 at 375 px). */
@@ -9564,9 +9455,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-ctlhead .lv-panes [role="tab"] { min-width: max-content; font-size: var(--t-label); }
     .pf-actions { flex: 0 1 auto; min-width: 0; }
     .pf-actions .btn { flex-shrink: 1; min-width: min-content; padding: 0; letter-spacing: 0.02em; text-align: left; white-space: normal; }
-    /* Six names over 42 px cells: spaced as elsewhere they ran together
-       ("SNAPMOTION" at 667 x 375), the first past the column's edge. */
-    .pf-deck .pf-k-name { letter-spacing: 0.02em; }
   }
   /* The narrowest (a 667 px phone's, 269 px): *how it works* is on two lines,
      and the room past the shorter one keeps the arrows off their words. */
@@ -9574,22 +9462,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-actions { margin-right: calc(-1 * var(--s2)); }
   }
 }
-/* With the keys up on its side the pads stand s1 under the controls: a
-   control with nothing to say keeps two lines' room under its name, and
-   with s2 under that the row between them was an empty band of 49 px. */
+/* With the keys up on its side the pads stand s1 under the controls. */
 @media (max-height: 500px) and (max-width: 999px) {
   body.keys-open .view.perform .pf-right { gap: var(--s1); }
 }
-/* With the keys up a phone's dials grow to share the column (above); WANDER,
-   in the pad row, keeps its size there, so the row stays the pads' height
-   rather than a 53 to 64 px dial's. */
-@media (max-width: 700px) and (min-height: 501px) {
-  body.keys-open .pf-pads .pf-wander svg { width: 40px; height: 40px; }
-}
-@media (max-width: 700px) and (min-height: 501px) and (max-height: 759px) {
-  body.keys-open .pf-pads .pf-wander svg { width: 30px; height: 30px; }
-}
-
 /* ---- PERFORM in what a browser's bars leave (#520) ----
    Safari's bars take 90 to 130 px of a phone's screen: 375 x 667 is
    375 x 547 there, 402 x 874 is 402 x 725, and on their sides 667 x 375 and
@@ -9613,18 +9489,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
   }
 }
-/* With the keys up on its side WANDER stands at the head of the pads' row,
-   as on a phone held upright: on a row of its own it put the pads 12 px
-   under the keys at 844 x 390, with no way to them. */
 @media (max-height: 500px) and (max-width: 999px) {
-  /* The switch is among them, where the two faces are not shown: its room is
-     kept with no offer up. */
-  body.keys-open .pf-pads { grid-template-columns: auto minmax(0, 1fr) minmax(0, 2.4fr) repeat(2, minmax(0, 1fr)); }
+  /* With the keys up on its side the switch is among the pads, where the two
+     faces are not shown: its room is kept with no offer up. */
+  body.keys-open .pf-pads { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) repeat(2, minmax(0, 1fr)); }
   body.keys-open .pf-pads > .btn { grid-row: 1; }
-  body.keys-open .pf-pads > [data-pad="take"] { grid-column: 4; }
-  .pf-pads > .pf-blend-slot { grid-area: 1 / 3; }
+  body.keys-open .pf-pads > [data-pad="take"] { grid-column: 3; }
+  .pf-pads > .pf-blend-slot { grid-area: 1 / 2; }
   .pf-pads > .pf-blend-slot > .blend { max-width: 300px; }
-  body.keys-open .pf-pads .pf-wander { grid-area: 1 / 1; margin-right: var(--s2); }
   body.keys-open .view.perform { padding-top: var(--s1); }
   /* The pill stands over the foot of the controls there, not of the well. */
   body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); }
@@ -9680,40 +9552,17 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .view.perform .pf-well { min-height: 60px; }
 }
 /* On its side under 380 px tall: the blurb goes, as it does on a short phone
-   held upright, and WANDER's dial is its size there, so the pads end on the
-   screen. */
+   held upright, so the pads end on the screen. */
 @media (max-height: 379px) and (max-width: 999px) {
   .view.perform .pf-blurb { display: none; }
-  .pf-pads .pf-wander svg { width: 30px; height: 30px; }
   .view.perform .pf-right { gap: var(--s1); }
 }
-/* With the keys and the first steps' pill up on its side the controls and
-   the pads want 219 px of column (203 at 844 x 390): under 410 px tall the
-   dials are smaller, and they take 199. Under 390 there is room for them or
-   the pill, not both: the pill waits until the keys are down. Off the
-   screen, not out of the page: its step is still a status, so a screen
-   reader hears one that comes up then. */
-@media (max-height: 409px) and (max-width: 999px) {
-  body.keys-open .pf-deck .pf-knob { padding-top: 0; padding-bottom: 0; }
-  body.keys-open .pf-deck .pf-knob svg { width: 40px; height: 40px; }
-  body.keys-open .pf-pads .pf-wander svg { width: 30px; height: 30px; }
-}
+/* With the keys up on its side under 390 px tall there is room for the
+   controls or for the first steps' pill, not both: the pill waits until the
+   keys are down. Off the screen, not out of the page: its step is still a
+   status, so a screen reader hears one that comes up then. */
 @media (max-height: 389px) and (max-width: 999px) {
   body.keys-open[data-level="perform"] .guide { left: 0; right: auto; bottom: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
   body.keys-open[data-level="perform"] .guide button { visibility: hidden; }
   body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: 0; }
-}
-/* The model view's words under six controls across ("it leans more
-   restless?", 106 px in a cell of 42 to 56): broken a word a line, they ran
-   into each other and down over WANDER. Each is one line there, at the
-   label's size over its own control's middle, on the first, second or third
-   of three lines, so the next on its line is three controls away; the row's
-   first and last stay inside the column. With the keys up the cells are 92
-   px and more, and two lines do. */
-@media (max-height: 500px) and (max-width: 999px) {
-  .pf-deck .pf-k-leanw { left: 50%; right: auto; transform: translateX(-50%); font-size: var(--t-label); white-space: nowrap; }
-  .pf-deck .pf-knob:nth-child(6n + 1) .pf-k-leanw { left: 0; transform: none; }
-  .pf-deck .pf-knob:nth-child(6n) .pf-k-leanw { left: auto; right: 0; transform: none; }
-  body:not(.keys-open) .pf-deck .pf-knob:nth-child(3n + 2) .pf-k-leanw, body.keys-open .pf-deck .pf-knob:nth-child(even) .pf-k-leanw { top: calc(1.3 * var(--t-label)); }
-  body:not(.keys-open) .pf-deck .pf-knob:nth-child(3n) .pf-k-leanw { top: calc(2 * 1.3 * var(--t-label)); }
 }

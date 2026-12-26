@@ -2,8 +2,8 @@
 
 <p class="lede">Perform is for playing a sound. It shows the sound large, in
 a well, and gives you up to eight controls named for what you hear, chosen
-from a palette of eighteen, WANDER and four pads, and nothing in it stops to
-ask you a question.</p>
+from a palette of eighteen, with WANDER beside them and three pads under
+them, and nothing in it stops to ask you a question.</p>
 
 <!-- film:view-perform --><!-- /film:view-perform -->
 
@@ -27,7 +27,7 @@ along the bar (<kbd>⌥→</kbd>) to Evolve.
 4. Once the sound has moved, *moved · KEEP · BACK* shows by its name. Press
    **KEEP** (<kbd>↵</kbd>) when you like where you are; **BACK**
    (<kbd>⇧⌫</kbd>) returns there.
-5. Turn **WANDER**, at the start of the pads, up, and let the sound move on
+5. Turn **WANDER**, the last of the dials, up, and let the sound move on
    its own.
 
 Until you have done five first steps once, a pill at the bottom left shows
@@ -55,44 +55,46 @@ down.
 
 On a phone Perform is one screen that stands still (but on the smallest,
 below): the sound's name and its well on top, then two tabs, **controls** and
-**under the hood**, beside **ARRANGE** and **HOW IT WORKS**. Under **controls** are the controls and the
-pad row, Wander at its head (its dial and its name); under **under the hood**
-the hood's rows, a list that scrolls. A control that turns only one way says
-so as an arrow and its end's word (*→ bright*); the sentence is its name for
-a screen reader and in its tooltip. The line under each control keeps two
-lines' room whether it says anything or not, so nothing moves when a
-measurement lands; where it names two knobs and one line won't hold them,
-each has a line of its own (*decay ·* over *chorus rate +2*). On a phone on
-its side the arrow stands over its word where the two don't fit side by
-side.
+**under the hood**, beside **ARRANGE** and **HOW IT WORKS**. Under **controls** are the dials, four
+across with Wander the last of them, and the pads; under **under the hood**
+the hood's rows, a list that scrolls. With eight controls on the panel the
+dials stand five across, a little smaller.
+
+Each dial has one plain word or two under its name (see [the named
+controls](#the-named-controls)), and while you hold one, the line above them
+names the knobs it moves, or says what Wander is doing. Both keep their room
+whether they say anything or not, so nothing moves as you turn a dial or a
+measurement lands. The smallest screens have no room for the line above: a
+phone held upright under 540 pixels tall, or under 600 with the keys up, and
+one on its side under 660 pixels wide. There the knobs are under **under the
+hood**, and a finger held on a dial opens [its figure](#ask-what-it-does),
+which says what it turns.
 
 On a phone held upright with the keys down, the line over the controls
 says how many reach the patch, what it is listening to, and to turn an
 amber one to ask for it, and the line under the pads says what OFFER's
 press does beyond its name. On one from 600 to 759 pixels tall (an iPhone
 SE's 667, or a larger phone with Safari's bars) both stay, and the sound's
-blurb and each control's two ends give the well their room (**HOW IT
-WORKS** names the two ends of one control at a time, a scroll down in a well
-this short); the dials are a little smaller,
-and the well keeps what is left: at 375 × 667, 88 pixels with the first
-steps' pill up (a face 54 pixels tall) and 144 once it has gone (102).
+blurb gives the well its room; the dials are a little smaller,
+and the well keeps what is left: at 375 × 667, 100 pixels with the first
+steps' pill up (a face 66 pixels tall) and 156 once it has gone (106).
 
 A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
 On a phone held upright under 600 pixels tall the well keeps 80, and the line
 over the controls and the line under the pads are for a screen reader only.
-All of Perform is on the screen once the first steps' pill has gone. While the
-pill is up, or with the keys up, it scrolls, and the pads stay at its foot. On
-one from 600 to 639 pixels tall it scrolls only while the pill is up.
+All of Perform is on the screen once the first steps' pill has gone, with the
+keys up too from 540 pixels tall. What doesn't fit while the pill is up
+scrolls, and the pads stay at the foot of the screen; from 620 pixels tall
+nothing does. A phone 320 pixels wide and 568 tall scrolls with the pill gone
+too.
 
-With the keys up, and on a phone on its side, the line over the controls
-goes: each control's own line says what it is listening to, and an amber
-control is still the one to turn to ask.
+With the keys up, and on a phone on its side, the line that counts the
+controls goes: a control being measured says *listening…* under its own name,
+and an amber one reads *ask for it*.
 
-On a phone on its side the well is on the left and the controls one row of
-six on the right; with the keys up the well gives its room to them, and
-**WANDER** stands at the head of the pads' row. Six across, a control's line
-shows only its one-way arrow; the knobs it turns are under **under the hood**
-and in its tooltip. The keys come up with the round button that has a keybed on
+On a phone on its side the well is on the left and the dials four across on
+the right; with the keys up the well gives its room to them, and they stand
+in one row. The keys come up with the round button that has a keybed on
 it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps the well, which
 under 900 px has the name's room too until **KEEP** and **BACK** stand there),
@@ -143,13 +145,20 @@ On the right, what you turn:
   Perform asks it for nothing more: an offer it would have to grow says
   *the engine crashed: reload to continue* (one grown ahead before the
   crash still comes).
-- **Your controls**, three to a row: to start, **BRIGHT**, **SNAP**,
-  **MOTION**, **BODY**, **GRIT**, and **SPACE** (a longer panel takes four to
-  a row). The line under each says what it turns, or what state it’s in;
+- **Your controls**, four to a row: to start, **BRIGHT**, **SNAP**,
+  **MOTION**, **BODY**, **GRIT**, and **SPACE**, then **WANDER**, in amber
+  (see [Wander](#wander)). With eight controls they stand five to a row. The
+  word under each says which way it goes, or what state it’s in;
   under the model view (hold <kbd>⌥</kbd>), which way your taste leans along
   it (see [which way your taste leans](#which-way-your-taste-leans)). A
   small *vel* on one says your velocity plays it (see [what velocity
   plays](#what-velocity-plays)).
+- **The line above them**, empty until you hold a dial (by finger, mouse,
+  arrow keys or MIDI). Then it names the knobs that dial moves, the one it
+  moves most first, or one and how many more where they don’t all fit
+  (*cutoff · resonance +2*), with *vel* after them where velocity plays that
+  dial. While you hold Wander it says [what Wander is doing](#wander). With
+  two dials held it is about the last one you took, until you let that one go.
 - **UNDER THE HOOD.** The patch’s own knobs the controls and Wander are
   turning right now, each a bar with its value, whole, in its own units. Each
   value has the room of the longest its knob can show, so no bar moves as
@@ -159,10 +168,9 @@ On the right, what you turn:
   scroll it for the rest. Its room stays the same whatever it lists, so the
   pads never move when it fills. On a sound whose controls turn none of its
   knobs, it says so: *None of the controls turns a knob on this sound.*
-- **The pads:** **WANDER**, ringed in amber, then **OFFER**, **TAKE** and
+- **The pads:** **OFFER**, **TAKE** and
   **PASS**, each with its key where it has one, all one height, and under them
-  a line saying what OFFER's press does beyond its name. On a window under
-  about 1360 pixels wide, WANDER takes a line of its own above the three.
+  a line saying what OFFER's press does beyond its name.
 
 **Show measurements**, in [⌘K](../levels.md#k-find-anything), adds the
 numbers behind each control to its tooltip: purity, reach in σ, the measured
@@ -202,10 +210,10 @@ The knobs are named as Patch’s rack names them, from the moment a sound
 opens, with the module beside a name two of them share. Where the patch has
 two modules of a kind, they are numbered in the order the rack lays them
 out, left to right (*LFO 1 rate*, *LFO 2 rate*), and a module has the same
-number wherever it is named: under a control, in its tooltip, in a toast, in
-the offer's line, under the hood and on Patch's knobs. The line under a control
-leaves the module out where the knob's own name is enough: *rate* there is
-*LFO rate* in the tooltip and under the hood.
+number wherever it is named: above the dials, in a control's tooltip, in a
+toast, in the offer's line, under the hood and on Patch's knobs. The line above
+the dials leaves the module out where the knob's own name is enough: *rate*
+there is *LFO rate* in the tooltip and under the hood.
 
 A small amber dot on a control’s outer ring shows where the sound measures on
 that axis, compared with the sounds in your session. A sound that is already
@@ -213,13 +221,16 @@ very bright has its BRIGHT dot near the right stop.
 
 A named control is in one of five states, each with its own look:
 
-| Look | Line under it | What it means |
+| Look | Word under it | What it means |
 |---|---|---|
-| A solid ring both ways | the knobs it turns (*mod depth · lfo rate +2*), or one and how many more when two names would run long or say a word twice (two filters’ cutoffs are *filter 1 cutoff +1*) | It turns both ways on this sound |
-| Solid on one side, dotted on the other, a stop at the top | *turns toward restless only* | It turns one way only (see [half-closed controls](#half-closed-controls)) |
-| Amber, a dashed ring | nothing; the line over the controls says once, for all of them, *turn an amber one to ask for it* | This patch’s knobs can’t do it (see [search controls](#amber-dashed-search-controls)) |
-| Dim, a thin ring | *listening…* | Not measured on this sound yet. It does nothing, and springs back |
-| A thin, dim travel, the pointer lit | the knobs it turns; its tooltip says *not measured yet* | It turns, before this sound is measured (see [a sound you haven't played](#a-sound-you-havent-played)) |
+| A solid ring both ways | its two ends (*dark · bright*) | It turns both ways on this sound |
+| Solid on one side, dotted on the other, a stop at the top | *toward restless* | It turns one way only (see [half-closed controls](#half-closed-controls)) |
+| Amber, a dashed ring | *ask for it* | This patch’s knobs can’t do it (see [search controls](#amber-dashed-search-controls)) |
+| Dim, a thin ring | *listening…* while the sound is being measured, its two ends while that waits | Not measured on this sound yet. It does nothing, and springs back |
+| A thin, dim travel, the pointer lit | as if it were measured; its tooltip says *not measured yet* | It turns, before this sound is measured (see [a sound you haven't played](#a-sound-you-havent-played)) |
+
+Turn one away from the center and the word under it is the end you have
+turned it toward, in green (*bright*), until it is back at the center.
 
 #### A sound you haven't played
 
@@ -232,7 +243,7 @@ its knobs), lending how its controls turn the knobs, or else what each kind of
 knob usually does to the sound, learned from measuring the presets and sounds
 like the ones in your pool. That second kind plays only the controls it gets
 right well more often than not, **Bright**, **Snap** and **Space** among the
-six today; the others say *listening…* until the sound is measured, as before.
+six today; the others say *listening…* while the sound is measured.
 Some sounds still wait for their measurement with every control listening: one
 none of whose controls Perform can start this way; one changed in Patch by a
 selector, or by an undo whose render is still on its way; and the sound a
@@ -278,9 +289,9 @@ isn’t measured, and has no mark.
 
 **A placed control is measured on the sound you’re playing, and only then.**
 Each control on the panel costs about five renders a sound, so nothing off
-the panel is measured. While it is, the control reads *listening…* in amber
-where the line under it goes, and the status line names it (*listening to
-Bite…*). The controls beside it keep playing. A set of controls measured on
+the panel is measured. While it is, the control reads *listening…* in gray
+under its name, and the status line names it (*listening to Bite…*). The
+controls beside it keep playing. A set of controls measured on
 a sound before is kept, so on that sound it plays at once, after a reload too.
 
 Hiding a control you have turned leaves the sound where it is: what it was
@@ -343,20 +354,20 @@ re-centered control keeps working from where it is (see [soft
 takeover](../keyboard.md#soft-takeover)).
 
 A measurement never moves a control you are holding. While your hand is on a
-control or the XY pad, or a control plays its sweep ([below](#long-press-to-hear-it)),
-and for a second and a half after you let go or the sweep ends, a
-measurement that lands waits: the control stays where you put it, and
-nothing you hear jumps. Then the measurement takes over. A control that was
-still listening keeps saying so until the measurement is in; then, while
-your hand is on a control or the XY pad, it says *after you let go*, and the
-status line *heard: the controls turn after you let go*, also on a sound
-that opened on a guess, whose guessed controls play on meanwhile. With
-nothing held (you have let go, or turned a control with the keys, or a
-control is playing its sweep), it says *in a moment* instead, and the status
-line *heard: the controls turn in a moment*. A listening
-control you held springs back when you let go, and starts turning a second
-and a half later. Pressing a pad is not a hand on the controls: a sound you
-open right after plays at once.
+control or the XY pad, or a control plays its sweep
+([below](#long-press-to-hear-it)), and for a second and a half after you let go
+or the sweep ends, a measurement that lands waits: the control stays where you
+put it, and nothing you hear jumps. Then the measurement takes over. A control
+says *listening…* only while the measurement runs. Once it is in and waits for
+you, the control says its two ends, as at rest, and the status line says
+*heard: the controls turn after you let go* while your hand is on a control or
+the XY pad, also on a sound that opened on a guess, whose guessed controls play
+on meanwhile. With nothing held (you have let go, or turned a control with the
+keys, or a control is playing its sweep), it says *heard: the controls turn in
+a moment*. Hold a control that is waiting, and the line above the dials says
+*after you let go*. A control not measured yet that you held springs back when
+you let go, and starts turning a second and a half later. Pressing a pad is not
+a hand on the controls: a sound you open right after plays at once.
 
 ### Long-press to hear it
 
@@ -496,11 +507,14 @@ So each half of each control is checked on real renders before it is offered,
 and a half that didn’t move the sound the way its word says is closed. The
 ring is solid on the side you can turn toward and dotted on the other, with a
 stop at the top. The control won’t go past the center on the closed side, and
-the line under it says which way it turns:
+the word under it says which way it turns:
 
 ```text
-turns toward restless only
+toward restless
 ```
+
+Its tooltip, which a screen reader reads too, says it in full (*It only turns
+toward restless on this patch*).
 
 That is a statement about the control, not about where the sound sits. The
 amber dot can sit anywhere.
@@ -511,12 +525,11 @@ A control drawn in amber with a dashed ring is a **search control**: this
 patch’s knobs can’t make that change. A patch with no drive can’t get rougher
 by turning a filter, and one with no delay or reverb can’t get much farther
 away. Over the preset library, GRIT and SPACE are search controls on most
-sounds for that reason. A search control has no line under it at rest: the
-line over the controls says *turn an amber one to ask for it*, once, while
-one is on the panel.
+sounds for that reason. The word under a search control is *ask for it*, in
+amber.
 
 1. Turn it past the amber notch, three tenths of the way to either end. The
-   line under it reads *turn further to ask* short of the notch, then *let go
+   line above the dials reads *turn further to ask* short of the notch, then *let go
    to ask for rough*, or *let go to add a tone EQ*.
 2. Let go. It always springs back to the center.
 
@@ -576,8 +589,8 @@ hold **MODEL** in the header (on a phone held upright, or a small one on its sid
 model view**), and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in
-the model’s words (on a phone on its side, under six controls in a row, on one
-of two or three lines, so that none runs into the next):
+the model’s words (on two lines where one won’t hold them, so that none runs
+into the next):
 
 ```text
 it leans brighter
@@ -766,10 +779,12 @@ Three short ticks outside the ring mark where *ideas*, *drift*, and *roam*
 begin. Let go of WANDER in a new zone, and it answers in a second and a half;
 the zone’s pace sets the moves after that.
 
-The line under WANDER says what it is doing:
+The word under WANDER is the zone it is in: *still*, *ideas*, *drift* or
+*roam*, or *frozen* while it is frozen. A thin amber arc inside the ring fills
+toward the next move. Its tooltip, its value for a screen reader and, while you
+hold it, the line above the dials say what it is doing:
 
-- *drift · next in 9 s* while it waits, with a thin amber arc inside the ring
-  filling toward that move;
+- *drift · next in 9 s* while it waits for its next move;
 - *drift · walking…* while the walk looks for the next setting;
 - *drift · gliding* while the knobs glide;
 - *ideas · one on offer* while there is one;
@@ -779,7 +794,7 @@ The line under WANDER says what it is doing:
 
 Wander runs only while Perform is on screen. While the sound is running
 short on a slower computer ([your sound and the offer](#your-sound-and-the-offer)), a walk
-waits while notes sound, so the line reads *walking…* longer: it starts a
+waits while notes sound, so it stays at *walking…* longer: it starts a
 second after your last note, and after eight seconds of playing it goes on a
 step at a time.
 
@@ -788,20 +803,19 @@ and they respect the locks you set in Patch. A new module only ever arrives as
 an offer, and becomes your sound only if you take it.
 
 **Hands on, it waits.** Touching any other control or pad, or moving one from
-MIDI, pauses Wander for three and a half seconds, and the line counts them
+MIDI, pauses Wander for three and a half seconds, and its tooltip counts them
 down. A touch mid-glide stops the glide where it is, and the sound stays
 there. Turning WANDER itself is not a touch: it waits while you turn it, and
 answers once you let go.
 
 **Tap to freeze.** A short tap on WANDER stops it where it is: its ring
-lights, and the line reads *frozen*. Tap again to release it. With WANDER
+lights, and the word under it reads *frozen*. Tap again to release it. With WANDER
 focused, <kbd>Enter</kbd> does the same. Freeze has no key of its own.
 
 ## The pads
 
 | Pad | Key | What it does |
 |---|---|---|
-| **WANDER** | | How alive the sound is (see [Wander](#wander)); a tap freezes it. Not **HOLD** in the keys bar’s **KEYS ⋯**, which latches notes |
 | **OFFER** | <kbd>N</kbd> | Grows a variant of this sound. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
 | **NEXT** | <kbd>N</kbd> | What OFFER reads while there is an offer, with *passes on the offer* on the line under the pads. It passes on it (it goes, and you hear your own sound at once) and brings the next, which has been growing meanwhile |
 | **TAKE** | <kbd>⇧↵</kbd> | Makes the offer your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
@@ -913,7 +927,8 @@ drift · gliding · no taste yet
 grown before it has learned your taste
 ```
 
-The first is the line under WANDER, the second the offer’s words in the well. Once the model has
+The first is in WANDER’s tooltip, and in the line above the dials while you
+hold it; the second is the offer’s words in the well. Once the model has
 been fitted, the first loses *· no taste yet*, and the second reads *grown
 toward your taste*.
 

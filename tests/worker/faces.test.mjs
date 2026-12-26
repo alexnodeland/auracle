@@ -24,7 +24,7 @@ test("a pool member's face is answered from the engine's memo during PERFORM's m
   const ids = [2, 3, 4, 5];
   const ask = { type: "faces", ids, trees: [], render: true };
   w.post(ask, { during: { call: "memo_render", nth: 3 } });
-  const [wired] = await w.send({ type: "perform_wire", req: 1, tree, overrides: [] });
+  const wired = (await w.send({ type: "perform_wire", req: 1, tree, overrides: [] })).at(-1);
   const [faces] = await w.answers(ask);
   assert.ok(wired.data, "the measurement landed whole");
 
