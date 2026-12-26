@@ -875,9 +875,12 @@ def hits_in(segments, entries: list[Entry], kind: str) -> list[Hit]:
 # A name beside another word in capitals (a middle dot between them or not), or
 # beside a slash, is part of a longer label the panel still draws in capitals:
 # EVOLVE POOL, NEW PATCH, IN THIS PATCH, PATCH · BASS, SOUND / TASTE. One
-# capital letter is no word: "A PERFORM offer" is the name.
-LABEL_BEFORE = re.compile(r"(?:(?<![^\W_])[A-Z]{2,}\s+(?:·\s+)?|/\s*)$")
-LABEL_AFTER = re.compile(r"\s+(?:·\s+)?[A-Z]{2,}(?![^\W_])|\s*/")
+# capital letter is no word: "A PERFORM offer" is the name. A label can wrap
+# onto the next line, but not across a blank one: a heading's PATCH and the
+# paragraph's under it are two names, not one label.
+GAP = r"(?:[^\S\n]|\n(?![^\S\n]*\n))"
+LABEL_BEFORE = re.compile(rf"(?:(?<![^\W_])[A-Z]{{2,}}{GAP}+(?:·{GAP}+)?|/{GAP}*)$")
+LABEL_AFTER = re.compile(rf"{GAP}+(?:·{GAP}+)?[A-Z]{{2,}}(?![^\W_])|{GAP}*/")
 
 
 def names_in(segments, names: list[Name]) -> list[Hit]:

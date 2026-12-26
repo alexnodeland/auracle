@@ -220,9 +220,9 @@ did, and posts the ranking with the tree it ranked, or the error if the engine
 failed. A taken guess is `edit_structure` with the guess attached
 (`guess_take`), and a skip is `guess_skip`.
 
-## In PATCH
+## In Patch
 
-PATCH (`apps/web/patch.js`) asks for a guess once the bench has settled after
+In Patch (`apps/web/patch.js`) the app asks for a guess once the bench has settled after
 an open or a structural edit, after each refit, and after a skip, only while
 Patch is in sight, and never after a knob turn alone. A ranking made on a
 structure the bench has since left is dropped and asked again. It shows the

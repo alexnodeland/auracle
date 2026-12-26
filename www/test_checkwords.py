@@ -518,6 +518,12 @@ class TheNames(unittest.TestCase):
         for text in ("EVOLVE POOL", "⚡ EVOLVE\nFROM THIS", "NEW PATCH", "**IN THIS PATCH**", "*PATCH · BASS*", "SOUND / TASTE"):
             self.assertEqual(self.found(text), [], text)
 
+    def test_a_label_does_not_cross_a_blank_line(self):
+        for blank in ("\n\n", "\n  \n", "\n\n\n"):
+            self.assertEqual(self.found(f"## In PATCH{blank}PATCH asks."), [(1, "PATCH"), (1 + blank.count("\n"), "PATCH")], blank)
+            self.assertEqual(self.found(f"Press KEEP{blank}EVOLVE{blank}TAKE"), [(1 + blank.count("\n"), "EVOLVE")], blank)
+        self.assertEqual(self.found("one /\n\nTASTE\n\n/ two"), [(3, "TASTE")])
+
 
 class TheRatchet(unittest.TestCase):
     def test_the_tree_passes_at_its_own_baseline(self):
