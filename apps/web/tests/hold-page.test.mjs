@@ -4,7 +4,7 @@
 // as that needs one; the real page is home_screen.spec.js's.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { holdPage } from "../shell.js";
+import { holdPage, sayWhatIsSeen } from "../shell.js";
 
 /** A phone's window, 430 × 873, with less of it `seen`, or a `field` in use. */
 function phone({ seen = {}, field = null } = {}) {
@@ -59,4 +59,20 @@ test("a browser that can't say what is seen still holds its page", () => {
   bare.scrollTo = win.scrollTo;
   holdPage(bare);
   assert.equal(moved(bare, bare, "scroll"), 0);
+});
+
+test("how much a keyboard leaves in sight is said while it is up, and not of a zoomed page", () => {
+  const said = {};
+  const win = phone();
+  win.document.documentElement.style = { setProperty: (k, v) => { said[k] = v; }, removeProperty: (k) => { delete said[k]; } };
+  sayWhatIsSeen(win);
+  const seen = (now) => {
+    Object.assign(win.visualViewport, now);
+    win.visualViewport.dispatchEvent(new Event("resize"));
+    return said["--seen"];
+  };
+  assert.equal(seen({ height: 458, scale: 1 }), "458px");
+  assert.equal(seen({ height: 873, scale: 1 }), undefined, "the keyboard gone");
+  assert.equal(seen({ height: 436, scale: 2 }), undefined, "zoomed");
+  sayWhatIsSeen({ ...win, visualViewport: undefined });
 });

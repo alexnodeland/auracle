@@ -388,6 +388,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { height: 100%; overflow: hidden; }
+html { -webkit-text-size-adjust: 100%; } /* on its side, an iPhone makes the words of a wide block larger than they are set */
 
 body {
   background: var(--rack);
@@ -4017,15 +4018,16 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
 .cmdk-scrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim-82); }
 .cmdk-scrim.hidden, .cmdk.hidden { display: none; }
 .cmdk {
+  --at: 14vh;
   position: fixed;
   left: 50%;
-  top: 14vh;
+  top: var(--at);
   z-index: 61;
   width: min(640px, calc(100vw - 32px));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  max-height: 72vh;
+  max-height: min(72vh, calc(var(--seen, 100dvh) - var(--at) - var(--s2))); /* above a phone's keyboard (shell.js) */
   border: 1px solid var(--hairline);
   border-radius: var(--r3);
   background: var(--panel);
@@ -4093,7 +4095,28 @@ body.model-view .style-badge { visibility: visible; opacity: 1; }
 .cmdk-fine { margin-left: auto; }
 .cmdk-fine a { color: var(--silk-mute); }
 .cmdk-fine a:hover { color: var(--phos-a); }
-@media (pointer: coarse) { .cmdk-it { min-height: 48px; } }
+/* A finger's keyboard takes the lower half: the list starts at the top, and a
+   swipe scrolls it alone. Anywhere else Safari would scroll the page, which it
+   can once its keyboard covers some of it. */
+@media (pointer: coarse) {
+  .cmdk-it { min-height: 48px; }
+  .cmdk-scrim, .cmdk, .cmdk-list.short { touch-action: none; }
+  /* It appears at once: after an entrance of any kind, Safari on an iPhone
+     gives a swipe on the list to the page for as long as the keyboard is up. */
+  .cmdk { animation: none; }
+  .cmdk-list { overscroll-behavior: contain; }
+}
+@media (pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 800px) {
+  .cmdk { --at: var(--s2); }
+}
+/* On its side a phone shows 138 px over its keyboard: the field and the first
+   rows have them. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .cmdk-q { padding-block: 0; }
+  .cmdk-grp { padding-top: var(--s1); }
+  :root[style*="--seen"] .cmdk { --at: var(--s1); }
+  :root[style*="--seen"] .cmdk-foot { display: none; }
+}
 
 /* Keys are named in the readout face everywhere, not the browser's monospace. */
 kbd { font-family: var(--font-mono); }
@@ -4167,6 +4190,8 @@ kbd { font-family: var(--font-mono); }
      the one-finger pan before the app ever sees it. */
   .rack-scroll { touch-action: none; }
   .bank-list, .nb-body, .tray-items { overscroll-behavior: contain; }
+  /* What a phone's keyboard covers (shell.js), so the last row comes out over it. */
+  .bank-list { padding-bottom: calc(var(--s4) + 100dvh - var(--seen, 100dvh)); }
 
   /* A knob held for half a second is a gesture, not a request for the iOS
      callout menu and a selection of the label underneath it. */
