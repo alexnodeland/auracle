@@ -33,7 +33,10 @@ RECIPE = 'RUSTFLAGS=" -C link-arg=-zstack-size=8388608" wasm-pack build --releas
 def test_env():
     """git's environment here: none of git's own variables (a git hook sets
     GIT_DIR and GIT_INDEX_FILE to the repository being committed, which git
-    obeys from any directory), no system or global config, a test identity."""
+    obeys from any directory), no system or global config, a test identity, and
+    no housekeeping of its own (#813): a commit starts some in the
+    background, which on a newer git can prune worktrees, one that `git
+    worktree add` is still making among them."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(
         GIT_CONFIG_NOSYSTEM="1",
@@ -42,8 +45,21 @@ def test_env():
         GIT_AUTHOR_EMAIL="t@example.com",
         GIT_COMMITTER_NAME="t",
         GIT_COMMITTER_EMAIL="t@example.com",
+        GIT_CONFIG_COUNT="1",
+        GIT_CONFIG_KEY_0="maintenance.auto",
+        GIT_CONFIG_VALUE_0="false",
     )
     return env
+
+
+class Git(unittest.TestCase):
+    def test_a_commit_here_starts_no_housekeeping(self):
+        with tempfile.TemporaryDirectory(prefix="wasm-pkg-test-") as root:
+            env = {**test_env(), "GIT_TRACE": "1"}
+            subprocess.run(["git", "-C", root, "init", "-q"], env=env, check=True, capture_output=True)
+            ran = subprocess.run(["git", "-C", root, "commit", "-q", "--allow-empty", "-m", "one"], env=env, check=True, capture_output=True, text=True)
+        self.assertIn("commit", ran.stderr, "git traced what it ran")
+        self.assertNotIn("maintenance", ran.stderr)
 
 
 class Checkouts(unittest.TestCase):
@@ -77,8 +93,11 @@ class Checkouts(unittest.TestCase):
 
     def git(self, root, *args):
         """git in the throwaway repository, with none of git's own variables
-        (test_env); setUp checks once that the repository is the test's."""
-        subprocess.run(["git", "-C", root, *args], env=test_env(), check=True, capture_output=True)
+        (test_env); setUp checks once that the repository is the test's. A
+        failure says what git said."""
+        ran = subprocess.run(["git", "-C", root, *args], env=test_env(), capture_output=True, text=True)
+        if ran.returncode:
+            raise AssertionError(f"git {' '.join(args)} exited {ran.returncode}: {ran.stderr.strip()}")
 
     def write(self, root, rel, text):
         path = os.path.join(root, rel)
