@@ -90,7 +90,6 @@ test("the switch is there while an offer is, from Yours, and each face is as bri
   await expect.poll(() => lastMix(page)).toBe(0);
   await expect.poll(() => bright(page)).toEqual([1, 0.38]);
   await goTo(page, "offer");
-  await expect(saysOf(page)).toHaveText("Offer");
   await expect.poll(() => lastMix(page), "all of the offer, none of yours").toBe(1);
   await expect.poll(() => bright(page)).toEqual([0.38, 1]);
   await goTo(page, "yours");
@@ -130,13 +129,22 @@ test("a second at Offer while a note sounds makes a pass a pick, and the same se
 });
 
 test.describe("turning your own sound at Offer", () => {
-  /** Every place the thumb is drawn at from here on, frame by frame. */
-  const watchThumb = (page) => page.evaluate(() => {
-    const at = (window.__thumb = []), t = document.querySelector("#view-perform .blend > .thumb");
-    const look = () => { at.push(Math.round(t.getBoundingClientRect().left)); if (at.length < 600) requestAnimationFrame(look); };
-    look();
-  });
-  const places = (page) => page.evaluate(() => new Set(window.__thumb).size);
+  /** From here on, each way the thumb goes and is drawn going, in px, once it
+   *  is there (a slide, so not the frames it took: a slow page draws few). */
+  const watchThumb = async (page) => {
+    const thumb = saysOf(page), end = await blendOf(page).boundingBox();
+    await expect.poll(async () => { const b = await thumb.boundingBox(); return Math.round(end.x + end.width - b.x - b.width); }, "the thumb, drawn at Offer").toBeLessThan(8);
+    await thumb.evaluate((e) => {
+      const went = (window.__went = []), at = () => Math.round(e.getBoundingClientRect().left);
+      let from = at();
+      e.addEventListener("transitionend", (t) => {
+        if (t.propertyName !== "transform" || !t.elapsedTime) return;
+        went.push(at() - from);
+        from = at();
+      });
+    });
+  };
+  const went = (page) => page.evaluate(() => window.__went.filter((px) => px < -50).length);
   const drag = async (page, el, dy) => {
     const b = await el.boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + 20);
@@ -153,7 +161,7 @@ test.describe("turning your own sound at Offer", () => {
     await drag(page, dial(page, "Bright"), -30);
     await expect(saysOf(page)).toHaveText("Yours");
     await expect.poll(() => lastMix(page)).toBe(0);
-    await expect.poll(() => places(page), "drawn on its way").toBeGreaterThan(3);
+    await expect.poll(() => went(page), "drawn going from Offer to Yours").toBeGreaterThan(0);
     // Short of the end some of yours is heard: it stays.
     await toForty(page);
     await drag(page, dial(page, "Bright"), 20);
@@ -162,7 +170,6 @@ test.describe("turning your own sound at Offer", () => {
     await page.locator(".pf-xy-btn").click();
     await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "xy");
     await goTo(page, "offer");
-    await expect(saysOf(page)).toHaveText("Offer");
     const pad = await page.locator(".pf-xy-field").boundingBox();
     await page.mouse.click(pad.x + pad.width * 0.7, pad.y + pad.height * 0.3);
     await expect(saysOf(page)).toHaveText("Yours");
@@ -170,12 +177,13 @@ test.describe("turning your own sound at Offer", () => {
     await page.getByRole("button", { name: /how it works/i }).first().click();
     await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "how");
     await goTo(page, "offer");
-    await expect(saysOf(page)).toHaveText("Offer");
     await page.getByRole("button", { name: /how it works/i }).first().click();
     // The sweep: a dial held still turns itself through its reach.
+    await watchThumb(page);
     await dial(page, "Bright").focus();
     await page.keyboard.press("Enter");
     await expect(saysOf(page)).toHaveText("Yours");
+    await expect.poll(() => went(page), "drawn going from Offer to Yours, as the sweep starts").toBeGreaterThan(0);
     await expect.poll(() => lastMix(page)).toBe(0);
   });
 });
@@ -343,11 +351,12 @@ const REACHED = (off) => {
   const e = document.querySelector("#view-perform .blend"), r = e.getBoundingClientRect(), y = r.top + r.height / 2;
   return [[r.left + 8, y], [r.left + r.width / 2, y - off], [r.left + r.width / 2, y], [r.left + r.width / 2, y + off], [r.right - 8, y]].map(([x, y]) => +e.contains(document.elementFromPoint(x, y)));
 };
-/** Every box on PERFORM but the two faces, their words and the switch. */
+/** Every box on PERFORM but the two faces, their words and the switch, and but
+ *  what changes inside the hood, WANDER and the line under OFFER by itself. */
 const BOXES = () => {
   const out = {};
   for (const e of document.querySelectorAll("#view-perform *")) {
-    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-hood, .pf-scope, .pf-pad-hint, .pf-wander, svg") || !e.checkVisibility()) continue;
+    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || e.parentElement.closest(".pf-hood, .pf-pad-hint, .pf-wander") || !e.checkVisibility()) continue;
     const r = e.getBoundingClientRect();
     if (r.width) out[`${e.tagName} ${e.dataset.pad || e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
   }
@@ -372,26 +381,31 @@ for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
     test.use({ ...use, viewport: { width: 1280, height: 789 } });
 
     test(`nothing outside the two faces moves as an offer comes and goes on ${what}, and the switch is whole, clear and a finger's size`, async ({ page, app }) => {
-      await noPill(page);
       // Its own measurement would change what the controls say as it lands.
       await app.hold("perform_wired");
       await boot(page, app);
-      for (const [width, height, keys] of places) {
-        const here = `${width} × ${height}, the keys ${keys}`;
-        await page.setViewportSize({ width, height });
-        await put(page, keys);
-        const before = await atRest(page);
-        await landOffer(page, app);
-        await expect.poll(() => page.evaluate(BOXES), `${here}: an offer up`).toEqual(before);
-        await expect.poll(() => page.evaluate(REACHED, use.hasTouch ? 20 : 16), `${here}: pressed from end to end, and over and under it`).toEqual([1, 1, 1, 1, 1]);
-        const box = await blendOf(page).boundingBox();
-        expect(box.x, here).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width, here).toBeLessThanOrEqual(width);
-        // What of it the thumb can travel.
-        expect(box.width - 6 - (await saysOf(page).boundingBox()).width * 2, `${here}: between the two words`).toBeGreaterThan(20);
-        await page.locator("[data-pad=pass]").dispatchEvent("pointerdown");
-        await expect(blendOf(page)).toBeHidden();
-        await expect.poll(() => page.evaluate(BOXES), `${here}: it has gone`).toEqual(before);
+      for (const [pill, away] of [["up", async () => {}], ["gone", async () => {
+        await put(page, "down"); // with the keys up on its side the pill waits
+        await page.getByRole("button", { name: "Stop showing these" }).click();
+      }]]) {
+        await away();
+        for (const [width, height, keys] of places) {
+          const here = `${width} × ${height}, the keys ${keys}, the first steps' pill ${pill}`;
+          await page.setViewportSize({ width, height });
+          await put(page, keys);
+          const before = await atRest(page);
+          await landOffer(page, app);
+          await expect.poll(() => page.evaluate(BOXES), `${here}: an offer up`).toEqual(before);
+          await expect.poll(() => page.evaluate(REACHED, use.hasTouch ? 20 : 16), `${here}: pressed from end to end, and over and under it`).toEqual([1, 1, 1, 1, 1]);
+          const box = await blendOf(page).boundingBox();
+          expect(box.x, here).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, here).toBeLessThanOrEqual(width);
+          // What of it the thumb can travel.
+          expect(box.width - 6 - (await saysOf(page).boundingBox()).width * 2, `${here}: between the two words`).toBeGreaterThan(20);
+          await page.locator("[data-pad=pass]").dispatchEvent("pointerdown");
+          await expect(blendOf(page)).toBeHidden();
+          await expect.poll(() => page.evaluate(BOXES), `${here}: it has gone`).toEqual(before);
+        }
       }
     });
   });

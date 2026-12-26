@@ -52,21 +52,20 @@ const lastMix = (page) => page.evaluate(() => window.__mixes.at(-1));
 const blendOf = (page) => page.locator("#view-perform .blend");
 /** What it says: "Yours", "40%", "Offer". */
 const saysOf = (page) => blendOf(page).locator(".thumb");
-/** Press an end of it with the mouse: "yours" or "offer". */
+/** Press an end of it with the mouse, "yours" or "offer", and be there. */
 async function goTo(page, end) {
   const b = await blendOf(page).boundingBox();
   await page.mouse.click(b.x + b.width * (end === "offer" ? 0.95 : 0.05), b.y + b.height / 2);
   await page.mouse.move(10, 10);
+  await expect(saysOf(page)).toHaveText(end === "offer" ? "Offer" : "Yours");
 }
 
 /** Hear the offer long enough for the answer to count (a second of it, past
  *  the middle, while a note sounds), then go back to your own sound. */
 async function hearOffer(page, app, ms = HEARD_MS) {
   await goTo(page, "offer");
-  await expect(saysOf(page)).toHaveText("Offer");
   await app.quiet(ms);
   await goTo(page, "yours");
-  await expect(saysOf(page)).toHaveText("Yours");
 }
 // Over the second the rule asks for, which is counted four times a second.
 const HEARD_MS = 1_800;
