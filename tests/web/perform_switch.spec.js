@@ -208,9 +208,10 @@ test.describe("with a key held", () => {
   }, ms);
   const HELD_MS = 1_500, AFTER_MS = 500;
   // Smooth sounds: a step of theirs is 0.005 to 0.007 of a level near 0.1, and
-  // one cut short under the other, a step of about that level. Playwright's
-  // WebKit loses 128 samples now and then with no offer up at all (a step of
-  // 0.05 to 0.15 where they were), so what it plays is read for its level only.
+  // one cut short under the other, a step of about that level. In
+  // Playwright's WebKit OUTPUT's recording holds steps of 0.04 to 0.15 with no
+  // offer up at all, at a multiple of 128 samples, some of them twice over;
+  // whether they are heard isn't known. So there it is read for its level only.
   const STEPS = { webkit: Infinity };
 
   for (const [how, go] of [
