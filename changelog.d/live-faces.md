@@ -10,8 +10,8 @@
   phosphor when the sound stops. A small face, like a mark on the map, only
   brightens its outline.
 - **Each face answers its own sound.** With an offer in B, PERFORM's two
-  faces each show what you hear of their own sound: at BLEND's home only
-  yours, holding B only the offer, and both in between. An EVOLVE card
+  faces each show what you hear of their own sound: at *Yours* only
+  yours, at *Offer* or holding B only the offer, and both in between. An EVOLVE card
   answers its own PLAY and never the other card's.
 - **It costs little and stops in silence.** Nothing is drawn or measured
   while nothing sounds, and with reduced motion set on your system the

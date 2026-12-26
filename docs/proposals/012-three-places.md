@@ -208,7 +208,8 @@ Each is drawn and approved before its screen is built:
   last sound kept or opened. Undo steps back through turns, and ⌘Z takes back
   a pick. They are three different things and need three clear names or
   places.
-- **Blend** between yours and the offer.
+- **Blend** between yours and the offer. *Settled 2026-12-25:* the switch between
+  them slides, and stops anywhere between (#806).
 - **The pair inside Patch** (*teach* today).
 
 ## Options considered

@@ -68,8 +68,8 @@ rows went. A row is removed only with the maintainer's yes.
 | TAUGHT n | Beside Learning's switch, and in Evolve while you pick |
 | Film link, first-steps pill, ? answers and the lesson | Unchanged; the film link moves into … |
 | Offer and Next, Take | Offer (N passes and grows another), Take it |
-| Peek | The Yours / Offer switch, on Controls only; B still holds |
-| Pass, Keep, Back, Blend | Drawn before step 3 |
+| Peek, Blend | The Yours / Offer switch, which slides between the two, on Controls only; B still holds (#806) |
+| Pass, Keep, Back | [Drawn](../notes/shell-2026-12/perform/) and approved 2026-12-25 |
 | Wander | On the panel, removable in Arrange |
 | XY, stage mode, arrange, velocity plays, share, record | Perform's …; leaving XY and stage stays on screen |
 | How it works, under the hood | One thing in Perform's …, whose rows still open a knob in Patch |

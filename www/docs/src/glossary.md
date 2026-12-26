@@ -58,8 +58,9 @@ from and what changed; click that line to compare the two.
 ### Control
 
 One of PERFORM’s round controls: the named controls on your panel (the six
-to start, up to eight), and **WANDER** at the start of the pads. **BLEND** is
-a slider under the faces in the well while B holds an offer.
+to start, up to eight), and **WANDER** at the start of the pads. While B holds
+an offer, the [switch](#the-switch-yours-and-offer) under the faces in the well
+is one too.
 
 ### EVOLUTION, what each generation did
 
@@ -243,10 +244,12 @@ See [the named controls](./views/perform.md#the-named-controls).
 
 A variant grown from the sound you’re playing, held in a second set of voices
 called **B** that plays every note you play. Its face stands in amber beside
-your sound’s in PERFORM’s well. You hear it with **BLEND** or **PEEK**, at
-matched loudness, and it becomes your sound only if you press **TAKE**;
+your sound’s in PERFORM’s well. You hear it with the
+[switch](#the-switch-yours-and-offer) under the two, or while you hold
+<kbd>B</kbd>, at matched loudness, and it becomes your sound only if you press **TAKE**;
 **NEXT** and **PASS** pass on it. An offer may add or change a module; Wander
-never does. See [Blend, Peek, and B](./views/perform.md#blend-peek-and-b).
+never does. See [your sound and the
+offer](./views/perform.md#your-sound-and-the-offer).
 
 ### Palette, panel
 
@@ -354,6 +357,13 @@ One side of your taste, named for what it leans toward (*analog sustain*)
 until you name it. A sound is rated by the style that likes it most, which is
 how you can like several unrelated kinds of sound at once. Up to five; a style
 claiming almost none of the pool is idle.
+
+### The switch, Yours and Offer
+
+Under PERFORM’s two faces, while there is an offer: a thumb between **Yours**,
+your own sound, and **Offer**. Press an end to hear all of it, or slide the
+thumb to hear some of both; it says how much of the offer you hear (*40%*). See
+[your sound and the offer](./views/perform.md#your-sound-and-the-offer).
 
 ### Taught
 

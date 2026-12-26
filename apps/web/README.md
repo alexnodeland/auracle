@@ -35,8 +35,8 @@ what a generation is and what evolving costs.
   placed, hidden and ordered with ARRANGE and wired onto this patch's knobs
   by its own measured response (every preset's six ship measured), a Wander
   dial (still → ideas → drift → roam), pads to Keep, go Back, grow an Offer
-  into a second slot and Peek, Blend or Take it, velocity →
-  timbre, and stage mode (⇧F, in PERFORM). MIDI controllers auto-map onto the deck's
+  into a second slot and Take it or Pass, one switch from your sound to the
+  offer (or anywhere between), velocity → timbre, and stage mode (⇧F, in PERFORM). MIDI controllers auto-map onto the deck's
   first eight controls.
 - **PATCH** — the patch is the hero, as the specimen's canvas (Plan-008 C2a):
   a head (PATCH · family, the name, *4 modules · 1 modulator, in signal

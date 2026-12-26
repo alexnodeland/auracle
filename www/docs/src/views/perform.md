@@ -21,9 +21,9 @@ along the bar (<kbd>⌥→</kbd>) to EVOLVE.
    the keybed.
 2. Turn a named control: drag it up or down. Double-click it to go back to the
    center.
-3. Press **OFFER** (<kbd>N</kbd>), then hold **PEEK** (or hold <kbd>B</kbd>) to
-   hear the variant it grew beside your sound, or press **TAKE**
-   (<kbd>⇧↵</kbd>) to make it yours.
+3. Press **OFFER** (<kbd>N</kbd>), then press **Offer** on the switch under the
+   two faces (or hold <kbd>B</kbd>) to hear the variant it grew beside your
+   sound. **TAKE** (<kbd>⇧↵</kbd>) makes it yours.
 4. Once the sound has moved, *moved · KEEP · BACK* shows by its name. Press
    **KEEP** (<kbd>↵</kbd>) when you like where you are; **BACK**
    (<kbd>⇧⌫</kbd>) returns there.
@@ -115,10 +115,10 @@ On the left, the sound:
   it, and fades when the sound stops ([while you play
   it](../faces.md#while-you-play-it)). Click it to play the phrase, as
   <kbd>Space</kbd> does. While B holds an offer, B’s face stands beside it
-  in amber, with **BLEND** under the two (see [Blend, Peek, and
-  B](#blend-peek-and-b)), and each face answers what you hear of its own
-  sound; a click on B’s face plays nothing, since B is heard with **PEEK**
-  or by holding <kbd>B</kbd>. In its corner: **XY** (see
+  in amber, with the switch from **Yours** to **Offer** under the two (see
+  [your sound and the offer](#your-sound-and-the-offer)), and each face answers
+  what you hear of its own sound; a click on B’s face plays nothing, since B is
+  heard with the switch or by holding <kbd>B</kbd>. In its corner: **XY** (see
   [the XY pad](#the-xy-pad)) and **⇧F** for [stage mode](#stage-mode); in
   the top left (on a phone, under those two buttons where the well is short),
   while something sounds, a small trace of it.
@@ -158,10 +158,10 @@ On the right, what you turn:
   scroll it for the rest. Its room stays the same whatever it lists, so the
   pads never move when it fills. On a sound whose controls turn none of its
   knobs, it says so: *None of the controls turns a knob on this sound.*
-- **The pads:** **WANDER**, ringed in amber, then **OFFER**, **PEEK**,
-  **TAKE** and **PASS**, each with its key, all one height, and under them
+- **The pads:** **WANDER**, ringed in amber, then **OFFER**, **TAKE** and
+  **PASS**, each with its key where it has one, all one height, and under them
   a line saying what OFFER's press does beyond its name. On a window under
-  about 1360 pixels wide, WANDER takes a line of its own above the four.
+  about 1360 pixels wide, WANDER takes a line of its own above the three.
 
 **Show measurements**, in [⌘K](../levels.md#k-find-anything), adds the
 numbers behind each control to its tooltip: purity, reach in σ, the measured
@@ -661,16 +661,17 @@ end words are struck through, and an axis not measured yet is dimmed, with
 *listening to this sound…*. The pad has no “turn to ask” gesture; use the dial
 for that.
 
-## Blend, Peek, and B
+## Your sound and the offer
 
 An offer is a second sound in a second set of voices that follows the same
-hands: every note you play is played on both. You hear B by crossfading to
-it, never by a jump.
+hands: every note you play is played on both. One switch moves what you hear
+between the two, by a crossfade, never by a jump.
 
 B stands in the well beside your sound: its label (**B**, or **B · GRITTIER**
 for an [aimed offer](#amber-dashed-search-controls)), its face in amber, and
 under its floor what changed, then where it grew from and how to hear it
-(*grown toward your taste · offered · hold B to peek*). While an offer grows,
+(*grown toward your taste · offered · hold B to peek*, or on a touch screen
+*on offer · switch over to play it*). While an offer grows,
 B says so where its face will be (*growing an offer…*). With nothing in B,
 your sound stands alone. Where B's column is narrower than 200 pixels (on a
 laptop or a tablet), what changed is one line, where it grew from and how
@@ -680,26 +681,43 @@ On a touch tablet where it is narrower than 130 (one held upright, or a small
 one on its side), they run to the left, under your sound's floor. On a phone B
 shows only what changed, on one line: where it grew from and how to hear it
 are in its tooltip, with a mouse, and are read by a screen reader. B's words
-end above **BLEND**.
+end above the switch.
 
 On a phone your sound's face keeps its height and its floor when an offer
 lands: it is drawn no larger alone than it can be beside B, and makes room
 for it. The two stand left of the well's
 corner, or under it where the well is 240 pixels tall or more, so B's label
-is never under **XY**, and **BLEND** has the well's foot to itself. In a
-well under 110 pixels tall (a phone held upright shorter than 760 pixels,
-with the first steps' pill up) B's face and its label stand alone, and what
-changed is read by a screen reader only. In a well under 160 pixels tall
-BLEND's value (*0% offer*) isn't shown under it. On a tablet the two faces stand under the corner
+is never under **XY**, and the switch has the well's foot to itself. In a
+well under 120 pixels tall (a phone held upright shorter than 760 pixels,
+with the first steps' pill up) B's face and its label stand alone, the switch
+stands beside the corner's buttons, and what
+changed is read by a screen reader only. With a phone's keys up and no well to
+stand in, the switch is among the pads: on the line above OFFER, or beside it
+on a phone on its side. On a tablet the two faces stand under the corner
 while B holds an offer.
 
-- **BLEND**, the slider under the two faces while B holds an offer, sets the
-  mix, from *home* at the left to *B* at the right.
-- **PEEK** plays B alone for as long as you hold it, or hold <kbd>B</kbd>.
-  Let go, and the mix returns to wherever BLEND is.
-- **TAKE** (<kbd>⇧↵</kbd>) makes the offer your sound.
+**The switch** is under the two faces, and is there only while there is an
+offer. **Yours** is at its left, **Offer** at its right, and a thumb between
+them says which you hear.
 
-The named controls turn the sound you’re on, not the offer.
+- Press an end to go there. At **Offer** you hear all of the offer and none of
+  your sound.
+- Drag the thumb to stop anywhere between: you hear both, and it says how much
+  of the offer (*40%*). Each face is as bright as its share.
+- With the keyboard, reach it with <kbd>Tab</kbd>: the arrows move it 5% (1%
+  with <kbd>Shift</kbd>), <kbd>Home</kbd> goes to Yours and <kbd>End</kbd> to
+  Offer.
+- Hold <kbd>B</kbd> to hear all of the offer for as long as you hold it. Let
+  go, and you hear what the thumb is at.
+
+A new offer always comes at **Yours**: what you’re playing doesn’t change until
+you switch over. **TAKE** (<kbd>⇧↵</kbd>) makes the offer your sound.
+
+**The controls turn your sound, not the offer.** So turning one at **Offer**, by
+its dial, the XY pad, a MIDI knob, or a long press to hear it, takes the switch
+back to **Yours**, where you can hear what you turned. Short of the end the
+switch stays where it is, since you hear some of your sound there. Turning one
+while you hold <kbd>B</kbd> lets go of the offer, to where the thumb is.
 
 **What you see is what happened.** An offer is grown from the sound you’re
 playing, so B grows out of the sound’s face into its place. TAKE fills B with
@@ -716,12 +734,12 @@ be a volume knob.
 ```
 
 ```admonish info collapsible=true title="How it works: when the sound runs short"
-B plays every note you play, heard or not, so BLEND and PEEK bring it in at
-once. That is a second set of voices, and on a slower computer the two
+B plays every note you play, heard or not, so the switch, or a held
+<kbd>B</kbd>, brings it in at once. That is a second set of voices, and on a slower computer the two
 together can be more than the sound keeps up with: it crackles. Auracle
 listens for the sound falling behind, and only while it does, B follows your
-hands in silence with BLEND at home and PEEK let go. Move BLEND or hold PEEK
-then, and B’s held notes come in where they would have been, about two
+hands in silence while the switch is at Yours. Switch over or hold
+<kbd>B</kbd> then, and B’s held notes come in where they would have been, about two
 hundredths of a second later, without starting their attack again. A note
 you let go while B was silent has no tail, and a modulation envelope in B
 (one that sweeps a filter, say) starts again: on some sounds, a brief
@@ -758,7 +776,7 @@ The line under WANDER says what it is doing:
 - *nothing better nearby* when the walk finds nothing it prefers, and stays.
 
 Wander runs only while PERFORM is on screen. While the sound is running
-short on a slower computer ([Blend, Peek, and B](#blend-peek-and-b)), a walk
+short on a slower computer ([your sound and the offer](#your-sound-and-the-offer)), a walk
 waits while notes sound, so the line reads *walking…* longer: it starts a
 second after your last note, and after eight seconds of playing it goes on a
 step at a time.
@@ -783,16 +801,16 @@ focused, <kbd>Enter</kbd> does the same. Freeze has no key of its own.
 |---|---|---|
 | **WANDER** | | How alive the sound is (see [Wander](#wander)); a tap freezes it. Not **HOLD** in the keys bar’s **KEYS ⋯**, which latches notes |
 | **OFFER** | <kbd>N</kbd> | Grows a variant from here into B. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
-| **NEXT** | <kbd>N</kbd> | What OFFER reads while B holds an offer, with *passes on B* on the line under the pads. It passes on B (B empties, BLEND glides home) and brings the next, which has been growing meanwhile |
-| **PEEK** | hold <kbd>B</kbd> | Hold to hear the offer alone |
-| **TAKE** | <kbd>⇧↵</kbd> | Makes the offer in B your sound. It becomes home, with *(taken offer)* after its name, and BLEND returns home. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
-| **PASS** | | Passes on B without growing another: B empties and BLEND glides home. A pass as NEXT’s is, with the same UNDO |
+| **NEXT** | <kbd>N</kbd> | What OFFER reads while B holds an offer, with *passes on B* on the line under the pads. It passes on B (B empties, and you hear your own sound at once) and brings the next, which has been growing meanwhile |
+| **TAKE** | <kbd>⇧↵</kbd> | Makes the offer in B your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
+| **PASS** | | Passes on B without growing another: B empties, and you hear your own sound at once. A pass as NEXT’s is, with the same UNDO |
 
-PEEK, TAKE and PASS wait, dashed, until B holds one, and OFFER says so once,
-*then peek, take or pass* on the line under the pads (where NEXT says
+TAKE and PASS wait, dashed, until B holds one, and OFFER says so once,
+*then take or pass* on the line under the pads (where NEXT says
 *passes on B*). Their keys pressed while an offer grows say it is still
 growing, until it lands, and <kbd>B</kbd> held until then plays it as it
-lands.
+lands. What you hear of an offer is the
+[switch](#your-sound-and-the-offer)’s, under the two faces.
 
 **Moved · KEEP · BACK.** When the sound has left home (a control turned, a
 drift not kept, a glide under way), *moved · KEEP · BACK* shows at the end of
@@ -908,8 +926,8 @@ asks, without stopping the music. Once you have heard B, your answer counts:
 | Press **TAKE** | B over what you had: *Took B. That counts as a pick over what you had.* |
 | Press **NEXT** or **PASS** | What you had over B: *Passed on B. That counts as a pick.* |
 
-Heard means PEEK held, or BLEND past half, for at least a second while notes
-were sounding. An offer you answer without hearing it teaches nothing, and
+Heard means the switch past its middle, or <kbd>B</kbd> held, for at least a
+second while notes were sounding. An offer you answer without hearing it teaches nothing, and
 the toast says so: a take reads *Took B. Not counted: you hadn’t heard
 it.*, a pass *Skipped B. Not counted: you hadn’t heard it.*
 
@@ -934,7 +952,8 @@ less reliable than dealt ones, that is where it will show.
 
 Plug in a controller and turn its first eight knobs: they take the first eight
 of PERFORM’s slots, in the order you turn them: the panel’s controls in its
-order, then BLEND and WANDER. A slot is a place in that order, so after you
+order, then the switch to the offer, which the MIDI panel calls *Blend*, and
+WANDER. A slot is a place in that order, so after you
 rearrange the panel the same knob turns whatever is in its place now. Channel pressure brightens, and the mod wheel drives MOTION,
 wherever they sit on the panel; while one is off it, its source adds
 nothing. [MIDI](../keyboard.md#midi) has the whole map, including

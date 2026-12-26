@@ -20,6 +20,10 @@ Accepted by the maintainer (Plan-008, maintainer decisions round 2: "Pad keys
 (Space plays the sound you're playing, in every view). ADR-017's level keys
 are unchanged.
 
+*Amended 2026-12-25* (#806): the pad B stood for is gone. One switch, *Yours* to
+*Offer*, does what PEEK and the Blend slider did; B held still plays all of the
+offer, and lets go to wherever the switch is. The other keys are unchanged.
+
 ## Context
 
 PERFORM had no pad keys: RFC-003's were never built, and ADR-016 took Space

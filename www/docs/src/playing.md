@@ -53,7 +53,7 @@ device connected); click it for the mapping panel.
 
 A controller with knobs works too, with nothing to set up. The first eight
 knobs you turn take the first eight of
-[PERFORM](./views/perform.md)’s controls (its panel, then BLEND and WANDER), in the order you turn them, and the panel’s **LEARN** remaps any of them. Channel
+[PERFORM](./views/perform.md)’s controls (its panel, then *Blend*, the switch to an offer, and WANDER), in the order you turn them, and the panel’s **LEARN** remaps any of them. Channel
 pressure brightens the sound, the mod wheel drives MOTION, and incoming MIDI
 clock sets the tempo. The mapping is remembered for each device.
 

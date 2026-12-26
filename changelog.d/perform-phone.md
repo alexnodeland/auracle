@@ -9,7 +9,7 @@
   time, a scroll down in so short a well), and sets the dials
   a little smaller. From 600 pixels tall it keeps the line over the controls
   (*turn an amber one to ask for it*) and the line under the pads (*then
-  peek, take or pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
+  take or pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
   first steps' pill up, a face 54 pixels tall, and 144 once the pill has
   gone, a face of 102.
 - **PERFORM holds together inside a browser's bars.** Safari leaves an
@@ -27,25 +27,23 @@
   *it leans more restless?* no longer runs into the control beside it. And
   the receipt of a pick, which stood over the controls at most of these
   sizes, stands clear of them all while the sound's face is in the well.
-- **The pads are one height.** **OFFER** carried *then peek, take or pass*
-  inside it, on two to four lines, so it stood twice the height of **PEEK**,
-  **TAKE** and **PASS**; at 1440 pixels **PEEK**'s and **TAKE**'s keys sat
-  under their names while the others' sat beside them. Every pad is now one
+- **The pads are one height.** **OFFER** carried a hint inside it, on
+  two to four lines, so it stood twice the height of the others; at 1440 pixels
+  **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
   line, its name and its key, the same height, and the hint (or **NEXT**'s
   *passes on B*) is a line under the pads. **WANDER** stands clear of
   **OFFER** on a phone, and its word (*still*) sits on its name's line.
 - **B's label is never under XY, and an offer doesn't shrink your sound's
   face.** In a short well B's amber **B** rose under the corner's buttons,
-  and its words ran down under **BLEND**. On a phone the two faces now
+  and its words ran down under the slider at the well's foot. On a phone the two faces now
   stand beside the corner's buttons (under them where the well is tall
-  enough), with **BLEND** in a row of its own at the well's foot: when an
+  enough), with what moves you between the two in a row of its own at the well's foot: when an
   offer lands, your sound's face makes room beside it and keeps its height.
   For that it is drawn smaller while there is no offer: with the first
   steps' pill up, 111 pixels tall at 390 × 844 where it was 147, and 151 at
-  430 × 932 where it was 235. In a well under 160 pixels tall **BLEND**'s
-  value (*0% offer*) isn't shown. On a tablet the two stand under the
+  430 × 932 where it was 235. On a tablet the two stand under the
   corner's row while B holds an offer.
-  B's words end above **BLEND**. On a laptop or a tablet, where B's column
+  B's words end above it. On a laptop or a tablet, where B's column
   is narrow, what changed is one line and where it grew from and how to
   hear it are a size smaller, the two faces standing a little higher to
   leave them room; on a tablet held upright, or a small one on its side,

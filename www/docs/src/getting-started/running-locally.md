@@ -86,7 +86,7 @@ What happens:
   the knobs, then grows an offer in B and blends it in.
 - **It hands over.** Any key, click, touch, wheel, or MIDI note stops it on
   the spot. The visitor is holding whatever was playing, with Wander still and
-  BLEND home. Nothing it did while playing itself is logged or counted as a
+  the switch to any offer it grew at **Yours**. Nothing it did while playing itself is logged or counted as a
   pick.
 - **The next visitor.** <kbd>⇧Esc</kbd> (or *New visitor* in ⌘K)
   forgets the visitor’s taste and starts again with the warm start, on a new
@@ -100,7 +100,8 @@ What happens:
 
 A MIDI controller with eight knobs is picked up with nothing to set: the first
 eight knobs you turn take the first eight controls on PERFORM’s deck: with
-the six named controls on the panel, those six, BLEND, and WANDER.
+the six named controls on the panel, those six, Blend (the switch to an offer),
+and WANDER.
 
 ## Browser support
 
@@ -143,7 +144,7 @@ hover-to-reveal means never.
   and four more while PERFORM’s B holds an offer. Modest, but heavy work in
   another tab can cause dropouts. When the sound starts to fall behind (a
   slower laptop), Auracle protects it for as long as that lasts: B stays
-  silent at BLEND’s home, and what the instrument does on its own (filling
+  silent while the switch is at Yours, and what the instrument does on its own (filling
   the bank, a generation’s walks, Wander, measuring in the background) waits
   while notes sound and for a second after, going on a step at a time after
   eight seconds of playing.
