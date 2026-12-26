@@ -500,4 +500,23 @@ test.describe("a tall phone, opened from its Home Screen", () => {
       }
     }
   });
+
+  test("with the keys up the XY pad stays where it is as a finger lands on it", async ({ page, app }) => {
+    await boot(page, app);
+    await page.setViewportSize({ width: 430, height: 873 });
+    await setKeys(page, "up");
+    await page.locator(".pf-xy-btn").tap();
+    const pad = page.locator(".pf-xy-field"), moved = page.locator(".pf-moved");
+    for (const [width, height] of [[430, 873], [402, 815]]) {
+      await page.setViewportSize({ width, height });
+      await atRest(page);
+      await expect(moved).not.toHaveClass(/\bon\b/);
+      const box = await pad.boundingBox();
+      await page.touchscreen.tap(box.x + box.width * 0.7, box.y + box.height * 0.3);
+      await expect(moved, `${width} × ${height}: a touch turns two controls`).toHaveClass(/\bon\b/);
+      await atRest(page);
+      expect(await pad.boundingBox(), `${width} × ${height}: the pad after the touch`).toEqual(box);
+      await page.keyboard.press("Shift+Backspace"); // BACK, for the next size
+    }
+  });
 });

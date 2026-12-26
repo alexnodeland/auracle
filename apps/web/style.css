@@ -8969,12 +8969,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* Short of 900 px the well was then as tall as the switch, which stood on both
    faces (an iPhone from its Home Screen, the first steps' pill up): it takes
    the name's room, which the header says, and the blurb's. The name's line is
-   there while KEEP and BACK stand on it. */
+   there while KEEP and BACK stand on it, and always over the XY pad and How it
+   works: come back at the pad's first touch, it moved the pad from under the
+   finger. */
 @media (max-width: 700px) and (min-height: 800px) and (max-height: 899px) {
-  body.keys-open .view.perform :is(.pf-blurb, .pf-head:not(:has(.pf-moved.on)) .pf-title) { display: none; }
+  body.keys-open .view.perform .pf-left:has(.pf-well[data-mode="face"]) :is(.pf-blurb, .pf-head:not(:has(.pf-moved.on)) .pf-title) { display: none; }
 }
-/* And under 850 the dials are no larger than on a phone with a browser round
-   the page. */
+/* And under 850 the dials give it 12 px each: 52, and 48 with the keys down. */
 @media (max-width: 700px) and (min-height: 800px) and (max-height: 849px) {
   body.keys-open .view.perform .pf-deck .pf-knob svg { width: 52px; height: 52px; }
 }
