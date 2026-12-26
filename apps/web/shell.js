@@ -4,8 +4,9 @@
 // the wheel and a two-finger pinch, the move between levels (the morph, the
 // face it carries) and a sound taken up from the bank (`takeUp`), the model
 // view (hold ⌥, or MODEL), and ⌘K, the one list of every command and every
-// sound (`cmd`). The bar itself, its places and their halves, and what a move
-// says to a screen reader, is bar.js's.
+// sound (`cmd`). It keeps the page itself from scrolling (`holdPage`). The bar,
+// its places and their halves, and what a move says to a screen reader, is
+// bar.js's.
 // main.js creates it with a host and keeps every side effect of a move in
 // `host.levelChanged(prev, next)` and of the model view in
 // `host.modelViewChanged(on)`: the shell does the DOM (the section shown,
@@ -68,7 +69,33 @@ function typing(target) {
   );
 }
 
+/** The page itself never scrolls: each level and sheet scrolls inside it, and
+ *  its own scrolling is off, so a finger can't put it back once something else
+ *  has moved it. An iPhone does, opened from the Home Screen: held upright
+ *  again (iOS 27.2), it scrolls the page by the height of the clock, and the
+ *  top line stays under it. So the page goes back as soon as it has moved, but
+ *  not while it is zoomed or a keyboard covers some of it (less is seen than
+ *  is laid out), nor while someone types: iOS scrolls a page to the field. (A
+ *  `select` keeps the focus after its choice, and no one types in one.) */
+export function holdPage(win = window) {
+  const root = win.document.documentElement;
+  const seen = win.visualViewport;
+  const whole = () => !seen || (seen.width > root.clientWidth - 1 && seen.height > root.clientHeight - 1);
+  const inField = (e) => typing(e) && e.tagName !== "SELECT";
+  const hold = () => {
+    if ((win.scrollX || win.scrollY) && whole() && !inField(win.document.activeElement)) win.scrollTo(0, 0);
+  };
+  win.addEventListener("scroll", hold, { passive: true });
+  // The move can be there before its `scroll` is said, and the keyboard's
+  // going is a `resize` of what is seen alone.
+  win.addEventListener("resize", hold);
+  seen?.addEventListener("resize", hold);
+  // The field let go of: `activeElement` is the page by the next task.
+  win.addEventListener("focusout", () => win.setTimeout(hold));
+}
+
 export function createShell(host = {}) {
+  holdPage();
   const levels = new Map(); // level -> { el, anchor }
   let cur = null;
   // A motion token's length now (ink.js `motionMs`): 0 under reduced motion.

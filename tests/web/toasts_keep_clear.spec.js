@@ -19,7 +19,8 @@
 //   its own middle, and so does Stop while a generation runs (RFC-012 rule 6).
 //   The switch and … make way on a phone held upright alone. There, beside
 //   Stop, two long names take a line more than the header holds, over nothing.
-//   No part of its action is under anything, not its middle alone.
+//   No part of its action is under anything, not its middle alone, and nothing
+//   solid is drawn over its words: the header once was (#817).
 // - Under 350 px wide it stands on the switch's own row, under ▶'s, its left edge
 //   the capsule's: the switch alone makes way, and …, the name, ▶ and Stop have
 //   their own middles, with a generation running or not.
@@ -89,6 +90,16 @@ const WRONG = ({ words, under, taller, grows, side, second }) => {
   const drawn = document.createRange();
   drawn.selectNodeContents(toast.querySelector(".toast-msg"));
   if ([...drawn.getClientRects()].some((r) => r.left < t.left || r.right > t.right || r.top < t.top - 3 || r.bottom > t.bottom + 3)) out.push("its words are cut");
+  // Nothing solid is drawn over them. The header stands over a toast and takes
+  // no press there, so a press can't tell: for a moment everything takes one.
+  const all = document.head.appendChild(document.createElement("style"));
+  all.textContent = "* { pointer-events: auto !important; }";
+  for (const r of drawn.getClientRects()) {
+    const there = document.elementsFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    const over = there.slice(0, there.findIndex((e) => toast.contains(e))).find((e) => e.checkVisibility({ opacityProperty: true }) && getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)");
+    if (over || !there.includes(toast)) out.push(`its words are under ${name(over)}`);
+  }
+  all.remove();
   // Whose a press at the middle of `e` is, by the part of it that shows.
   const seen = (e) => {
     const b = e.getBoundingClientRect();
