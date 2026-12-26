@@ -235,7 +235,8 @@ const READERS = () => {
   /** The control the keyboard is on, whether that shows, and whether the
    *  page's header, or the window's end, covers it. */
   const focused = () => {
-    const e = document.activeElement, r = e.getBoundingClientRect(), s = css(e);
+    // The blend's own slider has the keyboard, under what is drawn and ringed.
+    const e = document.activeElement.closest(".blend") ?? document.activeElement, r = e.getBoundingClientRect(), s = css(e);
     const inTop = !!e.closest(".top");
     return {
       kind: e.matches(KINDS.map(([, q]) => q).join()) ? kind(e) : e.tagName,

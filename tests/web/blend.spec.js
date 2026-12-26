@@ -6,11 +6,11 @@
 // - a press on a side goes to that end; a drag takes the thumb with it, to
 //   where the hand let go, and says how much of the offer that is;
 // - with a finger, a drag along it scrolls nothing, and a swipe up on it
-//   scrolls the page and leaves it where it was (Chromium: the only browser
+//   scrolls the page and puts it back where it was (Chromium: the only browser
 //   Playwright can give a real drag of a finger);
 // - it answers a finger while another rests on the screen, once (Chromium);
-// - a pointer leaves the keyboard where it was; Tab reaches it, and it says
-//   its name and how much to a screen reader;
+// - a pointer leaves no focus on it; Tab reaches it, and it says its name and
+//   how much to a screen reader, as a browser's own slider;
 // - it moves at once where motion is reduced.
 //
 // What it plays is apps/web/tests/blend.test.mjs's, and PERFORM's use of it is
@@ -25,10 +25,12 @@ async function open(page) {
   await page.goto("/parts.html");
   await page.waitForFunction(() => window.__parts?.ready);
   const blend = page.locator("#states .blend").first();
-  await expect(blend).toHaveAttribute("aria-valuetext", "Yours");
+  await expect(says(blend)).toHaveAttribute("aria-valuetext", "Yours");
   await blend.evaluate((e) => e.scrollIntoView({ block: "center" }));
   return blend;
 }
+/** What has the keyboard and speaks. */
+const says = (blend) => blend.getByRole("slider", { name: "Yours or Offer" });
 /** How far along the thumb is drawn, 0 to 1. */
 const drawn = (blend) => blend.evaluate((e) => {
   const b = e.getBoundingClientRect(), t = e.querySelector(".thumb").getBoundingClientRect();
@@ -42,11 +44,11 @@ test.describe("with a mouse and the keyboard", () => {
     const blend = await open(page), box = await blend.boundingBox(), y = box.y + box.height / 2;
     await page.mouse.move(box.x + box.width * 0.9, y);
     await page.mouse.down();
-    await expect(blend, "as it is pressed").toHaveAttribute("aria-valuetext", "Offer");
+    await expect(says(blend), "as it is pressed").toHaveAttribute("aria-valuetext", "Offer");
     await page.mouse.up();
     await expect.poll(() => drawn(blend)).toBe(1);
     await page.mouse.click(box.x + box.width * 0.1, y);
-    await expect(blend).toHaveAttribute("aria-valuetext", "Yours");
+    await expect(says(blend)).toHaveAttribute("aria-valuetext", "Yours");
     await expect.poll(() => drawn(blend)).toBe(0);
     // The thumb, 84 px wide with 3 px either side of its way, taken 40% along.
     const from = box.x + 40;
@@ -54,7 +56,7 @@ test.describe("with a mouse and the keyboard", () => {
     await page.mouse.down();
     await page.mouse.move(from + 10, y);
     await page.mouse.move(from + 10 + 0.4 * (box.width - 90), y + 60, { steps: 6 });
-    await expect(blend, "off it, still under the hand").toHaveAttribute("aria-valuetext", "40%");
+    await expect(says(blend), "off it, still under the hand").toHaveAttribute("aria-valuetext", "40%");
     expect(await drawn(blend)).toBeCloseTo(0.4, 1);
     await page.mouse.up();
     await expect(blend.locator(".thumb")).toHaveText("40%");
@@ -62,17 +64,17 @@ test.describe("with a mouse and the keyboard", () => {
 
   test("Tab reaches it and its keys move it, and a press with the mouse leaves the keyboard alone", async ({ page, browserName }) => {
     const blend = await open(page);
-    await expect(blend).toHaveRole("slider");
-    await expect(blend).toHaveAccessibleName("Yours or Offer");
+    // A press leaves no focus, where Tab had put it there too.
+    await says(blend).focus();
     await blend.click({ position: { x: 20, y: 18 } });
-    await expect(blend).not.toBeFocused();
+    await expect(says(blend)).not.toBeFocused();
     await blend.evaluate((e) => { const b = document.createElement("button"); b.id = "before"; e.before(b); b.focus(); });
     await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
-    await expect(blend).toBeFocused();
+    await expect(says(blend)).toBeFocused();
     await expect(blend).toHaveCSS("outline-style", "solid");
-    for (const [key, says] of [["ArrowRight", "5%"], ["Shift+ArrowRight", "6%"], ["End", "Offer"], ["ArrowLeft", "95%"], ["Home", "Yours"]]) {
+    for (const [key, word] of [["ArrowRight", "5%"], ["Shift+ArrowRight", "6%"], ["End", "Offer"], ["ArrowLeft", "95%"], ["Home", "Yours"]]) {
       await page.keyboard.press(key);
-      await expect(blend, key).toHaveAttribute("aria-valuetext", says);
+      await expect(says(blend), key).toHaveAttribute("aria-valuetext", word);
     }
   });
 
@@ -93,9 +95,9 @@ test.describe("under a finger", () => {
   test("a tap goes to the end on its side, and one 4 px above it does too", async ({ page }) => {
     const blend = await open(page), box = await blend.boundingBox();
     await page.touchscreen.tap(box.x + box.width - 30, box.y + 18);
-    await expect(blend).toHaveAttribute("aria-valuetext", "Offer");
+    await expect(says(blend)).toHaveAttribute("aria-valuetext", "Offer");
     await page.touchscreen.tap(box.x + 30, box.y - 3);
-    await expect(blend).toHaveAttribute("aria-valuetext", "Yours");
+    await expect(says(blend)).toHaveAttribute("aria-valuetext", "Yours");
   });
 
   test.describe("with a browser's own touches", () => {
@@ -126,14 +128,14 @@ test.describe("under a finger", () => {
       await finger.move(1, 150, 12);
       await finger.up(1);
       await expect(blend).not.toHaveClass(/sliding/);
-      let says;
-      await expect.poll(async () => (says = await blend.getAttribute("aria-valuetext"))).toMatch(/^[3-9]\d%$/);
+      let left;
+      await expect.poll(async () => (left = await blend.locator(".thumb").textContent())).toMatch(/^[3-9]\d%$/);
       expect(await scrolled()).toBe(before);
       await finger.down(1, box.x + box.width - 40, y);
       await finger.move(1, 4, -160);
       await finger.up(1);
       await expect.poll(scrolled).toBeGreaterThan(before + 60);
-      await expect(blend).toHaveAttribute("aria-valuetext", says);
+      await expect(says(blend)).toHaveAttribute("aria-valuetext", left);
     });
 
     test("it answers a tap and a drag while another finger rests on the page, each once", async ({ page }) => {
@@ -142,11 +144,11 @@ test.describe("under a finger", () => {
       await finger.down(1, 40, 120);
       await finger.down(2, box.x + box.width - 30, y);
       await finger.up(2);
-      await expect(blend).toHaveAttribute("aria-valuetext", "Offer");
+      await expect(says(blend)).toHaveAttribute("aria-valuetext", "Offer");
       await finger.down(2, box.x + box.width - 30, y);
       await finger.move(2, -120, 0);
       await finger.up(2);
-      await expect(blend).toHaveAttribute("aria-valuetext", /^\d+%$/);
+      await expect(says(blend)).toHaveAttribute("aria-valuetext", /^\d+%$/);
       await finger.up(1);
       await expect.poll(() => page.evaluate(() => window.clicks), "no click made of any of it").toBe(0);
     });

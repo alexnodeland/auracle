@@ -25,7 +25,7 @@ function blend(t, { offer = true } = {}) {
     letGo: () => { did.letGo += 1; },
   });
   page.body.appendChild(it.el);
-  const thumb = it.el.children[2];
+  const slider = it.el.children[0], thumb = it.el.children[3];
   it.el.box = { left: LEFT, top: 0, w: WIDE, h: 36 };
   thumb.box = () => ({ left: LEFT + 3 + it.level() * TRAVEL, top: 3, w: THUMB, h: 30 });
   if (offer) it.came();
@@ -36,8 +36,9 @@ function blend(t, { offer = true } = {}) {
     page, it, did,
     down: (x, o) => pointer("pointerdown", x, o), move: (x, o) => pointer("pointermove", x, o), up: (x, o) => pointer("pointerup", x, o), cancel: (o) => pointer("pointercancel", 0, o),
     tap(x, by) { this.down(x, { by }); this.up(x, { by }); },
-    key: (key, more = {}) => page.send("keydown", it.el, { key, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...more }),
-    says: () => [thumb.textContent, it.el.getAttribute("aria-valuetext"), it.el.getAttribute("aria-valuenow"), it.el.dataset.at],
+    key: (key, more = {}) => page.send("keydown", slider, { key, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...more }),
+    reader(v) { slider.value = v; page.send("input", slider); }, // a screen reader's own swipe
+    says: () => [thumb.textContent, slider.getAttribute("aria-valuetext"), slider.value, it.el.dataset.at],
     shown: () => !it.el.classList.contains("hidden"),
     last: () => did.mix.at(-1),
   };
@@ -71,7 +72,7 @@ test("it is there only while there is an offer, and one comes at Yours", (t) => 
   assert.equal(s.shown(), false);
   s.it.came();
   assert.equal(s.shown(), true);
-  assert.deepEqual(s.says(), ["Yours", "Yours", "0.00", "yours"]);
+  assert.deepEqual(s.says(), ["Yours", "Yours", "0", "yours"]);
   assert.equal(s.last(), 0);
   s.it.gone();
   assert.equal(s.shown(), false);
@@ -81,26 +82,33 @@ for (const by of ["mouse", "touch"]) {
   test(`a tap on a side goes to that end, all the way, by ${by}`, (t) => {
     const s = blend(t);
     s.tap(at(0.95), by);
-    assert.deepEqual(s.says(), ["Offer", "Offer", "1.00", "offer"]);
+    assert.deepEqual(s.says(), ["Offer", "Offer", "1", "offer"]);
     assert.equal(s.last(), 1);
     assert.deepEqual(s.did.faces, brightness(1));
     s.tap(at(0.6), by); // on the thumb, or beside it: its side is what counts
     assert.equal(s.last(), 1);
     s.tap(at(0.1), by);
-    assert.deepEqual(s.says(), ["Yours", "Yours", "0.00", "yours"]);
+    assert.deepEqual(s.says(), ["Yours", "Yours", "0", "yours"]);
     assert.equal(s.last(), 0);
   });
 }
 
-test("a mouse is heard as it presses, a finger as it lifts, since it may be starting a scroll", (t) => {
-  const s = blend(t);
-  s.down(at(0.9), { by: "touch" });
-  assert.deepEqual(s.did.mix, []);
-  s.up(at(0.9), { by: "touch" });
-  assert.deepEqual(s.did.mix, [1]);
-  s.down(at(0.1));
-  assert.deepEqual(s.did.mix, [1, 0]);
-});
+for (const by of ["mouse", "touch"]) {
+  test(`it is heard as it is pressed, and once, by ${by}`, (t) => {
+    const s = blend(t);
+    s.down(at(0.9), { by });
+    assert.deepEqual(s.did.mix, [1]);
+    s.up(at(0.9), { by });
+    assert.deepEqual(s.did.mix, [1]);
+    // On the thumb a press may be the start of a drag, so it waits for the lift.
+    s.it.set(0.3);
+    s.did.mix.length = 0;
+    s.down(at(0.4), { by });
+    assert.deepEqual(s.did.mix, []);
+    s.up(at(0.4), { by });
+    assert.deepEqual(s.did.mix, [0]);
+  });
+}
 
 test("a finger that wobbles 9 px as it taps still taps", (t) => {
   const s = blend(t);
@@ -117,16 +125,24 @@ test("a drag takes the thumb from where it is, stops anywhere, and says how much
   assert.equal(s.it.el.classList.contains("sliding"), true);
   assert.equal(s.it.held, true);
   s.move(at(0.1) + 12 + 0.4 * TRAVEL, { by: "touch" });
-  assert.deepEqual(s.says(), ["40%", "40%", "0.40", "between"]);
+  assert.deepEqual(s.says(), ["40%", "40%", "0.4", "between"]);
   s.up(at(0.5), { by: "touch" });
   assert.equal(s.it.level(), 0.4);
   assert.equal(s.it.held, false);
   assert.equal(s.it.el.classList.contains("sliding"), false);
-  // Taken up again anywhere, it goes on from there.
+  // Taken up again by the thumb, it goes on from there.
+  s.down(at(0.5), { by: "touch" });
+  s.move(at(0.5) - 12, { by: "touch" });
+  s.move(at(0.5) - 12 - 0.1 * TRAVEL, { by: "touch" });
+  assert.equal(s.it.level(), 0.3);
+});
+
+test("a drag that begins off the thumb goes on from the end it went to", (t) => {
+  const s = blend(t);
   s.down(at(0.9), { by: "touch" });
   s.move(at(0.9) - 12, { by: "touch" });
-  s.move(at(0.9) - 12 - 0.1 * TRAVEL, { by: "touch" });
-  assert.equal(s.it.level(), 0.3);
+  s.move(at(0.9) - 12 - 0.3 * TRAVEL, { by: "touch" });
+  assert.equal(s.it.level(), 0.7);
 });
 
 test("a drag past an end stops there, and one just short of it is at it", (t) => {
@@ -143,16 +159,20 @@ test("a drag past an end stops there, and one just short of it is at it", (t) =>
   assert.equal(s.last(), 0);
 });
 
-test("a finger that goes up or down on it plays nothing, whether the page scrolls or not", (t) => {
+test("a finger that turns out to be scrolling puts it back where it was", (t) => {
   const s = blend(t);
-  s.down(at(0.9), { by: "touch" });
-  s.move(at(0.9) + 2, { y: 40, by: "touch" });
-  s.move(at(0.9) - 90, { y: 60, by: "touch" });
+  s.it.set(0.4);
+  s.did.mix.length = 0;
+  s.down(at(0.95), { by: "touch" });
+  s.move(at(0.95) + 2, { y: 40, by: "touch" }); // the page scrolls, or has nowhere to
+  assert.deepEqual(s.did.mix, [1, 0.4]);
+  s.move(at(0.95) - 90, { y: 60, by: "touch" });
   s.up(at(0.5), { y: 60, by: "touch" });
-  s.down(at(0.9), { by: "touch" });
-  s.cancel({ by: "touch" });
-  assert.deepEqual(s.did.mix, []);
+  s.down(at(0.95), { by: "touch" });
+  s.cancel({ by: "touch" }); // the browser says so first
+  assert.deepEqual(s.did.mix, [1, 0.4, 1, 0.4]);
   assert.equal(s.did.letGo, 2);
+  assert.equal(s.it.held, false);
 });
 
 test("a press the system takes away leaves it where it was", (t) => {
@@ -185,9 +205,9 @@ test("the last finger down on it has it: the first one's lift does nothing", (t)
   s.down(at(0.1), { id: 1, by: "touch" });
   s.down(at(0.9), { id: 2, by: "touch" });
   s.up(at(0.1), { id: 1, by: "touch" });
-  assert.deepEqual(s.did.mix, []);
+  assert.deepEqual(s.did.mix, [1]);
   s.up(at(0.9), { id: 2, by: "touch" });
-  assert.equal(s.last(), 1);
+  assert.deepEqual(s.did.mix, [1]);
 });
 
 test("its press is taken, so no click of ours follows it and the keyboard stays with the page", (t) => {
@@ -213,6 +233,16 @@ test("arrows step it, finer with ⇧, Home and End are its ends, and any other k
   assert.equal(s.key("n").defaultPrevented, false);
   assert.equal(s.key("ArrowUp", { altKey: true }).defaultPrevented, false, "⌥↑ is the zoom's");
   assert.equal(keyTo("Enter", 0.5), null);
+});
+
+test("a screen reader moves the slider under it, and the switch goes along", (t) => {
+  const s = blend(t);
+  s.reader("0.55");
+  assert.deepEqual(s.says(), ["55%", "55%", "0.55", "between"]);
+  assert.equal(s.last(), 0.55);
+  assert.equal(s.did.moved, 1);
+  s.it.peek(true);
+  assert.equal(s.says()[1], "Offer", "and it says what B plays");
 });
 
 test("B held plays all of the offer and shows it, and let go leaves the thumb where it was", (t) => {
@@ -256,7 +286,7 @@ test("a dial turned at Offer goes back to Yours, and short of the end it stays",
   s.it.set(1);
   s.did.moved = 0;
   s.it.turned();
-  assert.deepEqual(s.says(), ["Yours", "Yours", "0.00", "yours"]);
+  assert.deepEqual(s.says(), ["Yours", "Yours", "0", "yours"]);
   assert.equal(s.last(), 0);
   assert.equal(s.did.moved, 1, "a MIDI knob left up there has to come back down first");
   s.it.set(0.4);
@@ -298,6 +328,7 @@ test("an offer that goes under a finger takes the drag with it", (t) => {
   const s = blend(t);
   s.down(at(0.1));
   s.move(at(0.4));
+  assert.equal(s.it.held, true);
   s.it.gone();
   assert.equal(s.it.held, false);
   assert.equal(s.did.letGo, 1);

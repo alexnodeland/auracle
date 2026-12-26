@@ -71,11 +71,19 @@ export function createBlend(host) {
   const level = () => (peek ? 1 : at);
 
   // ---------- drawn ----------
-  const part = (cls, words = "") => Object.assign(document.createElement("span"), { className: cls, textContent: words });
-  const el = Object.assign(document.createElement("div"), { className: "blend hidden", tabIndex: 0 });
-  const thumb = part("thumb");
-  for (const e of [part("end", "Yours"), part("end", "Offer"), thumb]) el.appendChild(e);
-  for (const [k, v] of Object.entries({ role: "slider", "aria-label": "Yours or Offer", "aria-valuemin": "0", "aria-valuemax": "1", "aria-keyshortcuts": "B" })) el.setAttribute(k, v);
+  // What has the keyboard and speaks is a browser's own slider, under the
+  // capsule and out of the pointer's reach: a screen reader on a touch screen
+  // can move that one, and may not be able to move a `role="slider"`.
+  const make = (tag, more, says = {}) => {
+    const e = Object.assign(document.createElement(tag), more);
+    for (const [k, v] of Object.entries(says)) e.setAttribute(k, v);
+    return e;
+  };
+  const part = (cls, words) => make("span", { className: cls, textContent: words }, { "aria-hidden": "true" });
+  const el = make("div", { className: "blend hidden" });
+  const slider = make("input", { type: "range", min: "0", max: "1", step: String(FINE) }, { "aria-label": "Yours or Offer", "aria-keyshortcuts": "B" });
+  const thumb = part("thumb", "");
+  for (const e of [slider, part("end", "Yours"), part("end", "Offer"), thumb]) el.appendChild(e);
 
   function draw() {
     const now = level(), word = wordAt(now);
@@ -84,8 +92,8 @@ export function createBlend(host) {
     el.style.setProperty("--at", String(now));
     el.dataset.at = now <= 0 ? "yours" : now >= 1 ? "offer" : "between";
     if (thumb.textContent !== word) thumb.textContent = word;
-    el.setAttribute("aria-valuenow", now.toFixed(2));
-    el.setAttribute("aria-valuetext", word);
+    slider.value = String(now);
+    slider.setAttribute("aria-valuetext", word);
     host.drawn(brightness(now));
   }
 
@@ -111,29 +119,32 @@ export function createBlend(host) {
   }
 
   // ---------- a pointer on it ----------
-  // A tap goes to the end on its side; a drag takes the thumb from where it
-  // is. A mouse on the switch goes there as it presses. A finger may be
-  // starting a scroll, so its tap goes as it lifts: here, not on a click,
-  // which a browser doesn't send beside another finger (taps.js; it leaves
-  // this press alone, taken by `preventDefault`). That keeps the keyboard's
-  // focus off it too, so PERFORM's keys go on working. The last pointer to
-  // come down is the one that has it.
+  // Heard as it is pressed (ADR-025): off the thumb, a press goes to the end
+  // on its side. A drag takes the thumb from there; a press on the thumb
+  // waits for one, and let go without it goes to the end on its side too. A
+  // finger that turns out to be scrolling puts it back where it was.
+  //
+  // It listens for no click, which a browser doesn't send beside another
+  // finger, and takes the press (`preventDefault`), so taps.js doesn't make
+  // one. The press leaves the keyboard's focus nowhere on it, so PERFORM's
+  // keys go on working. The last pointer to come down is the one that has it.
   el.addEventListener("pointerdown", (e) => {
     if (e.button || !up) return;
     e.preventDefault();
+    slider.blur();
     el.setPointerCapture(e.pointerId);
-    const box = el.getBoundingClientRect(), on = thumb.getBoundingClientRect(), mouse = e.pointerType === "mouse";
-    press = { id: e.pointerId, mouse, x: e.clientX, y: e.clientY, was: at, end: e.clientX < box.left + box.width / 2 ? 0 : 1, sliding: false, travel: Math.max(1, box.width - on.width - 2 * EDGE_PX) };
+    const box = el.getBoundingClientRect(), on = thumb.getBoundingClientRect();
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, was: at, end: e.clientX < box.left + box.width / 2 ? 0 : 1, sliding: false, travel: Math.max(1, box.width - on.width - 2 * EDGE_PX) };
     host.touched(false);
-    if (mouse && (e.clientX < on.left || e.clientX > on.right)) choose(press.end);
+    if (e.clientX < on.left || e.clientX > on.right) choose(press.end);
     press.from = level();
   });
   el.addEventListener("pointermove", (e) => {
     if (press?.id !== e.pointerId) return;
     if (!press.sliding) {
-      const it = slides(e.clientX - press.x, e.clientY - press.y, press.mouse);
+      const it = slides(e.clientX - press.x, e.clientY - press.y, e.pointerType === "mouse");
       if (it === null) return;
-      if (!it) return void drop();
+      if (!it) return void takeBack();
       press.sliding = true;
       press.x = e.clientX;
     }
@@ -141,25 +152,36 @@ export function createBlend(host) {
     const v = press.from + (e.clientX - press.x) / press.travel;
     choose(v <= SNAP ? 0 : v >= 1 - SNAP ? 1 : v);
   });
-  const lift = (e) => {
-    if (press?.id !== e.pointerId) return;
-    const { sliding, end, was } = press;
+  /** The press was no press: the page scrolled, a call came in, or its
+   *  pointer was lost (one that never ends would hold off every measurement,
+   *  which waits for the hand). */
+  function takeBack() {
+    const { was } = press;
     drop();
-    // Taken away (the page began to scroll, a call came in), it did nothing.
-    if (e.type !== "pointerup") { if (at !== was) choose(was); } else if (!sliding) choose(end);
+    if (at !== was) choose(was);
     draw();
-  };
-  // One whose end never comes (its capture taken) is a press taken away too:
-  // held for ever, it would keep every measurement waiting for the hand.
-  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, lift);
+  }
+  el.addEventListener("pointerup", (e) => {
+    if (press?.id !== e.pointerId) return;
+    const { sliding, end } = press;
+    drop();
+    if (!sliding && at !== end) choose(end);
+    draw();
+  });
+  for (const t of ["pointercancel", "lostpointercapture"]) el.addEventListener(t, (e) => { if (press?.id === e.pointerId) takeBack(); });
 
-  el.addEventListener("keydown", (e) => {
+  // ---------- the keyboard, and a screen reader ----------
+  slider.addEventListener("keydown", (e) => {
     const to = e.altKey || e.ctrlKey || e.metaKey ? null : keyTo(e.key, level(), e.shiftKey);
     if (to === null) return;
     e.preventDefault();
     e.stopPropagation();
     host.touched(true);
     choose(to);
+  });
+  slider.addEventListener("input", () => {
+    host.touched(true);
+    choose(Number(slider.value));
   });
 
   draw();
