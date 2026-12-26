@@ -446,7 +446,7 @@ PATCH's outline of the patch without the selected module, Plan-008 C2b),
 which it held back 15 s on a 16-core M3 Max when it did not. Back in sight, PERFORM gives the player
 back what was theirs (`promote`, to `soon`): a first measurement, a Take's
 (its controls play on the wiring carried over and the ones it lost read
-listening… until it lands) and a control just placed; one asked in the
+listening… while it runs) and a control just placed; one asked in the
 background (a re-check, a pre-warm) stays there. The app opens at PERFORM, so the
 sound it boots with is being measured when the player first goes to PATCH or
 opens another sound; held on the floor, that measurement kept PATCH's cable

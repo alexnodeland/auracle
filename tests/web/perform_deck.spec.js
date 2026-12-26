@@ -328,12 +328,15 @@ test.describe("a phone", () => {
     await expect(line(page), "turned to another zone, its first move comes after it is let go").toHaveText("ideas");
     await touch("touchEnd");
     await expect(line(page)).toHaveText("");
-    // Held again, settled there: what it is doing, as its tooltip says it, the
-    // seconds going down.
+    // Held again, settled there, an arrow key still settling as the finger
+    // comes (the line stayed after it lifted): what it is doing, as its tooltip
+    // says it, which is its zone or that it waits for the hands.
+    await dial(page, "Wander").focus();
+    await page.keyboard.press("ArrowDown");
     await touch("touchStart", wx, wy);
     await touch("touchMove", wx, wy - 4);
-    await expect(line(page)).toHaveText(/^ideas · /);
-    expect(await page.evaluate(() => document.querySelector("#view-perform .pf-wander").title.split("\n").includes(document.querySelector("#view-perform .pf-moves-w").textContent)), "the tooltip says the same").toBe(true);
+    await expect(line(page)).toHaveText(/^(ideas|paused \d+ s$)/);
+    await expect.poll(() => page.evaluate(() => document.querySelector("#view-perform .pf-wander").title.split("\n").includes(document.querySelector("#view-perform .pf-moves-w").textContent)), "the tooltip says the same").toBe(true);
     const whole = () => page.locator(".pf-moves").evaluate((e) => e.scrollWidth <= e.clientWidth);
     expect(await whole()).toBe(true);
     await touch("touchEnd");

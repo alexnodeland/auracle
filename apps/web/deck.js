@@ -262,6 +262,7 @@ export function createDeck(host) {
       // go of Wander under the pointer 450 ms in.
       if (k.spec.kind === "wander") {
         clearTimeout(k.keyTimer);
+        k.keyTimer = null; // or it counts as in the hand ever after
         host.wanderGrab();
       } else host.touchControl();
       sayLine();
