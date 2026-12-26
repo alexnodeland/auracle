@@ -479,7 +479,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **↓ patch** | An EVOLVE card's corner: open its sound in PATCH without picking | open in patch, promote |
 | **⇄ face** | An EVOLVE card's corner, flipped to its circuit: back to its face | wave |
 | **Velocity plays**, **vel** | ARRANGE's row for which control a note's velocity drives, and the tick on that control | TOUCH, velo |
-| *Took B. Not counted, because you hadn’t heard it.* | PERFORM's toast for a TAKE on an offer not yet heard: B is your sound, and nothing is recorded; the twin of *Skipped B. …* | counted as a pick, ignored, discarded |
+| *Took B. Not counted: you hadn’t heard it.* | PERFORM's toast for a TAKE on an offer not yet heard: B is your sound, and nothing is recorded; the twin of *Skipped B. …* | counted as a pick, ignored, discarded |
 | *Still growing an offer. Keep holding Peek to hear it as it lands.* / *Still growing an offer. Take it once it’s in B.* | PERFORM's toast from PEEK (hold B) / TAKE (⇧↵) pressed while B is growing an offer; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
 | *restoring your bank & taste…* (a return) / *listening to 40 sounds: you start as soon as the first 8 land* (a first visit) | The boot veil's line under the tagline: what the wait is, first visit or return | loading, please wait, welcome back |
 | *N more sounds are still arriving.* / *Start picking. N more sounds are still arriving.* | The toast a new session opens with while its pool fills (no warm start owed, nothing restored): on EVOLVE it asks for picks; elsewhere it says how many sounds are still on their way | loading, rendering, please wait |

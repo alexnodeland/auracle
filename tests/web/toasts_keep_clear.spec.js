@@ -185,7 +185,7 @@ for (const size of SIZES) {
       }
       await breed(page, app);
       await pick(page, app);
-      await stands(page, RECEIPT, { upright, side, second, taller: upright || second }, "a pick's receipt while a generation runs");
+      await stands(page, RECEIPT, { upright, side, second, taller: upright }, "a pick's receipt while a generation runs");
       await say(app, LONGEST);
       await stands(page, SAID, { upright, side, second, grows: true }, "a long toast while a generation runs");
       // Its press is still its own.
