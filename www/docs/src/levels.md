@@ -67,13 +67,14 @@ leans along each of Perform’s controls, from the sound in your hands (*it
 leans brighter*). Let go and it goes. **The model view** in **⋯** keeps it up
 until you choose it again or press <kbd>Esc</kbd>. On a tablet, or a phone on
 its side, **MODEL** beside **⋯** does both: held, it shows the view while you
-hold it, and a tap keeps it up. [Reading what it
+hold it, and a tap keeps it up. On a phone held upright, or a small one on its
+side, it’s in **⋯** alone. [Reading what it
 learned](./reading-the-model.md#the-model-view) says what each mark means.
 
 ## ⌘K: find anything
 
 <kbd>⌘K</kbd> (Ctrl K off Apple platforms), or **Find or do anything** in the
-header (on a phone held upright, the first row of **⋯**), opens one list of everything the instrument can do and every sound
+header (on a phone, the first row of **⋯**), opens one list of everything the instrument can do and every sound
 it holds. So does <kbd>?</kbd>, anywhere but over one of Perform’s controls,
 where <kbd>?</kbd> shows what that control does instead.
 
@@ -88,7 +89,7 @@ It lists, in three groups:
 - **THIS PLACE:** what you can do where you are, its pads and buttons: in
   Perform, OFFER, TAKE, PASS, KEEP, BACK, ARRANGE, stage mode and *What does
   BRIGHT do?*; in Patch, ADD MODULE, the camera, the layouts, the locks and
-  NEW PATCH; in Evolve, PLAY and PICK for each card and ANOTHER PAIR.
+  NEW PATCH; in Evolve, PLAY and PICK for each card, and *Another pair*.
 - **ANYWHERE:** the places and their halves; play the sound you’re playing; save or cut the
   sound you’re on; the bank’s previous and next; <kbd>⌘Z</kbd>; the model view; the keys
   bar (the octave, VOL, MIDI, ● REC and every setting in **KEYS ⋯**); your

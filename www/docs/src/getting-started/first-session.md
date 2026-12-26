@@ -119,7 +119,7 @@ under it counts down to the next refit.</figcaption>
    doesn’t tell you enough.
 4. Press <kbd>←</kbd> or <kbd>→</kbd> (or **PICK A**, **PICK B**) for the one
    you’d reach for.
-5. Press **ANOTHER PAIR** (<kbd>N</kbd>) when a pair tells you nothing.
+5. Press **another pair** (<kbd>N</kbd>) when a pair tells you nothing.
 
 Ten or fifteen picks is a good first batch. If neither sound is one you’d
 reach for, pick the nearer one: what the model learns from a pick is a

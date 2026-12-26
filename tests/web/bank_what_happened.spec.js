@@ -84,7 +84,7 @@ for (const [label, viewport, touch] of [["a desk", { width: 1440, height: 900 },
       const gone = g.ids.slice(-2);
       const gen = (g.s.status.generation || 0) + 1;
       await ends(app, g, gone, { gen, stopped: true });
-      await app.toast(`Generation ${gen}, stopped: 1 new sound, 2 replaced.`);
+      await app.toast(`Generation ${gen}, stopped: 1 new, 2 replaced.`);
       await button(page).click();
       await namesInView(page, gone.map(g.names), gen);
     });
@@ -149,7 +149,7 @@ test("the generation that ended while the page was away counts its children, and
   await namesInView(page, gone.map(g.names), gen);
 });
 
-test("a generation that ended while the page was away, with no lineage to count its children from, keeps naming what it replaced", async ({ page, app }) => {
+test("a generation that ended while the page was away, with no lineage to count its children from, says only what it replaced, and its button shows the names", async ({ page, app }) => {
   const g = await held(page, app);
   const gone = g.ids.slice(-2);
   const gen = (g.s.status.generation || 0) + 1;
@@ -159,10 +159,25 @@ test("a generation that ended while the page was away, with no lineage to count 
     status: { ...g.s.status, generation: gen },
     retired: gone,
   });
-  const said = await app.toast(/^The generation that was breeding when you left has ended\./);
-  for (const id of gone) expect(said).toContain(g.names(id));
+  await app.toast("While you were away: 2 sounds replaced.");
   await button(page).click();
   await namesInView(page, gone.map(g.names), gen);
+});
+
+test("a generation whose trim retired only its own children keeps the sentence it had, with the names", async ({ page, app }) => {
+  const g = await held(page, app);
+  const gen = (g.s.status.generation || 0) + 1;
+  const kid = g.ids.at(-1);
+  const event = { generation: gen, kind: "refine", parent_id: g.ids[0], child_id: kid, diff: [], parent_utility: 0.4, child_utility: 0.5 };
+  await app.inject({
+    type: "pool_trimmed", re: g.rid,
+    views: { ...g.s.views, ranked: g.s.ranked.filter((r) => r.id !== kid), lineage: [...(g.s.lineage || []), event] },
+    status: { ...g.s.status, generation: gen },
+    retired: [kid],
+  });
+  const said = await app.toast(/^The generation that was breeding when you left has ended\. It replaced /);
+  expect(said).toContain(g.names(kid));
+  await expect(button(page)).toHaveCount(0);
 });
 
 test.describe("a phone, 375 × 547", () => {
@@ -180,7 +195,7 @@ test.describe("a phone, 375 × 547", () => {
         status: { ...g.s.status, generation: gen },
         born, reasons: [], retired: gone, stopped, bench: null,
       });
-      await app.toast(`Generation ${gen}${stopped ? ", stopped" : ""}: 10 new sounds, 10 replaced.`);
+      await app.toast(`Generation ${gen}${stopped ? ", stopped" : ""}: ${stopped ? "10 new" : "10 new sounds"}, 10 replaced.`);
       const msg = page.locator("#toasts .toast:has(.toast-undo) .toast-msg");
       const lines = await msg.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
       expect(lines, "the message with its button takes more than two lines").toBeLessThanOrEqual(2);

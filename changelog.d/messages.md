@@ -2,7 +2,8 @@
 
 - **A toast stands at the top of the screen, in the place of the sound's
   name,** wherever you are, and the name is back a few seconds later. On a phone
-  on its side, where the places are on that line, it stands just under them.
+  on its side, where the places are on that line, it stands just under them,
+  and on one under 350 px wide on the line below, over the switch alone.
   It used to look for a free spot on each screen, and a small phone has none:
   one that came as you opened the list of sounds lay over its **PRESETS** tab.
 - **▶ and Stop stay beside it.** You can play, and stop what is running, while a

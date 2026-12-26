@@ -527,7 +527,7 @@ test("Esc on the comparison card commits nothing, and its sides are A and B unti
   await page.keyboard.press("ArrowLeft");
   await expect.poll(commits).toBe(before + 1);
   await app.engine((timeout) => expect(page.locator("#toasts .toast-msg").first()).toHaveText(
-    /^Kept .+ as new: [AB] was your edit, and you picked (it|the original \(it learns most from that\))\./,
+    /^Kept .+\. [AB] was your edit, and you picked ([AB]|it)\./,
     { timeout },
   ), { ms: 30_000 });
 });
@@ -563,7 +563,7 @@ test("a landed commit takes the edits' receipts down, and its own is said next",
   await expect(page.locator("#toasts .toast", { hasText: "bypassed" })).toBeVisible({ timeout: 20_000 });
   await page.locator("#improve-check").check();
   await page.locator("#rack-commit").click();
-  await app.engine((timeout) => expect(page.locator("#toasts .toast-msg").first()).toHaveText(/^Kept .+ as new/, { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#toasts .toast-msg").first()).toHaveText(/^Kept /, { timeout }), { ms: 30_000 });
   await expect(page.locator("#toasts .toast", { hasText: "bypassed" })).toHaveCount(0);
   const seen = await app.toastMark();
   await app.quiet(3_000); // as long as it was always watched

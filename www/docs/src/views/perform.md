@@ -571,7 +571,7 @@ get smoother, and one with no tail can’t get closer.
 ### Which way your taste leans
 
 Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
-hold **MODEL** in the header (on a phone held upright, tap **⋯**, then **The
+hold **MODEL** in the header (on a phone held upright, or a small one on its side, tap **⋯**, then **The
 model view**), and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
 it leans to, just outside the ring, and the line under the control says it in
@@ -910,7 +910,7 @@ asks, without stopping the music. Once you have heard B, your answer counts:
 
 Heard means PEEK held, or BLEND past half, for at least a second while notes
 were sounding. An offer you answer without hearing it teaches nothing, and
-the toast says so: a take reads *Took B. Not counted, because you hadn’t heard
+the toast says so: a take reads *Took B. Not counted: you hadn’t heard
 it.*, a pass *Skipped B. Not counted: you hadn’t heard it.*
 
 Each answer can be taken back while its toast is up. A take carries **DON’T

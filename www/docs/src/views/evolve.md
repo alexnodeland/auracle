@@ -11,7 +11,7 @@ bar: **Evolve**, or <kbd>⌥2</kbd>, goes there from anywhere. Zooming from it i
 measured from Perform: <kbd>⌥↑</kbd> goes to Taste, <kbd>⌥↓</kbd> to Patch.
 
 <figure>
-<img src="../img/evolve.webp" alt="Evolve: the question Pick the one you’d reach for, with six pips and a teaching line under it and a small Taste map at its right; two cards, each with its sound’s face large in a well, its name, and PLAY and PICK; ANOTHER PAIR and EVOLVE POOL under them." loading="eager" width="1440" height="900">
+<img src="../img/evolve.webp" alt="Evolve: the question Pick the one you’d reach for, with six pips and a teaching line under it and a small Taste map at its right; two cards, each with its sound’s face large in a well, its name, and PLAY and PICK; the buttons another pair and EVOLVE POOL under them." loading="eager" width="1440" height="900">
 <figcaption><strong>Evolve.</strong> Two sounds and one question. The line
 under it counts down to the next refit; the small map shows the pair among
 every sound.</figcaption>
@@ -26,7 +26,7 @@ every sound.</figcaption>
    in hand in the header.
 3. Press <kbd>←</kbd> or <kbd>→</kbd> (or **PICK A**, **PICK B**) for the one
    you’d reach for.
-4. Press **ANOTHER PAIR** (<kbd>N</kbd>) to deal a new pair without picking.
+4. Press **another pair** (<kbd>N</kbd>) to deal a new pair without picking.
    It records nothing.
 
 Both sides play the same five-second phrase: a held C4, a C5 stab, a C4 and E4
@@ -60,12 +60,12 @@ large one with the browser's bars showing) the faces keep a height of their
 own instead, and on one under about 330 px the foot's last line is a scroll
 away. **⇄ circuit** and **↓ patch** are a row of their own at the top of each
 card's well, over the face rather than on it, and the foot reads one line
-each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
+each: **another pair** beside **EVOLVE POOL**, how the pair was dealt, then
 what each generation did. On a phone on its side what the model guessed comes
-first under **ANOTHER PAIR**, on a screen 313 px tall or more without a
+first under **another pair**, on a screen 313 px tall or more without a
 scroll, with how the pair was dealt under it, and a pick's receipt keeps clear
 of them and of the two buttons. With the keys up the map and the foot
-(**ANOTHER PAIR**, **EVOLVE POOL**, what each generation did) give their room
+(**another pair**, **EVOLVE POOL**, what each generation did) give their room
 to the pair, and come back when the keys go.
 
 On a touch screen, swipe a card up to pick it: the card follows your finger,
@@ -115,14 +115,14 @@ the line says how far it is:
 During a generation or a ⚡ walk the line reads *● it will learn from these 6
 when breeding finishes* instead, because a refit waits for them.
 
-**The forecast.** After each pick, the line beside **ANOTHER PAIR** (under it
+**The forecast.** After each pick, the line beside **another pair** (under it
 on a phone) says what the model guessed before you picked, and how sure it
 was: *it guessed this · 72% · fairly sure*, or *it guessed the other · 62% ·
 leaning*. The words come from one scale: *a hunch*, *leaning*, and *fairly
 sure*. It is the same guess the model view shows on a card before the pick; if
 the model refits while the pair is up, the card’s guess is asked again.
 
-**How the pair was dealt.** Under **ANOTHER PAIR**, or beside it where the
+**How the pair was dealt.** Under **another pair**, or beside it where the
 window has the width, *◇ random pair · a fair test* says that every pair is
 dealt at random from the pool. The model doesn’t choose what you hear, so
 every pick is a fair test of its guess.
@@ -135,7 +135,7 @@ the grammar alone, a guess. It can still be pressed.
 
 ```admonish info collapsible=true title="How it works: the next pair is already waiting"
 While a pair is on the table, the engine deals the one after it and renders
-both its sounds, so a pick or **ANOTHER PAIR** puts it up at once. The pair
+both its sounds, so a pick or **another pair** puts it up at once. The pair
 after that is dealt behind it. Pairs go up in the order they were dealt, so a
 seeded session shows the same pairs in the same order however long each deal
 took.
@@ -165,7 +165,7 @@ because pairs are dealt at random and your pick is held for its seven seconds
 anyway. A sound you cut meanwhile is never put up: that pair is dropped and
 dealt again, and so is one that lost a sound to a generation. A cut changes
 no pair but one holding the sound you cut. After <kbd>⌘Z</kbd>, picking
-again or **ANOTHER PAIR** shows the same pairs, however fast their sounds
+again or **another pair** shows the same pairs, however fast their sounds
 arrived.
 
 Those renders wait behind what you ask for: a sound you open, a ▶ you press,
@@ -176,14 +176,14 @@ engine is breeding (seed 4/10)*.
 
 When fewer than two sounds in the pool are left uncut, there is no pair to
 deal. The cards stay dimmed, with **▶ PLAY**, **PICK A**, **PICK B**,
-**⇄ circuit**, **↓ patch** and **ANOTHER PAIR** off, and say *Nothing to
+**⇄ circuit**, **↓ patch** and **another pair** off, and say *Nothing to
 pair. Fewer than two sounds are left to deal.* They deal again by themselves
 when a cut is taken back or the pool changes.
 
 If the engine can’t deal a pair, the cards stay dimmed with **▶ PLAY**,
 **PICK A**, **PICK B**, **⇄ circuit** and **↓ patch** off, and say
-*Couldn’t deal a pair. ANOTHER PAIR tries again.* **ANOTHER PAIR** (or
-<kbd>N</kbd>) deals again.
+*Couldn’t deal a pair. ANOTHER PAIR tries again.* Press **another pair** (or
+<kbd>N</kbd>) to deal again.
 ```
 
 ```admonish info collapsible=true title="How it works: between refits"
@@ -247,7 +247,7 @@ pool, which lists the replaced sounds by name. It never replaces a sound of the 
 pick you can still take back. Only if it ends in the moment a new pair goes
 up can it replace one of that pair’s sounds, and then the pair stays where
 it is: that card dims, its ▶, ⇄ and ↓ patch go off, and its line reads
-*Replaced in the pool.* A pick or ANOTHER PAIR deals the next pair. A pick on
+*Replaced in the pool.* A pick or **another pair** deals the next one. A pick on
 that pair teaches nothing (the sound is gone, so the engine can't take it),
 says so, and puts up the next pair. [The bank](../bank.md#which-sounds-a-generation-breeds-from-and-replaces)
 has the marks, and [Compare](../bank.md#compare-a-sound-beside-its-seed) shows
@@ -303,7 +303,8 @@ from each walk’s own outcome:
 
 - *Generation 4 changed nothing. Pick more pairs, then retry.*
 - *Generation 4: none of the 3 rated above what it would replace.*
-- a count of each, when the walks differ.
+- *Generation 4: no new sounds, 2 replaced.* when it kept nothing but replaced sounds (a stopped one says *Generation 4, stopped: …*), and
+- a count of each, when the walks differ (*Generation 4: 1 too low, 1 a repeat, 1 unchanged.*).
 
 [Troubleshooting](../troubleshooting.md#evolution-does-nothing) says what to
 do when it keeps happening.

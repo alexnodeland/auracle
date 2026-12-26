@@ -42,9 +42,9 @@
 - **What the model guessed is on the screen after a pick on a phone on its
   side.** *it guessed this · 72% · fairly sure* was the third line under the
   cards, below the edge of an iPhone's screen in Safari, where a swipe on a
-  card picks rather than scrolls. It is now the first line under **ANOTHER
-  PAIR**, with how the pair was dealt under it, and its words no longer push
-  **ANOTHER PAIR** sideways and **PICK** up as they arrive
+  card picks rather than scrolls. It is now the first line under **another
+  pair**, with how the pair was dealt under it, and its words no longer push
+  **another pair** sideways and **PICK** up as they arrive
   (`shell_phone.spec.js`, #529).
 - **EVOLVE POOL's bar says each walk whole on a phone.** Held upright, a phone
   cut it off after a word (*WALK 2 OF 10 rated*), with **STOP** half off the

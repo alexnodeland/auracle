@@ -26,7 +26,7 @@ were last time.
 | <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over the rack in Patch, which they zoom instead |
 | Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on the rack in Patch don't move you |
 | A click or a tap on a place | The same as its key. The bar is at the foot of a window held upright |
-| Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over what you see. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, wherever you are) |
+| Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over what you see. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side, where there is room for it; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, wherever you are) |
 
 They work with a knob or a list focused. A held <kbd>⌥</kbd> shows the model
 view after a moment; a key pressed while it is down (<kbd>⌥↑</kbd>, say) is
@@ -443,7 +443,7 @@ What a key does, a finger does like this:
 | <kbd>Space</kbd> | **▶** in the header, before the sound in hand |
 | <kbd>A</kbd>–<kbd>L</kbd> and the row above | The keybed (on a phone, the keybed’s own button first) |
 | <kbd>⌘K</kbd> | The magnifying glass in the header, or on a phone the first row of **⋯** |
-| Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an Evolve card, a bank row or Taste's map; a tap on **MODEL** keeps it up. On a phone held upright, **The model view** in **⋯** keeps it up |
+| Hold <kbd>⌥</kbd> | Press and hold **MODEL**, or a long press on an Evolve card, a bank row or Taste's map; a tap on **MODEL** keeps it up. On a phone held upright, or a small one on its side, **The model view** in **⋯** keeps it up |
 | <kbd>←</kbd> / <kbd>→</kbd> in Evolve | Swipe card A / B up past a third of its height (or tap its **PICK**) |
 | <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Pinch two fingers on the stage / spread them |
 | <kbd>⌥1</kbd>–<kbd>⌥3</kbd> | A tap on a place in the bar, and on the one you’re at for its other half |

@@ -27,6 +27,10 @@
 // - At every width from 1300 px down to 320, in steps of 20, on a touch screen
 //   with ⚡ running, nothing runs past the line, over another control or is cut,
 //   and the Stop is there.
+// - On a phone what runs with no Stop (a generation before its first child and
+//   after its Stop is pressed, and ⚡ evolve from this in the engine itself) shows
+//   ⚡ in the Stop's place, never an empty box, and as the Stop comes or goes
+//   nothing on the line moves, the slot itself included.
 // - Every control is painted 28 to 36 px, and to a finger answers over 44, its
 //   middle 44 px from the next one's, no area over another's.
 //
@@ -351,6 +355,59 @@ test.describe("every width", () => {
       });
       await expect.poll(wait, `at ${width} px`).toEqual({ width, whole: true, seen: 0, after: true, inside: true });
     }
+  });
+});
+
+for (const { width, height } of SIZES.filter((s) => s.form === "icon")) {
+  test.describe(`a phone, ${width} × ${height}, with no Stop yet`, () => {
+    test.use({ ...TOUCH, viewport: { width, height } });
+
+    test(`at ${width} × ${height} what runs with no Stop shows ⚡ in its place, and nothing on the line moves as the Stop comes or goes`, async ({ page, app }) => {
+      await app.stall("refine");
+      await app.holdRequests("refine_from");
+      await app.boot();
+      const slot = page.locator("#job-slot"), mark = slot.locator(".zap"), stop = page.locator("#job-stop");
+      // The line with what runs on it, its Stop's own box aside, which is there or isn't.
+      const line = async () => {
+        await noToast(page);
+        const { boxes: { "#job-stop": _stop, ...boxes }, wrong } = await page.evaluate(LINE, true);
+        return { boxes, wrong };
+      };
+
+      await goLevel(page, "evolve");
+      await page.locator("#evolve-btn").tap();
+      await expect(mark, "⚡, before the first child").toBeVisible();
+      await expect(stop).toBeHidden();
+      const held = await line();
+      expect(held.wrong).toEqual([]);
+      expect(Object.keys(held.boxes)).toContain("#job-slot");
+      await app.inject({ type: "refine_progress", generation: 1, done: 3, total: 10, eta: 54_000, farm: true });
+      await stopUp(page);
+      await expect(mark, "the Stop alone").toBeHidden();
+      expect(await line(), "with its Stop").toEqual(held);
+      await stop.tap();
+      await expect(mark, "⚡ again, once Stop is pressed").toBeVisible();
+      await expect(stop).toBeHidden();
+      expect(await line(), "after its Stop").toEqual(held);
+    });
+  });
+}
+
+test.describe("a phone, 402 × 725, ⚡ with no crew", () => {
+  test.use({ ...TOUCH, viewport: { width: 402, height: 725 } });
+
+  test("on a phone an ⚡ evolve from this the engine runs itself, which has no Stop, shows ⚡ for as long as it runs", async ({ page, app }) => {
+    await app.holdRequests("refine_from");
+    await app.boot();
+    await goLevel(page, "patch");
+    await app.engine((timeout) => expect(page.locator("#rack-evolve")).toBeEnabled({ timeout }), { ms: 60_000 });
+    await page.locator("#rack-evolve").tap();
+    await expect(page.locator("#job-text")).toHaveText(/^⚡ evolving /);
+    const asked = (await app.sent({ type: "refine_from" })).at(-1);
+    await app.inject({ type: "evolve_started", seedId: asked.id, stoppable: false });
+    await expect(page.locator("#job-slot")).toHaveAttribute("title", /it can’t be stopped/);
+    await expect(page.locator("#job-slot .zap")).toBeVisible();
+    await expect(page.locator("#job-stop")).toBeHidden();
   });
 });
 

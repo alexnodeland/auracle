@@ -40,7 +40,8 @@ title.
 **The model view.** Holding <kbd>⌥</kbd> (Alt) shows it, under the same
 rules; **The model view** in **⋯** is a button whose <kbd>Enter</kbd> or
 <kbd>Space</kbd> keeps it up (`aria-pressed`, and remembered across a reload),
-and so is **MODEL** in the header on a tablet or a phone on its side, and
+and so is **MODEL** in the header on a tablet or a phone on its side (a small
+one has no room for it), and
 <kbd>Esc</kbd> ends it once nothing nearer takes the press. Its
 tag, saying what the model believes and from how many picks, is a status, read
 once as the view comes up. In Patch, the belief line in the subtitle is a
@@ -317,7 +318,8 @@ A toast is in one spot wherever you are: at the top of the screen, beside
 **▶**, in the place of the sound’s name, for four seconds, or seven with an
 undo. The name is back when it goes. It covers no other control, but on a
 phone, for its seconds: held upright it takes the rest of its line, the switch
-and **⋯**, and on its side, where the line holds the places, it stands just
+and **⋯** (on one under 350 px wide it takes the switch’s own line and nothing
+else), and on its side, where the line holds the places, it stands just
 under the line, over what comes first below it (**SHARE**, **KEEP** and
 **BACK** in Perform), and never over Evolve’s **PLAY** and **PICK**. **▶**
 stays in reach beside it, and so does **Stop** while something runs. A press

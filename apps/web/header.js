@@ -31,20 +31,23 @@ const AFTER = ["places", "depth", "keys-toggle", "cmdk-btn", "model-btn", "more-
  *  the rest (style.css); `next`, the first control after them; `end`, the last
  *  one's; the line's `height`; whether it is a phone's (`narrow`), with too
  *  little room before `next` for words to stand in; and whether a toast goes
- *  `under` it, as the stylesheet says (`--stands`). With another screen over the
- *  line (stage mode) its wordmark and its × are the ends. */
+ *  `under` it, or on its `second` row, as the stylesheet says (`--stands`). Where
+ *  it has two rows, the narrowest of all, `next` and `height` are the first's,
+ *  which ▶ is on: the switch, first on the second, begins left of ▶'s end. With
+ *  another screen over the line (stage mode) its wordmark and its × are the
+ *  ends. */
 export function stretch() {
   const box = (id) => { const r = $(id).getBoundingClientRect(); return r.width > 1 ? r : null; };
   const play = box("inhand-play"), name = box("inhand"), slot = box("job-slot"), stop = slot && box("job-stop");
-  const more = box("more-btn"), next = AFTER.map((id) => $("header").contains($(id)) && box(id)).find(Boolean);
-  const { height } = $("header").getBoundingClientRect();
+  const more = box("more-btn"), next = AFTER.map((id) => $("header").contains($(id)) && box(id)).find((r) => r && r.top < play.bottom && r.bottom > play.top);
+  const stands = getComputedStyle($("toasts")).getPropertyValue("--stands").trim();
   const at = {
-    from: play.right + 1, left: name.left, name: name.right, slot, next: next.left, end: more.right, height, narrow: next.left - play.right < NARROW,
+    from: play.right + 1, left: name.left, name: name.right, slot, next: next.left, end: more.right, height: play.top + play.bottom - 2 * $("header").getBoundingClientRect().top, narrow: next.left - play.right < NARROW,
     stop: stop && { left: stop.left - 4, right: slot.right },
-    under: getComputedStyle($("toasts")).getPropertyValue("--stands").trim() === "under",
+    under: stands === "under", second: stands === "second",
   };
   const leave = document.querySelector(".st-leave")?.getBoundingClientRect();
-  if (leave) Object.assign(at, { from: document.querySelector(".st-brand").getBoundingClientRect().right, slot: null, stop: null, next: leave.left, end: leave.left - 8, under: false });
+  if (leave) Object.assign(at, { from: document.querySelector(".st-brand").getBoundingClientRect().right, slot: null, stop: null, next: leave.left, end: leave.left - 8, under: false, second: false });
   return at;
 }
 

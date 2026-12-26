@@ -78,7 +78,7 @@ narrow where it has less. See [a sound’s face](./faces.md).
 ### Fair-test picks
 
 The pairs dealt at random, which is every pair Evolve and Patch deal you; the
-line beside **ANOTHER PAIR** says so (*◇ random pair · a fair test*).
+line beside **another pair** says so (*◇ random pair · a fair test*).
 In Learning the model is graded on them apart, as *the number to trust*,
 because you didn’t choose them.
 
@@ -120,7 +120,8 @@ space](./levels.md#k-find-anything)), and **⋯**. The sound’s name opens its
 sheet: your stars for it, and **Save**. **⋯** says where you are and
 holds what belongs there: **Find or do anything**, **The model view**, the
 film of it once it’s out, and [**Taught**](#taught). On a tablet, and
-on a phone on its side, **MODEL** is a button of its own beside **⋯**, and on
+on a phone on its side, **MODEL** is a button of its own beside **⋯** (a small
+phone has no room for it, so it stays in **⋯**), and on
 a window under 1080 px wide there is no wordmark and the lamp is on the corner
 of the sound’s face. Under 1000 px the bank’s button comes first (on a phone
 held upright, at the foot).
@@ -132,7 +133,8 @@ sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*), ⚡ ev
 from this, or a refit, with **Stop** at its end where the job can be stopped.
 A line along its foot fills as a generation’s walks come back, and the amber
 lamp is lit exactly while long work runs. Where the header has less room it
-shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone **Stop** alone; a
+shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone **Stop** alone, or ⚡ in its
+place while there is no **Stop**; a
 refit, a file or an edit you kept is the lit lamp alone there. The sheet that
 opens from the sound’s name says the job’s words and what it is, at every
 size. **EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ in Patch,
@@ -242,7 +244,7 @@ palette](./views/perform.md#the-palette).
 ### Pair
 
 The two sounds you pick between, A and B. Evolve deals them, and so does the
-TEACH strip in Patch. **ANOTHER PAIR** deals a new one without picking.
+TEACH strip in Patch. Press **another pair** for a new one without picking.
 
 ### Patch, sound, preset
 

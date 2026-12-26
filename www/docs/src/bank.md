@@ -164,7 +164,7 @@ never lost to one.
 ## What the model thinks of each: hold ⌥
 
 Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
-hold **MODEL** in the header (on a phone held upright, tap **⋯**, then **The
+hold **MODEL** in the header (on a phone held upright, or a small one on its side, tap **⋯**, then **The
 model view**), and the bank shows [the model
 view](./reading-the-model.md#the-model-view):
 

@@ -28,5 +28,5 @@
   generation that ends in the instant a new pair goes up can still replace
   one of its sounds, and then the pair stays: the replaced sound's card says
   so and its ▶ goes off, and your next pick (which can't teach anything about
-  a sound that's gone, and says so) or **ANOTHER PAIR** puts up the next
+  a sound that's gone, and says so) or **another pair** puts up the next
   pair.

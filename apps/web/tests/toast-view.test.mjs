@@ -126,6 +126,21 @@ test("on a phone held upright a toast has the name's room, or the line to its en
   assert.deepEqual(over(PHONE_RUNS), [["job", 218, null], ["line", 363, 222]]);
 });
 
+test("on the narrowest of phones a toast has the switch's own row, whatever runs, and the line to its end over a sheet", (t) => {
+  const NARROWEST = { ...PHONE_RUNS, from: 48, left: 12, name: 203, slot: { left: 211, right: 263 }, stop: { left: 207, right: 263 }, next: 272, end: 308, height: 48, second: true };
+  assert.deepEqual(placesOn(NARROWEST), [{ over: "under", from: 12, to: 308, least: 296, tight: true }]);
+  // Its action at its end at 349 px too, where the row is wider than what is
+  // tight elsewhere: beside it on one line the words took three in Safari.
+  assert.deepEqual(placesOn({ ...NARROWEST, end: 337 }).map((p) => [p.to - p.from, p.tight]), [[325, true]]);
+  // Longer than it holds: it grows there, and goes nowhere else.
+  const v = setup(t, { line: NARROWEST, tall: () => 80 });
+  v.note("Picked Glass Pad over Round Swell.");
+  assert.deepEqual([v.stands(), v.lane.dataset.said, v.header.dataset.said], [[12, 308], "under", undefined]);
+  v.page.body.classList.add("bank-open");
+  v.page.changed();
+  assert.deepEqual([v.stands(), v.over().said], [[56, 308], "line"]);
+});
+
 test("the first place that holds a toast's words within the line's height has it; the last holds what none does", async (t) => {
   // 100 letters at 2 px a letter to a line, 20 px a line.
   const v = setup(t, { line: PHONE, tall: (w) => 20 * Math.ceil(800 / w) });
