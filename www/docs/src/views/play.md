@@ -1,37 +1,37 @@
-# PATCH: the patch, opened up
+# Patch: the patch, opened up
 
-<p class="lede">PATCH opens one sound as its whole patch: every module, cable,
+<p class="lede">Patch opens one sound as its whole patch: every module, cable,
 and knob, in signal order, live while you change it. Use it to hear a sound
 properly, change it, and aim the next breeding at it.</p>
 
 <!-- film:view-patch --><!-- /film:view-patch -->
 
-PATCH is [the level](../levels.md) zoomed in from PERFORM (**Patch** on
-Perform’s switch, <kbd>⌥↓</kbd>, or <kbd>⌥1</kbd> once more): it shows the sound
+Patch is Perform’s other half, [zoomed in](../levels.md) (**Patch** on
+the switch, <kbd>⌥↓</kbd>, or <kbd>⌥1</kbd> once more): it shows the sound
 you’re playing as its patch, every knob at its true position, on a rounded
 canvas: the well. Sound flows left to right, from the sources to the amp, out
 through **OUT** into the sound’s [face](../faces.md). It runs live the whole
 time: turn a knob and you hear it on the next note you play.
 
 <figure>
-<img src="../img/play.webp" alt="PATCH: the bank on the left, the patch's head (its name and how many modules and modulators it has) above the well, the modules in signal order across the well, zoomed in, with a map of the whole patch in its corner, and the keybed docked below." loading="eager" width="1440" height="900">
-<figcaption><strong>PATCH.</strong> The bank on the left, the head and the
+<img src="../img/play.webp" alt="Patch: the bank on the left, the patch's head (its name and how many modules and modulators it has) above the well, the modules in signal order across the well, zoomed in, with a map of the whole patch in its corner, and the keybed docked below." loading="eager" width="1440" height="900">
+<figcaption><strong>Patch.</strong> The bank on the left, the head and the
 well in the middle, the keybed below. Everything here is live while you edit
 it.</figcaption>
 </figure>
 
 ## Open a sound and change it
 
-1. At PATCH, click a row in the [bank](../bank.md). It opens here as the sound
-   you’re playing (a row opens its sound at whichever level you’re at).
+1. In Patch, click a row in the [bank](../bank.md). It opens here as the sound
+   you’re playing (a row opens its sound wherever you are).
 2. Play it from the keybed. Hold a chord, or run the arpeggiator.
 3. Drag a knob, and hear it change.
 4. Press **KEEP AS NEW** in the edit bar to add your edit to the pool as a new
    sound. The original stays as it was, and the new sound is safe until it has
    been in a pick ([the bank](../bank.md#a-sound-you-keep-as-new-is-safe-until-its-been-in-a-pick)).
 
-You can also open a sound with **↓ PATCH** on either side of a pair in
-[EVOLVE](./evolve.md), or by clicking a sound on the [TASTE map](./taste.md#a-sounds-card).
+You can also open a sound with **↓ patch** on either side of a pair in
+[Evolve](./evolve.md), or by clicking a sound on the [Taste map](./taste.md#a-sounds-card).
 
 ## The head
 
@@ -39,7 +39,7 @@ You can also open a sound with **↓ PATCH** on either side of a pair in
 preset's category, as it was made. A bred or edited sound has none, and a
 patch started from nothing says *PATCH · FROM NOTHING*.
 
-**The name,** at the level's size, *(edited)* once you have changed it (on a
+**The name,** large, *(edited)* once you have changed it (on a
 phone on its side the edit bar beside it says that alone).
 
 **The subtitle** counts what the rack is made of: *4 modules · 1 modulator, in
@@ -71,7 +71,7 @@ opened** brings it back.
 name on a phone), and pressing it does the step it names:
 
 - *Teach it your taste: 6 quick picks ▸* before your first pick, and *3 more
-  picks and it refits ▸* until the first refit, both taking you to EVOLVE.
+  picks and it refits ▸* until the first refit, both taking you to Evolve.
   While a pair is dealt here they leave the count to **TEACH** at the well's
   foot ([TEACH](#teach)) and say nothing;
 - *It’s learned something. Breed a generation ▸* once it has;
@@ -141,13 +141,12 @@ its latest render (an edit shows once its render lands), the same face as the
 sound in hand in the header. It is never an estimate. A click on it plays
 the standard phrase, as <kbd>Space</kbd> does. Pressed while an edit is still on
 its way, it wears a dotted amber ring and plays once the edit lands; press it
-again to take that back. Space plays the same phrase from PERFORM and EVOLVE,
+again to take that back. Space plays the same phrase from Perform and Evolve,
 and waits the same way: *▶ waiting for the edit…* stands in for the name in
 the header until it lands (on a phone, the ring alone). While you play, what you hear is drawn over the
 face, and fades when the sound stops ([while you play
-it](../faces.md#while-you-play-it)). Coming to PATCH from another level, the
-face flies here from where that level drew it (or fades in, from a level that
-doesn’t draw it). A sound opened from the bank while you’re here flies from
+it](../faces.md#while-you-play-it)). As you come to Patch, the
+face flies here from where it was drawn (or fades in, where it wasn’t). A sound opened from the bank while you’re here flies from
 its row to the sound in hand in the header, and OUT shows its face once
 the rack is that patch.
 
@@ -158,8 +157,8 @@ the [structure menu](../rack.md#the--menu) would leave it (a processor
 bypassed, a source's socket left empty, a modulator unplugged) and takes its
 face. It takes a moment (about three seconds after a fresh open on a fast
 machine), and nothing is drawn until it lands: it waits for work you asked
-for, the model's guess and cable levels, and PERFORM's measurement of the
-sound it plays, but goes before the bank's faces and PERFORM's background
+for, the model's guess and cable levels, and Perform's measurement of the
+sound it plays, but goes before the bank's faces and Perform's background
 re-checks. Once measured, the same module on the same patch comes back at
 once. A knob of that module leaves it as it is (the patch without it is
 unchanged); any other edit takes it away until the patch is measured again. When the patch would be
@@ -178,7 +177,7 @@ arrive (*a*, *b*, or *carrier* and *mod*). A modulation cable is dashed amber,
 pulses at its modulator's rate (up to three times a second; faster, or from an
 envelope, it holds still), and says how far and how fast it moves the
 knob, *depth 25% · 0.51 Hz*: the module's mod depth and the modulator's rate as
-they sound now, **PERFORM**'s moves and **SYNC** included. A module's modulation input nothing is plugged into is
+they sound now, **Perform**'s moves and **SYNC** included. A module's modulation input nothing is plugged into is
 drawn faintly under it until you point at the module. [Cables and their
 levels](../rack.md#reading-it).
 AUDIO IN modules that read the same input show it as one stream fanning out
@@ -279,11 +278,11 @@ there, and **FIT** frames the patch between the two.
   *empty* and makes no sound.
 - **The readout:** the module under the pointer, or the selected one, by
   name, with its setting and what it does in one sentence. Where
-  [PERFORM](./perform.md)'s named controls turn its knobs, it says which, as
-  PERFORM measured them: for the knob under the pointer (or the one the
+  [Perform](./perform.md)'s named controls turn its knobs, it says which, as
+  Perform measured them: for the knob under the pointer (or the one the
   keyboard is on) *BRIGHT and SPACE turn this cutoff*, and for the module
-  *BRIGHT turns its cutoff and res; SPACE turns its decay*. PERFORM measures
-  the sound it plays, so a sound opened here that PERFORM hasn't measured yet
+  *BRIGHT turns its cutoff and res; SPACE turns its decay*. Perform measures
+  the sound it plays, so a sound opened here that Perform hasn't measured yet
   says nothing of it. Pointed at in the
   catalog, a module's longer description opens over the well's bottom edge:
   its ports, what it arrives set to, and what is heard, and, while you hold
@@ -306,14 +305,14 @@ size, trigger, and freeze) and brings it into its corner of the well, tracing
 the output while you play. It steps out of the way of any module it would
 cover.
 
-## The model view in PATCH
+## The model view in Patch
 
 Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
-hold **MODEL** in the header, and PATCH shows what the model believes about
+hold **MODEL** in the header, and Patch shows what the model believes about
 the patch; let go and the canvas is exactly as it was. Tap **MODEL**, or
 choose **The model view** in the header’s **⋯**, to keep it up: that is how it
 stays on while you work, and it is still up after a reload. A tap again ends
-it, and so does <kbd>Esc</kbd> once nothing nearer is waiting for it: in PATCH
+it, and so does <kbd>Esc</kbd> once nothing nearer is waiting for it: in Patch
 a press first walks out one thing (a menu, a module in hand, the guess for a
 place, the selected module, the catalog), and the view stays. A finger held on
 a module opens its menu, as before. Nothing here is shown at rest, and every
@@ -390,7 +389,7 @@ to read: the guess itself is what <kbd>Enter</kbd> adds.
 
 ## The catalog
 
-**ADD MODULE** (or <kbd>/</kbd> from anywhere in PATCH) opens the catalog over
+**ADD MODULE** (or <kbd>/</kbd> from anywhere in Patch) opens the catalog over
 the well's left: its search (*grit*, *vowel*), what is set aside, what is in
 this patch, then every module by group, each with what it does to a signal and
 its cables. **×** or <kbd>Esc</kbd> closes it. While it is open the patch is
@@ -398,13 +397,13 @@ fitted beside it. Hold <kbd>⌥</kbd> (the model view), or press **model**, to
 see which way your taste leans on each module: its bar in the list, a line in
 its description, and in the card that stands beside the catalog while the
 keyboard walks it. At rest they leave it out. On the canvas the same view
-tints each module's edge ([the model view in PATCH](#the-model-view-in-patch)).
+tints each module's edge ([the model view in Patch](#the-model-view-in-patch)).
 [Wiring and the catalog](../wiring.md) has the rest.
 
 ## TEACH
 
-**TEACH ▸** at the well's foot opens the same pair EVOLVE deals, over the
-well, so you can pick without leaving PATCH. Until the first refit it counts
+**TEACH ▸** at the well's foot opens the same pair Evolve deals, over the
+well, so you can pick without leaving Patch. Until the first refit it counts
 the picks still to go (*TEACH · 3 PICKS ▸*); the head's next step leaves that
 count to it. **▶ A** and **▶ B** put each sound under your keys, and then
 **PICK A**, **PICK B**, or **↻** for another pair; **← BACK** returns to the
@@ -412,10 +411,10 @@ sound you were playing. **×** or <kbd>Esc</kbd> folds it.
 
 ## First steps
 
-The first time, PATCH's own first steps show one at a time in the pill under
+The first time, Patch's own first steps show one at a time in the pill under
 the well: play it (a key, or the face at OUT; already done if you have played),
 drag a knob, lock what you love, ⚡ EVOLVE FROM THIS. Each ticks off when you
-do it; **×** stops showing PATCH's steps, and PERFORM's still show there (and
+do it; **×** stops showing Patch's steps, and Perform's still show there (and
 the other way round).
 
 ## On a touch screen
@@ -488,7 +487,7 @@ also ends it.
 
 ## In ⌘K
 
-At PATCH, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL,
+In Patch, [⌘K’s list](../levels.md#k-find-anything) starts with THIS PLACE,
 each with its key where it has one: *Add a module* (<kbd>/</kbd>), *How the
 catalog works* (its walkthrough), *How to read this patch*, *⚡ Evolve from this* and the three locks of its ▾ (*Lock
 knobs*, *Lock wiring*, *Clear locks*), *Keep as new* and *Undo to as opened*
@@ -502,7 +501,7 @@ module* (<kbd>Home</kbd>) and *The last module, at OUT* (<kbd>End</kbd>),
 patch* (or *Clear the patch* and *Back to* the sound you started from, in a
 new patch).
 
-## The three things PATCH is for
+## The three things Patch is for
 
 ### Hearing a sound properly
 
@@ -539,5 +538,5 @@ EVOLVE FROM THIS. You get variations that differ only where you allowed them to.
 - [Rewire it](../wiring.md) from the catalog.
 - Hold <kbd>⌥</kbd>, and see which modules your taste leans toward and what
   the model makes of the patch.
-- Open the sound in [PERFORM](./perform.md), and play it with the named
+- Open the sound in [Perform](./perform.md), and play it with the named
   controls.

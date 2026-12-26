@@ -11,7 +11,7 @@ auracle.alexnodeland.com serves. Rules for the whole repo are in
 
 | Reader wants | Lives in |
 | --- | --- |
-| What the instrument does, view by view | `docs/src/views/`: `perform.md`, `play.md` (PATCH), `evolve.md`, `taste.md` |
+| What the instrument does, view by view | `docs/src/views/`: `perform.md`, `play.md` (Patch), `evolve.md`, `taste.md` |
 | How to do a thing | `docs/src/getting-started/`, `docs/src/*.md` |
 | How it works, the model, the search, the math | `reference/src/` |
 | Why it is built this way (user-facing) | `reference/src/design/decisions.md` |
@@ -39,11 +39,14 @@ auracle.alexnodeland.com serves. Rules for the whole repo are in
   - the line, "A synthesizer that grows toward you", with its descriptor;
   - the character and the tone;
   - the word table, with sound for what you hear and patch for how it's built;
+  - the places' names in sentence case (Perform, Patch, Evolve, Taste,
+    Learning), and *places*, not levels;
   - American spelling and no em dashes;
   - the spoken voice for the films.
 
-  `make dev-check` and CI fail when a file's count of banned words, em dashes
-  or British spellings moves from `brand/voice-baseline.json`
+  `make dev-check` and CI fail when a file's count of banned words, em dashes,
+  British spellings or places' names in capitals moves from
+  `brand/voice-baseline.json`
   (`www/checkwords.py`): a sweep lowers it in the same change with
   `python3 www/checkwords.py --update`.
   The check also reads the app's words the engine writes (its `engine`

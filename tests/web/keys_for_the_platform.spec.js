@@ -45,7 +45,7 @@ async function listKeys(page, keys) {
   await page.keyboard.press("Control+k");
   await expect(page.locator("#cmdk")).toBeVisible();
   await expect(keysOf(page, "Take back your last pick or cut")).toHaveText(keys.z);
-  await expect(keysOf(page, "PATCH: what the sound is made of")).toHaveText(keys.patch);
+  await expect(keysOf(page, "Patch: what the sound is made of")).toHaveText(keys.patch);
   await expect(keysOf(page, "Take the offer in B")).toHaveText(keys.take);
   await page.keyboard.press("Escape");
   await goLevel(page, "patch");

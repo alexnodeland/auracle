@@ -1,7 +1,7 @@
 ### Fixed: the same random seed deals the same pairs on any machine
 
 - **A random seed in the address deals the same pairs however fast its pool
-  fills.** EVOLVE hands you a pair once eight sounds have arrived and fills
+  fills.** Evolve hands you a pair once eight sounds have arrived and fills
   the rest of the pool while you pick. Each pair is dealt at once from the
   sounds that have arrived, so a pick never waits for more, but that
   meant the same random seed (`?seed=`) dealt other pairs on a faster
@@ -20,16 +20,16 @@
   sound used to change every pair dealt after it, even pairs of other
   sounds. Now only a pair holding the cut sound is dealt again, and it comes
   out the same whether you cut before the pair was dealt or after.
-- **ANOTHER PAIR after ⌘Z shows the same pairs however fast the sounds
-  arrived.** After you took a pick back and pressed ANOTHER PAIR, the pair
+- **Asking for another pair after ⌘Z shows the same pairs however fast the
+  sounds arrived.** After you took a pick back and pressed **another pair**, the pair
   you had picked could come back right after the next one, or not,
   depending on how soon that one’s sounds had rendered. Now it never does,
   as when you pick again (`deal.test.mjs`).
 
-### Fixed: EVOLVE says when it couldn’t deal a pair
+### Fixed: Evolve says when it couldn’t deal a pair
 
-- **When the engine can’t deal a pair, EVOLVE says so and waits for ANOTHER
-  PAIR.** It used to turn **▶ PLAY**, **PICK A**, **PICK B** and the cards’
+- **When the engine can’t deal a pair, Evolve says so and waits for you to ask
+  for another pair.** It used to turn **▶ PLAY**, **PICK A**, **PICK B** and the cards’
   corners back on with no pair behind them. Now they stay off, the cards say
-  *Couldn’t deal a pair. ANOTHER PAIR tries again.*, and **ANOTHER PAIR** (or
+  *Couldn’t deal a pair. ANOTHER PAIR tries again.*, and **another pair** (or
   N) deals again (`evolve_seeded_deals.spec.js`, `deal.test.mjs`).

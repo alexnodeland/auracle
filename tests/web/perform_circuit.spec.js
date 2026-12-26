@@ -78,7 +78,7 @@ test("under the arp a knob turned under a held note keeps velocity's pointer", a
   const ghostPct = () => page.evaluate(() => {
     const g = document.querySelector('#rack-svg g[data-addr="node#cut"]');
     const t = g && g.classList.contains("performed") && g.querySelector(".knob-ghost > title");
-    const m = t && /Playing at (\d+)% in PERFORM \(velocity\)/.exec(t.textContent);
+    const m = t && /Playing at (\d+)% in Perform \(velocity\)/.exec(t.textContent);
     return m ? Number(m[1]) : null;
   });
   await expect.poll(ghostPct, { timeout: 5_000 }).not.toBeNull();

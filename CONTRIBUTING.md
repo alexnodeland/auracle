@@ -151,8 +151,9 @@ Every change must pass `make check`:
 4. The tooling's own checks (`make dev-check`): the agent docs' links and
    frontmatter, every constant the books quote by name still existing in the
    code (`www/checknames.py`), the color tokens (`www/brand/tokens.py`), the
-   voice (`www/checkwords.py`: no file's count of banned words, em dashes or
-   British spellings above `www/brand/voice-baseline.json`), the Claude Code
+   voice (`www/checkwords.py`: no file's count of banned words, em dashes,
+   British spellings or places' names in capitals above
+   `www/brand/voice-baseline.json`), the Claude Code
    hooks against the inputs they must block and pass, the syntax of every
    film tool, and the saved Claude Code workflows run dry on stubbed agents
    with the operator scripts' tests (`dev-ops`: `scripts/ops/`)

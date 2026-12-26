@@ -890,8 +890,7 @@ kbd {
 .shot-tab {
   font-family: var(--font-silk);
   font-size: var(--t-value);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--silk-dim);
   background: linear-gradient(180deg, var(--panel-hi), var(--panel));
   border: 1px solid var(--hairline);
@@ -906,7 +905,7 @@ kbd {
    of them ran 5 px past it); on a phone they are tighter, and the six wrap
    onto as many rows as they need. */
 @media (max-width: 480px) {
-  .shot-tab { padding: var(--s2) var(--s3); letter-spacing: 0.1em; }
+  .shot-tab { padding: var(--s2) var(--s3); }
 }
 
 .shot-pane { max-width: var(--wide); margin: 0 auto; }

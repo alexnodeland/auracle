@@ -1,6 +1,6 @@
-### Fixed: PERFORM's controls name their knobs in words, and a drag draws no focus ring
+### Fixed: Perform's controls name their knobs in words, and a drag draws no focus ring
 
-- **The line under each PERFORM control names the knobs it turns as PATCH
+- **The line under each Perform control names the knobs it turns as Patch
   does, from the moment a sound opens.** For about a render after you opened
   a sound, and often until it had been measured again seconds later, the
   line read the knobs' short codes, sometimes twice (*cut · cut +1*,

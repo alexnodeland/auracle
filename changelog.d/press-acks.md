@@ -1,7 +1,7 @@
 ### Fixed: every press shows it was taken, and a ▶ you waited on starts as its sound arrives
 
-- **A ▶ pressed before its sound is ready says so.** On a pair in EVOLVE,
-  a sound's card in TASTE and a style in LEARNING, a ▶ pressed while its
+- **A ▶ pressed before its sound is ready says so.** On a pair in Evolve,
+  a sound's card in Taste and a style in Learning, a ▶ pressed while its
   sound was still rendering looked the same before and after the press.
   It now wears the bank's dotted amber ring from the press until it plays.
 - **A ▶ you waited on starts the moment its sound arrives.** It used to

@@ -96,7 +96,7 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   await expect(page.locator("#guide .pf-step.now")).toContainText("Press OFFER");
   // An offer asked for: step 4, the zoom out to TASTE, done by going there.
   await page.locator("[data-pad]", { hasText: /^Offer$/ }).click();
-  await expect(page.locator("#guide .pf-step.now")).toContainText(/^Press (⌥|Alt) ?↑ to zoom out to TASTE/);
+  await expect(page.locator("#guide .pf-step.now")).toContainText(/^Press (⌥|Alt) ?↑ to zoom out to Taste/);
   await expect(page.locator("#guide .pips i.done")).toHaveCount(3);
   // Gone there by the rail, not ⌥↑: ⌥ held past the model view's hold
   // (which a loaded runner can stretch between ⌥'s keydown and ↑'s) shows the
@@ -195,7 +195,7 @@ test("on a sound none of the controls reach, the pill leaves the turn out, and o
   // The other three (by the rail to TASTE, as the walk above goes): the
   // four shown are done, and the closing line is said.
   await page.locator("[data-pad]", { hasText: /^Offer$/ }).click();
-  await expect(now).toContainText(/^Press (⌥|Alt) ?↑ to zoom out to TASTE/);
+  await expect(now).toContainText(/^Press (⌥|Alt) ?↑ to zoom out to Taste/);
   await goLevel(page, "taste");
   await goLevel(page, "perform");
   await expect(now).toContainText(/^Hold (⌥|Alt) to see what the model believes/);

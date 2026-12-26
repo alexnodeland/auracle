@@ -24,7 +24,7 @@
   they are (`a_sound_up_at_once_is_never_called_slow`).
 - **On a sound you haven't played yet, WARMTH now turns at once, and HAZE waits
   until the sound has been measured.** Both are extra controls you can place in
-  PERFORM. A control turns early only when Auracle's guess at what it does is
+  Perform. A control turns early only when Auracle's guess at what it does is
   right often enough, and on the new sounds it is for WARMTH and just misses
   for HAZE.
 - **On an older laptop, your first visit takes about half a second longer to be

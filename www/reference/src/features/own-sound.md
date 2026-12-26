@@ -159,7 +159,7 @@ are ranked by
 
 $$d(x) \;=\; \Big(\sum_{j \in O} \big(z_j(x) - z^*_j\big)^2\Big)^{1/2},$$
 
-where $O$ is the set of measured coordinates and $z^*$ the file's. TASTE's map
+where $O$ is the set of measured coordinates and $z^*$ the file's. Taste's map
 is a projection of this same Euclidean space (PCA over standardized φ), so near
 means what the map draws as near, without the projection's loss. The app had no
 nearest sounds before this, so there was no other metric to match. The presets
@@ -328,7 +328,7 @@ engine does not do, the maintainer decided the card's behavior (Plan-005 task
 - **Nearest, and the map, are of other sounds.** The prototype ranks presets
   by its 40-band face and places the recording on a map of the 62 presets.
   The engine ranks pool members and presets, separately, over the five
-  coordinates, and places it on TASTE's map of the pool and what you have
+  coordinates, and places it on Taste's map of the pool and what you have
   heard. The face itself is the page's to draw from the decoded file, as for
   any render.
 

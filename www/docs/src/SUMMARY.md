@@ -9,12 +9,12 @@
 
 # The instrument
 
-- [One space: the levels](./levels.md)
-- [PERFORM](./views/perform.md)
-- [PATCH](./views/play.md)
-- [EVOLVE](./views/evolve.md)
-- [TASTE](./views/taste.md)
-- [LEARNING](./views/learning.md)
+- [One space: three places](./levels.md)
+- [Perform](./views/perform.md)
+- [Patch](./views/play.md)
+- [Evolve](./views/evolve.md)
+- [Taste](./views/taste.md)
+- [Learning](./views/learning.md)
 - [The bank](./bank.md)
 - [A sound’s face](./faces.md)
 - [Reading and editing the rack](./rack.md)

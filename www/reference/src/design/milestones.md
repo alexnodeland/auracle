@@ -50,8 +50,8 @@ All modes are emitters into the same
 radio, sequenced by signal quality rather than by effort.
 
 1. **Duel stream and workbench: shipped.** The core loop is A/B pairs in
-   **EVOLVE**; candidates land on the workbench in **PATCH**, where stars, free
-   play, hand edits, locks, and downloads happen. **TASTE** and **LEARNING**
+   **Evolve**; candidates land on the workbench in **Patch**, where stars, free
+   play, hand edits, locks, and downloads happen. **Taste** and **Learning**
    are the model reporting on itself: the map, with each pick drawn as the
    direction it taught; the styles and their coefficients with credible
    intervals; and its forecasts, scored.
