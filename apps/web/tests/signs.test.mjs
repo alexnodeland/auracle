@@ -15,7 +15,7 @@ const read = (f) => readFileSync(new URL(f, ROOT), "utf8");
 const SHEETS = ["apps/web/style.css", "www/landing/style.css", "www/theme/fonts/fonts.css"];
 /** Signs that have an emoji and are drawn plain all the same, in all three
  *  lists: looked at in Safari on iOS 27.2 (iPhone 14 Pro Max, simulated). */
-const PLAIN = "▶★☆✎⚠↗↔☐";
+const PLAIN = "▶⚠↗↔";
 const OURS = [...(/^SIGNS = \{(.*)\}$/m.exec(read("www/brand/signs.py"))?.[1] ?? "").matchAll(/"(\P{ASCII})":/gu)].map((m) => m[1]);
 
 test("every sign typed that has an emoji is in our font, or known to be drawn plain", () => {
@@ -24,7 +24,7 @@ test("every sign typed that has an emoji is in our font, or known to be drawn pl
   assert.ok(files.length > 60, `${files.length} files read`);
   const ok = new Set([...PLAIN, ...OURS, "©"]); // © is a letter of every face's own
   const typed = files.flatMap((f) => read(f).split("\n").flatMap((line, i) =>
-    [...line.matchAll(/\p{Extended_Pictographic}/gu)].filter(([c]) => !ok.has(c)).map(([c]) => `${f}:${i + 1} ${c}`)));
+    [...line.matchAll(/(?!\p{ASCII})\p{Emoji}/gu)].filter(([c]) => !ok.has(c)).map(([c]) => `${f}:${i + 1} ${c}`)));
   assert.deepEqual(typed, [], "add it to www/brand/signs.py's font, or look at it on an iPhone and add it to PLAIN");
 });
 
