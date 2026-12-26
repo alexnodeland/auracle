@@ -26,8 +26,8 @@ const paintOf = (page, ids) => page.evaluate((all) => all.map((id) => {
   return [s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.color, s.opacity, s.boxShadow].join(" ");
 }), ids);
 
-/** The buttons on screen whose words hold a sign iOS draws as a colored picture
- *  (one-button.test.mjs says which it draws in the button's own ink). */
+/** The buttons on screen whose words hold a sign that should be drawn there
+ *  (one-button.test.mjs says which are typed). */
 const pictures = (page) => page.evaluate(() => [...document.querySelectorAll(".btn")]
   .filter((e) => e.checkVisibility() && /\p{Extended_Pictographic}/u.test(e.textContent.replace(/[▶★☆✎]/g, "")))
   .map((e) => `${e.id || e.className}: ${e.textContent.trim()}`));

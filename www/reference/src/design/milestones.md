@@ -5,12 +5,12 @@ them closed on “the code is written”.</p>
 
 | # | Deliverable | Demo / gate | Status |
 |---|---|---|---|
-| M0 | Workspace scaffold, CI | `cargo check` green | ✅ |
-| M1 | `auracle-grammar`: PCFG, palette, term→Patch compiler | Play random grammar samples (already fun) | ✅ |
-| M2 | `auracle-features`: phrase renderer, LUFS, feature vector | Feature vectors stable & reproducible for fixed seeds | ✅ |
-| M3 | `auracle-taste`: mixture-BLR (K=1), 3 likelihoods, **synthetic user** | Posterior recovers ground-truth θ*; regret shrinks | ✅ |
-| M4 | `auracle-session`: two-loop engine + acquisition | Headless closed loop vs synthetic user | ✅ |
-| M5 | WASM + web app: duel mode + bench | A human can teach it their taste | ✅ |
+| M0 | Workspace scaffold, CI | `cargo check` green | ✓ |
+| M1 | `auracle-grammar`: PCFG, palette, term→Patch compiler | Play random grammar samples (already fun) | ✓ |
+| M2 | `auracle-features`: phrase renderer, LUFS, feature vector | Feature vectors stable & reproducible for fixed seeds | ✓ |
+| M3 | `auracle-taste`: mixture-BLR (K=1), 3 likelihoods, **synthetic user** | Posterior recovers ground-truth θ*; regret shrinks | ✓ |
+| M4 | `auracle-session`: two-loop engine + acquisition | Headless closed loop vs synthetic user | ✓ |
+| M5 | WASM + web app: duel mode + bench | A human can teach it their taste | ✓ |
 | M6 | Grid & radio modes; K>1 style discovery; named profiles | Styles discovered & pinnable | ◑ |
 
 **Status (2026-08-05).** M0–M5 complete. Of M6, K>1 style discovery has shipped
