@@ -97,7 +97,7 @@ export function wireKeyOf(json, set, clip) {
 // before the engine sent one, the palette entry of the same name.
 const indexOf = (w) => (w && Number.isInteger(w.index) ? w.index : w ? PALETTE.findIndex((c) => c.name === w.name) : -1);
 // Wander landmarks on the dial's 0..1 travel: still, then ideas (variants
-// appear in B), drift and roam. The middle zone was called "offer", the Offer
+// appear on offer), drift and roam. The middle zone was called "offer", the Offer
 // pad's word; it is "ideas", as the films say.
 const WANDER_IDEAS = 0.15;
 const WANDER_DRIFT = 0.4;
@@ -167,7 +167,7 @@ export function growingOffer(pending, gen) {
 // still held hears it as it lands, `blend.came`); with none growing,
 // that none was asked for. Pure, for the unit tests.
 export function notOffered(pad, growing) {
-  if (growing) return pad === "peek" ? "Still growing an offer. Keep holding B to hear it as it lands." : "Still growing an offer. Take it once it’s in B.";
+  if (growing) return pad === "peek" ? "Still growing an offer. Keep holding B to hear it as it lands." : "Still growing an offer. Take it once it’s here.";
   return pad === "peek" ? "Nothing offered yet. Press Offer first." : "Nothing offered yet. Press Offer, or turn Wander up.";
 }
 // The palette indices of the controls a wiring reaches.
@@ -1342,7 +1342,7 @@ export function createPerform(host) {
     if (state.glide && state.glide.why === "Wander") return [`${z} · gliding${state.wanderTaste === false ? " · no taste yet" : ""}`, null];
     if (inFlight("perform_drift")) return [`${z} · walking…`, null];
     if (z === "ideas") {
-      if (state.offer) return ["ideas · one in B", null];
+      if (state.offer) return ["ideas · one on offer", null];
       if (inFlight("perform_offer")) return ["ideas · growing…", null];
     }
     if (!state.cur || !state.wire) return [z, null];
@@ -1353,7 +1353,7 @@ export function createPerform(host) {
     return [`${z} · next in ${Math.max(1, Math.ceil(left / 1000))} s`, Math.min(1, left / span)];
   }
   function wanderTitle() {
-    const base = "Wander: how alive the sound is. Still, ideas (variants appear in B), drift (small steps toward your taste, glided), roam (bigger, faster). Tap to freeze it. Enter does the same when it has focus.";
+    const base = "Wander: how alive the sound is. Still, ideas (variants appear on offer), drift (small steps toward your taste, glided), roam (bigger, faster). Tap to freeze it. Enter does the same when it has focus.";
     return state.wanderWhy ? `${base}\nLast move: ${state.wanderWhy}.` : base;
   }
   function renderWander() {
@@ -2411,10 +2411,10 @@ export function createPerform(host) {
     if (!pt) {
       // Unheard: B is your sound now, but nothing is recorded, and the take
       // says so as an unheard pass does.
-      if (!state.quiet && state.offer) host.note("Took B. Not counted: you hadn’t heard it.", { replace: "pf-offer" });
+      if (!state.quiet && state.offer) host.note("Took the offer. Not counted: you hadn’t heard it.", { replace: "pf-offer" });
       return;
     }
-    pt.toast = host.note("Took B. That counts as a pick over what you had.", {
+    pt.toast = host.note("Took the offer. That counts as a pick over what you had.", {
       undo: () => {
         if (pt.sent) {
           host.note("Already counted: that Take’s window had closed.", { urgent: true });
@@ -2717,14 +2717,14 @@ export function createPerform(host) {
     knobs.forEach(paintKnob);
     if (!o || state.quiet) return;
     if (!pt) {
-      host.note("Skipped B. Not counted: you hadn’t heard it.", {
+      host.note("Passed on the offer. Not counted: you hadn’t heard it.", {
         undo: () => restoreOffer(o, gen),
         undoLabel: "undo",
         replace: "pf-offer",
       });
       return;
     }
-    pt.toast = host.note("Passed on B. That counts as a pick.", {
+    pt.toast = host.note("Passed on the offer. That counts as a pick.", {
       undo: () => {
         if (pt.sent) {
           host.note("Already counted: that pass’s window had closed.", { urgent: true });
@@ -2748,7 +2748,7 @@ export function createPerform(host) {
   // was a variant of the sound before.
   function restoreOffer(o, gen) {
     if (gen !== state.gen || !state.cur) {
-      host.note("Not counted: B was a variant of the sound before, so it can’t come back.", { replace: "pf-offer" });
+      host.note("Not counted: that offer was for the sound before, so it can’t come back.", { replace: "pf-offer" });
       return;
     }
     // What B holds now, and any offer still growing, wait as the Offer pad's
@@ -3913,14 +3913,17 @@ export function createPerform(host) {
   }
 
   // B, in the well beside the sound in hand (the specimen's `offer-grid`):
-  // its label (B, and the way an aimed offer was asked for), its face in the
+  // its label (Offer, and the way an aimed one was asked for), its face in the
   // model's amber, and under it what changed, the move along an aimed
   // control, where it grew from and how to hear it. With nothing in B and
   // nothing growing, B takes no room and the sound stands alone.
   function renderOffer(msg) {
     offerCard.innerHTML = "";
     const aim = state.offer && state.offer.aim;
-    const lab = el("div", "pf-offer-label mono", aim ? `B · ${aim.word}` : "B");
+    // Where its column is narrow an aimed offer's is the aim word alone on the
+    // screen (style.css), whole to a screen reader.
+    const lab = el("div", "pf-offer-label mono", aim ? "" : "Offer");
+    if (aim) lab.append(el("span", "pf-offer-lead", "Offer · "), aim.word);
     const body = el("div", "pf-offer-body");
     const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
     if (msg) body.textContent = msg;
@@ -3936,7 +3939,7 @@ export function createPerform(host) {
       const what = el("span", "pf-offer-line");
       if (state.offer.changes) what.append(el("b", "pf-offer-what", state.offer.changes));
       if (aim) what.append(document.createTextNode(state.offer.changes ? " · " : ""), aimNote(aim));
-      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · ${touchOnly ? "on offer · switch over to play it" : "offered · hold B to peek"}`);
+      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · ${touchOnly ? "on offer · switch over to play it" : "on offer · switch over or hold B to play it"}`);
       if (what.childNodes.length) body.append(what);
       body.append(how);
       offerCard.title = [what.textContent, how.textContent].filter(Boolean).join(" · ");
@@ -3969,8 +3972,8 @@ export function createPerform(host) {
     const op = padEls.offer;
     if (op) {
       op.textContent = state.offer ? "Next" : "Offer";
-      padHint.textContent = state.offer ? "passes on B" : "then take or pass";
-      op.title = state.offer ? "Pass on the offer in B and hear the next one" : "Grow a variant from here into B";
+      padHint.textContent = state.offer ? "passes on the offer" : "then take or pass";
+      op.title = state.offer ? "Pass on the offer and bring the next one" : "Grow a variant of this sound";
     }
   }
 
@@ -4002,8 +4005,8 @@ export function createPerform(host) {
   howAll.innerHTML =
     "<p>Each control is a direction in what the instrument can hear. When a sound opens, the instrument nudges every knob once and measures how the sound responds; each control is then wired to the few knobs that move the sound most purely in its direction, and each half is checked on real renders. Hover a control to see which knobs and how purely.</p>" +
     "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound says so under its name (<i>turns toward far only</i>): its ring is solid on that side, and it stops at the center on the other. One that reads <i>listening…</i> hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
-    "<p>A control drawn in amber can’t be reached by this patch’s knobs (a patch with no drive can’t get grittier by turning a filter). Turn it past the notch and let go, and it adds what is missing or asks for a variant that can, aimed the way you turned it, which arrives in <b>B</b> saying how far it went (<i>grittier by 1.8σ</i>, σ being the spread of your session’s sounds) or that it didn’t get there. Short of the notch it springs back and asks nothing.</p>" +
-    "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear in B), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the line under it says what it is doing and when it moves next, and the thin arc inside its ring fills toward that move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
+    "<p>A control drawn in amber can’t be reached by this patch’s knobs (a patch with no drive can’t get grittier by turning a filter). Turn it past the notch and let go, and it adds what is missing or asks for a variant that can, aimed the way you turned it, which arrives on offer, saying how far it went (<i>grittier by 1.8σ</i>, σ being the spread of your session’s sounds) or that it didn’t get there. Short of the notch it springs back and asks nothing.</p>" +
+    "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear on offer), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the line under it says what it is doing and when it moves next, and the thin arc inside its ring fills toward that move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
   whyBody.append(whyX, howList, howOne, howAll);
   // Which control How it works opens on: the one last touched (a palette
   // index), else the panel's first.
@@ -4645,7 +4648,7 @@ export function createPerform(host) {
     // with a sound a control turns (done after the closing line was said,
     // it ticks off without a second: guide.js says it once).
     { id: "turn", text: turnStep, skip: () => reachesNone(state.wire) },
-    { id: "offer", text: () => (coarse() ? "Press OFFER, then switch over to play it" : "Press OFFER or N, then hold B to peek, or TAKE it") },
+    { id: "offer", text: () => (coarse() ? "Press OFFER, then switch over to play it" : "Press OFFER or N, then switch over or hold B to play it") },
   ];
   // Step 2 names a control that turns on *this* patch. It used to say "Turn a
   // lit control: BRIGHT is a good start" on every patch, when the only
@@ -4989,11 +4992,11 @@ export function createPerform(host) {
   pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", back, null, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
   // The pad row: Wander (built with the deck), then the model's two acts on B
   // and a pass. The printed keys are ADR-018's.
-  pad("offer", "Offer", "Grow a variant from here into B · N", () => requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
-  pad("take", "Take", "Make the offer in B your sound · ⇧↵", take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
+  pad("offer", "Offer", "Grow a variant of this sound · N", () => requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
+  pad("take", "Take", "Make the offer your sound · ⇧↵", take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
   // A pass on B without growing another (Next is a pass and an Offer):
   // recorded as Next's pass is, once B has been heard, with its UNDO.
-  pad("pass", "Pass", "Pass on the offer in B without growing another", () => passOffer());
+  pad("pass", "Pass", "Pass on the offer without growing another", () => passOffer());
   // What OFFER's press does beyond its name, on a line of its own under the
   // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
   // twice the height of the others (#520). The line keeps its height

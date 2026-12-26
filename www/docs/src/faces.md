@@ -58,8 +58,8 @@ the face.
   patch as it is, and the patch with that module, from the render the guess
   made of it.
 - **[Perform](./views/perform.md)**, beside the sound in your hands, and
-  beside **B** once an offer has grown. B grows out of the face, and goes
-  back into it. In stage mode (<kbd>⇧F</kbd>) the face fills the screen.
+  under **OFFER** once one has grown. The offer’s face grows out of your
+  sound’s, and goes back into it. In stage mode (<kbd>⇧F</kbd>) the face fills the screen.
 - **AUDIO IN**, in the square on the module in the rack: the face of your
   input as it plays, drawn from the last few hundredths of a second, before
   the patch. It is there only while the input carries a signal. See
@@ -115,7 +115,7 @@ place to place, the Evolve card whose **PLAY** you pressed, the sound’s mark o
 Taste’s map and its ring on Learning’s, and the whole screen in stage mode.
 A small face, like a mark on the map, only brightens its outline.
 
-Each face answers its own sound and nothing else. With an offer in B,
+Each face answers its own sound and nothing else. With an offer up,
 Perform’s two faces each answer what you hear of their own sound: with the
 switch at **Yours** only yours, at **Offer** or while you hold <kbd>B</kbd> only
 the offer’s, and both between. Each is as bright as its share.

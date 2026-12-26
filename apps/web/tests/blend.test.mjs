@@ -125,7 +125,7 @@ test("a drag takes the thumb from where it is, stops anywhere, and says how much
   assert.equal(s.it.el.classList.contains("sliding"), true);
   assert.equal(s.it.held, true);
   s.move(at(0.1) + 10 + 0.4 * TRAVEL, { by: "touch" });
-  assert.deepEqual(s.says(), ["40%", "40%", "0.4", "between"]);
+  assert.deepEqual(s.says(), ["40%", "40% offer", "0.4", "between"]);
   s.up(at(0.5), { by: "touch" });
   assert.equal(s.it.level(), 0.4);
   assert.equal(s.it.held, false);
@@ -246,7 +246,7 @@ test("arrows step it, finer with ⇧, Home and End are its ends, and any other k
 test("a screen reader moves the slider under it, and the switch goes along", (t) => {
   const s = blend(t);
   s.reader("0.55");
-  assert.deepEqual(s.says(), ["55%", "55%", "0.55", "between"]);
+  assert.deepEqual(s.says(), ["55%", "55% offer", "0.55", "between"]);
   assert.equal(s.last(), 0.55);
   assert.equal(s.did.moved, 1);
   s.it.peek(true);

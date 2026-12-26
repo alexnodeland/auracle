@@ -97,7 +97,7 @@ it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps them), and they
 come back when the keys go.
 
-<img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with B's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
+<img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
 On the left, the sound:
 
@@ -114,11 +114,11 @@ On the left, the sound:
   does. While you play, what you hear is drawn over it as stage mode draws
   it, and fades when the sound stops ([while you play
   it](../faces.md#while-you-play-it)). Click it to play the phrase, as
-  <kbd>Space</kbd> does. While B holds an offer, B’s face stands beside it
+  <kbd>Space</kbd> does. While there is an offer, its face stands beside it
   in amber, with the switch from **Yours** to **Offer** under the two (see
   [your sound and the offer](#your-sound-and-the-offer)), and each face answers
-  what you hear of its own sound; a click on B’s face plays nothing, since B is
-  heard with the switch or by holding <kbd>B</kbd>. In its corner: **XY** (see
+  what you hear of its own sound; a click on the offer’s face plays nothing, since
+  an offer is heard with the switch or by holding <kbd>B</kbd>. In its corner: **XY** (see
   [the XY pad](#the-xy-pad)) and **⇧F** for [stage mode](#stage-mode); in
   the top left (on a phone, under those two buttons where the well is short),
   while something sounds, a small trace of it.
@@ -141,7 +141,7 @@ On the right, what you turn:
   still play on their last measurement. After the engine has crashed,
   Perform asks it for nothing more: an offer it would have to grow says
   *the engine crashed: reload to continue* (one grown ahead before the
-  crash still comes into B).
+  crash still comes).
 - **Your controls**, three to a row: to start, **BRIGHT**, **SNAP**,
   **MOTION**, **BODY**, **GRIT**, and **SPACE** (a longer panel takes four to
   a row). The line under each says what it turns, or what state it’s in;
@@ -202,7 +202,7 @@ opens, with the module beside a name two of them share. Where the patch has
 two modules of a kind, they are numbered in the order the rack lays them
 out, left to right (*LFO 1 rate*, *LFO 2 rate*), and a module has the same
 number wherever it is named: under a control, in its tooltip, in a toast, in
-B's line, under the hood and on Patch's knobs. The line under a control
+the offer's line, under the hood and on Patch's knobs. The line under a control
 leaves the module out where the knob's own name is enough: *rate* there is
 *LFO rate* in the tooltip and under the hood.
 
@@ -536,14 +536,14 @@ Each control gets this once per sound, never twice.
 
 **Otherwise** (SNAP, MOTION, GRIT, SPACE turned down, or a change that still
 didn’t reach it), no knob moves. An **offer** is grown from the sound,
-**aimed the way you turned**, and arrives in **B**. The toast says so (*No knobs here make it
-rough, so a grittier offer is growing.*), and B
+**aimed the way you turned**, and arrives beside it. The toast says so (*No knobs here make it
+rough, so a grittier offer is growing.*), and the well
 counts the seconds while it grows.
 
-When it arrives, B says how far it went, in amber: *grittier by 1.8σ*. σ is
+When it arrives, the words under it say how far it went, in amber: *grittier by 1.8σ*. σ is
 the spread of the sounds in your session, so *by 1σ* is about as far as a
 working control moves the sound at a full turn. When the walk didn’t get
-there, B says so: *not grittier: this walk found no way there. Turn it again
+there, they say so: *not grittier: this walk found no way there. Turn it again
 to try another*.
 
 ```admonish info collapsible=true title="How it works: an aimed offer"
@@ -667,34 +667,35 @@ An offer is a second sound in a second set of voices that follows the same
 hands: every note you play is played on both. One switch moves what you hear
 between the two, by a crossfade, never by a jump.
 
-B stands in the well beside your sound: its label (**B**, or **B · GRITTIER**
-for an [aimed offer](#amber-dashed-search-controls)), its face in amber, and
-under its floor what changed, then where it grew from and how to hear it
-(*grown toward your taste · offered · hold B to peek*, or on a touch screen
-*on offer · switch over to play it*). While an offer grows,
-B says so where its face will be (*growing an offer…*). With nothing in B,
-your sound stands alone. Where B's column is narrower than 200 pixels (on a
-laptop or a tablet), what changed is one line, where it grew from and how
-to hear it are set a size smaller, and the two faces stand a little higher
-while B holds an offer, to leave them room under B's floor.
+An offer stands in the well beside your sound: its label (**OFFER**, or
+**OFFER · GRITTIER** for an [aimed one](#amber-dashed-search-controls)), its
+face in amber, and under its floor what changed, then where it grew from and
+how to hear it (*grown toward your taste · on offer · switch over or hold B to
+play it*, or on a touch screen *on offer · switch over to play it*). While it
+grows, a line says so where its face will be (*growing an offer…*). With no
+offer, your sound stands alone. Where the offer's column is narrower than 200
+pixels (on a laptop or a tablet), what changed is one line, where it grew from
+and how to hear it are set a size smaller, and the two faces stand a little
+higher while it is there, to leave them room under its floor.
 On a touch tablet where it is narrower than 130 (one held upright, or a small
-one on its side), they run to the left, under your sound's floor. On a phone B
+one on its side), they run to the left, under your sound's floor. On a phone it
 shows only what changed, on one line: where it grew from and how to hear it
-are in its tooltip, with a mouse, and are read by a screen reader. B's words
-end above the switch.
+are in its tooltip, with a mouse, and are read by a screen reader. Its words
+end above the switch. On a phone narrower than about 370 pixels, or 740 on
+its side, an aimed offer's label is the aim alone (**GRITTIER**).
 
 On a phone your sound's face keeps its height and its floor when an offer
-lands: it is drawn no larger alone than it can be beside B, and makes room
+lands: it is drawn no larger alone than it can be beside one, and makes room
 for it. The two stand left of the well's
-corner, or under it where the well is 240 pixels tall or more, so B's label
-is never under **XY**, and the switch has the well's foot to itself. In a
+corner, or under it where the well is 240 pixels tall or more, so the offer's
+label is never under **XY**, and the switch has the well's foot to itself. In a
 well under 120 pixels tall (a phone held upright shorter than 760 pixels,
-with the first steps' pill up) B's face and its label stand alone, the switch
+with the first steps' pill up) the offer's face and its label stand alone, the switch
 stands beside the corner's buttons, and what
 changed is read by a screen reader only. With a phone's keys up and no well to
 stand in, the switch is among the pads: on the line above OFFER, or beside it
 on a phone on its side. On a tablet the two faces stand under the corner
-while B holds an offer.
+while there is an offer.
 
 **The switch** is under the two faces, and is there only while there is an
 offer. **Yours** is at its left, **Offer** at its right, and a thumb between
@@ -720,32 +721,32 @@ switch stays where it is, since you hear some of your sound there. Turning one
 while you hold <kbd>B</kbd> lets go of the offer, to where the thumb is.
 
 **What you see is what happened.** An offer is grown from the sound you’re
-playing, so B grows out of the sound’s face into its place. TAKE fills B with
-green from the bottom, and B goes into the face: it is the sound you play
-now, heard or not. NEXT folds B back into the face it grew from: it is dropped, nothing
+playing, so its face grows out of your sound’s into its place. TAKE fills it
+with green from the bottom, and it goes into your sound’s face: it is the sound you play
+now, heard or not. NEXT folds it back into the face it grew from: it is dropped, nothing
 joins the pool, and you keep playing what you had. With reduced motion on,
-nothing moves: B fills for a moment when taken, and empties when passed.
+nothing moves: the offer’s face fills for a moment when taken, and empties when passed.
 
 ```admonish info collapsible=true title="How it works: matched loudness"
 The crossfade is equal-power, so the level stays roughly steady across it,
-and B plays at matched loudness: normalized to −18 LUFS, as every sound is. A
+and the offer plays at matched loudness: normalized to −18 LUFS, as every sound is. A
 louder sound reliably wins a comparison, so without that the crossfade would
 be a volume knob.
 ```
 
 ```admonish info collapsible=true title="How it works: when the sound runs short"
-B plays every note you play, heard or not, so the switch, or a held
+An offer plays every note you play, heard or not, so the switch, or a held
 <kbd>B</kbd>, brings it in at once. That is a second set of voices, and on a slower computer the two
 together can be more than the sound keeps up with: it crackles. Auracle
-listens for the sound falling behind, and only while it does, B follows your
+listens for the sound falling behind, and only while it does, the offer follows your
 hands in silence while the switch is at Yours. Switch over or hold
-<kbd>B</kbd> then, and B’s held notes come in where they would have been, about two
+<kbd>B</kbd> then, and its held notes come in where they would have been, about two
 hundredths of a second later, without starting their attack again. A note
-you let go while B was silent has no tail, and a modulation envelope in B
+you let go while it was silent has no tail, and a modulation envelope in it
 (one that sweeps a filter, say) starts again: on some sounds, a brief
-brighter blip as B comes in. Meanwhile what Auracle does on its own
+brighter blip as it comes in. Meanwhile what Auracle does on its own
 (Wander, growing the next offer, filling the bank, a generation) waits while
-you play. Once the sound has kept up for a while, B plays along again.
+you play. Once the sound has kept up for a while, the offer plays along again.
 ```
 
 ## Wander
@@ -756,7 +757,7 @@ zones, left to right:
 | Zone | What happens |
 |---|---|
 | **still** | Nothing moves unless you move it |
-| **ideas** | About every 24 seconds, if B is empty, an offer grows into it |
+| **ideas** | About every 24 seconds, if there is no offer, one grows |
 | **drift** | The knobs glide to a nearby setting the walk prefers: one move every 36 seconds at the left of the zone, every 14 at the right, each glide taking six to four seconds |
 | **roam** | The same, with longer walks and so bigger moves: one every 12 to 7 seconds, gliding in three to two |
 
@@ -770,7 +771,7 @@ The line under WANDER says what it is doing:
   filling toward that move;
 - *drift · walking…* while the walk looks for the next setting;
 - *drift · gliding* while the knobs glide;
-- *ideas · one in B* while B holds an offer;
+- *ideas · one on offer* while there is one;
 - *paused 3 s* while your hands are on other controls;
 - *frozen* while it is frozen;
 - *nothing better nearby* when the walk finds nothing it prefers, and stays.
@@ -783,7 +784,7 @@ step at a time.
 
 **Structure never changes on its own.** Drift and roam move knob values only,
 and they respect the locks you set in Patch. A new module only ever arrives as
-an offer in B, and becomes your sound only if you take it.
+an offer, and becomes your sound only if you take it.
 
 **Hands on, it waits.** Touching any other control or pad, or moving one from
 MIDI, pauses Wander for three and a half seconds, and the line counts them
@@ -800,14 +801,14 @@ focused, <kbd>Enter</kbd> does the same. Freeze has no key of its own.
 | Pad | Key | What it does |
 |---|---|---|
 | **WANDER** | | How alive the sound is (see [Wander](#wander)); a tap freezes it. Not **HOLD** in the keys bar’s **KEYS ⋯**, which latches notes |
-| **OFFER** | <kbd>N</kbd> | Grows a variant from here into B. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
-| **NEXT** | <kbd>N</kbd> | What OFFER reads while B holds an offer, with *passes on B* on the line under the pads. It passes on B (B empties, and you hear your own sound at once) and brings the next, which has been growing meanwhile |
-| **TAKE** | <kbd>⇧↵</kbd> | Makes the offer in B your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
-| **PASS** | | Passes on B without growing another: B empties, and you hear your own sound at once. A pass as NEXT’s is, with the same UNDO |
+| **OFFER** | <kbd>N</kbd> | Grows a variant of this sound. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
+| **NEXT** | <kbd>N</kbd> | What OFFER reads while there is an offer, with *passes on the offer* on the line under the pads. It passes on it (it goes, and you hear your own sound at once) and brings the next, which has been growing meanwhile |
+| **TAKE** | <kbd>⇧↵</kbd> | Makes the offer your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
+| **PASS** | | Passes on the offer without growing another: it goes, and you hear your own sound at once. A pass as NEXT’s is, with the same UNDO |
 
-TAKE and PASS wait, dashed, until B holds one, and OFFER says so once,
+TAKE and PASS wait, dashed, until there is an offer, and OFFER says so once,
 *then take or pass* on the line under the pads (where NEXT says
-*passes on B*). Their keys pressed while an offer grows say it is still
+*passes on the offer*). Their keys pressed while an offer grows say it is still
 growing, until it lands, and <kbd>B</kbd> held until then plays it as it
 lands. What you hear of an offer is the
 [switch](#your-sound-and-the-offer)’s, under the two faces.
@@ -882,7 +883,7 @@ plays it harder). F on its own is still a note, and everywhere else
 
 Nothing Perform does on its own opens a dialog. A player in the middle of a
 phrase can’t answer a question, so everything Perform needs to tell you arrives
-as a line: the status line, B’s words in the well, or a toast. Everything it offers you
+as a line: the status line, the offer’s words in the well, or a toast. Everything it offers you
 is a pad you can ignore. The dialogs you can open from it are your own
 choice: ⌘K’s list, [stage mode](#stage-mode) (<kbd>⇧F</kbd>) and the lesson
 on filters, and <kbd>Esc</kbd> closes each.
@@ -891,8 +892,8 @@ on filters, and <kbd>Esc</kbd> closes each.
 
 In Perform, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
 PLACE: the pads and the buttons, each with its key. *Offer: grow a variant
-into B* (<kbd>N</kbd>), *Take the offer in B* (<kbd>⇧↵</kbd>), *Pass on the
-offer in B*, and once the sound has moved *Keep: make the sound home*
+of this sound* (<kbd>N</kbd>), *Take the offer* (<kbd>⇧↵</kbd>), *Pass on the
+offer*, and once the sound has moved *Keep: make the sound home*
 (<kbd>↵</kbd>) and *Back: glide back to the last sound you kept*
 (<kbd>⇧⌫</kbd>); *Freeze Wander*, *Arrange your controls*, *How it works*,
 *XY pad: two controls under one finger*, *Stage mode* (<kbd>⇧F</kbd>),
@@ -911,7 +912,7 @@ drift · gliding · no taste yet
 grown before it has learned your taste
 ```
 
-The first is the line under WANDER, the second B’s words in the well. Once the model has
+The first is the line under WANDER, the second the offer’s words in the well. Once the model has
 been fitted, the first loses *· no taste yet*, and the second reads *grown
 toward your taste*.
 
@@ -919,22 +920,22 @@ toward your taste*.
 
 **An offer you heard and answered is a pick.** An offer is the model’s
 proposal, played against the sound in your hands: the question an Evolve pair
-asks, without stopping the music. Once you have heard B, your answer counts:
+asks, without stopping the music. Once you have heard it, your answer counts:
 
 | You | It records |
 |---|---|
-| Press **TAKE** | B over what you had: *Took B. That counts as a pick over what you had.* |
-| Press **NEXT** or **PASS** | What you had over B: *Passed on B. That counts as a pick.* |
+| Press **TAKE** | The offer over what you had: *Took the offer. That counts as a pick over what you had.* |
+| Press **NEXT** or **PASS** | What you had over the offer: *Passed on the offer. That counts as a pick.* |
 
 Heard means the switch past its middle, or <kbd>B</kbd> held, for at least a
 second while notes were sounding. An offer you answer without hearing it teaches nothing, and
-the toast says so: a take reads *Took B. Not counted: you hadn’t heard
-it.*, a pass *Skipped B. Not counted: you hadn’t heard it.*
+the toast says so: a take reads *Took the offer. Not counted: you hadn’t
+heard it.*, a pass *Passed on the offer. Not counted: you hadn’t heard it.*
 
 Each answer can be taken back while its toast is up. A take carries **DON’T
 COUNT IT** for eight seconds, since taking a sound to hear it in place isn’t
-always a verdict. A pass carries **UNDO** for seven, which brings B back and
-records nothing.
+always a verdict. A pass carries **UNDO** for seven, which brings the offer
+back and records nothing.
 
 KEEP, BACK, control turns, and Wander are logged with your session, and they
 don’t teach the model. A KEEP might mean *this is the one* or *hold on a
@@ -962,7 +963,7 @@ learn, endless encoders, and soft takeover.
 ## What to try next
 
 - Turn WANDER into *ideas*, and let the offers come to you.
-- Turn an amber control past its notch, and hear what B grows.
+- Turn an amber control past its notch, and hear what is offered.
 - Hold <kbd>⌥</kbd>, and see which way your taste leans along each control.
 - Open the sound in [Patch](./play.md), and watch the amber pointers move as
   you play.

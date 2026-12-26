@@ -316,7 +316,7 @@ test("B held and TAKE pressed while an offer grows say it is growing until it la
   await page.keyboard.down("b");
   await app.toast("Still growing an offer. Keep holding B to hear it as it lands.", { since: t0 });
   await page.keyboard.press("Shift+Enter");
-  await app.toast("Still growing an offer. Take it once it’s in B.", { since: t0 });
+  await app.toast("Still growing an offer. Take it once it’s here.", { since: t0 });
   const said = await app.toasts(t0);
   expect(said.filter((t) => /Nothing offered/.test(t)), "nothing said there was nothing offered").toEqual([]);
   const lastMix = () => page.evaluate(() => window.__bMix[window.__bMix.length - 1]);

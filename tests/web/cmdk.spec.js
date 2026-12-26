@@ -90,7 +90,7 @@ test("⌘K and Ctrl K open the list over any level, its own commands first, at o
   await expect(list(page)).toHaveAttribute("aria-modal", "true");
   expect(await groups(page)).toEqual(["This place", "Anywhere", "Sounds"]);
   // PERFORM's commands are This place's; another level's are not listed.
-  expect(await rowsUnder(page, "This place")).toContain("Offer: grow a variant into B");
+  expect(await rowsUnder(page, "This place")).toContain("Offer: grow a variant of this sound");
   expect(await rowsUnder(page, "This place")).not.toContain("Another pair");
   // The chosen row is the first, named to a screen reader by the field.
   const first = options(page).first();

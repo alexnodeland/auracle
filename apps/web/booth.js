@@ -341,12 +341,12 @@ export function createBooth(host) {
     // 3 — an offer grows in B and is blended in. Never answered: attract
     // does not teach.
     r.stage = "offer";
-    setCaption(`${item.name} · Offer: a new version grows in B`);
+    setCaption(`${item.name} · Offer: a new version grows`);
     perf?.press("offer");
     for (let i = 0; i < 60 && !r.stop && perf && !perf.hasOffer(); i++) await sleep(500, r);
     if (r.stop) return;
     if (perf?.hasOffer()) {
-      setCaption(`${item.name} · Blend: from home into the offer`);
+      setCaption(`${item.name} · From this sound into the offer`);
       for (let i = 0; i <= 30 && !r.stop; i++) {
         perf.setControl(6, i / 30);
         await sleep(200, r);

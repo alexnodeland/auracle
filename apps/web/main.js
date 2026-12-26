@@ -6346,7 +6346,7 @@ async function bootLiveAudio() {
   live.onMessage((m) => {
     (window.__aurLog = window.__aurLog || []).push(m);
     if (m.type === "patch_error") note(`The live patch didn’t compile: ${m.error}`);
-    if (m.type === "b_error") note(`The offer in B couldn’t be played: ${m.error}`);
+    if (m.type === "b_error") note(`The offer couldn’t be played: ${m.error}`);
     if (m.type === "param_miss") healParamMiss(m.addr);
     if (m.type === "take_done" || m.type === "take_error") takes.onWorklet(m);
     if (m.type === "rec_done" && m.samples && m.samples.length > 0) {
@@ -24817,9 +24817,9 @@ shell.cmd({
 // PERFORM: its pads (ADR-018) and what its buttons open, through perform.js.
 const performHas = (sel) => usable(document.querySelector(`#view-perform ${sel}`));
 const performPress = (sel) => () => document.querySelector(`#view-perform ${sel}`)?.click();
-shell.cmd({ id: "pf-offer", level: "perform", label: "Offer: grow a variant into B", key: "N", when: () => !!perform, run: () => perform.pad("offer") });
-shell.cmd({ id: "pf-take", level: "perform", label: "Take the offer in B", key: "⇧↵", when: () => !!perform, run: () => perform.pad("take") });
-shell.cmd({ id: "pf-pass", level: "perform", label: "Pass on the offer in B", when: () => !!perform, run: () => perform.pad("pass") });
+shell.cmd({ id: "pf-offer", level: "perform", label: "Offer: grow a variant of this sound", key: "N", when: () => !!perform, run: () => perform.pad("offer") });
+shell.cmd({ id: "pf-take", level: "perform", label: "Take the offer", key: "⇧↵", when: () => !!perform, run: () => perform.pad("take") });
+shell.cmd({ id: "pf-pass", level: "perform", label: "Pass on the offer", when: () => !!perform, run: () => perform.pad("pass") });
 shell.cmd({ id: "pf-keep", level: "perform", label: "Keep: make the sound home", key: "↵", when: () => !!perform && perform.moved(), run: () => perform.pad("keep") });
 shell.cmd({ id: "pf-back", level: "perform", label: "Back: glide back to the last sound you kept", key: "⇧⌫", when: () => !!perform && perform.moved(), run: () => perform.pad("back") });
 // Wander freezes on a tap or Enter, not on a click (perform.js): its `hold`.

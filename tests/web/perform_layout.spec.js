@@ -15,7 +15,7 @@
 // - Freeze is a tap on Wander (or Enter on it), and says so on Wander.
 // - The moved bar shows exactly when the sound has left home; BACK glides it
 //   home and KEEP makes it home, and either way the bar goes.
-// - PASS passes on B without growing another: heard, it is recorded as
+// - PASS passes on the offer without growing another: heard, it is recorded as
 //   Next's pass is (`perform_record`, took false) after its window, and its
 //   UNDO brings B back.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
@@ -159,7 +159,7 @@ test("the moved bar shows only when the sound has left home, and KEEP and BACK s
   await expect(k).toHaveAttribute("aria-valuenow", "0.00");
 });
 
-test("the switch shows only while B holds an offer, and PASS passes on B without growing another", { tag: "@slow" }, async ({ page, app }) => {
+test("the switch shows only while there is an offer, and PASS passes on it without growing another", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 2 });
@@ -180,7 +180,7 @@ test("the switch shows only while B holds an offer, and PASS passes on B without
   await pass.click();
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
   await expect(slot).toBeHidden();
-  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.");
+  await expect(page.locator("#toasts")).toContainText("Passed on the offer. That counts as a pick.");
   // No offer was asked for: a pass, not a Next (an offer is asked in the
   // press itself, so none by now is none).
   expect(await asked(app), "PASS grows nothing").toBe(before);
