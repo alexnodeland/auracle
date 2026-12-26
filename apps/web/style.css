@@ -8945,15 +8945,24 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 
 /* With the keys up a phone too short for the well gives its room to the
-   controls; a taller one keeps the name and the well over them. */
-@media (max-width: 700px) and (min-height: 501px) and (max-height: 799px) {
+   controls; a taller one keeps the name and the well over them. The tallest
+   (an iPhone Pro Max, from its Home Screen) has the room once the first steps'
+   pill has gone: with it up the well was as tall as the switch, which stood on
+   both faces. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 849px) {
   body.keys-open .view.perform .pf-left { display: none; }
+}
+@media (max-width: 700px) and (min-height: 850px) and (max-height: 899px) {
+  body.keys-open .stage:has(> #guide:not(.hidden)) > .view.perform .pf-left { display: none; }
+  body.keys-open .stage:has(> #guide:not(.hidden)) > .view.perform .pf-right { flex: 1 1 0; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
   /* The switch stands over the pads then (perform.js `standSwitch`), beside
      WANDER, which is as tall as the two rows. Its row is there with no offer
      too: nothing moves as one comes or goes. */
-  body.keys-open .pf-pads { grid-template-rows: var(--ctl) auto; row-gap: var(--s2); padding-bottom: var(--s1); }
-  body.keys-open .pf-pads .pf-wander { grid-row: 1 / span 2; }
-  body.keys-open .pf-pads > .btn { grid-row: 2; }
+  body.keys-open .pf-pads:has(> .pf-blend-slot) { grid-template-rows: var(--ctl) auto; row-gap: var(--s2); padding-bottom: var(--s1); }
+  body.keys-open .pf-pads:has(> .pf-blend-slot) > .pf-wander { grid-row: 1 / span 2; }
+  body.keys-open .pf-pads:has(> .pf-blend-slot) > .btn { grid-row: 2; }
   .pf-pads > .pf-blend-slot { grid-area: 1 / 2 / auto / -1; }
 }
 /* Under 680 px tall the controls make the room for it, so what fit there with
@@ -8963,7 +8972,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open .pf-deck { row-gap: 2px; }
   body.keys-open .pf-deck .pf-knob svg { --dial: clamp(32px, calc(40dvh - 220px), 44px); width: var(--dial); height: var(--dial); }
 }
-@media (max-width: 700px) and (min-height: 800px) {
+@media (max-width: 700px) and (min-height: 850px) {
   body.keys-open .view.perform .pf-left { flex: 1 1 0; min-height: 0; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
@@ -8987,7 +8996,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      a phone too short for them all, and the pill stood on them. */
   body :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); }
 }
-@media (max-width: 700px) and (min-height: 800px) {
+@media (max-width: 700px) and (min-height: 850px) {
   /* Tall enough to keep the well with the keys up: the controls take their
      own height (and the guide pill's room), the well the rest. */
   body.keys-open .view.perform .pf-right { flex: none; }

@@ -23,13 +23,15 @@
 //   together on the dials are one (levels.test.mjs has the rule), and a finger drawn
 //   from one end of it to the other opens no sheet and leaves you where you are;
 // - at each size here, the keys up or down, nothing outside the two faces moves
-//   as an offer comes or goes, and it is whole, clear and a finger's size.
+//   as an offer comes or goes, and it is whole, clear and a finger's size, and
+//   stands on neither face: on the tallest phones opened from a Home Screen,
+//   with the home bar's room taken, too.
 //
 // The offers are put in at the tap (offer_page.js): what the engine grows is
 // other specs'.
 const { test, expect, PERFORM_SEED, atLevel, goLevel, landed, setKeys } = require("./fixtures");
 const { HEARD_MS, holdOffers, landOffer, lastMix, blendOf, saysOf, goTo } = require("./offer_page");
-const { SCREENS } = require("./screens");
+const { SCREENS, TOUCH } = require("./screens");
 
 // A window with room for the bank beside it, whatever browser runs this: each
 // test that is about a phone makes it one.
@@ -393,6 +395,15 @@ const BOXES = () => {
   }
   return out;
 };
+/** How many px of the shorter face stand over the switch, where the well holds
+ *  the two; with the switch at the pads, all of them. A face's foot is its
+ *  floor and what the floor reflects, which the switch may stand on. */
+const SEEN = () => {
+  const well = document.querySelector(".pf-well"), blend = document.querySelector("#view-perform .blend");
+  if (!well.contains(blend)) return Infinity;
+  const top = blend.getBoundingClientRect().top;
+  return Math.min(...[...well.querySelectorAll(".pf-faces > .pf-face, .pf-offer > .pf-face")].map((f) => Math.round(top - f.getBoundingClientRect().top)));
+};
 /** …once they have stood still for five frames. */
 async function atRest(page) {
   await page.evaluate(`(async () => {
@@ -401,7 +412,7 @@ async function atRest(page) {
   })()`);
   return page.evaluate(BOXES);
 }
-const MORE = { "a phone held upright": [[320, 568], [390, 844]], "a phone on its side": [[568, 320]] };
+const MORE = { "a phone held upright": [[320, 568], [390, 844], [402, 815]], "a phone on its side": [[568, 320]] };
 
 for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
   // A phone's keys come up over the level; a wide screen's are always there.
@@ -428,6 +439,7 @@ for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
           await landOffer(page, app);
           await expect.poll(() => page.evaluate(BOXES), `${here}: an offer up`).toEqual(before);
           await expect.poll(() => page.evaluate(REACHED, use.hasTouch ? 20 : 16), `${here}: pressed from end to end, and over and under it`).toEqual([1, 1, 1, 1, 1]);
+          await expect.poll(() => page.evaluate(SEEN), `${here}: px of a face over the switch`).toBeGreaterThanOrEqual(24);
           const box = await blendOf(page).boundingBox();
           expect(box.x, here).toBeGreaterThanOrEqual(0);
           expect(box.x + box.width, here).toBeLessThanOrEqual(width);
@@ -441,3 +453,27 @@ for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
     });
   });
 }
+
+test.describe("a tall phone, opened from its Home Screen", () => {
+  test.use(TOUCH);
+
+  test("with the keys up its switch stands on neither face", async ({ page, app, browserName }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- the room under a phone's home bar is Chromium's safe-area override (CDP), and no other browser has one
+    test.skip(browserName !== "chromium", "the room under a phone's home bar is Chromium's safe-area override (CDP)");
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, left: 0, right: 0, bottom: 34 } });
+    await boot(page, app);
+    await landOffer(page, app);
+    await page.setViewportSize({ width: 430, height: 873 });
+    await setKeys(page, "up");
+    for (const [pill, away] of [["up", async () => {}], ["gone", () => page.getByRole("button", { name: "Stop showing these" }).click()]]) {
+      await away();
+      for (const [width, height] of [[430, 873], [440, 897], [402, 815], [393, 793]]) {
+        await page.setViewportSize({ width, height });
+        await atRest(page);
+        await expect.poll(() => page.evaluate(SEEN), `${width} × ${height}, the first steps' pill ${pill}: px of a face over the switch`).toBeGreaterThanOrEqual(24);
+        await expect.poll(() => page.evaluate(REACHED, 20), `${width} × ${height}: pressed from end to end`).toEqual([1, 1, 1, 1, 1]);
+      }
+    }
+  });
+});
