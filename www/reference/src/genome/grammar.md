@@ -289,7 +289,7 @@ sound as repaired, so the app says so. When that take was the sound’s only
 source it no longer renders, and the restore **keeps it aside** (the engine’s
 held list) instead of dropping it: out of the pool, so nothing deals, fits or
 breeds it, reported apart from the repairs (“One sound’s take couldn’t
-be read. It’s kept safe until you record it again.”, once for each set of
+be read. Record it again to replace it.”, once for each set of
 such sounds), and written back by every save with its take JSON-equal to what
 was loaded, until a readable take brings it back (`readmit_held`), measured
 as a new sound. A fragment sent with a take that couldn’t be read

@@ -390,7 +390,7 @@ test("stop ends with what's bred, and replaced patches leave only then", { tag: 
   expect(receipt, "the receipt does not say it was stopped").toMatch(/^Generation \d+,? stopped/);
   // It counts what stayed: a child can rank below the rest and be retired.
   const kept = born.filter((id) => !refined.retired.includes(id));
-  if (kept.length) expect(receipt).toContain(`, stopped: ${kept.length} new sound`);
+  if (kept.length) expect(receipt).toContain(`, stopped: ${kept.length} new`);
   await expect(page.locator("#job-slot")).toBeHidden();
   // Children that land after the stop are nobody's: nothing more arrives,
   // over the five seconds it was always watched (a walk on the farm lands

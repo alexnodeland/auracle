@@ -6,7 +6,7 @@
   weren't told which sound was replaced. Keep a sound as new, then keep
   another before the first toast showed, and the second keep's reveal
   (*B was your edit, and you picked it.*) took the place of *Kept Noisy
-  Pluck as new. It replaced the lowest-rated sound it could: Woodblock.*
+  Pluck as new. It replaced Woodblock.*
   When ⚡ couldn't start because a generation was breeding, the toast
   saying so took the one about the sound ⚡ had just bred off the screen or
   out of the queue, with its **OPEN IT**. And *Opened the preset as …*,

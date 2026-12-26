@@ -121,7 +121,8 @@ const unescape = (s) => s.replace(/\\(.)/g, (_, c) => (c === "n" ? " " : c));
 /** What stands for an expression with no words in it: what a replaced sound
  *  adds, a number when it reads as a count, else a name. */
 const standIn = (expr) => {
-  if (/madeRoom\(/.test(expr)) return /, true\)/.test(expr) ? " It replaced Soft Wash." : " It replaced the lowest-rated sound it could: Soft Wash.";
+  if (/replacedClause\(/.test(expr)) return " It replaced 3 sounds.";
+  if (/madeRoom\(/.test(expr)) return " It replaced Soft Wash and Tin Bell.";
   if (/\[\d\]|\.length|\bn\b|\.n\b|count|Budget|BM_MAX|\bgen|restored|\.held|placed|\.size|Math\.|seconds|slot|lost|dropped|size|subtree/i.test(expr)) return "3";
   return /nameOf|nameOrKnown|firstName|seedName|keptName|\br\.name|preset/i.test(expr) ? SOUND : MODULE;
 };
@@ -227,12 +228,30 @@ const EXAMPLES = () => {
   const sayWithButton = (...texts) => texts.forEach((text) => out.push({ file: "words.js", text, button: true }));
   say(...Object.values(W.INPUT_SAID), ...Object.values(W.TAKE_SAID), ...Object.values(W.TAKE_ERRORS), ...Object.values(W.TAKE_INPUT));
   say(W.inputGone("MacBook Air Microphone"), W.inputGone(null), W.clipCapturing("MacBook Air Microphone", 6), W.clipArmed("MacBook Air Microphone", 6), W.clipArmed(null, 6));
-  sayWithButton(W.generationLanded(3, 10, 10, { away: true }), W.generationLanded(3, 3, 0, { away: true }));
+  sayWithButton(W.generationLanded(3, 10, 10, { away: true }), W.generationLanded(3, 3, 0, { away: true }), W.generationLanded(3, null, 10, { away: true }));
   for (const stopped of [false, true]) {
-    sayWithButton(W.generationLanded(3, 4, 4, { stopped }), W.generationLanded(3, 4, 0, { stopped }), W.generationLanded(3, 1, 1, { stopped }), W.generationLanded(12, 10, 10, { stopped }));
+    sayWithButton(W.generationLanded(3, 4, 4, { stopped }), W.generationLanded(3, 4, 0, { stopped }), W.generationLanded(3, 1, 1, { stopped }), W.generationLanded(12, 10, 10, { stopped }), W.generationNoneRated(12, 4, { stopped, replaced: 10 }), W.emptyGeneration(12, ["no_move"], { stopped, replaced: 10 }));
     say(W.generationNoneRated(3, 4, { stopped }), W.generationNoneRated(3, 1, { stopped }));
     for (const reasons of [[], ["no_move"], ["duplicate"], ["not_admitted"], ["outside_support"], ["no_move", "duplicate", "not_admitted", "outside_support"], ["mystery"], Array(4).fill("not_admitted")]) {
-      for (const replaced of ["", " It replaced Soft Wash."]) say(W.emptyGeneration(3, reasons, { stopped, replaced }));
+      for (const replaced of [0, 2]) (replaced ? sayWithButton : say)(W.emptyGeneration(3, reasons, { stopped, replaced }));
+    }
+  }
+  // The sentences with the widest numbers they can carry: a two-digit
+  // generation, counts up to ten, every outcome and every clause.
+  for (const stopped of [false, true]) {
+    for (const replaced of [0, 10]) {
+      for (const reasons of [Array(10).fill("no_move"), Array(10).fill("not_admitted"), Array(10).fill("duplicate"), Array(10).fill("outside_support"), [...Array(3).fill("not_admitted"), ...Array(3).fill("duplicate"), ...Array(2).fill("no_move"), ...Array(2).fill("outside_support")]]) {
+        (replaced ? sayWithButton : say)(W.emptyGeneration(12, reasons, { stopped, replaced }));
+      }
+    }
+    say(W.generationNoneRated(12, 10, { stopped }));
+  }
+  // KEEP AS NEW after a blind comparison, with one, two and three sounds replaced.
+  for (const outcome of ["heard_edited", "heard_original", "self_edited", null]) {
+    for (const edit of ["A", "B", null]) {
+      for (const clause of [W.replacedClause(["Soft Wash"]), W.replacedClause(["Soft Wash", "Tin Bell"]), W.replacedClause(["Soft Wash", "Tin Bell", "Low Hum"])]) {
+        say(`${W.keptSaid("Glass Pad", outcome, edit)}${clause}`);
+      }
     }
   }
   for (const reason of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted", "no_move"]) {
@@ -243,28 +262,16 @@ const EXAMPLES = () => {
 };
 
 // ---- the messages that stay over two lines ----
-// Each is a pattern for its words and why it stays: a message the maintainer's
-// list of #786 did not name (a sentence of its own, or a case of a listed one
-// the approved wording cannot be true for), kept as it was, and reported with
-// a suggestion. A message is shortened by the approved wording, never by one
-// written here.
-const UNLISTED = "Not in the approved list (#786): kept as it was.";
+// Each is a pattern for its words and why it stays: a case the approved
+// wording (#786, #801) cannot be true for or cannot hold in two lines, kept
+// as it was, and reported with a suggestion. A message is shortened by the
+// approved wording, never by one written here.
 const LONG = [
-  { re: /^The generation that was breeding when you left has ended\./, why: "The fallback when the lineage does not hold that generation, so how many sounds joined is not known: \"While you were away: 3 new sounds, 3 replaced.\" needs that count. It would take the worker's pool_trimmed reply carrying the generation's born ids." },
-  { re: /^Kept .* as new/, why: `${UNLISTED} KEEP AS NEW's receipt, with the long replaced clause (a listed message's short one is for one sound, said by the rows of the list).` },
-  { re: /^⚡ bred .*\. It’s at the top of the pool\. It replaced /, why: "The listed ⚡ message with the one sound it replaced named, as the rule says; with a full pool that is the usual case." },
-  { re: /^The .* didn’t happen: the module it was for left the patch/, why: UNLISTED },
-  { re: /moves knobs and carries no audio/, why: UNLISTED },
-  { re: /^\S.* replaced the .* on .* → .*, and the old one is set aside below\./, why: UNLISTED },
-  { re: /^A cable moves from its out ○/, why: UNLISTED },
-  { re: /^A modulator moves from its own out ○/, why: UNLISTED },
-  { re: /^That (PNG|SVG) has no patch inside it/, why: UNLISTED },
-  // words.js: the sentences of a generation the list gave no wording for.
-  { re: /^Generation \d+: 1 was bred, but/, why: "One child: the approved \"none of the 4\" is not true for one." },
-  { re: /^Generation \d+ stopped/, why: `${UNLISTED} A stopped generation's walks, counted walk by walk.` },
-  { re: /^Generation \d+ put nothing new in the pool/, why: `${UNLISTED} Walks that came back in different ways, counted each.` },
-  { re: /^Generation \d\d, stopped: \d\d new sounds, \d\d replaced\./, why: "The approved wording, as a stopped two-digit generation with two-digit counts says it beside its button: three lines by the count, two without the button." },
-  { re: /^Generation \d+.* It replaced /, why: "A generation that bred nothing yet replaced sounds (a pool restored over its size): the long clause, names and all, as before." },
+  { re: /^The generation that was breeding when you left has ended\./, why: "Every sound the trim retired was its own child (nothing older was replaced): no approved wording says that, so the sentence as it was, with its clause." },
+  { re: /^Kept .+\. [AB] was your edit, and you picked (it|[AB])\. It replaced .+ and /, why: "The approved wording with two or more sounds replaced (a keep that replaces one is two lines; a keep seldom replaces more): the clause pushes it to three." },
+  { re: /^Kept .+ as new, and you picked the original \(it learns most from that\)\./, why: "A keep after a comparison that named no side (no letter to say): its words as they were; the approved wording needs the letter." },
+  { re: /^Generation \d\d, stopped: no new sounds, \d\d replaced\./, why: "The approved wording, for a two-digit generation with two-digit counts beside its button: three lines by the count." },
+  { re: /^Generation \d+ stopped: \d+ (was|were) bred before it stopped, but (it matched|each matched) a sound already in the pool\./, why: "A stopped generation whose only children matched a sound in the pool: no approved wording; today's words fit two lines only for a generation that ran to its end." },
 ];
 
 export const all = () => [...writtenMessages(), ...EXAMPLES()];

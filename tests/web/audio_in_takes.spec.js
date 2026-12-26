@@ -407,7 +407,7 @@ async function keptSafeVisit(page, app, newContext, info, { granted = true, extr
     };
   }), record);
   await nextApp.boot();
-  await nextApp.toast("One sound’s take couldn’t be read. It’s kept safe until you record it again.", { timeout: 30_000 });
+  await nextApp.toast("One sound’s take couldn’t be read. Record it again to replace it.", { timeout: 30_000 });
   await goLevel(next, "patch");
   await bankTab(next, "pool");
   const row = next.locator("#bank-list .kept-row", { hasText: "Mic Loop" });

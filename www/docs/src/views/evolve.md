@@ -304,7 +304,8 @@ from each walk’s own outcome:
 
 - *Generation 4 changed nothing. Pick more pairs, then retry.*
 - *Generation 4: none of the 3 rated above what it would replace.*
-- a count of each, when the walks differ.
+- *Generation 4: no new sounds, 2 replaced.* when it kept nothing but replaced sounds (a stopped one says *Generation 4, stopped: …*), and
+- a count of each, when the walks differ (*Generation 4: 1 too low, 1 a repeat, 1 unchanged.*).
 
 [Troubleshooting](../troubleshooting.md#evolution-does-nothing) says what to
 do when it keeps happening.
