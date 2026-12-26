@@ -2,7 +2,7 @@
 // peeks, ⇧↵ takes, ↵ keeps with no control focused, ⇧⌫ goes back. N is
 // ANOTHER PAIR in EVOLVE.
 //
-// - N asks for an offer, and with one in B it passes on it and asks again.
+// - N asks for an offer, and with one up it passes on it and asks again.
 //   B held goes to the offer, and let go comes back to where the switch
 //   between the two was. ⇧↵ takes B.
 // - ↵ keeps only when no control has focus: with a dial focused it is the
@@ -62,7 +62,7 @@ test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ t
   // another offer.
   await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("n");
-  await expect(page.locator("#toasts")).toContainText("Skipped B.");
+  await expect(page.locator("#toasts")).toContainText("Passed on the offer. Not counted");
   await expect.poll(() => offersAsked(app)).toBe(n0 + 2);
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   // Slid again with the mouse (which leaves no focus), and focused from

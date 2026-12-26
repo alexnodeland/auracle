@@ -510,7 +510,7 @@ test("the offer B shows growing is one out for this sound, not withdrawn and not
 
 test("B held and TAKE with nothing in B say an offer is growing while one is, and that none was asked for otherwise", () => {
   assert.equal(notOffered("peek", { kind: "perform_offer" }), "Still growing an offer. Keep holding B to hear it as it lands.");
-  assert.equal(notOffered("take", { kind: "perform_offer" }), "Still growing an offer. Take it once it’s in B.");
+  assert.equal(notOffered("take", { kind: "perform_offer" }), "Still growing an offer. Take it once it’s here.");
   assert.equal(notOffered("peek", null), "Nothing offered yet. Press Offer first.");
   assert.equal(notOffered("take", null), "Nothing offered yet. Press Offer, or turn Wander up.");
 });

@@ -467,12 +467,12 @@ banned-words check in `make dev-check` reads the list after it.
 | **seed** | The sound a child grew from. A random number generator's seed is always "random seed" | parent (outside the reference) |
 | **child**, **New** | A bred sound; the bank's group of the latest generation's children | offspring |
 | **replaced** | What happens to the pool's lowest-rated unsaved sounds when a generation ends | retired, evicted, made room, gone |
-| **offer** | Perform's pad, and the variant it grows into B | suggestion |
+| **offer** | Perform's pad, and the variant it grows | suggestion, B (only the key that plays it while held) |
 | **ideas** | Wander's middle zone | "offer" as a zone name |
 | **the sound you're playing** | In help and tooltips; toasts name it | bench, workbench, current patch, #ids |
 | **another pair** | Deal a new pair without picking | skip, in a pair |
 | **Yours** / **Offer** | The two ends of the switch under Perform's two faces, there only while there is an offer: your sound, and the offer. Between them it says how much of the offer you hear (*40%*) | home / B, A / B, dry / wet, crossfade |
-| **PASS** | Perform's pad: pass on the offer in B without growing another; heard, a pick for what you had, with UNDO | skip, reject, discard |
+| **PASS** | Perform's pad: pass on the offer without growing another; heard, a pick for what you had, with UNDO | skip, reject, discard |
 | **first steps** | The first-visit steps in Perform and in Patch, one at a time in a pill bottom left (Perform's: play, turn, offer, zoom out to Taste, the model view; Patch's: play it, a knob, a lock, ⚡); its × is *Stop showing these*, for the ones where you are | guide (that is the site), tutorial, tips, coach |
 | *Press ⌥↑ to zoom out to Taste, the sound among all sounds* / *Pinch to zoom out to Taste, …* | Perform's fourth first step; the line is Taste's own from `apps/web/levels.js` | scroll out, go up, zoom to the map |
 | *Hold ⌥ to see what the model believes* / *Hold MODEL to see …* / *Tap ⋯, then The model view* | Perform's fifth first step, ticked as the view comes up: with a mouse, where MODEL is a button, and where it is a row of ⋯ (a phone held upright, or a small one on its side), with ⋯ drawn as its button draws it (a screen reader hears *Tap More, then The model view*) (approved by the maintainer, 2026-12-25) | what the model thinks, lens |
@@ -482,8 +482,8 @@ banned-words check in `make dev-check` reads the list after it.
 | **↓ patch** | An Evolve card's corner: open its sound in Patch without picking | open in patch, promote |
 | **⇄ face** | An Evolve card's corner, flipped to its circuit: back to its face | wave |
 | **Velocity plays**, **vel** | ARRANGE's row for which control a note's velocity drives, and the tick on that control | TOUCH, velo |
-| *Took B. Not counted: you hadn’t heard it.* | Perform's toast for a TAKE on an offer not yet heard: B is your sound, and nothing is recorded; the twin of *Skipped B. …* | counted as a pick, ignored, discarded |
-| *Still growing an offer. Keep holding B to hear it as it lands.* / *Still growing an offer. Take it once it’s in B.* | Perform's toast from B held / TAKE (⇧↵) pressed while B is growing an offer; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
+| *Took the offer. Not counted: you hadn’t heard it.* | Perform's toast for a TAKE on an offer not yet heard: it is your sound, and nothing is recorded; the twin of *Passed on the offer. Not counted: …* | counted as a pick, ignored, discarded |
+| *Still growing an offer. Keep holding B to hear it as it lands.* / *Still growing an offer. Take it once it’s here.* | Perform's toast from B held / TAKE (⇧↵) pressed while an offer is growing; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
 | *restoring your bank & taste…* (a return) / *listening to 40 sounds: you start as soon as the first 8 land* (a first visit) | The boot veil's line under the tagline: what the wait is, first visit or return | loading, please wait, welcome back |
 | *N more sounds are still arriving.* / *Start picking. N more sounds are still arriving.* | The toast a new session opens with while its pool fills (no warm start owed, nothing restored): on Evolve it asks for picks; elsewhere it says how many sounds are still on their way | loading, rendering, please wait |
 | **velocity** (a performed knob's reason) | Patch's amber pointer for a knob the last struck held note's velocity plays; it goes when the note ends, and KEEP leaves it out | touch, vel offset |
@@ -496,8 +496,8 @@ banned-words check in `make dev-check` reads the list after it.
 | **Replaced in the pool.** | Evolve's card for a side of the pair on the table that a generation replaced: said on that card, dimmed, with its ▶, ⇄ and ↓ patch off; the pair stays until a pick or **another pair** deals the next one | gone, removed, deleted |
 | *‹name› was replaced, so that pick taught nothing. Here is the next pair.* | The toast for a pick on a pair one of whose sounds a generation replaced: the engine can't take it, said at once, and the next pair goes up | vote ignored, invalid pick |
 | **dealing: the engine is filling the pool (16/40)** | Evolve's cards while a deal in a session opened with a seed in the address (`?seed=`) waits for the sounds its schedule reaches as the pool fills: said once the deal is slow (`DEAL_SAY_MS`), on both cards, with how many sounds have arrived of the pool's size, the count moving as they arrive; never in a session with no seed, nor once the pool has filled | loading, buffering, waiting for sounds |
-| **B · ‹aim›** (B · GRITTIER) | B's label for an offer a control asked for: B and the aim word of the way it was turned | B (grittier), target |
-| **offered · hold B to peek** / **on offer · switch over to play it** (touch) | B's line under its face: it is an offer, and how to hear it | press and hold, preview |
+| **Offer · ‹aim›** (OFFER · GRITTIER) | The label of an offer a control asked for: *Offer* and the aim word of the way it was turned; the aim word alone on a phone too narrow for both | Offer (grittier), target |
+| **on offer · switch over or hold B to play it** / **on offer · switch over to play it** (touch) | The line under an offer's face: it is an offer, and how to hear it | press and hold, preview |
 | **runs short**, **falls behind** (the sound) | On a slower computer, the sound under your hands not keeping up (heard as a crackle), and what Auracle then does about it for as long as it lasts: B silent while its switch is at Yours, its own work waiting while you play | overloaded, lagging, struggling (outside the reference and the architecture notes), CPU |
 | **depth** | ARRANGE's slider beside Velocity plays: how far velocity reaches | amount, intensity, sensitivity |
 | **CONTROLS** | Perform's cap over the controls, with ARRANGE and HOW IT WORKS | knobs, macros, deck |

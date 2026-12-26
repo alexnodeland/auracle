@@ -52,11 +52,11 @@ const CAPTIONS = [
   "turn further to ask", "let go to add a wavefolder", "let go to add a distortion",
   ...WORDS.map((w) => `let go to ask for ${w}`),
   ...WORDS.map((w) => `turns toward ${w} only`),
-  "listening…", "no offer yet", "100% offer",
+  "listening…",
   "resonance · threshold +1", "sustain · pluck decay +2", "cutoff · resonance +3", "wavefolder mod depth +2",
   "env / out attack +2", "wavefolder threshold", "pitch shift mod depth +3", "filter cutoff +2", "s&h rand glide +1",
   "frozen", "still", "paused 3 s", "drift · gliding · no taste yet", "roam · gliding · no taste yet", "roam · walking…",
-  "ideas · one in B", "ideas · growing…", "nothing better nearby", "drift · next in 12 s",
+  "ideas · one on offer", "ideas · growing…", "nothing better nearby", "drift · next in 12 s",
 ];
 
 for (const [width, height] of [[1000, 800], [1280, 800]]) {
