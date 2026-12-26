@@ -5552,11 +5552,10 @@ input[type="range"]::-moz-range-thumb {
 @media (min-width: 701px) and (max-width: 1180px) {
   .pf-right { gap: var(--s3); }
 }
-/* The head: the family and "in hand" (with the moved bar at its end), the
-   name at the display size with share, and the blurb. Each line keeps its
-   height, so the well under it never moves from one sound to the next. */
+/* The head: the family and "in hand", the name at the display size with share,
+   and the blurb. Each line keeps its height, so the well under it never moves
+   from one sound to the next. */
 .pf-head { display: grid; gap: var(--s2); min-width: 0; }
-.pf-cap-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); min-height: 30px; }
 .pf-cap {
   white-space: nowrap;
   font-family: var(--font-silk);
@@ -5606,12 +5605,6 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Moved: the sound has left home (perform.js `movedFromHome`), and KEEP or
-   BACK settle it. In a slot the cap row always keeps: shown or hidden in
-   place, nothing moves. */
-.pf-moved { margin-left: auto; display: flex; align-items: center; gap: var(--s2); visibility: hidden; }
-.pf-moved.on { visibility: visible; }
-.pf-moved-w { font-size: var(--t-value); color: var(--silk-dim); }
 /* The printed key of stage mode's button. */
 .pf-kbd {
   font-family: var(--font-mono);
@@ -5966,15 +5959,23 @@ input[type="range"]::-moz-range-thumb {
 .pf-touch input[type=range] { width: 120px; }
 .pf-touch-n { flex-basis: 100%; color: var(--phos-a-dim); }
 
-/* The row of buttons (row.js). The main one ends it and is as wide whatever it
-   says, so nothing beside it moves as its words change; Pass keeps its room. */
-.pf-pads { container: pf-pads / inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s2); min-height: var(--reach); }
-.pf-ask { grid-column: 3; display: flex; gap: var(--s2); }
+/* The row of buttons (row.js): Back and Keep at its left once the sound has
+   left home, and the main one at its right, as wide whatever it says, with Pass
+   beside it while there is an offer. Each keeps its room while it is away, so
+   nothing moves. */
+.pf-pads { container: pf-pads / inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--s1); min-height: var(--reach); }
+.pf-moved, .pf-ask { display: flex; gap: var(--s2); }
+.pf-ask { grid-column: 3; }
 .pf-pads .btn { touch-action: none; } /* a press is held, never a scroll */
-.pf-main { width: 128px; } /* token-exempt: Take it, its key and a twelfth more */
+.pf-main { width: 120px; } /* token-exempt: Take it and its key, 107 px here, wider in Linux's type */
 .pf-main[aria-disabled] { transform: none; cursor: default; }
-.pf-pass:not(.on) { visibility: hidden; }
-@media (pointer: coarse) { .pf-main { width: 112px; } } /* token-exempt: Growing… and a twelfth more */
+.pf-moved:not(.on), .pf-pass:not(.on) { visibility: hidden; }
+@media (pointer: coarse) { .pf-main { width: 114px; } } /* token-exempt: Growing…, 105 px here */
+@media not all and (pointer: coarse) { @container pf-pads (max-width: 419px) { .pf-moved .btn::after { display: none; } } }
+/* Where the row is narrow (a phone 320 px wide, a column on a small one's
+   side) its words stand closer in their buttons. */
+@container pf-pads (max-width: 339px) { .pf-moved, .pf-ask { gap: var(--s1); } .pf-pads .btn { padding-inline: var(--s3); } .pf-main { width: 105px; } } /* token-exempt: 8 px closer */
+@container pf-pads (max-width: 299px) { .pf-pads .btn { padding-inline: var(--s2); } .pf-main { width: 96px; } } /* token-exempt: and 8 more */
 @media (hover: hover) {
   .pf-knob:not(.search):not(.pending):hover .pf-k-half:not(.closed) { stroke: var(--silk-dim); }
 }
@@ -6107,7 +6108,6 @@ input[type="range"]::-moz-range-thumb {
   .pf-grid { gap: var(--s4); }
   .view.perform { padding: var(--s4) var(--s3) var(--s3); }
 }
-@media (max-width: 1180px) and (pointer: fine) { .pf-moved .btn::after { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .btn.flash { animation: none; }
   .pf-k-ghost.fade { animation: none; }
@@ -8096,10 +8096,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
      room for it at its foot; the well needs none. */
   body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: 0; }
   .pf-head { gap: 0; }
-  .pf-cap-row { min-height: 0; }
-  /* The row keeps its height (the moved bar's, shown or not), so the
-     controls under it never move under a finger when the sound leaves
-     home. */
   .pf-name { font-size: var(--t-title); }
   .pf-well { height: clamp(120px, 22dvh, 300px); min-height: 0; }
   .pf-right { overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--s7) + var(--s5)); gap: var(--s3); }
@@ -8146,10 +8142,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .view.perform { overflow-y: auto; padding-bottom: 0; }
   .pf-grid { flex: 1 1 0; min-height: 0; }
   .pf-left { grid-template-rows: auto minmax(0, 1fr); }
-  .pf-cap-row { min-height: 0; }
-  /* The row keeps its height (the moved bar's, shown or not), so the
-     controls under it never move under a finger when the sound leaves
-     home. */
   .pf-name { font-size: var(--t-title); }
   .pf-well { min-height: 0; }
   .pf-right { overflow-y: auto; overscroll-behavior: contain; justify-content: flex-start; padding-bottom: calc(var(--s7) + var(--s5)); }
@@ -8508,13 +8500,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .view.perform { padding: var(--s2) var(--s3) var(--s2); }
   .pf-grid { gap: var(--s2); }
   .pf-cap { display: none; }
-  /* The moved bar (KEEP, BACK) rides at the name's line's end, so its coming
-     and going moves nothing under a finger; the name gives it the room. */
-  .pf-head { position: relative; display: block; }
-  .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
-  .pf-cap-row .pf-moved.on { pointer-events: auto; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
-  .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .pf-title { min-height: 0; }
   .pf-well { flex: 1 1 0; height: auto; min-height: 0; }
   .pf-left { flex: 1 1 0; min-height: 64px; }
@@ -8924,7 +8909,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   body.keys-open .view.perform .pf-left { display: none; }
   /* The switch stands over the pads then (perform.js `standSwitch`). Its row
      is there with no offer too: nothing moves as one comes or goes. */
-  body.keys-open .pf-pads { grid-template-rows: var(--ctl) var(--reach); row-gap: var(--s1); }
+  body.keys-open .pf-pads { grid-template-rows: var(--ctl) auto; row-gap: var(--s2); padding-bottom: var(--s1); }
   body.keys-open .pf-pads > :not(.pf-blend-slot) { grid-row: 2; }
   .pf-pads > .pf-blend-slot { grid-area: 1 / 1 / auto / -1; }
 }
@@ -8933,12 +8918,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* Short of 900 px the well was then as tall as the switch, which stood on both
    faces (an iPhone from its Home Screen, the first steps' pill up): it takes
-   the name's room, which the header says, and the blurb's. The name's line is
-   there while KEEP and BACK stand on it, and always over the XY pad and How it
-   works: come back at the pad's first touch, it moved the pad from under the
-   finger. */
+   the name's room, which the header says, and the blurb's. The name's line
+   stays over the XY pad and How it works. */
 @media (max-width: 700px) and (min-height: 800px) and (max-height: 899px) {
-  body.keys-open .view.perform .pf-left:has(.pf-well[data-mode="face"]) :is(.pf-blurb, .pf-head:not(:has(.pf-moved.on)) .pf-title) { display: none; }
+  body.keys-open .view.perform .pf-left:has(.pf-well[data-mode="face"]) .pf-head { display: none; }
 }
 @media (max-width: 700px) and (min-height: 501px) {
   /* EVOLVE: CIRCUIT and PATCH on a row of their own at the well's top, the
@@ -9448,26 +9431,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    Safari's bars take 90 to 130 px of a phone's screen: 375 x 667 is
    375 x 547 there, 402 x 874 is 402 x 725, and on their sides 667 x 375 and
    874 x 402 are 667 x 331 and 874 x 330. */
-/* On its side the moved bar (KEEP, BACK) rides at the name's line's end, as
-   on a phone held upright: the row it had to itself, empty until the sound
-   moved, is the well's (52 px: at 874 x 330 a face was 34 px tall). In a
-   column of 355 px or less (270 at 667 x 331; 311 at 874 x 330 with a notch)
-   its word goes and its buttons stand closer, so a name as long as Glass Pad
-   stays whole and SHARE where it was. */
 @media (max-height: 500px) and (max-width: 999px) {
-  .pf-head { position: relative; display: block; }
-  .pf-cap-row { position: absolute; top: 0; right: 0; min-height: 44px; pointer-events: none; }
-  .pf-cap-row .pf-moved.on { pointer-events: auto; }
-  .pf-head:has(.pf-moved.on) .pf-title { padding-right: 194px; } /* token-exempt: the moved bar's width (MOVED, KEEP, BACK: 190 px) and 4 more, not spacing */
-  .pf-title { min-height: 0; }
-  .pf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  @container pf-column (max-width: 355.5px) {
-    .pf-moved-w { display: none; }
-    .pf-moved .btn { padding-inline: var(--s2); }
-    .pf-head:has(.pf-moved.on) .pf-title { padding-right: 118px; } /* token-exempt: KEEP and BACK's width (114 px) and 4 more, not spacing */
-  }
-}
-@media (max-height: 500px) and (max-width: 999px) {
+  .pf-head { gap: 0; }
   /* With the keys up on its side the switch is among the pads, where the two
      faces are not shown: its room is kept with no offer up. */
   .pf-pads > .pf-blend-slot { grid-area: 1 / 2; }

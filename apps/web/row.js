@@ -1,6 +1,6 @@
-// Perform's row: the one main button at its right, whose words say what it does
-// now, Pass beside it while there is an offer to pass on, and Keep and Back,
-// which the head carries once the sound has left home. A part (ADR-030) that
+// Perform's row: Back and Keep at its left once the sound has left home, and at
+// its right the one main button, whose words say what it does now, with Pass
+// beside it while there is an offer to pass on. A part (ADR-030) that
 // `createPerform` makes: it owns the buttons and what they say. What each does
 // is PERFORM's.
 const { el } = await import(`./dom.js${new URL(import.meta.url).search}`);
@@ -14,36 +14,28 @@ const GROWING = { id: "growing", pad: "offer", label: "Growing…", cls: "btn go
 const TAKE = { pad: "take", label: "Take it", cls: "btn go pf-main", title: "Make the offer your sound · ⇧↵", key: "⇧↵", keys: "Shift+Enter" };
 
 /** `host`: what the buttons read (`state`'s offer, whether one is `growing`,
- *  `movedFromHome`, the clock) and what a press on each does. Returns the two
- *  elements they stand in, the main button, what lights one its key pressed,
- *  and what draws them again. */
+ *  `movedFromHome`, the clock) and what a press on each does. Returns the row, the
+ *  main button, what lights one its key pressed, and what draws them again. */
 export function createRow(host) {
-  // Moved: the sound has left home (`movedFromHome`), and Keep or Back can
-  // settle it. Shown exactly then, in a slot the head always keeps, so
-  // nothing moves when it comes and goes (PATCH's edit bar, the specimen's).
-  const movedBar = el("div", "pf-moved");
-  movedBar.setAttribute("role", "group");
-  movedBar.setAttribute("aria-label", "The sound has moved from home");
+  const pads = el("div", "pf-pads"), movedBar = el("div", "pf-moved"), ask = el("div", "pf-ask");
+  for (const [box, name] of [[pads, "Performance pads"], [movedBar, "The sound has moved from home"]]) {
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", name);
+  }
+  pads.append(movedBar, ask);
 
-  const pads = el("div", "pf-pads");
-  pads.setAttribute("role", "group");
-  pads.setAttribute("aria-label", "Performance pads");
-  const ask = el("div", "pf-ask");
-  pads.append(ask);
-
-  // Shown and hidden in place (its slot is kept), so nothing in the head
-  // moves when it comes or goes: a jump, not a glide.
-  function paintMoved() {
-    const on = host.movedFromHome();
-    if (movedBar.dataset.state === String(on)) return;
-    movedBar.dataset.state = String(on);
-    movedBar.classList.toggle("on", on);
-    movedBar.setAttribute("aria-hidden", String(!on));
-    for (const b of movedBar.querySelectorAll("button")) {
+  // Shown and hidden in place, its room kept, so nothing moves as it comes or
+  // goes. A key's focus goes from what is gone to the main button.
+  function there(box, on, buttons) {
+    box.classList.toggle("on", on);
+    for (const b of buttons) {
+      if (!on && document.activeElement === b) main.focus({ preventScroll: true });
       b.disabled = !on;
-      b.tabIndex = on ? 0 : -1;
     }
   }
+  // Keep and Back settle a sound that has left home (`movedFromHome`), and are
+  // there exactly then.
+  const paintMoved = () => there(movedBar, host.movedFromHome(), [padEls.back, padEls.keep]);
 
   const padEls = {};
   // A pad: pressed on pointerdown (a performer's press, not a click), and
@@ -67,7 +59,6 @@ export function createRow(host) {
     b.addEventListener("click", (e) => { if (e.detail === 0) press(); });
     padEls[key] = b;
     parent.append(b);
-    return b;
   }
   function flash(key) {
     const b = padEls[key];
@@ -100,8 +91,7 @@ export function createRow(host) {
     const { offer } = host.state, was = slot.action;
     const is = offer ? { ...TAKE, id: offer } : host.growing() ? GROWING : OFFER;
     slot.show(is, { byPlayer: byPlayer && !offer });
-    pass.classList.toggle("on", !!offer);
-    pass.disabled = !offer;
+    there(padEls.pass, !!offer, [padEls.pass]);
     if (was?.id === is.id) return;
     main.className = is.cls;
     main.textContent = is.label;
@@ -113,15 +103,12 @@ export function createRow(host) {
     }
   }
 
-  // Keep and Back settle a sound that has moved from home: they sit in the
-  // head's moved bar (`paintMoved`), shown exactly when there is something
-  // to keep or to go back from. ↵ and ⇧⌫ (ADR-018).
-  movedBar.append(el("span", "pf-moved-w mono", "moved"));
-  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", host.keep, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
-  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", host.back, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
+  // ↵ and ⇧⌫ (ADR-018).
+  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", host.back, { parent: movedBar, cls: "btn flat pf-back", kbd: "⇧⌫", keys: "Shift+Backspace Meta+Z Control+Z" });
+  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", host.keep, { parent: movedBar, cls: "btn flat pf-keep", kbd: "↵", keys: "Enter" });
   // Pass: the offer goes and none is grown in its place, with an Undo.
-  const pass = pad("pass", "Pass", "Pass on the offer", host.passOffer, { parent: ask, cls: "btn flat pf-pass" });
+  pad("pass", "Pass", "Pass on the offer", host.passOffer, { parent: ask, cls: "btn flat pf-pass" });
   ask.append(main);
 
-  return { pads, movedBar, main, flash, paintMoved, paint };
+  return { pads, main, flash, paintMoved, paint };
 }

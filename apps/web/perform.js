@@ -551,9 +551,7 @@ export function createPerform(host) {
   const head = el("div", "pf-head");
   // The cap: the sound's family where the engine has one (a preset's
   // category; a bred or edited sound has none) and "in hand".
-  const capRow = el("div", "pf-cap-row");
   const capEl = el("span", "pf-cap", "in hand");
-  capRow.append(capEl, row.movedBar);
   const titleRow = el("div", "pf-title");
   const nameEl = el("div", "pf-name", "·");
   // Share: the sound's card as a picture (⋯ › Download as a picture, the
@@ -576,7 +574,7 @@ export function createPerform(host) {
   statusSaid.setAttribute("role", "status");
   // The visible line is for the eye; its twin is what is read, once.
   statusEl.setAttribute("aria-hidden", "true");
-  head.append(capRow, titleRow, blurbEl, statusSaid);
+  head.append(capEl, titleRow, blurbEl, statusSaid);
   // The live output's trace, small in the well's corner (it was beside the
   // name): what sounds now, while the face is the render.
   const scope = el("canvas", "pf-scope");
@@ -1136,8 +1134,8 @@ export function createPerform(host) {
   // from home (a finished drift, or controls folded into the centre by a
   // re-measurement) and has not kept. A base that merely disagrees with the
   // bench is none of these, and is not a performance.
-  // `velocity`: name velocity's part too, for PATCH's drawing. The moved bar
-  // asks without it: a held note is not the sound leaving home.
+  // `velocity`: name velocity's part too, for PATCH's drawing. Back and Keep
+  // ask without it: a held note is not the sound leaving home.
   function movedOn(addr, velocity = false) {
     if (!state.cur) return null;
     const base = state.cur.knobs.get(addr);
@@ -2310,7 +2308,7 @@ export function createPerform(host) {
   }
   // Played when the bench has taken the offer's tree (`patchChanged` sees
   // the taken tree arrive, after the engine adopted it), with the copy of B
-  // taken when TAKE was pressed. A Take the bench refuses never arrives, so
+  // taken when Take it was pressed. A Take the bench refuses never arrives, so
   // it never fills.
   function takeMotion(gh) {
     moment("taken");
@@ -2336,8 +2334,8 @@ export function createPerform(host) {
     moment("folded");
     const gh = ghost("folded");
     if (!gh) return;
-    // B leaving reflows the well (one column for PASS, two again while NEXT
-    // grows the next), so where the face stands is read a frame later, once
+    // B leaving reflows the well (one column for Pass, two again while the
+    // next one grows), so where the face stands is read a frame later, once
     // that is done: the copy folds into the face as it is drawn then.
     requestAnimationFrame(() => {
       if (!gh.g.isConnected) return;
@@ -3465,7 +3463,7 @@ export function createPerform(host) {
   // Has the sound left home (the last sound kept, loaded or taken)? A
   // control turned, an expression on one, a glide under way, a drift not
   // kept (each `movedOn`), or a structure other than home's (a graft Back
-  // can undo). What the moved bar shows, and what ↵ Keep and ⇧⌫ Back act on.
+  // can undo). What Back and Keep, and their keys, act on.
   function movedFromHome() {
     if (!state.cur || !state.home || !state.home.knobs) return false;
     if (state.home.json && state.cur.json && state.home.json !== state.cur.json && structureDiffers(state.home.json, state.cur.json)) return true;
@@ -4085,7 +4083,14 @@ export function createPerform(host) {
   // drop-down, where Enter is theirs. Freeze has no key: a tap on Wander.
   // Matched by character, as the keymap is (N and B are no note's key).
   const ENTER_OWNERS = "button, a[href], select, textarea, input:not([type=range]), [contenteditable], [role=button], [role=tab], [role=menuitem], [role=option], [role=listbox]";
-  const padKeysOff = (e) => !state.visible || !!stageOn || typing(e.target) || !!host.blocked?.() || e.metaKey || e.ctrlKey || e.altKey;
+  const padsAway = (e) => !state.visible || !!stageOn || typing(e.target) || !!host.blocked?.();
+  const padKeysOff = (e) => padsAway(e) || e.metaKey || e.ctrlKey || e.altKey;
+  // Back by its key, ⇧⌫ or ⌘Z.
+  function goBack() {
+    if (!movedFromHome()) return void host.note("Nothing to go back to: this sound is home.", { replace: "pf-keep", urgent: true });
+    touch();
+    back();
+  }
   const nothingFocused = () => {
     const a = document.activeElement;
     return !a || a === document.body || a === document.documentElement || a === root;
@@ -4123,9 +4128,7 @@ export function createPerform(host) {
     } else if (k === "Backspace" && e.shiftKey) {
       e.preventDefault();
       if (e.repeat) return;
-      if (!movedFromHome()) return void host.note("Nothing to go back to: this sound is home.", { replace: "pf-keep", urgent: true });
-      touch();
-      back();
+      goBack();
     }
   });
   const endPeekKey = () => {
@@ -5048,7 +5051,14 @@ export function createPerform(host) {
     pad(key) {
       ({ keep, back, offer: () => requestOffer(), take, pass: () => state.offer && passOffer(), hold: toggleHold })[key]?.();
     },
-    // Has the sound left home (the moved bar)?
+    // ⌘Z on PERFORM, with no pick or cut left to take back (main's
+    // `undoKey`), is Back wherever ⇧⌫ is; false where that is off.
+    undo(e) {
+      if (padsAway(e)) return false;
+      if (!e.repeat) goBack();
+      return true;
+    },
+    // Has the sound left home (Back and Keep are there)?
     moved: () => movedFromHome(),
     // The model view came up or went (main's `modelViewChanged`): each
     // control's lean is drawn under it, asked for as it comes up.

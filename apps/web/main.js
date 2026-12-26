@@ -6768,21 +6768,17 @@ function escSteps() {
 }
 
 /** ⌘Z (and ⇧⌘Z, `redo`): first the newest teaching act still inside its
- *  undo window, at any level; then, in PATCH only, the edit undo. ⌘K's
- *  *Take back your last pick or cut* is the same. */
-function undoKey(redo) {
-  if (!redo && takeBackNewest()) return;
+ *  undo window, at any level; then, in PATCH only, the edit undo, and on
+ *  PERFORM what Back does, for the key alone (`e`): ⌘K's *Take back your last
+ *  pick or cut* is the first of them. */
+function undoKey(redo, e) {
+  if (!redo && (takeBackNewest() || (e && currentView === "perform" && perform?.undo(e)))) return;
   // Edit undo belongs to PATCH, where the rack it changes is on screen. It
   // used to be what ⌘Z fell through to everywhere: in EVOLVE, pressed a
   // moment after a pick's window had closed, it silently reverted a knob
   // turned minutes earlier on a patch the player could not see.
   if (currentView !== "patch") {
-    note(
-      redo
-        ? "Nothing to redo here. Edits redo in Patch."
-        : "Nothing to undo here. Edits undo in Patch.",
-      { urgent: true, replace: "undo-here" },
-    );
+    note(redo ? "Nothing to redo here. Edits redo in Patch." : "Nothing to undo here. Edits undo in Patch.", { urgent: true, replace: "undo-here" });
     return;
   }
   // Unconditional: a restore already in flight is a reason to *queue* the
@@ -6793,7 +6789,7 @@ function undoKey(redo) {
 document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
     e.preventDefault();
-    undoKey(e.shiftKey);
+    undoKey(e.shiftKey, e);
     return;
   }
   // Camera zoom, on the bindings every expert already has in their fingers.
