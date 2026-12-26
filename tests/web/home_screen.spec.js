@@ -31,7 +31,8 @@ const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 const PINNED = () => {
   const all = document.head.appendChild(document.createElement("style"));
   all.textContent = "* { pointer-events: auto !important; }";
-  const solid = document.elementsFromPoint(innerWidth / 2, 4).find((e) => getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)");
+  // By its own box: a button is found by its reach too, which is past what it draws.
+  const solid = document.elementsFromPoint(innerWidth / 2, 4).find((e) => e.getBoundingClientRect().top <= 4 && getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)");
   const { position, backgroundColor, backdropFilter } = getComputedStyle(solid);
   const r = solid.getBoundingClientRect();
   all.remove();
