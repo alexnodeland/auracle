@@ -9,7 +9,7 @@ Check in this order:
 
 1. **The pool is still filling.** Boot renders 40 sounds, and the first pair
    is dealt at eight; the rest arrive while you play.
-2. **No sound is open.** The header says *no sound*, and PATCH *no sound open*. Click a row in the bank.
+2. **No sound is open.** The header says *no sound*, and Patch *no sound open*. Click a row in the bank.
 3. **The browser hasn’t allowed audio yet.** Browsers need a gesture before
    they start audio. Click anywhere, or press a key.
 4. **The sound is muted because it failed its check.** A pinned strip says so,
@@ -46,7 +46,7 @@ can show the message until the next page comes; nothing was lost.
 
 *Part of Auracle didn’t load. Check your connection, then reload.*, pinned at
 the top once you are in, is the same loss, late: the pool is filling, but the
-keys or PERFORM’s controls did not arrive.
+keys or Perform’s controls did not arrive.
 
 *The audio engine failed to start*, in the same place, is no lost file:
 something went wrong in the engine. When that happens before your sounds are
@@ -181,7 +181,7 @@ what each walk came back as (**WALK 3 OF 10** *rated below the pool*), and
 when it ends, a toast says what happened.
 
 **Before the model has anything to aim at,** the toast says *Nothing to breed
-toward yet. Make a few picks first, then evolve.* Make a few picks in EVOLVE,
+toward yet. Make a few picks first, then evolve.* Make a few picks in Evolve,
 then press it again.
 
 **A generation can put no new sound in the pool,** and its toast says why,
@@ -196,7 +196,7 @@ from each walk’s outcome:
 That happens now and then. When it keeps happening:
 
 - **The patch is at its ceilings** (*24/24 modules*), with no room to grow.
-  Check the budget beside the guess in PATCH.
+  Check the budget beside the guess in Patch.
 - **Everything is locked** on the sound you pressed ⚡ on. Locks are exact, and
   **LOCK KNOBS** with **LOCK WIRING** leaves breeding nothing to change. LOCK
   KNOBS alone leaves it the empty modulation slots, so on a sound with none it
@@ -240,8 +240,8 @@ than your impression. Then:
   learn](./teaching.md#what-it-cannot-learn).
 - **You have been saving instead of starring.** Saving teaches nothing.
 - **Watch the fair-test number.** The line that ends *the number to trust* is
-  the skill on the pairs dealt at random, which is every pair EVOLVE and PATCH
-  deal. The overall number also counts comparisons you chose (edits, PERFORM
+  the skill on the pairs dealt at random, which is every pair Evolve and Patch
+  deal. The overall number also counts comparisons you chose (edits, Perform
   offers).
 
 If it has learned something you don’t mean, *Reset your taste…* in [⌘K](./levels.md#k-find-anything)

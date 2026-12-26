@@ -1,6 +1,6 @@
 ### Changed: LOCK KNOBS, then ⚡, keeps your sound and adds movement
 
-- **With every knob locked on PATCH, ⚡ EVOLVE FROM THIS used to hand you the
+- **With every knob locked in Patch, ⚡ EVOLVE FROM THIS used to hand you the
   same sound again.** From a preset, about nine walks in ten changed nothing you
   could hear. Now it keeps every module and every locked knob, and looks for
   something to add that moves the sound, such as an LFO in an empty modulation
@@ -9,7 +9,7 @@
   toast says the sound came back unchanged. On a sound with no empty modulation
   slot there is nowhere to add anything, so the toast says to unlock a knob or a
   module first.
-- **PERFORM’s OFFER does the same** with LOCK KNOBS on. Whatever is locked, it no
+- **Perform’s OFFER does the same** with LOCK KNOBS on. Whatever is locked, it no
   longer offers you a patch that plays exactly the same audio as yours. An offer
   it had ready before you pressed LOCK KNOBS is dropped, not handed over.
 - **A lock you set yourself means what it did.** The dot on a knob, a module’s

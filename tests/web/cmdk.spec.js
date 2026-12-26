@@ -4,7 +4,7 @@
 // What this claims:
 //
 // - ⌘K (and Ctrl K) opens it at any level: the focus in its field, the
-//   level's own commands first (This level), then Anywhere, then Sounds.
+//   level's own commands first (This place), then Anywhere, then Sounds.
 //   It opens and filters from what the page holds, with no engine wait
 //   (ADR-025: within 100 ms on the reference machine, from the key or the
 //   letter to the frame that shows it painted, a budget here).
@@ -88,10 +88,10 @@ test("⌘K and Ctrl K open the list over any level, its own commands first, at o
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveAttribute("role", "combobox");
   await expect(list(page)).toHaveAttribute("aria-modal", "true");
-  expect(await groups(page)).toEqual(["This level", "Anywhere", "Sounds"]);
-  // PERFORM's commands are This level's; another level's are not listed.
-  expect(await rowsUnder(page, "This level")).toContain("Offer: grow a variant into B");
-  expect(await rowsUnder(page, "This level")).not.toContain("Another pair");
+  expect(await groups(page)).toEqual(["This place", "Anywhere", "Sounds"]);
+  // PERFORM's commands are This place's; another level's are not listed.
+  expect(await rowsUnder(page, "This place")).toContain("Offer: grow a variant into B");
+  expect(await rowsUnder(page, "This place")).not.toContain("Another pair");
   // The chosen row is the first, named to a screen reader by the field.
   const first = options(page).first();
   await expect(first).toHaveAttribute("aria-selected", "true");
@@ -102,7 +102,7 @@ test("⌘K and Ctrl K open the list over any level, its own commands first, at o
   await app.level("evolve");
   await page.keyboard.press("Control+k");
   await expect(list(page)).toBeVisible();
-  expect(await rowsUnder(page, "This level")).toContain("Another pair");
+  expect(await rowsUnder(page, "This place")).toContain("Another pair");
   // ⌘K again closes it.
   await page.keyboard.press("Control+k");
   await expect(list(page)).toBeHidden();
@@ -252,10 +252,10 @@ test("typing ranks a label's start first, ↵ runs the row chosen, and with noth
   await page.keyboard.press("Meta+k");
   await page.keyboard.type("patch");
   // PATCH's level starts with it; "Download this patch" only holds it.
-  await expect(options(page).first().locator(".cmdk-lab")).toHaveText("PATCH: what the sound is made of");
+  await expect(options(page).first().locator(".cmdk-lab")).toHaveText("Patch: what the sound is made of");
   await expect(commandRow(page, "Download this patch")).toHaveCount(1);
   // What matched is marked.
-  await expect(options(page).first().locator("mark")).toHaveText("PATCH");
+  await expect(options(page).first().locator("mark")).toHaveText("Patch");
   await page.keyboard.press("Enter");
   await expect(list(page)).toBeHidden();
   await atLevel(page, "patch");
@@ -457,7 +457,7 @@ test("every item the ⋯ menu held, and every setting in KEYS ⋯, is a command"
   await page.keyboard.press("Escape");
   await goLevel(page, "patch");
   await page.keyboard.press("Meta+k");
-  await expect.poll(() => rowsUnder(page, "This level")).toContain("How the catalog works");
+  await expect.poll(() => rowsUnder(page, "This place")).toContain("How the catalog works");
   await page.keyboard.press("Escape");
   await runCommand(page, "How the catalog works");
   await expect(page.locator("#nb-tour")).toBeVisible();

@@ -295,7 +295,7 @@ measurable on arrival.
 
 The rack exposes every trace address, and the word *macro* does not appear in
 the web app. A player performing wants two to four hands-on controls, not one
-per address in the term. PERFORM’s six named controls (Bright, Snap, Motion,
+per address in the term. Perform’s six named controls (Bright, Snap, Motion,
 Body, Grit, and Space) are macros in all but name, but each is a **fixed**
 direction in $\varphi$, the same for every player
 ([Performance](../search/perform.md)).

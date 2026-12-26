@@ -13,7 +13,7 @@
   rest of the warm start lands sooner too, with no render left to make for a
   preset measured while you picked (`warm_start.test.mjs`, #221).
 - **Something you press while the engine is busy in the background waits
-  for the one render in progress.** It is measuring PERFORM's controls,
+  for the one render in progress.** It is measuring Perform's controls,
   rendering the next pair, or now the warm start's presets, and two of those
   at once could each slip a render in ahead of what you pressed: TEACH IT
   waited 0.8 s behind three renders on that machine (`worker-lanes.test.mjs`).

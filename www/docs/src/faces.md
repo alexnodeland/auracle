@@ -43,21 +43,21 @@ the face.
 
 ## Where faces appear
 
-- **The header**, beside the name of the sound you’re playing, at every
-  level: the face of what the keys play. A sound you open flies into it, or
-  into PERFORM’s well, from its row or card, and it shows the new face as
+- **The header**, beside the name of the sound you’re playing, wherever you
+  are: the face of what the keys play. A sound you open flies into it, or
+  into Perform’s well, from its row or card, and it shows the new face as
   that one lands.
 - **[The bank](./bank.md)**, on every row, in a column left of the row’s two
   lines. A preset’s face comes with the app, so a preset row never waits for
   a render of its own.
-- **[EVOLVE](./views/evolve.md)**, beside each card’s name.
-- **[PATCH](./views/play.md)**, at OUT past the amp (a click on it plays the
+- **[Evolve](./views/evolve.md)**, beside each card’s name.
+- **[Patch](./views/play.md)**, at OUT past the amp (a click on it plays the
   sound), on **A** and **B** in TEACH at the well's foot (on a phone held
   upright they are letters alone), in a module's sheet
   on a touch screen, and beside the model’s guess for the next module: the
   patch as it is, and the patch with that module, from the render the guess
   made of it.
-- **[PERFORM](./views/perform.md)**, beside the sound in your hands, and
+- **[Perform](./views/perform.md)**, beside the sound in your hands, and
   under **OFFER** once one has grown. The offer’s face grows out of your
   sound’s, and goes back into it. In stage mode (<kbd>⇧F</kbd>) the face fills the screen.
 - **AUDIO IN**, in the square on the module in the rack: the face of your
@@ -66,19 +66,19 @@ the face.
   [playing through Auracle](./playing-through.md#the-module).
 - **[The warm start](./getting-started/first-session.md#2-pick-the-three-youd-reach-for)**,
   on each of the nine cards.
-- **[TASTE](./views/taste.md)**: each sound on the map is its face, sized by
+- **[Taste](./views/taste.md)**: each sound on the map is its face, sized by
   how unsure the model is about it.
 
 A face sits in space its place always keeps, so a name never moves when the
-face arrives. Where a name could be cut short (the bank, A and B in PATCH's
-TEACH), the column is wider by the face; EVOLVE’s and
-PERFORM’s names wrap rather than cut.
+face arrives. Where a name could be cut short (the bank, A and B in Patch's
+TEACH), the column is wider by the face; Evolve’s and
+Perform’s names wrap rather than cut.
 
 An empty space means one of three things:
 
 - **The face is on its way.** A sound from an earlier session is rendered for
   it once the bank has finished arriving, after anything else the engine has
-  to do (at the start, that includes PERFORM’s measurement of the sound it
+  to do (at the start, that includes Perform’s measurement of the sound it
   opens with). One render serves every place that shows the same sound: its
   row in the bank and the sound you’re playing. Every preset’s face comes
   with the app, rendered ahead of time from the preset itself, so a preset
@@ -93,7 +93,7 @@ An empty space means one of three things:
 A face changes only when something real does:
 
 - **its render changes.** The header’s face is the sound as it stands, so an
-  edit shows in it once the edit’s render lands. Turning a PERFORM control
+  edit shows in it once the edit’s render lands. Turning a Perform control
   doesn’t change it: nothing is rendered until you keep or take.
 - **your bank changes.** A face is drawn against the bank, so when sounds are
   added, replaced or cut, every face is drawn against the bank as it is now.
@@ -110,16 +110,16 @@ this moment is drawn over it and fades like phosphor. When the sound stops,
 it fades and is gone, and the face is as it was.
 
 It happens wherever the face of what you’re playing is, at that face’s own
-size: PERFORM’s well, the face at **OUT** in PATCH, the face flying between
-the levels, the EVOLVE card whose **PLAY** you pressed, the sound’s mark on
-TASTE’s map and its ring on LEARNING’s, and the whole screen in stage mode.
+size: Perform’s well, the face at **OUT** in Patch, the face flying from
+place to place, the Evolve card whose **PLAY** you pressed, the sound’s mark on
+Taste’s map and its ring on Learning’s, and the whole screen in stage mode.
 A small face, like a mark on the map, only brightens its outline.
 
 Each face answers its own sound and nothing else. With an offer up,
-PERFORM’s two faces each answer what you hear of their own sound: with the
+Perform’s two faces each answer what you hear of their own sound: with the
 switch at **Yours** only yours, at **Offer** or while you hold <kbd>B</kbd> only
 the offer’s, and both between. Each is as bright as its share.
-An EVOLVE card answers its own **PLAY**, not the other card’s.
+An Evolve card answers its own **PLAY**, not the other card’s.
 
 With reduced motion set on your system, nothing is drawn over a face: it
 stays still while you play.

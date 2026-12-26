@@ -160,7 +160,7 @@ test("⌘Z in EVOLVE with nothing to take back says so and leaves the PATCH edit
     document.addEventListener("keydown", (e) => isUndo(e) && Object.assign(window.undoReads.at(-1), { after: read() }));
     return (await import("/toasts.js")).MAX_TOASTS;
   });
-  const REFUSAL = "Nothing to undo here. PATCH edits undo in PATCH.";
+  const REFUSAL = "Nothing to undo here. Edits undo in Patch.";
   await page.keyboard.press("Control+z");
   await expect(page.locator("#toasts .toast-msg")).toHaveText(REFUSAL, { timeout: 1_500 });
   // Pressed again, it is said once: the second refusal takes the first's

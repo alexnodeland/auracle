@@ -122,7 +122,7 @@ write, ask which belief it serves.
 ### Sound
 
 - **Use the words musicians use for what they hear,** and give each one
-  one meaning. Where a word names a PERFORM control, it means what that
+  one meaning. Where a word names a Perform control, it means what that
   control does:
 
   | Word | Means |
@@ -242,7 +242,7 @@ still opens with the sound.
 
 Labels and the things you press. A noun or a verb, never a sentence.
 
-- **One to three words.** EVOLVE POOL, ANOTHER PAIR, BRIGHT, TAUGHT.
+- **One to three words.** EVOLVE POOL, BRIGHT, TAUGHT.
 - **Capitals with tracking**, set by CSS: the source is lowercase and the
   display is uppercase. In prose, write a silk label as it is displayed:
   "press EVOLVE POOL".
@@ -432,11 +432,11 @@ hear the most.
   surface says sound: a bank row is a sound, and the header holds the sound
   you're playing.
 - **A patch** is how a sound is built: its modules, knobs and cables. Say patch
-  when you mean the build. That means the PATCH view, editing, the reference,
+  when you mean the build. That means the Patch view, editing, the reference,
   and files ("open a patch file").
 - **A preset** is a sound from the library, made by hand.
 
-"Open the sound in PATCH to see its patch" is correct.
+"Open the sound in Patch to see its patch" is correct.
 
 ### The word table
 
@@ -446,9 +446,9 @@ banned-words check in `make dev-check` reads the list after it.
 
 | Say | Means | Not |
 | --- | --- | --- |
-| **pick** | Any choice between two sounds: an EVOLVE pair, PERFORM's TAKE or a pass, the warm start, and keep as new | vote, choose, preference, "keep the one" |
+| **pick** | Any choice between two sounds: an Evolve pair, Perform's TAKE or a pass, the warm start, and keep as new | vote, choose, preference, "keep the one" |
 | **pair** | The two sounds you pick between | duel (outside the reference) |
-| **fair-test picks** | Pairs dealt at random, the ones LEARNING's forecasts are graded on | check duels, check picks |
+| **fair-test picks** | Pairs dealt at random, the ones Learning's forecasts are graded on | check duels, check picks |
 | **TAUGHT n** | The counter: everything it learned from (picks, stars, cuts) | PICKS for a count that includes stars |
 | **save / saved** | Kept safe from replacement, on the Saved shelf | "saved" for a download |
 | **download / open** | Files | save, export, load for files |
@@ -456,9 +456,9 @@ banned-words check in `make dev-check` reads the list after it.
 | *Opening ‹name›…* | The job slot, with the lamp, while a file is opened: a taste file by its file's name until the engine has read it, a dropped or picked patch file by the name it carries until its sound is in the pool | Loading, Importing, Uploading |
 | *keeping your edit first…* | The job slot, with the lamp, while KEEP AS NEW or ⚡ evolve from this waits for an edit still on its way, from the press until it lands | committing, saving, syncing, waiting for the engine |
 | *⚡ 3/10*, *⚡ stopping…*, *⚡ evolving*, *refitting…*, *keeping…*, *Opening…*, *Downloading…* | The job slot's short words, where the header has no room for the whole ones (a narrower window): *⚡ breeding 3/10 · about 40 s*, *⚡ stopping, ending with what’s bred*, *⚡ evolving ‹name›*, *refitting your taste map…*, *keeping your edit first…*, *Opening ‹name›…* and *Downloading your taste…*, in that order; the whole words are its tooltip, and with no room even for these (a phone held upright) the slot is ⚡ or nothing, and the sound's sheet says them (approved by the maintainer, 2026-11-01) | a word cut short (*refittin…*), loading…, working…, busy |
-| **keep** | PERFORM's Keep, in the moved bar (↵), only | every other keep |
-| **moved · KEEP · BACK** | PERFORM's head, shown exactly when the sound has left home (a control turned, a drift not kept, a glide) | changed, dirty, edited |
-| **keep as new** | PATCH: the edit joins the pool as a new sound, and the original stays | commit |
+| **keep** | Perform's Keep, in the moved bar (↵), only | every other keep |
+| **moved · KEEP · BACK** | Perform's head, shown exactly when the sound has left home (a control turned, a drift not kept, a glide) | changed, dirty, edited |
+| **keep as new** | Patch: the edit joins the pool as a new sound, and the original stays | commit |
 | **pick the edit** | KEEP AS NEW's one-time shortcut: keep the edit as new without the comparison, telling the model you'd pick it | my edit is better |
 | **bank** | The rail and its tabs: Pool, Saved, Presets | "IN BANK", "the node bank" |
 | **pool** | The sounds the model weighs and breeds from | evolution (for the tab) |
@@ -467,160 +467,186 @@ banned-words check in `make dev-check` reads the list after it.
 | **seed** | The sound a child grew from. A random number generator's seed is always "random seed" | parent (outside the reference) |
 | **child**, **New** | A bred sound; the bank's group of the latest generation's children | offspring |
 | **replaced** | What happens to the pool's lowest-rated unsaved sounds when a generation ends | retired, evicted, made room, gone |
-| **offer** | PERFORM's pad, and the variant it grows | suggestion, B (only the key that plays it while held) |
+| **offer** | Perform's pad, and the variant it grows | suggestion, B (only the key that plays it while held) |
 | **ideas** | Wander's middle zone | "offer" as a zone name |
 | **the sound you're playing** | In help and tooltips; toasts name it | bench, workbench, current patch, #ids |
 | **another pair** | Deal a new pair without picking | skip, in a pair |
-| **Yours** / **Offer** | The two ends of the switch under PERFORM's two faces, there only while there is an offer: your sound, and the offer. Between them it says how much of the offer you hear (*40%*) | home / B, A / B, dry / wet, crossfade |
-| **PASS** | PERFORM's pad: pass on the offer without growing another; heard, a pick for what you had, with UNDO | skip, reject, discard |
-| **first steps** | Each level's first-visit steps, one at a time in a pill bottom left (PERFORM's: play, turn, offer, zoom out to TASTE, the model view; PATCH's: play it, a knob, a lock, ⚡); its × is *Stop showing these*, for that level's | guide (that is the site), tutorial, tips, coach |
-| *Press ⌥↑ to zoom out to TASTE, the sound among all sounds* / *Pinch to zoom out to TASTE, …* | PERFORM's fourth first step; the line is TASTE's own from `#where` | scroll out, go up, zoom to the map |
-| *Hold ⌥ to see what the model believes* / *Hold MODEL to see …* | PERFORM's fifth first step, ticked as the view comes up | what the model thinks, lens |
-| **▶ PLAY** | An EVOLVE card's button: its phrase | SAMPLE, audition |
-| **↓ patch** | An EVOLVE card's corner: open its sound in PATCH without picking | open in patch, promote |
-| **⇄ face** | An EVOLVE card's corner, flipped to its circuit: back to its face | wave |
+| **Yours** / **Offer** | The two ends of the switch under Perform's two faces, there only while there is an offer: your sound, and the offer. Between them it says how much of the offer you hear (*40%*) | home / B, A / B, dry / wet, crossfade |
+| **PASS** | Perform's pad: pass on the offer without growing another; heard, a pick for what you had, with UNDO | skip, reject, discard |
+| **first steps** | The first-visit steps in Perform and in Patch, one at a time in a pill bottom left (Perform's: play, turn, offer, zoom out to Taste, the model view; Patch's: play it, a knob, a lock, ⚡); its × is *Stop showing these*, for the ones where you are | guide (that is the site), tutorial, tips, coach |
+| *Press ⌥↑ to zoom out to Taste, the sound among all sounds* / *Pinch to zoom out to Taste, …* | Perform's fourth first step; the line is Taste's own from `apps/web/levels.js` | scroll out, go up, zoom to the map |
+| *Hold ⌥ to see what the model believes* / *Hold MODEL to see …* / *Tap ⋯, then The model view* | Perform's fifth first step, ticked as the view comes up: with a mouse, where MODEL is a button, and where it is a row of ⋯ (a phone held upright, or a small one on its side), with ⋯ drawn as its button draws it (a screen reader hears *Tap More, then The model view*) (approved by the maintainer, 2026-12-25) | what the model thinks, lens |
+| *Tap* ‹the keys' sign›*, then play the keybed* | Perform's first step on a phone whose keys are down: the small keybed drawn on the **Keys** button stands where its name would (a screen reader hears *Tap Keys, then play the keybed*). With the keybed in sight it is *Play it: tap the keybed*, and with a mouse *Play a key: A to L, or tap the keybed* (approved by the maintainer, 2026-12-25) | |
+| *Play it: tap the face at OUT, or* ‹the keys' sign› *and the keybed* | Patch's first step on a phone whose keys are down, with the same sign (a screen reader hears *… or Keys and the keybed*). With the keybed in sight it is *Play it: tap the keybed, or the face at OUT*, and with a mouse *Play it: press A, or the face at OUT* (approved by the maintainer, 2026-12-25) | |
+| **▶ PLAY** | An Evolve card's button: its phrase | SAMPLE, audition |
+| **↓ patch** | An Evolve card's corner: open its sound in Patch without picking | open in patch, promote |
+| **⇄ face** | An Evolve card's corner, flipped to its circuit: back to its face | wave |
 | **Velocity plays**, **vel** | ARRANGE's row for which control a note's velocity drives, and the tick on that control | TOUCH, velo |
-| *Took the offer. Not counted: you hadn’t heard it.* | PERFORM's toast for a TAKE on an offer not yet heard: it is your sound, and nothing is recorded; the twin of *Passed on the offer. Not counted: …* | counted as a pick, ignored, discarded |
-| *Still growing an offer. Keep holding B to hear it as it lands.* / *Still growing an offer. Take it once it’s here.* | PERFORM's toast from B held / TAKE (⇧↵) pressed while an offer is growing; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
+| *Took the offer. Not counted: you hadn’t heard it.* | Perform's toast for a TAKE on an offer not yet heard: it is your sound, and nothing is recorded; the twin of *Passed on the offer. Not counted: …* | counted as a pick, ignored, discarded |
+| *Still growing an offer. Keep holding B to hear it as it lands.* / *Still growing an offer. Take it once it’s here.* | Perform's toast from B held / TAKE (⇧↵) pressed while an offer is growing; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
 | *restoring your bank & taste…* (a return) / *listening to 40 sounds: you start as soon as the first 8 land* (a first visit) | The boot veil's line under the tagline: what the wait is, first visit or return | loading, please wait, welcome back |
-| *N more sounds are still arriving.* / *Start picking. N more sounds are still arriving.* | The toast a new session opens with while its pool fills (no warm start owed, nothing restored): on EVOLVE it asks for picks; elsewhere it says how many sounds are still on their way | loading, rendering, please wait |
-| **velocity** (a performed knob's reason) | PATCH's amber pointer for a knob the last struck held note's velocity plays; it goes when the note ends, and KEEP leaves it out | touch, vel offset |
-| **share** | PERFORM's button by the name: the sound's card as a picture | export, send |
-| **what each generation did** | EVOLVE's disclosure under EVOLVE POOL, opening the lineage's spark and log | history, log (as a label) |
+| *N more sounds are still arriving.* / *Start picking. N more sounds are still arriving.* | The toast a new session opens with while its pool fills (no warm start owed, nothing restored): on Evolve it asks for picks; elsewhere it says how many sounds are still on their way | loading, rendering, please wait |
+| **velocity** (a performed knob's reason) | Patch's amber pointer for a knob the last struck held note's velocity plays; it goes when the note ends, and KEEP leaves it out | touch, vel offset |
+| **share** | Perform's button by the name: the sound's card as a picture | export, send |
+| **what each generation did** | Evolve's disclosure under EVOLVE POOL, opening the lineage's spark and log | history, log (as a label) |
 | **frozen** | Wander's state while a tap (or Enter) holds it still: its ring lit, this word under it and as its value | paused (that is hands on), held, stopped |
 | **Nothing to keep: this sound is home.** / **Nothing to go back to: this sound is home.** | ↵ or ⇧⌫ pressed with the sound at home: the refusal, said at once | No changes, Already saved |
-| **Nothing to pair. Fewer than two sounds are left to deal.** | EVOLVE's cards when the engine has no pair to deal, every other sound in the pool cut: the refusal, said at once on both cards, with their buttons off | |
-| **Couldn’t deal a pair. ANOTHER PAIR tries again.** | EVOLVE's cards when the engine could not deal the pair the table waits on: said at once on both cards, with the pair's buttons off and ANOTHER PAIR (N) live, which deals again | |
-| **Replaced in the pool.** | EVOLVE's card for a side of the pair on the table that a generation replaced: said on that card, dimmed, with its ▶, ⇄ and ↓ PATCH off; the pair stays until a pick or ANOTHER PAIR deals the next one | gone, removed, deleted |
+| **Nothing to pair. Fewer than two sounds are left to deal.** | Evolve's cards when the engine has no pair to deal, every other sound in the pool cut: the refusal, said at once on both cards, with their buttons off | |
+| **Couldn’t deal a pair. ANOTHER PAIR tries again.** | Evolve's cards when the engine could not deal the pair the table waits on: said at once on both cards, with the pair's buttons off and **another pair** (N) live, which deals again | |
+| **Replaced in the pool.** | Evolve's card for a side of the pair on the table that a generation replaced: said on that card, dimmed, with its ▶, ⇄ and ↓ patch off; the pair stays until a pick or **another pair** deals the next one | gone, removed, deleted |
 | *‹name› was replaced, so that pick taught nothing. Here is the next pair.* | The toast for a pick on a pair one of whose sounds a generation replaced: the engine can't take it, said at once, and the next pair goes up | vote ignored, invalid pick |
-| **dealing: the engine is filling the pool (16/40)** | EVOLVE's cards while a deal in a session opened with a seed in the address (`?seed=`) waits for the sounds its schedule reaches as the pool fills: said once the deal is slow (`DEAL_SAY_MS`), on both cards, with how many sounds have arrived of the pool's size, the count moving as they arrive; never in a session with no seed, nor once the pool has filled | loading, buffering, waiting for sounds |
+| **dealing: the engine is filling the pool (16/40)** | Evolve's cards while a deal in a session opened with a seed in the address (`?seed=`) waits for the sounds its schedule reaches as the pool fills: said once the deal is slow (`DEAL_SAY_MS`), on both cards, with how many sounds have arrived of the pool's size, the count moving as they arrive; never in a session with no seed, nor once the pool has filled | loading, buffering, waiting for sounds |
 | **Offer · ‹aim›** (OFFER · GRITTIER) | The label of an offer a control asked for: *Offer* and the aim word of the way it was turned; the aim word alone on a phone too narrow for both | Offer (grittier), target |
 | **on offer · switch over or hold B to play it** / **on offer · switch over to play it** (touch) | The line under an offer's face: it is an offer, and how to hear it | press and hold, preview |
 | **runs short**, **falls behind** (the sound) | On a slower computer, the sound under your hands not keeping up (heard as a crackle), and what Auracle then does about it for as long as it lasts: B silent while its switch is at Yours, its own work waiting while you play | overloaded, lagging, struggling (outside the reference and the architecture notes), CPU |
 | **depth** | ARRANGE's slider beside Velocity plays: how far velocity reaches | amount, intensity, sensitivity |
-| **CONTROLS** | PERFORM's cap over the controls, with ARRANGE and HOW IT WORKS | knobs, macros, deck |
+| **CONTROLS** | Perform's cap over the controls, with ARRANGE and HOW IT WORKS | knobs, macros, deck |
 | **Share this sound as a picture** | The share button's accessible name | export image, save image |
-| **or** | The word between EVOLVE's two cards, a silk label | vs, versus |
-| **listening…** | PERFORM measuring a sound's controls | measuring… (that is a figure's) |
-| **not measured yet** | A PERFORM control playing on a wiring borrowed from a measured relative or predicted from the knob table, until the sound's measurement lands | a guess, estimate, provisional |
-| *after you let go* / *in a moment* | PERFORM's wait for a measurement held back from the controls: *after you let go* while a hand is on a control or the XY pad, *in a moment* when nothing is held and only a control's sweep or the second and a half after a touch is left; on a waiting control's label and tooltip (*It turns after you let go of the controls.* / *It turns in a moment.*), the XY pad's note and the status line (*heard: the controls turn after you let go* / *… in a moment*) | wait, soon, release, when you're done |
-| **measuring…** | Renders on their way for an answer or the lesson: a figure, or the lesson's shape, while the engine renders and measures the sound in hand | listening… (that is PERFORM's), loading… |
-| **rating…** | The model rating an edited sound again, on the guess above the rack | re-measuring…, listening… (that is PERFORM's) |
+| **or** | The word between Evolve's two cards, a silk label | vs, versus |
+| **listening…** | Perform measuring a sound's controls | measuring… (that is a figure's) |
+| **not measured yet** | A Perform control playing on a wiring borrowed from a measured relative or predicted from the knob table, until the sound's measurement lands | a guess, estimate, provisional |
+| *after you let go* / *in a moment* | Perform's wait for a measurement held back from the controls: *after you let go* while a hand is on a control or the XY pad, *in a moment* when nothing is held and only a control's sweep or the second and a half after a touch is left; on a waiting control's label and tooltip (*It turns after you let go of the controls.* / *It turns in a moment.*), the XY pad's note and the status line (*heard: the controls turn after you let go* / *… in a moment*) | wait, soon, release, when you're done |
+| **measuring…** | Renders on their way for an answer or the lesson: a figure, or the lesson's shape, while the engine renders and measures the sound in hand | listening… (that is Perform's), loading… |
+| **rating…** | The model rating an edited sound again, on the guess above the rack | re-measuring…, listening… (that is Perform's) |
 | **style** | One cluster of your taste, named for its pull ("like Warm Wash") | lens, "1st style" |
-| **the model view** | What holding ⌥ or MODEL shows: what the model believes over the level you're at (the bank's guesses and order, TASTE's halos, EVOLVE's guess before a pick) | lens |
-| **swipe up** | On a touch screen, an EVOLVE card pushed up with a finger past a third of its height (or fast): it picks that card, as its PICK does; the card follows the finger and settles back short of that (approved by the maintainer, 2026-10-30) | flick, drag, swipe to keep |
-| **long press** | On a touch screen, a finger held without moving for about half a second while a ring fills under it: on an EVOLVE card, a bank row or TASTE's map it shows the model view while the finger stays down, as holding ⌥ does; on a PERFORM control it opens its figure; on a PATCH module, its menu (approved by the maintainer, 2026-10-30) | hold a finger still, press and hold (that is MODEL's), long-tap |
-| **MODEL** | The header's button for the model view on a touch screen; with a mouse it is **The model view**, a row of ⋯: held (or ⌥ held) it shows while held; a tap keeps the view up, across a reload; Esc ends it once nothing nearer is open. Its light is lit while the view is up | LENS, the model button |
+| **the model view** | What holding ⌥ or MODEL shows: what the model believes, over what you're looking at (the bank's guesses and order, Taste's halos, Evolve's guess before a pick) | lens |
+| **swipe up** | On a touch screen, an Evolve card pushed up with a finger past a third of its height (or fast): it picks that card, as its PICK does; the card follows the finger and settles back short of that (approved by the maintainer, 2026-10-30) | flick, drag, swipe to keep |
+| **long press** | On a touch screen, a finger held without moving for about half a second while a ring fills under it: on an Evolve card, a bank row or Taste's map it shows the model view while the finger stays down, as holding ⌥ does; on a Perform control it opens its figure; on a Patch module, its menu (approved by the maintainer, 2026-10-30) | hold a finger still, press and hold (that is MODEL's), long-tap |
+| **MODEL** | The header's button for the model view on a touch screen with the room for it (a tablet, a phone on its side); with a mouse, or without the room (a phone held upright, or a small one on its side), it is **The model view**, a row of ⋯: held (or ⌥ held) it shows while held; a tap keeps the view up, across a reload; Esc ends it once nothing nearer is open. Its light is lit while the view is up | LENS, the model button |
 | **Find a sound** | The bank's search field: it keeps the sounds whose name, family or description has what you type; Esc clears it | search, filter, Search sounds |
 | **IN THE POOL**, **RANKED BY THE MODEL** | POOL's heading for the sounds below New: at rest in the order they joined it; under the model view, once it has fitted, in the order it rates them | the rest |
-| *it guesses this · 62% · leaning* | Under the model view, EVOLVE's guess before you pick, on the card it favours; *it guessed this* is the line after |  |
+| *it guesses this · 62% · leaning* | Under the model view, Evolve's guess before you pick, on the card it favours; *it guessed this* is the line after |  |
 | *still guessing · 4 more picks and it fits* | The model view's tag before the first fit; after it, *what it believes, from 18 picks* |  |
-| *Nothing yet: 3 more picks and it fits your taste.* / *Nothing yet: fitting your taste…* | TASTE's line under *What it has learned* before the first fit; after it, *From 18 picks.* | no data, not trained yet, still learning |
+| *Nothing yet: 3 more picks and it fits your taste.* / *Nothing yet: fitting your taste…* | Taste's line under *What it has learned* before the first fit; after it, *From 18 picks.* | no data, not trained yet, still learning |
 | **face** | A sound's drawn shape | vessel (outside design notes) |
 | **card** | The picture of a sound you download to share: its face, its name and where it came from | poster, thumbnail, share image |
 | **module** | One part of a patch (a VCO, a filter) | node, plate (outside the reference) |
 | **AUDIO IN** | The module that brings your own signal into a patch | mic node, input node |
 | **input** | A microphone or an interface the browser offers, numbered from 1 on AUDIO IN | device (except the browser’s own names) |
-| **monitor**, MONITOR | Hearing your input through the sound, at the speakers | listen (that is PERFORM’s *listening…*) |
+| **monitor**, MONITOR | Hearing your input through the sound, at the speakers | listen (that is Perform’s *listening…*) |
 | **clip** | The seconds of your input the model hears a sound with AUDIO IN through | sample; *recording* or *take* for the clip (a take is CAPTURE’s) |
-| **take**, RECORD | A CAPTURE’s recorded audio: RECORD makes a new take, and the module shows its length. PERFORM’s **TAKE** pad is the verb (take the offer), always its name in capitals | recording (for the take itself), sample, loop |
+| **take**, RECORD | A CAPTURE’s recorded audio: RECORD makes a new take, and the module shows its length. Perform’s **TAKE** pad is the verb (take the offer), always its name in capitals | recording (for the take itself), sample, loop |
 | **kept safe** | A sound whose take couldn’t be read, out of the pool until RECORD AGAIN makes a new take | held, HELD, quarantined |
-| **the catalog**, ADD MODULE, ADD A MODULE | The list of modules PATCH opens over the left of its well, the ones you add from | the module rail, MODULES, the node bank, catalogue, palette (that is PERFORM's) |
+| **the catalog**, ADD MODULE, ADD A MODULE | The list of modules Patch opens over the left of its well, the ones you add from | the module rail, MODULES, the node bank, catalogue, palette (that is Perform's) |
 | **N changes** | The edit bar's count: the undo steps since the sound was opened | N edits, unsaved changes |
 | **undo to as opened** | ↺: every change since opening taken back at once | revert, reset, discard |
 | **as opened** | A knob's or the sound's state when it was opened (the pale tick; the bar at zero) | original, before, previous |
 | **HOW TO READ THIS** | The well's legend | help, legend, key |
 | **the face at OUT** | The bench's face past the amp, measured; a click plays the sound | preview, thumbnail |
-| **the well** | PATCH's canvas, the rounded frame the patch sits in | canvas, stage, board |
+| **the well** | Patch's canvas, the rounded frame the patch sits in | canvas, stage, board |
 | **fit · − · + · map · layout ▾** | The camera corner's words | zoom to fit, overview |
 | **by hand** | The layout you arrange yourself | freeform, manual, custom |
 | **detail: automatic / full / compact** | How much of each module is drawn | LOD, zoom level |
 | **TEACH ▸**, **TEACH · N PICKS ▸** | The folded quick picks at the well's foot, counting to the first refit | train, rate, vote |
 | **SET ASIDE n** | The chip for modules unplugged or deleted, waiting to go back; it opens the shelf | tray, HELD, trash |
-| **leans** | The lean edges: amber or red plate edges by family under the model view (⌥ / MODEL); stronger when surer; in PERFORM, a control's lean: an amber arc from 12 o'clock toward the end your taste leans to, its interval behind it, dashed while it is a guess | belief, belief tint |
-| *it leans brighter* / *it leans brighter?* | Under the model view, the line under a PERFORM control in place of its caption, and its aria-description: it names the way your taste leans with the palette's comparative (*softer*, *more restless*), and a **?** while it is a guess | it leans bright (the control's end word) |
+| **leans** | The lean edges: amber or red plate edges by family under the model view (⌥ / MODEL); stronger when surer; in Perform, a control's lean: an amber arc from 12 o'clock toward the end your taste leans to, its interval behind it, dashed while it is a guess | belief, belief tint |
+| *it leans brighter* / *it leans brighter?* | Under the model view, the line under a Perform control in place of its caption, and its aria-description: it names the way your taste leans with the palette's comparative (*softer*, *more restless*), and a **?** while it is a guess | it leans bright (the control's end word) |
 | **knob** | One setting of one module | parameter (outside the reference), dial |
-| **control** | A named control on PERFORM (BRIGHT, MOTION), or the WANDER control | dial, macro |
-| **LFO 1 rate**, **LFO 2 rate** | A knob of one of two modules of one kind, the two numbered left to right as the rack lays them out, everywhere a knob is named: PERFORM's captions, tooltips, toasts, HOW IT WORKS and UNDER THE HOOD, and PATCH's knobs (a plate's silkscreen is its title alone) (approved by the maintainer, 2026-11-01) | LFO rate (for either of two), LFO A, the second LFO |
+| **control** | A named control on Perform (BRIGHT, MOTION), or the WANDER control | dial, macro |
+| **LFO 1 rate**, **LFO 2 rate** | A knob of one of two modules of one kind, the two numbered left to right as the rack lays them out, everywhere a knob is named: Perform's captions, tooltips, toasts, HOW IT WORKS and UNDER THE HOOD, and Patch's knobs (a plate's silkscreen is its title alone) (approved by the maintainer, 2026-11-01) | LFO rate (for either of two), LFO A, the second LFO |
 | **3 of 9** | UNDER THE HOOD's heading when its rows don't all fit: how many are in sight, of how many, the edge that cuts the rest faded (approved by the maintainer, 2026-11-01) | 3/9, more…, scroll for more |
 | *None of the controls turns a knob on this sound.* | UNDER THE HOOD with no rows, once every control is measured and none turns any of the sound's knobs, where the pane was blank (approved by the maintainer, 2026-11-01) | Nothing to show, no knobs mapped, empty |
 | **figure**, **answer** | What ? on a control opens: its **answer** (BRIGHT · WHAT IT DOES), a **figure** of what the engine measured and a sentence; the guide's words, the app shows the title | tooltip, popover, explanation, help |
 | **lesson** | A short walk through one idea on the sound in hand, opened from an answer: **LEARN: WHAT A FILTER DOES** | tutorial, course, guide (that is the site) |
 | **cutoff** | Where a filter starts cutting, in the knob's own unit: *cutoff 3.7 kHz* | corner frequency, fc, passband edge |
 | **lowpass** | A filter that keeps the lows and cuts the highs; one word | low-pass, LPF |
-| **the palette** | The set of controls you place on PERFORM | "module palette" (say "the 45 modules") |
-| **place**, **hide** | Put a control from the palette on PERFORM's panel; take it off (it stays in the palette) | add, remove, delete |
+| **the palette** | The set of controls you place on Perform | "module palette" (say "the 45 modules") |
+| **place**, **hide** | Put a control from the palette on Perform's panel; take it off (it stays in the palette) | add, remove, delete |
 | **ROUND** | The palette's control from hard to round: a soft attack and few harmonics | Softness, soft (the low end is *hard*) |
 | **THROB** | The palette's control from steady to throbbing: pulsing and tremolo | Wobble (a preset's name), Pulse (a wave shape) |
 | **SWAY** | The palette's control from fixed to swaying: slow sweeps and breathing | Drift (WANDER's zone and walk), Breath (reads as AIR) |
 | **HEFT** | The palette's control from slight to heavy: dense, held weight | weight (the family's name) |
-| **stage mode** | ⇧F in PERFORM: the sound you're playing on the whole screen | fullscreen, performance mode |
+| **stage mode** | ⇧F in Perform: the sound you're playing on the whole screen | fullscreen, performance mode |
 | **set aside** | Modules unplugged or deleted, waiting to go back | HELD |
 | **59% · leaning** | A prediction: a percentage and a word | MODEL'S GUESS 0.59 |
-| **guess** (a module) | PATCH: the module the model guesses you'd add next, GUESS · FILTER, with its reason in the model's italic | suggestion, recommendation, TRY, NEXT |
-| **What goes here?** | PATCH: a module's ⋯ row (and Q) asking the model's guess for that module's place: after it, on its modulation slot, or in it if the socket is empty | suggest here, recommend |
+| **guess** (a module) | Patch: the module the model guesses you'd add next, GUESS · FILTER, with its reason in the model's italic | suggestion, recommendation, TRY, NEXT |
+| **What goes here?** | Patch: a module's ⋯ row (and Q) asking the model's guess for that module's place: after it, on its modulation slot, or in it if the socket is empty | suggest here, recommend |
 | **AFTER THE MIX** / **ON THE FILTER'S CUTOFF** / **IN THE EMPTY SOCKET** | Where a guess asked for a place goes, on the well's top line after GUESS · DELAY | |
 | *hearing the modules that fit at the mix…* | The well's top line while a What goes here? is ranked | thinking, loading |
 | **lower bound +0.03** | A runner-up guess's ranking figure under the model view: its gain's mean less one sd | at least, worst case |
 | **Runner-up guess** | The name of a runner-up chip under the model view: the guess ranked after the one drawn | alternative, other suggestion |
 | **Back to the output's guess · Esc** | The × ending the line of a guess asked for a place (and its label for a screen reader): the guess goes back to the output | cancel, close |
 | **Worth per kind** | The worth chip's name (its tooltip) | price, value |
-| *no settled lean on anything in this patch yet* | The model view's note in PATCH when no family's lean is settled | no data, nothing to show |
-| *it’d like this 62% · leaning · was 58% ▲* | Under the model view, PATCH's subtitle in place of its counts: the model's guess for the sound in hand, what it said before the last edit, and the arrow when the printed number moved | MODEL'S GUESS |
-| **THE PATCH** | PATCH's readout under the model view with nothing selected, then what adds up to the belief line | |
-| **filtering +0.12 · shared by 2** (the worth chip) | Under the model view, a chip per kind of module in PATCH: what one more of that kind is worth to the model, shared by the modules of that kind; *a guess* when its interval crosses zero | the worth of this module, a per-socket price |
-| **from ‹Seed› · N changes** | PATCH's subtitle on a bred sound as it was bred; N counted as its bank row lists the changes | parent, mutations, diffs |
-| *silent without it* / *without it, it fails the safety check* / **Dashed at OUT: without the selected module, measured** | PATCH: the readout's words when the patch without the selected module has no face to draw, and HOW TO READ THIS's row for the face it does draw | approximate, estimated |
-| **BRIGHT and SPACE turn this cutoff** / **BRIGHT turns its cutoff and res; SPACE turns its decay** | PATCH's readout: which of PERFORM's controls turn a knob, or a module's knobs, as PERFORM measured them | mapped to, assigned to |
+| *no settled lean on anything in this patch yet* | The model view's note in Patch when no family's lean is settled | no data, nothing to show |
+| *it’d like this 62% · leaning · was 58% ▲* | Under the model view, Patch's subtitle in place of its counts: the model's guess for the sound in hand, what it said before the last edit, and the arrow when the printed number moved | MODEL'S GUESS |
+| **THE PATCH** | Patch's readout under the model view with nothing selected, then what adds up to the belief line | |
+| **filtering +0.12 · shared by 2** (the worth chip) | Under the model view, a chip per kind of module in Patch: what one more of that kind is worth to the model, shared by the modules of that kind; *a guess* when its interval crosses zero | the worth of this module, a per-socket price |
+| **from ‹Seed› · N changes** | Patch's subtitle on a bred sound as it was bred; N counted as its bank row lists the changes | parent, mutations, diffs |
+| *silent without it* / *without it, it fails the safety check* / **Dashed at OUT: without the selected module, measured** | Patch: the readout's words when the patch without the selected module has no face to draw, and HOW TO READ THIS's row for the face it does draw | approximate, estimated |
+| **BRIGHT and SPACE turn this cutoff** / **BRIGHT turns its cutoff and res; SPACE turns its decay** | Patch's readout: which of Perform's controls turn a knob, or a module's knobs, as Perform measured them | mapped to, assigned to |
 | **Hold ⌥: what the model believes (your lean on each kind, what one more is worth, its next guesses)** / **A tick on a module: the generation that bred this sound changed it** / **A pale tick on a knob: where it was when you opened the sound; on a bred sound as bred, where its seed had it** | HOW TO READ THIS's rows for the model view, what a generation changed, and the pale pointer | |
-| **couldn’t measure this patch** / **couldn’t re-check this patch** | PERFORM's status line when the engine failed a measurement of the sound in hand, or wasn't ready to take one, and none is out now: *measure* when there is no wiring to play, *re-check* (after the count, *4 of 6 controls reach this patch · …*) when the controls still play on their last measurement | measurement failed, error, unavailable |
-| **the engine crashed: reload to continue** | B's line, or a control's toast after *nothing changed.*, for something asked of PERFORM after the engine crashed; the alarm's own words | try again (it can't), engine unavailable |
+| **couldn’t measure this patch** / **couldn’t re-check this patch** | Perform's status line when the engine failed a measurement of the sound in hand, or wasn't ready to take one, and none is out now: *measure* when there is no wiring to play, *re-check* (after the count, *4 of 6 controls reach this patch · …*) when the controls still play on their last measurement | measurement failed, error, unavailable |
+| **the engine crashed: reload to continue** | B's line, or a control's toast after *nothing changed.*, for something asked of Perform after the engine crashed; the alarm's own words | try again (it can't), engine unavailable |
 | **Auracle didn’t load. Check your connection, then reload.** | The loading screen's line when a file Auracle can't start without was lost on the way, with **RELOAD** under it: after it has loaded itself once more, or at once when its server doesn't answer (approved by the maintainer, 2026-12-23) | the engine crashed (nothing ran), failed to load, network error |
-| **Part of Auracle didn’t load. Check your connection, then reload.** | The alarm's words, with **RELOAD**, when a file it needs is lost once the app is open: the keys or PERFORM's controls never came (approved by the maintainer, 2026-12-23) | the audio engine failed to start (it runs), failed to load, network error |
+| **Part of Auracle didn’t load. Check your connection, then reload.** | The alarm's words, with **RELOAD**, when a file it needs is lost once the app is open: the keys or Perform's controls never came (approved by the maintainer, 2026-12-23) | the audio engine failed to start (it runs), failed to load, network error |
 | **The pool stopped filling. You can still play, pick and save.** | The alarm's words, with **RELOAD**, when the pool stops short with the app open and the engine running. Where nothing is being saved the first sentence stands alone, or before *Your session is as it was last saved, and nothing since then is being written.* (approved by the maintainer, 2026-12-23) | the audio engine failed to start (it runs), the pool is full, some sounds failed |
 | **clear some other sites’ data, then try again** | What the alarm says to do when the browser’s storage is full and the session can’t be saved, before its *try again*. Auracle’s own data is the session, so the words never send a player to clear it (approved by the maintainer, 2026-12-24) | clear some site data |
 | **your taste**, **the model** | What it has learned; the thing that learns it | posterior, belief, profile (outside the reference) |
-| **LEARNING** | The level above TASTE, the model room | the model page |
-| **the levels** | PERFORM, PATCH, EVOLVE, TASTE and LEARNING as one space around the sound you're playing: zoom out to TASTE and LEARNING, in to PATCH, beside it to EVOLVE; and the cross at the stage's right edge that shows where you are (its name to a screen reader: *Where you are*), which on a phone held upright is *the bar along the bottom*, each stop named under its icon | tabs, pages, "the rail" (that is the bank's), the depth rail, tab bar, nav |
-| **the bank's button** (three lines; to a screen reader *The bank: your sounds*) | The header's first button on a window under 1000 px wide, where the bank has no column: it opens the bank as a sheet over the level | BANK (no word is printed on it), menu, hamburger, drawer |
-| **KEYS** (on a phone) | The last stop of the bar along the bottom (on a phone on its side, the button under the levels, *The keys*): it brings the keys bar up and puts it away | keyboard, piano, drawer, KEYS ⋯ (that is the keys bar's settings) |
-| **the levels nod** | ⌥↑ at LEARNING, ⌥↓ at PATCH, a turn or a pinch past the end: the cross nods and no level moves | bounce, shake |
-| **a light along the levels** | The light that travels the stops from the level you left to the one you reach while a move plays | puck, indicator, dot |
+| **Learning** | Taste's other half, the model room | the model page |
+| **the places** | Perform, Evolve and Taste, in one space around the sound you're playing: zoom out from Perform to Taste, in to Patch, beside it to Evolve. Two have two halves on a switch: Perform's are **Controls** and **Patch**, Taste's **Map** and **Learning**. Of all five, say *where you are* or *wherever you are* (approved by the maintainer, 2026-12-24) | levels, stops, tabs, pages |
+| **the bar** (to a screen reader *Where you are*) | The three places by name on one track, and the switch between the halves beside it; the places are at the top, or along the bottom of a phone or a tablet held upright. Moving says where you are to a screen reader: *Perform, Patch* (approved by the maintainer, 2026-12-25) | the cross, the stops, "the rail" (that is the bank's), the depth rail, tab bar, nav |
+| **the bank's button** (three lines; to a screen reader *The bank: your sounds*) | The first button on the header's line, or before the places on a phone held upright, on a window under 1000 px wide, where the bank has no column: it opens the bank as a sheet | BANK (no word is printed on it), menu, hamburger, drawer |
+| **Keys** (to a screen reader and in its tooltip *The keys*) | The round button after the places on a phone, a small keybed drawn on it: it brings the keys bar up over them and puts it away (approved by the maintainer, 2026-12-25) | keyboard, piano, drawer, KEYS ⋯ (that is the keys bar's settings) |
+| **the bar nods** | ⌥↑ in Learning, ⌥↓ in Patch, a turn or a pinch past the end of the zoom: the three places nod toward that end and nothing else moves (approved by the maintainer, 2026-12-25) | bounce, shake |
 | **spread**, **pinch** | Two fingers on a touch screen moving apart, and together | pinch in / pinch out, pinch-zoom |
-| **the face flies**, **fades** | A move between the levels, or a sound opened from the bank, carrying its face to where the next level draws it; where a level doesn't, it fades, and with no face to carry one level fades into the next | morph, transition, zoom animation, cross-fade |
+| **the face flies**, **fades** | A move from place to place, or a sound opened from the bank, carrying its face to where it is drawn next; where it isn't drawn, it fades, and with no face to carry one place fades into the next | morph, transition, zoom animation, cross-fade |
 | **KEYS ⋯** | The keys bar's settings: HOLD, UNI, ARP, SYNC, glide, the keybed's height and span, and silence | settings, options, the dock's drawer |
 | **arp 1/8** over **120**, **sync** over **120** (in KEYS ⋯) | On a phone on its side, what ARP or SYNC is set to and its tempo, two lines under KEYS ⋯'s own name while either runs, where the keybed's row has no room for the chip (*arp 1/8 · 120*) (approved by the maintainer, 2026-12-23) | |
 | **C–B** | What SPAN reads on a phone too narrow for an octave of finger-wide keys: the seven white keys shown, C to B, in place of *1 oct* (approved by the maintainer, 2026-12-23) | |
 | **Taller keys need a taller screen** | ⇕ TALL on a phone on its side, where the keys stay one row: its tooltip and its line in ⌘K, and with a period its toast, turned on or off; the choice is kept for a taller screen (approved by the maintainer, 2026-12-23) | |
 | **Find or do anything** | The header's button and the first row of ⋯, and the list's name: ⌘K opens one list of what the instrument can do and every sound it holds | search, command palette, quick actions, spotlight |
-| **⋯** (to a screen reader *More*) | The header's last button: what belongs to the level you are at, with *Find or do anything* first (approved by the maintainer, 2026-12-25) | menu, options, settings, hamburger |
+| **⋯** (to a screen reader *More*) | The header's last button: what belongs to the place you are at, with *Find or do anything* first (approved by the maintainer, 2026-12-25) | menu, options, settings, hamburger |
 | **Taught** | In ⋯, what the model learned from: *Taught 21*, and beside it *18 picks · 2 stars · 1 cut* (approved by the maintainer, 2026-12-25) | trained on, data points |
 | **Plain controls** | In ⌘K: the floating controls drawn solid, with nothing showing through them; *on* beside it while they are (approved by the maintainer, 2026-12-25) | reduce transparency, glass off, performance mode |
 | *‹name› was replaced, so it can’t be rated*, *…saved* | The sound in hand has no row to rate or save: a generation replaced it (approved by the maintainer, 2026-12-25) | not found, unavailable |
-| **Find a sound, a level or what to do** | The list's field: type part of a sound's name, a level, or what you want done (*octave*, *download*) | Search, Search sounds, Type a command |
-| **This level**, **Anywhere**, **Sounds** | ⌘K's three groups, in that order: what the level you're at does, what works at every level, then the sounds (the pool, then the presets), each with its face | Current view, Global, Results, Library |
+| **Find a sound, a place or what to do** | The list's field: type part of a sound's name, a place, or what you want done (*octave*, *download*) | Search, Search sounds, Type a command |
+| **This place**, **Anywhere**, **Sounds** | ⌘K's three groups, in that order: what you can do where you are, what works wherever you are, then the sounds (the pool, then the presets), each with its face | Current view, Global, Results, Library |
 | **choose**, **do it**, **close** | The list's foot, beside ↑ ↓, ↵ and esc | select, run, execute, dismiss |
 | **Keys and gestures** | The ⌘K command that opens the guide's keyboard page, where the ? card's key map went | Keyboard map, shortcuts, hotkeys, help card |
 | **What does BRIGHT do?** | ⌘K's way to explain's answer for a control, here BRIGHT; it prints no key, since ? asks only over the control and elsewhere opens the list | Explain BRIGHT, Help with BRIGHT |
 | **What are the three banks?** | ⌘K's command for the bank's walkthrough, the one the bank's ? starts | Bank tour, Explain the banks |
 | **Record again: ‹name›** | ⌘K's command for a kept-safe sound: RECORD AGAIN makes it a new take | Re-record, Retake, Redo take |
-| **Undo an edit**, **Redo an edit** | PATCH's commands in ⌘K: the last edit taken back, and brought back; *Undo to as opened* takes back every edit at once | Undo, Step back, Revert one |
+| **Undo an edit**, **Redo an edit** | Patch's commands in ⌘K: the last edit taken back, and brought back; *Undo to as opened* takes back every edit at once | Undo, Step back, Revert one |
 | **Take back your last pick or cut** | Anywhere's ⌘Z in ⌘K: the pick or cut taken back within its seven seconds; with **Play the sound in hand** (Space), **Save the sound you’re on** (M) and **Cut the sound you’re on** | Undo last action, Play/pause, Bookmark, Delete |
-| **Press a key to hear it. ⌘K lists what you can do, with its keys.** | The toast after skipping the warm start, with a mouse or trackpad: the keybed plays, and ⌘K is where the rest is found. A touch screen shows no toast there: the first steps already say to tap KEYS | Tip, Hint, Did you know |
+| **Press a key to hear it. ⌘K lists what you can do, with its keys.** | The toast after skipping the warm start, with a mouse or trackpad: the keybed plays, and ⌘K is where the rest is found. A touch screen shows no toast there: the first steps already say to tap the keys' button | Tip, Hint, Did you know |
 | **No empty modulation slot. Unlock a knob or a module first.** | The toast after ⚡ with everything locked on a sound that has no empty slot: it names what is missing and the one thing that helps | Try again (alone), Nothing left to add |
-| **One space** | The guide page that says how PERFORM, PATCH, EVOLVE, TASTE and LEARNING fit together, how to move between them, the model view and ⌘K | Navigation, Views overview, Modes |
-| **Watch ‹LEVEL› in depth** | The film of the level you're at, opened in the guide, only once the film is published; the film chip's words as a ⌘K label | Tutorial, Learn ‹LEVEL›, Watch the tour |
+| **One space** | The guide page that says how Perform, Patch, Evolve, Taste and Learning fit together, how to move between them, the model view and ⌘K | Navigation, Views overview, Modes |
+| **Watch ‹place› in depth** (*Watch Perform in depth*) | The film of where you are, opened in the guide, only once the film is published; the film chip's words as a ⌘K label | Tutorial, Learn ‹place›, Watch the tour |
 
-### The view names
+### The places' names
 
-The view names are PERFORM, PATCH, EVOLVE, TASTE and LEARNING:
-- always in capitals, in prose too;
-- never PLAY.
+The three places are Perform, Evolve and Taste. Perform's halves are Controls
+and Patch, and Taste's are Map and Learning.
 
-A subtitle follows a colon in prose: "PERFORM: the sound, under your hands".
-In the header the level's name stands in capitals and its line beside it in
-small type (`#where`, from `apps/web/levels.js`), and moving between them is
-moving between *the levels* (the word table).
+- **Names with a capital, in sentence case,** in the app, in prose and at the
+  start of a sentence. Never PLAY.
+- **Places, not levels.** For Patch, Map or Learning, say what it is in the
+  sentence: "in Patch", "Perform's other half".
+- **A name is easy to misread as a word.** Where it opens a sentence or stands
+  beside the verb, check that it can't be: "In Taste you see…", not "Taste
+  shows your taste".
+- **A label still drawn in capitals keeps them** until its screen has its own
+  step ([Plan-011](../../docs/plans/011-three-places.md)): "press EVOLVE POOL
+  in Evolve", SOUND / TASTE.
+- **The films keep PERFORM, PATCH, EVOLVE, TASTE and LEARNING** until they are
+  recorded again (#696).
+- **A subtitle** follows a colon in prose: "Perform: the sound, under your
+  hands". The lines are in `apps/web/levels.js`, as ⋯ and ⌘K show them.
+
+The check reads this list: the old spelling, and the one that replaces it. It
+reads every surface but the films, and leaves out what is written from them
+and the releases already out. A name inside a longer label passes with no
+exception to write: beside another word in capitals (EVOLVE POOL, NEW PATCH,
+PATCH · BASS), or beside a slash, with no blank line between them. A label that
+is a name alone doesn't pass, so say what it is ("the switch's other side").
+
+```names
+PERFORM | Perform
+PATCH | Patch
+EVOLVE | Evolve
+TASTE | Taste
+LEARNING | Learning
+```
 
 ### Never in player-facing copy
 
@@ -694,7 +720,10 @@ The check counts the British spellings listed in `BRITISH` in `www/checkwords.py
 ### Case
 
 - **Headings, titles, toasts, tooltips and menu items** use sentence case.
-- **Silk labels and view names** are in capitals.
+- **The places' names** are in sentence case: Perform, Patch, Evolve, Taste,
+  Learning ([the rule](#the-places-names)).
+- **Silk labels** are in capitals until their screen's own step
+  ([Plan-011](../../docs/plans/011-three-places.md)).
 - **The brand name** is "Auracle" in prose and AURACLE only in the logotype.
 - **A sound's name** is as given, with no quotation marks: Glass Pad, Bell Jar.
 
@@ -741,10 +770,10 @@ The check counts the British spellings listed in `BRITISH` in `www/checkwords.py
   - no period;
   - a colon for a subtitle;
   - one H1 a page.
-- **Links** name where they go: "the PATCH guide", never "click here".
+- **Links** name where they go: "the Patch guide", never "click here".
 - **Backticks are for code:**
   - code names, file paths, commands, and constants;
-  - never for UI labels, which are in capitals.
+  - never for UI labels.
 
 ## Surface by surface
 
@@ -803,7 +832,7 @@ accepted as [ADR-014](../../docs/decisions/014-the-films-sound.md)).
   mechanism, then a link to the reference for the math.
 - **Each page opens with what it is for,** in one or two sentences. Then come:
   - how to do it, as numbered steps in the imperative ("Press EVOLVE POOL.");
-  - what you see, with each part named in capitals as the panel shows it;
+  - what you see, with each part named as the panel shows it;
   - what to try next.
 - **Paragraphs:** four sentences at most, about 18 words a sentence.
 - **A how-to is a task,** not a tour.
@@ -842,7 +871,7 @@ a player.
 - **Each entry** opens with a bold sentence saying what is true now, then one
   or two sentences on what was wrong before.
 - **Tense:** present for the fix, past for the bug.
-- **Section headings** take a colon: "### Fixed: PATCH".
+- **Section headings** take a colon: "### Fixed: Patch".
 
 ## Before and after
 
@@ -852,7 +881,7 @@ Lines from the app and the site, rewritten to this guide.
 | --- | --- | --- |
 | Pick the sound you like better. (landing h1) | A synthesizer that grows toward you | The line, everywhere |
 | Auracle — a synthesizer that learns what you like (`og:title`) | Auracle: a synthesizer that grows toward you | The line; no em dash |
-| Play both. Keep the one you’d reach for. | Play both. Pick the one you'd reach for. | "keep" is PERFORM's pad |
+| Play both. Keep the one you’d reach for. | Play both. Pick the one you'd reach for. | "keep" is Perform's pad |
 | MODEL'S GUESS 0.59 | 59% · leaning | A prediction is a percentage and a word |
 | Saved Glass Pad — it won't be replaced | Saved Glass Pad. No generation will replace it. | No em dash; say what replaces |
 | edit rejected: … | Sentence case, the sound's name, and why | Toasts are sentences |
@@ -865,14 +894,15 @@ Lines from the app and the site, rewritten to this guide.
 
 - **The check:** `make dev-check` and CI run `www/checkwords.py` (Plan-003
   task 1). It reads the `banned` block above each time it runs, so this guide
-  stays the one list. It counts three things: the banned words, em dashes,
-  and British spellings. It reads each surface the block names, with the
+  stays the one list. It counts four things: the banned words, em dashes,
+  British spellings, and the places' names in capitals (the `names` block).
+  It reads each surface the block names, with the
   figures and the films' on-screen text, and the script lists the files. It
   reads only what a reader sees or hears. In a page or the docs, that is the
   text and the attributes shown; in a script or Rust source, it is the
   strings, never the comments or the code around them.
 - **The engine's words:** some of the app's words are written in the Rust
-  engine: preset names and descriptions, the rack's labels, PERFORM's
+  engine: preset names and descriptions, the rack's labels, Perform's
   controls, the bank's sound names, and the reasons an edit is refused. The
   check reads every string in the files they come from, as the app's own,
   except what builds only for tests.

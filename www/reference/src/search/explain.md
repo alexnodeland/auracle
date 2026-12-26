@@ -7,7 +7,7 @@ the grammar, with that filter's response taken from its own impulse; while
 the cutoff moves, the page plays and draws a browser lowpass as a guess until
 that render lands.</p>
 
-PERFORM's controls are [directions in φ](./perform.md#a-named-control-is-a-direction),
+Perform's controls are [directions in φ](./perform.md#a-named-control-is-a-direction),
 wired onto each patch's knobs by a measured Jacobian, so no control is a fixed
 effect: BRIGHT turns a filter's cutoff on one patch and a detune and an
 envelope on another. What a control does is therefore not something the app
@@ -25,7 +25,7 @@ The engine side lives in `auracle_features::explain` (the portrait),
 
 When a player asks about the control at panel position $i$ (? with the
 pointer over it or keyboard focus on it, its ? chip, or a long press on a
-touch screen), PERFORM hands over the performed state twice, as knob overrides on
+touch screen), Perform hands over the performed state twice, as knob overrides on
 the tree it is playing (`explainOf`):
 
 - **made**: every knob as it sounds now, but with control $i$ at $c = 0$
@@ -165,7 +165,7 @@ latest cutoff waiting for it.
   the lesson asks nothing more.
 - **Its cutoff** is the knob's corner on the held note, `cutoff_hz`: quiver's
   `20 · 1000^x` Hz, which keytracking (`KEYTRACK_AMT`, half an octave per
-  octave from C4) leaves unmoved on C4. PATCH prints a filter's cutoff knob in
+  octave from C4) leaves unmoved on C4. Patch prints a filter's cutoff knob in
   the same unit.
 - **Its response** is the impulse response of quiver's `Svf` driven as the
   compiler drives it (`lowpass_response`: the cutoff knob as is, the

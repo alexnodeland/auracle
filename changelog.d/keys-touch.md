@@ -47,7 +47,7 @@
   a key under your finger. Held upright, the same phones give every white key
   at least 44 px (`keys_touch.spec.js`, #518).
 - **On a phone, KEYS ⋯ rises from the keys and takes a finger.** It floated in
-  the middle of the screen over PERFORM's dials, its first row a lone *midi ?*
+  the middle of the screen over Perform's dials, its first row a lone *midi ?*
   that did not look like a button, and **SYNC** on a row of its own. It now
   slides up out of the keys' drawer, as wide as the screen, its controls in
   full rows, with **MIDI** a button saying its state beside **⇕ TALL**. Every

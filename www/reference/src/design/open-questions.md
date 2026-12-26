@@ -233,7 +233,7 @@ measurement that would settle it.
   moves flatness by 0.000σ per unit. Across 24 fresh-pool patches Grit reaches
   0 to 1. A bitcrusher does move flatness. It is transparent only at 16 bits,
   though, where its slope is zero and the local measurement cannot see it, and
-  it clips anything hotter than its ±5 V window. So PERFORM grafts nothing for
+  it clips anything hotter than its ±5 V window. So Perform grafts nothing for
   Grit. What would fix it is a roughness descriptor in φ (inharmonic or
   beating partials, or Sethares-style sensory dissonance) with Grit’s axis on
   it. That is a φ change, and it needs a `RENDER_EPOCH` bump and a taste-model

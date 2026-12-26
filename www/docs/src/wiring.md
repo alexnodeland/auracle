@@ -1,12 +1,12 @@
 # Wiring and the catalog
 
-<p class="lede">PATCH's catalog holds all 45 modules. This page is about
+<p class="lede">Patch's catalog holds all 45 modules. This page is about
 adding a module to a patch, rewiring it with cables, and reading what the
 model makes of each module.</p>
 
 ## Add a module
 
-1. Press **ADD MODULE** in PATCH's head (or <kbd>/</kbd>). The catalog opens
+1. Press **ADD MODULE** in Patch's head (or <kbd>/</kbd>). The catalog opens
    over the well's left.
 2. Click a module. It is now in your hand, and the line along the well's top
    names it, with its price and **▶**.
@@ -79,7 +79,7 @@ The bar appears only once the model has been fitted and at least five sounds
 in the pool use the module or another of its family (a filter, an EQ, and a
 vocoder are one family to the model); until then it’s a dash. It is solid
 when the whisker clears zero, and hollow while it crosses it (still a guess),
-as LEARNING’s weights draw it. “The model barely leans on this” and “the model
+as Learning’s weights draw it. “The model barely leans on this” and “the model
 has never seen this” are different statements, and they don’t look alike.
 
 ### Searching it

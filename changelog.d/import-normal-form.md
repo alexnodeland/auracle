@@ -5,7 +5,7 @@
   hold a modulation module with nothing plugged into it (a quantize with no
   modulator feeding it, say), which does nothing to the sound. It came into
   the pool as it was, every module the guess could add would also have taken
-  it away, and so PATCH said *no guess: nothing more fits, so a module has to
+  it away, and so Patch said *no guess: nothing more fits, so a module has to
   come out first* on a patch with room. Now the sound arrives without the
   module that did nothing, and the guess offers what it would offer on that
   patch

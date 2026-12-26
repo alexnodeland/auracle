@@ -1,6 +1,6 @@
-### Changed: PERFORM calls an offer an offer
+### Changed: Perform calls an offer an offer
 
-- **The letter B is only a key now.** PERFORM called the variant it grows you
+- **The letter B is only a key now.** Perform called the variant it grows you
   *B*, which is also the key you hold to hear it. Its label, its messages, its
   tooltips and ⌘K's list now say *the offer*: *Took the offer. That counts as a
   pick over what you had.*, or *passes on the offer* under **NEXT**. Holding

@@ -548,6 +548,7 @@ async function passOn(page, app) {
   await pressPad(page, /^Next/);
   await app.toast("Passed on the offer.", { since });
 }
+
 test.describe("an offer's label on a phone", () => {
   test.use({ viewport: { width: 1280, height: 800 }, ...PHONE });
 

@@ -1066,7 +1066,7 @@ export function createShell(host = {}) {
       sounds = [];
     }
     return [
-      { name: "This level", items: live.filter((c) => c.level && c.level === cur).map(shown) },
+      { name: "This place", items: live.filter((c) => c.level && c.level === cur).map(shown) },
       { name: "Anywhere", items: live.filter((c) => !c.level).map(shown) },
       { name: "Sounds", items: sounds.map(shown), cap: SOUNDS_SHOWN },
     ];
@@ -1372,7 +1372,7 @@ export function createShell(host = {}) {
   for (const level of LISTED) {
     cmd({
       id: `level-${level}`,
-      label: `${WHERE[level][0].toUpperCase()}: ${WHERE[level][1]}`,
+      label: `${WHERE[level][0]}: ${WHERE[level][1]}`,
       key: () => keysTo(cur, level),
       when: () => cur !== level,
       run: () => show(level, { chosen: true }),
