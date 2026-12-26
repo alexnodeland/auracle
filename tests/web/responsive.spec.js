@@ -6,7 +6,7 @@
 // 18 s and then playing in PERFORM after the card had closed; PERFORM opening
 // on the patch that had been on the bench beside "opening the patch you
 // picked…"; every control reading "measuring…" for 14 s after a Take, with the
-// taken patch named "(edited)" and Blend left turned toward an empty B. The
+// taken patch named "(edited)" and Blend (now the switch to the offer) left turned toward an empty B. The
 // worker now serves requests in lanes (the player's gestures first, long work
 // they asked for next, background work last) and measures PERFORM's controls
 // in pieces with the player's requests answered in between (worker.js, "the
@@ -23,6 +23,7 @@
 // a fix. The engine worker is reached through the fixture's tap: what was
 // asked and answered, and when, in the page's clock.
 const { test, expect, PERFORM_SEED, atLevel } = require("./fixtures");
+const { blendOf, saysOf } = require("./offer_page");
 
 // The controls as the player first sees them after a Take: a beat after the
 // swap, inside the taken offer's own measurement (seconds of renders).
@@ -97,7 +98,7 @@ test("teach it opens PERFORM on the first pick, named at once", async ({ page, a
   await app.reached();
 });
 
-test("Take keeps the controls live, names the taken offer, and brings Blend home", { tag: "@slow" }, async ({ page, app }) => {
+test("Take keeps the controls live, names the taken offer, and puts the switch away", { tag: "@slow" }, async ({ page, app }) => {
   await boot(page, app);
   await app.openOnPerform("Glass Pad");
   // Two waits on the engine's work, renders whose number and cost depend on
@@ -112,19 +113,18 @@ test("Take keeps the controls live, names the taken offer, and brings Blend home
   const reachBefore = await page.evaluate(() => [0, 1, 2, 3, 4, 5].filter((i) => !document.querySelector(`.pf-knob[data-i="${i}"]`).classList.contains("unwired")).length);
   await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
-  // Blend toward the offer, as a player auditions it: the slider under the
-  // two faces, dragged most of the way to B.
-  const blend = page.locator(".pf-blend[data-i='6'] input");
-  const b = await blend.boundingBox();
-  await page.mouse.move(b.x + 2, b.y + b.height / 2);
+  // Toward the offer, as a player auditions it: the switch under the two
+  // faces, dragged most of the way to B.
+  const b = await blendOf(page).boundingBox();
+  await page.mouse.move(b.x + 20, b.y + b.height / 2);
   await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(b.x + 2 + (i * (b.width - 4)) / 12, b.y + b.height / 2);
+  await page.mouse.move(b.x + 0.7 * b.width, b.y + b.height / 2, { steps: 10 });
   await page.mouse.up();
-  expect(Number(await blend.getAttribute("aria-valuenow"))).toBeGreaterThan(0.3);
+  await expect(saysOf(page)).toHaveText(/^[5-9]\d%$/);
   const takenAt = await app.now();
   await page.locator("[data-pad]", { hasText: "Take" }).click();
-  // Blend is home at once: B is empty.
-  await expect(blend).toHaveAttribute("aria-valuenow", "0.00");
+  // The switch is gone at once: B is empty.
+  await expect(blendOf(page)).toBeHidden();
   // The taken patch is named for what it is.
   await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });
   // The controls did not all go dark while the offer is re-measured: some

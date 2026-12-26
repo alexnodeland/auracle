@@ -3,15 +3,15 @@
 //
 // - At 1000, 1280 and 1440 px the sound is on the left (the cap, the name,
 //   the well with its face) and what you turn is on the right (CONTROLS, the
-//   knobs, the hood, the pad row WANDER · OFFER · PEEK · TAKE · PASS), with
+//   knobs, the hood, the pad row WANDER · OFFER · TAKE · PASS), with
 //   the pads above the keybed and no pad's words past its edge, and each
 //   value under the hood whole (at 1000 px a row has the column's width; at
 //   1280 and 1440 the rows stand two or three across), on Glass Pad's
 //   values, none of them the balance's ten characters.
 // - XY is a mode of the well: its button swaps the face (dimmed behind) for
 //   the field, and the button or Esc puts the face back.
-// - Blend is a slider under the two faces, shown only while B holds an
-//   offer.
+// - The switch between your sound and the offer (blend.js) is under the two
+//   faces, shown only while there is an offer.
 // - Freeze is a tap on Wander (or Enter on it), and says so on Wander.
 // - The moved bar shows exactly when the sound has left home; BACK glides it
 //   home and KEEP makes it home, and either way the bar goes.
@@ -19,6 +19,7 @@
 //   Next's pass is (`perform_record`, took false) after its window, and its
 //   UNDO brings B back.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { hearOffer } = require("./offer_page");
 
 /** A control that turns up on this patch, focused. */
 async function turnUp(page, presses = 8) {
@@ -31,18 +32,6 @@ async function turnUp(page, presses = 8) {
 async function grow(page, ms) {
   await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
-}
-
-// PEEK held long enough for B to be heard: a second of it while a note sounds.
-const HEARD_MS = 1_600;
-
-async function peek(page) {
-  const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(HEARD_MS);
-  await page.mouse.up();
-  await page.mouse.move(10, 10);
 }
 
 // What PERFORM asked the engine for, through the fixture's tap: the offers a
@@ -79,7 +68,7 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
       expect(box.well.height).toBeGreaterThan(200);
       expect(box.deck.left).toBeGreaterThanOrEqual(box.right.left - 1);
       // The pad row, in its order, above the keybed, and nothing in it cut.
-      expect(box.order).toEqual(["Wander", "Offer", "Peek", "Take", "Pass"]);
+      expect(box.order).toEqual(["Wander", "Offer", "Take", "Pass"]);
       expect(box.pads.bottom, "the pads are above the keybed").toBeLessThanOrEqual(box.keybar.top + 1);
       expect(box.cut, "words past their edge").toEqual([]);
       // Under the hood, every value whole, in its own units.
@@ -170,7 +159,7 @@ test("the moved bar shows only when the sound has left home, and KEEP and BACK s
   await expect(k).toHaveAttribute("aria-valuenow", "0.00");
 });
 
-test("Blend shows only while B holds an offer, and PASS passes on B without growing another", { tag: "@slow" }, async ({ page, app }) => {
+test("the switch shows only while B holds an offer, and PASS passes on B without growing another", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 2 });
@@ -178,14 +167,14 @@ test("Blend shows only while B holds an offer, and PASS passes on B without grow
   const pass = page.locator("[data-pad=pass]");
   await expect(slot).toBeHidden();
   await expect(pass).toBeDisabled();
-  // An offer: Blend under the two faces, and PASS ready.
+  // An offer: the switch under the two faces, and PASS ready.
   await grow(page, OFFER_MS);
   await expect(slot).toBeVisible();
   await expect(page.locator(".pf-well")).toHaveClass(/\boffered\b/);
   await expect(pass).toBeEnabled();
-  // Heard (a note sounding, a second and a half of Peek), then passed.
+  // Heard (a note sounding, over a second at Offer), then passed.
   await page.keyboard.down("a");
-  await peek(page);
+  await hearOffer(page, app);
   await page.keyboard.up("a");
   const before = await asked(app);
   await pass.click();

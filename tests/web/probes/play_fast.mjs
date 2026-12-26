@@ -24,8 +24,8 @@
 //                                them appended; nothing on disk changes). Not a faster-ageing copy: a
 //                                shadow lives at real time, so its voices ring and park as the real ones
 //   --offer                      after the settle, press Offer (N) and wait for B to load, then play:
-//                                at BLEND's home B rests (the worklet renders it only while heard)
-//   --blend=0.5                  with --offer, move BLEND there before playing: B is heard, and the
+//                                at Yours B rests (the worklet renders it only while heard)
+//   --blend=0.5                  with --offer, move the switch there before playing: B is heard, and the
 //                                worklet renders a second four voices every quantum
 //   --b-always                   B never rests: the worklet as it was before #288's fix (B rendered
 //                                every quantum while it holds an offer, at any mix), and as it is with
@@ -312,7 +312,7 @@ async function run(n) {
       await page.keyboard.press("n");
       await page.waitForFunction(() => window.__probe.worklet.some((m) => m[1] === "b_patch"), null, { timeout: 180_000 });
       if (flags.blend !== undefined) {
-        await page.locator(".pf-blend-in").evaluate((el, v) => {
+        await page.locator("#view-perform .blend input").evaluate((el, v) => {
           el.value = String(v);
           el.dispatchEvent(new Event("input", { bubbles: true }));
         }, Number(flags.blend));
@@ -403,7 +403,7 @@ async function run(n) {
     {
       const before = {};
       for (const [t, type] of P.worklet) if (t < t1) before[type] = (before[type] || 0) + 1;
-      console.log(`  B slot before the keys: ${before.b_patch ? `loaded (${before.b_patch} b_patch, ${before.b_clear || 0} b_clear), BLEND at ${flags.blend ?? 0} (${Number(flags.blend || 0) > 0 ? "heard: rendered" : "home: at rest"})` : "not loaded"}; page-to-worklet messages so far: ${Object.entries(before).map(([k, v]) => `${k}:${v}`).join(" ") || "none"}`);
+      console.log(`  B slot before the keys: ${before.b_patch ? `loaded (${before.b_patch} b_patch, ${before.b_clear || 0} b_clear), the switch at ${flags.blend ?? 0} (${Number(flags.blend || 0) > 0 ? "heard: rendered" : "home: at rest"})` : "not loaded"}; page-to-worklet messages so far: ${Object.entries(before).map(([k, v]) => `${k}:${v}`).join(" ") || "none"}`);
       // render-stall proxy: offset = the page's clock at the output minus the audio clock there
       const o = P.ots.filter(([, perf]) => perf >= t1 && perf <= t2 + 300);
       if (o.length > 3) {

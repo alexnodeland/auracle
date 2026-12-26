@@ -1,7 +1,7 @@
 // PERFORM teaches: an offer heard and answered is a pick.
 //
 // The claim in views/perform.md, walked end to end on the real engine: hold a
-// note, grow an offer, hear it (Peek held past a second), and answer it.
+// note, grow an offer, hear it (the switch at Offer past a second), and answer it.
 // Asking for another (the Offer pad reads NEXT while B holds one) is a pass
 // (the played sound wins), Take is a take (the offer wins); each counts after
 // its undo window, and an offer taken without being heard counts for nothing. The picks counter is the engine's own observation
@@ -9,6 +9,7 @@
 // and PERFORM makes none of those, so this is the log, not the UI, being
 // checked.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { hearOffer } = require("./offer_page");
 
 // How long an offer takes to grow is the renders it is made of (about twenty
 // phrase renders), so it is a real wait whose length is the machine's: 3 s on
@@ -18,9 +19,6 @@ const { test, expect, PERFORM_SEED } = require("./fixtures");
 // measured here. What must not wait for an offer, the pick that answers one
 // and the Keep, is held to its own tight bounds below and in
 // perform_offer_latency.spec.js.
-
-// PEEK held long enough for B to be heard: a second of it while a note sounds.
-const HEARD_MS = 1_800;
 
 test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow" }, async ({ page, app }) => {
   test.setTimeout(110_000); // about 52 to 54 s on CI: four offers, and 12 s watched
@@ -37,13 +35,8 @@ test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow"
     await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
     await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
   };
-  const peek = async () => {
-    const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    await page.mouse.down(); await page.waitForTimeout(HEARD_MS); await page.mouse.up();
-  };
   await grow();
-  await peek();
+  await hearOffer(page, app);
   // NEXT: passing on the heard offer, said at once (its undo window runs
   // from then, so it is read before the next offer is waited for).
   await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
@@ -53,7 +46,7 @@ test("an offer heard and answered is a pick; unheard, it is not", { tag: "@slow"
   // has recorded it.
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p0 + 1), { ms: 30_000 });
   const p1 = await picks();
-  await peek();
+  await hearOffer(page, app);
   await page.locator("[data-pad]", { hasText: "Take" }).click();
   await expect(page.locator("#toasts")).toContainText("Took B. That counts as a pick over what you had.", { timeout: 10_000 });
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p1 + 1), { ms: 60_000 });

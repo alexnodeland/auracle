@@ -2,7 +2,7 @@
 // 130 px: 402 × 725 is a current iPhone held upright and 375 × 547 an iPhone
 // SE; on their sides, 874 × 330 and 667 × 331. At each, with the keys up and
 // down and the first steps' pill up and gone:
-// - every pad (WANDER, OFFER, PEEK, TAKE, PASS) is whole on the screen, and a
+// - every pad (WANDER, OFFER, TAKE, PASS) is whole on the screen, and a
 //   press at its middle reaches it;
 // - the pill stands over no control, and the well not over the tabs under it;
 // - every control can be brought whole into sight, dial and name, and a press
@@ -175,7 +175,7 @@ for (const { width, height, minWell, minFace } of [
       await expect.poll(() => page.evaluate(WRONG), "the keys down, the pill up").toEqual([]);
       expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the pill up").toEqual([]);
       // Off the screen under 600 px tall, and still said.
-      await expect(page.locator(".pf-pads [data-pad=offer]")).toHaveAccessibleDescription(/then peek, take or pass/);
+      await expect(page.locator(".pf-pads [data-pad=offer]")).toHaveAccessibleDescription(/then take or pass/);
       const { well, face } = await page.evaluate(FACE);
       expect(well, "the well's height, the pill up").toBeGreaterThanOrEqual(minWell);
       expect(face, "the face's height, the pill up").toBeGreaterThanOrEqual(minFace);

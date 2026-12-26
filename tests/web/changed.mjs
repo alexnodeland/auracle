@@ -122,7 +122,7 @@ export const MODULES = {
   "apps/web/parts.css": ["parts", "blend", "raised_buttons", "small_buttons", "header"],
   "apps/web/parts.html": ["parts", "blend"],
   // The switch between your sound and the offer.
-  "apps/web/blend.js": ["blend", "parts"],
+  "apps/web/blend.js": ["blend", "parts", "perform_switch"],
 };
 // The helpers every view is made with (ADR-030): a change to one runs each
 // view's sample, in CI too, and the start they are asked for in.

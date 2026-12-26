@@ -277,6 +277,7 @@ test.describe("a MIDI knob on Blend", () => {
 
 test.describe("with two real fingers", () => {
   test.use({ viewport: { width: 1180, height: 746 }, hasTouch: true, isMobile: async ({ browserName }, use) => use(browserName !== "firefox") });
+  // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
   test.skip(({ browserName }) => browserName !== "chromium", "only Chromium can be given real touches");
 
   test("one on a dial and one on the switch is no pinch, and one drawn along it opens no sheet, a key held or not", async ({ page, app }) => {
@@ -363,6 +364,10 @@ async function atRest(page) {
 const MORE = { "a phone held upright": [[320, 568], [390, 844]], "a phone on its side": [[568, 320]] };
 
 for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
+  // A phone's keys come up over the level; a wide screen's are always there.
+  const phone = /phone/.test(what), keysAre = phone ? ["down", "up"] : ["there"], put = phone ? setKeys : async () => {};
+  const places = [...sizes, ...(MORE[what] || [])].flatMap((size) => keysAre.map((keys) => [...size, keys]));
+
   test.describe(what, () => {
     test.use({ ...use, viewport: { width: 1280, height: 789 } });
 
@@ -371,11 +376,10 @@ for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
       // Its own measurement would change what the controls say as it lands.
       await app.hold("perform_wired");
       await boot(page, app);
-      const phone = /phone/.test(what);
-      for (const [width, height] of [...sizes, ...(MORE[what] || [])]) for (const keys of phone ? ["down", "up"] : ["as they are"]) {
+      for (const [width, height, keys] of places) {
         const here = `${width} × ${height}, the keys ${keys}`;
         await page.setViewportSize({ width, height });
-        if (phone) await setKeys(page, keys);
+        await put(page, keys);
         const before = await atRest(page);
         await landOffer(page, app);
         await expect.poll(() => page.evaluate(BOXES), `${here}: an offer up`).toEqual(before);
