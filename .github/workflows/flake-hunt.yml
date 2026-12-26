@@ -80,6 +80,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # A fetch that stalls gives up after 30 s, and the checkout tries again
+  # (scripts/test_ci_fetch.py).
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 30
   # The tests the hunt runs, the gate's: its runners are dealt them, and its
   # report lists them to find any no runner reported.
   HUNT_TESTS: '--grep-invert "@slow|@quarantine"'
