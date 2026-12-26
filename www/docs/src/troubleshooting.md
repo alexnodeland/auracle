@@ -40,9 +40,10 @@ its files from arriving: a blocker, a filter on your network, or an update
 going out at that moment. Try again in a few minutes, or in a private window.
 If the browser was told that the file was lost, its console names it.
 
-A slow connection is not a lost one: Auracle waits for as long as anything is
-still arriving. When nothing has arrived for a minute, a file is lost, so the
-message can take a minute or two to come. On an iPhone or iPad, leaving or
+A slow connection is not a lost one: Auracle waits for as long as something
+arrives each minute. When nothing has, it takes a file for lost, so the
+message can take a minute or two to come, and a connection too slow to bring
+any one file in a minute gets it too. On an iPhone or iPad, leaving or
 reloading while it’s still loading can show the message until the next page
 comes; nothing was lost.
 

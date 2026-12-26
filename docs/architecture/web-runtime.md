@@ -2388,8 +2388,8 @@ which comes before the first file it hears of):
   import failed, but a module that has already run and failed cannot be run
   again (`main.js` itself), and the worker's failure would need a path of its
   own. The page never reloads itself twice running: `sessionStorage` holds a
-  mark from the reload until the veil is down or the failure has been said,
-  and where it can't be kept the page doesn't reload. It asks the server for
+  mark from the reload until the veil is down or the failure has been said
+  (until RELOAD is pressed, where the reload itself was lost), and where it can't be kept the page doesn't reload. It asks the server for
   itself first (a `HEAD`), because a reload with no server to answer puts the
   browser's own error page where the veil is. The question can be lost as the
   file was: a server too busy to take a connection drops the next one too. So

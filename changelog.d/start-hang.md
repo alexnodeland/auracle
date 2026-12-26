@@ -7,8 +7,8 @@
   again the loading screen says *Auracle didn’t load. Check your connection,
   then reload.*, with **RELOAD**. If the keys or Perform’s controls are what
   never came, the message at the top says that part of Auracle didn’t load. A
-  slow connection is still waited for, for as long as anything is arriving
-  (`start_says.spec.js`, #789).
+  slow connection is still waited for, as long as something arrives each
+  minute (`start_says.spec.js`, #789).
 - **The second try can’t be lost without a word either.** When a file was lost
   and the page’s own reload was lost too, the loading screen could stay as it
   was for good (in the engine Safari is built on when the connection dropped,

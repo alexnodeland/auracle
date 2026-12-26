@@ -38,7 +38,8 @@
 window.__aurStart = (function () {
   // Kept for the tab: this page is the retry of one that failed. Put up as
   // the page reloads itself, and taken down once a start gets through, and
-  // once a failure is said, so RELOAD has a retry of its own. The page never
+  // once a failure is said, so RELOAD has a retry of its own (or, said while
+  // the reload may still come, once RELOAD is pressed). The page never
   // reloads itself with the mark up, nor where the mark cannot be kept, so it
   // cannot go round.
   var MARK = "auracle-start-retried";
