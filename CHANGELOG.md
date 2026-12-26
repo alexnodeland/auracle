@@ -25,9 +25,9 @@ written before that folder existed.
   as out of date, however long it waits (`toasts.test.mjs`,
   `bank_kept.spec.js`, #129).
 
-### Fixed: a sound opened in PATCH isn't kept waiting behind a cable probe
+### Fixed: a sound opened in Patch isn't kept waiting behind a cable probe
 
-- After you arrive in PATCH, or a sound opens, PATCH waits 1.2 s before it
+- After you arrive in Patch, or a sound opens, Patch waits 1.2 s before it
   asks the engine to measure the cables or rank a guess, so a sound you open
   straight away isn't queued behind that render. An answer about the sound
   before, arriving after the new one opened, could cut that wait to half a
@@ -43,7 +43,7 @@ written before that folder existed.
   changed `main.js` used to conflict on that line and run CI again after
   the first merged (#157).
 
-### Added: hold ⌥ in PATCH to see what the model believes about the patch
+### Added: hold ⌥ in Patch to see what the model believes about the patch
 
 - **The belief line.** Hold ⌥ (or tap MODEL to keep it up) and the subtitle's
   counts under the sound's name become what the model makes of it, in its
@@ -58,7 +58,7 @@ written before that folder existed.
   nothing in the patch is settled the model says so. This was the LEANS
   switch in the layout's menu, which is gone: ⌥ is its home now. Tap MODEL to
   keep the view up: it stays up after a reload (a LEANS switch left on comes
-  back as it), and Esc ends it only once nothing nearer is open, so in PATCH
+  back as it), and Esc ends it only once nothing nearer is open, so in Patch
   Esc still deselects a module or closes the catalog first.
 - **What each kind is worth:** a chip for each kind of module in the patch,
   with what one more of it is worth to the model (*filtering +0.12*). Two
@@ -67,7 +67,7 @@ written before that folder existed.
 - **The guess's runners-up:** the next two modules the model would guess,
   fainter, each with the lower bound it is ranked by.
 
-### Added: four things the engine measures, shown on PATCH's canvas
+### Added: four things the engine measures, shown on Patch's canvas
 
 - **Without this module.** Select a module and a dashed outline over the face
   at OUT shows the face of the patch without it: rendered, not estimated (a
@@ -81,11 +81,11 @@ written before that folder existed.
   subtitle says *from Reese · 3 changes*, each module the generation changed
   has a tick, and each knob it moved shows the seed's value as a pale
   pointer. Edit it and they go; UNDO TO AS OPENED brings them back.
-- **Which PERFORM controls turn a knob.** Point at a knob and the readout says
-  *BRIGHT and SPACE turn this cutoff*, from PERFORM's measurement of the
+- **Which Perform controls turn a knob.** Point at a knob and the readout says
+  *BRIGHT and SPACE turn this cutoff*, from Perform's measurement of the
   sound; for the module, each control with its knobs.
 
-### Fixed: the module in hand in PATCH
+### Fixed: the module in hand in Patch
 
 - The line along the well's top, beside the open catalog, stays one line: the
   module, its price and ▶ stay whole, and what happens at the socket is cut
@@ -97,7 +97,7 @@ written before that folder existed.
   socket used to take and drop the pointer as its ring changed, redrawing the
   module in hand each time.
 
-### Changed: PATCH is a canvas that reads in signal order
+### Changed: Patch is a canvas that reads in signal order
 
 - **A head above the patch.** PATCH · BASS (the family, for a sound opened
   from the library), the sound's name, large, and what it is made of: *4
@@ -147,14 +147,14 @@ written before that folder existed.
   the catalog, then a new patch.
 - **SET ASIDE and TEACH are chips** at the well's foot that open their shelf
   and their strip over it; TEACH counts the picks to the first refit, which
-  the head no longer repeats. PATCH's first steps (play it, turn a knob, lock
-  what you love, ⚡) move into the pill, and its × stops PATCH's steps only.
+  the head no longer repeats. Patch's first steps (play it, turn a knob, lock
+  what you love, ⚡) move into the pill, and its × stops Patch's steps only.
   On a touch screen every module shows its ⋯, and a module's sheet has AUDIO
   IN's and CAPTURE's buttons and the sound's face.
 
-### Changed: PERFORM shows the sound large, and its pads have keys
+### Changed: Perform shows the sound large, and its pads have keys
 
-- **PERFORM is a well and a panel.** On the left, the sound: its family (for
+- **Perform is a well and a panel.** On the left, the sound: its family (for
   a sound opened from the library), its name, large, with a share button that
   opens the picture of its card, its description, and a well holding its face
   with a glow and a reflection, as stage mode draws it. Click the face to hear
@@ -170,7 +170,7 @@ written before that folder existed.
 - **Keep and Back appear when they mean something.** Once the sound has moved
   from where you last kept it, *moved · KEEP · BACK* shows by its name.
 - **Keys for the pads.** N offers (and passes on B for the next), hold B to
-  peek, ⇧↵ takes, ↵ keeps when nothing is focused, ⇧⌫ goes back. In EVOLVE, N
+  peek, ⇧↵ takes, ↵ keeps when nothing is focused, ⇧⌫ goes back. In Evolve, N
   deals another pair. None of them fire while you type or a dialog is open.
 - **XY and How it works open in the well,** from XY in its corner and HOW IT
   WORKS in CONTROLS, so the controls stay in reach beside them. What your
@@ -178,8 +178,8 @@ written before that folder existed.
 - **First steps move into a pill** at the bottom left: one step at a
   time with a pip for each, ticked off as you do it, and × to stop it. Steps
   you had already done carry over.
-- **EVOLVE asks one question.** *Pick the one you'd reach for.* heads it with
-  its pips, a small TASTE map shows the pair among every sound, and each card
+- **Evolve asks one question.** *Pick the one you'd reach for.* heads it with
+  its pips, a small Taste map shows the pair among every sound, and each card
   shows its sound's face large in place of the waveform, with ⇄ circuit and
   ↓ patch in its corner. The buttons read PLAY · 1, PICK A · ←, ANOTHER PAIR ·
   N; EVOLVE POOL is dashed until your picks have taught the model, and what
@@ -210,65 +210,65 @@ written before that folder existed.
 - **Hold ⌥ (Alt) for the model view.** Every row shows the model's guess, a
   percentage and a bar, and once it has fitted the pool glides into the order
   it rates the sounds, and back when you let go. At rest the pool stands in
-  the order its sounds joined it, and the guesses are hidden. TASTE switches
-  to its TASTE side while you hold, and in EVOLVE the card the model favours
+  the order its sounds joined it, and the guesses are hidden. Taste's map is
+  colored by taste while you hold, and in Evolve the card the model favours
   says its guess before you pick (*it guesses this · 62% · leaning*), as does
   each card's style. A tag under the top bar says what it believes and from
   how many picks. **MODEL** in the top bar does the same when held, and a tap
   keeps it up until you tap again or press Esc. ⌥ and an arrow still move
-  between levels without flashing it.
+  you without flashing it.
 
-### Changed: the views are levels of one space, and the frame around them is new
+### Changed: the views are places in one space, and the frame around them is new
 
-- **PERFORM, PATCH, EVOLVE, TASTE and LEARNING are levels now, not tabs.**
-  They sit around the sound you're playing: TASTE is zoomed out (the sound
-  among all sounds), PATCH zoomed in (what it's made of), LEARNING past
-  TASTE, and EVOLVE beside PERFORM. A cross of stops at the right edge of
+- **Perform, Patch, Evolve, Taste and Learning are in one space now, not on tabs.**
+  They sit around the sound you're playing: Taste is zoomed out (the sound
+  among all sounds), Patch zoomed in (what it's made of), Learning past
+  Taste, and Evolve beside Perform. A cross of stops at the right edge of
   the stage shows where you are, with each one's name on hover; click a stop
   to go there. The tabs at the top are gone.
 - **New keys for moving between them:** <kbd>⌥↑</kbd> zooms out and
-  <kbd>⌥↓</kbd> in, <kbd>⌥←</kbd> goes to EVOLVE and <kbd>⌥→</kbd> back,
-  and <kbd>⌥1</kbd>–<kbd>⌥5</kbd> go straight to PERFORM, PATCH, EVOLVE,
-  TASTE or LEARNING (Alt on Windows and Linux). They work with a knob or a
+  <kbd>⌥↓</kbd> in, <kbd>⌥←</kbd> goes to Evolve and <kbd>⌥→</kbd> back,
+  and <kbd>⌥1</kbd>–<kbd>⌥5</kbd> go straight to Perform, Patch, Evolve,
+  Taste or Learning (Alt on Windows and Linux). They work with a knob or a
   list focused, but not while you type in a field (where on a Mac ⌥ and an
   arrow still move by word) or while a dialog such as stage mode is up. With the stops focused, the plain arrows walk them.
-- **It opens at PERFORM,** or at the level you were at last time, or at the
-  one a link names (`…/play/#taste`). It used to open on PATCH.
+- **It opens at Perform,** or where you were last time, or at the
+  one a link names (`…/play/#taste`). It used to open on Patch.
 - **The top bar is new.** The wordmark has a round amber lamp after it, lit
   while the model works, where the final E used to light. Beside it, the
-  level's name and what it is. The sound you're playing moved up from the
+  name of where you are and what it is. The sound you're playing moved up from the
   keyboard to the bar, with its face and a ▶ that does what Space does.
-  **GENERATIONS** moved to the top of EVOLVE. The forecast skill line moved
-  out of the bar: LEARNING's forecasts show it, as they did. **?** and **⋯**
+  **GENERATIONS** moved to the top of Evolve. The forecast skill line moved
+  out of the bar: Learning's forecasts show it, as they did. **?** and **⋯**
   are where they were, at the right.
 - **The keyboard bar is quieter.** On the left, KEYS and the octave (**Z**
   and **X** are buttons too). On the right, **VOL**, **MIDI**, **● REC**
   and **KEYS ⋯**, which holds HOLD, UNI, ARP and its settings, SYNC, GLIDE,
   ⇕ TALL, the keybed's span and ◼ SILENCE. KEYS ⋯ lights while HOLD, UNI,
   ARP or SYNC is on, and its tooltip says which; while ARP or SYNC runs, a
-  chip beside VOL says what it's set to. The bar is shorter, so the levels
-  above it are taller.
-- On a window under 1180 px, PERFORM's controls sit in two rows of four and
-  PATCH's next-step line has a row of its own, so neither cuts its words
+  chip beside VOL says what it's set to. The bar is shorter, so what is
+  above it is taller.
+- On a window under 1180 px, Perform's controls sit in two rows of four and
+  Patch's next-step line has a row of its own, so neither cuts its words
   beside the stops.
-- Opening at PERFORM means PERFORM starts measuring the sound it opens with
-  straight away. Go to PATCH or open another sound before it is done, and it
+- Opening at Perform means Perform starts measuring the sound it opens with
+  straight away. Go to Patch or open another sound before it is done, and it
   finishes in the background, for when you come back. It no longer holds up
-  anything else waiting there: PATCH's cables light, the model's guess comes
+  anything else waiting there: Patch's cables light, the model's guess comes
   and the faces in the bank and on the stage appear as they did before,
   instead of after that measurement (up to a minute on a slow machine).
 
-### Fixed: PERFORM says when the engine couldn't measure a sound
+### Fixed: Perform says when the engine couldn't measure a sound
 
-- **When the engine has crashed, or cannot run a measurement PERFORM asks
-  for, PERFORM's status line says so** (*couldn’t measure this patch*, or
+- **When the engine has crashed, or cannot run a measurement Perform asks
+  for, Perform's status line says so** (*couldn’t measure this patch*, or
   *couldn’t re-check this patch* when the controls still play on their last
   measurement), next to the engine's own error. A measurement asked for
   after the engine had crashed, or still waiting its turn when it did, used
   to leave the line on *listening to this sound…* or *re-checking* for the
   rest of the session, with the controls it was measuring reading
   *listening…*.
-- **After a crash PERFORM asks the engine nothing more.** An offer it would
+- **After a crash Perform asks the engine nothing more.** An offer it would
   have to grow says *the engine crashed: reload to continue*, as the alarm
   does, where B used to say *growing an offer…* for good (one grown ahead
   before the crash still comes into B). So does an offer whose own walk
@@ -277,14 +277,14 @@ written before that folder existed.
 - **A control that asks for a module the engine fails to add says so.**
   Turning BRIGHT, BODY or SPACE past its notch on a sound that can't reach
   it gives the sound a module to turn; when the engine failed to add one,
-  PERFORM said *nothing to add here, so it’s growing an offer instead* and
+  Perform said *nothing to add here, so it’s growing an offer instead* and
   grew one. It now says *the engine couldn’t add the tone EQ, so nothing
   changed* (the longer release, for SPACE), and grows nothing.
 
-### Fixed: a taken offer is measured first when you come back to PERFORM
+### Fixed: a taken offer is measured first when you come back to Perform
 
-- **Take an offer, look at PATCH, come back, and the taken sound's
-  measurement carries on first.** Going to another level hands PERFORM's
+- **Take an offer, look at Patch, come back, and the taken sound's
+  measurement carries on first.** Going somewhere else hands Perform's
   measurements to the engine's background work, and coming back hands back
   the ones you are waiting on. A Take's measurement was left there: it waited
   behind anything else in the background (a cable probe, the model's guess),
@@ -292,18 +292,18 @@ written before that folder existed.
   *re-checking* on the status line, for longer than they needed to. The same
   happened to a control you had just placed on the panel, which says
   *listening…* until it is measured. Now both are yours again the moment
-  PERFORM shows, as a sound's first measurement already was.
+  Perform shows, as a sound's first measurement already was.
 
 ### Fixed: a sound you keep as new is safe until it has been in a pick
 
-- **A sound you make in PATCH and keep as new is no longer replaced before
+- **A sound you make in Patch and keep as new is no longer replaced before
   the model has heard a single answer about it.** The pool has a fixed size,
   so anything that joins it (a preset you open, a generation's children, a ⚡
   child) replaces the sound the model rates lowest. A sound you had just kept
   as new was often that sound: open a preset straight after, and the toast
   said your new sound had been replaced. Now it waits for its first pick,
-  with it on either side, whatever you picked: a pair in EVOLVE (or PATCH's
-  quick-pick strip); an offer in PERFORM you heard and took or passed while
+  with it on either side, whatever you picked: a pair in Evolve (or Patch's
+  quick-pick strip); an offer in Perform you heard and took or passed while
   playing it, if you had kept the sound before you answered (a TAKE counts
   when its window closes, and a sound kept in that window isn't judged by
   it); keeping an edit of it as new with an answer (the WHICH WOULD YOU REACH
@@ -344,7 +344,7 @@ written before that folder existed.
 
 ### Added: ask a control what it does, and a lesson on filters
 
-- **Every control on PERFORM answers with a figure of what it does to the
+- **Every control on Perform answers with a figure of what it does to the
   sound you're playing.** Point at a control and press **?** (or the small
   **?** beside it, or hold it on a touch screen). The instrument renders your
   sound twice, the control at its center and turned, measures both the way
@@ -407,7 +407,7 @@ written before that folder existed.
 ### Fixed: an offer growing in the background no longer holds up your pick
 
 - **A pick, a Keep or a ▶ no longer waits for an offer that was growing
-  behind it.** PERFORM grows a spare offer while you play, ahead of the
+  behind it.** Perform grows a spare offer while you play, ahead of the
   Offer pad, and growing one is twenty-odd renders of the sound that the
   engine could not stop partway. Whatever you did next (answering an offer
   with a pick, Keep, play) waited for all of it: about a minute on a slow
@@ -423,7 +423,7 @@ written before that folder existed.
   one offer had got when another began no longer changes what either finds.
   They are the same kind of walk on the same target as before.
 
-### Added: PATCH builds from nothing, guesses the next module, and lights each cable by its level
+### Added: build a patch from nothing in Patch, with the next module guessed and each cable lit by its level
 
 - **NEW PATCH** empties the sound you're playing down to its amp envelope, so
   you can build one module at a time. It is named *New patch*, its caption
@@ -434,7 +434,7 @@ written before that folder existed.
   with an undo, where it used to be refused, so a patch can be taken back to
   nothing one module at a time.
 - **The model guesses the next module.** Once it has fitted your taste,
-  PATCH shows *GUESS · REVERB* over the rack with its reason in the model's
+  Patch shows *GUESS · REVERB* over the rack with its reason in the model's
   italic (*it moves toward still, as your picks lean · 67% · leaning*), and
   draws the module dashed amber where it would go. Click it to add it; its ×
   skips it, and that kind stays away from that place for this patch. Undoing
@@ -452,22 +452,22 @@ written before that folder existed.
   each knob as a wide slider with − and + steps, each named setting as its
   choices, and REMOVE MODULE at its foot.
 
-### Changed: TASTE draws each pick, and LEARNING is the model room
+### Changed: each pick is drawn in Taste, and Learning is the model room
 
-- **A pick draws as an arrow on TASTE's map, and every glow moves with
+- **A pick draws as an arrow on Taste's map, and every glow moves with
   it.** The map changed only when the model fitted again, every sixth pick,
   so a pick left no mark there. Now each pick draws an arrow from the sound
   you passed to the sound you picked, and every sound's glow moves to the
   model's new rating at once, because a pick moves its view of every sound.
-  Picks made in EVOLVE are drawn in turn when you open TASTE. A refit
+  Picks made in Evolve are drawn in turn when you open Taste. A refit
   settles every glow and every place together.
-- **TASTE is the map, with a card for each sound.** Each sound glows amber
+- **Taste is the map, with a card for each sound.** Each sound glows amber
   by how much the model guesses you’d like it, dashed while it has no
   guess, and is larger where it is less sure. Point at one for its name,
   the guess (*would like: 59% · leaning*), **▶ PLAY** and **OPEN**; the
   arrow keys walk the map. The MAP, STYLES, DIRECTIONS and TRUST tabs are
-  gone: their contents are in LEARNING.
-- **LEARNING, a new view, shows what the model weighs and how it has
+  gone: their contents are in Learning.
+- **Learning, a new view, shows what the model weighs and how it has
   guessed.** Each style's 44 weights, a guess drawn hollow with a **?** in
   the margin; which way liking rises across the map; every forecast it made
   before a pick, scored (*14 / 22*, *expected 64% · was 58%*) with the skill
@@ -476,19 +476,19 @@ written before that folder existed.
   it learns from, up to five) come from the model itself. Name a style on
   its chip here. TRUST's reliability chart is not drawn any more; its
   numbers are in the copied JSON.
-- **TASTE's map has a track of your taste over time.** Drag it, or press ▶,
+- **Taste's map has a track of your taste over time.** Drag it, or press ▶,
   to see the glows and places as the model had them after any pick this
   session has kept, with that pick's arrow. It is saved with your session
   and starts when this version first ran.
 - **SOUND / TASTE** at the map's top left: SOUND shows the sounds as they
-  are, TASTE dims each by how little the model likes it.
-- **LEARNING's weights move with every pick, and REPLAY (R) steps them
+  are, and the other side dims each by how little the model likes it.
+- **Learning's weights move with every pick, and REPLAY (R) steps them
   through your picks.** Pointing at a weight shades the small map by how
   much of that quality each sound has.
 
-### Added: PERFORM's palette, its offers in motion, and stage mode
+### Added: Perform's palette, its offers in motion, and stage mode
 
-- **You choose PERFORM's controls.** **ARRANGE** opens the palette: the
+- **You choose Perform's controls.** **ARRANGE** opens the palette: the
   eighteen controls the instrument can measure, in six families (tone,
   weight, dynamics, movement, space, and character). Place up to eight on
   the panel, hide any, and put them in your order; the panel is kept with
@@ -508,7 +508,7 @@ written before that folder existed.
   because it is grown from the sound you're playing. Taken, it fills with
   green and goes into the face; passed, it folds back into it. With reduced
   motion on, nothing moves.
-- **Stage mode.** In PERFORM, <kbd>⇧F</kbd> puts the sound you're playing on the whole
+- **Stage mode.** In Perform, <kbd>⇧F</kbd> puts the sound you're playing on the whole
   screen, for a gig or a stream: its face, large, and what you hear drawn
   over it, fading like phosphor. The keys and
   Space play as everywhere, and <kbd>⇧F</kbd> or <kbd>Esc</kbd> leaves.
@@ -518,9 +518,9 @@ written before that folder existed.
 
 ### Added: every sound has a face
 
-- **A face beside every sound's name**: on the bank's rows, EVOLVE's cards,
-  PATCH's header and its teach strip (and, beside the model's guess, the
-  patch as it is and with the guessed module, from the guess's own render), PERFORM's sound in hand and its offer,
+- **A face beside every sound's name**: on the bank's rows, Evolve's cards,
+  Patch's header and its teach strip (and, beside the model's guess, the
+  patch as it is and with the guessed module, from the guess's own render), Perform's sound in hand and its offer,
   and the warm start's cards. A face is the sound's spectrum from its own
   render, stood upright (the lows at the base) and compared with the rest of
   your bank: wide where this sound has more than your bank's sounds, narrow
@@ -533,8 +533,8 @@ written before that folder existed.
 - **A face never moves or shortens a name.** Every row and card keeps the
   face's space whether or not it has arrived. Where a name could be cut
   short, its column is wider by the face: the bank (280 px, 228 px under
-  1080 px wide), PATCH's header and the A and B under the rack. EVOLVE's and
-  PERFORM's names wrap rather than cut.
+  1080 px wide), Patch's header and the A and B under the rack. Evolve's and
+  Perform's names wrap rather than cut.
 - **Share a sound as a card.** *Download as a picture…* has a new choice,
   *the sound's card*: its face, its name and where it came from, 1200 × 630
   at 2×, with the patch inside like every picture Auracle downloads, so
@@ -590,16 +590,16 @@ written before that folder existed.
 ### Fixed: Space and the settings on the rack
 
 - **Space plays the sound you’re playing as it stands on the rack, in
-  every view.** In PERFORM and EVOLVE, Space played the preset as it was
-  saved: change a wave in PATCH, switch to PERFORM, press Space, and you
-  heard the old wave. It now plays your edits there too, and in PERFORM what
+  every view.** In Perform and Evolve, Space played the preset as it was
+  saved: change a wave in Patch, switch to Perform, press Space, and you
+  heard the old wave. It now plays your edits there too, and in Perform what
   you kept or took, without a control turned since or Wander’s drift. It
-  waits for an edit still on its way, as ▶ does in PATCH, and *▶ waiting
+  waits for an edit still on its way, as ▶ does in Patch, and *▶ waiting
   for the edit…* stands in for the sound’s name at the right of the keybed
   until then.
 - **Space plays after a click on a setting or a control.** A click on a
   wave or filter-mode chip left it focused, and Space then changed the
-  setting again; after a drag on a PERFORM control or a click on the XY
+  setting again; after a drag on a Perform control or a click on the XY
   pad, Space did nothing. A click now leaves no focus on a setting, and one
   reached with the keyboard cycles on Space or Enter, as a button does (⇧
   goes back).
@@ -627,23 +627,23 @@ written before that folder existed.
 - **No text in the app's panels is smaller than 11 px, and none drawn on a
   canvas is smaller than 12 px.** Labels, chips, and captions that were
   10 px are 11 px, and values and readouts are 12. The minimap's bookmark
-  numbers, which were 7 px, are 11 on a larger pip. The scopes' and TASTE's
+  numbers, which were 7 px, are 11 on a larger pip. The scopes' and Taste's
   canvas text, which was 9 to 11 px, is 12. The rack keeps its own sizes, which grow
   and shrink with its zoom, and a glyph on a button is sized to its button.
 - **Some text grew and some shrank.** Prose is 14 px where it was 13, a
   sound's name and a card's title are 21 where they were 17, and the model's
   italic is 17 where it was 15. The rest of the old 15 px text is 14,
-  including EVOLVE's teaching line (15 px, or 17 on a wide window). The
+  including Evolve's teaching line (15 px, or 17 on a wide window). The
   wordmark is 21 px where it was 22, and 14 on a phone where it was 17; the
   booth's line under it is 14 where it was 17.
 - **Spacing, corners, and motion come from one short list.** Paddings and
   gaps sit on a 4 px grid (4, 8, 12, 16, 24, 32, and 48 px), corners come
   from three radii (4, 8, and 14 px; a hairline's rounding stays under 4),
   and a press, a change of state, and a move take 90, 180, and 320 ms. The
-  rack's relayout and camera, and PERFORM's re-center and Blend home, take
+  rack's relayout and camera, and Perform's re-center and Blend home, take
   the same three. With your system set to reduce motion, all three are
   instant, and nothing pulses, including a bank row's *opening…*.
-- **PERFORM's control captions are whole at every window width.** They wrap
+- **Perform's control captions are whole at every window width.** They wrap
   to as many as three lines instead of ending in an ellipsis (*turns
   toward…*), and under 1280 px the knobs give their gaps to them. To fit
   three lines, a control that moves two knobs with long names names one and
@@ -665,7 +665,7 @@ written before that folder existed.
 - **Your sounds are measured again, once.** The first boot after the update
   is slower, because every sound in your bank is measured again instead of
   read from the browser's saved measurements. The first time you open a sound
-  in PERFORM, it plays from its last measurement and measures again in the
+  in Perform, it plays from its last measurement and measures again in the
   background (*re-checking*): a measurement from the old version is never
   kept as current.
 
@@ -693,7 +693,7 @@ written before that folder existed.
 
 ### Fixed: a cut sound is never dealt
 
-- **A sound you cut no longer comes back in EVOLVE, even when the table was
+- **A sound you cut no longer comes back in Evolve, even when the table was
   slow to deal.** When the cards are dimmed waiting for a pair, a pair that
   can't go up is dealt again, and after three tries the next one goes up
   anyway, so a small pool can't leave the table waiting for good. A sound
@@ -701,10 +701,10 @@ written before that folder existed.
   pair holding a cut sound is always dealt again, as the cut's message
   promises (`evolve_truth.spec.js`).
 
-### Fixed: a reload keeps what PERFORM just measured
+### Fixed: a reload keeps what Perform just measured
 
-- **A patch PERFORM measured just before a reload plays at once after it.**
-  PERFORM keeps its measurements in the browser, so a patch you have played
+- **A patch Perform measured just before a reload plays at once after it.**
+  Perform keeps its measurements in the browser, so a patch you have played
   before has working controls the moment it comes back, even after a reload.
   It wrote each one 1.5 s after it landed, and a reload, a closed tab or a
   booth's visitor reset in those 1.5 s lost it: the patch said *listening…*
@@ -745,8 +745,8 @@ written before that folder existed.
 - **The app says what it means in one set of words: a bank row is a sound,
   files are downloaded and opened, and the menu bar counts everything you
   TAUGHT.** The counter said PICKS while it counted stars and cuts too; its
-  tooltip now splits it (*52 picks · 4 stars · 2 cuts*), and EVOLVE’s meter
-  still counts picks. The bank’s tabs read POOL, SAVED, and PRESETS; PATCH’s
+  tooltip now splits it (*52 picks · 4 stars · 2 cuts*), and Evolve’s meter
+  still counts picks. The bank’s tabs read POOL, SAVED, and PRESETS; Patch’s
   COMMIT is KEEP AS NEW and its HELD tray is SET ASIDE; a pair’s ⌖ BENCH and
   SKIP ↻ are OPEN IN PATCH and ANOTHER PAIR. While Freeze stops Wander, the
   line under it reads *frozen*, where it read *held*.
@@ -790,13 +790,13 @@ written before that folder existed.
   works” that opens in place. It used to describe duels, lenses, COMMIT, and
   HELD, and quoted toasts the app no longer shows.
 - **The guide says only what the app does.** Its introduction said breeding
-  crosses patches over, and its TASTE page said TRUST shows a hit rate. There
+  crosses patches over, and its Taste page said TRUST shows a hit rate. There
   is no crossover: every child grows from one seed. TRUST grades the model by
   its Brier skill.
 
 ### Fixed: ▶ plays the edit
 
-- **▶ or Space in PATCH, pressed right after an edit, plays the edited patch.**
+- **▶ or Space in Patch, pressed right after an edit, plays the edited patch.**
   The sample ▶ plays is rendered by the engine after each edit, and until that
   render landed ▶ played the one from before: click a VCO's wave from square
   to sine and press ▶ at once, and you heard the square. The press now waits
@@ -806,7 +806,7 @@ written before that folder existed.
   any other ▶ and switching views. Changes you hear on held notes, and ▶
   pressed once the edit has landed, were already right; a browser test now
   measures both at the output (`patch_audible.spec.js`).
-- **Space in PATCH no longer plays the patch from before your edits when ▶ is
+- **Space in Patch no longer plays the patch from before your edits when ▶ is
   off.** With nothing reaching the output (an unplugged source) or a setting
   muted by the safety check, Space played the bank's saved sample of the
   patch as it was before any edit. It now says why there is nothing to play,
@@ -839,12 +839,12 @@ written before that folder existed.
 ### Changed: the hands first
 
 - **A preset's controls work the moment it lands.** Every one of the 62
-  presets now ships with PERFORM's measurement of it, so the named controls
+  presets now ships with Perform's measurement of it, so the named controls
   of a preset opened from the bank, a warm-start pick or a booth demo turn at
   once. They used to read *listening…* for 11–16 s on every patch not visited
   before, which is where the warm start leaves a newcomer: 8.8 s after
   *teach it* the controls were still dead. The shipped measurement was taken
-  against a standard pool, not yours, so PERFORM re-measures in the
+  against a standard pool, not yours, so Perform re-measures in the
   background (*re-checking*) and the controls keep working meanwhile. While
   the warm start is open, its nine cards are measured against your session
   too, once the pool has filled. A first measurement waits at most three
@@ -852,22 +852,22 @@ written before that folder existed.
   *listening…*. `make perform-wirings` regenerates the file,
   and `make test` fails when it is stale: a preset changed, or what the
   measurement is made of (the phrase, φ, loudness, the DSP, the standard
-  pool, PERFORM itself), re-measured on a sample of the file
+  pool, Perform itself), re-measured on a sample of the file
   (`shipped_preset_wirings_are_current`,
   `shipped_preset_wirings_measure_the_same_today`, `budgets.spec.js`).
 - **A preset you have opened before plays the moment you click it, even
   right after a reload.** The page remembers each preset's patch and level,
-  so the keys and PERFORM's controls have it at once while the engine catches
-  up; PATCH shows the new rack when the engine has rendered it. Any other
+  so the keys and Perform's controls have it at once while the engine catches
+  up; Patch shows the new rack when the engine has rendered it. Any other
   patch reaches the keys as soon as the engine turns to it, before that
   render. Opening used to wait behind whatever the engine was already
   rendering, and just after a reload that is always something (the first
-  patch, the sounds of the pair on the table and of the next one): PERFORM
+  patch, the sounds of the pair on the table and of the next one): Perform
   showed a reloaded preset's controls working 9.3 s after its tab was opened
   on a CI runner and 4.7 s on one core. The sounds of a dealt pair now wait
   behind what you ask for (an open, a ▶, the start of an Offer or of a
-  measurement) instead of the other way round. Until PATCH has the new rack,
-  PERFORM's Keep, Take and Back say they wait for it rather than land on the
+  measurement) instead of the other way round. Until Patch has the new rack,
+  Perform's Keep, Take and Back say they wait for it rather than land on the
   rack being replaced. Two presets clicked in quick succession open the one
   clicked last; the first used to open when it loaded, and the second was
   then refused (`perform_instant.spec.js`, `perform_open_early.spec.js`).
@@ -876,7 +876,7 @@ written before that folder existed.
   phrase again; the insert now keeps it, as the warm start's ▶ already did,
   and so does the warm start's first pick (`budgets.spec.js`).
 - **The second offer comes as fast as the first, and NEXT says it passes on
-  B.** PERFORM now grows the next offer in the background while B still holds
+  B.** Perform now grows the next offer in the background while B still holds
   one, so offer, hear it, pass, offer is instant every time; the second offer
   used to be grown on demand and took 10.9 s where the first took 0.01 s.
   While B holds an offer the Offer pad reads **NEXT** with *passes on B*
@@ -896,9 +896,9 @@ written before that folder existed.
   called **ideas** (it was *offer*, the Offer pad's word and Blend's). The
   line under Wander carries its state (*drift · next in 9 s*, *paused 3 s*,
   *held*, *<!-- voice: quote -->staying — nothing better nearby<!-- /voice -->*) with a thin arc filling toward
-  the next move, and PERFORM's status line keeps to the patch
+  the next move, and Perform's status line keeps to the patch
   (`perform_wander.spec.js`).
-- **PERFORM's controls stay under your hands.** When the controls re-center
+- **Perform's controls stay under your hands.** When the controls re-center
   (after a Keep, a Take, a fresh measurement or a Wander glide, where the
   sound does not move), the pointer glides home over a quarter of a second
   and a faint tick marks where it was, instead of jumping to 12 o'clock in
@@ -911,7 +911,7 @@ written before that folder existed.
   after a pass or a Take, a pot on it is let go until brought back down to
   home, so a pot left near the top cannot pour the next offer in with one
   nudge (`perform_recentre.spec.js`, `midi.test.mjs`).
-- **The next pair is already waiting in EVOLVE.** While a pair is on the
+- **The next pair is already waiting in Evolve.** While a pair is on the
   table the engine deals the next one and renders both its sounds, so a pick
   or a skip puts it up at once and its ▶ plays at once; the pair after is
   dealt behind it. A pick used to put the table away and wait for the deal,
@@ -931,11 +931,11 @@ written before that folder existed.
   (`discarded_deals_do_not_advance_the_check_cadence`).
 - **What the instrument promises about time is measured.** The app marks
   its own moments (boot start, the veil lifting, the first sound, a full
-  pool, PERFORM's controls wired, a patch opened, a pair dealt), every film
+  pool, Perform's controls wired, a patch opened, a pair dealt), every film
   rehearsal records them beside its stamps, and new budget specs hold them:
   a preset's controls live within a second of its click, a warm-start
   pick's within a second of *teach it*, the next pair within 0.3 s of a
-  pick, a duel ▶ sounding within 0.15 s, and a patch revisited in PERFORM
+  pick, a duel ▶ sounding within 0.15 s, and a patch revisited in Perform
   wired within 0.5 s (1.5 s after a reload), where the spec used to allow
   5 s and 8 s (`budgets.spec.js`, `perform_instant.spec.js`).
 - **A generation breeds beside you.** EVOLVE POOL's ten walks run in
@@ -943,9 +943,9 @@ written before that folder existed.
   in the order the walks were dealt, so a seeded session breeds the same
   children at any number of workers. It used to walk them one after another
   in the engine itself: for two to three minutes a pick's next pair waited up
-  to twenty seconds for the walk in progress, and a patch opened in PERFORM, a
+  to twenty seconds for the walk in progress, and a patch opened in Perform, a
   pressed Offer and every refit waited for all of it. Now a pick deals its
-  next pair in a few hundredths of a second, a ▶ plays, PERFORM measures and
+  next pair in a few hundredths of a second, a ▶ plays, Perform measures and
   an Offer starts while it breeds; only a refit still waits, so the generation
   is bred under the model it started with. A pick made meanwhile moves the
   next pair at once but not which children are kept, which is judged under
@@ -1001,7 +1001,7 @@ written before that folder existed.
 - **The next-step chip breeds where you are.** *It's learned something. Breed
   a generation ▸* starts the generation without leaving the view you are in,
   and afterwards the chip points at the new children at the top of the bank
-  instead of opening TASTE.
+  instead of opening Taste.
 - **Turning a search control grows an offer that goes the way you turned it,
   and B says how far it went.** Turn Grit up past its notch on a patch with
   nothing rough in it and the toast says *growing a grittier offer instead*;
@@ -1021,7 +1021,7 @@ written before that folder existed.
 
 ### Fixed: true today
 
-- **A guess looks like a guess in TASTE, and in PATCH's node bank.** A pull
+- **A guess looks like a guess in Taste, and in Patch's node bank.** A pull
   the model is sure of (its interval clears zero) is a solid bar with its
   whisker; one it is still guessing at is a faint hollow bar with the whisker
   drawn at full strength, and its label ends in **?**. DIRECTIONS used to draw
@@ -1032,7 +1032,7 @@ written before that folder existed.
   now reads "<!-- voice: quote -->Where each style leans. Solid = it's sure. Hollow = still a guess
   — the thin line is how far it could be off.<!-- /voice -->" (`taste_marks.spec.js`,
   `taste-geom.test.mjs`)
-- **TASTE's early states count from where you are.** MAP offers "1 more pick
+- **Taste's early states count from where you are.** MAP offers "1 more pick
   →" at five picks, not "Start 6 quick picks →"; STYLES says "Your first style
   appears at pick 6; more split off as you teach it."; TRUST counts its own
   twenty guesses ("14 to go →") instead of borrowing the six-pick button. The
@@ -1064,19 +1064,19 @@ written before that folder existed.
   receipts down (`patch_editing.spec.js`).
 - **A tablet in portrait gets the narrow-window notice.** The notice needed a
   mouse and the phone gate a small screen, so a 768 × 1024 tablet got neither
-  and a layout with PERFORM's pads under the keybar. It now shows at 999 px or
+  and a layout with Perform's pads under the keybar. It now shows at 999 px or
   less with any pointer: "Turn your tablet sideways, or widen the window."
   (`narrow_gate.spec.js`)
-- **The EVOLVE guide gives true timing.** It said a generation takes "a
+- **The Evolve guide gives true timing.** It said a generation takes "a
   minute or two" and that a pick is answered between seeds as if at once;
   what a generation costs now is under *Changed: the hands first*. The node
   bank's "nothing called that" no longer says Auracle has no sequencer: steps
   and euclid are sequencers that play the sound, not the notes.
-- **⌘Z outside PATCH never undoes a PATCH edit.** It takes back your newest
+- **⌘Z outside Patch never undoes a Patch edit.** It takes back your newest
   pick or cut still inside its seven seconds, in any view; with none left it
   says *<!-- voice: quote -->nothing to undo here — PATCH edits undo in PATCH<!-- /voice -->* and changes nothing.
-  In EVOLVE it used to fall through to the edit undo and silently revert a
-  knob turned minutes earlier on a patch you could not see. In PATCH, a pick
+  In Evolve it used to fall through to the edit undo and silently revert a
+  knob turned minutes earlier on a patch you could not see. In Patch, a pick
   from the pick strip is now taken back before any edit (`evolve_truth.spec.js`).
 - **The sixth pick can be taken back like the other five.** Its refit waits
   for the pick's seven seconds (or goes out when you pick again), and the
@@ -1089,7 +1089,7 @@ written before that folder existed.
   generation it announced a map that would not be redrawn for minutes. It now
   appears when the refit lands and stays until your next pick; during a
   generation the meter says *● it will learn from these 6 when breeding
-  finishes*. *see what changed* always opens TASTE's map, and the wordmark's
+  finishes*. *see what changed* always opens Taste's map, and the wordmark's
   **E** stays lit until every job it stands for is done, rather than going
   dark when the first of them replies (`evolve_truth.spec.js`,
   `evolve_feedback.spec.js`).
@@ -1114,19 +1114,19 @@ written before that folder existed.
   guide now says what the sparkline plots: each step's child as the model
   scored it then, not the pool's utility over generations.
 - **Opening a patch is not announced unless it kept you waiting.** Every open
-  used to toast "X on the bench", and a click on the TASTE map toasted "<!-- voice: quote -->…
+  used to toast "X on the bench", and a click on the Taste map toasted "<!-- voice: quote -->…
   selected — it's on the workbench and under your fingers<!-- /voice -->" before the patch
   had arrived, then the bench toast after it. Now the dot shows a dotted ring
   while it opens, and only an open slower than a second says *Opened Acid
   Line* when it lands (`evolve_truth.spec.js`).
-- **Clicking a view's tab puts the keyboard in that view,** so EVOLVE's ←/→
+- **Clicking a view's tab puts the keyboard in that view,** so Evolve's ←/→
   pick on arrival and Tab continues inside it; keyboard users on the tabs still
   move between them with the arrows (`evolve_truth.spec.js`).
 - **Keys a list or the rack uses are not also notes.** *p* in the presets list
   plays the preset without also playing a D♯, *L* in the rack locks without
-  playing a D, and *1* / *2* during PATCH's keep-as-new comparison play a side
+  playing a D, and *1* / *2* during Patch's keep-as-new comparison play a side
   without also rating the bank's row (`keys_are_not_notes.spec.js`).
-- **A PERFORM control that turns only one way draws its ring on that side.**
+- **A Perform control that turns only one way draws its ring on that side.**
   The half you can turn toward is solid, the other is a dotted hairline, and a
   stop sits at the top; a drag into the stop gives the pointer a small bump
   (none with reduced motion). The ring used to be drawn on the closed side,
@@ -1136,8 +1136,8 @@ written before that folder existed.
   only*.** It used to say *at the close end*, a guess about where the sound
   sits that the amber dot on the same control often contradicted. The amber
   dot now explains itself on hover: where this sound measures, compared with
-  the patches in your session. The PERFORM film's line changes to match.
-- **A control PERFORM has not measured yet reads *listening…*, looks quiet, and
+  the patches in your session. The Perform film's line changes to match.
+- **A control Perform has not measured yet reads *listening…*, looks quiet, and
   does nothing.** After a Take, a control whose knobs the taken sound no longer
   had turned amber and said *turn to ask for it*, and turning it grafted a
   module or grew an offer, seconds before the measurement put it back. The XY
@@ -1170,7 +1170,7 @@ written before that folder existed.
   for. Keep no longer re-measures at all unless the knobs have traveled far
   from where they were measured; either way the controls keep working and the
   status says *re-checking* (`perform_truth.spec.js`).
-- **PERFORM's toasts follow the lane's rules, and a Take's *don't count it*
+- **Perform's toasts follow the lane's rules, and a Take's *don't count it*
   always works while you can see it.** A later word about the offer replaces
   the earlier one instead of queueing behind it; refusals such as *Nothing
   offered yet* jump the queue. The Take's window used to start at the press,
@@ -1178,7 +1178,7 @@ written before that folder existed.
   been sent, and it did nothing; the window now starts when the toast
   appears, and a late press says *Already counted*. Keep says *<!-- voice: quote -->Kept — this is
   home now. Back returns here.<!-- /voice -->*
-- **PERFORM's words match the app.** The guide's opening line counts six named
+- **Perform's words match the app.** The guide's opening line counts six named
   controls, Blend and Wander (it said eight named ones); help says Freeze
   stops Wander where it is (it said it holds everything still); a control's
   caption names at most two knobs and then *+N* instead of cutting a third
@@ -1211,12 +1211,12 @@ Rehearsing a film of each view meant doing everything the guide says, on
 camera, in a seeded session. Wherever the app fell short of the guide, the app
 was fixed, not the words.
 
-- **PERFORM's "under the hood" rows name each knob by its module again.**
-  A patch opened from the bank while PERFORM was showing reached PERFORM
-  before PATCH's rack had named its modules, so the rows read raw knob names
+- **Perform's "under the hood" rows name each knob by its module again.**
+  A patch opened from the bank while Perform was showing reached Perform
+  before Patch's rack had named its modules, so the rows read raw knob names
   ("thresh 15%", "dec 25 ms") under captions that said "threshold" and "mod
   env decay", and stayed that way. The rows are rebuilt once the rack lands.
-- **The TASTE map stays the way round you left it.** A refit could mirror it:
+- **The Taste map stays the way round you left it.** A refit could mirror it:
   in a taught session one refit sent "Warm Drone 2" from the far left to the
   far right, though the guide says the orientation is pinned. The rule that set
   each axis's sign (its largest loading positive) changes its answer as the
@@ -1225,16 +1225,16 @@ was fixed, not the words.
   so a reload does not mirror it either (`a_redraw_never_mirrors_the_map`,
   `taste_map_keeps_its_orientation_across_redraws_and_reloads`).
 - **A seeded session is the same session every time.** Fills, duels, fits,
-  evolution and PERFORM's offers drew from one random stream, so a spare offer
+  evolution and Perform's offers drew from one random stream, so a spare offer
   that finished early or late moved every duel and fit after it: the same patch
   read 0.39 in one session and 0.43 in its twin. Each now has its own stream,
   and a fit is seeded from the evidence it is fitted on
   (`a_consumer_draws_only_from_its_own_stream`).
 - **Keys work after a click.** A focused button swallowed every key that
   doesn't play a note, so one click on HOLD or ▶ turned off `[`/`]`, `m`, 1–5
-  and EVOLVE's ←/→ until you clicked elsewhere. A button now keeps only Space
+  and Evolve's ←/→ until you clicked elsewhere. A button now keeps only Space
   and Enter.
-- **A half-closed PERFORM control stops at the center** on the side it can't
+- **A half-closed Perform control stops at the center** on the side it can't
   reach, with the mouse, the arrow keys, a MIDI pot or a long-press, as the
   guide says; the dial used to turn on past it while the sound stayed put. An
   XY axis the patch can't move now strikes its end words through
@@ -1242,7 +1242,7 @@ was fixed, not the words.
 - **Knobs read in their units.** A slew's rise and fall read "52.84 s" for a
   53 ms glide, and a granular grain "10.00 s" for 10 ms.
 - **The wavefolder's knob is called threshold.** It is the fold threshold, so
-  turning "fold" up folded less, and PERFORM's hood showed "fold" falling as
+  turning "fold" up folded less, and Perform's hood showed "fold" falling as
   Bright folded harder.
 - **A bank row's cut appears on approach again.** Its reveal rules were less
   specific than the rule that hides it, so cut could never be seen or pressed
@@ -1256,7 +1256,7 @@ was fixed, not the words.
   one style "dark drones" renamed the other two and moved every share. The
   name now changes alone, at once, and sticks through refits.
 - **The bank scrolls to the patch you opened**, not the one you left. Opening
-  a patch from the TASTE map scrolled the list to the previous patch, so the
+  a patch from the Taste map scrolled the list to the previous patch, so the
   one just opened, and its stars, stayed out of sight.
 - **PICKS counts a pick the moment you make it.** It showed the engine's log,
   which hears of a pick only after its seven-second undo window, so it lagged
@@ -1267,7 +1267,7 @@ was fixed, not the words.
   first pick six seconds after the third). The warm start's result replaces
   "Loading those in…" and names the patch under your fingers; ● rec's "saved"
   replaces "recording"; a MIDI mapping's confirmation replaces the last.
-- **EVOLVE says how its pairs are dealt, truly and steadily.** A line beside
+- **Evolve says how its pairs are dealt, truly and steadily.** A line beside
   skip ↻ reads "<!-- voice: quote -->◇ random pair — a fair test<!-- /voice -->": the model doesn't choose what you
   hear, so every pick is a fair test of its forecast, which TRUST scores. The
   old "unbiased probe" mark claimed only one duel in ten was random, and
@@ -1280,8 +1280,8 @@ was fixed, not the words.
   the bank" back for seven seconds. ⚡ evolve from this now announces its child
   when it is actually on the bench.
 - **The newest generation says "new" in the bank**, and a bank row's ▶ (and
-  EVOLVE's ▶ SAMPLE) lights while it plays and stops on a second press.
-- **TASTE draws uncertainty so you can read it.** Map dots now range from 2.5
+  Evolve's ▶ SAMPLE) lights while it plays and stops on a second press.
+- **Taste draws uncertainty so you can read it.** Map dots now range from 2.5
   to 9 px over the map's own spread of uncertainty (they were 5.6–7.5 px), and
   DIRECTIONS draws each whisker on its bar's scale: a capped whisker made
   grit's −0.12 ± 0.13 look settled. An interval that includes zero now crosses
@@ -1290,14 +1290,14 @@ was fixed, not the words.
   at 1000 px it used to push ⋯ off the edge.
 - **Wander says it is paused while your hands are on it.** It waits a few
   seconds after any touch, but only said so when a touch interrupted a glide.
-- **PERFORM says "re-checking" when the controls keep working.** After Wander
+- **Perform says "re-checking" when the controls keep working.** After Wander
   moved the sound a long way, the status read "measuring how this patch
   moves…", the words for a patch whose controls are waiting, while the dials
   worked on.
 - **Back after a drift glides home.** After Wander's drift, Back used to jump
   seconds late and clear the offer in B, because the drifted patch was written
   out with its fields in a different order and read as a new patch. Keep after
-  a drift, and PERFORM's memory of measured patches, had the same fault
+  a drift, and Perform's memory of measured patches, had the same fault
   (`perform_replies_write_trees_in_their_own_key_order`).
 - **An empty socket is silent.** Unplugging a source, extracting a module or
   moving a cable left a dashed EMPTY plate, but under it the app had put a saw
@@ -1311,20 +1311,20 @@ was fixed, not the words.
   before this change still has the saw behind its EMPTY plate until you fill
   it (`patch_truth.spec.js`,
   `an_unplugged_socket_is_silent_and_filling_it_sounds`).
-- **A knob you turn in PATCH shows the value you turned it to.** Once PERFORM
-  had measured a patch, PATCH redrew a knob you had just turned at its old
-  value, in amber, with a pointer claiming PERFORM was playing it: CUTOFF set
-  to 7.83 kHz read 1.78 kHz. PERFORM's own copy of the knob never heard the
-  turn, so the next PERFORM control you moved also put the old value back into
-  the sound. PERFORM now plays from what you set, and PATCH draws an amber
-  pointer only where a PERFORM control, Wander or Back is actually moving the
+- **A knob you turn in Patch shows the value you turned it to.** Once Perform
+  had measured a patch, Patch redrew a knob you had just turned at its old
+  value, in amber, with a pointer claiming Perform was playing it: CUTOFF set
+  to 7.83 kHz read 1.78 kHz. Perform's own copy of the knob never heard the
+  turn, so the next Perform control you moved also put the old value back into
+  the sound. Perform now plays from what you set, and Patch draws an amber
+  pointer only where a Perform control, Wander or Back is actually moving the
   knob (`patch_truth.spec.js`).
 
 ### Fixed: the player first
 
-The engine does long work (measuring a patch for PERFORM, growing offers,
+The engine does long work (measuring a patch for Perform, growing offers,
 refitting), and every request used to wait its turn behind all of it. Films of
-the app caught a warm-start ▶ silent for 18 s and every PERFORM control
+the app caught a warm-start ▶ silent for 18 s and every Perform control
 reading "measuring…" for 14 s after a Take.
 
 - **Your gestures are answered first.** The engine serves the player's own
@@ -1334,9 +1334,9 @@ reading "measuring…" for 14 s after a Take.
   ("Acid Line (taken offer)") and brings Blend home. The controls used to go
   dead while the new patch was measured.
 - **A warm-start ▶ says it is waiting and never plays late**, and "teach it"
-  opens PERFORM straight onto the pick.
-- **Out of sight, PERFORM waits.** Its measurements step back while PERFORM is
-  hidden, so editing in PATCH is not slowed by a view you are not using.
+  opens Perform straight onto the pick.
+- **Out of sight, Perform waits.** Its measurements step back while Perform is
+  hidden, so editing in Patch is not slowed by a view you are not using.
 
 ### Fixed: editing a patch
 
@@ -1347,8 +1347,8 @@ reading "measuring…" for 14 s after a Take.
 - **A knob survives the redraw that follows an edit**, and a knob you are
   holding is never rebuilt. For a moment after an edit a knob could vanish
   from under the pointer.
-- **Coming back to PATCH, the rack is where you left it, knobs and all.**
-  While another view was up, PATCH fitted the patch to its own hidden frame,
+- **Coming back to Patch, the rack is where you left it, knobs and all.**
+  While another view was up, Patch fitted the patch to its own hidden frame,
   which measures nothing, so on the way back the rack zoomed in from far away
   and showed bare plates for a moment before the knobs returned. A knob
   reached for straight away was not there yet (`patch_truth.spec.js`).
@@ -1408,7 +1408,7 @@ sits mostly below 200 Hz at C4), not loudness.
 - **MIDI plays one tab.** The browser sends a controller to every tab that
   asks for it, while the computer keyboard reaches only the tab in front. With
   Auracle open twice, an older tab played every MIDI note too, with its own
-  patch: changing preset, or turning a PERFORM control or the XY pad, in the
+  patch: changing preset, or turning a Perform control or the XY pad, in the
   tab you were using seemed not to apply to MIDI notes at all. Now the tab you
   used last plays MIDI and any other stands aside (`midi ○` in its dock; a
   click takes MIDI back), releasing whatever it held.
@@ -1437,7 +1437,7 @@ re-captured from a taught session by `www/capture-screens.mjs`.
 For a kiosk (⋯ menu, or `?booth` on the URL; `?booth=30` for a 30 s idle):
 
 - **Attract.** After a minute with nobody at the keys, the instrument plays
-  itself in PERFORM through a curated set of eight patches. It holds a chord
+  itself in Perform through a curated set of eight patches. It holds a chord
   progression, moves two named controls under an invisible hand (the XY pad
   follows), lets Wander turn the knobs, then grows an offer and blends it in.
 - **Hand over.** Any key, click, touch, wheel or MIDI note hands it to the
@@ -1452,7 +1452,7 @@ moves, one key hands over, no pick recorded.
 
 ### Added: first steps for a visitor, measurements for an engineer
 
-- **First steps.** A strip under PERFORM's header lays out the whole loop in
+- **First steps.** A strip under Perform's header lays out the whole loop in
   three moves: play a key, turn a lit control, press Offer. Each ticks off
   when it happens, not when it is read, and the strip retires with *"That is
   the loop. Every offer you take or pass teaches it what you like."* It is per
@@ -1461,21 +1461,21 @@ moves, one key hands over, no pick recorded.
   sounds. For whoever wants the evidence, this puts purity, reach in σ, the
   verified halves, the position and the knob gains back underneath.
 
-### Added: the circuit shows what PERFORM is playing
+### Added: the circuit shows what Perform is playing
 
-PATCH drew the kept patch, while PERFORM plays it with controls, glides and
+Patch drew the kept patch, while Perform plays it with controls, glides and
 Wander on top. Opening the circuit mid-phrase showed knobs standing still
-while the sound moved. Now every knob PERFORM is playing away from its kept
+while the sound moved. Now every knob Perform is playing away from its kept
 value carries an **amber pointer** at the sounding value, and its readout says
 that value. Hovering it names the control turning it (or Wander). Keep folds
 the two pointers into one. `tests/web/perform_circuit.spec.js`: turn Bright on
-First Bass, open PATCH, and the ladder's cutoff is drawn performed.
+First Bass, open Patch, and the ladder's cutoff is drawn performed.
 
 ### Changed: Offer answers at once
 
 Offer used to start ~10 s of renders on the press: the one gesture no other
 instrument has, made to wait. Once a patch has been steady for six seconds and
-nothing else is asking the engine for anything, PERFORM grows one offer in the
+nothing else is asking the engine for anything, Perform grows one offer in the
 background and keeps it. Offer hands it over at once, and a press while it is
 still growing claims it. A spare belongs to the sound it grew from: a new
 patch discards it, and so does moving the knobs outside the region it grew
@@ -1492,7 +1492,7 @@ one grows. A player could Take the very sound they had just passed on, and a
 Take landing just after the next offer arrived was counted as an unheard
 answer to that one. CI caught the second case in `perform_teaches`.
 
-### Changed: PERFORM is playable at once on a patch it has measured before
+### Changed: Perform is playable at once on a patch it has measured before
 
 Measuring a patch takes seconds (about one render per knob, plus
 verification), and a booth flicks between the same demo patches all day.
@@ -1508,10 +1508,10 @@ the same patch after a reload under 1 s (`tests/web/perform_instant.spec.js`).
 
 ### Added: playing teaches: an offer heard and answered is a pick
 
-PERFORM used the taste model but never fed it: Keep, Take and every turn were
+Perform used the taste model but never fed it: Keep, Take and every turn were
 logged and ignored (and Keep's tooltip claimed otherwise). An offer is the
 model's proposal played against the sound in your hands, which is the question
-an EVOLVE duel asks, asked without stopping the music. Now, once B has been
+an Evolve duel asks, asked without stopping the music. Now, once B has been
 **heard** (Peek held, or Blend past half, for a second while notes sound):
 
 * **Take** records *offer over what you had*, after an 8 s window whose toast
@@ -1528,7 +1528,7 @@ mid-performance are as reliable as dealt ones. `tests/web/perform_teaches.spec.j
 walks it on the real engine: a heard pass +1, a heard take +1, an unheard take
 +0.
 
-### Added: an XY pad in PERFORM
+### Added: an XY pad in Perform
 
 Two named controls under one finger, beside the under-the-hood strip, in the
 space the booth critique found empty. It starts as Bright × Motion, and either
@@ -1538,7 +1538,7 @@ keys move it.
 
 ### Changed: named controls turn the knob that does the work, and grow one when there is none
 
-A booth critique found PERFORM's controls mostly dead: 1–4 of 6 reached a
+A booth critique found Perform's controls mostly dead: 1–4 of 6 reached a
 patch, and Bright, where it did reach, was "mostly resonance".
 
 * **Ranked by effect, not coefficient.** A knob that barely moves the sound
@@ -1584,19 +1584,19 @@ A walkthrough of the first-run flow, played the way a visitor would, found:
 * **The warm-start ▶ could not be clicked.** A global rule lifts anything
   with `aria-pressed` above the toast lane, and a warm card holds its pick in
   `aria-pressed`, so the card painted over its own ▶ and "hear this" cast a
-  pick. The same rule put PERFORM's pad over the MIDI popover.
-* **PERFORM named the previous patch.** The tree reaches PERFORM before its
-  name does, and PERFORM read the name on the tree's arrival, so a sweep of
+  pick. The same rule put Perform's pad over the MIDI popover.
+* **Perform named the previous patch.** The tree reaches Perform before its
+  name does, and Perform read the name on the tree's arrival, so a sweep of
   twelve presets was off by one every time.
-* **Measuring a patch took seconds, every time.** PERFORM now keeps the last
+* **Measuring a patch took seconds, every time.** Perform now keeps the last
   24 measurements, keyed by the tree and by how many votes the model had seen,
   so flicking back to a patch is instant.
 * **The help dialog** was taller than a 900 px window with no scroll; its
   title and GOT IT were unreachable.
-* **Toasts** covered B's title in EVOLVE, rack plates in PATCH and the TASTE
+* **Toasts** covered B's title in Evolve, rack plates in Patch and the Taste
   header. They now stack upward from just above the keybar.
-* **After the warm start, PERFORM** (not PATCH, the densest view), and a
-  returning player comes back to PERFORM if that is where they left.
+* **After the warm start, Perform** (not Patch, the densest view), and a
+  returning player comes back to Perform if that is where they left.
 * **Bred children below their parent** are labeled *exploring*: the walk
   samples the posterior rather than only climbing it, and a column of bare
   negative Δtaste read as "it bred worse patches". The guide no longer says
@@ -1606,7 +1606,7 @@ A walkthrough of the first-run flow, played the way a visitor would, found:
 * **Unrated stars** on the selected bank row read as five lit stars; they are
   muted until hovered.
 * **Copy**: the warm start's "about twenty votes" is eighteen; help's "PLAY" is
-  PATCH; the landing says four views, and its miniature uses the app's control
+  Patch; the landing says four views, and its miniature uses the app's control
   names; "model's guess: needs a few picks" after eighteen picks now says it is
   fitting.
 * **B says what it changed**: the offer strip leads with the diff ("attack
@@ -1622,7 +1622,7 @@ A walkthrough of the first-run flow, played the way a visitor would, found:
 * **A narrow window** (999 px or less, any pointer but a phone's) says to
   widen it, instead of overprinting the controls into "BRIGSNAPTIOBODY". CSS
   only: it disappears as the window widens, and nothing underneath is reset.
-* **PERFORM's pads.** The Hold pad is **Freeze** (the dock's **hold** latches
+* **Perform's pads.** The Hold pad is **Freeze** (the dock's **hold** latches
   notes: two buttons named the same doing different jobs); Take and Peek are
   disabled until there is an offer; Offer reads as the primary.
 
@@ -1653,15 +1653,15 @@ booth monitor reproduces). Its first run found two problems.
   6–9 dB under its neighbours because of one attack spike. The table at the
   top of `presets.rs` now gives the measured −3 dB point beside the map.
 
-### Added: PERFORM
+### Added: Perform
 
 A performer reaches for *brighter*, not for `node/0#cut`, and until now the
 only way to change a sound while playing it was by address, one knob at a time,
-in a rack built for editing. **PERFORM** is a new first tab for playing the
+in a rack built for editing. **Perform** is a new first tab for playing the
 sound instead: six named controls (**Bright, Snap, Motion, Body, Grit, Space**),
 **Blend**, **Wander**, and six pads (**Keep · Back · Offer · Take · Peek ·
 Hold**). Nothing in it opens a dialog, because a player mid-phrase cannot answer
-one. The tab formerly labeled PLAY is now **PATCH**.
+one. The tab formerly labeled PLAY is now **Patch**.
 
 A named control is a fixed direction in standardized audio-φ, the same on every
 patch. What it turns is measured per patch: one finite-difference render per
@@ -1712,7 +1712,7 @@ The `perform_wiring` example prints the wiring for any preset.
 
 A controller with knobs did nothing but play notes, so the instrument's new
 named controls could only be turned with a mouse. MIDI now maps itself: the
-first eight distinct CCs you move claim PERFORM's eight controls in the order
+first eight distinct CCs you move claim Perform's eight controls in the order
 you move them, each claim announced, and **learn** / **clear** in a new MIDI
 panel (click *midi* in the dock) remap any of them. The map, the auto-mapping
 switch and the bend range are remembered per device.
@@ -1754,7 +1754,7 @@ knobs are drawn they stay until the zoom is 8% below the line.
 Auto-names are relative to the pool, so a patch can be renamed as the pool
 fills. Several worker messages replaced the bank's rows and re-rendered only
 the bank, so a fresh session showed #1 as "Gritty Wash" in the bank and
-"Bright Wash" in the PATCH header, the dock and PERFORM. Every label naming a
+"Bright Wash" in the Patch header, the dock and Perform. Every label naming a
 live or bench patch now refreshes from the same rows whenever the bank does.
 
 ### Added: tempo sync for the step sequencers
@@ -1787,15 +1787,15 @@ A review of the first version found the grid was not yet shared, and fixed:
 - a rate smoother left over from before sync no longer overwrites the snap,
   and the under-the-hood strip shows the rate a synced sequencer plays.
 
-### Added: under the hood, in PERFORM
+### Added: under the hood, in Perform
 
-The named controls are a view onto a patch's own knobs, and PERFORM now shows
+The named controls are a view onto a patch's own knobs, and Perform now shows
 which ones: every knob a reachable control moves, and any knob Wander has
 carried away from home, as a bar with its value in its own units and a tick
 where it sat when the sound became home. Turn Motion and the envelope's decay
 and the filter's mod depth visibly move; click one to open its module in
-PATCH, pulsing. The hierarchy runs PERFORM → the knobs → the rack, each a click
-deeper. The landing page gains a PERFORM screenshot, first among the views.
+Patch, pulsing. The hierarchy runs Perform → the knobs → the rack, each a click
+deeper. The landing page gains a Perform screenshot, first among the views.
 
 ### Changed: Wander drifts, instead of jumping and gliding
 
@@ -1828,15 +1828,15 @@ against the pattern itself, and a review caught it: against the axis, the
 pattern wiring reached fewer patches than the bare axis. It was removed, and
 the reference records it as tried and not shipped.
 
-### Fixed: PERFORM reloaded the patch under the player's hands
+### Fixed: Perform reloaded the patch under the player's hands
 
-PERFORM wired, pushed and drifted every continuous site of the patch, and not
+Perform wired, pushed and drifted every continuous site of the patch, and not
 every one has a live handle in the voices: a modulation depth with nothing to
 modulate compiles to nothing, and some values are baked into constants. The
 first push after a wiring wrote all of them, the misses came back, and the app
 answers a miss by reloading the patch, so turning a named control could
 restart the sound mid-phrase, re-measure the controls and drop the offer in B.
-Found on camera, in the Loom playthrough. PERFORM now uses only the knobs the
+Found on camera, in the Loom playthrough. Perform now uses only the knobs the
 compiler gave a handle (`perform::live_knobs`); the drift walk moves
 only those. On Loom that is 22 of 27 continuous sites.
 A test checks every preset.
@@ -1853,20 +1853,20 @@ non-inlined helper outside the recursion, and a level costs about 2.5 KiB. A
 test compiles a wavetable under sixteen filters on a 512 KiB thread, and
 overflows without the fix.
 
-Two merge interactions fixed alongside: PERFORM's walks now return the audit's
+Two merge interactions fixed alongside: Perform's walks now return the audit's
 `RefineOutcome`, so an offer on a patch outside the prior's support says so
 instead of "no offer beat this patch", and the build stamp hashes every app
 script (`perform.js` and `midi.js` were missing, and would have been served
 stale from cache after a change).
 
-### Fixed: a red-team pass over PERFORM, MIDI and the motion bands
+### Fixed: a red-team pass over Perform, MIDI and the motion bands
 
 A review of the new surfaces before merge, every finding fixed:
 
 - **Render cache.** `RENDER_EPOCH` is 2: an epoch-1 row lacks the motion bands
   and does not deserialize. The bank's cache-hit path now falls back to a
   fresh render when a cached row is refused, rather than dropping the patch.
-- **Answers about a patch that is gone.** Every PERFORM request carries the
+- **Answers about a patch that is gone.** Every Perform request carries the
   patch generation it was asked about, and a reply for an older patch is
   consumed, not applied. Before, a slow wiring could land on the next patch
   and wire its controls to knobs of the last one.
@@ -1878,13 +1878,13 @@ A review of the new surfaces before merge, every finding fixed:
   sound *is*, not where it was when measuring began, so nothing jumps.
 - **Keep keeps.** It no longer discards the offer waiting in B or resets the
   controls: the sound does not change, so nothing playing it does either.
-  PERFORM's commits also stopped taking two undo steps each.
+  Perform's commits also stopped taking two undo steps each.
 - **B hands over without a gap.** Take keeps B sounding until A has rebuilt as
   the offer, then fades it; any B that leaves fades first and is freed only
-  when silent. B follows the arpeggiator when it loads, is silent while PERFORM
+  when silent. B follows the arpeggiator when it loads, is silent while Perform
   is out of sight, and its errors are said on screen. Its render view is
   cached like A's instead of being allocated every quantum.
-- **The worker always answers.** A PERFORM call that throws still replies,
+- **The worker always answers.** A Perform call that throws still replies,
   with the error, so a failed walk cannot leave an offer "in flight" forever.
 - **Expression is expression.** Channel pressure and an unmapped mod wheel
   are offsets on top of the player's own turn: at rest they add nothing, and
@@ -1893,7 +1893,7 @@ A review of the new surfaces before merge, every finding fixed:
   channel-mode controller are reserved, so a keyboard setting its bend range
   cannot claim a control on the first auto-map. A pot's gesture ends when it
   goes quiet: it is logged and can ask a search control for an offer, as a
-  mouse release does. Moving a MIDI control measures the patch even if PERFORM
+  mouse release does. Moving a MIDI control measures the patch even if Perform
   was never opened.
 - **Stuck notes.** Panic and a device change reset the sustain latch.
 - **Accessibility.** Pads answer assistive-technology clicks; a run of arrow
@@ -2316,7 +2316,7 @@ the grammar as of this writing.
 
 ### Fixed: importing a profile replaced yours without asking or keeping a copy
 
-Picking a file in TASTE sent `import` on the spot; `import_profile` replaces
+Picking a file in Taste sent `import` on the spot; `import_profile` replaces
 the whole observation log and adopts the file's standardizer, and the autosave
 2.5 s later made it permanent. Now, when there is anything to lose, the app
 asks ("replace it" or "keep mine"), and on "replace it" the current profile
@@ -3412,7 +3412,7 @@ Figures that were wrong, missing, or hand-drawn rather than merely mis-sized:
   with a screenshot of the bank rail. There is a real capture of the three-pick
   card there now, and `SCREENSHOTS.md` records how to reach it.
 - **The node bank got its frame** on *Wiring and the node bank*, and the
-  **teaching meter** got its crop on *EVOLVE*. Both assets were being built and
+  **teaching meter** got its crop on *Evolve*. Both assets were being built and
   shipped by `encode-screens.sh` and referenced by nothing.
 - **The landing page's coefficient figure is the coefficient plot.** It had
   been a whole 1440px app frame rendered at 665px beside a column of prose: a

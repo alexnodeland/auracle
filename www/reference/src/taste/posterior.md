@@ -256,7 +256,7 @@ which threw that evidence away and claimed a full ESS besides
 
 The reweighted draws are the posterior the engine holds until the next fit,
 so the app is told what they say after every pick, not only after a refit.
-Each reply to a pick (a duel, a cut, stars, an answered offer in PERFORM)
+Each reply to a pick (a duel, a cut, stars, an answered offer in Perform)
 carries the pool's ratings as they stand, a `ratings` field filled from
 `WasmEngine::belief()`:
 
@@ -350,7 +350,7 @@ weights as they were and does not arm it, but the picks after it reweight
 from those weights as usual.
 
 The app does not wait for it. Every sixth pick refits (`FIT_EVERY`, 6, in
-`apps/web/main.js`), and PERFORM’s answered offers count as picks. Two other
+`apps/web/main.js`), and Perform’s answered offers count as picks. Two other
 moments refit at once: the end of the warm start, and opening a taste profile
 that holds picks. The app used
 to require `needs_refit` as well, to save the time of a fit whose posterior
@@ -388,11 +388,11 @@ All weighted by the importance weights:
 | | |
 |---|---|
 | `theta_mean(k)` | $\sum_s w_s \theta_{k,s}$ |
-| `theta_std(k)` | Per-dimension posterior SD: the whiskers on LEARNING’s weights |
+| `theta_std(k)` | Per-dimension posterior SD: the whiskers on Learning’s weights |
 | `utility_mix(z)` | $(\text{mean}, \text{sd})$ of $u$: glow and size on the map |
 | `responsibilities(z)` | $\sum_s w_s \mathbb{1}[\text{best style of } z \text{ under } \theta_s = k]$ |
 | `style_share(Z)` | `responsibilities` averaged over candidates |
-| `slope(z, ê)` | $(\text{mean}, \text{sd})$ of $\theta_{k^\star}^\top \hat e$, $k^\star$ each draw’s best style of $z$: PERFORM’s [lean](../search/perform.md#which-way-your-taste-leans) |
+| `slope(z, ê)` | $(\text{mean}, \text{sd})$ of $\theta_{k^\star}^\top \hat e$, $k^\star$ each draw’s best style of $z$: Perform’s [lean](../search/perform.md#which-way-your-taste-leans) |
 | `prob_prefers(a,b)` | $\sum_s w_s\, \sigma(u_s(a) - u_s(b))$ |
 
 `prob_prefers` marginalizes $\theta$ **and** the weights **and** the

@@ -1,11 +1,11 @@
-### Fixed: PATCH's cables show the rate and the level they say they do
+### Fixed: Patch's cables show the rate and the level they say they do
 
 - **A modulation cable pulses at its modulator's real rate.** It pulsed at a
   rate made up from the knob's position: an LFO turning once in 20 seconds
   pulsed about every 2, and an envelope's cable pulsed over and over though an
   envelope runs once a note. A cable now pulses once for each turn of its LFO
   or each step of its sequencer, at the rate printed beside it, SYNC and tempo
-  included, and follows the knob as you turn it or PERFORM plays it. Faster
+  included, and follows the knob as you turn it or Perform plays it. Faster
   than three times a second it holds still, since faster flashing can be
   harmful, and an envelope's or a follower's cable never pulses. One that joins
   modulators at different rates printed the first one's as if it were all of

@@ -129,7 +129,7 @@ leaves by (`CompiledVoice::taps`, keyed by the node's trace key). A term is a
 tree, so each module's output feeds exactly one parent, and its tap carries
 exactly what the cable from that module carries. Two readers use them, and
 both read in the same scale, dB re 1 V of the raw port value (quiver's
-`calculate_rms_db`), so PATCH maps a level to light one way:
+`calculate_rms_db`), so Patch maps a level to light one way:
 
 - **The live meter.** While notes sound, `LivePoly::set_meter` subscribes to
   every tap, read on one voice, the newest one sounding, and each tap's RMS
@@ -144,9 +144,9 @@ both read in the same scale, dB re 1 V of the raw port value (quiver's
   included. A cable that carries nothing reads `PROBE_FLOOR_DB` (−120 dB).
 
 The probe's cables are the rack's: one per audio wire of `describe`, in its
-order, with the `from` and `to` module keys PATCH draws a cable by and both
-modules' uids, which PATCH's cable identity is made of. Modulation cables are
-not measured, because the compiler taps audio nodes only, and PATCH draws a
+order, with the `from` and `to` module keys Patch draws a cable by and both
+modules' uids, which Patch's cable identity is made of. Modulation cables are
+not measured, because the compiler taps audio nodes only, and Patch draws a
 modulation cable by its rate. Chord voices are not measured either: the
 levels are the voice that plays every note of the phrase, as the live meter's
 are one voice.
@@ -166,13 +166,13 @@ took a median 160 to 206 ms over two runs, against 183 to 238 ms for a render wi
 cost, so the probe runs once an edit has settled, in the worker's
 `later` lane, and the live meter covers the patch while notes sound.
 
-### How PATCH uses it
+### How Patch uses it
 
-PATCH (`apps/web/patch.js`) asks for the probe once the bench has settled
+Patch (`apps/web/patch.js`) asks for the probe once the bench has settled
 after an open or an edit (nothing in the edit lane, nothing opening, no knob
 held, about half a second after an edit's reply and a little over a second
-after an open or PATCH coming into view, so the next click is not kept
-waiting behind a render), and only while PATCH is in
+after an open or Patch coming into view, so the next click is not kept
+waiting behind a render), and only while Patch is in
 sight; a knob turned during a drag asks once, after the drag. A reply measured
 on a tree the bench has since left is dropped and asked again. With the
 levels in hand, each audio cable at rest:
@@ -194,7 +194,7 @@ hollow: the rack used to draw an estimate here (each cable's share of the
 output through the mixers above it, every source at unity), which is not a
 measurement and is not drawn on the workbench any more. After a knob turn the
 marks stay hollow until the change has been measured. Modulation cables carry
-no light and no mark. The pictures of other patches (EVOLVE's pair) still
+no light and no mark. The pictures of other patches (Evolve's pair) still
 draw the estimate; they have no probe.
 
 ## One compiler, two callers

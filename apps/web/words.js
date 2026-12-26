@@ -269,7 +269,7 @@ export function evolveRefusal(reason, name, { full = false } = {}) {
 export const DEAL_RULE = Object.freeze({
   random: {
     text: "◇ random pair · a fair test",
-    title: "The model doesn’t choose what you hear: every pair is dealt at random from the pool. That makes every pick a fair test of the guess it makes before you pick, and its forecasts in LEARNING are graded on them all.",
+    title: "The model doesn’t choose what you hear: every pair is dealt at random from the pool. That makes every pick a fair test of the guess it makes before you pick, and its forecasts in Learning are graded on them all.",
   },
   bald: {
     text: "chosen where it’s least sure",
@@ -281,7 +281,7 @@ export const DEAL_RULE = Object.freeze({
   },
   check: {
     text: "◇ fair test · dealt at random",
-    title: "About one pair in ten is dealt at random rather than chosen by the model. Fair-test picks like this one grade its guesses without the chooser’s bias, in LEARNING.",
+    title: "About one pair in ten is dealt at random rather than chosen by the model. Fair-test picks like this one grade its guesses without the chooser’s bias, in Learning.",
   },
 });
 
@@ -957,7 +957,7 @@ export const TASTE_LABELS = {
   stripEnd: "100% for the one picked",
   stripEndShort: "100%",
   togTitle: "Color by taste",
-  togByModel: "The model view shows the TASTE side while it is up",
+  togByModel: "The model view colors the map by taste while it is up",
   sound: "sound",
   taste: "taste",
   track: "Taste over time",

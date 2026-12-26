@@ -1,6 +1,6 @@
-### Fixed: a measurement no longer moves a PERFORM control under your hand
+### Fixed: a measurement no longer moves a Perform control under your hand
 
-- Turn a control in PERFORM while the sound is still being listened to, and
+- Turn a control in Perform while the sound is still being listened to, and
   hold it: when the measurement lands, the control stays where your hand is.
   It used to jump back to 12 o'clock under the pointer, and the sound jumped
   with your next move.

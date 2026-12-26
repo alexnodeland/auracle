@@ -282,13 +282,13 @@ comparison that kept it, which judges the original: the pick that keeps a
 sound is not a judgment of it. It clears the first time the sound is one of
 the two in a recorded pick: `record_duel_as` (every dealt pair, the warm
 start's, and a later kept edit's comparison with it as the original) clears
-both sides, and `record_tree_duel` (a PERFORM offer heard and answered)
+both sides, and `record_tree_duel` (a Perform offer heard and answered)
 clears any member whose tree is either side; the app's `perform_record` also
-clears the sound in hand as it is in the bank, since PERFORM plays it with its
+clears the sound in hand as it is in the bank, since Perform plays it with its
 controls moved (`Engine::mark_judged`). A cut (`record_keep(false)`) is an
 answer about the sound and clears it too; stars leave it set.
 
-A PERFORM answer is recorded a window after it is given (eight seconds for a
+A Perform answer is recorded a window after it is given (eight seconds for a
 Take, so DON'T COUNT IT can drop it), and in that window the player can take
 the offer onto the bench and keep it as new. So the answer carries `asOf`,
 the newest pool id the page had shown when it was given, and
@@ -298,7 +298,7 @@ given is not judged by it. The page's knowledge can only lag the engine's,
 which errs toward keeping a protection a little longer.
 
 The rule is `Candidate::kept()` (`pinned || unjudged`), and with what the
-engine holds for the moment (a ⚡ seed in flight, the sounds on EVOLVE's table:
+engine holds for the moment (a ⚡ seed in flight, the sounds on Evolve's table:
 `Engine::spared`) it is the one `insert_candidate` and `eviction_order_by` both
 apply, so `retiring()`, `may_replace()`, `refine_finish`, a ⚡ child's trim and
 a preset's insert all pass over it alike. (`may_replace()` passes over the

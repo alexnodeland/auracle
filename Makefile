@@ -233,7 +233,8 @@ worktree-rm:
 ## www/brand/tokens.json, no token redefined after its block, each file's
 ## count of literal sizes and durations at www/brand/sizes-baseline.json, and
 ## the check's own tests), the voice (each file's
-## count of banned words, em dashes and British spellings exactly at
+## count of banned words, em dashes, British spellings and places' names in
+## capitals exactly at
 ## www/brand/voice-baseline.json, and the check's own tests), the films' sound
 ## (the scores and mix defaults generated from www/brand/sound.json current,
 ## its description of the record scores' notes true, no number as a film

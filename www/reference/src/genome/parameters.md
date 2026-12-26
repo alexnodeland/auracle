@@ -98,7 +98,7 @@ attack as freely as before, and only the step across the band’s edge is weighe
 by the ratio of the two densities.
 
 **Every move reads the same shape.** The fill draws from it. A generation, ⚡
-and PERFORM’s offers walk a target it is part of, so a knob they move settles in
+and Perform’s offers walk a target it is part of, so a knob they move settles in
 the common band as a draw does, unless your taste pulls it out. Wander’s drift
 weighs its steps by it too ([The target](../search/target.md)).
 

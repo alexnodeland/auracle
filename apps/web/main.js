@@ -441,7 +441,7 @@ let evolvingFrom = null;
 const EVOLVE_WAITS_FOR_ZAP =
   "⚡ evolve from this is breeding, and EVOLVE POOL waits for it. It shows at the top of the screen.";
 const ZAP_WAITS_FOR_GENERATION =
-  "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it at EVOLVE, or let it finish.";
+  "EVOLVE POOL is breeding a generation, and ⚡ waits for it. Stop it in Evolve, or let it finish.";
 // The generation whose children the bank's "new" group holds (`lastBorn`).
 let bornGen = 0;
 // Children that landed since the last bank render: they glow once.
@@ -4490,7 +4490,7 @@ function releaseRequest(request, id, req, message, fatal = false) {
     try {
       if (perform && req != null) perform.requestFailed(req, message, !!fatal);
     } catch (err) {
-      console.error("[auracle] PERFORM could not let go of a failed request:", err);
+      console.error("[auracle] Perform could not let go of a failed request:", err);
     }
     return;
   }
@@ -6037,7 +6037,7 @@ async function bootPerform() {
   // the player went), and hold ⌥ for the model view (ticked as it comes up).
   guide.add({
     id: "zoom",
-    text: () => (COARSE ? "Pinch to zoom out to TASTE, the sound among all sounds" : platformKeys("Press ⌥↑ to zoom out to TASTE, the sound among all sounds")),
+    text: () => (COARSE ? "Pinch to zoom out to Taste, the sound among all sounds" : platformKeys("Press ⌥↑ to zoom out to Taste, the sound among all sounds")),
   });
   guide.add(shell.modelStep);
   bootExplain(); // on its own: PERFORM shows whether or not it comes
@@ -6171,7 +6171,7 @@ function paintPerformedKnobs() {
     // HOLD keeps it).
     const kept_ = moved.filter((w) => w !== "velocity");
     const tail = !kept_.length ? ": it goes when the note ends" : moved.length > kept_.length ? ": Keep writes it in, all but velocity" : ": Keep writes it in";
-    ghost.firstChild.textContent = `Playing at ${Math.round(v * 100)}% in PERFORM (${moved.join(", ")})${tail}`;
+    ghost.firstChild.textContent = `Playing at ${Math.round(v * 100)}% in Perform (${moved.join(", ")})${tail}`;
     kg.classList.add("performed");
   }
   // The cables, off the patch and not the knobs drawn: zoomed out, a module
@@ -6766,8 +6766,8 @@ function undoKey(redo) {
   if (currentView !== "patch") {
     note(
       redo
-        ? "Nothing to redo here. PATCH edits redo in PATCH."
-        : "Nothing to undo here. PATCH edits undo in PATCH.",
+        ? "Nothing to redo here. Edits redo in Patch."
+        : "Nothing to undo here. Edits undo in Patch.",
       { urgent: true, replace: "undo-here" },
     );
     return;
@@ -24273,10 +24273,10 @@ const FILMS_DOCS = location.pathname.includes("/play/")
   ? new URL("../docs/", location.href).href
   : "https://auracle.alexnodeland.com/docs/";
 const VIEW_FILMS = {
-  perform: { page: "perform", film: "view-perform", name: "PERFORM" },
-  patch: { page: "play", film: "view-patch", name: "PATCH" },
-  evolve: { page: "evolve", film: "view-evolve", name: "EVOLVE" },
-  taste: { page: "taste", film: "view-taste", name: "TASTE" },
+  perform: { page: "perform", film: "view-perform", name: "Perform" },
+  patch: { page: "play", film: "view-patch", name: "Patch" },
+  evolve: { page: "evolve", film: "view-evolve", name: "Evolve" },
+  taste: { page: "taste", film: "view-taste", name: "Taste" },
 };
 const viewFilmHref = (v) => `${FILMS_DOCS}views/${v.page}.html#film-${v.film}`;
 const TOUR_HREF = `${FILMS_DOCS}getting-started/first-session.html#film-tour`;
@@ -24774,7 +24774,7 @@ shell.cmd({ id: "taste-reset", label: "Reset your taste…", run: () => askReset
 shell.cmd({
   id: "measurements",
   label: "Show measurements",
-  title: "Put the numbers behind PERFORM’s controls in their tooltips (purity, reach in σ, the measured halves, the knob gains), and show the engine’s own bookkeeping: ids, topology signatures, and the full structural budget",
+  title: "Put the numbers behind Perform’s controls in their tooltips (purity, reach in σ, the measured halves, the knob gains), and show the engine’s own bookkeeping: ids, topology signatures, and the full structural budget",
   hint: () => (engineerMode ? "on" : ""),
   run: () => toggleEngineer(),
 });
