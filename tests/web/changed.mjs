@@ -144,6 +144,7 @@ export const VIEWS = {
       "shell_phone", "phone_fits", "keys_for_the_platform", "responsive", "session_seed", "restore", "budgets", "smoke", "failure_flows",
       "live_faces", "boot_modules", "farm_close", "touch_gestures", "keys_wake_audio", "bar", "toasts_keep_clear", "keys_touch",
       "words_clear", "header", "second_finger", "small_buttons", "raised_buttons", "home_screen",
+      "start_says",
     ],
     sample: ["smoke", "failure_flows", "shell_levels"],
   },

@@ -38,11 +38,13 @@ left it: nothing is saved until Auracle has started.
 If it says so every time while other sites load, something is keeping one of
 its files from arriving: a blocker, a filter on your network, or an update
 going out at that moment. Try again in a few minutes, or in a private window.
-The browser’s console names the file.
+If the browser was told that the file was lost, its console names it.
 
-A slow connection is not a lost one: Auracle waits for a file for as long as
-it takes. On an iPhone or iPad, leaving or reloading while it’s still loading
-can show the message until the next page comes; nothing was lost.
+A slow connection is not a lost one: Auracle waits for as long as anything is
+still arriving. When nothing has arrived for a minute, a file is lost, so the
+message can take a minute or two to come. On an iPhone or iPad, leaving or
+reloading while it’s still loading can show the message until the next page
+comes; nothing was lost.
 
 *Part of Auracle didn’t load. Check your connection, then reload.*, pinned at
 the top once you are in, is the same loss, late: the pool is filling, but the

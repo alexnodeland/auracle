@@ -56,6 +56,7 @@
 // purpose (both threads log the deliberate error), so console errors are not
 // counted here: an uncaught exception still fails any test.
 const { test, expect, goLevel, runCommand, openApp } = require("./fixtures");
+const { LOST_LINE, serverAnswers, veil, reloadOf, forgetCutOff } = require("./start_page");
 const fs = require("fs");
 const path = require("path");
 
@@ -128,14 +129,7 @@ async function boot(page, app, { seed } = {}) {
 
 const alarmOf = (page) => page.locator("#alarm[role=alert]");
 
-// Safari writes this line in its console for every request a page cuts off by
-// reloading or being left, and Playwright hands it over as a page error. It is
-// the browser's word, not an exception: the app has caught each. Anything else
-// still fails the test.
-test.afterEach(({ browserName, pageErrors }) => {
-  if (browserName !== "webkit") return;
-  pageErrors.splice(0, pageErrors.length, ...pageErrors.filter((e) => !/ due to access control checks\.$/.test(e)));
-});
+test.afterEach(forgetCutOff);
 
 test("AU-S1: a save this build cannot parse is quarantined, not overwritten, until 'start fresh'", async ({ page, app }) => {
   // `SessionState` requires `profile`, `bank`, `lineage`, `generation`; a
@@ -382,7 +376,6 @@ test("AU-S9: importing a profile over an existing log asks first, and exports th
 // A file the app needs is lost as it starts. The page is loaded once more by
 // itself, which asks for every file again; if that fails too, the boot veil
 // says so and offers RELOAD.
-const LOST_LINE = "Auracle didn’t load. Check your connection, then reload.";
 // The third is a request kept from the engine. With PERFORM lost the engine
 // is well, and whether it came up before the loss was heard would be a race:
 // it is kept from starting, so the veil is up. The fourth is whose request is
@@ -413,17 +406,6 @@ async function lose(page, file, when = () => true, from = null) {
   });
   return app;
 }
-/** Before it reloads itself the page asks whether its server still answers (a
- *  HEAD of its own address, a second at most). Answered here in the page, at
- *  once: on a busy runner the real answer can be late, and the page then says
- *  so on its first failure, with no second load to count. A late answer, and
- *  none, are start-guard.test.mjs's. */
-const serverAnswers = (page) => page.addInitScript(() => {
-  const real = window.fetch;
-  window.fetch = (what, how) => (how?.method === "HEAD" ? Promise.resolve(new Response(null, { status: 200 })) : real.call(window, what, how));
-});
-const veil = (page) => page.locator("#boot");
-const reloadOf = (page) => veil(page).getByRole("button", { name: "reload" });
 /** What is painted where the message and RELOAD are: their own ids, with
  *  nothing over them. The rest of the page is inert, and a hit test passes
  *  over what is inert though it is painted, so it is made to answer first
@@ -941,7 +923,8 @@ test("PERFORM lost under a page cached from before the start was watched: the st
     const then = now
       .replace(/<script id="start-guard">[\s\S]*?<\/script>/, "")
       .replace(/ onerror="[^"]*"/g, "")
-      .replace(".catch(window.__aurStart.lost)", "")
+      .replace(".then(function () { window.__aurStart.owed--; }, window.__aurStart.lost)", "")
+      .replace("window.__aurStart.heard();", "")
       .replace(/if \(window\.__aurStart[^\n]*\n/, "\n")
       .replace(/<p class="boot-lost"[^\n]*/, "")
       .replace(/<button class="[^"]*boot-reload"[^\n]*/, "");
