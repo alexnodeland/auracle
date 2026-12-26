@@ -56,11 +56,11 @@ test("a sign on a button is drawn, not typed, but for four", () => {
 
 test("the filled button is one act on each screen", () => {
   // The model's own act there: TEACH IT, EVOLVE POOL, EVOLVE FROM THIS with
-  // its ▾ (one button in two halves), and PERFORM's OFFER.
+  // its ▾ (one button in two halves), and PERFORM's, whose words change (row.js).
   const html = [...read("index.html").matchAll(/<button\b[^>]*\bclass="([^"]*)"[^>]*>/g)]
     .filter(([, c]) => c.split(/\s+/).includes("go")).map(([tag]) => tag.match(/\bid="([^"]+)"/)?.[1]);
   assert.deepEqual(html.sort(), ["evolve-btn", "pt-evolve-more", "rack-evolve", "warm-go"]);
   const js = FILES.filter((f) => f !== "index.html")
-    .flatMap((f) => read(f).split("\n").filter((l) => /["'`]btn go\b/.test(l)).map((l) => `${f} ${l.trim().match(/^pad\("(\w+)"/)?.[1]}`));
-  assert.deepEqual(js, ["row.js offer"]);
+    .flatMap((f) => read(f).split("\n").filter((l) => /["'`]btn go\b/.test(l)).map((l) => `${f} ${l.trim().match(/^const (\w+) =/)?.[1]}`));
+  assert.deepEqual(js, ["row.js OFFER", "row.js GROWING", "row.js TAKE"]);
 });

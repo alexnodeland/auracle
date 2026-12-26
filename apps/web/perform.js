@@ -534,7 +534,11 @@ export function createPerform(host) {
   const onPanel = (ks) => ks.map((k) => state.panel.indexOf(k)).filter((i) => i >= 0);
 
   // ---------- layout ----------
-  const row = createRow({ state, movedFromHome, touch, requestOffer, passOffer, take, keep, back });
+  const row = createRow({
+    state, movedFromHome, touch, take, keep, back, passOffer,
+    growing: () => !!growingOffer(state.pending, state.gen),
+    requestOffer: () => requestOffer(),
+  });
   // To the specimen (Plan-008 PR C1, `a-perform-doors.png`): on the left the
   // sound itself (its family, its name at the display size, its blurb, and
   // the well holding its face); on the right what the player turns (the
@@ -625,10 +629,10 @@ export function createPerform(host) {
   const blendSlot = el("div", "pf-blend-slot");
   blendSlot.append(blend.el);
   // Under the two faces; and where a phone's keys are up and the well is not
-  // drawn, with the pads, after OFFER.
+  // drawn, with the pads.
   const standSwitch = () => {
     if (well.offsetParent) return blendSlot.parentElement !== well && well.append(blendSlot);
-    if (blendSlot.parentElement !== row.pads) row.padEls.offer.after(blendSlot);
+    if (blendSlot.parentElement !== row.pads) row.pads.prepend(blendSlot);
   };
   // The well's corner: stage mode and the XY pad.
   const corner = el("div", "pf-corner");
@@ -2381,7 +2385,7 @@ export function createPerform(host) {
     const live = host.live();
     if (live) live.bClear();
     blend.gone();
-    renderOffer();
+    renderOffer("", { byPlayer: true });
     knobs.forEach(paintKnob);
     if (!o || state.quiet) return;
     if (!pt) {
@@ -3542,7 +3546,7 @@ export function createPerform(host) {
   // model's amber, and under it what changed, the move along an aimed
   // control, where it grew from and how to hear it. With nothing in B and
   // nothing growing, B takes no room and the sound stands alone.
-  function renderOffer(msg) {
+  function renderOffer(msg, how) {
     offerCard.innerHTML = "";
     const aim = state.offer && state.offer.aim;
     // Where its column is narrow an aimed offer's is the aim word alone on the
@@ -3576,7 +3580,7 @@ export function createPerform(host) {
     well.classList.toggle("offered", shown);
     host.face?.(offerFace, "wellb", state.offer ? state.offer.json : null);
     offerCard.append(lab, offerFace, body);
-    row.paintPads();
+    row.paint(how);
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
   }
@@ -4271,7 +4275,7 @@ export function createPerform(host) {
     // with a sound a control turns (done after the closing line was said,
     // it ticks off without a second: guide.js says it once).
     { id: "turn", text: turnStep, skip: () => reachesNone(state.wire) },
-    { id: "offer", text: () => (coarse() ? "Press OFFER, then switch over to play it" : "Press OFFER or N, then switch over or hold B to play it") },
+    { id: "offer", text: () => (coarse() ? "Press Offer, then switch over to play it" : "Press Offer or N, then switch over or hold B to play it") },
   ];
   // Step 2 names a control that turns on *this* patch. It used to say "Turn a
   // lit control: BRIGHT is a good start" on every patch, when the only

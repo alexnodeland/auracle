@@ -1,12 +1,22 @@
-// Perform's row: Offer, Take and Pass under the dials, and Keep and Back,
+// Perform's row: the one main button at its right, whose words say what it does
+// now, Pass beside it while there is an offer to pass on, and Keep and Back,
 // which the head carries once the sound has left home. A part (ADR-030) that
 // `createPerform` makes: it owns the buttons and what they say. What each does
 // is PERFORM's.
 const { el } = await import(`./dom.js${new URL(import.meta.url).search}`);
+const { createSlot, wireSlot } = await import(`./parts.js${new URL(import.meta.url).search}`);
 
-/** `host`: what the buttons read (`state`'s offer, `movedFromHome`) and what a
- *  press on each does. Returns the two elements they stand in, the buttons by
- *  name, what lights one its key pressed, and what draws them again. */
+/** What the main button is, by what is on offer. `pad` is what finds it
+ *  (`data-pad`), `key` the key printed on it and `keys` the same to
+ *  assistive tech (ADR-018). */
+const OFFER = { id: "offer", pad: "offer", label: "Offer", cls: "btn go pf-main", title: "Grow a variant of this sound · N", key: "N", keys: "N" };
+const GROWING = { id: "growing", pad: "offer", label: "Growing…", cls: "btn go breeding pf-main", title: "" };
+const TAKE = { pad: "take", label: "Take it", cls: "btn go pf-main", title: "Make the offer your sound · ⇧↵", key: "⇧↵", keys: "Shift+Enter" };
+
+/** `host`: what the buttons read (`state`'s offer, whether one is `growing`,
+ *  `movedFromHome`, the clock) and what a press on each does. Returns the two
+ *  elements they stand in, the main button, what lights one its key pressed,
+ *  and what draws them again. */
 export function createRow(host) {
   // Moved: the sound has left home (`movedFromHome`), and Keep or Back can
   // settle it. Shown exactly then, in a slot the head always keeps, so
@@ -18,8 +28,8 @@ export function createRow(host) {
   const pads = el("div", "pf-pads");
   pads.setAttribute("role", "group");
   pads.setAttribute("aria-label", "Performance pads");
-  // The line under the pads: what OFFER's press does beyond its name.
-  const padHint = el("div", "pf-pad-hint mono", "");
+  const ask = el("div", "pf-ask");
+  pads.append(ask);
 
   // Shown and hidden in place (its slot is kept), so nothing in the head
   // moves when it comes or goes: a jump, not a glide.
@@ -38,36 +48,26 @@ export function createRow(host) {
   const padEls = {};
   // A pad: pressed on pointerdown (a performer's press, not a click), and
   // from the keyboard as a click. `kbd` is its printed key, drawn from
-  // `data-key` (style.css) so its words stay its name; `keys` says the same
+  // `data-key` (parts.css) so its words stay its name; `keys` says the same
   // to assistive tech.
-  function pad(key, label, hint, onDown, onUp, { parent = pads, cls = "btn flat caps", kbd = "", keys = "" } = {}) {
+  function pad(key, label, hint, act, { parent, cls, kbd = "", keys = "" } = {}) {
     const b = el("button", cls, label);
     b.type = "button";
     b.title = hint;
     b.dataset.pad = key;
     if (kbd) b.dataset.key = kbd;
     if (keys) b.setAttribute("aria-keyshortcuts", keys);
+    const press = () => { host.touch(); act(); };
     b.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      host.touch();
-      onDown();
+      press();
     });
-    if (onUp) {
-      b.addEventListener("pointerup", onUp);
-      b.addEventListener("pointerleave", (e) => {
-        if (e.buttons) onUp();
-      });
-    }
     // Keyboard and assistive tech arrive as a click with no pointer behind
     // it (detail 0); a pointer press was already handled on pointerdown.
-    b.addEventListener("click", (e) => {
-      if (e.detail !== 0) return;
-      host.touch();
-      onDown();
-      if (onUp) setTimeout(onUp, 600);
-    });
+    b.addEventListener("click", (e) => { if (e.detail === 0) press(); });
     padEls[key] = b;
     parent.append(b);
+    return b;
   }
   function flash(key) {
     const b = padEls[key];
@@ -77,25 +77,39 @@ export function createRow(host) {
     b.classList.add("flash");
   }
 
-  // Take and Pass act on an offer; until there is one they look it.
-  // Waiting, not broken: a disabled pad is dashed, and what they wait for is
-  // said once, under OFFER (below), where the same words under each of
-  // them crowded the row (#134). An offer not heard yet can still be taken
-  // (the heard rule decides only whether the answer counts, `holdAnswer`).
-  function paintPads() {
-    for (const k of ["take", "pass"]) {
-      if (!padEls[k]) continue;
-      padEls[k].disabled = !host.state.offer;
-    }
-    // While B holds an offer, pressing Offer passes on it: the line under
-    // it says so before it is pressed, not a toast after. Until then it says
-    // what the dashed pads beside it wait for. It is OFFER's description
-    // (`aria-describedby`), so a screen reader hears it with the pad.
-    const op = padEls.offer;
-    if (op) {
-      op.textContent = host.state.offer ? "Next" : "Offer";
-      padHint.textContent = host.state.offer ? "passes on the offer" : "then take or pass";
-      op.title = host.state.offer ? "Pass on the offer and bring the next one" : "Grow a variant of this sound";
+  // The main button (parts.js `createSlot`): one place, whose act changes as
+  // offers come and go, so a press does what it said when it began. An offer
+  // lands on the press itself where a spare was ready, and a double tap or a
+  // held Enter would then take it unheard: whoever asked for it, what lands is
+  // no change of the player's, and the button takes no press for a moment.
+  const main = el("button");
+  main.type = "button";
+  padEls.offer = padEls.take = main;
+  const slot = createSlot({ now: host.now });
+  wireSlot(main, slot, {
+    act({ id }) {
+      host.touch();
+      if (id === OFFER.id) return void (host.state.offer || host.requestOffer()); // one that landed under the press is not passed on
+      if (id === host.state.offer) host.take();
+    },
+    held: () => { host.touch(); flash("offer"); },
+  });
+
+  // `byPlayer`: Pass emptied it, and an Offer may follow at once.
+  function paint({ byPlayer = false } = {}) {
+    const { offer } = host.state, was = slot.action;
+    const is = offer ? { ...TAKE, id: offer } : host.growing() ? GROWING : OFFER;
+    slot.show(is, { byPlayer: byPlayer && !offer });
+    pass.classList.toggle("on", !!offer);
+    pass.disabled = !offer;
+    if (was?.id === is.id) return;
+    main.className = is.cls;
+    main.textContent = is.label;
+    main.title = is.title;
+    main.dataset.pad = is.pad;
+    for (const [name, value] of [["data-key", is.key], ["aria-keyshortcuts", is.keys], ["aria-disabled", is === GROWING && "true"]]) {
+      if (value) main.setAttribute(name, value);
+      else main.removeAttribute(name);
     }
   }
 
@@ -103,21 +117,11 @@ export function createRow(host) {
   // head's moved bar (`paintMoved`), shown exactly when there is something
   // to keep or to go back from. ↵ and ⇧⌫ (ADR-018).
   movedBar.append(el("span", "pf-moved-w mono", "moved"));
-  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", host.keep, null, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
-  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", host.back, null, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
-  // The pad row: the model's two acts on B and a pass. The printed keys are ADR-018's.
-  pad("offer", "Offer", "Grow a variant of this sound · N", () => host.requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
-  pad("take", "Take", "Make the offer your sound · ⇧↵", host.take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
-  // A pass on B without growing another (Next is a pass and an Offer):
-  // recorded as Next's pass is, once B has been heard, with its UNDO.
-  pad("pass", "Pass", "Pass on the offer without growing another", () => host.passOffer());
-  // What OFFER's press does beyond its name, on a line of its own under the
-  // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
-  // twice the height of the others (#520). The line keeps its height
-  // whatever it says, so the row never moves when B fills or empties (#526).
-  padHint.id = "pf-pad-hint";
-  pads.append(padHint);
-  padEls.offer.setAttribute("aria-describedby", padHint.id);
+  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", host.keep, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
+  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", host.back, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
+  // Pass: the offer goes and none is grown in its place, with an Undo.
+  const pass = pad("pass", "Pass", "Pass on the offer", host.passOffer, { parent: ask, cls: "btn flat pf-pass" });
+  ask.append(main);
 
-  return { pads, movedBar, padEls, flash, paintMoved, paintPads };
+  return { pads, movedBar, main, flash, paintMoved, paint };
 }
