@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cut apps/web/fonts/signs.woff2: the signs iOS draws as colored pictures.
 
-    uv run --with fonttools --with brotli python www/brand/signs.py
+    uv run --no-project --with fonttools --with brotli python www/brand/signs.py
 
 An iPhone has no plain form of ⚡ or ◼ in the faces our font lists name, so it
 draws them as emoji, in colors of its own (#790). This font holds the two, each

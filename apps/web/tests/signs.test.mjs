@@ -20,7 +20,7 @@ const OURS = [...(/^SIGNS = \{(.*)\}$/m.exec(read("www/brand/signs.py"))?.[1] ??
 
 test("every sign typed that has an emoji is in our font, or known to be drawn plain", () => {
   const files = execFileSync("git", ["ls-files", "apps/web", "www/landing", "www/docs/src", "www/reference/src"], { cwd: ROOT, encoding: "utf8" })
-    .split("\n").filter((f) => /\.(js|html|md)$/.test(f) && !/\/(tests|AGENTS|README|CLAUDE)\b/.test(f));
+    .split("\n").filter((f) => /\.(js|html|css|md)$/.test(f) && !/\/(tests|AGENTS|README|CLAUDE)\b/.test(f));
   assert.ok(files.length > 60, `${files.length} files read`);
   const ok = new Set([...PLAIN, ...OURS, "©"]); // © is a letter of every face's own
   const typed = files.flatMap((f) => read(f).split("\n").flatMap((line, i) =>

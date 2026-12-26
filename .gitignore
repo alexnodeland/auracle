@@ -22,6 +22,7 @@ www/theme/fonts/jost-var.woff2
 www/theme/fonts/newsreader-it.woff2
 www/theme/fonts/plexmono-400.woff2
 www/theme/fonts/plexmono-600.woff2
+www/theme/fonts/signs.woff2
 
 # The figure runtime lives once at www/viz and is copied to its consumers.
 www/theme/fonts/viz.js
