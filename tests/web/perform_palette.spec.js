@@ -68,9 +68,13 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   const pal = page.locator(".pp");
   await expect(pal).toBeVisible();
   await expect(pal.locator(".pp-sub")).toHaveText("6 of 8 on the panel");
-  // Every one of the eighteen is listed once: six on the panel, twelve to place.
-  await expect(pal.locator(".pp-row.on")).toHaveCount(6);
-  await expect(pal.locator(".pp-row:not(.on)")).toHaveCount(12);
+  // Every one of the eighteen is listed once: six on the panel, twelve to
+  // place. Wander, which is none of them, is the last on the panel.
+  await expect(pal.locator(".pp-row[data-index].on")).toHaveCount(6);
+  await expect(pal.locator(".pp-row[data-index]:not(.on)")).toHaveCount(12);
+  await expect(pal.locator(".pp-row.on").last().locator(".pp-name")).toHaveText("Wander");
+  const crosses = await pal.locator(".pp-hide").evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().left)));
+  expect(new Set(crosses).size, `the ×s in one column: ${crosses}`).toBe(1);
 
   // Place two: the panel is full, and nothing more can be placed.
   await row(page, "Bite", false).locator(".pp-place").click();
@@ -142,6 +146,43 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   await app.reload();
   await app.level("perform");
   await expect.poll(() => deckNames(page), { timeout: 30_000 }).toEqual(arranged);
+});
+
+test("Wander comes off the panel in Arrange, still, stays off through a reload, and goes back on", async ({ page, app }) => {
+  await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+  await app.openOnPerform("Glass Pad");
+  const wander = page.locator(".pf-deck .pf-wander"), dials = page.locator(".pf-deck .pf-knob");
+  await wander.focus();
+  for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
+  await expect(wander.locator(".pf-k-sub")).toHaveText("drift");
+  await page.keyboard.press("Enter");
+  await expect(wander.locator(".pf-k-sub")).toHaveText("frozen");
+
+  // The keyboard stays on Wander's button as its row moves.
+  await page.locator(".pf-arrange").click();
+  await row(page, "Wander", true).getByRole("button", { name: "Hide Wander" }).click();
+  await expect(wander).toHaveCount(0);
+  await expect(dials).toHaveCount(6);
+  await expect(page.locator(".pp-sub"), "Wander is none of the eight").toHaveText("6 of 8 on the panel");
+  const away = page.locator(".pp-sec", { has: page.locator(".pp-h", { hasText: /^Movement$/ }) }).locator(".pp-row").last();
+  await expect(away.locator(".pp-name")).toHaveText("Wander");
+  await expect(away.getByRole("button", { name: "Place Wander" })).toBeFocused();
+  // A control placed after it takes no part of its slot.
+  await row(page, "Bite", false).locator(".pp-place").click();
+  await expect(dials).toHaveCount(7);
+  await expect(wander).toHaveCount(0);
+
+  await expect.poll(async () => (await app.savedUi())?.perf?.wanderOff, { timeout: 30_000 }).toBe(true);
+  await app.reload();
+  await app.level("perform");
+  await expect.poll(() => deckNames(page), { timeout: 30_000 }).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Bite"]);
+  await expect(wander).toHaveCount(0);
+
+  await page.locator(".pf-arrange").click();
+  await row(page, "Wander", false).getByRole("button", { name: "Place Wander" }).click();
+  await expect(dials.last()).toHaveAttribute("aria-label", "Wander");
+  await expect(wander.locator(".pf-k-sub"), "back as it left: still, not frozen").toHaveText("still");
+  await expect.poll(async () => (await app.savedUi())?.perf?.wanderOff, { timeout: 30_000 }).toBe(false);
 });
 
 test("a placed control is measured with the panel's set, keyed by that set, and says listening… until it is", { tag: "@slow" }, async ({ page, app }) => {

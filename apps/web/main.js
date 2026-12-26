@@ -5860,11 +5860,12 @@ async function bootPerform() {
   perform = createPerform({
     root: $("view-perform"),
     ink: INK,
-    // Which palette controls sit on PERFORM, in order: the player's, saved
-    // with the session as part of `perf` (perform.js validates it).
-    panel: () => perf.panel,
-    setPanel: (p) => {
-      perf.panel = p;
+    // What the player put on PERFORM's panel, saved with the session as part
+    // of `perf`: which palette controls, in order (`panel`; perform.js
+    // validates it), and whether Wander was taken off it (`wanderOff`).
+    kept: (name) => perf[name],
+    keep: (name, value) => {
+      perf[name] = value;
       scheduleSave();
     },
     // Stage mode's tap: Space's ▶, for a screen with no Space.

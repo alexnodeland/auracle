@@ -6227,6 +6227,7 @@ body.model-view .pf-knob.leaning .pf-k-sub { visibility: hidden; }
 .pp-b:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 1px; }
 .pp-b:disabled { opacity: 0.35; cursor: default; }
 .pp-place { color: var(--phos-a); border-color: var(--phos-a-deep); grid-column: -2; }
+.pp-wander .pp-b { grid-column: -2; } /* its one button, in the last one's column */
 .pp-hide:hover:not(:disabled) { color: var(--led-red); }
 @media (pointer: coarse) { .pp-b { width: 44px; height: 44px; } }
 @media (max-width: 700px) {

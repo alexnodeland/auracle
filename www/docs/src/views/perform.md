@@ -277,6 +277,10 @@ top.
 2. Press **×** to hide one. One always stays.
 3. Press **↑** or **↓** to move one earlier or later.
 
+**WANDER** has a row there too, with **×** alone: it is always the last of
+the dials and none of the eight. Taken off, it is still, and a MIDI knob on it
+does nothing. **+** in the *Movement* family puts it back.
+
 The panel is kept with your session, through a reload. Press <kbd>Esc</kbd>
 or **×** at the top to put the palette away. It is a panel, not a dialog: the
 keys play while it is open.

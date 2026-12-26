@@ -401,7 +401,7 @@ export function createPerform(host) {
   root.innerHTML = "";
   // The panel as the player left it (`perf.panel`, saved with the session by
   // main.js): read through the host, which owns persisted state.
-  const firstPanel = validPanel(host.panel ? host.panel() : null);
+  const firstPanel = validPanel(host.kept?.("panel"));
   const state = {
     panel: firstPanel,
     home: null,
@@ -416,6 +416,7 @@ export function createPerform(host) {
     // that may predate the write; cleared with every new tree.
     hand: new Map(),
     wander: 0,
+    wanderOff: host.kept?.("wanderOff") === true, // taken off the panel in Arrange
     wanderSettled: "still", // Wander's zone where it was last let go
     hold: false,
     offer: null, // {json, makeup}
@@ -675,7 +676,7 @@ export function createPerform(host) {
 
   // ---------- knobs ----------
   function paintKnob(k) {
-    if (k.spec.kind === "blend") return; // it draws itself
+    if (k.spec.kind === "blend" || k.spec.kind === "off") return; // it draws itself, or isn't drawn
     if (k.spec.kind === "named" && typeof paintXY === "function" && (k.i === XY.x || k.i === XY.y)) queueMicrotask(paintXY);
     const bipolar = k.spec.kind === "named" || k.spec.kind === "blend-bipolar";
     const v = k.value;
@@ -3884,6 +3885,25 @@ export function createPerform(host) {
     }
     return row;
   }
+  // Wander's row: the last on the panel, or off it, in Movement. It turns the
+  // others and is none of the eight, so it has no place to move to, no mark
+  // and no count.
+  function wanderRow() {
+    const on = !state.wanderOff;
+    const row = el("div", `pp-row pp-wander${on ? " on" : ""}`);
+    const txt = el("span", "pp-txt");
+    txt.append(el("span", "pp-name", "Wander"), el("span", "pp-ends mono", "still · roam"));
+    const b = el("button", `pp-b ${on ? "pp-hide" : "pp-place"}`, on ? "×" : "+");
+    b.type = "button";
+    b.title = on ? "Hide Wander" : "Place Wander";
+    b.setAttribute("aria-label", b.title);
+    b.onclick = () => {
+      placeWander(!on);
+      pal.querySelector(".pp-wander button")?.focus({ preventScroll: true });
+    };
+    row.append(el("span", "pp-mark"), txt, el("span", "pp-wait mono", ""), b);
+    return row;
+  }
   function renderPalette() {
     if (!palOpen()) return;
     const inTouch = touchRow.contains(document.activeElement) ? document.activeElement : null;
@@ -3902,6 +3922,7 @@ export function createPerform(host) {
     const body = el("div", "pp-body");
     const on = el("div", "pp-sec");
     on.append(el("div", "pp-h", "On the panel"), ...state.panel.map((k, i) => palRow(k, i)));
+    if (!state.wanderOff) on.append(wanderRow());
     // What a note's velocity plays: one of the panel's controls that turns
     // both ways on this sound, or loudness only (`renderTouch`).
     const vel = el("div", "pp-sec pp-vel");
@@ -3909,9 +3930,10 @@ export function createPerform(host) {
     body.append(on, vel);
     for (const fam of FAMILIES) {
       const rest = PALETTE.map((c, k) => k).filter((k) => PALETTE[k].family === fam && !state.panel.includes(k));
-      if (!rest.length) continue;
+      const away = fam === "Movement" && state.wanderOff ? [wanderRow()] : [];
+      if (!rest.length && !away.length) continue;
       const sec = el("div", "pp-sec");
-      sec.append(el("div", "pp-h", fam), ...rest.map((k) => palRow(k, -1)));
+      sec.append(el("div", "pp-h", fam), ...rest.map((k) => palRow(k, -1)), ...away);
       body.append(sec);
     }
     pal.append(head, body);
@@ -4503,8 +4525,8 @@ export function createPerform(host) {
 
   // ---------- build ----------
   // The deck: the panel's controls in its order, then Blend and Wander.
-  // Rebuilt only when the panel changes (`setPanel`), never under a held
-  // pointer.
+  // Rebuilt only when the panel changes (`setPanel`, `placeWander`), never
+  // under a held pointer.
   function buildDeck() {
     for (const k of knobs) {
       k.dead = true;
@@ -4522,10 +4544,13 @@ export function createPerform(host) {
     // the keys' `setControl`), wherever they are drawn. Blend's is the switch,
     // which holds its own state.
     knobs.push({ i: n, spec: { kind: "blend", name: "Blend" }, get value() { return blend.at; }, get held() { return blend.held; } });
-    makeKnob(n + 1, { kind: "wander", name: "Wander", low: "still", high: "roam", initial: state.wander });
+    // Wander's is kept while it is off the panel, still, so no pot changes hands.
+    if (state.wanderOff) knobs.push({ i: n + 1, spec: { kind: "off", name: "Wander" }, value: 0 });
+    else makeKnob(n + 1, { kind: "wander", name: "Wander", low: "still", high: "roam", initial: state.wander });
     // `--pf-n`: all of them, the one row of a phone on its side with its keys up.
-    deck.classList.toggle("many", n + 1 > 8);
-    deck.style.setProperty("--pf-n", String(n + 1));
+    const drawn = state.wanderOff ? n : n + 1;
+    deck.classList.toggle("many", drawn > 8);
+    deck.style.setProperty("--pf-n", String(drawn));
     knobs.forEach(paintKnob);
     sayLine();
   }
@@ -4592,7 +4617,7 @@ export function createPerform(host) {
       XY.y = yi >= 0 ? yi : o.find((i) => i !== XY.x) ?? XY.x;
     } else [XY.x, XY.y] = [xi, yi];
     state.intent = null;
-    host.setPanel?.(next);
+    host.keep?.("panel", next);
     buildDeck();
     fillAxis(xySels.x, "x");
     fillAxis(xySels.y, "y");
@@ -4613,7 +4638,25 @@ export function createPerform(host) {
     return true;
   }
   function panelLater() {
-    if (state.panelLater && !knobs.some((k) => k.held) && !xyHeld) setPanel(state.panelLater);
+    if (knobs.some((k) => k.held) || xyHeld) return;
+    if (state.wanderLater != null) placeWander(state.wanderLater);
+    if (state.panelLater) setPanel(state.panelLater);
+  }
+  // Wander on the panel, or off it: off, it is still. A glide it began ends
+  // where it was going, as when it is turned down to still. Like a control's,
+  // the change waits for the hand to let go.
+  function placeWander(on) {
+    state.wanderLater = null;
+    if (on === !state.wanderOff) return;
+    if (knobs.some((k) => k.held) || xyHeld) {
+      state.wanderLater = on;
+      return;
+    }
+    endSweeps();
+    Object.assign(state, { wanderOff: !on, wander: 0, wanderSettled: "still", wanderGrab: false, hold: false, moveAt: null });
+    host.keep?.("wanderOff", !on);
+    buildDeck();
+    renderPalette();
   }
 
   // Measure the panel's set on the sound under the hands, lazily: only in
@@ -4914,6 +4957,7 @@ export function createPerform(host) {
     controlNames: () => [...controls().map((c) => c.name), "Blend", "Wander"],
     controlName: (i) => (controls()[i] ? controls()[i].name : ""),
     panel: () => state.panel.slice(),
+    wanders: () => !state.wanderOff,
     setPanel,
     openPalette,
     stage: () => !!stageOn,
@@ -4991,8 +5035,9 @@ export function createPerform(host) {
       if (t && t.json && (!state.cur || state.cur.json !== t.json)) patchChanged(t.json, t.makeup);
       // The panel as saved, if it arrived after PERFORM was built (the
       // session is restored while the engine boots).
-      const saved = validPanel(host.panel ? host.panel() : null);
+      const saved = validPanel(host.kept?.("panel"));
       if (saved.join(",") !== state.panel.join(",")) setPanel(saved);
+      placeWander(host.kept?.("wanderOff") !== true);
       // Measured lazily: a patch that changed while PERFORM was hidden is
       // wired the first time it is looked at, not every time it changed;
       // and a control placed on the panel is measured once it is in sight.
@@ -5050,7 +5095,7 @@ export function createPerform(host) {
     // Wander (7) from a normalized 0..1 value.
     setControl(i, v01) {
       const k = knobs[i];
-      if (!k) return;
+      if (!k || k.spec.kind === "off") return;
       // A pot takes the control from a sweep (`hearIt`), as a hand does.
       endSweep(k, { back: false });
       if (k.spec.kind === "wander") wanderGrab();
