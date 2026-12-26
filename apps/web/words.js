@@ -131,74 +131,91 @@ function tally(reasons) {
 
 /** What a generation that kept children says at its end, by count:
  *  *Generation 3: 4 new sounds, 4 replaced.* (`stopped`: *Generation 3,
- *  stopped: …*; `away`, the generation that ended as the session came back:
- *  *While you were away: …*). `kept` is the children now in the pool, and
- *  `replaced` the older sounds they displaced; with none replaced the second
- *  half is left out. A child bred and replaced in the same generation is in
- *  neither (the bank says how many under NEW: `belowNote`). The names of what
- *  was replaced are in the pool's REPLACED fold, which the message's WHAT
- *  HAPPENED? button opens. */
+ *  stopped: 2 new, 2 replaced.*; `away`, the generation that ended as the
+ *  session came back: *While you were away: …*). `kept` is the children now
+ *  in the pool, and `replaced` the older sounds they displaced; with none
+ *  replaced the second half is left out. A child bred and replaced in the
+ *  same generation is in neither (the bank says how many under NEW:
+ *  `belowNote`). `kept` null (an `away` generation whose children cannot be
+ *  counted) says what was replaced alone. The names of what was replaced are
+ *  in the pool's REPLACED fold, which the message's WHAT HAPPENED? button
+ *  opens. */
 export function generationLanded(gen, kept, replaced, { stopped = false, away = false } = {}) {
   const head = away ? "While you were away" : stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`;
-  return `${head}: ${count(kept, "new sound")}${replaced ? `, ${replaced} replaced` : ""}.`;
+  if (kept == null) return `${head}: ${count(replaced, "sound")} replaced.`;
+  // A stopped one says "2 new, 2 replaced", two digits beside its button.
+  const new_ = stopped && replaced ? `${kept} new` : count(kept, "new sound");
+  return `${head}: ${new_}${replaced ? `, ${replaced} replaced` : ""}.`;
 }
 
-/** A generation whose children were all replaced at its end. `n` were bred.
- *  A stop, or one child, keeps its own sentence (the short one says "none of
- *  the n"). */
-export function generationNoneRated(gen, n, { stopped = false } = {}) {
-  if (!stopped && n > 1) return `Generation ${gen}: none of the ${n} rated above what it would replace.`;
-  return `Generation ${gen}${stopped ? " stopped" : ""}: ${n} ${n === 1 ? "was" : "were"} bred, but ${n === 1 ? "it didn’t rate above the sound it would replace" : "none rated above the sounds they would replace"}, so the pool is as it was.`;
+/** A generation that bred children and kept none. A stop, or a replaced
+ *  sound, goes the way of the other empty generations. */
+export function generationNoneRated(gen, n, { stopped = false, replaced = 0 } = {}) {
+  const head = stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`;
+  if (replaced) return `${head}: no new sounds, ${replaced} replaced.`;
+  return n === 1 ? `${head}: the one sound it bred rated too low.` : `${head}: none of the ${n} rated above what it would replace.`;
 }
 
 /** The toast for a generation that put nothing into the pool. `reasons` is
  *  one engine reason per walk that came back without a child: every walk of
  *  a generation that ran to its end, only the walks that came back before a
- *  stop. `replaced` is what the end of the generation replaced (main.js
- *  `madeRoom`, a sentence with a leading space, or ""). One sentence when
- *  every walk of a generation that ran to its end came back the same way
- *  and replaced nothing; else what happened, then what was replaced or what
- *  to try. */
-export function emptyGeneration(gen, reasons, { stopped = false, replaced = "" } = {}) {
+ *  stop. `replaced` is how many sounds its end replaced: then it says only
+ *  that (*Generation 3: no new sounds, 2 replaced.*), the reasons left out;
+ *  else why nothing joined. */
+export function emptyGeneration(gen, reasons, { stopped = false, replaced = 0 } = {}) {
   const list = reasons || [];
   const n = list.length;
   const t = tally(list);
-  const tail = (advice) => replaced || (advice ? ` ${advice}` : "");
+  const head = stopped ? `Generation ${gen}, stopped` : `Generation ${gen}`;
+  if (replaced) return `${head}: no new sounds, ${replaced} replaced.`;
   if (n === 0) {
     return stopped
-      ? `Generation ${gen} stopped before it bred anything.${replaced || " The pool is as it was."}`
-      : `Generation ${gen}: nothing joined the pool.${tail("")}`;
+      ? `Generation ${gen} stopped before it bred anything. The pool is as it was.`
+      : `Generation ${gen}: nothing joined the pool.`;
   }
-  // A stop drops the walks still out, so a stopped generation is counted
-  // walk by walk: "every walk" would claim the ones that never came back.
-  const head = stopped ? `Generation ${gen} stopped` : `Generation ${gen}`;
   const before = stopped ? " before it stopped" : "";
   if (t.outside_support === n) {
-    if (!stopped) return `Generation ${gen} bred nothing: knobs on their stops, or patches too deep.${replaced}`;
-    return `${head}: ${count(n, "seed")} it picked couldn’t be bred from${before}.${tail("Nudge those knobs off their stops.")}`;
+    return stopped ? `${head}: knobs on their stops, or patches too deep.` : `Generation ${gen} bred nothing: knobs on their stops, or patches too deep.`;
   }
   if (t.no_move === n) {
-    if (!stopped && !replaced) return `Generation ${gen} changed nothing. Pick more pairs, then retry.`;
-    if (!stopped) return `Generation ${gen}: every walk came back unchanged.${replaced}`;
-    return `${head}: ${count(n, "walk")} came back unchanged${before}.${tail("A few more picks, or ⚡ on a sound you like, gives the next one a direction.")}`;
+    if (!stopped) return `Generation ${gen} changed nothing. Pick more pairs, then retry.`;
+    return n === 1 ? `${head}: 1 walk changed nothing. Pick more pairs first.` : `${head}: ${n} walks changed nothing. Pick more pairs.`;
   }
-  if (t.not_admitted === n) {
-    if (!stopped && n > 1) return `${generationNoneRated(gen, n)}${replaced}`;
-    return `${head}: ${n} ${n === 1 ? "was" : "were"} bred${before}, but ${n === 1 ? "it didn’t rate above the sound it would replace" : "none rated above the sounds they would replace"}.${tail("")}`;
-  }
+  if (t.not_admitted === n) return generationNoneRated(gen, n, { stopped });
   if (t.duplicate === n) {
-    return `${head}: ${n} ${n === 1 ? "was" : "were"} bred${before}, but ${n === 1 ? "it matched a sound" : "each matched a sound"} already in the pool.${tail("")}`;
+    return `Generation ${gen}${stopped ? " stopped" : ""}: ${n} ${n === 1 ? "was" : "were"} bred${before}, but ${n === 1 ? "it matched a sound" : "each matched a sound"} already in the pool.`;
   }
   const parts = [];
-  if (t.not_admitted) parts.push(`${t.not_admitted} rated below the ${t.not_admitted === 1 ? "sound it" : "sounds they"} would replace`);
-  if (t.duplicate) parts.push(`${t.duplicate} matched ${t.duplicate === 1 ? "a sound" : "sounds"} already there`);
-  if (t.no_move) parts.push(`${count(t.no_move, "walk")} came back unchanged`);
-  if (t.outside_support) parts.push(`${t.outside_support} couldn’t start from ${t.outside_support === 1 ? "its seed" : "their seeds"}`);
+  if (t.not_admitted) parts.push(`${t.not_admitted} too low`);
+  if (t.duplicate) parts.push(`${t.duplicate} ${t.duplicate === 1 ? "a repeat" : "repeats"}`);
+  if (t.no_move) parts.push(`${t.no_move} unchanged`);
+  if (t.outside_support) parts.push(`${t.outside_support} couldn’t start`);
   if (t.other && parts.length === 0) parts.push(`${count(t.other, "walk")} bred nothing`);
-  // One sentence, so the replaced clause still leaves two at most.
-  return stopped
-    ? `Generation ${gen} stopped with nothing new in the pool (before the stop, ${series(parts)}).${replaced}`
-    : `Generation ${gen} put nothing new in the pool: ${series(parts)}.${replaced}`;
+  return `${head}: ${parts.join(", ")}.`;
+}
+
+/** What a message says it replaced, by name: *It replaced Soft Wash.*, *…
+ *  Soft Wash and Tin Bell.*, *… Soft Wash and 2 more.* (with a leading
+ *  space, or "" for none). `asCount`, for a message whose one button is
+ *  something else and whose names are in the pool's Replaced list: *It
+ *  replaced 3 sounds.* for more than one. */
+export function replacedClause(names, { asCount = false } = {}) {
+  const n = names.length;
+  if (n === 0) return "";
+  if (n === 1) return ` It replaced ${names[0]}.`;
+  if (asCount) return ` It replaced ${n} sounds.`;
+  return n === 2 ? ` It replaced ${names[0]} and ${names[1]}.` : ` It replaced ${names[0]} and ${n - 1} more.`;
+}
+
+/** KEEP AS NEW's receipt: what was taught, said from what happened. A blind
+ *  comparison (`edit`, the letter the edit stood under) says which side was
+ *  the edit. */
+export function keptSaid(name, outcome, edit) {
+  const other = edit === "B" ? "A" : "B";
+  if (outcome === "heard_edited") return edit ? `Kept ${name}. ${edit} was your edit, and you picked it.` : `Kept ${name} as new, and you picked it.`;
+  if (outcome === "heard_original") return edit ? `Kept ${name}. ${edit} was your edit, and you picked ${other}.` : `Kept ${name} as new, and you picked the original (it learns most from that).`;
+  if (outcome === "self_edited") return `Kept ${name} as your pick.`;
+  return `Kept ${name} as new.`;
 }
 
 /** Why ⚡ evolve from this added nothing, from the engine's reason. `name`

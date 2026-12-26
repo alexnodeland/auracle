@@ -12,6 +12,8 @@ import {
   kindsInLog,
   emptyGeneration,
   generationLanded,
+  replacedClause,
+  keptSaid,
   generationNoneRated,
   evolveRefusal,
   series,
@@ -181,8 +183,8 @@ test("a generation whose children were refused says so, not that no move was acc
   assert.ok(!/no move was accepted/.test(s));
   // The bar is the sound it would replace, never the parent.
   assert.ok(!/parent/.test(s));
-  assert.equal(emptyGeneration(2, ["not_admitted"]),
-    "Generation 2: 1 was bred, but it didn’t rate above the sound it would replace.");
+  assert.equal(emptyGeneration(2, ["not_admitted"]), "Generation 2: the one sound it bred rated too low.");
+  assert.equal(emptyGeneration(2, ["not_admitted"], { stopped: true }), "Generation 2, stopped: the one sound it bred rated too low.");
 });
 
 test("a generation whose walks came back unchanged says that, and what to try", () => {
@@ -195,10 +197,12 @@ test("a generation that bred only sounds the pool holds says that", () => {
     "Generation 5: 2 were bred, but each matched a sound already in the pool.");
 });
 
-test("a mixed generation counts each outcome, in one sentence", () => {
+test("a mixed generation counts each outcome that happened, in one sentence", () => {
   const s = emptyGeneration(6, ["no_move", "not_admitted", "duplicate", "no_move", "not_admitted", "not_admitted"]);
-  assert.equal(s,
-    "Generation 6 put nothing new in the pool: 3 rated below the sounds they would replace, 1 matched a sound already there, and 2 walks came back unchanged.");
+  assert.equal(s, "Generation 6: 3 too low, 1 a repeat, 2 unchanged.");
+  assert.equal(emptyGeneration(6, ["no_move", "not_admitted", "duplicate", "outside_support"], { stopped: true }),
+    "Generation 6, stopped: 1 too low, 1 a repeat, 1 unchanged, 1 couldn’t start.");
+  assert.equal(emptyGeneration(6, ["duplicate", "duplicate", "no_move"]), "Generation 6: 2 repeats, 1 unchanged.");
 });
 
 test("a generation that could not start from its seeds says how to fix it", () => {
@@ -208,16 +212,13 @@ test("a generation that could not start from its seeds says how to fix it", () =
 
 test("a stopped generation counts only the walks that came back, never \"every walk\"", () => {
   // A stop drops the walks still out: of ten, two came back.
-  assert.equal(emptyGeneration(5, ["no_move", "no_move"], { stopped: true }),
-    "Generation 5 stopped: 2 walks came back unchanged before it stopped. A few more picks, or ⚡ on a sound you like, gives the next one a direction.");
-  assert.equal(emptyGeneration(5, ["no_move"], { stopped: true }),
-    "Generation 5 stopped: 1 walk came back unchanged before it stopped. A few more picks, or ⚡ on a sound you like, gives the next one a direction.");
+  assert.equal(emptyGeneration(5, ["no_move", "no_move"], { stopped: true }), "Generation 5, stopped: 2 walks changed nothing. Pick more pairs.");
+  assert.equal(emptyGeneration(5, ["no_move"], { stopped: true }), "Generation 5, stopped: 1 walk changed nothing. Pick more pairs first.");
   assert.equal(emptyGeneration(5, ["outside_support", "outside_support", "outside_support"], { stopped: true }),
-    "Generation 5 stopped: 3 seeds it picked couldn’t be bred from before it stopped. Nudge those knobs off their stops.");
+    "Generation 5, stopped: knobs on their stops, or patches too deep.");
   assert.equal(emptyGeneration(5, ["not_admitted", "not_admitted"], { stopped: true }),
-    "Generation 5 stopped: 2 were bred before it stopped, but none rated above the sounds they would replace.");
-  assert.equal(emptyGeneration(5, ["no_move", "duplicate"], { stopped: true }),
-    "Generation 5 stopped with nothing new in the pool (before the stop, 1 matched a sound already there and 1 walk came back unchanged).");
+    "Generation 5, stopped: none of the 2 rated above what it would replace.");
+  assert.equal(emptyGeneration(5, ["no_move", "duplicate"], { stopped: true }), "Generation 5, stopped: 1 a repeat, 1 unchanged.");
   for (const r of [["no_move"], ["outside_support"], ["no_move", "duplicate"]]) {
     assert.ok(!/every walk|every seed/.test(emptyGeneration(5, r, { stopped: true })));
   }
@@ -225,30 +226,45 @@ test("a stopped generation counts only the walks that came back, never \"every w
 
 test("a generation that kept children says counts only, whose names are in the pool's Replaced list", () => {
   assert.equal(generationLanded(3, 4, 4), "Generation 3: 4 new sounds, 4 replaced.");
-  assert.equal(generationLanded(3, 2, 2, { stopped: true }), "Generation 3, stopped: 2 new sounds, 2 replaced.");
+  // A stopped one says "new" for every count, with nothing replaced the long form.
+  assert.equal(generationLanded(3, 2, 2, { stopped: true }), "Generation 3, stopped: 2 new, 2 replaced.");
+  assert.equal(generationLanded(3, 2, 0, { stopped: true }), "Generation 3, stopped: 2 new sounds.");
   assert.equal(generationLanded(3, 3, 3, { away: true }), "While you were away: 3 new sounds, 3 replaced.");
+  // The generation's children cannot be counted: what was replaced alone.
+  assert.equal(generationLanded(3, null, 3, { away: true }), "While you were away: 3 sounds replaced.");
+  assert.equal(generationLanded(3, null, 1, { away: true }), "While you were away: 1 sound replaced.");
   // Nothing replaced: the second half is left out; one child is singular.
   assert.equal(generationLanded(3, 4, 0), "Generation 3: 4 new sounds.");
-  assert.equal(generationLanded(3, 2, 0, { stopped: true }), "Generation 3, stopped: 2 new sounds.");
   assert.equal(generationLanded(3, 1, 1), "Generation 3: 1 new sound, 1 replaced.");
   assert.equal(generationNoneRated(3, 4), "Generation 3: none of the 4 rated above what it would replace.");
-  // One child and a stopped one keep a sentence of their own: "none of the 1" is not English.
-  assert.equal(generationNoneRated(3, 1), "Generation 3: 1 was bred, but it didn’t rate above the sound it would replace, so the pool is as it was.");
+  assert.equal(generationNoneRated(3, 1), "Generation 3: the one sound it bred rated too low.");
+  // Kept nothing and replaced sounds: that, whatever the reasons were.
+  assert.equal(generationNoneRated(3, 4, { replaced: 2 }), "Generation 3: no new sounds, 2 replaced.");
+  assert.equal(emptyGeneration(4, ["no_move", "duplicate"], { replaced: 2 }), "Generation 4: no new sounds, 2 replaced.");
+  assert.equal(emptyGeneration(4, [], { stopped: true, replaced: 2 }), "Generation 4, stopped: no new sounds, 2 replaced.");
 });
 
-test("a stopped generation that bred nothing says the pool is as it was, unless something was replaced", () => {
-  assert.equal(emptyGeneration(8, [], { stopped: true }),
-    "Generation 8 stopped before it bred anything. The pool is as it was.");
-  assert.equal(emptyGeneration(8, [], { stopped: true, replaced: " It replaced the lowest-rated sound it could: Bell Jar." }),
-    "Generation 8 stopped before it bred anything. It replaced the lowest-rated sound it could: Bell Jar.");
+test("what a message replaced is said by name, and counted where its button is another", () => {
+  assert.equal(replacedClause([]), "");
+  assert.equal(replacedClause(["Soft Wash"]), " It replaced Soft Wash.");
+  assert.equal(replacedClause(["Soft Wash", "Tin Bell"]), " It replaced Soft Wash and Tin Bell.");
+  assert.equal(replacedClause(["Soft Wash", "Tin Bell", "Low Hum"]), " It replaced Soft Wash and 2 more.");
+  assert.equal(replacedClause(["Soft Wash"], { asCount: true }), " It replaced Soft Wash.");
+  assert.equal(replacedClause(["Soft Wash", "Tin Bell", "Low Hum"], { asCount: true }), " It replaced 3 sounds.");
 });
 
-test("what a generation replaced takes the second sentence's place", () => {
-  const replaced = " It replaced the 2 lowest-rated sounds it could: Bell Jar and Glass Pad.";
-  assert.equal(emptyGeneration(4, Array(10).fill("no_move"), { replaced }),
-    `Generation 4: every walk came back unchanged.${replaced}`);
-  assert.equal(emptyGeneration(4, ["no_move", "duplicate"], { stopped: true, replaced }),
-    `Generation 4 stopped with nothing new in the pool (before the stop, 1 matched a sound already there and 1 walk came back unchanged).${replaced}`);
+test("KEEP AS NEW says which side was the edit after a blind comparison", () => {
+  assert.equal(keptSaid("Glass Pad", "heard_edited", "B"), "Kept Glass Pad. B was your edit, and you picked it.");
+  assert.equal(keptSaid("Glass Pad", "heard_original", "B"), "Kept Glass Pad. B was your edit, and you picked A.");
+  assert.equal(keptSaid("Glass Pad", "heard_original", "A"), "Kept Glass Pad. A was your edit, and you picked B.");
+  assert.equal(keptSaid("Glass Pad", "self_edited", null), "Kept Glass Pad as your pick.");
+  assert.equal(keptSaid("Glass Pad", null, null), "Kept Glass Pad as new.");
+  // Without a blind comparison there is no letter to say: its words as they were.
+  assert.equal(keptSaid("Glass Pad", "heard_edited", null), "Kept Glass Pad as new, and you picked it.");
+});
+
+test("a stopped generation that bred nothing says the pool is as it was", () => {
+  assert.equal(emptyGeneration(8, [], { stopped: true }), "Generation 8 stopped before it bred anything. The pool is as it was.");
 });
 
 test("every generation outcome is at most two sentences, in the voice", () => {
@@ -258,7 +274,7 @@ test("every generation outcome is at most two sentences, in the voice", () => {
   ];
   for (const r of cases) {
     for (const stopped of [false, true]) {
-      for (const replaced of ["", " It replaced the 3 lowest-rated sounds it could: A, B, and C."]) {
+      for (const replaced of [0, 3]) {
         const s = emptyGeneration(9, r, { stopped, replaced });
         voiced(s);
         assert.ok(/^[A-Z]/.test(s), `a sentence: ${s}`);

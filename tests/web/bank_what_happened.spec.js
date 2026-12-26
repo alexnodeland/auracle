@@ -84,7 +84,7 @@ for (const [label, viewport, touch] of [["a desk", { width: 1440, height: 900 },
       const gone = g.ids.slice(-2);
       const gen = (g.s.status.generation || 0) + 1;
       await ends(app, g, gone, { gen, stopped: true });
-      await app.toast(`Generation ${gen}, stopped: 1 new sound, 2 replaced.`);
+      await app.toast(`Generation ${gen}, stopped: 1 new, 2 replaced.`);
       await button(page).click();
       await namesInView(page, gone.map(g.names), gen);
     });
@@ -180,13 +180,10 @@ test.describe("a phone, 375 × 547", () => {
         status: { ...g.s.status, generation: gen },
         born, reasons: [], retired: gone, stopped, bench: null,
       });
-      await app.toast(`Generation ${gen}${stopped ? ", stopped" : ""}: 10 new sounds, 10 replaced.`);
+      await app.toast(`Generation ${gen}${stopped ? ", stopped" : ""}: ${stopped ? "10 new" : "10 new sounds"}, 10 replaced.`);
       const msg = page.locator("#toasts .toast:has(.toast-undo) .toast-msg");
       const lines = await msg.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
-      // Measured: a stopped two-digit generation with two-digit counts takes
-      // three lines beside its button (the approved wording; a shorter one is
-      // proposed in "the last long messages"). Anything else is two.
-      expect(lines, "the message with its button takes more lines than measured").toBeLessThanOrEqual(stopped && gen >= 10 ? 3 : 2);
+      expect(lines, "the message with its button takes more than two lines").toBeLessThanOrEqual(2);
     });
   }
 });
