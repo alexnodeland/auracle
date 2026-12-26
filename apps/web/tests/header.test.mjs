@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fakePage } from "./fake-page.mjs";
-import { createHeader, wordsFor } from "../header.js";
+import { createHeader, stretch, wordsFor } from "../header.js";
 
 const LETTER = 7;
 const BREEDING = { kind: "refine", text: "⚡ breeding 3/10 · about 40 s", short: "⚡ 3/10", icon: "⚡", fill: 0.3, stop: true, ticks: false, title: "Keep playing.", stopSays: "Stop ends it." };
@@ -22,8 +22,8 @@ function header(t, { room = 400, letters = 100 } = {}) {
   page.el("toasts");
   const line = page.el("header");
   page.el("wm-lamp", { cls: "lamp", in: line });
-  const hand = page.el("inhand", { in: line, box: { left: 0, w: 230 } });
-  page.el("inhand-play", { in: hand, box: { left: 0, w: 34 } });
+  const hand = page.el("inhand", { in: line, box: { left: 0, top: 10, w: 230, h: 36 } });
+  page.el("inhand-play", { in: hand, box: { left: 0, top: 11, w: 34, h: 34 } });
   const slot = page.el("job-slot", { cls: "hidden", in: line });
   const sound = page.el("sound-btn", { in: line });
   page.el("", { cls: "lamp", in: sound });
@@ -33,7 +33,7 @@ function header(t, { room = 400, letters = 100 } = {}) {
   }
   page.el("job-stop", { cls: "hidden", in: slot });
   page.el("cmdk-btn", { in: line });
-  page.el("more-btn", { in: line, box: { left: 230 + 8 + room + 8, w: 36 } });
+  page.el("more-btn", { in: line, box: { left: 230 + 8 + room + 8, top: 10, w: 36, h: 36 } });
   const soundSheet = page.el("sound-sheet"), moreSheet = page.el("more-sheet");
   for (const id of ["sound-name", "sound-job", "sound-job-words", "sound-job-says", "sound-stars", "sound-save", "sound-save-w"]) page.el(id, { in: soundSheet });
   for (let n = 1; n <= 5; n++) page.el("", { tag: "button", in: $("sound-stars") }).dataset.stars = String(n);
@@ -78,6 +78,25 @@ test("both lamps are lit and say the job's words exactly while a job runs", (t) 
 
 test("the room between the sound and the next control chooses a job's words, all, a word or its mark, whatever they are", () => {
   assert.deepEqual([600, 300, 299, 160, 159, 0].map(wordsFor), ["", "", "short", "short", "icon", "icon"]);
+});
+
+test("a toast finds the line's end and height on the row ▶ is on, where the switch has a row of its own", (t) => {
+  const page = fakePage(t, { tokens: { "--stands": "second" } });
+  page.el("toasts");
+  const line = page.el("header", { box: { w: 320, h: 92 } });
+  // 320 px wide, at rest: the switch wraps, and begins left of ▶'s end.
+  const hand = page.el("inhand", { in: line, box: { left: 12, top: 6, w: 252, h: 36 } });
+  page.el("inhand-play", { in: hand, box: { left: 13, top: 7, w: 34, h: 34 } });
+  page.el("job-slot", { cls: "hidden", in: line });
+  const depth = page.el("depth", { in: line, box: { left: 12, top: 50, w: 296, h: 36 } });
+  page.el("more-btn", { in: line, box: { left: 272, top: 6, w: 36, h: 36 } });
+  const at = () => { const { from, next, end, height, second, under } = stretch(); return { from, next, end, height, second, under }; };
+  assert.deepEqual(at(), { from: 48, next: 272, end: 308, height: 48, second: true, under: false });
+  // On one row the switch is what comes next, and the line is as tall as it is.
+  Object.assign(line.box, { w: 375, h: 52 });
+  for (const e of [hand, page.getElementById("inhand-play"), page.getElementById("more-btn")]) e.box.top += 2;
+  Object.assign(depth.box, { left: 180, top: 8, w: 136 });
+  assert.deepEqual([at().next, at().height], [180, 52]);
 });
 
 test("words the slot has no room for give way to shorter ones, never cut, and ⚡ alone is drawn, not typed; a job with no mark says nothing where only a mark fits", (t) => {

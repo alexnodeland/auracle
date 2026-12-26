@@ -7,7 +7,8 @@
 // the line's own controls is ever covered (`place`). Those are back the moment
 // the toast starts to go, and a press on its way to one of them as a toast came
 // is still that control's (`settle`). On a phone on its side, whose line holds
-// the places too, it stands just under it and covers nothing there.
+// the places too, it stands just under it and covers nothing there; and where
+// the line is so narrow that the switch has a row of its own, on that row.
 const stamp = new URL(import.meta.url).search;
 const { $ } = await import(`./dom.js${stamp}`);
 const { motionMs } = await import(`./ink.js${stamp}`);
@@ -32,13 +33,16 @@ const WIDEST = 560;
  *  and the last holds what none does, growing down (`place`).
  *
  *  `at` is the line (header.js `stretch`). On a phone on its side the toast is
- *  under it, from the capsule's own edge. On a phone held upright it may run
+ *  under it, from the capsule's own edge, and on the narrowest of phones on the
+ *  line's second row, over the switch and nothing else: beside ▶ there is no
+ *  room there for both Stop and an action. On a phone held upright it may run
  *  to the line's end, over the switch and …, which have other ways in: beside Stop
  *  there is room for two or three words to a line. Wider, it stops before the
  *  next control. */
 export function placesOn(at) {
   const from = at.from + GAP;
   const upTo = (over, to, more = {}) => ({ over, to, least: to - from, ...more });
+  if (at.second) return [{ over: "under", from: at.left, to: at.end, least: at.end - at.left }];
   if (at.under) return [{ over: "under", from: at.left, to: Math.min(at.end, at.left + WIDEST), least: 0 }];
   if (at.narrow) {
     return [
@@ -133,7 +137,7 @@ export function createToastView(host) {
     // With a sheet over the line, Stop is under it with the rest, and there is
     // nothing on the line to keep clear of.
     const covered = sheetOver();
-    const places = placesOn({ ...at, stop: covered ? null : at.stop, under: at.under && !covered && alarm.classList.contains("hidden") });
+    const places = placesOn({ ...at, stop: covered ? null : at.stop, second: at.second && !covered, under: at.under && !covered && alarm.classList.contains("hidden") });
     for (const [i, { over, to, least, stop, from = at.from + GAP }] of places.entries()) {
       holder.style.left = `${from}px`;
       holder.style.width = `${to - from}px`;

@@ -317,7 +317,8 @@ A toast is in one place at every level: at the top of the screen, beside
 **▶**, in the place of the sound’s name, for four seconds, or seven with an
 undo. The name is back when it goes. It covers no other control, but on a
 phone, for its seconds: held upright it takes the rest of its line, the switch
-and **⋯**, and on its side, where the line holds the places, it stands just
+and **⋯** (on one under 350 px wide it takes the switch’s own line and nothing
+else), and on its side, where the line holds the places, it stands just
 under the line, over what is at the top of the level (**SHARE**, **KEEP** and
 **BACK** on PERFORM), and never over EVOLVE’s **PLAY** and **PICK**. **▶**
 stays in reach beside it, and so does **Stop** while something runs. A press

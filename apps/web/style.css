@@ -705,9 +705,10 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
   html:root { --header-h: 92px; } /* over the phone's own, below; token-exempt: two of the line's, 44 px from middle to middle */
   .header { flex-wrap: wrap; align-content: center; }
   .header > .depth { order: 1; flex: 1 0 100%; justify-content: center; }
-  /* A message may grow down over it, as over the line. */
-  .header[data-said] > .depth { opacity: 0; }
-  .header[data-over] > .depth button { pointer-events: none; }
+  /* A message has that line, over the switch: beside ▶ there is no room for
+     both Stop and what it offers. Over a sheet it has the first. */
+  html .toasts { --stands: second; min-height: calc(var(--header-h) - var(--reach)); }
+  html .toasts[data-said="under"] { top: var(--reach); padding: 2px 0; }
   .foot { --words: 7px; } /* token-exempt: as above */
 }
 
@@ -4771,7 +4772,8 @@ html:not(.engineer) .dn-sig { display: none; }
    the toasts are in it then (toast-view.js). */
 body.bank-open .toasts, :is(.warm, .cmdk):not(.hidden) ~ .toasts, html.xl-on .toasts { z-index: 62; }
 /* A phone on its side: just under the line, nothing on it covered, its words as
-   wide as they are. */
+   wide as they are. (On a line of two rows, on the second: `--stands` at the
+   header.) */
 .toasts[data-said="under"] { top: var(--header-h); min-height: 0; padding: 0; }
 .toast {
   position: relative;
@@ -4810,7 +4812,7 @@ body.bank-open .toasts, :is(.warm, .cmdk):not(.hidden) ~ .toasts, html.xl-on .to
 .toast.tight > .toast-undo { position: absolute; right: var(--s1); top: 3px; min-width: 56px; max-width: 78px; height: 34px; margin: 0; padding: 0 var(--s1); letter-spacing: 0.05em; white-space: normal; text-align: center; text-wrap: balance; }
 .toast.tight:has(> .toast-undo) .toast-msg::before, .toast.round .toast-msg::before { content: ""; float: right; width: 78px; height: 18px; }
 .toast.round.tight .toast-msg::before { width: calc(var(--beside) - var(--s3)); }
-.toasts[data-said="line"] .toast-stack { display: none; } /* there is no room for it */
+.toasts[data-said="line"] .toast-stack, .toast.tight:has(> .toast-undo) > .toast-stack { display: none; } /* there is no room for it: it would be on the action */
 
 /* The line under a toast. ▶ is a button of its own while the capsule it starts
    is under one, and so is Stop at the end of what runs; with the toast's words
