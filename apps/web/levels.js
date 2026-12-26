@@ -222,16 +222,10 @@ export const PINCH_IN = 1.3;
 export const PINCH_OUT = 0.77;
 
 /** A pinch at `ratio` (the fingers' distance over where they started): the
- *  way to move once it has gone far enough, and otherwise which way it
- *  leans and how far (0..1), for what shows where it would go. */
+ *  way to move once it has gone far enough, "in" or "out", else null. */
 export function pinchStep(ratio) {
-  if (!Number.isFinite(ratio) || ratio <= 0) return { dir: null, lean: null };
-  if (ratio > PINCH_IN) return { dir: "in", lean: null };
-  if (ratio < PINCH_OUT) return { dir: "out", lean: null };
-  const lean = ratio >= 1
-    ? { dir: "in", t: Math.min(1, (ratio - 1) / (PINCH_IN - 1)) }
-    : { dir: "out", t: Math.min(1, (1 - ratio) / (1 - PINCH_OUT)) };
-  return { dir: null, lean };
+  if (!Number.isFinite(ratio) || ratio <= 0) return null;
+  return ratio > PINCH_IN ? "in" : ratio < PINCH_OUT ? "out" : null;
 }
 
 /** A pinch's second finger comes within this of its first, in ms, and before
