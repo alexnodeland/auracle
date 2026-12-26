@@ -55,7 +55,7 @@ test.describe("with a mouse and the keyboard", () => {
     await page.mouse.move(from, y);
     await page.mouse.down();
     await page.mouse.move(from + 10, y);
-    await page.mouse.move(from + 10 + 0.4 * (box.width - 90), y + 60, { steps: 6 });
+    await page.mouse.move(from + 4 + 0.4 * (box.width - 90), y + 60, { steps: 6 });
     await expect(says(blend), "off it, still under the hand").toHaveAttribute("aria-valuetext", "40%");
     expect(await drawn(blend)).toBeCloseTo(0.4, 1);
     await page.mouse.up();

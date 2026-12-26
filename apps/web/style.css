@@ -5676,30 +5676,17 @@ input[type="range"]::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .pf-offer[data-moment="taken"] { background: var(--phos-a-24); }
 }
-/* Blend: under the two faces, from the sound in hand to B, while B holds an
-   offer. */
-.pf-blend-slot { position: absolute; left: 50%; bottom: var(--s3); transform: translateX(-50%); width: min(360px, 80%); display: none; z-index: 2; }
-.pf-blend-slot.on { display: block; }
-.pf-well:not([data-mode="face"]) .pf-blend-slot { display: none; }
-.pf-blend {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "l in r" "v v v";
-  align-items: center;
-  gap: 2px var(--s2);
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--silk-dim);
-}
-.pf-blend-l { grid-area: l; color: var(--phos-a-dim); }
-.pf-blend-r { grid-area: r; color: var(--phos-b); }
-.pf-blend-in { grid-area: in; width: 100%; accent-color: var(--phos-b); }
-.pf-blend-in:focus-visible { outline: 2px solid var(--phos-a); outline-offset: 2px; }
-.pf-blend-v { grid-area: v; text-align: center; letter-spacing: 0; text-transform: none; font-size: var(--t-value); color: var(--phos-b-dim); }
+/* The switch between the two (blend.js, drawn by parts.css), in a band of its
+   own under them. Its room is the well's whether it is there or not, so
+   nothing moves as an offer comes or goes. */
+.pf-blend-slot { display: grid; justify-items: center; pointer-events: none; }
+.pf-well > .pf-blend-slot { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s3); z-index: 3; }
+.pf-blend-slot > .blend { pointer-events: auto; }
+/* Each face is as bright as its share of what is heard (perform.js), and goes
+   there with the thumb. */
+.pf-faces > .pf-face, .pf-offer > .pf-face { transition: opacity var(--d-state); }
 /* The live trace, small in the well's top left (the corner the buttons
-   leave free): clear of B and of Blend, so it stays while you compare. The
+   leave free): clear of B and of the switch, so it stays while you compare. The
    XY pad and How it works cover the well, and it gives way to them. Shown
    only while something sounds (perform.js `drawScope`): at rest its flat
    line read as a stray rule or a progress bar (#520). */
@@ -5865,10 +5852,10 @@ input[type="range"]::-moz-range-thumb {
 .pf-touch-n { flex-basis: 100%; color: var(--phos-a-dim); }
 
 /* The pad row: Wander, ringed in amber (the model's walk; a tap freezes
-   it), then OFFER, PEEK, TAKE and PASS. */
+   it), then OFFER, TAKE and PASS. */
 .pf-pads {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-columns: 160px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.95fr);
   align-items: center;
   gap: var(--s1) var(--s2);
 }
@@ -5881,7 +5868,7 @@ input[type="range"]::-moz-range-thumb {
   .pf-knob:not(.search):not(.pending):hover .pf-k-half:not(.closed) { stroke: var(--silk-dim); }
 }
 /* What OFFER's press does beyond its name (NEXT · passes on B), or what the
-   pads waiting on it wait for (OFFER · then peek, take or pass), on a line
+   pads waiting on it wait for (OFFER · then take or pass), on a line
    of its own under the row, from OFFER's left edge (perform.js `padHint`).
    In the pad it took two to four lines, and OFFER stood twice the height of
    its neighbours (#520); here every pad is one line, the same height, and
@@ -5920,10 +5907,10 @@ input[type="range"]::-moz-range-thumb {
 .pf-wander.held .pf-k-half { stroke: var(--phos-b); }
 .pf-wander.held svg { filter: drop-shadow(0 0 6px var(--phos-b-45)); }
 .pf-knob.held .pf-k-sub { color: var(--phos-b); }
-/* Narrower, the row takes two lines: Wander across the first, the four pads
+/* Narrower, the row takes two lines: Wander across the first, the three pads
    under it (the same order). */
 @media (max-width: 1360px) {
-  .pf-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--s1); }
+  .pf-pads { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s1); }
   .pf-pads .pf-wander { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; grid-template-columns: 36px auto minmax(0, 1fr); grid-template-areas: "dial name line"; }
   .pf-pad-hint { grid-column: 1 / -1; }
   .pf-wander svg { max-width: 36px; }
@@ -6050,6 +6037,8 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1.5;
 }
 .pf-why-body.hidden { display: none; }
+/* …its last lines over the switch while there is one. */
+.pf-well.offered .pf-why-body { bottom: calc(var(--s3) + var(--ctl) + var(--s2)); }
 .pf-why-body b { color: var(--silk); font-weight: 600; }
 .pf-why-x { position: absolute; top: var(--s3); left: var(--s3); }
 
@@ -6354,7 +6343,9 @@ html.st-on .alarm { z-index: 97; }
 /* ---------- PERFORM: the XY pad, a mode of the well ---------- */
 /* Its axis pickers along the well's top edge (clear of the corner's two
    buttons), the field filling the rest, the end words at its edges. */
-.pf-xy { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); }
+/* The band the switch stands in is left under the field, an offer up or not:
+   the field never changes size under a finger. */
+.pf-xy { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s3) calc(var(--s3) + var(--ctl) + var(--s2)); }
 .pf-xy.hidden { display: none; }
 .pf-xy-head { display: flex; align-items: center; gap: var(--s2); min-height: 30px; padding-right: calc(2 * var(--s7) + var(--s5)); color: var(--silk-dim); font-size: var(--t-label); }
 .pf-xy-field {
@@ -8672,7 +8663,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    one line; its state is its ring's (lit while frozen), and its words are
    its aria-valuetext. */
 @media (max-width: 700px) and (min-height: 501px) {
-  .pf-pads { grid-template-columns: auto repeat(4, minmax(0, 1fr)); column-gap: var(--s1); }
+  .pf-pads { grid-template-columns: auto repeat(3, minmax(0, 1fr)); column-gap: var(--s1); }
   .pf-pads .pf-wander { grid-column: auto; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; }
   .pf-pads .pf-wander svg { width: 40px; height: 40px; max-width: none; }
   .pf-pads .pf-wander :is(.pf-k-line, .pf-k-ends) { display: none; }
@@ -8948,6 +8939,18 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    controls; a taller one keeps the name and the well over them. */
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 799px) {
   body.keys-open .view.perform .pf-left { display: none; }
+  /* The switch stands over the pads then (perform.js `standSwitch`), beside
+     WANDER, which is as tall as the two rows. Its row is there with no offer
+     too: nothing moves as one comes or goes. */
+  body.keys-open .pf-pads { grid-template-rows: var(--ctl) auto; row-gap: var(--s2); }
+  body.keys-open .pf-pads .pf-wander { grid-row: 1 / span 2; }
+  body.keys-open .pf-pads > .btn { grid-row: 2; }
+  .pf-pads > .pf-blend-slot { grid-area: 1 / 2 / auto / -1; }
+}
+/* Under 600 px tall the controls make the room for it. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 599px) {
+  body.keys-open .pf-deck { row-gap: 2px; }
+  body.keys-open .pf-deck .pf-knob svg { width: 32px; height: 32px; }
 }
 @media (max-width: 700px) and (min-height: 800px) {
   body.keys-open .view.perform .pf-left { flex: 1 1 0; min-height: 0; }
@@ -9306,21 +9309,21 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 }
 /* B in a short well (#520): its label stood under XY (at 33% of a box 38 px
    tall it rose above the box, into the corner), and its words ran down
-   under BLEND. On a phone B's words are what changed, on one line (the
+   under the switch. On a phone B's words are what changed, on one line (the
    whole, with where it grew from, in B's title): the rest ran four lines in
    a column a third of the screen wide. Where the faces stand on a phone or
    a touch screen, whose corner buttons are a finger's size, is below. */
 .pf-offer-label, .pf-ghost-label { top: max(calc(33% - var(--s5)), 0px); }
 @media (pointer: coarse) { .pf-well { --pf-corner-h: 44px; } }
 /* B's words start under its floor (82%) and end at its box's foot, above
-   BLEND: words longer than that room rise over the floor rather than run
-   down under BLEND (they did at 1280 px, five lines in a column 165 px
+   the switch: words longer than that room rise over the floor rather than run
+   down under it (they did at 1280 px, five lines in a column 165 px
    wide). In a column under 200 px (a laptop's, a tablet's) what changed is
    one line and where it grew from and how to hear it are set at the
    label's size, and in a well under 486 px wide (where B's column is under
    200) the two faces stand two of those lines higher, B's words running
    down into that band: so all of them are said, under B's floor, above
-   BLEND (#520: at 1280 x 800 and 1024 x 768 the second line rose four and
+   the switch (#520: at 1280 x 800 and 1024 x 768 the second line rose four and
    five lines over B's face). Three lines higher in a well under 400 px tall
    on a touch screen, whose corner takes 16 px more (1024 x 768, the keys on
    two lines). */
@@ -9366,7 +9369,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); }
 }
 /* On a phone (#520, #526) the well is short, and what stands in it keeps to
-   places of its own, B there or not: the faces' height and floor, BLEND's
+   places of its own, B there or not: the faces' height and floor, the switch's
    band under them, and the corner, a column at the right. So when B fills
    or empties the sound in hand's face makes room beside it and neither
    shrinks nor drops: the two stood under the corner's row, 36 px lower, and
@@ -9388,7 +9391,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-offer-label, .pf-ghost-label { letter-spacing: 0.02em; }
   @container pf-well (max-height: 239px) {
     .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s3); right: var(--pf-beside); }
-    .pf-well .pf-blend-slot { left: var(--s4); right: var(--pf-beside); width: auto; transform: none; }
     /* The live trace under the corner: the faces stand where it was. */
     .pf-scope { left: auto; right: var(--s3); top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); width: var(--pf-corner-w); height: 24px; }
     /* What changed is one line (above), and may run past B's column on
@@ -9405,24 +9407,34 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-offer.ready .pf-offer-line { justify-self: end; min-width: calc(50% - var(--s4) / 2); max-width: 100%; }
   }
   /* Under 160 px (a phone upright under 760 px, a phone on its side with the
-     guide pill up in a browser's bars) BLEND
-     is one row, its value left out (the slider says it); and that an offer
-     is growing is said under B's label: centred on the box, on two or three
-     lines, it ran into it. */
+     guide pill up in a browser's bars) the
+     faces, the corner and the switch stand closer to the well's edges; and
+     that an offer is growing is said under B's label: centred on the box, on
+     two or three lines, it ran into it. */
   @container pf-well (max-height: 159px) {
-    .pf-well .pf-faces, .pf-well.offered .pf-faces { bottom: calc(var(--s1) + var(--s5)); }
-    .pf-well .pf-blend-slot { bottom: var(--s1); }
-    .pf-well .pf-blend-v { display: none; }
-    /* …the trace at the well's foot, beside BLEND, clear of B's words. */
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { bottom: calc(var(--s2) + var(--ctl)); }
+    .pf-well > .pf-blend-slot { bottom: var(--s1); }
+    .pf-well .pf-corner { top: var(--s2); }
+    .pf-xy { gap: var(--s1); padding: var(--s2) var(--s2) calc(var(--s2) + var(--ctl)); }
+    .pf-well.offered .pf-why-body { bottom: calc(var(--s2) + var(--ctl)); }
+    /* …the trace at the well's foot, clear of B's words. */
     .pf-scope { top: auto; bottom: var(--s1); }
     .pf-offer:not(.ready) .pf-offer-body { top: calc(max(33% - var(--s5), 0px) + var(--s4)); transform: none; }
   }
-  /* Under 110 (with the guide pill up) the faces and the corner stand
+  /* Under 120 (with the guide pill up) the faces and the corner stand
      closer to the well's top, and what changed is off the screen too, kept
-     for a screen reader: B's floor has no room under it for a line. */
-  @container pf-well (max-height: 109px) {
-    .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s1); }
-    .pf-well .pf-corner { top: var(--s2); }
+     for a screen reader: B's floor has no room under it for a line clear of
+     the corner. */
+  @container pf-well (max-height: 119px) {
+    .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s1); bottom: calc(var(--s1) + var(--s5)); }
+    /* …and the switch stands beside the corner, not under it. */
+    .pf-well > .pf-blend-slot { right: var(--pf-beside); }
+    /* In XY it is beside the pad, and How it works is read between its × and
+       the corner: there is no room for one over the other. */
+    .pf-xy { padding-bottom: var(--s1); }
+    .pf-xy-field { margin-right: 55%; }
+    .pf-well[data-mode="xy"] > .pf-blend-slot { left: 46%; right: var(--s2); }
+    .pf-well .pf-why-body { padding: var(--s2) var(--pf-beside) 0 calc(var(--s7) + var(--s1)); }
     .pf-offer.ready .pf-offer-body { inset: 0 auto auto 0; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   /* Under 80 (360 x 640, the pill up) B's label stands beside its face: over
@@ -9433,8 +9445,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   }
 }
 /* On a phone on its side the guide pill is 44 px tall and stands 12 px off
-   the stage's foot: the well ends above it, BLEND with it (the pill stood
-   over the well's last 8 px, and over the edge of BLEND's row). */
+   the stage's foot: the well ends above it, the switch with it (the pill
+   stood over the well's last 8 px). */
 @media (max-height: 500px) and (max-width: 999px) {
   body :where(.stage):has(> #guide:not(.hidden)) .view.perform .pf-left { padding-bottom: calc(var(--s7) + var(--s4)); }
 }
@@ -9541,8 +9553,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    as on a phone held upright: on a row of its own it put the pads 12 px
    under the keys at 844 x 390, with no way to them. */
 @media (max-height: 500px) and (max-width: 999px) {
-  body.keys-open .pf-pads { grid-template-columns: auto repeat(4, minmax(0, 1fr)); }
-  body.keys-open .pf-pads .pf-wander { grid-column: auto; grid-row: auto; margin-right: var(--s2); }
+  /* The switch is among them, where the two faces are not shown: its room is
+     kept with no offer up. */
+  body.keys-open .pf-pads { grid-template-columns: auto minmax(0, 1fr) minmax(0, 2.4fr) repeat(2, minmax(0, 1fr)); }
+  body.keys-open .pf-pads > .btn { grid-row: 1; }
+  body.keys-open .pf-pads > [data-pad="take"] { grid-column: 4; }
+  .pf-pads > .pf-blend-slot { grid-area: 1 / 3; }
+  .pf-pads > .pf-blend-slot > .blend { max-width: 300px; }
+  body.keys-open .pf-pads .pf-wander { grid-area: 1 / 1; margin-right: var(--s2); }
   body.keys-open .view.perform { padding-top: var(--s1); }
   /* The pill stands over the foot of the controls there, not of the well. */
   body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); }
@@ -9557,6 +9575,10 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .view.perform .pf-grid { flex: 1 0 auto; gap: var(--s1); }
   .view.perform .pf-left { flex: 1 0 auto; }
   .view.perform .pf-well { flex: 1 0 auto; min-height: 80px; }
+  /* The XY pad and How it works take what they need, and the rest is scrolled
+     to: in 80 px the pad was 12 px tall under its two axes. (Its basis, not
+     its least height, which Chromium's container queries read as 0.) */
+  .view.perform .pf-well:not([data-mode="face"]) { flex-basis: 160px; }
   .view.perform .pf-right { overflow: visible; }
   body.keys-open .view.perform .pf-right { flex: 1 0 auto; }
   /* Under the hood the well and the rows share the screen evenly, as on a

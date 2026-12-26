@@ -313,9 +313,9 @@ html.glass {
    lit, with the line under it that a pressed half has: at the left in green
    for yours, at the right in amber for the offer. Between them it says how
    much of the offer. --at is where it is, 0 to 1; --word is how wide the thumb
-   and each word are. */
+   and each word are, less in a narrow one, so there is room to slide. */
+.blend > *, .blend::before { --word: clamp(60px, 22cqi, 84px); }
 .blend {
-  --word: 84px;
   container-type: inline-size;
   position: relative;
   display: flex;

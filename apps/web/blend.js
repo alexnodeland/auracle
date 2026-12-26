@@ -68,7 +68,8 @@ export function createBlend(host) {
   let up = false; // there is an offer
   let press = null; // the pointer on it: which, from where, and what it has done
 
-  const level = () => (peek ? 1 : at);
+  // With no offer there is only yours, B held or not.
+  const level = () => (up && peek ? 1 : at);
 
   // ---------- drawn ----------
   // What has the keyboard and speaks is a browser's own slider, under the
@@ -146,7 +147,8 @@ export function createBlend(host) {
       if (it === null) return;
       if (!it) return void takeBack();
       press.sliding = true;
-      press.x = e.clientX;
+      // From where it became one, however far its first move went.
+      press.x += Math.sign(e.clientX - press.x) * (e.pointerType === "mouse" ? SLOP_PX : FINGER_SLOP_PX);
     }
     host.touched(true);
     const v = press.from + (e.clientX - press.x) / press.travel;

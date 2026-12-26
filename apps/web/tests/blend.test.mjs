@@ -121,10 +121,10 @@ test("a finger that wobbles 9 px as it taps still taps", (t) => {
 test("a drag takes the thumb from where it is, stops anywhere, and says how much", (t) => {
   const s = blend(t);
   s.down(at(0.1), { by: "touch" });
-  s.move(at(0.1) + 12, { by: "touch" }); // it is a slide: from here on
+  s.move(at(0.1) + 12, { by: "touch" }); // past 10 px it is a slide, from there
   assert.equal(s.it.el.classList.contains("sliding"), true);
   assert.equal(s.it.held, true);
-  s.move(at(0.1) + 12 + 0.4 * TRAVEL, { by: "touch" });
+  s.move(at(0.1) + 10 + 0.4 * TRAVEL, { by: "touch" });
   assert.deepEqual(s.says(), ["40%", "40%", "0.4", "between"]);
   s.up(at(0.5), { by: "touch" });
   assert.equal(s.it.level(), 0.4);
@@ -133,22 +133,30 @@ test("a drag takes the thumb from where it is, stops anywhere, and says how much
   // Taken up again by the thumb, it goes on from there.
   s.down(at(0.5), { by: "touch" });
   s.move(at(0.5) - 12, { by: "touch" });
-  s.move(at(0.5) - 12 - 0.1 * TRAVEL, { by: "touch" });
+  s.move(at(0.5) - 10 - 0.1 * TRAVEL, { by: "touch" });
   assert.equal(s.it.level(), 0.3);
+});
+
+test("a fast finger's first move takes the thumb with it", (t) => {
+  const s = blend(t);
+  s.down(at(0.1), { by: "touch" });
+  s.move(at(0.1) + 10 + 0.6 * TRAVEL, { by: "touch" });
+  assert.equal(s.it.level(), 0.6);
 });
 
 test("a drag that begins off the thumb goes on from the end it went to", (t) => {
   const s = blend(t);
   s.down(at(0.9), { by: "touch" });
   s.move(at(0.9) - 12, { by: "touch" });
-  s.move(at(0.9) - 12 - 0.3 * TRAVEL, { by: "touch" });
+  s.move(at(0.9) - 10 - 0.3 * TRAVEL, { by: "touch" });
   assert.equal(s.it.level(), 0.7);
 });
 
 test("a drag past an end stops there, and one just short of it is at it", (t) => {
   const s = blend(t);
-  const to = (part) => { s.down(LEFT + 20); s.move(LEFT + 30); s.move(LEFT + 30 + (part - s.it.level()) * TRAVEL); s.up(0); };
-  to(0.985);
+  s.down(LEFT + 20);
+  s.move(LEFT + 24 + 0.985 * TRAVEL);
+  s.up(0);
   assert.equal(s.it.level(), 1);
   s.tap(at(0.05));
   s.down(LEFT + 20);
@@ -263,6 +271,7 @@ test("B held since before an offer came plays it as it comes", (t) => {
   const s = blend(t, { offer: false });
   s.it.peek(true);
   assert.deepEqual(s.did.mix, []);
+  assert.equal(s.it.level(), 0, "with no offer there is only yours, and its face stays bright");
   s.it.came();
   assert.equal(s.last(), 1);
   s.it.peek(false);
