@@ -315,9 +315,10 @@ test("with no face for the sound you're playing, the levels move and nothing fli
     const t0 = await app.now();
     await goLevel(page, level);
     // From another place PATCH is two presses, and so two moves.
-    const m = (await app.marks("level-landed", { after: t0 })).at(-1);
+    const moves = (await app.marks("level-landed", { after: t0 })).map((m) => m.detail);
     // It moved (a move that plays says it landed), and carried nothing.
-    expect(m.detail).toMatchObject({ to: level, cut: false, flew: null });
+    expect(moves.at(-1)).toMatchObject({ to: level, cut: false });
+    expect(moves.map((m) => m.flew), `on the way to ${level}`).toEqual(moves.map(() => null));
   }
   await expect(page.locator(".zoom-face")).toHaveCount(0);
 });

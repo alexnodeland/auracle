@@ -18,12 +18,15 @@
 // - On a phone held upright (402 × 725, 375 × 547) the keys open over the foot:
 //   nothing in it moves, one spot opens and closes them, and a finger that
 //   strikes a low key and slides down onto a place plays on and goes nowhere.
-// - The bank's sheet and stage mode cover the bar.
+// - The bank's sheet and stage mode cover the bar, and on a small phone on its
+//   side (568 × 320) PATCH's catalog ends over it.
+// - A level key pressed with the keyboard on a half that then goes leaves it
+//   on the place it leads to.
 //
 // Where a press leads is shell_levels.spec.js's, the size of each and what a
 // finger has of it small_buttons.spec.js's, a second finger's press
 // second_finger.spec.js's, and what a job beside them does header.spec.js's.
-const { test, expect, goLevel, atLevel, landed, setKeys, stopOf, youAreAt, STOPS, STOP_NAMES } = require("./fixtures");
+const { test, expect, goLevel, atLevel, landed, openCatalog, setKeys, stopOf, youAreAt, STOPS, STOP_NAMES } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
 const { TOUCH, MOUSE } = require("./screens");
 
@@ -36,6 +39,11 @@ const SIZES = [
   { width: 820, height: 1106, touch: true, foot: true },
   { width: 1440, height: 900 },
 ];
+
+/** The ways the keys can stand, by the window's width: a phone's are put down
+ *  and up, a tablet's are always there. */
+const PHONES = [["down", (page) => setKeys(page, "down")], ["up", (page) => setKeys(page, "up")]];
+const KEYS = { 402: PHONES, 375: PHONES, 820: [["always up", landed]] };
 
 /** Every control of the level shown that takes the keyboard, given it, and
  *  where its middle then is: those that stand under the foot, or over it off
@@ -85,11 +93,14 @@ for (const { width, height } of SIZES.filter((s) => s.foot)) {
 
     test(`at ${width} × ${height} the keyboard is never on a control under the foot, at any level, the keys up or down`, async ({ page, app }) => {
       await app.boot();
-      for (const level of LEVELS) {
-        await goLevel(page, level);
-        const { took, under } = await page.evaluate(UNDER_THE_FOOT);
-        expect(took, `controls at ${level}`).toBeGreaterThan(0);
-        expect(under, `${level}, under the foot`).toEqual([]);
+      for (const [keys, stand] of KEYS[width]) {
+        await stand(page);
+        for (const level of LEVELS) {
+          await goLevel(page, level);
+          const { took, under } = await page.evaluate(UNDER_THE_FOOT);
+          expect(took, `controls at ${level}`).toBeGreaterThan(0);
+          expect(under, `${level}, under the foot, the keys ${keys}`).toEqual([]);
+        }
       }
     });
   });
@@ -163,8 +174,35 @@ test.describe("a phone, 402 × 725", () => {
   });
 });
 
+test.describe("a small phone on its side, 568 × 320", () => {
+  test.use({ ...TOUCH, viewport: { width: 568, height: 320 } });
+
+  test("Patch's catalog ends over the foot, its legend with it", async ({ page, app }) => {
+    await app.boot();
+    await goLevel(page, "patch");
+    await openCatalog(page);
+    const legend = page.locator(".nodebank .nb-legend"), foot = await page.locator("#foot").boundingBox();
+    await expect.poll(async () => {
+      await legend.evaluate((e) => e.scrollIntoView({ block: "end" }));
+      const b = await legend.boundingBox();
+      return b.y + b.height - foot.y;
+    }, "the legend's end, from the foot's top").toBeLessThanOrEqual(0);
+  });
+});
+
 test.describe("a desk, 1440 × 900", () => {
   test.use({ ...MOUSE, viewport: { width: 1440, height: 900 } });
+
+  test("a level key that takes away the half the keyboard is on leaves it on the place, not on the page", async ({ page, app }) => {
+    await app.boot();
+    for (const [level, key, place] of [["patch", "Alt+Digit2", "evolve"], ["learning", "Alt+Digit1", "perform"]]) {
+      await goLevel(page, level);
+      await landed(page);
+      await page.locator(`#depth .on button[data-level=${level}]`).focus();
+      await page.keyboard.press(key);
+      await expect(page.locator(`#places [data-place=${place}]`), `${key} from ${level}`).toBeFocused();
+    }
+  });
 
   test("a press on a place shows where you are by the next frame, and one that slides off it goes nowhere", async ({ page, app }) => {
     await app.boot();
