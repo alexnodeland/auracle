@@ -516,7 +516,7 @@ test("…'s film is the level's own, where it is published, and ⌘K's too", asy
   await withFilms(page);
   await app.boot();
   const film = page.locator("#film-row");
-  for (const [level, words, href] of [["perform", /^Watch PERFORM in depth\s*5:12/, /views\/perform\.html#film-view-perform$/], ["evolve", /^Watch EVOLVE in depth\s*4:40/, /views\/evolve\.html#film-view-evolve$/]]) {
+  for (const [level, words, href] of [["perform", /^Watch Perform in depth\s*5:12/, /views\/perform\.html#film-view-perform$/], ["evolve", /^Watch Evolve in depth\s*4:40/, /views\/evolve\.html#film-view-evolve$/]]) {
     await goLevel(page, level);
     await openMore(page);
     await expect(film).toBeVisible();
@@ -531,7 +531,7 @@ test("…'s film is the level's own, where it is published, and ⌘K's too", asy
   await goLevel(page, "taste");
   await openFind(page);
   await page.keyboard.type("in depth");
-  await expect(page.locator("#cmdk [role=option]").first()).toContainText("Watch TASTE in depth");
+  await expect(page.locator("#cmdk [role=option]").first()).toContainText("Watch Taste in depth");
 });
 
 test("no film's row in a film's own recording, nor before the films are published", async ({ page, app }) => {

@@ -278,7 +278,7 @@ test("the source's messages are read: the count of what is found holds", () => {
   const found = writtenMessages();
   // A reader that finds nothing would pass everything.
   assert.ok(found.length >= 150, `${found.length} messages read`);
-  assert.ok(found.some((m) => m.text === "Nothing to undo here. PATCH edits undo in PATCH."), "a plain note");
+  assert.ok(found.some((m) => m.text === "Nothing to undo here. Edits undo in Patch."), "a plain note");
   assert.ok(found.some((m) => m.text.startsWith("Picked Glass Pad over") || m.text.startsWith("Picked ")), "a pick's receipt");
   assert.ok(found.some((m) => m.file === "perform.js"));
   assert.ok(found.some((m) => m.file === "audio-in.js" || m.file === "takes.js" || m.file === "midi.js" || m.file === "booth.js"));
