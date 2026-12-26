@@ -10,7 +10,8 @@ for when you want to see inside.
 
 1. Make a few picks in [EVOLVE](./evolve.md). LEARNING fills in once the model
    first fits: at the sixth pick, or right after the warm start.
-2. Go to **LEARNING**: its stop at the top of the levels, or <kbd>⌥5</kbd>.
+2. Go to **LEARNING**: **Taste** in the bar, then **Learning** on the switch, or
+   <kbd>⌥3</kbd> twice.
 3. Choose a style, read what it weighs, and name it.
 
 The line under the title says what the model was fitted from (*From 18

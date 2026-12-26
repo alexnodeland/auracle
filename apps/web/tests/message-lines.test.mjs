@@ -11,8 +11,11 @@
 // the guess was held to the page on 239 messages (every one this file reads at
 // the time, with and without a button): it never said two lines or fewer where
 // the page took three, and said three twice where the page took two. The
-// approved wordings of #786 sit within 2% of the limit, so there is no margin
-// on top: kerning only makes the page's words narrower than the sum of their
+// approved wordings of #786 were written for 237 px, the room there was while
+// the bank's button stood on the line; at the foot (#782) it leaves 281.
+// There every message was counted again on the page: the guess was off by one
+// for two of 326, neither of them near three.
+// Kerning only makes the page's words narrower than the sum of their
 // characters.
 //
 // What a message's words are comes from where they are written:
@@ -49,7 +52,7 @@ const WIDE = 14;
 // The width of a toast's words at 375 px (`.toast-msg`), measured with a text
 // long enough to fill it, and what a button takes of the first two lines (the
 // float `.toast-msg::before` leaves for it is a little over a line high).
-const BOX = 237;
+const BOX = 281;
 const BUTTON = 78;
 // What stands in for a name the player or a file gives: a sound's, and a
 // module's (the shorter: its kind's).
@@ -267,20 +270,17 @@ const EXAMPLES = () => {
 // as it was, and reported with a suggestion. A message is shortened by the
 // approved wording, never by one written here.
 const LONG = [
-  { re: /^The generation that was breeding when you left has ended\./, why: "Every sound the trim retired was its own child (nothing older was replaced): no approved wording says that, so the sentence as it was, with its clause." },
-  { re: /^Kept .+\. [AB] was your edit, and you picked (it|[AB])\. It replaced .+ and /, why: "The approved wording with two or more sounds replaced (a keep that replaces one is two lines; a keep seldom replaces more): the clause pushes it to three." },
   { re: /^Kept .+ as new, and you picked the original \(it learns most from that\)\./, why: "A keep after a comparison that named no side (no letter to say): its words as they were; the approved wording needs the letter." },
-  { re: /^Generation \d\d, stopped: no new sounds, \d\d replaced\./, why: "The approved wording, for a two-digit generation with two-digit counts beside its button: three lines by the count." },
   { re: /^Generation \d+ stopped: \d+ (was|were) bred before it stopped, but (it matched|each matched) a sound already in the pool\./, why: "A stopped generation whose only children matched a sound in the pool: no approved wording; today's words fit two lines only for a generation that ran to its end." },
 ];
 
 export const all = () => [...writtenMessages(), ...EXAMPLES()];
 
 test("the page's own count agrees: an approved wording is two lines, a long one is not", () => {
-  assert.equal(linesOf("Generation 3: 4 new sounds, 4 replaced."), 2);
+  assert.equal(linesOf("Generation 3: 4 new sounds, 4 replaced."), 1);
   assert.equal(linesOf("Nothing to undo."), 1);
   assert.equal(linesOf("Your last session couldn’t be read. It’s kept here, and this one is new."), 2);
-  assert.equal(linesOf("Generation 3: 4 new sounds in the pool. It replaced the 4 lowest-rated sounds it could: Soft Wash, Tin Bell, Night Choir and Low Hum."), 4);
+  assert.equal(linesOf("Generation 3: 4 new sounds in the pool. It replaced the 4 lowest-rated sounds it could: Soft Wash, Tin Bell, Night Choir and Low Hum."), 3);
   // A button takes room from the first line.
   assert.ok(linesOf("Supersaw now feeds Filter. Noise › Filter is set aside.", { button: true }) >= linesOf("Supersaw now feeds Filter. Noise › Filter is set aside."));
 });

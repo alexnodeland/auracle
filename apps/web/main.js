@@ -314,10 +314,11 @@ const guide = createGuide({
 // anything else, as PERFORM's first step asks.
 guide.add({
   id: "patch-play", levels: ["patch"],
-  // On a phone the keybed is under KEYS (#134): the face at OUT comes first.
+  // On a phone the keybed is under Keys (#134): the face at OUT comes first.
   text: () => (window.matchMedia("(pointer: coarse)").matches
-    ? (getComputedStyle($("keys-toggle")).display !== "none" ? "Play it: tap the face at OUT, or KEYS and the keybed" : "Play it: tap the keybed, or the face at OUT")
+    ? (guide.keysSign() ? "Play it: tap the face at OUT, or Keys and the keybed" : "Play it: tap the keybed, or the face at OUT")
     : "Play it: press A, or the face at OUT"),
+  sign: () => (window.matchMedia("(pointer: coarse)").matches ? guide.keysSign() : null),
 });
 guide.add({
   id: "patch-knob", levels: ["patch"],
@@ -5357,7 +5358,7 @@ const SPACE_WAITS = "▶ waiting for the edit…";
 function paintLiveLabel() {
   const label = $("live-label");
   label.textContent = liveLabelText;
-  label.title = liveLabelText;
+  label.parentElement.title = liveLabelText;
   const waits = playOnSettle && currentView !== "patch";
   const sign = $("live-wait");
   const play = $("inhand-play");
@@ -5397,9 +5398,9 @@ function refreshInstruments({ later = false } = {}) {
 
 // ---------- the levels ----------
 // Where you are is the shell's (shell.js): it shows one level's section,
-// names it in the header, lights its stop on the rail, and remembers it.
+// and remembers it, and the bar (bar.js) shows its place and its half.
 // `showView` is the app's own way to move (after the warm start, PERFORM's
-// "show me the knob", booth mode); a rail stop or a level key is the
+// "show me the knob", booth mode); a place, a half or a level key is the
 // player's, and says so (`chosen`).
 function showView(name, opts) {
   return shell.show(name, opts);
@@ -6038,10 +6039,7 @@ async function bootPerform() {
     id: "zoom",
     text: () => (COARSE ? "Pinch to zoom out to TASTE, the sound among all sounds" : platformKeys("Press ⌥↑ to zoom out to TASTE, the sound among all sounds")),
   });
-  guide.add({
-    id: "model",
-    text: () => (COARSE ? "Hold MODEL to see what the model believes" : platformKeys("Hold ⌥ to see what the model believes")),
-  });
+  guide.add(shell.modelStep);
   bootExplain(); // on its own: PERFORM shows whether or not it comes
   // Booth attract's band lives in PERFORM's marquee row, over the first steps.
   if (perform.marquee) perform.marquee.append($("booth-attract"));
@@ -16802,7 +16800,7 @@ function showMenu(x, y, head, rows, place) {
   let mh = menu.offsetHeight;
   // The room it opens in: the window, or what `place` asks for inside it.
   // Opened from a module near the well's right edge, the structure menu ran
-  // on over the levels' rail beside the well (#530): it is held inside.
+  // on past the well (#530): it is held inside.
   const lx = Math.max(8, place?.within ? place.within.left + 4 : 8);
   const hx = Math.min(window.innerWidth - 8, place?.within ? place.within.right - 4 : Infinity);
   const left = hx - lx >= mw ? Math.max(lx, Math.min(x, hx - mw)) : Math.max(8, Math.min(x, window.innerWidth - mw - 8));
@@ -19930,10 +19928,10 @@ const NB_TOUR = [
   {
     // The bars are the model view's (hidden at rest), so the step points at
     // what brings them up, not at bars that are not there.
-    lit: () => $(COARSE ? "model-btn" : "more-btn"),
+    lit: () => $(shell.modelTip().at),
     title: "which way your taste leans",
-    body:
-      `Hold ${COARSE ? "<b>model</b>" : "<kbd>⌥</kbd>"}, and the bar on the right of a row is which way your taste leans on that module, with ` +
+    body: () =>
+      `${shell.modelTip().says}, and the bar on the right of a row is which way your taste leans on that module, with ` +
       `how unsure the model is. It is <b>a dash until there is evidence for it</b>, ` +
       `<b>hollow while it is still a guess</b> (the thin line, how far it could ` +
       `be off, crosses zero), and solid once it is sure. A short bar and ` +
@@ -19958,7 +19956,7 @@ function showNbTourStep() {
   }
   $("nbt-step").textContent = `${nbTourAt + 1} / ${NB_TOUR.length}`;
   $("nbt-title").textContent = step.title;
-  $("nbt-body").innerHTML = step.body;
+  $("nbt-body").innerHTML = typeof step.body === "function" ? step.body() : step.body;
   $("nbt-back").disabled = nbTourAt === 0;
   $("nbt-next").textContent = nbTourAt === NB_TOUR.length - 1 ? "got it" : "next";
   el.classList.remove("hidden");

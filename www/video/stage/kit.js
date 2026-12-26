@@ -759,8 +759,10 @@ export function face(parent, { x, y, w, h, name = null, src = null, kind = "well
 
 // ---- the app's screen and its chrome -----------------------------------------
 
-// The levels, out to in, as the cross at the stage's right edge stacks them
-// (index.html's `.rail`), with their icons and what each one is.
+// The levels, out to in, with their icons and what each one is, as the cross at
+// the stage's right edge stacked them in the app these films show. The app has
+// a header and a bar of three places since (RFC-012): the films take them on
+// when they are shot again.
 const LEVELS = {
   learning: { y: 410, d: "M7 18v-6 M12 18V6 M17 18v-8.5", what: "how it learns your taste" },
   taste: { y: 476, d: "M3 19h18 M3 16c4.5 0 4.5-11 9-11s4.5 11 9 11", what: "the sound among all sounds" },

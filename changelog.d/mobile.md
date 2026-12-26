@@ -5,24 +5,23 @@
   under 1000 px a notice asking for a wider one. Both are gone: a phone, a
   tablet held upright and a narrow window each get a layout of their own
   (`shell_phone.spec.js`, #134).
-- **On a phone held upright the levels are the bar along the bottom.** Each
-  stop is named under its icon (PATCH, PERFORM, TASTE, LEARNING, then EVOLVE
-  beside them), and a tap goes there. **KEYS** at the bar's end brings the
-  keys up over it, one octave across the screen with each key a finger wide,
-  and puts them away again.
-- **Under 1000 px the bank is a sheet.** The button of three lines, at the
-  start of the menu bar, opens it over the level, from the left, or on a phone from
-  the bottom with a handle to pull it down. A sound chosen in it opens and
-  the sheet goes; a tap beside it or <kbd>Esc</kbd> puts it away too.
+- **On a phone held upright the places stand along the bottom,** where a thumb
+  is: Perform, Evolve and Taste. The round button with a keybed on it, after
+  them, brings the keys up over them, one octave across the screen with each
+  key a finger wide, and puts them away from the same spot.
+- **Under 1000 px the bank is a sheet.** The button of three lines opens it
+  over the level, from the left, or on a phone from the bottom with a handle
+  to pull it down. A sound chosen in it opens and the sheet goes; a tap beside
+  it or <kbd>Esc</kbd> puts it away too.
 - **Each level is one column on a phone, and scrolls.** PERFORM's sound and
   well come first, then its controls, hood and pads; EVOLVE's cards keep
   **PLAY** and **PICK** under each name; PATCH's head stacks over the well;
-  nothing scrolls sideways. On a phone on its side the levels stay at the
-  right edge, with the keys' button under them.
+  nothing scrolls sideways. On a phone on its side the places and the keys'
+  button are on the line at the top.
 - **A phone prints no keys.** The keys beside buttons and the letters on the
   keybed are left off (a tablet keeps them, since it may have a keyboard).
   On a touch screen PERFORM's first step says to tap the keybed, or on a
-  phone to tap **KEYS** first.
+  phone to bring up the keys first.
 
 ### Changed: PERFORM says once what its amber controls and its waiting pads need
 

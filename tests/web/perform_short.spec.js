@@ -336,6 +336,8 @@ for (const { width, height, side } of [
 
     test(`KEEP and BACK are whole on the name's line, over neither a long name nor SHARE, and move neither, at ${width} × ${height}`, async ({ page, app }) => {
       await open(page, app);
+      // On its side a message stands over them for its seconds (#782).
+      await expect(page.locator("#toasts > *"), "the messages gone").toHaveCount(0, { timeout: 15_000 });
       expect(await movedBar(page), "what is wrong with KEEP and BACK").toEqual([]);
     });
   });

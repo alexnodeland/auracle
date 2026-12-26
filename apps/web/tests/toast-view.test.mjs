@@ -28,7 +28,7 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
   Object.assign(page, { defaultView: page.window, elementFromPoint: () => null });
   const header = page.el("header"), slot = page.el("job-slot", { cls: "hidden", in: header });
   const lane = page.el("toasts");
-  page.el("alarm");
+  page.el("alarm", { cls: "hidden" });
   const tag = page.el("model-tag");
   page.el("cmdk", { cls: "hidden" });
   const at = { booth, line, tall, measured: 0, read: 0 };
@@ -126,6 +126,21 @@ test("on a phone held upright a toast has the name's room, or the line to its en
   assert.deepEqual(over(PHONE_RUNS), [["job", 218, null], ["line", 363, 222]]);
 });
 
+test("on the narrowest of phones a toast has the switch's own row, whatever runs, and the line to its end over a sheet", (t) => {
+  const NARROWEST = { ...PHONE_RUNS, from: 48, left: 12, name: 203, slot: { left: 211, right: 263 }, stop: { left: 207, right: 263 }, next: 272, end: 308, height: 48, second: true };
+  assert.deepEqual(placesOn(NARROWEST), [{ over: "under", from: 12, to: 308, least: 296, tight: true }]);
+  // Its action at its end at 349 px too, where the row is wider than what is
+  // tight elsewhere: beside it on one line the words took three in Safari.
+  assert.deepEqual(placesOn({ ...NARROWEST, end: 337 }).map((p) => [p.to - p.from, p.tight]), [[325, true]]);
+  // Longer than it holds: it grows there, and goes nowhere else.
+  const v = setup(t, { line: NARROWEST, tall: () => 80 });
+  v.note("Picked Glass Pad over Round Swell.");
+  assert.deepEqual([v.stands(), v.lane.dataset.said, v.header.dataset.said], [[12, 308], "under", undefined]);
+  v.page.body.classList.add("bank-open");
+  v.page.changed();
+  assert.deepEqual([v.stands(), v.over().said], [[56, 308], "line"]);
+});
+
 test("the first place that holds a toast's words within the line's height has it; the last holds what none does", async (t) => {
   // 100 letters at 2 px a letter to a line, 20 px a line.
   const v = setup(t, { line: PHONE, tall: (w) => 20 * Math.ceil(800 / w) });
@@ -136,6 +151,37 @@ test("the first place that holds a toast's words within the line's height has it
   v.at.tall = () => 40;
   v.note("Opened Glass Pad.");
   assert.deepEqual([v.stands(), v.over().said], [[100, 275], "job"]);
+});
+
+/** A phone on its side, a generation running. */
+const SIDE = { from: 92, left: 56, name: 180, slot: { left: 188, right: 246 }, stop: { left: 188, right: 246 }, next: 254, end: 855, height: 46, narrow: true, under: true };
+
+test("on a phone on its side a toast stands under the line from the capsule's own edge, as wide as its words, and covers nothing on it", async (t) => {
+  const v = setup(t, { line: SIDE, tall: () => 60 });
+  const el = v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
+  const marks = () => [v.lane, v.header, v.page.getElementById("model-tag")].map((e) => ({ ...e.dataset }));
+  assert.deepEqual([v.stands(), v.lane.style["--least"]], [[56, 56 + 560], "0px"]);
+  assert.deepEqual(marks(), [{ said: "under" }, {}, {}]);
+  v.wait(HOLD_MS);
+  assert.deepEqual(marks(), [{ said: "under", over: "" }, {}, {}], "its presses are its own, and the line's are the line's");
+  // The strip a condition stands in is under the line too: a toast is on it then.
+  const alarm = v.page.getElementById("alarm");
+  alarm.classList.remove("hidden");
+  v.page.changed();
+  assert.equal(v.over().said, "line");
+  alarm.classList.add("hidden");
+  v.page.changed();
+  assert.deepEqual(marks()[1], {});
+  // Over the bank's sheet, which has its own controls there, it is on the line.
+  v.page.body.classList.add("bank-open");
+  v.page.changed();
+  assert.deepEqual([v.over().said, "round" in v.over()], ["line", false]);
+  v.page.body.classList.remove("bank-open");
+  v.page.changed();
+  v.dropToast(el);
+  await null;
+  assert.deepEqual(marks(), [{}, {}, {}]);
+  assert.deepEqual(placesOn({ ...SIDE, end: 400 }).map((p) => [p.from, p.to]), [[56, 400]], "a small one");
 });
 
 test("a toast is placed with one look at the line, and one at its own height only where there is another place", (t) => {
@@ -208,6 +254,16 @@ test("what runs coming or going under a toast places it again, and its action wa
   assert.deepEqual([v.stands(), el.classList.contains("fresh")], [[206, 392], true]);
   v.wait(HOLD_MS);
   assert.equal(el.classList.contains("fresh"), false);
+});
+
+test("a toast Stop stands on keeps its words clear of it however wide it is, and as it goes", (t) => {
+  // A wider phone, held upright: 400 px from ▶ to the line's end.
+  const v = setup(t, { line: { ...PHONE_RUNS, next: 400, end: 492 }, tall: () => 60 });
+  const el = v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
+  const shape = () => ["tight", "round"].filter((c) => el.classList.contains(c));
+  assert.deepEqual([v.stands(), shape()], [[100, 492], ["tight", "round"]]);
+  v.dropToast(el);
+  assert.deepEqual([v.over(), shape()], [{}, ["tight", "round"]]);
 });
 
 test("under the bank's sheet, ⌘K's list or a lesson Stop is out of reach, and a phone's toast has its room too", (t) => {

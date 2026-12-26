@@ -163,8 +163,10 @@ never lost to one.
 
 ## What the model thinks of each: hold ⌥
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and hold
-**MODEL** in the header, and the bank shows [the model view](./reading-the-model.md#the-model-view):
+Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
+hold **MODEL** in the header (on a phone held upright, or a small one on its side, tap **⋯**, then **The
+model view**), and the bank shows [the model
+view](./reading-the-model.md#the-model-view):
 
 - **A percentage** at each row’s end: the model’s guess, roughly how likely you
   are to pick this sound in a pair. Its tooltip adds the word for how sure that
@@ -179,10 +181,10 @@ Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and ho
   pool. **NEW** keeps its children in the order they were bred. A refit's new
   order waits while your pointer is over the bank, as the rows do.
 
-Let go and the bank is as it was. A tap on **MODEL** keeps the model view up
-until you tap it again or press <kbd>Esc</kbd>. The row’s actions still come
-when you point at it. A screen reader hears the guess in every row’s name, at
-rest too.
+Let go and the bank is as it was. A tap on **MODEL**, or **The model view** in
+**⋯**, keeps the model view up until you tap it again or press <kbd>Esc</kbd>.
+The row’s actions still come when you point at it. A screen reader hears the
+guess in every row’s name, at rest too.
 
 On a touch screen, a long press on a row shows the model view while your
 finger stays down, and opens nothing. A row's actions stay on it at rest,

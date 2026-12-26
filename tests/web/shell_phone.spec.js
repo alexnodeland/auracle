@@ -6,41 +6,41 @@
 // What this claims:
 //
 // - A phone held upright (390 × 844, and a small one, 360 × 640) boots, with
-//   no gate and no notice. The levels are the bar along the bottom (PERFORM,
-//   PATCH, TASTE, LEARNING, then EVOLVE and KEYS), each stop's name printed
-//   whole under its icon, and a tap on one goes there.
+//   no gate and no notice. The three places stand along the foot of the
+//   screen, between the bank's button and Keys, and the switch between a
+//   place's halves on the line at the top; each goes there.
 //   At every level nothing scrolls the page sideways, the level itself
-//   scrolls no wider than the screen, the header cuts nothing, and each of
-//   LEARNING's panels holds what it draws (its map ran over the two under it).
+//   scrolls no wider than the screen, the header and the foot cut nothing, and
+//   each of LEARNING's panels holds what it draws (its map ran over the two
+//   under it).
 // - The bank is a sheet there: BANK opens it (from the keyboard, the focus
 //   goes into its list), and the scrim, Esc and a sound chosen in it put it
 //   away, the sound chosen being the one in hand. Esc takes the sheet before
 //   what is behind it (PERFORM's XY pad stays up). ⌘K's "What are the three
 //   banks?" opens the sheet under its walkthrough.
-// - The keys are a drawer over the bar: KEYS opens it, one octave across
-//   the screen with each white key a finger wide (44 px), and KEYS closes
+// - The keys are a drawer over the foot: Keys opens it, one octave across
+//   the screen with each white key a finger wide (44 px), and Keys closes
 //   it. ⌘K's keybed settings open it under KEYS ⋯.
-// - BANK and KEYS show what they open by the next frame (budgets, 100 ms).
+// - BANK and Keys show what they open by the next frame (budgets, 100 ms).
 // - A tapped module in PATCH opens its sheet, and the tap presses nothing in
 //   the sheet it opened (its own click landed on the sheet once, and pressed
 //   whatever was under the finger: REMOVE MODULE, a MODE).
 // - Every field a finger types in is 16 px (402 × 725), so that Safari does
 //   not zoom the page into it.
 // - A tablet held upright (900 × 1180) gets the whole instrument with its
-//   keys bar and the cross at the stage's edge, and the bank a sheet from the
-//   left behind BANK. It keeps the keybed's letters, which a phone leaves off.
-// - On a touch tablet (820 × 1180, 1024 × 1366, 1180 × 820), whose cross
-//   has a finger's stops, each level is laid out beside the cross, its edge
-//   left of the cross's and nothing that is seen of it under a stop; and
-//   each of PERFORM's dials' two ends reads on one line, the palette's
-//   longest (steady · throbbing) included (#529). EVOLVE, TASTE and LEARNING
-//   print no key on one (820 × 1106), and a keyboard's N, ← and ⌥4 still work
-//   there; with a mouse (1440 × 900) they print every one.
+//   keys bar with the places over it, and the bank a sheet from the left behind
+//   BANK. It keeps the keybed's letters, which a phone leaves off.
+// - On a touch tablet (820 × 1180, 1024 × 1366, 1180 × 820) nothing that is
+//   seen of a level is under the bar, wherever it stands; and each of PERFORM's
+//   dials' two ends reads on one line, the palette's longest (steady ·
+//   throbbing) included (#529). EVOLVE, TASTE and LEARNING print no key on one
+//   (820 × 1106), and a keyboard's N, ← and ⌥3 still work there; with a mouse
+//   (1440 × 900) they print every one.
 // - With the keys up on a small phone on its side, or one with Safari's bars
 //   showing (667 × 375, 640 × 360, 874 × 330, 667 × 331, 568 × 320), every
-//   stop of the cross is 44 px, between the header and the drawer, over no
-//   other and clear of the level, and KEYS there still puts the keys away;
-//   and EVOLVE's PLAY and PICK are never under their wells.
+//   place, half and Keys answers a finger over 44 px, nothing of a level is
+//   under one, and Keys there still puts the keys away; and EVOLVE's PLAY and
+//   PICK are never under their wells.
 // - On a phone on its side the forecast after a pick (*it guessed …*) is whole
 //   on the screen with EVOLVE at its top, the receipt up, and its words move
 //   neither ANOTHER PAIR nor PICK (667 × 331, 874 × 330, 844 × 390, 568 × 320:
@@ -50,10 +50,11 @@
 //   whole, and it and STOP keep one size (402 × 725, 375 × 547, 320 × 568 and
 //   667 × 331). With type a quarter larger EVOLVE's foot stays inside the
 //   level at 568 × 320.
-// - A phone on its side (844 × 390): KEYS sits under the cross and opens the
+// - A phone on its side (844 × 390): Keys, on the line at the top, opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
-const { test, expect, goLevel, landed, setKeys, runCommand } = require("./fixtures");
+const { test, expect, goLevel, atLevel, STOPS, landed, setKeys, runCommand } = require("./fixtures");
+const { UNDER_A_FINGER } = require("./button_sizes");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
 const { generation, BAR_WORDS } = require("./evolve_page");
 
@@ -76,22 +77,26 @@ const pressToFrame = (page, id) => page.evaluate((id) => new Promise((done) => {
 
 /** What runs past the screen at the level shown: the page sideways, the
  *  level wider than itself, the header's row (it clips what does not fit),
- *  and a name in the bar along the bottom cut short. Empty when nothing. */
+ *  the foot's, and a place or a half whose word is cut. Empty when nothing. */
 const PAST_THE_EDGE = () => {
   const out = [];
   const doc = document.documentElement;
   if (doc.scrollWidth > window.innerWidth) out.push(`the page scrolls sideways: ${doc.scrollWidth} in ${window.innerWidth}`);
   const view = document.querySelector("section.view.on");
   if (view.scrollWidth > view.clientWidth + 1) out.push(`${view.id} is ${view.scrollWidth} wide in ${view.clientWidth}`);
-  const bar = document.getElementById("header");
-  if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the header holds ${bar.scrollWidth} in ${bar.clientWidth}`);
+  for (const bar of [document.getElementById("header"), document.getElementById("foot")]) {
+    if (bar.scrollWidth > bar.clientWidth + 1) out.push(`the ${bar.id} holds ${bar.scrollWidth} in ${bar.clientWidth}`);
+  }
   // A panel holds what it draws: LEARNING's map once ran over the two
   // panels under it, its own squeezed to the screen's height.
   for (const panel of view.querySelectorAll(".md-panel")) {
     if (panel.offsetParent && panel.scrollHeight > panel.clientHeight + 1) out.push(`${panel.className} draws ${panel.scrollHeight} in ${panel.clientHeight}`);
   }
-  for (const rl of document.querySelectorAll("#rail .rl")) {
-    if (rl.offsetParent && rl.scrollWidth > rl.clientWidth + 1) out.push(`"${rl.textContent}" is cut: ${rl.scrollWidth} in ${rl.clientWidth}`);
+  for (const b of document.querySelectorAll("#places button, #depth .on button")) {
+    const word = document.createRange();
+    word.selectNodeContents(b);
+    const [w, r] = [word.getBoundingClientRect(), b.getBoundingClientRect()];
+    if (w.left < r.left || w.right > r.right) out.push(`"${b.textContent}" is ${Math.round(w.width)} px in ${Math.round(r.width)}`);
   }
   return out;
 };
@@ -100,25 +105,20 @@ for (const [width, height] of [[390, 844], [360, 640]]) {
   test.describe(`a phone held upright, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
-    test(`a phone boots with no gate, the levels are the bar along the bottom, and each level fits ${width} px`, async ({ page, app }) => {
+    test(`a phone boots with no gate, the places stand along its foot, and each level fits ${width} px`, async ({ page, app }) => {
       await app.boot();
       // No gate and no notice: the engine started, and nothing stands over it.
       await expect(page.locator("#handheld, #narrow-gate")).toHaveCount(0);
-      const rail = page.locator("#rail");
-      const box = await rail.boundingBox();
-      expect(box.width, "the bar runs the screen's width").toBe(width);
-      expect(box.y + box.height, "the bar sits on the screen's bottom edge").toBe(height);
-      // Left to right: PERFORM, PATCH, TASTE, LEARNING, then EVOLVE beside
-      // them, then KEYS.
-      const order = await page.evaluate(() =>
-        [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")]
-          .map((b) => [b.dataset.level || "keys", b.getBoundingClientRect().left])
-          .sort((a, b) => a[1] - b[1])
-          .map(([name]) => name));
-      expect(order).toEqual(["perform", "patch", "taste", "learning", "evolve", "keys"]);
+      const box = await page.locator("#foot").boundingBox();
+      expect(box.width, "the foot runs the screen's width").toBe(width);
+      expect(box.y + box.height, "it stands on the screen's bottom edge").toBe(height);
+      // Left to right: the sounds, the three places, the keys.
+      const order = await page.locator("#foot button").evaluateAll((all) => all
+        .map((b) => [b.dataset.place || b.id, b.getBoundingClientRect().left])
+        .sort((a, b) => a[1] - b[1])
+        .map(([name]) => name));
+      expect(order).toEqual(["bank-btn", "perform", "evolve", "taste", "keys-toggle"]);
       for (const level of LEVELS) {
-        const stop = page.locator(`.rail-stop[data-level="${level}"]`);
-        await expect(stop.locator(".rl")).toBeVisible();
         await goLevel(page, level);
         await expect(page.locator("body")).toHaveAttribute("data-level", level);
         await expect.poll(() => page.evaluate(PAST_THE_EDGE), `what runs past the screen at ${level}`).toEqual([]);
@@ -202,18 +202,17 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
     await expect(body, "the sheet up for the rename").toHaveClass(/\bbank-open\b/);
   });
 
-  test("the keys are a drawer over the bar: KEYS opens one octave across the screen, a finger wide a key, and closes it", async ({ page, app }) => {
+  test("the keys are a drawer over the foot: Keys opens one octave across the screen, a finger wide a key, and closes it", async ({ page, app }) => {
     await app.boot();
     const keys = page.locator("#keybar");
     const toggle = page.locator("#keys-toggle");
     await expect(keys).toBeHidden();
-    app.budget("KEYS: the press → the keys' drawer drawn", await pressToFrame(page, "keys-toggle"), 100);
+    app.budget("Keys: the press → the keys' drawer drawn", await pressToFrame(page, "keys-toggle"), 100);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(keys).toBeVisible();
-    // The drawer stands over the bar, never under it.
+    // The drawer stands over the foot, and neither covers the other.
     const k = await keys.boundingBox();
-    const r = await page.locator("#rail").boundingBox();
-    expect(k.y + k.height).toBeLessThanOrEqual(r.y + 1);
+    expect(k.y + k.height).toBeLessThanOrEqual((await page.locator("#foot").boundingBox()).y + 1);
     const whites = page.locator("#piano .pkey");
     await expect(whites).toHaveCount(8);
     // A finger's 44 px, the keybed edge to edge (#518: 42 px at 360 inside
@@ -288,13 +287,15 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
 test.describe("a tablet held upright, 900 × 1180", () => {
   test.use({ ...PHONE, viewport: { width: 900, height: 1180 } });
 
-  test("a tablet gets the whole instrument: the keys bar, the cross at the stage's edge, and the bank a sheet from the left", async ({ page, app }) => {
+  test("a tablet gets the whole instrument: the keys bar with the places over it, and the bank a sheet from the left", async ({ page, app }) => {
     await app.boot();
     await expect(page.locator("#keybar")).toBeVisible();
     // A tablet keeps the keybed's letters: it may have a keyboard.
     expect(await letterInk(page), "a key's letter on a tablet").not.toBe(CLEAR);
     await expect(page.locator("#keys-toggle")).toBeHidden();
-    await expect(page.locator(".rail-stop .rl").first()).toBeHidden();
+    const [bar, keys] = [await page.locator(STOPS).boundingBox(), await page.locator("#keybar").boundingBox()];
+    expect(bar.y + bar.height, "the places, over the keys").toBeLessThanOrEqual(keys.y);
+    expect(Math.abs(bar.x + bar.width / 2 - 900 / 2), "in the middle").toBeLessThanOrEqual(1);
     const bank = page.locator("#bank");
     await expect(bank).toBeHidden();
     await page.locator("#bank-btn").click();
@@ -325,20 +326,18 @@ test.describe("a phone, 402 × 725", () => {
   });
 });
 
-/** Where a level's content runs under the cross: each stop of it and each
- *  thing in the level shown (a control, a heading, a dial's words, a card or
- *  a panel) whose boxes meet, and how the level's right edge stands to the
- *  cross's left one. A thing's box is what is seen of it: a patch wider than
- *  its frame runs on past the frame's edge, which clips it, and a ▶ out
- *  there is under nothing. */
-const UNDER_THE_CROSS = () => {
-  const rail = document.getElementById("rail").getBoundingClientRect();
+/** What of the level shown is under the bar: each of its places, halves and
+ *  Keys, against each thing in the level (a control, a heading, a dial's words,
+ *  a card or a panel) whose boxes meet. A thing's box is what is seen of it: a
+ *  patch wider than its frame runs on past the frame's edge, which clips it,
+ *  and a ▶ out there is under nothing. */
+const UNDER_THE_BAR = () => {
   const view = document.querySelector("section.view.on");
-  const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].filter((s) => s.getClientRects().length).map((s) => [s.dataset.level || "keys", s.getBoundingClientRect()]);
+  const stops = [...document.querySelectorAll("#places button, #depth .on button, #keys-toggle")].filter((s) => s.getClientRects().length).map((s) => [s.textContent.trim() || "Keys", s.getBoundingClientRect()]);
   const under = [];
   const seen = (el) => {
     let { left, top, right, bottom } = el.getBoundingClientRect();
-    for (let p = el.parentElement; p && view.contains(p); p = p.parentElement) {
+    for (let p = el.parentElement; p; p = p.parentElement) {
       if (getComputedStyle(p).overflow === "visible") continue;
       const c = p.getBoundingClientRect();
       left = Math.max(left, c.left);
@@ -352,10 +351,10 @@ const UNDER_THE_CROSS = () => {
     const b = seen(el);
     if (b.right <= b.left || b.bottom <= b.top) continue;
     for (const [level, s] of stops) {
-      if (b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top) under.push(`${el.id || el.className} under ${level}'s stop`);
+      if (b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top) under.push(`${el.id || el.className} under ${level}`);
     }
   }
-  return { clear: view.getBoundingClientRect().right <= rail.left, under };
+  return under;
 };
 
 /** How many lines each of PERFORM's dials' two ends take ("dark · bright"),
@@ -385,14 +384,14 @@ test.describe("a touch tablet in Safari, 820 × 1106", () => {
     await app.boot();
     await goLevel(page, "evolve");
     await landed(page);
-    // EVOLVE's small map said ⌥4 among its sounds, and its buttons 1, ←, 2,
+    // EVOLVE's small map said its key among its sounds, and its buttons 1, ←, 2,
     // → and N, with no keyboard to press them on.
     await expect(page.locator("#ev-map .ev-map-cap")).toBeVisible();
     const kbd = page.locator(":is(#view-evolve, #view-taste, #view-learning) kbd");
     expect(await kbd.count(), "the keys the levels print with a mouse").toBeGreaterThanOrEqual(7);
     expect(await kbd.evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== "none").map((e) => e.textContent))).toEqual([]);
     // A keyboard connected to it works them all the same: N deals another
-    // pair, ← picks A, ⌥4 goes to TASTE.
+    // pair, ← picks A, ⌥3 goes to TASTE.
     const choose = page.locator("#choose-a");
     await app.engine((timeout) => expect(choose).toBeEnabled({ timeout }), { ms: 30_000 });
     const pair = async () => (await page.locator("#name-a, #name-b").allTextContents()).join(" or ");
@@ -402,8 +401,8 @@ test.describe("a touch tablet in Safari, 820 × 1106", () => {
     await app.engine((timeout) => expect(choose).toBeEnabled({ timeout }), { ms: 30_000 });
     await page.keyboard.press("ArrowLeft");
     await expect(page.locator("#toasts .toast:not(.out)", { hasText: /^Picked .+ over .+/ })).toBeVisible();
-    await page.keyboard.press("Alt+4");
-    await expect(page.locator('.rail-stop[data-level="taste"]')).toHaveAttribute("aria-current", "location");
+    await page.keyboard.press("Alt+3");
+    await atLevel(page, "taste");
   });
 });
 
@@ -415,7 +414,7 @@ test.describe("a window with a mouse, 1440 × 900", () => {
     await app.boot();
     const kbd = page.locator(":is(#view-evolve, #view-taste, #view-learning) kbd");
     expect(await kbd.evaluateAll((els) => els.filter((e) => getComputedStyle(e).display === "none").map((e) => e.textContent)), "keys left off").toEqual([]);
-    await expect(page.locator("#view-evolve kbd")).toHaveText([/4$/, "1", "←", "2", "→", "N"]);
+    await expect(page.locator("#view-evolve kbd")).toHaveText([/3$/, "1", "←", "2", "→", "N"]);
   });
 });
 
@@ -423,15 +422,12 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
   test.describe(`a touch tablet, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
-    test(`at ${width} × ${height} each level is laid out beside the cross, never under it, and each dial's two ends read on one line`, async ({ page, app }) => {
+    test(`at ${width} × ${height} nothing of a level is under the bar, and each dial's two ends read on one line`, async ({ page, app }) => {
       await app.boot();
-      // The cross's stops are a finger's size here (44 px, EVOLVE's beside
-      // PERFORM's), and it stands 100 px in from the stage's edge: the
-      // levels kept a mouse's 76 px for it, and EVOLVE's stop stood over
-      // SPACE's dial and EVOLVE's B card (#529).
+      // EVOLVE's stop once stood over SPACE's dial and EVOLVE's B card (#529).
       for (const level of LEVELS) {
         await goLevel(page, level);
-        await expect.poll(() => page.evaluate(UNDER_THE_CROSS), `${level} beside the cross`).toEqual({ clear: true, under: [] });
+        await expect.poll(() => page.evaluate(UNDER_THE_BAR), `${level}, under the bar`).toEqual([]);
       }
       // The dials' ends, each on one line, and the palette's longest too:
       // at 820 px still · restless wrapped to "still ·" and "restless".
@@ -444,41 +440,25 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
   });
 }
 
-// With the keys up a short screen has less height than the cross's stops
-// and the lines between them: its top stop stood over the header's search
-// button (13 of its 44 px at 640 × 360) and KEYS over the drawer. At 874 × 330
-// and 667 × 331 (an iPhone's in Safari, its bars showing) and 568 × 320 it has
-// less than the five stops alone, and KEYS stands beside PATCH.
+// With the keys up a short screen has little height left between the line at the
+// top and the drawer. The levels' stops once stood over the header's own
+// buttons there, and KEYS over the drawer (640 × 360).
 for (const [width, height] of [[667, 375], [640, 360], [874, 330], [667, 331], [568, 320]]) {
   test.describe(`a small phone on its side, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
-    test(`with the keys up at ${width} × ${height} the cross stands between the header and the drawer, each stop a finger's size`, async ({ page, app }) => {
+    test(`with the keys up at ${width} × ${height} every place, half and Keys answers a finger over 44 px, over nothing of a level`, async ({ page, app }) => {
       await app.boot();
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
       await landed(page);
-      const at = await page.evaluate(() => {
-        const box = (el) => el.getBoundingClientRect();
-        const stops = [...document.querySelectorAll("#rail .rail-stop, #rail .rail-keys")].map((el) => ({ name: el.dataset.level || "keys", ...box(el).toJSON() }));
-        return { bar: box(document.getElementById("header")).bottom, drawer: box(document.getElementById("keybar")).top, stops };
-      });
-      for (const s of at.stops) {
-        expect(s.top, `${s.name}, under the header`).toBeGreaterThanOrEqual(at.bar - 0.5);
-        expect(s.bottom, `${s.name}, over the drawer`).toBeLessThanOrEqual(at.drawer + 0.5);
-        expect(Math.min(s.width, s.height), `${s.name}, a finger's size`).toBeGreaterThanOrEqual(44);
-      }
-      const over = at.stops.flatMap((a, i) => at.stops.slice(i + 1)
-        .filter((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)
-        .map((b) => `${a.name} over ${b.name}`));
-      expect(over, "one stop over another").toEqual([]);
-      // Nothing of a level is under a stop, KEYS included, wherever it
-      // stands, and KEYS there still puts the keys away.
       for (const level of LEVELS) {
         await goLevel(page, level);
         await landed(page);
-        await expect.poll(async () => (await page.evaluate(UNDER_THE_CROSS)).under, `${level}, under the cross`).toEqual([]);
+        expect(await page.evaluate(UNDER_A_FINGER, "#places button, #depth .on button, #keys-toggle"), `${level}, the bar`).toEqual([]);
+        await expect.poll(() => page.evaluate(UNDER_THE_BAR), `${level}, under the bar`).toEqual([]);
       }
+      // Keys there still puts the keys away.
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeHidden();
     });
@@ -623,7 +603,7 @@ test.describe("larger type on the smallest phone on its side, 568 × 320", () =>
 test.describe("a phone on its side, 844 × 390", () => {
   test.use({ ...PHONE, viewport: { width: 844, height: 390 } });
 
-  test("on its side, KEYS under the cross opens the keys, and EVOLVE's PICK is on the screen", async ({ page, app }) => {
+  test("on its side, Keys opens the keys, and EVOLVE's PICK is on the screen", async ({ page, app }) => {
     await app.boot();
     const keys = page.locator("#keybar");
     await expect(keys).toBeHidden();

@@ -8,23 +8,40 @@
 
 /** The control that goes to `level` (perform, patch, evolve, taste or
  *  learning), as a selector: for a locator, or for a press inside
- *  `page.evaluate`, handed in as its argument. It is `aria-current="location"`
- *  while you are there. */
-const stopOf = (level) => `.rail-stop[data-level="${level}"]`;
+ *  `page.evaluate`, handed in as its argument. A place's own (perform, evolve
+ *  and taste) goes there from any other place, and from its deeper half. The
+ *  deeper half's (patch, learning) is there to press at its place alone. */
+const stopOf = (level) => (DEEPER[level] ? `#depth [data-level="${level}"]` : `#places [data-place="${level}"]`);
+const DEEPER = { patch: "perform", learning: "taste" };
 
-/** What holds them: along the foot of a phone held upright, or at the side. */
-const STOPS = "#rail";
+/** Matches while the page says you are at `level`, and no longer. */
+const youAreAt = (level) => (level === "evolve" ? `${stopOf(level)}[aria-current="location"]` : `#depth .on [data-level="${level}"][aria-pressed="true"]`);
 
-/** The names written on them, where they are written. */
-const STOP_NAMES = "#rail .rl";
+/** What holds the places: along the foot of a window held upright, or on the
+ *  header's line. */
+const STOPS = "#places";
+
+/** The names written on them. */
+const STOP_NAMES = "#places button";
 
 /** Something matches while a move between two levels is on its way. */
-const MOVING = "#rail.traveling";
+const MOVING = "section.view.leaving";
 
-/** Press the way to `level` from wherever you are. Waits for nothing: shell.js's
- *  `goLevel` is the one that waits for the move to land. */
+/** Press the way to `level` from wherever you are: its place, and then, for a
+ *  deeper half, the switch. Where you are already it presses nothing, as a
+ *  press on your own place opens its other half; but the level has the keyboard
+ *  then, as it does after a press. Waits for neither to land: shell.js's
+ *  `goLevel` is the one that does. */
 async function pressTo(page, level) {
-  await page.locator(stopOf(level)).click();
+  if (await page.locator(youAreAt(level)).count()) {
+    return page.locator("section.view.on").evaluate((v) => {
+      v.tabIndex = -1;
+      v.focus({ preventScroll: true });
+    });
+  }
+  const place = DEEPER[level] ?? level;
+  if (!(await page.locator(`${stopOf(place)}[aria-current="location"]`).count())) await page.locator(stopOf(place)).click();
+  if (!(await page.locator(youAreAt(level)).count())) await page.locator(stopOf(level)).click();
 }
 
-module.exports = { stopOf, STOPS, STOP_NAMES, MOVING, pressTo };
+module.exports = { stopOf, youAreAt, STOPS, STOP_NAMES, MOVING, pressTo };

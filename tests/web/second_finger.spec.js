@@ -13,7 +13,7 @@
 //   at the page's output every 20 ms, until its own finger lifts. PATCH's
 //   menu closes on the next press elsewhere, as it does for one finger.
 // - Offer and Take, pads that act as the finger lands, do so too, and the
-//   note goes on through both.
+//   note goes on through both. So do the bar's places and its switch.
 // - Two buttons pressed at once both answer, whichever finger lifts first.
 // - ▲ octave redraws the keys under the held finger: its note goes on, a
 //   wobble of the finger strikes nothing, and off the keys it plays on, as it
@@ -34,7 +34,7 @@
 // - A tap by itself is still the browser's one click.
 //
 // Which lift presses, in every other combination, is apps/web/tests/taps.test.mjs's.
-const { test, expect, stopOf } = require("./fixtures");
+const { test, expect, atLevel, stopOf } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
 const { votes } = require("./evolve_page");
 
@@ -168,6 +168,18 @@ for (const [size, viewport] of SIZES) {
       await s.silent();
     });
 
+    test(`with a key held on ${size}, the places and the switch answer a second finger, and the note is heard throughout`, async ({ page, app }) => {
+      const s = await open(page, app, "perform");
+      await s.hold();
+      for (const [press, level] of [["taste", "taste"], ["learning", "learning"], ["evolve", "evolve"], ["perform", "perform"], ["patch", "patch"], ["perform", "perform"]]) {
+        await s.finger.tap(2, page.locator(stopOf(press)));
+        await atLevel(page, level);
+      }
+      expect(await s.quietest()).toBeGreaterThan(HEARD);
+      await s.finger.up(1);
+      await s.silent();
+    });
+
     test(`with a key held on ${size}, the sound's sheet opens to a second finger and takes its stars, and the note ends with its own finger`, async ({ page, app }) => {
       const s = await open(page, app, "perform"), four = page.locator('#sound-stars [data-stars="4"]');
       await s.hold();
@@ -251,17 +263,6 @@ for (const [size, viewport] of SIZES) {
       await expect.poll(s.clicks).toEqual(["ours"]);
     });
 
-    test(`with MODEL held down on ${size}, a card answers a second finger, and the model view goes with the first`, async ({ page, app }) => {
-      const s = await open(page, app, "evolve"), body = page.locator("body");
-      await s.finger.down(1, page.locator("#model-btn"));
-      await expect(body).toHaveClass(/model-view/);
-      await s.finger.tap(2, page.locator("#face-b"));
-      await expect(page.locator("#duel-b")).toHaveClass(/live-sel/);
-      await expect(body).toHaveClass(/model-view/);
-      await s.finger.up(1);
-      await expect(body).not.toHaveClass(/model-view/);
-    });
-
     test(`a finger that rests on a level on ${size} while the other hand plays changes nothing as it lifts`, async ({ page, app }) => {
       const s = await open(page, app, "perform");
       await s.hold();
@@ -333,3 +334,21 @@ for (const [size, viewport] of SIZES) {
     });
   });
 }
+
+// A phone held upright has no such button: there the model view is a row of ….
+test.describe("MODEL held on a tablet", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: SIZES[0][1] });
+  // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
+  test.skip(({ browserName }) => browserName !== "chromium", "two fingers at once are the browser's own touches (CDP, Chromium)");
+
+  test("with MODEL held down on a tablet, a card answers a second finger, and the model view goes with the first", async ({ page, app }) => {
+    const s = await open(page, app, "evolve"), body = page.locator("body");
+    await s.finger.down(1, page.locator("#model-btn"));
+    await expect(body).toHaveClass(/model-view/);
+    await s.finger.tap(2, page.locator("#face-b"));
+    await expect(page.locator("#duel-b")).toHaveClass(/live-sel/);
+    await expect(body).toHaveClass(/model-view/);
+    await s.finger.up(1);
+    await expect(body).not.toHaveClass(/model-view/);
+  });
+});

@@ -386,7 +386,7 @@ test("a cut patch is not dealt again, and its toast names it without an id", asy
   expect(deals.length).toBeGreaterThanOrEqual(7);
 });
 
-test("after clicking EVOLVE's stop on the rail, → picks", async ({ page, app }) => {
+test("after clicking EVOLVE in the bar, → picks", async ({ page, app }) => {
   await boot(page, app);
   await toEvolve(page, app); // arrives by a pointer click on its stop
   const focus = await page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName));
@@ -397,11 +397,11 @@ test("after clicking EVOLVE's stop on the rail, → picks", async ({ page, app }
   expect(await picks(page)).toBe(n0 + 1);
   await expect(page.locator("#view-evolve")).toBeVisible();
   await expect(page.locator("#toasts .toast-msg")).toContainText("Picked ");
-  // A keyboard user on the rail walks the levels with the arrows: from
-  // EVOLVE, → goes back to PERFORM, and is not a pick.
+  // A keyboard user on the bar walks the places with the arrows: from
+  // EVOLVE, → goes on to TASTE, and is not a pick.
   await page.locator(stopOf("evolve")).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#view-perform")).toBeVisible();
+  await expect(page.locator("#view-taste")).toBeVisible();
   expect(await picks(page)).toBe(n0 + 1);
 });
 

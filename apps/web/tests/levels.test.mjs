@@ -6,8 +6,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  LEVELS, ASIDE, HOME, BY_DIGIT, WHERE, ALL,
-  isLevel, digitKey, dirOf, step, railPath, savedLevel, hashLevel, startLevel, levelForKey,
+  LEVELS, ASIDE, HOME, PLACES, DEEPER, LISTED, WHERE, ALL,
+  isLevel, placeOf, pressPlace, walkPlaces, keysTo, dirOf, step, savedLevel, hashLevel, startLevel, levelForKey,
   MORPH, MORPH_GONE, MORPH_SHOWN, flightEnds, easeInOut, flightAt,
   WHEEL_STEP, WHEEL_IDLE_MS, WHEEL_LOCK_MS, wheelStep, wheelOwner, PINCH_IN, PINCH_OUT, pinchStep,
   rank, fuzzy, hitMarks, cmdkList, SOUNDS_SHOWN,
@@ -22,21 +22,41 @@ test("the axis runs out to in, with EVOLVE beside PERFORM", () => {
   for (const l of ALL) assert.equal(WHERE[l].length, 2, `${l} has a name and a line`);
 });
 
-test("⌥1 to ⌥5 go to perform, patch, evolve, taste, learning", () => {
-  assert.deepEqual(BY_DIGIT, ["perform", "patch", "evolve", "taste", "learning"]);
-  assert.equal(digitKey("perform"), "⌥1");
-  assert.equal(digitKey("learning"), "⌥5");
-  assert.equal(digitKey("play"), "");
-  for (let i = 1; i <= 5; i++) assert.equal(levelForKey("taste", "x", `Digit${i}`), BY_DIGIT[i - 1]);
-  assert.equal(levelForKey("taste", "x", "Digit6"), null);
+test("three places in the bar's order, two of them with a deeper half", () => {
+  assert.deepEqual(PLACES, ["perform", "evolve", "taste"]);
+  assert.deepEqual(DEEPER, { perform: "patch", taste: "learning" });
+  assert.deepEqual(LISTED, ["perform", "patch", "evolve", "taste", "learning"]);
+  assert.deepEqual(LISTED.map(placeOf), ["perform", "perform", "evolve", "taste", "taste"]);
+  assert.equal(placeOf("play"), null);
+  assert.equal(placeOf(null), null);
 });
 
-test("a move has a direction: in, out, or aside", () => {
+test("⌥1 to ⌥3 land on a place's first half, and pressed there swap its halves", () => {
+  for (const [i, place] of PLACES.entries()) {
+    for (const from of ALL.filter((l) => placeOf(l) !== place)) assert.equal(levelForKey(from, "x", `Digit${i + 1}`), place, `${place} from ${from}`);
+  }
+  assert.equal(pressPlace("perform", "perform"), "patch");
+  assert.equal(pressPlace("patch", "perform"), "perform");
+  assert.equal(pressPlace("taste", "taste"), "learning");
+  assert.equal(pressPlace("learning", "taste"), "taste");
+  assert.equal(pressPlace("evolve", "evolve"), null, "EVOLVE has one half yet");
+  assert.equal(pressPlace("perform", "patch"), null, "a level is no place");
+  for (const gone of ["Digit4", "Digit5", "Digit6"]) assert.equal(levelForKey("taste", "x", gone), null);
+});
+
+test("a level's keys, from where you are: its place's, twice for a deeper half elsewhere", () => {
+  assert.deepEqual(LISTED.map((l) => keysTo("evolve", l)), ["⌥1", "⌥1 ⌥1", "⌥2", "⌥3", "⌥3 ⌥3"]);
+  assert.equal(keysTo("perform", "patch"), "⌥1");
+  assert.equal(keysTo("learning", "taste"), "⌥3");
+  assert.equal(keysTo("perform", "play"), "");
+});
+
+test("a move has a direction: in, out, or aside, to the side the place is on in the bar", () => {
   assert.equal(dirOf("perform", "patch"), "in");
   assert.equal(dirOf("perform", "taste"), "out");
   assert.equal(dirOf("learning", "patch"), "in");
-  assert.equal(dirOf("patch", "evolve"), "left");
-  assert.equal(dirOf("evolve", "taste"), "right");
+  assert.deepEqual([dirOf("perform", "evolve"), dirOf("patch", "evolve"), dirOf("evolve", "taste")], ["right", "right", "right"]);
+  assert.deepEqual([dirOf("evolve", "perform"), dirOf("taste", "evolve"), dirOf("learning", "evolve")], ["left", "left", "left"]);
   assert.equal(dirOf("taste", "taste"), null);
   assert.equal(dirOf("taste", "nowhere"), null);
 });
@@ -52,23 +72,14 @@ test("a step stops at the ends, and from EVOLVE is measured from PERFORM", () =>
   assert.equal(step("perform", "sideways"), null);
 });
 
-test("⌥ and an arrow: up zooms out, down zooms in, left to EVOLVE, right back", () => {
+test("⌥ and an arrow: up zooms out, down zooms in, left and right walk the bar", () => {
   assert.equal(levelForKey("perform", "ArrowUp"), "taste");
   assert.equal(levelForKey("perform", "ArrowDown"), "patch");
-  assert.equal(levelForKey("patch", "ArrowLeft"), "evolve");
-  assert.equal(levelForKey("evolve", "ArrowLeft"), null);
-  assert.equal(levelForKey("evolve", "ArrowRight"), "perform");
-  assert.equal(levelForKey("taste", "ArrowRight"), null);
   assert.equal(levelForKey("learning", "ArrowUp"), null);
+  const walk = (key) => ALL.map((l) => [l, levelForKey(l, key)]);
+  assert.deepEqual(Object.fromEntries(walk("ArrowRight")), { perform: "evolve", patch: "evolve", evolve: "taste", taste: null, learning: null });
+  assert.deepEqual(Object.fromEntries(walk("ArrowLeft")), { perform: null, patch: null, evolve: "perform", taste: "evolve", learning: "evolve" });
   assert.equal(levelForKey("perform", "a", "KeyA"), null);
-});
-
-test("the rail turns the corner at PERFORM on the way to or from EVOLVE", () => {
-  assert.deepEqual(railPath("taste", "evolve"), ["taste", "perform", "evolve"]);
-  assert.deepEqual(railPath("evolve", "patch"), ["evolve", "perform", "patch"]);
-  assert.deepEqual(railPath("perform", "evolve"), ["perform", "evolve"]);
-  assert.deepEqual(railPath("taste", "patch"), ["taste", "patch"]);
-  assert.deepEqual(railPath("taste", "taste"), ["taste"]);
 });
 
 test("a saved 'play' opens PATCH, and junk opens nothing", () => {

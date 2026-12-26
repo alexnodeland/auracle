@@ -12,30 +12,42 @@ const stamp = new URL(import.meta.url).search;
 const { $ } = await import(`./dom.js${stamp}`);
 const { closeSheet, createSlot, openSheet, refuse, wireSlot } = await import(`./parts.js${stamp}`);
 
-/** The words of a job the line has room for, by the room inside its margins:
- *  all of them, a word or two, or the mark alone. Each is what the line's
- *  controls take on a touch screen under 1000 px, the most they do. */
+/** The words of a job its box has room for: all of them, a word or two, or the
+ *  mark alone (each has a box of its own width: style.css, `#job-slot`). */
 export function wordsFor(room) {
-  return room < 574 ? "icon" : room < 716 ? "short" : "";
+  return room < 160 ? "icon" : room < 300 ? "short" : "";
 }
+/** Less than this from ▶ to the next control, in px, and a toast takes the
+ *  whole line. */
+const NARROW = 320;
+/** Between two controls on the line, in px. */
+const GAP = 8;
+/** The line's controls after what runs, first to last. */
+const AFTER = ["places", "depth", "keys-toggle", "cmdk-btn", "model-btn", "more-btn"];
 
 /** The line as a toast finds it (toast-view.js), in px: `from`, ▶'s end, which
- *  it stands beside; `name`, the end of the sound's capsule; `slot`, what runs,
- *  and in it `stop`, with the edge it is given while a toast covers the rest
- *  (style.css); `next`, the first control after them; `end`, the last one's; the
- *  line's `height`; and whether it is a phone's held upright (`narrow`). With
- *  another screen over the line (stage mode) its wordmark and its × are the ends. */
+ *  it stands beside; `left` and `name`, the ends of the sound's capsule; `slot`,
+ *  what runs, and in it `stop`, with the edge it is given while a toast covers
+ *  the rest (style.css); `next`, the first control after them; `end`, the last
+ *  one's; the line's `height`; whether it is a phone's (`narrow`), with too
+ *  little room before `next` for words to stand in; and whether a toast goes
+ *  `under` it, or on its `second` row, as the stylesheet says (`--stands`). Where
+ *  it has two rows, the narrowest of all, `next` and `height` are the first's,
+ *  which ▶ is on: the switch, first on the second, begins left of ▶'s end. With
+ *  another screen over the line (stage mode) its wordmark and its × are the
+ *  ends. */
 export function stretch() {
   const box = (id) => { const r = $(id).getBoundingClientRect(); return r.width > 1 ? r : null; };
   const play = box("inhand-play"), name = box("inhand"), slot = box("job-slot"), stop = slot && box("job-stop");
-  const more = box("more-btn"), next = box("cmdk-btn") ?? box("model-btn") ?? more;
-  const { height } = $("header").getBoundingClientRect();
+  const more = box("more-btn"), next = AFTER.map((id) => $("header").contains($(id)) && box(id)).find((r) => r && r.top < play.bottom && r.bottom > play.top);
+  const stands = getComputedStyle($("toasts")).getPropertyValue("--stands").trim();
   const at = {
-    from: play.right + 1, name: name.right, slot, next: next.left, end: more.right, height, narrow: window.innerWidth < 600,
+    from: play.right + 1, left: name.left, name: name.right, slot, next: next.left, end: more.right, height: play.top + play.bottom - 2 * $("header").getBoundingClientRect().top, narrow: next.left - play.right < NARROW,
     stop: stop && { left: stop.left - 4, right: slot.right },
+    under: stands === "under", second: stands === "second",
   };
   const leave = document.querySelector(".st-leave")?.getBoundingClientRect();
-  if (leave) Object.assign(at, { from: document.querySelector(".st-brand").getBoundingClientRect().right, slot: null, stop: null, next: leave.left, end: leave.left - 8 });
+  if (leave) Object.assign(at, { from: document.querySelector(".st-brand").getBoundingClientRect().right, slot: null, stop: null, next: leave.left, end: leave.left - 8, under: false, second: false });
   return at;
 }
 
@@ -95,10 +107,14 @@ export function createHeader(host) {
    *  doesn't cut. A job with no mark says nothing on a phone but its lamp:
    *  its words are in the sound's sheet, a tap away. */
   function fit(job) {
-    const box = $("job-slot"), short = $("job-short"), pad = getComputedStyle(line);
+    const box = $("job-slot"), short = $("job-short");
     const forms = ["", "short", "icon"];
     const words = { "": job.text, short: job.short, icon: job.icon ?? "" };
-    const least = forms.indexOf(wordsFor(line.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight)));
+    // Measured with the box at its least: what comes after it is set from the
+    // line's end, and stands where it does whatever runs.
+    box.dataset.form = "icon";
+    const { name, next } = stretch();
+    const least = forms.indexOf(wordsFor(next - name - 2 * GAP));
     for (const f of forms.slice(Math.max(least, form?.kind === job.kind ? forms.indexOf(form.form) : 0))) {
       form = { kind: job.kind, form: f };
       box.dataset.form = words[f] ? f : "none";
