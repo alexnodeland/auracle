@@ -358,7 +358,7 @@ test("a remark about the player's sounds waits its turn behind other remarks, ho
   l.wait(1700);
   l.say("Saved Noisy Stab.", { bank: true });
   l.wait(600);
-  l.say("Kept Noisy Pluck as new. It replaced the lowest-rated sound it could: Woodblock.", { bank: true });
+  l.say("Kept Noisy Pluck as new. It replaced Woodblock.", { bank: true });
   l.wait(700);
   const replaced = "Opened First Bass. It replaced Tine.";
   l.say(replaced, { bank: true });
@@ -378,7 +378,7 @@ test("replace: a later word on its key doesn't take a waiting remark about the p
   const l = setup(t);
   l.say("Picked Glass Pad over Soft Wash.");
   l.wait(1000);
-  const first = "Kept Noisy Pluck as new. It replaced the lowest-rated sound it could: Woodblock.";
+  const first = "Kept Noisy Pluck as new. It replaced Woodblock.";
   l.say(first, { replace: "commit", bank: true });
   l.wait(1000);
   const reveal = "B was your edit, and you picked it.";
@@ -387,7 +387,7 @@ test("replace: a later word on its key doesn't take a waiting remark about the p
   // The second commit lands: its own remark about the player's sounds takes
   // the reveal's place, as a later word on the same thing does.
   l.wait(1000);
-  const second = "Kept Noisy Bell as new: B was your edit, and you picked it. It replaced the lowest-rated sound it could: Tine.";
+  const second = "Kept Noisy Bell. B was your edit, and you picked it. It replaced Tine.";
   l.say(second, { replace: "commit", bank: true });
   assert.deepEqual(l.waiting(), [first, second]);
   assert.deepEqual(l.removed, [reveal]);
@@ -397,7 +397,7 @@ test("replace: a later word on its key doesn't take a waiting remark about the p
 
 test("replace: a later word on its key leaves a remark about the player's sounds on screen for its whole window", (t) => {
   const l = setup(t);
-  const bred = "⚡ bred Glass 2 from Glass Pad, and it’s ready to play. It replaced the lowest-rated sound it could: Tine.";
+  const bred = "⚡ bred Glass 2. It’s ready to play. It replaced Tine.";
   l.say(bred, { replace: "evolve-from", bank: true });
   l.wait(1000);
   const stopped = "⚡ stopped. Nothing was added to the pool.";
@@ -431,7 +431,7 @@ test("replace: a remark about the player's sounds still takes the place of an ea
 // (`replace: "evolve-from"`), and took that toast and its button down at once.
 test("urgent: a refusal on its key interrupts a remark about the player's sounds; it comes back with its button and a fresh window", (t) => {
   const l = setup(t);
-  const bred = "⚡ bred Glass 2. It’s at the top of the pool. It replaced Tine.";
+  const bred = "⚡ bred Glass 2. It replaced Tine.";
   l.say(bred, { undo: () => {}, undoLabel: "open it", replace: "evolve-from", bank: true });
   l.wait(3000);
   const refused = "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it.";
@@ -456,7 +456,7 @@ test("urgent: a refusal on its key leaves a waiting remark about the player's so
   const pick = "Picked Glass Pad over Soft Wash.";
   l.say(pick, { undo: () => {}, replace: "vote" });
   l.wait(1000);
-  const bred = "⚡ bred Glass 2. It’s at the top of the pool. It replaced Tine.";
+  const bred = "⚡ bred Glass 2. It replaced Tine.";
   l.say(bred, { undo: () => {}, undoLabel: "open it", replace: "evolve-from", bank: true });
   l.wait(1000);
   const refused = "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it.";

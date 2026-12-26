@@ -178,8 +178,8 @@ finished it yet.
 
 The card holds your edit and the original in a random order, unlabeled.
 Either answer teaches the model, and picking the original teaches it most. The
-receipt names the new sound and says which side was yours: *Kept Warm Wash 2
-as new: A was your edit, and you picked it.* The new sound is named for what it
+receipt names the new sound and says which side was yours: *Kept Warm Wash 2.
+A was your edit, and you picked it.* The new sound is named for what it
 now is, so its name can differ from the original’s, and the original stays in
 the bank as it was. Until you keep an edit, it comes back with its sound on your
 next visit ([your data](./your-data.md#what-is-kept)). Nothing replaces the new sound until it has been in a pick
@@ -281,7 +281,8 @@ started from, unedited, you haven't opened another, and nothing is sounding
 (no notes held or latched by HOLD or the arp, no ▶ phrase playing, no input
 you're monitoring).
 Otherwise it waits at the top of the bank, and its toast says so (*⚡ bred
-Glass Pad II. It’s at the top of the pool.*) with an **OPEN IT** button.
+Glass Pad II. It’s at the top of the pool.*, or, with the sound it replaced,
+*⚡ bred Glass Pad II. It replaced Soft Wash.*) with an **OPEN IT** button.
 
 ⚡ and **EVOLVE POOL** take turns. While a generation breeds, ⚡ is disabled
 and its tooltip says why; while ⚡ walks, EVOLVE POOL waits the same way.

@@ -907,7 +907,7 @@ asks, without stopping the music. Once you have heard B, your answer counts:
 
 Heard means PEEK held, or BLEND past half, for at least a second while notes
 were sounding. An offer you answer without hearing it teaches nothing, and
-the toast says so: a take reads *Took B. Not counted, because you hadn’t heard
+the toast says so: a take reads *Took B. Not counted: you hadn’t heard
 it.*, a pass *Skipped B. Not counted: you hadn’t heard it.*
 
 Each answer can be taken back while its toast is up. A take carries **DON’T

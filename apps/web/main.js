@@ -168,7 +168,7 @@ const [
 pressBesideFingers();
 const { directionsScale, pullMark } = geom;
 const {
-  count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal, generationLanded, generationNoneRated,
+  count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal, generationLanded, generationNoneRated, replacedClause, keptSaid,
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
   changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
@@ -2044,7 +2044,7 @@ function announceRepair() {
       note(
         r.held > 1
           ? `${r.held} sounds’ takes couldn’t be read. Record them again to replace them.`
-          : "One sound’s take couldn’t be read. It’s kept safe until you record it again.",
+          : "One sound’s take couldn’t be read. Record it again to replace it.",
         { urgent: true },
       );
     }
@@ -3200,7 +3200,7 @@ worker.onmessage = (e) => {
         const placed = adoptLayout(m.id, layout);
         quietBench.add(m.id); // the import's own toast names it
         openOnBench(m.id);
-        note(`${placed ? `Opened ${nameOf(m.id)} and its layout` : `Opened the patch file as ${nameOf(m.id)}`}.${madeRoom(evicted, true)}`, { bank: true });
+        note(`${placed ? `Opened ${nameOf(m.id)} and its layout` : `Opened the patch file as ${nameOf(m.id)}`}.${madeRoom(evicted)}`, { bank: true });
         scheduleSave();
       } else if (m.duplicate > 0) {
         // The bank already holds this exact patch. That is not a failure —
@@ -3494,13 +3494,15 @@ worker.onmessage = (e) => {
       const born = new Set((m.views?.lineage || []).filter((e) => e.generation === m.status.generation && e.kind === "refine").map((e) => e.child_id));
       const old = trimmed.filter((id) => !born.has(id));
       const joined = (m.views?.ranked || []).filter((r) => born.has(r.id)).length;
-      if (trimmed.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
+      if (old.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
       applyStatus(m.status);
       refreshInstruments({ later: true });
       scheduleSave();
-      // Counts when the lineage says how many joined; with nothing to count
-      // from (the lineage does not hold that generation), the names as they were.
-      if (trimmed.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : `The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { ...whatHappened(old.length), bank: true });
+      // Counts when the lineage says how many joined; else what was replaced
+      // alone. Nothing older replaced (the sounds it retired were its own
+      // children): no wording is approved for that, so the sentence as it was.
+      if (old.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : generationLanded(m.status.generation, null, old.length, { away: true }), { ...whatHappened(old.length), bank: true });
+      else if (trimmed.length) note(`The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
       break;
     }
     case "refined": {
@@ -3559,10 +3561,10 @@ worker.onmessage = (e) => {
         // it cannot start from. The sentence says which, and how many; it
         // used to say "no move was accepted" for all of them.
         const reasons = Array.isArray(m.reasons) ? m.reasons : [];
-        note(emptyGeneration(m.status.generation, reasons, { stopped: wasStopped, replaced: madeRoom(evicted) }), { ...(replaced.length ? whatHappened(replaced.length) : {}), bank: evicted.length > 0 });
+        note(emptyGeneration(m.status.generation, reasons, { stopped: wasStopped, replaced: replaced.length }), { ...(replaced.length ? whatHappened(replaced.length) : {}), bank: evicted.length > 0 });
       } else if (m.born && kept.length === 0) {
         // Bred and admitted, then ranked below the rest at the finish.
-        note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped }), replaced.length ? whatHappened(replaced.length) : {});
+        note(generationNoneRated(m.status.generation, bred.length, { stopped: wasStopped, replaced: replaced.length }), replaced.length ? whatHappened(replaced.length) : {});
       } else if (m.born) {
         note(generationLanded(m.status.generation, kept.length, replaced.length, { stopped: wasStopped }), { ...whatHappened(replaced.length), bank: true });
       } else {
@@ -4133,17 +4135,11 @@ worker.onmessage = (e) => {
         // unsayable before the outcome had a direction.
         // The comparison was blind, so its receipt names the side that was
         // the edit (`cdPick`).
-        const was = commitReveal ? `: ${commitReveal} was your edit, and` : ", and";
-        const taught =
-          m.outcome === "heard_edited" ? `${was} you picked it`
-          : m.outcome === "heard_original" ? `${was} you picked the original (it learns most from that)`
-          : m.outcome === "self_edited" ? ", and told it you’d pick the edit"
-          : "";
         // A landed commit is the latest word on the bench: the receipts of the
         // edits it took in ("… TAKE IT OUT") are stale news about a patch that
         // is now committed, and this receipt used to queue behind them.
         retireEditReceipts();
-        note(`Kept ${nameOf(m.id)} as new${taught}.${madeRoom(evicted)}`, { replace: "commit", bank: true });
+        note(`${keptSaid(nameOf(m.id), m.outcome, commitReveal)}${madeRoom(evicted)}`, { replace: "commit", bank: true });
         if (pendingEvolve) {
           pendingEvolve = false;
           startEvolveFrom(m.id);
@@ -4242,10 +4238,9 @@ worker.onmessage = (e) => {
             (pressed != null && pressed.opens !== benchSeq) || presetClicks.size > 0,
           sounding: playedNow(),
         });
-        const from = seedName ? ` from ${seedName}` : "";
         if (kept) {
           note(
-            `⚡ bred ${nameOrKnown(m.childId) || "a new sound"}. It’s at the top of the pool.${madeRoom(evolveEvicted, true)}`,
+            `⚡ bred ${nameOrKnown(m.childId) || "a new sound"}.${evolveEvicted.length === 0 ? " It’s at the top of the pool." : evolveEvicted.length > 1 ? replacedClause(evolveEvicted.map(nameOfEvicted), { asCount: true }) : madeRoom(evolveEvicted)}`,
             { undo: () => openOnBench(m.childId), undoLabel: "open it", replace: "evolve-from", bank: true },
           );
         } else {
@@ -4256,7 +4251,7 @@ worker.onmessage = (e) => {
           evolvedAnnounce = {
             id: m.childId,
             text: (name) =>
-              `⚡ bred ${name}${from}, and it’s ready to play.${madeRoom(evolveEvicted)}`,
+              `⚡ bred ${name}. It’s ready to play.${madeRoom(evolveEvicted)}`,
           };
           openOnBench(m.childId, { auto: true });
         }
@@ -4400,7 +4395,7 @@ worker.onmessage = (e) => {
           // The player opened something else while this was loading: it is in
           // the bank now, and the patch in their hands stays there.
           if (early) unvoiceEarly();
-          note(`${nameOf(m.id)} is in the pool, not opened.${madeRoom(evicted, true)}`, { bank: true });
+          note(`${nameOf(m.id)} is in the pool, not opened.${madeRoom(evicted)}`, { bank: true });
         } else {
           // Voiced from memory at the click: now it has an id.
           if (early) {
@@ -4409,7 +4404,7 @@ worker.onmessage = (e) => {
           }
           quietBench.add(m.id); // "Opened the preset as …" names it
           openOnBench(m.id);
-          note(`Opened ${nameOf(m.id)}.${madeRoom(evicted, true)}`, { bank: true });
+          note(`Opened ${nameOf(m.id)}.${madeRoom(evicted)}`, { bank: true });
         }
         scheduleSave();
       } else {
@@ -5280,17 +5275,9 @@ function applyViews(next) {
 // it could": a saved sound, or one kept as new and not yet in a pick, is
 // passed over however low it rates, so "the sound it rated lowest" was not
 // always true.
-const REPLACED_NAMED = 3;
-function madeRoom(evicted, short = false) {
-  if (!evicted || evicted.length === 0) return "";
-  const names = evicted.slice(0, REPLACED_NAMED).map((id) => knownNames.get(id) || "a sound");
-  // One sound: its name is the whole news (the rows that say it so ask for `short`).
-  if (short && evicted.length === 1) return ` It replaced ${names[0]}.`;
-  const more = evicted.length - names.length;
-  const list = series(more > 0 ? [...names, `${more} more`] : names);
-  return evicted.length === 1
-    ? ` It replaced the lowest-rated sound it could: ${list}.`
-    : ` It replaced the ${evicted.length} lowest-rated sounds it could: ${list}.`;
+const nameOfEvicted = (id) => knownNames.get(id) || "a sound";
+function madeRoom(evicted) {
+  return replacedClause((evicted || []).map(nameOfEvicted));
 }
 
 // id -> the last name its bank row had. Filled by `applyViews`; never pruned
@@ -15841,7 +15828,7 @@ function holdRewrite(keys, rerun, what) {
 function runRewrite(q) {
   const keys = q.aims.map(keyOfAim);
   if (keys.some((k) => k == null)) {
-    note(`The ${q.what} didn’t happen: the module it was for left the patch in the edit before it.`, { urgent: true });
+    note(`The ${q.what} didn’t happen: its module had left the patch.`, { urgent: true });
     return;
   }
   q.rerun(...keys);
@@ -17480,7 +17467,7 @@ function startEvolveFrom(id) {
   // but a commit's duel can end with "…then evolve" while one breeds: the
   // commit stands, and the ⚡ it was on its way to says why it did not go.
   if (breeding || evolvingFrom) {
-    note(breeding ? "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it." : "⚡ didn’t start: ⚡ is already evolving a sound. Press ⚡ again when it finishes.", { urgent: true, replace: "evolve-from" });
+    note(breeding ? "⚡ can’t start during EVOLVE POOL. Press ⚡ again after it." : "⚡ is already evolving a sound. Press it again after that.", { urgent: true, replace: "evolve-from" });
     return;
   }
   // Said in the job slot (and on the button), not a toast: a toast carries
@@ -18604,7 +18591,7 @@ function chipBlockedWhy(m, { hasRack, hasModSocket, mismatch }) {
     if (m.sort === "source") {
       return `${capital(m.name)} has no input: it starts a signal rather than passing one through, so it can’t go into a wire. It can only replace what feeds something.`;
     }
-    return `${capital(m.name)} moves knobs and carries no audio, so it can’t sit in the signal path. It goes in a mod slot.`;
+    return `${capital(m.name)} moves knobs, not audio. It goes in a mod slot.`;
   }
   if (m.sort === "mod" && !hasModSocket) {
     return `Nothing in this patch takes modulation yet. Add a filter, and ${m.name} has somewhere to go.`;
@@ -19712,7 +19699,7 @@ function pickModule(kind) {
         p.accepts.includes("mod")
           ? `${capital(m.name)} carries audio, and that jack takes control. Pick an amber one.`
           : m.sort === "mod"
-            ? `${capital(m.name)} moves knobs and carries no audio, so it can’t ${p.mode === "replace" ? "replace" : "go after"} that. It goes in a mod ○.`
+            ? `${capital(m.name)} moves knobs, not audio. It goes in a mod ○.`
             // Same correction as `chipBlockedWhy`: telling someone holding a
             // vco to "pick an audio module" answers a question they did not
             // get wrong. What is missing is an input, not audio.
@@ -20073,7 +20060,7 @@ function placeModule(kind, mode, key) {
       text: wraps
         ? `${capital(m.name)} now shapes the ${fragLabel(old, true)} on ${kindName(owner)} → ${dest}.`
         : old
-          ? `${capital(m.name)} replaced the ${fragLabel(old, true)} on ${kindName(owner)} → ${dest}, and the old one is set aside below.`
+          ? `${capital(m.name)} is in. The ${fragLabel(old, true)} is set aside.`
           : `${capital(m.name)} → ${dest} on ${kindName(owner)}.`,
       opts: undo,
     });
@@ -20317,7 +20304,7 @@ function connectMove(srcKey, targetKey) {
   let doomed = null;
   const ok = applyTreeRewrite((tree, marks) => {
     if (keyInside(targetKey, srcKey)) {
-      return "That socket is downstream of this module, so plugging it in there would be a loop, and the patch is a tree.";
+      return "That would make a loop: this module already feeds that one.";
     }
     const src = nodeAtIn(tree, srcKey);
     if (!src) return "That module has moved. Try the cable again.";
@@ -20355,7 +20342,7 @@ function connectBranch(srcKey, targetKey) {
   const hereName = plateTitle(targetKey); // the plate it will mix with
   const ok = applyTreeRewrite((tree) => {
     if (keyInside(targetKey, srcKey)) {
-      return "That socket is downstream of this module, so branching into it would be a loop, and the patch is a tree.";
+      return "That would make a loop: this module already feeds that one.";
     }
     const src = nodeAtIn(tree, srcKey);
     const here = nodeAtIn(tree, targetKey);
@@ -21259,7 +21246,7 @@ function onWireUp(ev) {
     if (jack) {
       const to = jack.getAttribute("data-childkey") || jack.getAttribute("data-modkey");
       if (to && to !== w.childKey) {
-        note("A cable moves from its out ○, not its in ○. Drag from the output you want to aim again.");
+        note("A cable moves from its out ○. Drag from the output to aim it again.");
       }
       return;
     }
@@ -21268,7 +21255,7 @@ function onWireUp(ev) {
     if (jack) {
       const to = jack.getAttribute("data-modkey");
       if (to && to !== w.key) {
-        note("A modulator moves from its own out ○. Drag from the modulator, not from the slot it sits in.");
+        note("Drag a modulator from its own out ○, not from its slot.");
       }
       return;
     }
@@ -22796,7 +22783,7 @@ async function readPatchFile(file) {
       if (json != null) break;
     }
     if (json == null) {
-      note("That PNG has no patch inside it. Only pictures Auracle downloaded carry one.");
+      note("That PNG has no patch in it. Only Auracle’s own downloads do.");
       return null;
     }
   } else {
@@ -22804,7 +22791,7 @@ async function readPatchFile(file) {
     if (/^\s*</.test(text)) {
       json = svgReadPatch(text);
       if (json == null) {
-        note("That SVG has no patch inside it. Only pictures Auracle downloaded carry one.");
+        note("That SVG has no patch in it. Only Auracle’s own downloads do.");
         return null;
       }
     } else {
