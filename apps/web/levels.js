@@ -234,6 +234,18 @@ export function pinchStep(ratio) {
   return { dir: null, lean };
 }
 
+/** A pinch's second finger comes within this of its first, in ms, and before
+ *  the first has gone this far, in px. */
+export const PINCH_APART_MS = 250;
+export const PINCH_SLOP_PX = 8;
+
+/** Whether a finger down since `at` is turning what it is on, as another comes
+ *  at `now`, and so is no finger of a pinch's: it is on something a finger
+ *  `turns`, and has turned it, or has been there longer than a pinch takes. */
+export function turning({ turns, at, x, y, x0, y0 }, now) {
+  return turns && (now - at > PINCH_APART_MS || Math.hypot(x - x0, y - y0) > PINCH_SLOP_PX);
+}
+
 // ---------- ⌘K: the one list (Plan-008 §2.4) ----------
 // Every command and every sound in one list, found by typing. These are the
 // rules for what a query finds and in what order; shell.js draws the list.

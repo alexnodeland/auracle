@@ -7,15 +7,13 @@
 //   its × leaves.
 // - EVOLVE's corner (⇄ circuit) and what each generation did answer a tap.
 // - KEEP, BACK and the pill's × are a finger's size; BACK answers a tap.
-// - PEEK held with a finger plays B (heard, so a pass counts it).
+// - The switch at Offer under a finger plays B (heard, so a pass counts it).
 const { test, expect, PERFORM_SEED, bankTab } = require("./fixtures");
+const { HEARD_MS, blendOf, saysOf } = require("./offer_page");
 const { pressed } = require("./pressed");
 
 // A tablet: a coarse pointer and touch, wide enough to have no gate.
 test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: true });
-
-// PEEK held long enough for B to be heard: a second of it while a note sounds.
-const HEARD_MS = 1_800;
 
 async function boot(page, app) {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
@@ -113,23 +111,20 @@ test("on a touch screen EVOLVE's corner and what each generation did answer a ta
   await expect(page.locator("#lineage-pop")).toBeHidden();
 });
 
-// A finger held on PEEK: the pad's press and its release, as a touch screen
-// sends them (CDP touch events), with a note sounding. B was heard, so PASS
-// counts it as a pick for what you had.
-test("on a touch screen PEEK held with a finger plays B", { tag: "@slow" }, async ({ page, app }) => {
+// A finger's tap on the switch's Offer end, with a note sounding. B was heard,
+// so PASS counts it as a pick for what you had.
+test("on a touch screen a tap on the switch plays B", { tag: "@slow" }, async ({ page, app }) => {
   test.setTimeout(110_000); // about 41 to 50 s on CI: an offer grown
   await boot(page, app);
   await glassPad(page, app);
   const OFFER_MS = await app.offerBudget({ waits: 1 });
   await page.locator("[data-pad]", { hasText: /^Offer$/ }).tap();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  const peek = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
-  const at = { x: Math.round(peek.x + peek.width / 2), y: Math.round(peek.y + peek.height / 2) };
-  const cdp = await page.context().newCDPSession(page);
+  const { width, height } = await blendOf(page).boundingBox();
   await page.keyboard.down("a");
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
-  await page.waitForTimeout(HEARD_MS); // held: B must sound for a second while a note does
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await blendOf(page).tap({ position: { x: width * 0.95, y: height / 2 } });
+  await expect(saysOf(page)).toHaveText("Offer");
+  await app.quiet(HEARD_MS); // B must sound for a second while a note does
   await page.keyboard.up("a");
   await page.locator("[data-pad=pass]").tap();
   await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.");

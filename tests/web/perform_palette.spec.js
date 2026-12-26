@@ -80,11 +80,10 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   const places = pal.locator(".pp-place");
   await expect(places).toHaveCount(10);
   for (let i = 0; i < 10; i++) await expect(places.nth(i)).toBeDisabled();
-  // Blend and Wander keep the slots after the eight (MIDI's and the keys'),
-  // drawn where they live: Blend under the faces in the well, Wander at the
-  // start of the pad row.
+  // Blend and Wander keep the slots after the eight (MIDI's and the keys'):
+  // Wander, at the start of the pad row, is the tenth, so Blend, whose switch
+  // is there only with an offer, is the ninth.
   await expect(page.locator(".pf-deck .pf-knob")).toHaveCount(8);
-  await expect(page.locator('.pf-blend[data-i="8"] input')).toHaveAttribute("aria-label", "Blend");
   await expect(page.locator('.pf-pads .pf-knob[data-i="9"]')).toHaveAttribute("aria-label", "Wander");
 
   // Hide one, and there is room again.

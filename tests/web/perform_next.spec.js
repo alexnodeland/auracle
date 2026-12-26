@@ -17,6 +17,7 @@
 // (ADR-022): B holds the spare by the end of the press's own task, and the
 // press asked the engine to grow nothing. The milliseconds are a budget.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { hearOffer } = require("./offer_page");
 
 /** Press the Offer/Next pad. Returns `sync`: whether B held an offer by the
  *  end of the press's own task; `asked`: how many offers the press asked the
@@ -48,18 +49,6 @@ function expectHandedOver(app, r, what) {
   app.budget(`${what}: the press → B holds an offer`, r.ms, 300);
 }
 
-// PEEK held long enough for B to be heard: a second of it while a note sounds.
-const HEARD_MS = 1_800;
-
-async function peek(page) {
-  const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(HEARD_MS);
-  await page.mouse.up();
-  await page.mouse.move(10, 10);
-}
-
 // The offers the engine has handed the page: its own, not perform_budget.js's
 // probes (ids from 8_800_000), which are not spares.
 const spares = async (app) => (await app.replies("perform_offered")).filter((r) => r.req < 8_000_000 && r.offer && r.offer.tree).length;
@@ -85,7 +74,7 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   const bFirst = await page.locator(".pf-offer-body").textContent();
 
   // Heard, and a second spare grows while B holds the first.
-  await peek(page);
+  await hearOffer(page, app);
   await expect.poll(() => spares(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(2);
   const p0 = await picks();
   const second = await pressOffer(page);

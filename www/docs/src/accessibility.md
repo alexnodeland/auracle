@@ -77,16 +77,19 @@ key that does the same, so the list reads the keys aloud as you walk it.
 While it is open the keys are its field’s: nothing behind it hears them.
 
 **Perform.** Its pads have keys, printed on each and given in
-`aria-keyshortcuts`: <kbd>n</kbd> OFFER (NEXT), hold <kbd>b</kbd> PEEK,
-<kbd>⇧↵</kbd> TAKE, and, once the sound has moved, <kbd>↵</kbd> KEEP with
-nothing focused (a dial or BLEND turned with the mouse or a finger lets go of
+`aria-keyshortcuts`: <kbd>n</kbd> OFFER (NEXT), hold <kbd>b</kbd> to
+hear the offer, <kbd>⇧↵</kbd> TAKE, and, once the sound has moved, <kbd>↵</kbd> KEEP with
+nothing focused (a dial, or the switch to the offer, turned with the mouse or a finger lets go of
 the focus; one reached with <kbd>Tab</kbd> keeps it, and its Enter) and
 <kbd>⇧⌫</kbd> BACK. They yield to a text field and a
 modal dialog. Each named control and WANDER is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
 sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
-since a slider cannot also be a toggle. BLEND is a native slider under the
-faces while B holds an offer. What an offer changed, where it grew from and
+since a slider cannot also be a toggle. The switch between your sound and the
+offer, there while B holds one, is a native slider named *Yours or Offer*: its
+value reads *Yours*, *Offer*, or how much of the offer you hear (*40%*). Its
+thumb’s place and its word say the same as its color, and where motion is
+reduced it is there at once. What an offer changed, where it grew from and
 how to hear it are read with B at every size, though a phone shows only the
 first of them, and in a short well none. **XY** in the well’s corner is a toggle button
 (`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
@@ -179,7 +182,8 @@ keyboard and a mouse: focus in the row slides them out as a swipe does. Where
 **MODEL** is a button of its own, its press and hold is the model view under a
 finger; on a phone held upright **The model view** in **⋯** keeps it up. Two
 fingers spread or pinched on the stage zoom in and out of the sound (two that
-start on the rack in Patch don’t); a tap on a place, or on a half, takes you
+start on the rack in Patch don’t, and a finger already turning a control is not
+one of the two); a tap on a place, or on a half, takes you
 there too. The stage keeps a pinch for that, so the browser does not zoom the
 page there, by a pinch or by a double tap. A pinch still zooms the page over
 the bank, the header and the keys, and your system’s own zoom works

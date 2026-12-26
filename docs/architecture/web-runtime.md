@@ -165,7 +165,9 @@ unit-tested (`tests/levels.test.mjs`):
   wheel handler leaves ⌥ to the stage). Two touch pointers
   spread past 1.3× or closed under 0.77× move a level (`pinchStep`), with
   nothing drawn on the way; pointers that start on the rack are the
-  rack's. `.stage` is `touch-action: pan-x pan-y`, so the browser leaves the
+  rack's, and one that starts on what it moves (a dial, the XY pad, the switch
+  to an offer) is that control's, so two hands each turning something are no
+  pinch. `.stage` is `touch-action: pan-x pan-y`, so the browser leaves the
   pinch to it.
 - **A sound taken up** (`shell.takeUp(from, key, {ready, landed})`, #522).
   An open from the bank (a row's click, Enter, a preset, ⌘K's Sounds) or
@@ -2150,7 +2152,8 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 *teach it* reached the worker when the call in progress ended.
 
 **The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
-(the head, and the well with the held face, B, Blend, XY and How it works)
+(the head, and the well with the held face, B, the switch between the two, XY
+and How it works)
 and `.pf-right` (CONTROLS, the deck, the hood, the pad row). A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
@@ -2160,8 +2163,8 @@ columns from 400 px of hood and three from 720, and in one in a phone's pane
 (`pf-hood-pane`). The well has one
 mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
-`setControl`), wherever they are drawn: Blend a native range input under the
-faces (`makeBlend`, shown only while B holds an offer), Wander the first cell
+`setControl`), wherever they are drawn: Blend is the switch under the faces
+([below](#the-switch-between-your-sound-and-the-offer)), Wander the first cell
 of the pad row; Freeze is a tap or Enter on Wander (`toggleHold`). PASS is
 `passOffer`, the pass Next makes before it grows another. The moved bar shows
 exactly when `movedFromHome()` (a `movedOn` reason for any knob, or a
@@ -2191,6 +2194,33 @@ or velocity: the offset the last struck held note's velocity wrote on a knob
 at note-on (`noteStruck`, `velocityOffset`), dropped when the note is let go
 or a write to that knob reaches every voice. Velocity is not a move from
 home: the moved bar asks `movedOn` without it.
+
+### The switch between your sound and the offer
+
+`blend.js` (`createBlend`, a part, ADR-030) holds how much of the offer is
+heard, 0 (*Yours*) to 1 (*Offer*), and nothing else holds a copy: `level()` is
+that, or 1 while B is held. PERFORM hands it what a level does (`mix`, the
+worklet's `b_mix`; `drawn`, each face's opacity, its share and never under 0.38)
+and tells it what happened:
+
+- `came()` as an offer lands: up, at Yours, which it says to the worklet, so no
+  offer starts anywhere else. `gone()` as one is taken, passed or put away. With
+  none up, `set` (MIDI's and the booth's) changes nothing.
+- `turned()` as a control of your sound is turned: at the Offer end, where the
+  turn is not heard, back to Yours. Short of the end it stays.
+- `peek(on)` for the B key, over wherever the thumb is.
+- each time the thumb moves by itself, `moved` tells MIDI, whose knob has to
+  pick it up again (`controlMoved`).
+
+*Heard* (ADR-012's rule for what counts as a pick) is `hearsOffer(level())`:
+half or more. A move is a new target for the worklet's smoothed mix, so going
+from end to end is about 10 ms of crossfade and no click, with a key held too;
+and leaving an offer (a pass, another sound opened) clears B through the same
+fade. `perform_switch.spec.js` reads the page's own output for both.
+
+It stands at the well's foot. While a phone's keys are up and there is no well,
+it stands among the pads (`standSwitch`, a `ResizeObserver` on the well), in room
+the stylesheet keeps whether an offer is up or not, so an offer moves nothing.
 
 ## What a start asks for, and when
 
@@ -2780,7 +2810,7 @@ What the worklet renders each quantum (`process` in `live-audio.js`):
   `b_patch`, played by the same keys, and mixed with A at equal power
   (`b_mix`, smoothed over about 10 ms). It is rendered every quantum while it
   holds an offer, at any mix, so its envelopes and tails are in step with A
-  and PEEK or BLEND is heard at the next quantum (ADR-025). That doubles the
+  and the switch, or a held B, is heard at the next quantum (ADR-025). That doubles the
   audio thread's work: on quiver-dsp 0.4.1, on a CPU 4.5 times slower than an
   M3 Max, 47 to 50 of the 62 presets were then over a whole quantum, against
   11 with A alone (#288). The block walk (quiver-dsp 0.5.1) took a preset's four
@@ -2789,8 +2819,8 @@ What the worklet renders each quantum (`process` in `live-audio.js`):
   0.5.1 reverted): on a CPU 4.5 times slower than that one,
   A and B together went from 40 to 44 presets over a whole quantum to 1 or 2.
   So only while the audio is struggling ([Is the audio
-  struggling?](#is-the-audio-struggling)), and while its mix is 0 (BLEND at
-  home and PEEK let go, or PERFORM out of sight) and the ramp down to it is
+  struggling?](#is-the-audio-struggling)), and while its mix is 0 (the
+  switch at Yours and no B held, or PERFORM out of sight) and the ramp down to it is
   over, the worklet **rests** B (`strain`, `LivePoly::rest`): it follows the
   keys, the arpeggiator, glide, the knobs and the transport, and a swap's
   rebuild goes on, but no voice is ticked.
@@ -2808,8 +2838,8 @@ What the worklet renders each quantum (`process` in `live-audio.js`):
   chord on its shelf takes five or six quanta, and a wake ends after
   `WAKE_MAX_QUANTA` (16, 43 ms) wherever its voices stand; every preset's
   held note arrives within eight (`live/tests.rs`' census). Done in one
-  quantum, the wake cost 5.6 to 6.6 rendered quanta, a glitch at every BLEND
-  or PEEK. B is silent while it wakes, and a quantum that starts with B
+  quantum, the wake cost 5.6 to 6.6 rendered quanta, a glitch each time
+  B is brought in. B is silent while it wakes, and a quantum that starts with B
   resting holds the mix at 0, so A is not turned down under nothing; then B
   fades in on the mix's ramp, so it is heard about two hundredths of a second
   after the gesture, not at the next quantum. What a wake does not bring back

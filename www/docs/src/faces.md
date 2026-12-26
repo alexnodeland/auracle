@@ -116,8 +116,9 @@ Taste’s map and its ring on Learning’s, and the whole screen in stage mode.
 A small face, like a mark on the map, only brightens its outline.
 
 Each face answers its own sound and nothing else. With an offer in B,
-Perform’s two faces each answer what you hear of their own sound: at
-BLEND’s home only yours, holding <kbd>B</kbd> only B’s, and both between.
+Perform’s two faces each answer what you hear of their own sound: with the
+switch at **Yours** only yours, at **Offer** or while you hold <kbd>B</kbd> only
+the offer’s, and both between. Each is as bright as its share.
 An Evolve card answers its own **PLAY**, not the other card’s.
 
 With reduced motion set on your system, nothing is drawn over a face: it

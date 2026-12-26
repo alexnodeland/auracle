@@ -24,7 +24,7 @@ were last time.
 | <kbd>⌥1</kbd>, <kbd>⌥2</kbd>, <kbd>⌥3</kbd> | Perform, Evolve, Taste, from anywhere. Pressed where you are, <kbd>⌥1</kbd> changes between Perform and Patch and <kbd>⌥3</kbd> between Taste and Learning; <kbd>⌥2</kbd> does nothing more |
 | <kbd>⌥</kbd> and the wheel | Zoom: up in, down out, one step a turn, anywhere on the stage (over the rack in Patch too). Over a list or a panel that can still scroll that way, such as Patch's catalog, they scroll it instead, and the model view stays up |
 | <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over the rack in Patch, which they zoom instead |
-| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on the rack in Patch don't move you |
+| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on the rack in Patch don't move you, and neither does one that is already turning something: a control, the XY pad, the switch to an offer |
 | A click or a tap on a place | The same as its key. The bar is at the foot of a window held upright |
 | Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over what you see. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side, where there is room for it; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, wherever you are) |
 
@@ -219,7 +219,7 @@ The pads’ keys, printed on each pad:
 | | |
 |---|---|
 | <kbd>n</kbd> | **OFFER**: grow a variant into B. While B holds one, **NEXT**: pass on it and bring the next |
-| Hold <kbd>b</kbd> | **PEEK**: hear B alone while the key is down |
+| Hold <kbd>b</kbd> | Hear all of the offer in B while the key is down; let go, and you hear what the switch under the two faces is at |
 | <kbd>⇧↵</kbd> | **TAKE** the offer in B. Not from a focused button, link or drop-down, where Enter is theirs |
 | <kbd>↵</kbd> | **KEEP**: make the sound home, once it has moved. Only with nothing focused: a control you reached with <kbd>Tab</kbd> keeps its own Enter. A turn with the mouse or a finger leaves nothing focused, so ↵ keeps straight after it |
 | <kbd>⇧⌫</kbd> | **BACK**: glide back to the last sound you kept, once it has moved |
@@ -239,8 +239,12 @@ A focused control (reach it with <kbd>Tab</kbd>):
 | <kbd>↑</kbd> / <kbd>→</kbd> | Turn up |
 | <kbd>↓</kbd> / <kbd>←</kbd> | Turn down |
 | <kbd>Shift</kbd> and an arrow | Fine |
-| <kbd>Home</kbd> | Back to the center (BLEND: to *home*; WANDER: to *still*) |
+| <kbd>Home</kbd> | Back to the center (WANDER: to *still*) |
 | <kbd>Enter</kbd> | Hear it: a sweep through both ends and back. On WANDER, freeze it or let it go |
+
+On the switch between your sound and the offer, the arrows move 5% (1% with
+<kbd>Shift</kbd>), <kbd>Home</kbd> goes to **Yours** and <kbd>End</kbd> to
+**Offer**.
 
 A run of arrow presses is one turn. An amber search control, or one still
 *listening…*, springs back to the center about half a second after the last
@@ -248,7 +252,7 @@ press. A search control turned past its notch then asks, as letting go of a
 drag does.
 
 With the mouse: drag up or down, <kbd>Shift</kbd> for fine, double-click a
-named control to center it (BLEND and WANDER ignore a double-click),
+named control to center it (WANDER ignores a double-click),
 long-press to hear it, and tap WANDER to freeze it. See
 [Perform](./views/perform.md).
 
@@ -264,7 +268,7 @@ with knobs, and they work too.
 | Sustain pedal (CC 64) | Sustains. Notes you release while it’s down ring until it lifts |
 | Mod wheel (CC 1) | Adds MOTION on top of where the control sits, unless you learn CC 1 onto a control. With MOTION off Perform’s panel, it adds nothing |
 | Channel pressure | Adds BRIGHT on top of where the control sits: press harder, brighter. With BRIGHT off the panel, it adds nothing |
-| Any other CC | The first eight you move take Perform’s first eight controls, in order (the panel’s, then BLEND and WANDER). Reserved CCs are never taken (below) |
+| Any other CC | The first eight you move take Perform’s first eight controls, in order (the panel’s, then Blend and WANDER). Reserved CCs are never taken (below) |
 | MIDI clock | Sets the tempo |
 | CC 120, CC 123 | All sound off, all notes off: the same as **◼ SILENCE** in **KEYS ⋯** |
 | CC 121 | Reset all controllers: the mod wheel and pressure add nothing until they move again |
@@ -286,7 +290,8 @@ others read *midi ○*, and play nothing from MIDI until you click in one.
 3. Press **CLEAR** to unbind a row. It shows only on a row with a knob bound.
 
 The panel lists Perform’s first eight controls (the panel’s in its order,
-then BLEND and WANDER) and what drives each. A row is a place in that order:
+then *Blend*, the switch between your sound and an offer, and *Wander*) and
+what drives each. A row is a place in that order:
 after you [arrange Perform’s
 panel](./views/perform.md#the-palette), a row names whatever sits there now. A row with no
 knob bound says what does drive it: *mod wheel* on MOTION, *pressure* on
@@ -297,8 +302,8 @@ claim free controls*, the bend range, and the incoming clock’s tempo.
 
 With that switch on, the first eight different knobs you move take Perform’s
 controls in the order you move them, in that order: with the six,
-BRIGHT, SNAP, MOTION, BODY, GRIT, SPACE, BLEND, and WANDER. With seven on the
-panel, WANDER falls past the eighth, and with eight BLEND does too: MIDI
+BRIGHT, SNAP, MOTION, BODY, GRIT, SPACE, Blend, and WANDER. With seven on the
+panel, WANDER falls past the eighth, and with eight Blend does too: MIDI
 doesn’t reach what falls past. Each is announced (*CC 74 now moves Bright, the first free
 control.*). The mod wheel is left out, because it already means something.
 
@@ -350,11 +355,13 @@ knob’s next movement moves the control from there, scaled so each end of the
 knob still reaches the same end of the control. Once they agree again, the
 knob follows.
 
-BLEND is different. When B empties (you pass on an offer, or take it), BLEND
-returns home, and a knob on BLEND is let go. It does nothing until you bring it
-back down to home, and then it follows again. Otherwise a knob left near the
-top would sweep the whole of BLEND in its last few steps, and the next nudge
-would pour the next offer over the sound you chose.
+Blend is different. It moves the [switch between your sound and an
+offer](./views/perform.md#your-sound-and-the-offer), which is there only while
+there is an offer, and every offer comes at **Yours**. A knob left higher than
+that is let go: it does nothing until you bring it back down to the end, and
+then the switch follows it again. Turned with no offer up it does nothing, so it
+can’t pour the next one over the sound you’re playing. Turned while you hold
+<kbd>B</kbd>, it moves where you land when you let go.
 
 The mod wheel and channel pressure aren’t picked up, because they don’t set a
 control’s position. Unless you learn CC 1 onto a control, each adds to the

@@ -326,14 +326,6 @@
   "perform_layout.spec.js": {
     "playwright/consistent-spacing-between-blocks": {
       "count": 1
-    },
-    "playwright/no-wait-for-timeout": {
-      "count": 1
-    }
-  },
-  "perform_next.spec.js": {
-    "playwright/no-wait-for-timeout": {
-      "count": 1
     }
   },
   "perform_offer_latency.spec.js": {
@@ -344,9 +336,6 @@
   "perform_offer_moments.spec.js": {
     "playwright/no-conditional-expect": {
       "count": 2
-    },
-    "playwright/no-wait-for-timeout": {
-      "count": 1
     }
   },
   "perform_palette.spec.js": {
@@ -360,9 +349,6 @@
     },
     "playwright/no-conditional-in-test": {
       "count": 1
-    },
-    "playwright/no-wait-for-selector": {
-      "count": 1
     }
   },
   "perform_stage.spec.js": {
@@ -373,16 +359,10 @@
   "perform_teaches.spec.js": {
     "playwright/no-wait-for-selector": {
       "count": 2
-    },
-    "playwright/no-wait-for-timeout": {
-      "count": 1
     }
   },
   "perform_touch.spec.js": {
     "playwright/no-conditional-in-test": {
-      "count": 1
-    },
-    "playwright/no-wait-for-timeout": {
       "count": 1
     }
   },

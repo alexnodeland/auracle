@@ -573,7 +573,7 @@ const heldNotes = new HeldNotes();
 // far the audio clock fell behind the page's since the last reading
 // (`getOutputTimestamp`) and, where the browser counts them, the underruns
 // since (`playbackStats`), and strain.js says whether the audio is running
-// short. Only while it is: an offer in PERFORM's B rests at BLEND's home (the
+// short. Only while it is: an offer in PERFORM's B rests at Yours (the
 // worklet's `strain`), and the engine's and the farm's background work makes
 // room while notes sound (the worker's `make_room`). On a machine with
 // headroom neither happens. Nothing in the worklet can time a quantum (its
@@ -613,7 +613,7 @@ function strainTick() {
 }
 
 /** The audio began, or stopped, struggling: say so to the worklet (B rests
- *  at BLEND's home only while it does) and to the engine worker (through
+ *  at Yours only while it does) and to the engine worker (through
  *  `roomChanged`), and in the app's log. */
 function strainChanged(on) {
   if (live) live.strain(on);
@@ -1364,8 +1364,8 @@ function drawFlyingFace(ctx, key, box, { alpha = 1 } = {}) {
 // - the voices' share (the worklet's second output, live-audio.js
 //   `shareA`): what the keys play, the sound in hand (on PATCH while TEACH
 //   plays a candidate, that candidate, which OUT then shows);
-// - B's share (`shareB`, the third): PERFORM's offer, as much as BLEND or
-//   Peek lets you hear of it;
+// - B's share (`shareB`, the third): PERFORM's offer, as much as its
+//   switch, or a held B, lets you hear of it;
 // - the phrase a ▶ plays (`phraseBus`), the sound `playingKey` names:
 //   "inhand" (Space, the bench's ▶), "duel:<id>" (an EVOLVE card's ▶) or
 //   "bank:<id>" (a bank row's).

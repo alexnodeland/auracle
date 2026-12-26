@@ -72,10 +72,10 @@ class EvoVoiceProcessor extends AudioWorkletProcessor {
     // The B slot: a second instrument that follows the same hands, so an
     // offer can be heard against home by crossfade rather than by a jump.
     // Mixed at equal power. Rendered every quantum while it is loaded, so its
-    // envelopes and tails are in step with A when the fader moves and PEEK or
-    // BLEND is heard at the next quantum. Only while main says the audio is
+    // envelopes and tails are in step with A when the switch moves or a held B
+    // is heard at the next quantum. Only while main says the audio is
     // struggling (strained: the audio clock falling behind, issue 288), B
-    // rests while its mix is 0 (BLEND at home, PERFORM out of sight) and the
+    // rests while its mix is 0 (the switch at Yours, PERFORM out of sight) and the
     // ramp down to it is over (LivePoly.rest): it follows the keys and keeps
     // time, and renders no voice, where rendering it cost a slow laptop's
     // audio thread a second instrument's work a quantum. When the mix leaves
@@ -470,7 +470,7 @@ class EvoVoiceProcessor extends AudioWorkletProcessor {
         const vb = this.viewB;
         if (!this.mixBuf || this.mixBuf.length !== n * 2) this.mixBuf = new Float32Array(n * 2);
         const mb = this.mixBuf;
-        // Equal-power, smoothed per sample (~10 ms), so a Peek is a gesture
+        // Equal-power, smoothed per sample (~10 ms), so a held B is a gesture
         // and not a click. Each share is written as it is mixed.
         for (let i = 0; i < n; i++) {
           this.mixCur += (mixTo - this.mixCur) * 0.002;

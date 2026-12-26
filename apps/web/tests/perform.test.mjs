@@ -1,7 +1,7 @@
 // Unit tests for perform.js's pure arithmetic: what a knob sounds at, the
 // bases that keep it there when controls leave the panel, a control's sweep
 // by ear, what a measurement waiting on the controls says it waits for, what
-// PEEK and TAKE say with nothing in B, and what UNDER THE HOOD says with no
+// a held B and TAKE say with nothing in B, and what UNDER THE HOOD says with no
 // rows (`hoodNone`); and stage mode's full screen (`stageScreen`): which
 // stage the browser's grants and exits belong to, against a browser that
 // takes its time.
@@ -508,8 +508,8 @@ test("the offer B shows growing is one out for this sound, not withdrawn and not
   assert.equal(growingOffer(out(offer({ spare: { at: new Map() }, promote: false }), aimed), 3), aimed);
 });
 
-test("PEEK and TAKE with nothing in B say an offer is growing while one is, and that none was asked for otherwise", () => {
-  assert.equal(notOffered("peek", { kind: "perform_offer" }), "Still growing an offer. Keep holding Peek to hear it as it lands.");
+test("B held and TAKE with nothing in B say an offer is growing while one is, and that none was asked for otherwise", () => {
+  assert.equal(notOffered("peek", { kind: "perform_offer" }), "Still growing an offer. Keep holding B to hear it as it lands.");
   assert.equal(notOffered("take", { kind: "perform_offer" }), "Still growing an offer. Take it once it’s in B.");
   assert.equal(notOffered("peek", null), "Nothing offered yet. Press Offer first.");
   assert.equal(notOffered("take", null), "Nothing offered yet. Press Offer, or turn Wander up.");

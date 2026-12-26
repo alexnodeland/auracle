@@ -1,5 +1,5 @@
-// The buttons that were raised or boxed: PLAY and PICK, OFFER, PEEK, TAKE and
-// PASS, EVOLVE FROM THIS and EVOLVE POOL, KEEP and BACK, a message's UNDO, the
+// The buttons that were raised or boxed: PLAY and PICK, OFFER, TAKE and PASS,
+// EVOLVE FROM THIS and EVOLVE POOL, KEEP and BACK, a message's UNDO, the
 // keys' row, and those of the panels over a level.
 //
 // What this claims, at the sizes Safari leaves a phone, on a tablet and on a
@@ -75,7 +75,7 @@ for (const [device, [width, height], use] of sizes) {
       await goLevel(page, "perform");
       await app.reached();
       await look("PERFORM", "Offer");
-      expect(await page.locator(".pf-pads .btn:disabled").evaluateAll((all) => all.map((e) => `${e.textContent} ${getComputedStyle(e).borderTopStyle}`)), "waiting for an offer").toEqual(["Peek dashed", "Take dashed", "Pass dashed"]);
+      expect(await page.locator(".pf-pads .btn:disabled").evaluateAll((all) => all.map((e) => `${e.textContent} ${getComputedStyle(e).borderTopStyle}`)), "waiting for an offer").toEqual(["Take dashed", "Pass dashed"]);
       const ms = await app.offerBudget({ waits: 1 });
       await page.locator(".pf-pads button", { hasText: /^Offer$/ }).dispatchEvent("pointerdown");
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });

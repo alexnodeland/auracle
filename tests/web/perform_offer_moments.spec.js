@@ -11,7 +11,7 @@
 //   the face stands once the well has reflowed: it is dropped, and the sound
 //   you had is the sound you play.
 // - The heard rule, unchanged: an offer can be taken heard or not, and only a
-//   heard one (a second of PEEK, or of BLEND past half, while a note sounds)
+//   heard one (a second of it past the middle of the switch, while a note sounds)
 //   is recorded as a pick.
 //
 // The motion is read where it is made: every `Element.animate` call is
@@ -31,6 +31,7 @@
 // `perform_record`) and each sound kept as new (`committed`) are read through
 // the fixture's tap.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { hearOffer } = require("./offer_page");
 
 const INIT = `(() => {
   const animate = Element.prototype.animate;
@@ -60,21 +61,9 @@ async function openOnPerform(app, name, waits) {
 // The picks the page has asked the engine to record.
 const records = async (app) => (await app.sent({ type: "perform_record" })).map((m) => ({ took: !!m.took, asOf: m.asOf, at: m._at }));
 
-// PEEK held long enough for B to be heard: a second of it while a note sounds.
-const HEARD_MS = 1_800;
-
 async function grow(page, ms) {
   await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
-}
-
-async function peek(page, ms = HEARD_MS) {
-  const b = await page.locator("[data-pad]", { hasText: "Peek" }).boundingBox();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(ms);
-  await page.mouse.up();
-  await page.mouse.move(10, 10);
 }
 
 // The box a "translate(x, y) scale(sx, sy)" puts `at` in (origin top left).
@@ -110,7 +99,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   expect(grown.frames[grown.frames.length - 1].transform).toBe("none");
 
   // Passed (heard): a copy of B folds back into the face; B empties.
-  await peek(page);
+  await hearOffer(page, app);
   n0 = (await anims(page)).length;
   await page.locator("[data-pad]", { hasText: "Next" }).click();
   await expect(page.locator("#toasts")).toContainText("Passed on B.", { timeout: 10_000 });
@@ -125,7 +114,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   // Passed with PASS (heard): no next offer, so B's room goes and the face
   // stands alone; the copy folds into the face where it stands then.
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  await peek(page);
+  await hearOffer(page, app);
   n0 = (await anims(page)).length;
   await page.locator("[data-pad=pass]").click();
   await expect(page.locator("#toasts")).toContainText("Passed on B.", { timeout: 10_000 });
@@ -137,7 +126,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   // Taken (heard): a copy of B fills green from its base, then goes into the
   // face, and the name is the offer's.
   await grow(page, OFFER_MS);
-  await peek(page);
+  await hearOffer(page, app);
   n0 = (await anims(page)).length;
   const before = await page.locator(".pf-name").textContent();
   await page.locator("[data-pad]", { hasText: "Take" }).click();
@@ -163,7 +152,7 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
   const recorded = async () => (await records(app)).length;
   const picks = async () => Number(await page.locator("#duel-count").textContent());
   const p0 = await picks();
-  // Unheard (no note sounding, no PEEK): TAKE is there, and takes it.
+  // Unheard (no note sounding, never gone to): TAKE is there, and takes it.
   await grow(page, OFFER_MS);
   const take = page.locator("[data-pad]", { hasText: "Take" });
   await expect(take).toBeEnabled();
@@ -176,10 +165,10 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
   await app.quiet(10_000);
   expect(await recorded(), "an unheard take records no pick").toBe(0);
   expect(await picks()).toBe(p0);
-  // Heard (a second of PEEK with a note sounding): the same TAKE records one.
+  // Heard (a second at Offer with a note sounding): the same TAKE records one.
   await page.keyboard.down("a");
   await grow(page, OFFER_MS);
-  await peek(page);
+  await hearOffer(page, app);
   await take.click();
   await expect.poll(recorded, { timeout: 30_000 }).toBe(1);
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p0 + 1), { ms: 30_000 });
@@ -200,7 +189,7 @@ test("a sound kept as new while a Take waits out its window is not judged by tha
   const name = await page.locator(".pf-name").textContent();
   await page.keyboard.down("a");
   await grow(page, OFFER_MS);
-  await peek(page);
+  await hearOffer(page, app);
   await page.locator("[data-pad]", { hasText: "Take" }).click();
   await page.keyboard.up("a");
   await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(name, { timeout }), { ms: 60_000 });

@@ -17,11 +17,11 @@
   shows the ring, and its arrows and Enter work as before
   (`perform_dials.spec.js`, #532).
 
-### Fixed: PEEK and TAKE say an offer is on its way while it grows
+### Fixed: B held and TAKE say an offer is on its way while it grows
 
-- **Holding B (PEEK) or pressing ⇧↵ (TAKE) while B is growing an offer now
+- **Holding B or pressing ⇧↵ (TAKE) while B is growing an offer now
   says so.** It said *Nothing offered yet. Press Offer first.*, though you
   had just pressed Offer. Now it says *Still growing an offer.*, and what to
-  do: keep holding PEEK and you hear the offer as it lands, all of it at
+  do: keep holding B and you hear the offer as it lands, all of it at
   once; press TAKE once it's in B. The message goes as the offer lands
   (`perform_dials.spec.js`, #523).

@@ -24,7 +24,7 @@
 // With the build stamp main.js loaded this with, so a new build refetches it.
 const {
   WHERE, isLevel, startLevel, hashLevel, levelForKey, dirOf, step,
-  MORPH, MORPH_GONE, MORPH_SHOWN, flightEnds, flightAt, wheelStep, wheelOwner, pinchStep,
+  MORPH, MORPH_GONE, MORPH_SHOWN, flightEnds, flightAt, wheelStep, wheelOwner, pinchStep, turning,
   LISTED, keysTo, cmdkList, SOUNDS_SHOWN, cmdkLines, cmdkFirst, cmdkRestPx, CMDK_ROW_PX, CMDK_ROW_TOUCH_PX, CMDK_GROUP_PX,
 } = await import(`./levels.js${new URL(import.meta.url).search}`);
 const { createBar } = await import(`./bar.js${new URL(import.meta.url).search}`);
@@ -895,8 +895,11 @@ export function createShell(host = {}) {
 
     // Two fingers on a touch screen: spread to zoom in, close to zoom out
     // (levels.js `pinchStep`). Not over the rack: two fingers there are the
-    // rack's. Heard in the capture phase, so a control that holds a finger
-    // still lets the stage see both.
+    // rack's. Nor is a finger that was `turning` something when the other came
+    // (a dial, the XY pad, the switch) one of a pinch's: two hands may each be
+    // at a control. A pinch's two come down together, on whatever is there.
+    // Heard in the capture phase, so a control that holds a finger still lets
+    // the stage see both.
     const fingers = new Map();
     let d0 = 0;
     const spread = () => {
@@ -905,12 +908,14 @@ export function createShell(host = {}) {
     };
     stage.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "touch" || e.target.closest?.("#rack-scroll")) return;
-      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      for (const [id, f] of fingers) if (turning(f, e.timeStamp)) fingers.delete(id);
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, at: e.timeStamp, turns: !!e.target.closest?.("[role=slider], input, .blend") });
       d0 = fingers.size === 2 ? spread() : 0;
     }, true);
     stage.addEventListener("pointermove", (e) => {
-      if (!fingers.has(e.pointerId)) return;
-      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const f = fingers.get(e.pointerId);
+      if (!f) return;
+      Object.assign(f, { x: e.clientX, y: e.clientY });
       if (fingers.size !== 2 || !d0) return;
       const r = pinchStep(spread() / d0);
       if (r.dir) {

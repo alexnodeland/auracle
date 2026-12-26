@@ -16,7 +16,7 @@
 // - Choosing an XY axis gives the note keys back.
 // - A search control springs back whenever it is let go, and says while it is
 //   turned what letting go would do.
-// - After a pass, Blend comes home.
+// - After a pass, the next offer comes at Yours.
 // - A stalled fetch of the shipped wirings does not hold a patch on
 //   "listening…": after a few seconds it is measured as any other patch is.
 // - A drift is not a new patch: the status never says "listening", and the
@@ -42,6 +42,7 @@
 const fs = require("fs");
 const path = require("path");
 const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { blendOf, saysOf } = require("./offer_page");
 
 // PERFORM's requests to the engine (worker.js's perform_* types): what a
 // poisoned engine answers with a fatal `engine_error`, never running them.
@@ -258,23 +259,22 @@ test("a search control springs back when let go, and says what letting go will d
   await expect(page.locator("#toasts")).toContainText("a grittier offer is growing", { timeout: 5_000 });
 });
 
-test("after a pass, Blend comes home", async ({ page, app }) => {
+test("after a pass, the next offer comes at Yours", async ({ page, app }) => {
   await boot(page, app);
   await app.openOnPerform("Glass Pad", { wired: true });
   const OFFER_MS = await app.offerBudget({ waits: 1 });
   await page.locator("[data-pad]", { hasText: "Offer" }).click();
   await page.waitForSelector(".pf-offer.ready", { timeout: OFFER_MS });
-  // Blend, the slider under the two faces, toward B.
-  const blend = page.locator('.pf-blend[data-i="6"] input');
-  await blend.focus();
+  // The switch under the two faces, at Offer.
+  await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("End");
-  expect(Number(await blend.getAttribute("aria-valuenow"))).toBeGreaterThan(0.5);
-  // NEXT (Offer, while B holds one) is a pass: B empties, and Blend glides
-  // home.
+  await expect(saysOf(page)).toHaveText("Offer");
+  // NEXT (Offer, while B holds one) is a pass: B empties, and the switch goes
+  // with it, until the next one lands.
   await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
   await page.locator("[data-pad]", { hasText: "Next" }).click();
-  await expect(blend).toHaveAttribute("aria-valuenow", "0.00", { timeout: 2_000 });
-  await expect(page.locator('.pf-blend[data-i="6"] .pf-blend-v')).toHaveText(/^(no offer yet|0% offer)$/);
+  await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
+  await expect(saysOf(page)).toHaveText("Yours");
 });
 
 test("a drift is not a new patch: the status never says listening, and its re-check waits in the background", { tag: "@slow" }, async ({ page, app }) => {
