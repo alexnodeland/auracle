@@ -397,11 +397,11 @@ const REACHED = (off) => {
   return [[r.left + 8, y], [r.left + r.width / 2, y - off], [r.left + r.width / 2, y], [r.left + r.width / 2, y + off], [r.right - 8, y]].map(([x, y]) => +e.contains(document.elementFromPoint(x, y)));
 };
 /** Every box on PERFORM but the two faces, their words and the switch, and but
- *  what changes inside the hood, WANDER and the line under OFFER by itself. */
+ *  what changes inside the hood and the line under OFFER by itself. */
 const BOXES = () => {
   const out = {};
   for (const e of document.querySelectorAll("#view-perform *")) {
-    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || e.parentElement.closest(".pf-hood, .pf-pad-hint, .pf-wander") || !e.checkVisibility()) continue;
+    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || e.parentElement.closest(".pf-hood, .pf-pad-hint") || !e.checkVisibility()) continue;
     const r = e.getBoundingClientRect();
     if (r.width) out[`${e.tagName} ${e.dataset.pad || e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
   }

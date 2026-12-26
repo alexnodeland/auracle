@@ -319,8 +319,8 @@ half that moves at the end but reverses on the way is closed. A half is
 **open** when $r_s \ge 0.075$, half the reach floor. A control with neither
 half open becomes a search control. The instrument draws a half-closed
 control’s ring solid on the side it can turn toward and dotted on the other,
-with a stop at the center, and says which way it turns: *turns toward restless
-only*, for Motion on First Bass.
+with a stop at the center, and the word under it says which way it turns:
+*toward restless*, for Motion on First Bass.
 
 A control that would close at full travel gets **one retry at half**: the same
 two-point test over $c \in \{\pm\tfrac14, \pm\tfrac12\}$ (the $\pm\tfrac12$ renders
@@ -915,7 +915,7 @@ patches, to any precision that matters. The proposal distribution is the plain
 grammar prior too, since the [taste tilt](./proposals.md) needs a posterior.
 
 Every drift and offer reply carries whether it was taste-directed
-(`Engine::has_taste`), and the instrument says which: the line under Wander
+(`Engine::has_taste`), and the instrument says which: Wander's tooltip
 reads *drift · gliding · no taste yet* while a grammar-drawn drift glides, and
 *drift · gliding* once there is a taste to walk toward. Wiring the named
 controls needs no taste at all, only a standardizer.

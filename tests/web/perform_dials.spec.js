@@ -1,23 +1,24 @@
 // PERFORM's dials and the pads beside them (#532, #523, #526).
 //
-// - A control's caption names its knobs in the rack's words (its
-//   description's labels: "cutoff", "mod depth", with the module where two
-//   share a name), from the moment a sound opens, and never says a word
-//   twice. A sound opens in the click's task and the bench's rack of it
-//   comes back about a render later; the captions were drawn in that gap
-//   from the rack still there, the last sound's, and read the knobs' sites
-//   ("cut · cut +1", "attack · dec +2") until a re-measurement repainted
-//   them, seconds later ("filter cutoff +2", "attack +3"). A pool sound's
+// - A control's tooltip names its knobs in the rack's words (its
+//   description's module and label: "filter cutoff", "filter mod depth"),
+//   from the moment a sound opens, and each once. A sound opens in the
+//   click's task and the bench's rack of it comes back about a render later;
+//   the names were drawn in that gap from the rack still there, the last
+//   sound's, and read the knobs' sites ("cut · cut +1", "attack · dec +2")
+//   until a re-measurement repainted them, seconds later. A pool sound's
 //   names now ride with its tree, and a preset's rack ships with its wiring:
-//   each caption is the same before the bench's rack lands as after, and as
-//   PERFORM drawn afresh. Every caption shown is read, by an observer
-//   installed before boot: a read after the open would miss the gap.
+//   each control's names are the same before the bench's rack lands as
+//   after, and as PERFORM drawn afresh. Every tooltip is read, by an
+//   observer installed before boot: a read after the open would miss the gap.
+//   (The line over a dial in the hand says the same names:
+//   perform_deck.spec.js.)
 // - Two modules of one kind are numbered wherever a knob is named, left to
-//   right as the rack lays them out: Two Minds' MOTION's caption and
-//   tooltip say *lfo 1 rate* and *lfo 2 rate*, as its hood rows, B's line
-//   for an offer that moved one (*lfo 2 rate 1.2 Hz → 2.0 Hz*) and PATCH's
-//   knobs do (#526: the caption, the tooltip and B's line said *lfo rate*
-//   for either).
+//   right as the rack lays them out: Two Minds' MOTION's tooltip, and the
+//   line over it while it is held, say *lfo 1 rate* and *lfo 2 rate*, as its
+//   hood rows, B's line for an offer that moved one (*lfo 2 rate 1.2 Hz →
+//   2.0 Hz*) and PATCH's knobs do (#526: the tooltip and B's line said *lfo
+//   rate* for either).
 // - A dial or the XY pad pressed with the mouse takes the focus with no
 //   ring, once a key has been pressed too (any key in Chromium, Tab in
 //   Firefox, made focus a script gives count as the keyboard's: the ring
@@ -33,16 +34,12 @@ const { readFileSync } = require("fs");
 const path = require("path");
 const { test, expect, goLevel, bankTab, PERFORM_SEED } = require("./fixtures");
 
-// The sites a caption printed in the gap where the rack's labels belong:
+// The sites a control printed in the gap where the rack's labels belong:
 // none is a word of a knob's name. On the app before the fix a preset's
 // controls painted once, in the gap, and were not painted again (Glass Pad:
 // "cut", "mdepth · rate +2"), so `oneEach` passed for the presets: this
-// check, and the one for a word said twice, are what fail them.
+// check, and the one for a knob said twice, are what fail them.
 const STEMS = /\b(cut|res|mdepth|dec|att|det|smix|crate|cdepth|cmix|thresh|rmix|rsize|rdamp|dmix|fb|fkind|dsamp)\b/;
-// A caption that names knobs (not one of a control's states).
-const NAMES_KNOBS = (t) => !!t && !/…|^turns toward|^let go|^turn further|^after you let go|^in a moment/.test(t);
-// The words of a caption, without its separators and its count.
-const wordsOf = (t) => t.split(/\s+/).filter((w) => w && w !== "·" && w !== "/" && !/^\+\d+$/.test(w));
 // The presets' wirings and racks the app ships.
 const WIRINGS = JSON.parse(readFileSync(path.join(__dirname, "../../apps/web/perform-wirings.json"), "utf8"));
 const PRESETS = ["Glass Pad", "Acid Line", "Cathedral", "Reese"];
@@ -73,16 +70,16 @@ function recordTrees() {
 }
 
 // Up to two pool members, by id (so the choice holds on any seed), whose
-// captions must name a module from the click: a control of the wiring
+// controls must name a module from the click: a control of the wiring
 // predicted for each whose first knob shares its name with another of its
-// knobs, so its caption names that knob's module ("env / out attack +3",
-// `knobNames`). Without the names that ride with the tree, it said
-// "attack · sustain +2" until the bench's rack landed. None whose shape a
+// knobs, told apart only by its module ("env / out attack"). Without the
+// names that ride with the tree, it said "attack" until the bench's rack
+// landed. None whose shape a
 // measured sound shares (a preset's, `shapes`, or one PERFORM asked to
 // measure here, `measured`): it would play that sound's wiring
 // (`relativeWiring`), not this one. Names unlike each other's and the
-// presets', as the captions are read by name. `{ id, name, index, says }`:
-// the control's palette index, and the name its caption starts with.
+// presets', as the tooltips are read by name. `{ id, name, index, says }`:
+// the control's palette index, and the name its tooltip starts with.
 function telling(page, shapes, measured) {
   return page.evaluate(([shapes, measured, taken]) => {
     const sound = (j) => {
@@ -113,44 +110,44 @@ function telling(page, shapes, measured) {
   }, [shapes, measured, PRESETS]);
 }
 
-test("a control's caption names its knobs in the rack's words from the moment a sound opens, and never says a word twice", async ({ page, app }) => {
+test("a control's tooltip names its knobs in the rack's words from the moment a sound opens, each once", async ({ page, app }) => {
   await page.addInitScript(recordTrees);
-  // Every caption the six controls show, with the sound PERFORM names.
+  // The knobs every tooltip of the six names, with the sound PERFORM names.
   await page.addInitScript(() => {
-    window.__captions = [];
+    window.__named = [];
     const was = new Map();
     const read = () => {
       const name = document.querySelector(".pf-name")?.textContent || "";
-      for (const sub of document.querySelectorAll(".pf-knob[data-index] .pf-k-sub")) {
-        const i = sub.parentElement.parentElement.dataset.i;
-        const t = sub.textContent;
-        if (was.get(i) === `${name}|${t}`) continue;
+      for (const k of document.querySelectorAll(".pf-knob[data-index]")) {
+        const i = k.dataset.i;
+        const t = [...k.title.split("\n")[0].matchAll(/(?:raises|lowers) (.+?)(?=, (?:raises|lowers) | as you turn)/g)].map((m) => m[1]);
+        if (!t.length || was.get(i) === `${name}|${t}`) continue;
         was.set(i, `${name}|${t}`);
-        window.__captions.push({ name, i, t });
+        window.__named.push({ name, i, t });
       }
     };
-    new MutationObserver(read).observe(document, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(read).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title"] });
   });
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await goLevel(page, "perform");
   await app.reached();
   const frames = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  // Each control's knob-naming captions while `name` was the sound shown:
-  // one, the same before the bench's rack of it landed as after.
+  // What each control named while `name` was the sound shown: the same before
+  // the bench's rack of it landed as after.
   const oneEach = async (name) => {
-    const shown = await page.evaluate((n) => window.__captions.filter((c) => c.name === n), name);
+    const shown = await page.evaluate((n) => window.__named.filter((c) => c.name === n), name);
     const byDial = {};
-    for (const c of shown.filter((c) => NAMES_KNOBS(c.t))) (byDial[c.i] ||= new Set()).add(c.t);
+    for (const c of shown) (byDial[c.i] ||= new Set()).add(c.t.join(", "));
     console.log(`[perform_dials] ${name}: ${JSON.stringify(Object.fromEntries(Object.entries(byDial).map(([i, s]) => [i, [...s]])))}`);
     expect(Object.keys(byDial).length, `${name}: some control names its knobs`).toBeGreaterThan(0);
-    for (const [i, said] of Object.entries(byDial)) expect([...said], `${name}: control ${i}'s caption`).toHaveLength(1);
+    for (const [i, said] of Object.entries(byDial)) expect([...said], `${name}: control ${i}'s knobs`).toHaveLength(1);
   };
-  // What the controls say, captions and tooltips (*raises filter cutoff*).
+  // What the controls say, words and tooltips (*raises filter cutoff*).
   const said = () =>
     page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => `${k.querySelector(".pf-k-sub").textContent} | ${k.title}`));
   for (const name of PRESETS) {
     // Its shipped wiring stays the one in hand: the re-check it is owed
-    // never reaches the engine, so a caption changes only with the words.
+    // never reaches the engine, so a tooltip changes only with the words.
     await app.stall("perform_wire");
     await bankTab(page, "presets");
     await page.locator(".bank-item", { hasText: name }).first().click();
@@ -162,7 +159,7 @@ test("a control's caption names its knobs in the rack's words from the moment a 
   }
   // Pool sounds, whose racks do not ship, opened from the bank, their
   // guesses' measurements stalled as the presets' re-checks are: two whose
-  // captions name a module only with the names that ride with their trees
+  // controls name a module only with the names that ride with their trees
   // (`telling`). Once the bench's rack has landed, their controls also say
   // what PERFORM drawn afresh says (a trip to PATCH and back paints every
   // control again).
@@ -170,8 +167,8 @@ test("a control's caption names its knobs in the rack's words from the moment a 
   await app.poolRows(40);
   const measured = (await app.sent({ type: "perform_wire" })).map((m) => m.tree);
   const chosen = await telling(page, WIRINGS.presets.map((p) => p.shape), measured);
-  console.log(`[perform_dials] pool members whose captions name a module: ${JSON.stringify(chosen)}`);
-  expect(chosen.length, "a pool member whose caption names a module").toBeGreaterThan(0);
+  console.log(`[perform_dials] pool members whose controls name a module: ${JSON.stringify(chosen)}`);
+  expect(chosen.length, "a pool member whose control names a module").toBeGreaterThan(0);
   for (const { id, name, index, says } of chosen) {
     await app.stall("perform_wire");
     await page.locator(`#bank-list .bank-item[data-id="${id}"]`).click();
@@ -182,28 +179,28 @@ test("a control's caption names its knobs in the rack's words from the moment a 
     // The control chosen for it named its first knob's module from the
     // click, before the bench's rack of it landed as after.
     const at = await page.locator(`.pf-knob[data-index="${index}"]`).getAttribute("data-i");
-    const told = await page.evaluate(([n, i]) => window.__captions.filter((c) => c.name === n && c.i === i).map((c) => c.t), [name, at]);
-    expect([...new Set(told.filter(NAMES_KNOBS))], `${name}: control ${at}'s caption, from the click`).toEqual([expect.stringContaining(says)]);
+    const told = await page.evaluate(([n, i]) => window.__named.filter((c) => c.name === n && c.i === i).map((c) => c.t[0]), [name, at]);
+    expect([...new Set(told)], `${name}: control ${at}'s first knob, from the click`).toEqual([says]);
     const landed = await said();
     await goLevel(page, "patch");
     await goLevel(page, "perform");
     expect(await said(), `${name}: its controls once its rack landed, against PERFORM drawn afresh`).toEqual(landed);
   }
-  const all = (await page.evaluate(() => window.__captions)).filter((c) => NAMES_KNOBS(c.t));
-  const stems = all.filter((c) => STEMS.test(c.t)).map((c) => `${c.name}: ${c.t}`);
-  expect(stems, "captions that print a knob's site").toEqual([]);
-  const twice = all.filter((c) => new Set(wordsOf(c.t)).size !== wordsOf(c.t).length).map((c) => `${c.name}: ${c.t}`);
-  expect(twice, "captions that say a word twice").toEqual([]);
+  const all = await page.evaluate(() => window.__named);
+  const stems = all.filter((c) => STEMS.test(c.t.join(" "))).map((c) => `${c.name}: ${c.t}`);
+  expect(stems, "tooltips that print a knob's site").toEqual([]);
+  const twice = all.filter((c) => new Set(c.t).size !== c.t.length).map((c) => `${c.name}: ${c.t}`);
+  expect(twice, "tooltips that say a knob twice").toEqual([]);
 });
 
 // Two modules of one kind are numbered everywhere a knob is named (#526),
 // left to right as the rack lays them out: Two Minds' MOTION turns both its
-// LFOs' rates, and its caption and tooltip say *lfo 1 rate* and *lfo 2
-// rate*, as the hood's rows, B's line and PATCH's knobs do (the caption,
-// the tooltip and B's line said *lfo rate* for either, the hood alone
-// numbering them). Its shipped wiring stays the one in hand (its re-check
+// LFOs' rates, and its tooltip, and the line over it while it is held, say
+// *lfo 1 rate* and *lfo 2 rate*, as the hood's rows, B's line and PATCH's
+// knobs do (the tooltip and B's line said *lfo rate* for either, the hood
+// alone numbering them). Its shipped wiring stays the one in hand (its re-check
 // never reaches the engine), so MOTION is the control that turns them.
-test("two modules of one kind are numbered everywhere a knob is named: a control's caption and tooltip, the hood, B's line and PATCH's knobs", async ({ page, app }) => {
+test("two modules of one kind are numbered everywhere a knob is named: a control's tooltip and the line over it, the hood, B's line and PATCH's knobs", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.reached();
   await app.stall("perform_wire");
@@ -214,11 +211,13 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   // unnumbered.
   await expect(motion).toHaveAttribute("title", /lfo 2 rate.*lfo 1 rate|lfo 1 rate.*lfo 2 rate/s);
   const said = () => page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => `${k.querySelector(".pf-k-sub").textContent} | ${k.title}`).join("\n"));
-  expect(await said(), "a control's caption or tooltip naming an LFO unnumbered").not.toMatch(/\blfo (?!\d)/);
-  // Its caption, where it names its knobs: *lfo 2 rate · mod depth +1*.
-  // A one-way control's line says which way it turns instead, and its
-  // name for a screen reader is the tooltip's sentence.
-  await expect(motion.locator(".pf-k-sub")).toHaveText(/^(lfo [12] rate\b.*|turns toward \w+ only)$/);
+  expect(await said(), "a control's word or tooltip naming an LFO unnumbered").not.toMatch(/\blfo (?!\d)/);
+  // The line over the dials, while it is held: *lfo 2 rate · … · lfo 1 rate*.
+  await motion.locator("svg").hover();
+  await page.mouse.down();
+  await expect(page.locator(".pf-moves-w")).toHaveText(/\blfo [12] rate\b/);
+  await expect(page.locator(".pf-moves-w")).not.toHaveText(/\blfo (?!\d)/);
+  await page.mouse.up();
   // The hood's rows, as before.
   await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
   await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);

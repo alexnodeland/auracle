@@ -78,8 +78,9 @@ test("a half-closed control draws its ring on the side it turns toward, and says
   await boot(page, app);
   await app.openOnPerform("Glass Pad", { wired: true });
 
-  const halves = await page.evaluate(() =>
-    [...document.querySelectorAll(".pf-knob.half-lo, .pf-knob.half-hi")].map((k) => {
+  const halves = await page.evaluate(async () => {
+    const { PALETTE } = await import("/words.js");
+    return [...document.querySelectorAll(".pf-knob.half-lo, .pf-knob.half-hi")].map((k) => {
       const ends = (p) => {
         const n = (p.getAttribute("d") || "").match(/-?\d+(\.\d+)?/g).map(Number);
         return [[n[0], n[1]], [n[n.length - 2], n[n.length - 1]]];
@@ -92,7 +93,8 @@ test("a half-closed control draws its ring on the side it turns toward, and says
       return {
         name: k.querySelector(".pf-k-name").textContent,
         up,
-        words: k.querySelector(".pf-k-ends").textContent.split(" · "),
+        toward: PALETTE[k.dataset.index][up ? "high" : "low"],
+        title: k.title,
         sub: k.querySelector(".pf-k-sub").textContent,
         openCls: open.getAttribute("class"),
         closedCls: closed.getAttribute("class"),
@@ -105,8 +107,8 @@ test("a half-closed control draws its ring on the side it turns toward, and says
         dot: k.querySelector(".pf-k-where title")?.textContent || "",
         valuetext: k.getAttribute("aria-valuetext"),
       };
-    }),
-  );
+    });
+  });
   expect(halves.length, "Glass Pad has a half-closed control").toBeGreaterThan(0);
   for (const h of halves) {
     // The open half runs from 12 o'clock (0, -44) toward the side it turns.
@@ -121,8 +123,10 @@ test("a half-closed control draws its ring on the side it turns toward, and says
     expect(h.closedDash, h.name).not.toBe("none");
     expect(h.openWidth).toBeGreaterThan(h.closedWidth);
     expect(h.stop, `${h.name}: a stop at 12 o'clock`).not.toBe("none");
-    // The caption says what the player can do, in the open end's word.
-    expect(h.sub, h.name).toBe(`turns toward ${h.up ? h.words[1] : h.words[0]} only`);
+    // The word under it says what the player can do, the open end's, and its
+    // tooltip says it in full.
+    expect(h.sub, h.name).toBe(`toward ${h.toward}`);
+    expect(h.title, h.name).toContain(`It only turns toward ${h.toward} on this patch.`);
     expect(h.dot, `${h.name}: the amber dot says what it is`).toMatch(/where this sound measures on/);
     expect(h.valuetext).toBe("center");
   }
@@ -230,6 +234,7 @@ test("a search control springs back when let go, and says what letting go will d
   const grit = page.locator('.pf-knob[data-i="4"]');
   await expect(grit, "Grit is a search control on Glass Pad").toHaveClass(/\bsearch\b/);
   const sub = grit.locator(".pf-k-sub");
+  const line = page.locator(".pf-moves-w");
   const notch = grit.locator(".pf-k-notch");
 
   // A nudge: short of the notch, it asks nothing and springs back.
@@ -237,21 +242,22 @@ test("a search control springs back when let go, and says what letting go will d
   let notchShown = "";
   await drag(page, grit, -25, {
     hold: async () => {
-      during = await sub.textContent();
+      during = await line.textContent();
       notchShown = await notch.evaluate((e) => getComputedStyle(e).display);
     },
   });
   expect(during).toBe("turn further to ask");
   expect(notchShown).not.toBe("none");
   await expect(grit).toHaveAttribute("aria-valuenow", "0.00");
-  // At rest it says nothing under itself: the line over the controls says
-  // what turning one does, once for the deck.
-  await expect(sub).toHaveText("");
+  // At rest it says to ask for it, under its name, and the line over the
+  // dials says nothing; the one over the controls, that turning it asks.
+  await expect(sub).toHaveText("ask for it");
+  await expect(line).toHaveText("");
   await expect(page.locator(".pf-status")).toContainText("turn an amber one to ask for it");
   expect(await page.locator("#toasts").textContent()).not.toMatch(/growing an offer/);
 
-  // Past it: the caption says what letting go asks for, and letting go asks.
-  await drag(page, grit, -90, { hold: async () => { during = await sub.textContent(); } });
+  // Past it: the line says what letting go asks for, and letting go asks.
+  await drag(page, grit, -90, { hold: async () => { during = await line.textContent(); } });
   expect(during).toBe("let go to ask for rough");
   await expect(grit).toHaveAttribute("aria-valuenow", "0.00");
   // A refusal answering the turn: it takes the lane at once, ahead of the
@@ -289,23 +295,23 @@ test("a drift is not a new patch: the status never says listening, and its re-ch
     const s = document.querySelector(".pf-status");
     window.__statuses = [s.textContent];
     new MutationObserver(() => window.__statuses.push(s.textContent)).observe(s, { childList: true, characterData: true, subtree: true });
-    // Wander says what it is doing under its own name.
-    const w = document.querySelector('.pf-knob[data-i="7"] .pf-k-sub');
-    window.__wander = [w.textContent];
-    new MutationObserver(() => window.__wander.push(w.textContent)).observe(w, { childList: true, characterData: true, subtree: true });
+    // Wander says what it is doing in its value's words.
+    const w = document.querySelector('.pf-knob[data-i="7"]'), says = () => w.getAttribute("aria-valuetext");
+    window.__wander = [says()];
+    new MutationObserver(() => window.__wander.push(says())).observe(w, { attributeFilter: ["aria-valuetext"] });
   });
   const from = await app.now();
   // Wander all the way to roam, from the keyboard.
   const wander = page.locator('.pf-knob[data-i="7"]');
   await wander.focus();
   for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowUp");
-  await expect(wander.locator(".pf-k-sub")).toHaveText(/^roam/);
+  await expect(wander.locator(".pf-k-sub")).toHaveText("roam");
   await page.evaluate(() => document.activeElement?.blur()); // off the dial, hands off
   // A drift arrives and glides.
   await page.waitForFunction(() => window.__wander.some((t) => /gliding/.test(t)), null, { timeout: DRIFT_MS });
   // …and finishes: the glide (3 s at most in roam) lands, and what follows
   // it (the re-check, the status) has its window.
-  await expect(wander.locator(".pf-k-sub")).not.toHaveText(/gliding/);
+  await expect(wander).not.toHaveAttribute("aria-valuetext", /gliding/);
   await app.quiet();
   const seen = await page.evaluate(() => window.__statuses);
   expect(seen.filter((t) => /listening|measuring/.test(t)), "the dials never went back to waiting").toEqual([]);

@@ -34,18 +34,15 @@
 //   name: KEYS ⋯ on a phone on its side, the arp's ("arp 1/8" over "120").
 //   At 844 × 390, ARP on and the keys up, every level fits with it so: its
 //   name on one line, and each line of the reading.
-// - The one label set as a list: a PERFORM control's caption, which names
-//   the knobs it turns. It is one line or two, and two break where the list
-//   does, between its two knobs (*decay ·* over *chorus rate +2*) or
-//   between a knob's module and its own name (*filter* over *resonance
-//   +1*), so a short word may have a line there; never a third line, never
-//   a knob's name split. Which knobs a control turns is the sound's, so a
-//   test of its own gives the six the longest and most uneven captions a
-//   sound can have, at 360 × 640, 390 × 664, 430 × 932 and 312 × 675 (a
-//   390 px phone with its text at 125%), each character as wide as the
-//   widest renderer sets it (CI's Linux: 7 px at 11, where macOS sets 6.6);
-//   and at 844 × 390 with the keys up, where none of those captions is
-//   drawn, leaves no dead band in their place.
+// - The line over PERFORM's dials names the knobs of the one that is held, as
+//   many of them whole as fit, then how many more: one line, inside the
+//   column, never a knob's name split or cut, and every rule here holds while
+//   it is said. Which knobs a control turns is the sound's, so a test of its
+//   own gives the six the longest names a sound can have, at 360 × 640,
+//   390 × 664, 430 × 932 and 312 × 675 (a 390 px phone with its text at
+//   125%), each character as wide as the widest renderer sets it (7.2 px at
+//   12); and at 844 × 390 with the keys up its room, empty, leaves no dead
+//   band. (The word under each dial is perform_deck.spec.js's.)
 // - The keys' drawer's controls (the octave, the volume, REC, KEYS ⋯) are
 //   one row over the keybed at each size; the header's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
@@ -215,8 +212,6 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
     const label = nameOf(e) || e;
     const words = label.textContent.trim().split(/\s+/).length;
     if (words < 2) continue;
-    // A caption's part is judged with its caption, below.
-    if (e.matches(".pf-k-part")) continue;
     const range = document.createRange();
     // Each line's width: a line is the words' rects that share a bottom. A sign
     // among them is as tall as it likes, and words only a screen reader has are
@@ -237,22 +232,6 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
       const [a, b] = [...widths.values()];
       if (Math.min(a, b) < 0.6 * Math.max(a, b) && Math.min(a, b) < e.clientWidth * 0.5) out.push(`${name(e)} is two lines of ${Math.round(a)} and ${Math.round(b)} px`);
     }
-  }
-  // A PERFORM control's caption, a list of the knobs it turns: each of its
-  // parts (a knob, or a knob's module and its own name) whole on a line,
-  // and two lines at most (perform.js `paintCaption`).
-  for (const c of view.querySelectorAll(".pf-deck .pf-k-sub")) {
-    const parts = [...c.querySelectorAll(".pf-k-part")];
-    if (!parts.length || !reachable(c)) continue;
-    const tops = new Set();
-    for (const p of parts) {
-      const range = document.createRange();
-      range.selectNodeContents(p);
-      const mine = new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.bottom / 4)));
-      if (mine.size > 1) out.push(`${name(c)} splits "${p.textContent}"`);
-      for (const t of mine) tops.add(t);
-    }
-    if (tops.size > 2) out.push(`${name(c)} takes ${tops.size} lines`);
   }
   // No visible text in the level is cut with an ellipsis: by a pixel is cut
   // (a hood value 56 px in its 55 read "1.78 k…").
@@ -433,90 +412,88 @@ test.describe("a phone on its side with ARP on, 844 × 390", () => {
   });
 });
 
-/** Every control's caption set as wide as the widest renderer sets it (the
- *  7.2 px a character of text_fits.spec.js: over CI's 7 in Chromium on
- *  Linux, where macOS sets the same 11 px mono at 6.6), so it takes the
- *  same lines here as there. */
-async function captionsAsWideAsLinux(page) {
+/** The line over the dials set as wide as the widest renderer sets it (7.2 px
+ *  a character of its 12), so it fits here as there. */
+async function lineAsWideAsLinux(page) {
   const own = await page.evaluate(() => {
     const probe = document.createElement("span");
     probe.className = "mono";
-    probe.style.cssText = "position: absolute; visibility: hidden; white-space: pre; font-size: 11px";
+    probe.style.cssText = "position: absolute; visibility: hidden; white-space: pre; font-size: 12px";
     probe.textContent = "01234567890123456789";
     document.body.appendChild(probe);
     const w = probe.getBoundingClientRect().width / 20;
     probe.remove();
     return w;
   });
-  await page.addStyleTag({ content: `.pf-deck .pf-k-sub { letter-spacing: ${Math.max(0, 7.2 - own).toFixed(3)}px !important; }` });
+  await page.addStyleTag({ content: `.pf-moves-w { letter-spacing: ${Math.max(0, 7.2 - own).toFixed(3)}px !important; }` });
 }
 
-/** The captions under the six controls, as they read. */
-const captions = (page) => page.locator(".pf-knob[data-index] .pf-k-sub").allTextContents();
-
-test.describe("a phone's longest captions, from 360 × 640", () => {
+test.describe("a phone's longest knob names, from 360 × 640", () => {
   test.use({ ...PHONE, viewport: { width: 360, height: 640 } });
 
-  test("whichever knobs its controls turn, PERFORM fits: a caption takes two lines at most and splits no knob's name", async ({ page, app }) => {
+  test("whichever knobs its controls turn, PERFORM fits as each is held, and the line over the dials names them whole on one line", async ({ page, app }) => {
     // Six controls measured as turning both ways, each on knobs of Ask The
     // Dice's own whose names are long, uneven, or two of a name: what the
-    // measurement of some sound says (the nights' *rate · resonance +2* and
-    // *filter resonance +1*, a line of 6 characters over one of 12).
+    // measurement of some sound says.
     const TURNS = [
-      ["node#mdepth", "node/0#mdepth"],
-      ["amp#attack", "node/m#att", "amp#decay", "amp#sustain"],
-      ["node/0/m/0/0#rate", "node#res", "node#cut", "amp#decay"],
-      ["amp#decay", "node#mdepth", "node#cut", "node#res"],
-      ["node/0#mdepth", "node#mdepth", "node#cut", "node#res"],
-      ["amp#release", "node/m#dec", "amp#decay", "node#cut"],
+      [["node#mdepth", "node/0#mdepth"], ["filter mod depth", "vco mod depth"]],
+      [["amp#attack", "node/m#att", "amp#decay", "amp#sustain"], ["env / out attack", "mod env attack", "decay", "sustain"]],
+      [["node/0/m/0/0#rate", "node#res", "node#cut", "amp#decay"], ["rate", "resonance", "cutoff", "decay"]],
+      [["amp#decay", "node#mdepth", "node#cut", "node#res"], ["decay", "mod depth", "cutoff", "resonance"]],
+      [["node/0#mdepth", "node#mdepth", "node#cut", "node#res"], ["vco mod depth", "filter mod depth", "cutoff", "resonance"]],
+      [["amp#release", "node/m#dec", "amp#decay", "node#cut"], ["release", "mod env decay", "env / out decay", "cutoff"]],
     ];
-    const SAID = ["filter mod depth +1", "env / out attack +3", "rate · resonance +2", "decay · mod depth +2", "vco mod depth +3", "release +3"];
     const both = { search: false, pending: false, down: 1, up: 1 };
     await app.boot();
-    await captionsAsWideAsLinux(page);
-    await app.amend({ type: "perform_wired" }, Object.fromEntries(TURNS.flatMap((addrs, i) => [
+    await lineAsWideAsLinux(page);
+    await app.amend({ type: "perform_wired" }, Object.fromEntries(TURNS.flatMap(([addrs], i) => [
       [`data.wiring.${i}.knobs`, addrs.map((a) => [a, 0.5])],
       ...Object.entries(both).map(([k, v]) => [`data.wiring.${i}.${k}`, v]),
     ])));
-    const fits = async (what) => {
-      for (const [width, height] of [[430, 932], [390, 664], [360, 640]]) {
-        await page.setViewportSize({ width, height });
-        await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY.perform, lists: LISTS, stops: ON_THE_WAY }), `what does not fit at ${width} × ${height}, ${what}`).toEqual([]);
-        await page.locator(".pf-xy-btn").tap();
-        await expect(page.locator(".pf-xy")).toBeVisible();
-        await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), `what does not fit in XY at ${width} × ${height}, ${what}`).toEqual([]);
-        await page.locator(".pf-xy-btn").tap();
-        await expect(page.locator(".pf-xy")).toBeHidden();
-      }
-      // A 390 px phone with its text at 125%: the level may scroll there, and
-      // a caption still splits no name.
-      await page.setViewportSize({ width: 312, height: 675 });
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY }), `what is lost at 312 × 675, ${what}`).toEqual([]);
-    };
     await onPerform(page, app, "Ask The Dice");
-    await app.engine((timeout) => expect.poll(() => captions(page), { timeout }).toEqual(SAID), { ms: 60_000 });
-    await fits("Ask The Dice");
-    // On its side with the keys up, where a control's line shows only a
-    // one-way arrow and none of these is one way: six lines' room kept and
-    // empty, which with the gaps around it was a band of 49 px (seed 31's
-    // sound, at boot).
+    const dials = page.locator(".pf-knob[data-index]");
+    await app.engine((timeout) => expect.poll(() => dials.evaluateAll((ks) => ks.filter((k) => /raises/.test(k.title) && !/It only turns/.test(k.title)).length), { timeout, message: "the six turn both ways" }).toBe(6), { ms: 60_000 });
+    /** Each dial held in turn: what its line says, and what is wrong then. */
+    const held = async (what) => {
+      for (const [i, [, names]] of TURNS.entries()) {
+        const ring = dials.nth(i).locator("svg");
+        await ring.scrollIntoViewIfNeeded();
+        const b = await ring.boundingBox();
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await page.mouse.down();
+        const line = await page.locator(".pf-moves").evaluate((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e.firstElementChild);
+          const boxes = [...range.getClientRects()].filter((r) => r.width > 1), box = e.getBoundingClientRect();
+          return { says: e.firstElementChild.textContent, lines: boxes.length, inside: Math.min(...boxes.map((r) => r.left)) >= box.left - 0.5 && Math.max(...boxes.map((r) => r.right)) <= box.right + 0.5 };
+        });
+        const shown = line.says.replace(/ \+\d$/, "").split(" · ");
+        expect(line, `${what}: ${names.join(", ")}`).toEqual({ says: `${names.slice(0, shown.length).join(" · ")}${shown.length < names.length ? ` +${names.length - shown.length}` : ""}`, lines: 1, inside: true });
+        expect(await page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY }), `${what}: what does not fit with a dial held`).toEqual([]);
+        await page.mouse.up();
+      }
+    };
+    for (const [width, height] of [[430, 932], [390, 664], [360, 640]]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY.perform, lists: LISTS, stops: ON_THE_WAY }), `what does not fit at ${width} × ${height}`).toEqual([]);
+      await held(`${width} × ${height}`);
+      await page.locator(".pf-xy-btn").tap();
+      await expect(page.locator(".pf-xy")).toBeVisible();
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), `what does not fit in XY at ${width} × ${height}`).toEqual([]);
+      await page.locator(".pf-xy-btn").tap();
+      await expect(page.locator(".pf-xy")).toBeHidden();
+    }
+    // A 390 px phone with its text at 125%: the level may scroll there.
+    await page.setViewportSize({ width: 312, height: 675 });
+    await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY }), "what is lost at 312 × 675").toEqual([]);
+    await held("312 × 675");
+    // On its side with the keys up the line's room, and the gaps around it,
+    // are no dead band (a control's line kept room for words it never said,
+    // and left one of 49 px).
     await page.setViewportSize({ width: 844, height: 390 });
     await page.locator("#keys-toggle").tap();
     await expect(page.locator("#keybar")).toBeVisible();
-    await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY_KEYS.perform, lists: LISTS, stops: ON_THE_WAY }), "what does not fit at 844 × 390 with the keys up, no control one way").toEqual([]);
-    await page.locator("#keys-toggle").tap();
-    await expect(page.locator("#keybar")).toBeHidden();
-    // A line filled to its last character, on a sound with a chorus: "chorus
-    // rate +2". Set by hand too, not left to the wiring a preset ships with,
-    // which a new measurement may give another caption.
-    await app.unamend();
-    await app.amend({ type: "perform_wired" }, {
-      "data.wiring.2.knobs": ["node#cdepth", "node#crate", "node/0/m#rate", "node/0#mdepth"].map((a) => [a, 0.5]),
-      ...Object.fromEntries(Object.entries(both).map(([k, v]) => [`data.wiring.2.${k}`, v])),
-    });
-    await onPerform(page, app, "Solo Flight");
-    await app.engine((timeout) => expect.poll(() => captions(page), { timeout }).toContain("depth · chorus rate +2"), { ms: 60_000 });
-    await fits("Solo Flight");
+    await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY_KEYS.perform, lists: LISTS, stops: ON_THE_WAY }), "what does not fit at 844 × 390 with the keys up").toEqual([]);
   });
 });
 

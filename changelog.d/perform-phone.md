@@ -4,14 +4,12 @@
   375 × 667 (an iPhone SE) the well holding the sound's face shrank to a
   strip two pixels tall once a preset opened, its **XY** and stage buttons
   cut off by its edge. A phone held upright shorter than 760 pixels now
-  gives the well the room of the sound's blurb (not shown on that phone)
-  and each control's two ends (**HOW IT WORKS** names one control's at a
-  time, a scroll down in so short a well), and sets the dials
-  a little smaller. From 600 pixels tall it keeps the line over the controls
+  gives the well the room of the sound's blurb (not shown on that phone),
+  and sets the dials a little smaller. From 600 pixels tall it keeps the line over the controls
   (*turn an amber one to ask for it*) and the line under the pads (*then
-  take or pass*). The well keeps what is left: at 375 × 667, 88 pixels with the
-  first steps' pill up, a face 54 pixels tall, and 144 once the pill has
-  gone, a face of 102.
+  take or pass*). The well keeps what is left: at 375 × 667, 100 pixels with the
+  first steps' pill up, a face 66 pixels tall, and 156 once the pill has
+  gone, a face of 106.
 - **Perform holds together inside a browser's bars.** Safari leaves an
   iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
   SE the well was a strip 12 pixels tall and the first steps' pill stood over
@@ -22,8 +20,7 @@
   the line under the pads give it their room. On its side the sound's face is more than
   twice as tall (106 pixels at 874 × 330, from 42), because **KEEP** and
   **BACK** moved from an empty row over the name to the end of its line.
-  With the keys up there, **WANDER** stands beside the pads, and under 390
-  pixels tall the pill waits until the keys are down. In the model view
+  With the keys up there, under 390 pixels tall the pill waits until the keys are down. In the model view
   *it leans more restless?* no longer runs into the control beside it. And
   the receipt of a pick, which stood over the controls at most of these
   sizes, stands clear of them all while the sound's face is in the well.
@@ -31,8 +28,7 @@
   two to four lines, so it stood twice the height of the others; at 1440 pixels
   **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
   line, its name and its key, the same height, and the hint (or **NEXT**'s
-  *passes on the offer*) is a line under the pads. **WANDER** stands clear of
-  **OFFER** on a phone, and its word (*still*) sits on its name's line.
+  *passes on the offer*) is a line under the pads.
 - **An offer's label is never under XY, and an offer doesn't shrink your sound's
   face.** In a short well its label rose under the corner's buttons,
   and its words ran down under the slider at the well's foot. On a phone the two faces now
@@ -52,12 +48,10 @@
   still reads all of it, and with a mouse it is in its tooltip. An aimed
   offer's label (*Offer · more restless*) is one line, where on a phone it took
   two, over its face.
-- **What a control turns breaks between its knobs.** On a phone, the line
-  naming the knobs a control turns could split a name across its two lines
-  (*decay · chorus* over *rate +2*). It now breaks between the two names, or
-  between a module and its knob, and never takes a third line. At every
-  size it names one knob and how many more where two would not each fit a
-  phone's line (*depth +3*, where it said *depth · flanger rate +2*).
+- **No knob's name is split.** On a phone, the line naming the knobs a control
+  turns could break one across its two lines (*decay · chorus* over *rate
+  +2*). It is now one line above the dials, with as many whole names as fit
+  and how many more.
 - **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and

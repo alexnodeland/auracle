@@ -43,7 +43,7 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   // The first-steps pill's × is a finger's size.
   expect(Math.min(...(await pressed(page, "#guide .x"))), "the pill's × answers across, in px").toBeGreaterThanOrEqual(44);
   // Wander: a tap freezes it, another lets it go.
-  const wander = page.locator(".pf-pads .pf-wander");
+  const wander = page.locator(".pf-deck .pf-wander");
   await wander.tap();
   await expect(wander).toHaveAttribute("data-frozen", "true");
   await wander.tap();

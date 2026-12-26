@@ -1,11 +1,12 @@
-// Perform's deck: what its dials are made of and the hand on one. A part
-// (ADR-030) that `createPerform` makes and draws on (perform.js `paintKnob`):
-// it owns the dials and the element they stand in, and tells its host what a
-// hand did. What a dial turns, what it says and when it sweeps are PERFORM's.
-const { el, pointerFocus } = await import(`./dom.js${new URL(import.meta.url).search}`);
+// Perform's deck: what its dials are made of, the hand on one, and the line
+// over them that names what the dial in the hand moves. A part (ADR-030) that
+// `createPerform` makes and draws on (perform.js `paintKnob`): it owns the
+// dials and the element they stand in, and tells its host what a hand did.
+// What a dial turns, what it moves and when it sweeps are PERFORM's.
+const { el, pointerFocus, svgEl: svg } = await import(`./dom.js${new URL(import.meta.url).search}`);
 const { clamp } = await import(`./num.js${new URL(import.meta.url).search}`);
+const { dialWord } = await import(`./words.js${new URL(import.meta.url).search}`);
 
-const NS = "http://www.w3.org/2000/svg";
 // Wander landmarks on the dial's 0..1 travel: still, then ideas (variants
 // appear on offer), drift and roam. The middle zone was called "offer", the Offer
 // pad's word; it is "ideas", as the films say.
@@ -19,12 +20,6 @@ export const ASK_AT = 0.3;
 // The model view's lean (`paintLean`) sits just outside a control's ring, at
 // this radius in the dial's viewBox (the ring is 44, the viewBox ±50).
 export const LEAN_R = 49;
-const svg = (tag, attrs, cls) => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
-  if (cls) e.setAttribute("class", cls);
-  return e;
-};
 
 export function wanderZone(w) {
   if (w < WANDER_IDEAS) return "still";
@@ -66,13 +61,44 @@ export function radial(deg, r0, r1) {
   return `M ${p(r0)} L ${p(r1)}`;
 }
 
+/** The width of a character of the line over the dials: 12 px of the mono. */
+const LINE_CH = 7.2;
+
 /** `host`: what the dials play on (`state`, `turns`, `spanOf`), what draws one
- *  (`paintKnob`), what each thing a hand does comes to, and `pads`, where
- *  Wander stands. Returns the element, the dials in it and what makes one. */
+ *  (`paintKnob`), what each thing a hand does comes to, and what the line over
+ *  them says of the one in the hand (`moves`: its words in the characters
+ *  there are, and whether velocity plays it). Returns the two elements, the
+ *  dials, what makes one, what says its word and what says the line. */
 export function createDeck(host) {
   const deck = el("div", "pf-deck");
   deck.setAttribute("role", "group");
   deck.setAttribute("aria-label", "Performance controls");
+
+  // The line's room is there with no dial held, so nothing moves as it is
+  // said, and it is empty then. A screen reader has the same from the dial's
+  // own title.
+  const line = el("div", "pf-moves");
+  line.setAttribute("aria-hidden", "true");
+  const words = el("span", "pf-moves-w mono");
+  line.append(words, el("span", "pf-k-vel mono", "vel"));
+  let room = 40;
+  if (typeof ResizeObserver === "function") new ResizeObserver(([e]) => { room = Math.floor(e.contentRect.width / LINE_CH); }).observe(line);
+  // In the hand: held by a pointer, or by a run of arrow keys or a pot not
+  // quiet yet, or sweeping by ear. Of two held at once, the last taken.
+  const inHand = (k) => !k.dead && (k.held || k.keyTimer || k.sweep);
+  let last = null;
+  function sayLine(k) {
+    if (k && inHand(k)) last = k;
+    if (last && !inHand(last)) last = knobs.find(inHand) || null;
+    const [text, vel] = (last && host.moves(last, room)) || ["", false];
+    if (words.textContent !== text) words.textContent = text;
+    line.classList.toggle("vel", vel);
+  }
+  // The word under a dial (words.js `dialWord`).
+  function sayWord(k, [text, kind]) {
+    if (k.sub.textContent !== text) k.sub.textContent = text;
+    k.sub.classList.toggle("on", kind === "turned");
+  }
 
   const knobs = [];
   function makeKnob(i, spec) {
@@ -129,20 +155,22 @@ export function createDeck(host) {
       s.insertBefore(svg("path", { d: "" }, "pf-k-count"), s.querySelector(".pf-k-body"));
     }
     const name = el("div", "pf-k-name", spec.name);
-    const ends = el("div", "pf-k-ends mono", `${spec.low} · ${spec.high}`);
-    const sub = el("div", "pf-k-sub mono", "");
-    // A control being measured says so in its own box over the line under
-    // it (#live-wait's sign: the line keeps its box, hidden, so nothing
-    // moves). The status line above the deck is the one that announces it.
-    const wait = el("div", "pf-k-wait mono", "");
-    wait.setAttribute("aria-hidden", "true");
-    // The model's words for the lean, over the same box under the view
-    // (the caption returns when the view goes): `paintLean`.
+    const sub = el("div", "pf-k-sub", "");
+    // The model's words for the lean, over the word's box under the view (the
+    // word returns when the view goes): `paintLean`.
     const leanW = el("div", "pf-k-leanw", "");
     leanW.setAttribute("aria-hidden", "true");
-    const line = el("div", "pf-k-line");
-    line.append(sub, wait, leanW);
-    wrap.append(s, name, ends, line);
+    const under = el("div", "pf-k-line");
+    under.append(sub, leanW);
+    // The word's box is as tall as the longest it can say takes there, which
+    // is laid out with it, unseen (style.css): one that comes to need a second
+    // line moves nothing.
+    if (spec.kind === "named") {
+      const { low, high } = spec;
+      const toward = low.length > high.length ? low : high;
+      [under.dataset.ends, under.dataset.toward] = [dialWord({ low, high })[0], dialWord({ low, high, only: toward })[0]];
+    }
+    wrap.append(s, name, under);
     if (spec.kind === "named") {
       // Velocity plays this control (Arrange): a tick over the ring's corner.
       const vel = el("span", "pf-k-vel mono", "vel");
@@ -155,15 +183,14 @@ export function createDeck(host) {
     wrap.setAttribute("aria-label", spec.name);
     wrap.setAttribute("aria-valuemin", "-1");
     wrap.setAttribute("aria-valuemax", "1");
-    const k = { i, spec, wrap, svg: s, sub, wait, lean, leanAt: null, leanSaid: null, leanW, value: spec.initial || 0 };
+    const k = { i, spec, wrap, svg: s, sub, lean, leanAt: null, leanSaid: null, leanW, value: spec.initial || 0 };
     bindDrag(k);
-    // Wander leads the pad row, ringed in amber (the model's walk); the
-    // panel's controls fill the grid.
+    // Ringed in amber: the model's walk.
     if (spec.kind === "wander") {
       wrap.classList.add("pf-wander");
       wrap.setAttribute("aria-keyshortcuts", "Enter");
-      host.pads.prepend(wrap);
-    } else deck.append(wrap);
+    }
+    deck.append(wrap);
     knobs.push(k);
     return k;
   }
@@ -232,6 +259,7 @@ export function createDeck(host) {
         clearTimeout(k.keyTimer);
         host.wanderGrab();
       } else host.touchControl();
+      sayLine(k);
       if (k.spec.kind === "named") {
         const touchHold = e.pointerType === "touch";
         hearTimer = setTimeout(() => {
@@ -275,6 +303,7 @@ export function createDeck(host) {
         if (performance.now() - pressT < 300) host.toggleHold();
         host.wanderLetGo();
       } else if (held && k.spec.kind === "named" && !host.turns(host.state.wire?.[k.i])) host.springBack(k);
+      sayLine(k);
       // A pointer's turn leaves no focus behind (as a click leaves none on a
       // button): ↵ is then KEEP, not this control's own Enter (ADR-018).
       // That holds for a control the keyboard had reached too: the press
@@ -325,9 +354,11 @@ export function createDeck(host) {
       k.keyTimer = setTimeout(() => {
         k.keyTimer = null;
         host.onRelease(k);
+        sayLine(k);
       }, 450);
+      sayLine(k);
     });
   }
 
-  return { deck, knobs, makeKnob };
+  return { deck, line, knobs, makeKnob, sayWord, sayLine };
 }

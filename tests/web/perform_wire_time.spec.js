@@ -225,7 +225,7 @@ test("a predicted panel plays the controls the gate passes and listens on the re
         index: Number(k.dataset.index),
         guess: k.classList.contains("guess"),
         unwired: k.classList.contains("unwired"),
-        waiting: k.querySelector(".pf-k-wait").textContent,
+        waiting: k.querySelector(".pf-k-sub").textContent,
         title: k.title,
         said: k.getAttribute("aria-description"),
       })),
