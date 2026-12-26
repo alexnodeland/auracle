@@ -466,10 +466,16 @@ for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
   });
 }
 
+// Opened from its Home Screen a phone has no browser round the page. (402 × 815
+// with the pill up and KEEP and BACK on the name's line is not held: the well is
+// then at its least, 60 px, until the pill goes; #806 moves both.)
+const HOME = [[430, 873], [440, 897], [402, 815], [393, 793]];
+const PILL_AND_TURNED = [[430, 873], [440, 897], [393, 793]];
+
 test.describe("a tall phone, opened from its Home Screen", () => {
   test.use(TOUCH);
 
-  test("with the keys up its switch stands on neither face", async ({ page, app, browserName }) => {
+  test("with the keys up its switch stands on neither face, a control turned or not", async ({ page, app, browserName }) => {
     // eslint-disable-next-line playwright/no-skipped-test -- the room under a phone's home bar is Chromium's safe-area override (CDP), and no other browser has one
     test.skip(browserName !== "chromium", "the room under a phone's home bar is Chromium's safe-area override (CDP)");
     const cdp = await page.context().newCDPSession(page);
@@ -478,13 +484,19 @@ test.describe("a tall phone, opened from its Home Screen", () => {
     await landOffer(page, app);
     await page.setViewportSize({ width: 430, height: 873 });
     await setKeys(page, "up");
-    for (const [pill, away] of [["up", async () => {}], ["gone", () => page.getByRole("button", { name: "Stop showing these" }).click()]]) {
-      await away();
-      for (const [width, height] of [[430, 873], [440, 897], [402, 815], [393, 793]]) {
+    const turn = async () => {
+      await page.locator(".pf-deck .pf-knob").first().focus();
+      await page.keyboard.press("ArrowUp");
+      await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/); // KEEP and BACK
+    };
+    const pillAway = () => page.getByRole("button", { name: "Stop showing these" }).click();
+    for (const [when, act, sizes] of [["the first steps' pill up", async () => {}, HOME], ["and a control turned", turn, PILL_AND_TURNED], ["and the pill gone", pillAway, HOME]]) {
+      await act();
+      for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
         await atRest(page);
-        await expect.poll(() => page.evaluate(SEEN), `${width} × ${height}, the first steps' pill ${pill}: px of a face over the switch`).toBeGreaterThanOrEqual(24);
-        await expect.poll(() => page.evaluate(REACHED, 20), `${width} × ${height}: pressed from end to end`).toEqual([1, 1, 1, 1, 1]);
+        await expect.poll(() => page.evaluate(SEEN), `${width} × ${height}, ${when}: px of a face over the switch`).toBeGreaterThanOrEqual(24);
+        await expect.poll(() => page.evaluate(REACHED, 20), `${width} × ${height}, ${when}: pressed from end to end`).toEqual([1, 1, 1, 1, 1]);
       }
     }
   });

@@ -5,4 +5,6 @@
   opened from its Home Screen, the two were drawn in a strip hardly taller
   than the switch, which stood on them. While the keys are up the strip now
   has the room of the sound's large name, which the top row says too, and on
-  a phone under 850 px tall the dials are a little smaller (#827).
+  a phone under 850 px tall the dials are a little smaller. On a 6.3 inch
+  iPhone the switch still covers part of them after a control is turned,
+  until the first tips have gone (#827).

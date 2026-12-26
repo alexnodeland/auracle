@@ -95,7 +95,8 @@ shows only its one-way arrow; the knobs it turns are under **under the hood**
 and in its tooltip. The keys come up with the round button that has a keybed on
 it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps the well, which
-has the name's room too under 900 px), and they come back when the keys go.
+under 900 px has the name's room too until **KEEP** and **BACK** stand there),
+and they come back when the keys go.
 
 <img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
