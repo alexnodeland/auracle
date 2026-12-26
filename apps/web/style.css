@@ -9392,9 +9392,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   /* Set closer, so an aimed offer's (OFFER · BRIGHTER) keeps to B's column. */
   .pf-offer-label, .pf-ghost-label { letter-spacing: 0.02em; }
   /* In a column too narrow for that it ran over the sound's own face, amber on
-     green (375 px wide and less, 740 on its side): the aim's word stands alone
+     green (by 25 px at 320 x 568, by 53 at 568 x 320): the aim's word stands alone
      there, over the face it is of. */
-  @container pf-offer (max-width: 99px) {
+  @container pf-offer (max-width: 89px) {
     .pf-offer-lead, .pf-ghost-lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
   @container pf-well (max-height: 239px) {
@@ -9445,10 +9445,11 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-well .pf-why-body { padding: var(--s2) var(--pf-beside) 0 calc(var(--s7) + var(--s1)); }
     .pf-offer.ready .pf-offer-body { inset: 0 auto auto 0; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  /* Under 80 (360 x 640, the pill up) B's label stands beside its face: over
-     it there is no room, and it stood on it. The trace has none at all. */
+  /* Under 80 (320 x 568; 360 x 640 with the pill up) B's label has a line of
+     its own height, so it stands over its face there too, and not on it. The
+     trace has no room at all. */
   @container pf-well (max-height: 79px) {
-    .pf-offer-label { text-align: left; }
+    .pf-offer-label, .pf-ghost-label { line-height: 1; }
     .pf-scope { display: none; }
   }
 }

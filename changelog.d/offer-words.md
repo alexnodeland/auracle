@@ -5,6 +5,8 @@
   tooltips and ⌘K's list now say *the offer*: *Took the offer. That counts as a
   pick over what you had.*, or *passes on the offer* under **NEXT**. Holding
   <kbd>B</kbd> still plays it.
+- **The label stands over the face it names.** On the smallest phones it stood
+  to the left, between the two faces.
 - **A pass is called a pass.** An offer you passed on before you'd heard it said
   *Skipped B*. It now says *Passed on the offer. Not counted: you hadn’t heard
   it.*, and **NEXT**'s tooltip no longer says you'll hear the next one: it comes

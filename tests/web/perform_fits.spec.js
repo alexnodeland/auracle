@@ -50,12 +50,15 @@
 //   from before the press, with the layout shift under 0.01 in Chromium.
 //   B's label is one line, clear of those controls, inside the well and off
 //   the sound's own face, in every word an offer can be aimed by (*B · more
-//   restless* took two, over B's face; *Offer · more restless* ran 26 px over
+//   restless* took two, over B's face; *Offer · more restless* ran 25 px over
 //   the sound's at 320 × 568), and in a narrow column the aim's word stands
-//   alone, the whole for a screen reader. On a tablet and a desk B says all its words, what changed and
-//   then where it grew from and how to hear it, starting under its floor
-//   (4 px over it at most): at 1280 × 800 and 1024 × 768 the second line was
-//   left out, B's column being under 200 px. A phone shows what changed
+//   alone, the whole for a screen reader. *Offer* stands over the face it
+//   names, its middle within 2 px of the face's and clear above it, at every
+//   size, the pill up and gone (at 320 × 568 it stood 20 px to the left,
+//   between the two faces). On a tablet and a desk B says all its words, what
+//   changed and then where it grew from and how to hear it, starting under its
+//   floor (4 px over it at most): at 1280 × 800 and 1024 × 768 the second line
+//   was left out, B's column being under 200 px. A phone shows what changed
 //   alone, or with the guide pill up in a short well neither, and at every
 //   size a screen reader reads both.
 // - On a phone on its side with the guide pill gone (@slow), where the two
@@ -96,8 +99,8 @@
 // corner; a one-way control's word on its side when it is wider than its
 // cell (*restless*, *thumping*: it runs into the gap beside it, never
 // broken); on its side under 660 px, HOW IT WORKS, whose end is still
-// cut, and the controls' names, which still meet at 568 × 320, where the three
-// longest aims also reach the sound's face by up to 14 px; a control's *after you
+// cut, and the controls' names, which still meet at 568 × 320, where the two
+// longest aims also reach the sound's face by up to 13 px; a control's *after you
 // let go*, said in place of *listening…* while a control or the XY pad is
 // held (106 px), which on a phone on its side runs into the next one on its line
 // under 932 px; or the synced
@@ -105,6 +108,7 @@
 // column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
 const { holdOffers, landOffer } = require("./offer_page");
+const { SCREENS } = require("./screens");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
@@ -326,9 +330,12 @@ const AIMED_LABELS = async () => {
   const said = [...label.childNodes];
   const lead = Object.assign(document.createElement("span"), { className: "pf-offer-lead", textContent: "Offer · " });
   const face = document.querySelector(".pf-faces > .pf-face :is(canvas, img)");
-  const at = face.getBoundingClientRect();
-  const pen = Object.assign(document.createElement("canvas"), { width: Math.round(at.width), height: Math.round(at.height) }).getContext("2d");
+  // As `object-fit: contain` shows it: whole, and in the middle of its box.
+  const box = face.getBoundingClientRect(), [w, h] = [face.naturalWidth || face.width, face.naturalHeight || face.height];
+  const k = Math.min(box.width / w, box.height / h);
+  const pen = Object.assign(document.createElement("canvas"), { width: Math.round(w * k), height: Math.round(h * k) }).getContext("2d");
   pen.drawImage(face, 0, 0, pen.canvas.width, pen.canvas.height);
+  const at = { left: box.left + (box.width - pen.canvas.width) / 2, top: box.top + (box.height - pen.canvas.height) / 2 };
   /** Where the face is drawn as far as, right, between two heights. */
   const faceTo = (top, bottom) => {
     const from = Math.max(0, Math.round(top - at.top)), rows = Math.min(pen.canvas.height, Math.round(bottom - at.top)) - from;
@@ -549,7 +556,60 @@ async function passOn(page, app) {
   await app.toast("Passed on the offer.", { since });
 }
 
-test.describe("an offer's label on a phone", () => {
+
+/** Where an offer's label stands from the face it names, as that is drawn: how
+ *  far its middle is to one side of the face's (px), and how far the foot of its
+ *  capitals is over the face's top. */
+const LABEL_FROM_FACE = () => {
+  const face = document.querySelector(".pf-offer > .pf-face :is(canvas, img)");
+  const at = face.getBoundingClientRect();
+  // As `object-fit: contain` shows it: whole, and in the middle of its box.
+  const [w, h] = [face.naturalWidth || face.width, face.naturalHeight || face.height];
+  const k = Math.min(at.width / w, at.height / h);
+  const pen = Object.assign(document.createElement("canvas"), { width: Math.round(w * k), height: Math.round(h * k) }).getContext("2d");
+  const { width, height } = pen.canvas;
+  pen.drawImage(face, 0, 0, width, height);
+  const { data } = pen.getImageData(0, 0, width, height);
+  const drawn = [];
+  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60 && data[i] > 60) drawn.push(i / 4);
+  const xs = drawn.map((i) => i % width);
+  const words = document.createRange();
+  words.selectNodeContents(document.querySelector(".pf-offer-label"));
+  const said = words.getBoundingClientRect();
+  const middle = at.left + (at.width - width) / 2 + (xs.reduce((a, b) => Math.min(a, b), Infinity) + xs.reduce((a, b) => Math.max(a, b), -Infinity)) / 2;
+  const top = at.top + (at.height - height) / 2 + Math.floor(drawn[0] / width);
+  // Capitals 11 px high to the line: a third of the type's size is under them.
+  const foot = (said.top + said.bottom) / 2 + 4;
+  return { aside: Math.round(Math.abs((said.left + said.right) / 2 - middle)), over: Math.round(top - foot) };
+};
+/** Every size a browser leaves (screens.js), and the smallest phone's. */
+const LABELLED = Object.entries(SCREENS).map(([what, { use, sizes }]) => [what, use, sizes.concat({ "a phone held upright": [[320, 568]], "a phone on its side": [[568, 320]] }[what] || [])]);
+for (const [what, use, sizes] of LABELLED) {
+  test.describe(`${what}, an offer's label`, () => {
+    test.use({ viewport: { width: 1280, height: 789 }, ...use });
+
+    test(`Offer stands over the face it names on ${what}, with the first steps' pill up and gone`, async ({ page, app }) => {
+      await holdOffers(page, app);
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await app.openOnPerform("Glass Pad");
+      await landOffer(page, app, "Choirboy");
+      await app.engine((timeout) => expect(page.locator(".pf-offer > .pf-face :is(canvas, img)").first(), "the offer's face").toBeVisible({ timeout }), { ms: 60_000 });
+      for (const [pill, away] of [["up", async () => {}], ["gone", () => page.getByRole("button", { name: "Stop showing these" }).click()]]) {
+        await away();
+        for (const [width, height] of sizes) {
+          await page.setViewportSize({ width, height });
+          await expect(async () => {
+            const { aside, over } = await page.evaluate(LABEL_FROM_FACE);
+            expect(aside, "to one side of its face").toBeLessThanOrEqual(2);
+            expect(over, "clear over its face").toBeGreaterThanOrEqual(3);
+          }, `${width} × ${height}, the pill ${pill}`).toPass({ timeout: 10_000 });
+        }
+      }
+    });
+  });
+}
+
+test.describe("an aimed offer's label on a phone", () => {
   test.use({ viewport: { width: 1280, height: 800 }, ...PHONE });
 
   test("an aimed offer's label is one line, clear of your sound's face, and read whole where a narrow column shows the aim alone", async ({ page, app }) => {
@@ -558,7 +618,7 @@ test.describe("an offer's label on a phone", () => {
     await app.openOnPerform("Glass Pad");
     await landOffer(page, app, "Choirboy", { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8 });
     await expect(page.locator(".pf-offer-label")).toHaveText("Offer · grittier");
-    for (const [width, height, lead] of [[402, 725, "static"], [375, 547, "absolute"], [360, 640, "absolute"], [320, 568, "absolute"], [874, 330, "static"], [667, 331, "absolute"]]) {
+    for (const [width, height, lead] of [[402, 725, "static"], [375, 547, "static"], [360, 640, "absolute"], [320, 568, "absolute"], [874, 330, "static"], [667, 331, "absolute"]]) {
       await page.setViewportSize({ width, height });
       await expect(page.locator(".pf-offer-lead"), `its first word at ${width} × ${height}`).toHaveCSS("position", lead);
       await expect.poll(() => page.evaluate(AIMED_LABELS), `an aimed offer's label at ${width} × ${height}`).toEqual([]);

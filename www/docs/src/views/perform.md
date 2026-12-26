@@ -681,7 +681,7 @@ On a touch tablet where it is narrower than 130 (one held upright, or a small
 one on its side), they run to the left, under your sound's floor. On a phone it
 shows only what changed, on one line: where it grew from and how to hear it
 are in its tooltip, with a mouse, and are read by a screen reader. Its words
-end above the switch. On a phone narrower than about 390 pixels, or 780 on
+end above the switch. On a phone narrower than about 370 pixels, or 740 on
 its side, an aimed offer's label is the aim alone (**GRITTIER**).
 
 On a phone your sound's face keeps its height and its floor when an offer
