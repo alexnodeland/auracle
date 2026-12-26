@@ -149,7 +149,7 @@ test("the generation that ended while the page was away counts its children, and
   await namesInView(page, gone.map(g.names), gen);
 });
 
-test("a generation that ended while the page was away, with no lineage to count its children from, keeps naming what it replaced", async ({ page, app }) => {
+test("a generation that ended while the page was away, with no lineage to count its children from, says only what it replaced, and its button shows the names", async ({ page, app }) => {
   const g = await held(page, app);
   const gone = g.ids.slice(-2);
   const gen = (g.s.status.generation || 0) + 1;
@@ -159,8 +159,7 @@ test("a generation that ended while the page was away, with no lineage to count 
     status: { ...g.s.status, generation: gen },
     retired: gone,
   });
-  const said = await app.toast(/^The generation that was breeding when you left has ended\./);
-  for (const id of gone) expect(said).toContain(g.names(id));
+  await app.toast("While you were away: 2 sounds replaced.");
   await button(page).click();
   await namesInView(page, gone.map(g.names), gen);
 });
