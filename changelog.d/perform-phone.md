@@ -93,8 +93,8 @@
 - **Words on a narrow phone fit.** Perform's **under the hood** tab, cut by
   two pixels at 375 wide, **HOW IT WORKS**, cut by the column's edge on a
   phone on its side (with a notch or without), the controls' names and each one's *listening…* there,
-  which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ CIRCUIT**, a pixel past
-  its box at 360, are whole (narrower still, its arrow and **↓ PATCH**'s
+  which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ circuit**, a pixel past
+  its box at 360, are whole (narrower still, its arrow and **↓ patch**'s
   stand over their words); *re-checking* no longer breaks at its hyphen; on a
   phone held upright, a tablet or a desk the *vel* tick stands clear of
   BRIGHT's dial; and Evolve's *◇ random pair · a fair test* breaks after

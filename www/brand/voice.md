@@ -492,7 +492,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **Nothing to keep: this sound is home.** / **Nothing to go back to: this sound is home.** | ↵ or ⇧⌫ pressed with the sound at home: the refusal, said at once | No changes, Already saved |
 | **Nothing to pair. Fewer than two sounds are left to deal.** | Evolve's cards when the engine has no pair to deal, every other sound in the pool cut: the refusal, said at once on both cards, with their buttons off | |
 | **Couldn’t deal a pair. ANOTHER PAIR tries again.** | Evolve's cards when the engine could not deal the pair the table waits on: said at once on both cards, with the pair's buttons off and ANOTHER PAIR (N) live, which deals again | |
-| **Replaced in the pool.** | Evolve's card for a side of the pair on the table that a generation replaced: said on that card, dimmed, with its ▶, ⇄ and ↓ PATCH off; the pair stays until a pick or ANOTHER PAIR deals the next one | gone, removed, deleted |
+| **Replaced in the pool.** | Evolve's card for a side of the pair on the table that a generation replaced: said on that card, dimmed, with its ▶, ⇄ and ↓ patch off; the pair stays until a pick or ANOTHER PAIR deals the next one | gone, removed, deleted |
 | *‹name› was replaced, so that pick taught nothing. Here is the next pair.* | The toast for a pick on a pair one of whose sounds a generation replaced: the engine can't take it, said at once, and the next pair goes up | vote ignored, invalid pick |
 | **dealing: the engine is filling the pool (16/40)** | Evolve's cards while a deal in a session opened with a seed in the address (`?seed=`) waits for the sounds its schedule reaches as the pool fills: said once the deal is slow (`DEAL_SAY_MS`), on both cards, with how many sounds have arrived of the pool's size, the count moving as they arrive; never in a session with no seed, nor once the pool has filled | loading, buffering, waiting for sounds |
 | **B · ‹aim›** (B · GRITTIER) | B's label for an offer a control asked for: B and the aim word of the way it was turned | B (grittier), target |
@@ -511,7 +511,7 @@ banned-words check in `make dev-check` reads the list after it.
 | **the model view** | What holding ⌥ or MODEL shows: what the model believes, over what you're looking at (the bank's guesses and order, Taste's halos, Evolve's guess before a pick) | lens |
 | **swipe up** | On a touch screen, an Evolve card pushed up with a finger past a third of its height (or fast): it picks that card, as its PICK does; the card follows the finger and settles back short of that (approved by the maintainer, 2026-10-30) | flick, drag, swipe to keep |
 | **long press** | On a touch screen, a finger held without moving for about half a second while a ring fills under it: on an Evolve card, a bank row or Taste's map it shows the model view while the finger stays down, as holding ⌥ does; on a Perform control it opens its figure; on a Patch module, its menu (approved by the maintainer, 2026-10-30) | hold a finger still, press and hold (that is MODEL's), long-tap |
-| **MODEL** | The header's button for the model view on a tablet, and on a phone on its side; with a mouse, and on a phone held upright, it is **The model view**, a row of ⋯: held (or ⌥ held) it shows while held; a tap keeps the view up, across a reload; Esc ends it once nothing nearer is open. Its light is lit while the view is up | LENS, the model button |
+| **MODEL** | The header's button for the model view on a touch screen with the room for it (a tablet, a phone on its side); with a mouse, or without the room (a phone held upright), it is **The model view**, a row of ⋯: held (or ⌥ held) it shows while held; a tap keeps the view up, across a reload; Esc ends it once nothing nearer is open. Its light is lit while the view is up | LENS, the model button |
 | **Find a sound** | The bank's search field: it keeps the sounds whose name, family or description has what you type; Esc clears it | search, filter, Search sounds |
 | **IN THE POOL**, **RANKED BY THE MODEL** | POOL's heading for the sounds below New: at rest in the order they joined it; under the model view, once it has fitted, in the order it rates them | the rest |
 | *it guesses this · 62% · leaning* | Under the model view, Evolve's guess before you pick, on the card it favours; *it guessed this* is the line after |  |
@@ -626,7 +626,7 @@ and Patch, and Taste's are Map and Learning.
   shows your taste".
 - **A label still drawn in capitals keeps them** until its screen has its own
   step ([Plan-011](../../docs/plans/011-three-places.md)): "press EVOLVE POOL
-  in Evolve", SOUND / TASTE, *↓ PATCH*.
+  in Evolve", SOUND / TASTE.
 - **The films keep PERFORM, PATCH, EVOLVE, TASTE and LEARNING** until they are
   recorded again (#696).
 - **A subtitle** follows a colon in prose: "Perform: the sound, under your
@@ -636,7 +636,8 @@ The check reads this list: the old spelling, and the one that replaces it. It
 reads every surface but the films, and leaves out what is written from them
 and the releases already out. A name inside a longer label passes with no
 exception to write: beside another word in capitals (EVOLVE POOL, NEW PATCH,
-PATCH · BASS), after ↓, or beside a slash.
+PATCH · BASS), or beside a slash. A label that is a name alone doesn't pass, so
+say what it is ("the switch's other side").
 
 ```names
 PERFORM | Perform

@@ -503,7 +503,7 @@ class TheNames(unittest.TestCase):
         return [(h.line, h.rule) for h in W.names_in(W.extract("x", kind, text), self.LIST)]
 
     def test_a_name_in_capitals_is_the_old_spelling(self):
-        for text in ("Open it in PATCH.", "PERFORM's well", "**EVOLVE**", "PERFORM, PATCH and EVOLVE"):
+        for text in ("Open it in PATCH.", "PERFORM's well", "**EVOLVE**", "↓ PATCH", "PERFORM, PATCH and EVOLVE"):
             self.assertTrue(self.found(text), text)
         self.assertEqual(self.found("A PERFORM offer,\ntaken in EVOLVE"), [(1, "PERFORM"), (2, "EVOLVE")])
         self.assertEqual(self.found('note("Stop it at EVOLVE.");', "js"), [(1, "EVOLVE")])
@@ -515,7 +515,7 @@ class TheNames(unittest.TestCase):
         self.assertEqual(self.found('// PATCH\n$("view").dataset.level = "patch";', "js"), [])
 
     def test_a_label_the_panel_draws_in_capitals_passes(self):
-        for text in ("EVOLVE POOL", "⚡ EVOLVE\nFROM THIS", "NEW PATCH", "**IN THIS PATCH**", "*PATCH · BASS*", "↓ PATCH", "SOUND / TASTE"):
+        for text in ("EVOLVE POOL", "⚡ EVOLVE\nFROM THIS", "NEW PATCH", "**IN THIS PATCH**", "*PATCH · BASS*", "SOUND / TASTE"):
             self.assertEqual(self.found(text), [], text)
 
 

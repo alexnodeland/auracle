@@ -58,7 +58,7 @@ take what the words, the map and the foot leave, so **PLAY** and **PICK** are
 in sight. On a phone on its side under about 370 px tall (a small one, or a
 large one with the browser's bars showing) the faces keep a height of their
 own instead, and on one under about 330 px the foot's last line is a scroll
-away. **⇄ CIRCUIT** and **↓ PATCH** are a row of their own at the top of each
+away. **⇄ circuit** and **↓ patch** are a row of their own at the top of each
 card's well, over the face rather than on it, and the foot reads one line
 each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
 what each generation did. On a phone on its side what the model guessed comes
@@ -88,8 +88,8 @@ from the library keeps its preset’s), and **▶ PLAY** and **PICK A** (or
 stays still. While a sound’s audio is on its way, *rendering…* sweeps across
 its well and its **▶ PLAY** is dimmed; press it anyway and a dotted amber
 ring says your press was taken, and the phrase plays the moment the audio
-arrives. In the well’s corner, **⇄ CIRCUIT** flips the face to the patch’s
-modules (and back, **⇄ FACE**), and **↓ PATCH** opens the sound in
+arrives. In the well’s corner, **⇄ circuit** flips the face to the patch’s
+modules (and back, **⇄ face**), and **↓ patch** opens the sound in
 [Patch](./play.md) without picking, its face flying from the card to the
 sound in hand in the header as you go. (On a phone held upright and under
 360 pixels wide, or with larger text, each arrow stands over its word.) Hold <kbd>⌥</kbd> for [the model
@@ -176,12 +176,12 @@ engine is breeding (seed 4/10)*.
 
 When fewer than two sounds in the pool are left uncut, there is no pair to
 deal. The cards stay dimmed, with **▶ PLAY**, **PICK A**, **PICK B**,
-**⇄ CIRCUIT**, **↓ PATCH** and **ANOTHER PAIR** off, and say *Nothing to
+**⇄ circuit**, **↓ patch** and **ANOTHER PAIR** off, and say *Nothing to
 pair. Fewer than two sounds are left to deal.* They deal again by themselves
 when a cut is taken back or the pool changes.
 
 If the engine can’t deal a pair, the cards stay dimmed with **▶ PLAY**,
-**PICK A**, **PICK B**, **⇄ CIRCUIT** and **↓ PATCH** off, and say
+**PICK A**, **PICK B**, **⇄ circuit** and **↓ patch** off, and say
 *Couldn’t deal a pair. ANOTHER PAIR tries again.* **ANOTHER PAIR** (or
 <kbd>N</kbd>) deals again.
 ```
@@ -246,7 +246,7 @@ and its **WHAT HAPPENED?** opens **REPLACED · GENERATION 1** at the foot of the
 pool, which lists the replaced sounds by name. It never replaces a sound of the pair on the table, nor of a
 pick you can still take back. Only if it ends in the moment a new pair goes
 up can it replace one of that pair’s sounds, and then the pair stays where
-it is: that card dims, its ▶, ⇄ and ↓ PATCH go off, and its line reads
+it is: that card dims, its ▶, ⇄ and ↓ patch go off, and its line reads
 *Replaced in the pool.* A pick or ANOTHER PAIR deals the next pair. A pick on
 that pair teaches nothing (the sound is gone, so the engine can't take it),
 says so, and puts up the next pair. [The bank](../bank.md#which-sounds-a-generation-breeds-from-and-replaces)

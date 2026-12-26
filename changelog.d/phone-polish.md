@@ -12,7 +12,7 @@
   were 20 to 34 px: the bank's tabs, search and row buttons, the menu bar's
   ▶ and **MODEL**, Evolve's **PLAY**, **PICK**, *circuit* and *patch*, the
   catalog's chips and rows, Perform's **XY** and stage buttons, the keys'
-  octave and volume, and the places and their halves.
+  octave and volume, and the stops at the right edge of a tablet.
 - **Labels no longer break one word to a line.** Evolve's *⇄ circuit* and
   *↓ patch*, Patch's acts (the last one sat alone on a second line) and
   what a patch is made of (cut short with *…*) read whole.

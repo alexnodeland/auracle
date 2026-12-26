@@ -35,7 +35,7 @@
   **PICK A** pressed *↓ patch*. The cards keep their height and Evolve
   scrolls (`shell_phone.spec.js`, #529).
 - **Evolve's guess reads whole on a touch screen.** With the model view up,
-  *it guesses this · 62% · leaning* stood half behind **⇄ CIRCUIT** and **↓ PATCH**,
+  *it guesses this · 62% · leaning* stood half behind **⇄ circuit** and **↓ patch**,
   and a phone held upright cut it off before the number. It stands under them
   now, whole, over two or three lines where the card is narrow
   (`model_view.spec.js`, #529).

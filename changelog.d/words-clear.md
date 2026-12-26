@@ -50,7 +50,7 @@
 
 - **On a touch screen, no message names keys it doesn't have.** After skipping
   the first picks a message about pressing a key and ⌘K lay over both sounds'
-  pictures; the line over the pair already says how to play.
+  pictures; the line already there says how to play.
 - **Tapping a field no longer zooms the page on an iPhone.** A style's name, a
   sound's, the tempo and the catalog's search were under 16 px, the size below
   which Safari zooms in as you tap a field, and stays there.

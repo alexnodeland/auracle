@@ -50,6 +50,6 @@
 - **Nothing stays lit after a tap** on a touch screen but what is on: a
   tapped button kept its pointer's light.
 - **Perform's XY and stage buttons hold their marks in their middles,** the
-  octave's arrows sit level with the octave, and Evolve's **⇄ CIRCUIT** and
-  **↓ PATCH** hold their words inside their boxes on a phone (the card's
+  octave's arrows sit level with the octave, and Evolve's **⇄ circuit** and
+  **↓ patch** hold their words inside their boxes on a phone (the card's
   letter moves to the well's foot).

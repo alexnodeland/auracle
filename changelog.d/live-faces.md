@@ -22,5 +22,5 @@
 - **Clicking a row in the bank no longer takes you to Patch.** A pool sound
   or a preset clicked in Perform, Evolve, Taste or Learning now opens right
   there, as Enter on a row and ⌘K's sounds already did, and its face flies
-  from the row to where the sound you're playing is shown there. ↓ PATCH
+  from the row to where the sound you're playing is shown there. *↓ patch*
   on an Evolve card still opens the sound in Patch (`shell_zoom.spec.js`).

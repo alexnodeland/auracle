@@ -873,10 +873,10 @@ def hits_in(segments, entries: list[Entry], kind: str) -> list[Hit]:
 
 
 # A name beside another word in capitals (a middle dot between them or not), or
-# after ↓ or beside a slash, is part of a longer label the panel still draws in
-# capitals: EVOLVE POOL, NEW PATCH, IN THIS PATCH, PATCH · BASS, ↓ PATCH,
-# SOUND / TASTE. One capital letter is no word: "A PERFORM offer" is the name.
-LABEL_BEFORE = re.compile(r"(?:(?<![^\W_])[A-Z]{2,}\s+(?:·\s+)?|[↓/]\s*)$")
+# beside a slash, is part of a longer label the panel still draws in capitals:
+# EVOLVE POOL, NEW PATCH, IN THIS PATCH, PATCH · BASS, SOUND / TASTE. One
+# capital letter is no word: "A PERFORM offer" is the name.
+LABEL_BEFORE = re.compile(r"(?:(?<![^\W_])[A-Z]{2,}\s+(?:·\s+)?|/\s*)$")
 LABEL_AFTER = re.compile(r"\s+(?:·\s+)?[A-Z]{2,}(?![^\W_])|\s*/")
 
 
