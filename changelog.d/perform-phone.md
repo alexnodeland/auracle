@@ -78,7 +78,7 @@
   sound with two LFOs, a control's line and tooltip, the offer's line, a toast,
   **UNDER THE HOOD** and Patch's knobs said *LFO rate* for either. Now each
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
-  2 rate*), and has the same number in every place. The line under a control
+  2 rate*), and has the same number in every place. The line above the dials
   leaves the module out where the knob's own name is enough (*rate*).
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.

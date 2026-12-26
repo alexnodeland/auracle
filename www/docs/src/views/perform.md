@@ -88,8 +88,8 @@ nothing does. A phone 320 pixels wide and 568 tall scrolls with the pill gone
 too.
 
 With the keys up, and on a phone on its side, the line that counts the
-controls goes: a control says *listening…* under its own name, and an amber
-one reads *ask for it*.
+controls goes: a control being measured says *listening…* under its own name,
+and an amber one reads *ask for it*.
 
 On a phone on its side the well is on the left and the dials four across on
 the right; with the keys up the well gives its room to them, and they stand
@@ -224,7 +224,7 @@ A named control is in one of five states, each with its own look:
 | A solid ring both ways | its two ends (*dark · bright*) | It turns both ways on this sound |
 | Solid on one side, dotted on the other, a stop at the top | *toward restless* | It turns one way only (see [half-closed controls](#half-closed-controls)) |
 | Amber, a dashed ring | *ask for it* | This patch’s knobs can’t do it (see [search controls](#amber-dashed-search-controls)) |
-| Dim, a thin ring | *listening…* | Not measured on this sound yet. It does nothing, and springs back |
+| Dim, a thin ring | *listening…* while the sound is being measured, its two ends while that waits | Not measured on this sound yet. It does nothing, and springs back |
 | A thin, dim travel, the pointer lit | as if it were measured; its tooltip says *not measured yet* | It turns, before this sound is measured (see [a sound you haven't played](#a-sound-you-havent-played)) |
 
 Turn one away from the center and the word under it is the end you have
@@ -241,7 +241,7 @@ its knobs), lending how its controls turn the knobs, or else what each kind of
 knob usually does to the sound, learned from measuring the presets and sounds
 like the ones in your pool. That second kind plays only the controls it gets
 right well more often than not, **Bright**, **Snap** and **Space** among the
-six today; the others say *listening…* until the sound is measured, as before.
+six today; the others say *listening…* while the sound is measured.
 Some sounds still wait for their measurement with every control listening: one
 none of whose controls Perform can start this way; one changed in Patch by a
 selector, or by an undo whose render is still on its way; and the sound a
@@ -287,9 +287,9 @@ isn’t measured, and has no mark.
 
 **A placed control is measured on the sound you’re playing, and only then.**
 Each control on the panel costs about five renders a sound, so nothing off
-the panel is measured. While it is, the control reads *listening…* in amber
-where the line under it goes, and the status line names it (*listening to
-Bite…*). The controls beside it keep playing. A set of controls measured on
+the panel is measured. While it is, the control reads *listening…* in gray
+under its name, and the status line names it (*listening to Bite…*). The
+controls beside it keep playing. A set of controls measured on
 a sound before is kept, so on that sound it plays at once, after a reload too.
 
 Hiding a control you have turned leaves the sound where it is: what it was
@@ -352,20 +352,20 @@ re-centered control keeps working from where it is (see [soft
 takeover](../keyboard.md#soft-takeover)).
 
 A measurement never moves a control you are holding. While your hand is on a
-control or the XY pad, or a control plays its sweep ([below](#long-press-to-hear-it)),
-and for a second and a half after you let go or the sweep ends, a
-measurement that lands waits: the control stays where you put it, and
-nothing you hear jumps. Then the measurement takes over. A control that was
-still listening keeps saying so until the measurement is in; then, while
-your hand is on a control or the XY pad, it says *after you let go*, and the
-status line *heard: the controls turn after you let go*, also on a sound
-that opened on a guess, whose guessed controls play on meanwhile. With
-nothing held (you have let go, or turned a control with the keys, or a
-control is playing its sweep), it says *in a moment* instead, and the status
-line *heard: the controls turn in a moment*. A listening
-control you held springs back when you let go, and starts turning a second
-and a half later. Pressing a pad is not a hand on the controls: a sound you
-open right after plays at once.
+control or the XY pad, or a control plays its sweep
+([below](#long-press-to-hear-it)), and for a second and a half after you let go
+or the sweep ends, a measurement that lands waits: the control stays where you
+put it, and nothing you hear jumps. Then the measurement takes over. A control
+says *listening…* only while the measurement runs. Once it is in and waits for
+you, the control says its two ends, as at rest, and the status line says
+*heard: the controls turn after you let go* while your hand is on a control or
+the XY pad, also on a sound that opened on a guess, whose guessed controls play
+on meanwhile. With nothing held (you have let go, or turned a control with the
+keys, or a control is playing its sweep), it says *heard: the controls turn in
+a moment*. Hold a control that is waiting, and the line above the dials says
+*after you let go*. A control not measured yet that you held springs back when
+you let go, and starts turning a second and a half later. Pressing a pad is not
+a hand on the controls: a sound you open right after plays at once.
 
 ### Long-press to hear it
 

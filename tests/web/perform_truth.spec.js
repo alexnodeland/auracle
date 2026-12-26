@@ -9,10 +9,11 @@
 //   drawn on the closed side), with a stop at 12 o'clock, and its caption says
 //   what the player can do ("turns toward far only"), not where the app
 //   guessed the sound sits.
-// - A control not measured yet is "listening…": never the search look (its
-//   ring stays neutral; only its waiting sign is amber, while a measurement is
-//   out), no strike-through on the XY pad, and a turn of it springs back
-//   without grafting a module or growing an offer.
+// - A control being measured is "listening…": never the search look (its
+//   ring stays neutral), no strike-through on the XY pad, and a turn of it springs back
+//   without grafting a module or growing an offer. It says so only while the
+//   measurement runs: one that waits, for the hand on another control or its
+//   turn in the engine, leaves it saying its two ends, as at rest.
 // - Choosing an XY axis gives the note keys back.
 // - A search control springs back whenever it is let go, and says while it is
 //   turned what letting go would do.
@@ -152,6 +153,7 @@ test("a control still being listened to does nothing, and never looks or acts li
   // A fresh profile has no wiring cached: the first measurement takes seconds.
   await app.engine((timeout) => expect(page.locator(".pf-status")).toContainText("listening to this sound", { timeout }), { ms: 30_000 });
   expect(await page.locator(".pf-status").textContent()).not.toMatch(/measuring/);
+  await app.engine((timeout) => expect(page.locator(".pf-knob.waiting"), "the engine began it").toHaveCount(6, { timeout }), { ms: 30_000 });
 
   const look = await page.evaluate(() => {
     const ks = [0, 1, 2, 3, 4, 5].map((i) => document.querySelector(`.pf-knob[data-i="${i}"]`));
@@ -182,6 +184,44 @@ test("a control still being listened to does nothing, and never looks or acts li
   const asked = [...(await app.sent({ type: "perform_graft" }, { after: before })), ...(await app.sent({ type: "perform_offer", bg: false }, { after: before }))];
   expect(asked, "a turn while listening grafts nothing and grows no offer").toEqual([]);
   expect(await page.locator("#toasts").textContent()).not.toMatch(/growing an offer|giving it a/);
+});
+
+/** The word under each control on the panel, its spaces plain. */
+const words = async (page) => (await page.locator(".pf-knob[data-index] .pf-k-sub").allTextContents()).map((w) => w.replace(/\u00a0/g, " "));
+
+test("a control says listening… only while its sound is being measured, and its two ends while that waits for a hand or its turn", async ({ page, app }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await boot(page, app);
+  await app.openOnPerform("Glass Pad");
+  const ENDS = ["dark · bright", "bloom · snap", "still · restless", "thin · full", "smooth · rough", "close · far"];
+  // Another sound opened with MOTION held: it is heard, and its controls, known
+  // already, wait for the hand.
+  const motion = page.locator('.pf-knob[aria-label="Motion"]');
+  const b = await motion.locator("svg").boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.locator(".bank-item", { hasText: "Acid Line" }).first().dispatchEvent("click");
+  await expect(page.locator(".pf-name")).toHaveText("Acid Line");
+  await expect(page.locator(".pf-status")).toContainText("heard: the controls turn after you let go");
+  await expect.poll(() => words(page), "nothing is being measured").toEqual(ENDS);
+  await expect(motion).toHaveAttribute("title", /this sound is heard/);
+  // Dragged meanwhile it turns nothing, and names no end.
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 40, { steps: 3 });
+  await expect(motion).not.toHaveAttribute("aria-valuenow", "0.00");
+  await expect.poll(() => words(page), "turned meanwhile").toEqual(ENDS);
+  await page.mouse.up();
+  await app.reached();
+
+  // A measurement asked for that the engine has not begun: a control placed
+  // while another job has it.
+  await app.stall({ type: "perform_wire" });
+  await page.locator(".pf-arrange").click();
+  await page.locator('.pp-row:not(.on)[data-index="16"] .pp-place').click();
+  const bite = page.locator('.pf-knob[data-index="16"]');
+  await expect(bite).toHaveClass(/\bpending\b/);
+  await expect(page.locator(".pf-status")).toContainText("listening to Bite…");
+  await expect(bite.locator(".pf-k-sub")).toHaveText("mild · biting");
+  await expect(page.locator('.pp-row.on[data-index="16"] .pp-wait')).toHaveText("");
 });
 
 test("first steps name a control that turns on this patch, and speak alone", async ({ page, app }) => {

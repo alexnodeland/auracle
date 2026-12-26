@@ -30,11 +30,14 @@ test("a measurement nobody waits on gives way to a cable probe and finishes afte
   // PATCH's probe asked for during its second render.
   const ask = { type: "cable_levels", token: 1 };
   w.post(ask, { during: { call: "memo_render", nth: 2 } });
-  const [left] = await w.send({ type: "perform_wire", req: 1, tree: await treeOf(w, 2), overrides: [], bg: true });
+  const left = (await w.send({ type: "perform_wire", req: 1, tree: await treeOf(w, 2), overrides: [], bg: true })).at(-1);
   const [probe] = await w.answers(ask);
   assert.ok(probe.levels.cables.length > 0, "the probe measured the cables");
   assert.ok(left.data, "the measurement still landed, whole");
   assert.ok(probe._n < left._n, "the probe waited for the whole measurement");
+  // The page says a sound is listened to only while its measurement runs.
+  assert.deepEqual(w.repliesOf("perform_measuring", { where: { req: 1 } }).map((r) => r.on), [true, false, true]);
+  assert.ok(w.repliesOf("perform_measuring", { where: { req: 1 } })[1]._n < probe._n, "it said it had stopped only once the probe was over");
   let trace = await w.trace();
   // It gave way part-way and went on from where it was.
   assert.ok(callsBetween(trace, outOf(trace, probe), outOf(trace, left)).includes("memo_render"), "the measurement was over before the probe");
@@ -43,10 +46,11 @@ test("a measurement nobody waits on gives way to a cable probe and finishes afte
   // probe waits for it.
   const again = { type: "cable_levels", token: 2 };
   w.post(again, { during: { call: "memo_render", nth: 2 } });
-  const [own] = await w.send({ type: "perform_wire", req: 2, tree: await treeOf(w, 5), overrides: [] });
+  const own = (await w.send({ type: "perform_wire", req: 2, tree: await treeOf(w, 5), overrides: [] })).at(-1);
   const [waited] = await w.answers(again);
   assert.ok(own.data);
   assert.ok(own._n < waited._n, "PERFORM's own measurement gave way to the probe");
+  assert.deepEqual(w.repliesOf("perform_measuring", { where: { req: 2 } }).map((r) => r.on), [true]);
   trace = await w.trace();
   assert.ok(trace.findIndex((e) => e.ev === "in" && e.type === "cable_levels" && e.key === 2) < outOf(trace, own), "the probe was asked for after the measurement");
   await w.close();
@@ -62,7 +66,7 @@ test("a measurement PERFORM left when it went out of sight is the player's again
   w.post({ type: "promote", kind: "perform_wire", req: 1 }, { during: { call: "memo_render", nth: 3 } });
   const wander = { type: "perform_drift", req: 2, tree, overrides: [], locks: [], steps: 12, sigma: 0.05 };
   w.post(wander, { during: { call: "memo_render", nth: 4 } });
-  const [wired] = await w.send({ type: "perform_wire", req: 1, tree, overrides: [] });
+  const wired = (await w.send({ type: "perform_wire", req: 1, tree, overrides: [] })).at(-1);
   const [drifted] = await w.answers(wander);
   assert.ok(wired.data && drifted.drift, "both landed");
   assert.ok(wired._n < drifted._n, "the drift, asked for after it in the background, landed first");
@@ -76,7 +80,7 @@ test("a measurement PERFORM left when it went out of sight is the player's again
   w.post({ type: "retire", reqs: [3] }, { during: { call: "memo_render", nth: 2 } });
   const drifting = { type: "perform_drift", req: 4, tree: other, overrides: [], locks: [], steps: 12, sigma: 0.05 };
   w.post(drifting, { during: { call: "memo_render", nth: 3 } });
-  const [demoted] = await w.send({ type: "perform_wire", req: 3, tree: other, overrides: [] });
+  const demoted = (await w.send({ type: "perform_wire", req: 3, tree: other, overrides: [] })).at(-1);
   const [first] = await w.answers(drifting);
   assert.ok(demoted.data && first.drift);
   assert.ok(first._n < demoted._n, "a measurement nobody waits on kept the drift waiting");

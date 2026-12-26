@@ -750,6 +750,7 @@ type. A request with several replies marks all but its last with
 | `readmit_held` | `readmitted`, then `held_sounds` (when the sound was let back in) |
 | `refine` | `pool_trimmed` (when a restored pool was over size), `refine_progress` and `refine_child` as the generation goes, then `refined` |
 | `refine_from` | `evolve_started`, then `evolved_from` |
+| `perform_wire` | `perform_measuring` (`on: true`) as its first render starts, again with `on: false` each time it gives way to other work and `on: true` as it goes on, then `perform_wired`. A measurement that needs no render says only the last |
 
 A request whose handler throws is answered with `engine_error`, carrying its
 `re`. What the worker says of its own accord carries no `re`: `busy` and
@@ -1940,8 +1941,8 @@ without changing its structure), centred on this tree's knob values, and the
 predicted one. The predicted one holds only the controls the table's gate
 passes (`KnobTable::passes`: how often the prediction turned the control the
 named way on held-out pool sounds, its Wilson lower bound at `PREDICT_GATE`)
-and that it can reach; the rest are left out, and read *listening…* until the
-measurement, as before. A borrowed wiring is not gated: it was measured. A
+and that it can reach; the rest are left out, and read *listening…* while the
+measurement runs. A borrowed wiring is not gated: it was measured. A
 borrowed or predicted wiring is a guess (`state.guess`): its controls turn,
 their travel wears the not-measured look (thin and dim, never the dashed
 amber of a search control: ADR-012's dashed amber for a guess is, in PERFORM,
@@ -1982,6 +1983,10 @@ Under a dial, at rest, stands one plain word or two and never a knob's name
 (`dialWord`, #806): the two ends of a control that turns both ways (*dark ·
 bright*), the end of one that turns one way (*toward bloom*), the end a
 turned one has been turned to (green), *listening…*, or *ask for it* (amber).
+*Listening…* is said only while the engine makes a measurement of this sound
+that wires the control (`listensTo`): the worker says when one starts and when
+it gives way (`perform_measuring`), since only it knows whose turn it is. A
+control whose measurement waits, for the hand or its turn, says its two ends.
 The words come from the palette, so their longest is known, and each dial
 keeps the room of its own longest unseen (`data-ends`, `data-toward`): no
 measurement and no turn moves one. The knobs' names are the rack's and as
@@ -2036,8 +2041,10 @@ quarter-second tick (`landDeferred`): a first measurement wires the controls
 `applyRechecked`, which takes a re-check in place when it turns the same
 knobs and re-centres through `applyWired` when it does not, or when it
 replaces a wiring a Take carried over. Until then a control already playing
-keeps its wiring and its place, and one with nothing to turn says what it
-waits for (`waitWords`): *after you let go* while a hand holds a control or
+keeps its wiring and its place, and one with nothing to turn says its two
+ends, with nothing being measured. What it waits for (`waitWords`) is said by
+the status line, its tooltip, the XY pad's note and, while it is held, the
+line over the dials: *after you let go* while a hand holds a control or
 the XY pad (`handHolding`, not a sweep), *in a moment* when none does and
 only a sweep or the 1.5 s after a touch is left. The quarter-second tick
 draws the words again when a hand takes or lets go (`state.waitHeld`).

@@ -695,9 +695,10 @@ export function createPerform(host) {
       // control this patch can't reach.
       const pending = !w || !!w.pending;
       const listening = w ? !!w.pending : state.measuring;
-      // Listening for real: a measurement that will wire this control is
-      // out (a first one, a re-check, or the panel's new set).
-      const waiting = pending && (state.measuring || state.revalidating || inFlight("perform_wire"));
+      // Listened to now: a measurement that will wire this control is being
+      // made. One that waits (for the hand, or its turn) is the status line's
+      // and the title's to say.
+      const waiting = pending && listensTo(k.spec.index);
       k.wrap.classList.toggle("waiting", waiting);
       k.wrap.classList.toggle("search", search);
       // A guess until this patch's measurement lands (#290, ADR-012): it
@@ -723,7 +724,7 @@ export function createPerform(host) {
       // What the player can do, not where the app infers the sound sits: a
       // half closes because the renders did not confirm it, which is not the
       // same as the sound being at that end, and the dot often said otherwise.
-      sayWord(k, dialWord({ low: k.spec.low, high: k.spec.high, only: halfLo ? k.spec.high : halfHi ? k.spec.low : "", turn: v, listening: waiting || (pending && listening), ask: search }));
+      sayWord(k, dialWord({ low: k.spec.low, high: k.spec.high, only: halfLo ? k.spec.high : halfHi ? k.spec.low : "", turn: pending ? 0 : v, listening: waiting, ask: search }));
       sayLine(k);
       if (w && !pending) {
         // Where the sound measures on this axis: z through a soft squash onto
@@ -1587,6 +1588,14 @@ export function createPerform(host) {
   // Is a request of this kind already out for the current patch?
   function inFlight(kind) {
     for (const p of state.pending.values()) if (p.kind === kind && p.gen === state.gen) return true;
+    return false;
+  }
+
+  // Is the engine making a measurement of this sound that wires the palette's
+  // control `index`? One out may still wait its turn there (worker.js
+  // `measure` says when it runs), or be of another set, or a pre-warm.
+  function listensTo(index) {
+    for (const p of state.pending.values()) if (p.runs && p.gen === state.gen && !p.prewarm && p.set.includes(index)) return true;
     return false;
   }
 
@@ -2732,6 +2741,15 @@ export function createPerform(host) {
   function onWorker(m) {
     const p = state.pending.get(m.req);
     if (!p) return false;
+    // Not its answer: its measurement runs from here, or gives way.
+    if (m.type === "perform_measuring") {
+      p.runs = m.on;
+      if (p.kind === "perform_wire" && p.gen === state.gen && (!state.wire || state.wire.some((w) => !w || w.pending))) {
+        knobs.forEach(paintKnob);
+        renderPalette();
+      }
+      return true;
+    }
     state.pending.delete(m.req);
     const then = state.applyThen.get(m.req);
     state.applyThen.delete(m.req);
@@ -3816,8 +3834,7 @@ export function createPerform(host) {
   function markOf(i) {
     const w = state.wire && state.wire[i];
     if (!w || w.pending) {
-      const waiting = state.measuring || state.revalidating || inFlight("perform_wire");
-      return waiting ? ["listening", "listening…"] : ["unmeasured", "not measured on this sound yet"];
+      return listensTo(state.panel[i]) ? ["listening", "listening…"] : ["unmeasured", "not measured on this sound yet"];
     }
     if (w.search) return ["search", "nothing here turns it: turn it to ask for an offer"];
     return ["turns", `turns ${knobWords(w.knobs.map(([a]) => a))}`];

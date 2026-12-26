@@ -423,7 +423,7 @@ errors reaches 0.70 (`PREDICT_GATE`, `GATE_Z`): more than two turns in three
 the named way, after paying for how few turns there were, so a perfect record
 needs ten. One session's pool is too few to read it on: across six, one pool's
 Bright read 65% and another's Motion 72%. The rest wait for the measurement and
-read *listening…*, as do controls the prediction cannot reach (a guess does
+read *listening…* while it runs, as do controls the prediction cannot reach (a guess does
 not say a patch *can't*).
 
 | Control | Wired | Named way | Bound | |

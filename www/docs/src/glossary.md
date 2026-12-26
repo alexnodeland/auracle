@@ -222,7 +222,8 @@ One of Perform’s controls named for what you hear: **BRIGHT**, **SNAP**,
 more in [the palette](./views/perform.md#the-palette). Each has the same name
 and the same two end words on every sound. What it turns is measured for each sound: up
 to four of that patch’s knobs, the ones that move the sound most purely that
-way. Until it’s measured, it reads *listening…* and does nothing.
+way. Until it’s measured it does nothing, and it reads *listening…* while
+Perform measures it.
 
 See [the named controls](./views/perform.md#the-named-controls).
 
