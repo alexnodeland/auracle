@@ -283,6 +283,7 @@ const TURNS = [
     await page.keyboard.press("Escape");
     await page.keyboard.press("Shift+Home"); // the patch fitted
     await rackAtRest(page);
+    await page.mouse.move(0, 0); // a module under the last press, as the screen turned, is read
   }],
   ["a module selected", "the module", (page) => walkTo(page, "vco")],
   ["what goes here? asked at it", "a place asked about", async (page) => {
