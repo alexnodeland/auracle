@@ -221,21 +221,10 @@ test("a turn of ⌥ and the wheel that starts over something that can scroll is 
   assert.equal(wheelOwner(null, 0, false).to, "levels");
 });
 
-test("a pinch spread past 1.3 goes in, closed under 0.77 goes out, and leans on the way", () => {
-  assert.equal(pinchStep(PINCH_IN + 0.01).dir, "in");
-  assert.equal(pinchStep(PINCH_OUT - 0.01).dir, "out");
-  assert.equal(pinchStep(1).dir, null);
-  assert.deepEqual(pinchStep(1).lean, { dir: "in", t: 0 });
-  const half = pinchStep(1.15);
-  assert.equal(half.dir, null);
-  assert.equal(half.lean.dir, "in");
-  assert.ok(Math.abs(half.lean.t - 0.5) < 1e-9);
-  const closing = pinchStep(0.885);
-  assert.equal(closing.lean.dir, "out");
-  assert.ok(Math.abs(closing.lean.t - 0.5) < 1e-9);
-  assert.equal(pinchStep(PINCH_IN).lean.t, 1);
-  assert.deepEqual(pinchStep(0), { dir: null, lean: null });
-  assert.deepEqual(pinchStep(NaN), { dir: null, lean: null });
+test("a pinch spread past 1.3 goes in, closed under 0.77 goes out, and one between goes nowhere", () => {
+  assert.equal(pinchStep(PINCH_IN + 0.01), "in");
+  assert.equal(pinchStep(PINCH_OUT - 0.01), "out");
+  for (const ratio of [PINCH_OUT, 0.885, 1, 1.15, PINCH_IN, 0, NaN]) assert.equal(pinchStep(ratio), null, `${ratio}`);
 });
 
 test("a finger that has turned a control, or has rested on one longer than a pinch takes, is no finger of a pinch's", () => {

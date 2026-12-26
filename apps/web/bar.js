@@ -21,13 +21,16 @@ export function createBar(host) {
   // ---------- where you are ----------
   /** Say that `level` is where you are: its place, and the half of it. */
   function paint(level) {
-    const at = placeOf(level);
+    const at = placeOf(level), held = depth.contains(document.activeElement) ? document.activeElement : null;
     for (const b of places.children) {
       if (b.dataset.place === at) b.setAttribute("aria-current", "location");
       else b.removeAttribute("aria-current");
     }
     for (const half of depth.children) half.classList.toggle("on", half.dataset.place === at);
     for (const b of depth.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.level === level));
+    // The keyboard on a half that has just gone (⌥2 from Patch) goes to the
+    // place you are at, not to the page.
+    if (held && !held.closest(".on")) places.querySelector("[aria-current]")?.focus({ preventScroll: true });
     // Said as you move, in the words the bar shows: "Perform, Patch".
     const said = [...places.children, ...depth.querySelectorAll("button")].filter((b) => b.dataset.place === at || b.dataset.level === level).map((b) => b.textContent).join(", ");
     if (where.textContent !== said) where.textContent = said;
