@@ -5856,17 +5856,20 @@ input[type="range"]::-moz-range-thumb {
 .pf-k-line::before { content: attr(data-ends); visibility: hidden; }
 .pf-k-line::after { content: attr(data-toward); visibility: hidden; }
 .pf-k-sub.on { color: var(--phos-a); }
-/* In the narrowest columns (320 px upright, 667 on its side, nine dials) the
-   words are a size smaller and closer to each other. */
-@container pf-dial (max-width: 80px) {
-  .pf-k-line { font-size: var(--t-label); padding-inline: 1px; } /* token-exempt: 6 px between two words */
-  .pf-k-name { letter-spacing: 0.02em; }
+/* In narrow columns (up to 375 px upright, 667 on its side, nine dials) the
+   words are a size smaller, only the columns' gap between two. Linux sets
+   them up to 5 % wider than a Mac: what fits here fits with room for that. */
+@container pf-dial (max-width: 88px) { .pf-k-line { font-size: var(--t-label); padding-inline: 0; } }
+@container pf-dial (max-width: 80px) { .pf-k-name { letter-spacing: 0.02em; } }
+/* On a tablet and a desk only the columns' gap is between two words, and the
+   smaller size comes sooner: THROB's two ends, the longest, are then one line
+   on a tablet held upright. */
+@media (min-width: 1000px), (min-width: 701px) and (min-height: 501px) {
+  .pf-k-line { padding-inline: 0; }
+  @container pf-dial (max-width: 100px) { .pf-k-line { font-size: var(--t-label); } }
+  @container pf-dial (min-width: 88px) and (max-width: 100px) { .pf-k-line { width: calc(100% + 4px); } } /* into half the gap at each side */
 }
-/* On a tablet and a desk only the columns' gap is between two words: THROB's
-   two ends, the longest, are then one line on a tablet held upright. */
-@media (min-width: 1000px), (min-width: 701px) and (min-height: 501px) { .pf-k-line { padding-inline: 0; } }
 .many .pf-k-line { font-size: var(--t-label); }
-.many .pf-k-vel { top: -6px; }
 /* The line over the dials, in the mono: the knobs that the one in the hand moves,
    and the vel tag where velocity plays it (deck.js `sayLine`). Empty at rest,
    its room kept. */
@@ -5899,6 +5902,10 @@ input[type="range"]::-moz-range-thumb {
   color: var(--phos-a-dim);
   pointer-events: none;
 }
+/* In a narrow tile the ring comes near its corner: the tick is set closer and
+   goes up a little, never out past the column's edge, which cuts it. */
+@container pf-dial (max-width: 80px) { .pf-k-vel { top: -5px; letter-spacing: -0.05em; } }
+.many .pf-k-vel { top: -6px; }
 .pf-knob.vel .pf-k-vel, .pf-moves.vel .pf-k-vel { display: block; }
 .pf-moves .pf-k-vel { position: static; padding: 0 3px 1px; border: 1px solid var(--phos-a-deep); border-radius: 3px; } /* token-exempt: a tag's inset under the 4px step */
 /* Unreachable by this patch's knobs: amber, and the gesture asks for an offer. */
@@ -6130,7 +6137,6 @@ body.model-view .pf-knob.leaning .pf-k-lean { display: inline; }
 /* Nine dials beside the well of a phone 568 px wide: 50 px each. */
 @container pf-dial (max-width: 52px) {
   .pf-k-name { letter-spacing: 0; }
-  .pf-k-line { padding-inline: 0; }
   .pf-k-leanw { letter-spacing: -0.02em; }
 }
 .pf-knob.lean-guess .pf-k-leanw { color: var(--phos-b-dim); }
