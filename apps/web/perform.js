@@ -626,11 +626,12 @@ export function createPerform(host) {
   });
   const blendSlot = el("div", "pf-blend-slot");
   blendSlot.append(blend.el);
-  // Under the two faces; and where a phone's keys are up and the well is not
-  // drawn, with the pads.
+  // Under the two faces; and in the row of buttons where the well is not drawn
+  // (a phone's keys up) or the stylesheet says so (`--switch`: a small phone on
+  // its side).
   const standSwitch = () => {
-    if (well.offsetParent) return blendSlot.parentElement !== well && well.append(blendSlot);
-    if (blendSlot.parentElement !== row.pads) row.pads.prepend(blendSlot);
+    const inRow = !well.offsetParent || !!getComputedStyle(row.pads).getPropertyValue("--switch");
+    if (inRow !== (blendSlot.parentElement === row.pads)) (inRow ? row.pads.firstChild.after(blendSlot) : well.append(blendSlot));
   };
   // The well's corner: stage mode and the XY pad.
   const corner = el("div", "pf-corner");
