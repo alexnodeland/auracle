@@ -3,7 +3,7 @@
 - **The glow over the face of the sound you're playing is drawn in the
   background where drawing it slows the page.** In Firefox, each frame of
   it took the page 2 ms on a fast machine, and 7 ms on a Retina screen, up
-  to two fifths of the page's time while you held a key at PERFORM, and your
+  to two fifths of the page's time while you held a key at Perform, and your
   next note, a knob's turn and the pointer waited behind it. The app now
   times its own drawing of a face while the page is idle, before you play
   anything. Where a frame of it takes the page longer than 2 ms (in

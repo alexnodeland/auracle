@@ -92,7 +92,7 @@ A sound with no empty slot has nowhere to add anything, and always comes back
 unchanged. So does one where everything the walks tried was silent, or suited
 your taste less than leaving the slot empty.
 
-PERFORM’s OFFER is the same walk under the same locks, and goes again the same
+Perform’s OFFER is the same walk under the same locks, and goes again the same
 way. An offer it grew ahead under other locks is dropped, not handed over.
 
 ## What the walk adds

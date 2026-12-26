@@ -17,7 +17,7 @@ Auracle is a modular synthesizer you play in the browser. Pick between two
 sounds, and it learns what you like, breeds new sounds toward it, and shows you
 what it learned. Every sound is a patch you can open and change.
 
-This guide is for playing it: each page is one level or one task, and says what
+This guide is for playing it: each page is one part of it or one task, and says what
 to do and what you’ll see. The [reference](../reference/) is for how it works,
 with the math.
 
@@ -26,8 +26,8 @@ rack of 45 modules with typed cables. You can play it without teaching it
 anything.
 
 <figure>
-<img src="./img/play.webp" alt="PATCH: the bank on the left, the patch's modules in signal order across its well, zoomed in, wired with green audio cables and amber modulation cables, the model's guess across the top of the well, and a keybed along the bottom." loading="eager" width="1440" height="900">
-<figcaption><strong>PATCH.</strong> The sound you’re playing, opened as a rack
+<img src="./img/play.webp" alt="Patch: the bank on the left, the patch's modules in signal order across its well, zoomed in, wired with green audio cables and amber modulation cables, the model's guess across the top of the well, and a keybed along the bottom." loading="eager" width="1440" height="900">
+<figcaption><strong>Patch.</strong> The sound you’re playing, opened as a rack
 you can turn, rewire, and lock, live while you edit it.</figcaption>
 </figure>
 
@@ -38,36 +38,35 @@ you can turn, rewire, and lock, live while you edit it.</figcaption>
   plays. There is no crossover: every child grows from one seed.
 - **It learns your taste, and says how sure it is.** Your taste can have
   several sides, each a *style*, so you can like unrelated sounds at once.
-  Before every pick it guesses which you’ll pick, and
-  [LEARNING](./views/learning.md#its-forecasts) grades those
-  guesses.
+  Before every pick it guesses which you’ll pick, and those guesses are
+  graded in [Learning](./views/learning.md#its-forecasts).
 - **New sounds grow toward you.** What the model learns shapes where breeding
   steps, not only what it keeps. Lock the parts you love, and breeding leaves
   them alone.
 - **What you play is what it heard.** The patch you play live is the same one
   that was bred, checked, and measured.
 
-## The five levels
+## Three places
 
-The instrument is [one space](./levels.md) around the sound you’re playing:
-zoom out to see it among every sound, in to see what it is made of, and step
-beside it to breed.
+The instrument is [one space](./levels.md) around the sound you’re playing,
+with three places in it: Perform, Evolve and Taste. Zoom out to see the sound
+among every sound, in to see what it is made of, and step beside it to breed.
 
-| Level | Shows | What you do there |
+| Place | Shows | What you do there |
 |---|---|---|
-| **LEARNING** | How it learns | Read what it weighs, how its guesses have scored, and name your styles |
-| **TASTE** | The sound among all sounds | See your pool on a map, and how each pick moved what it guesses you’d like |
-| **PERFORM** | The sound | Play it with controls named for what you hear, let it wander, and hear offers |
-| **PATCH** | The patch | Hear it, play it, turn its knobs, rewire it, and lock what you like |
-| **EVOLVE** | The question | Pick the one of two sounds you’d reach for, and breed |
+| **Perform** | The sound | Play it with controls named for what you hear, let it wander, and hear offers |
+| **Patch,** Perform’s other half | The patch | Hear it, play it, turn its knobs, rewire it, and lock what you like |
+| **Evolve** | The question | Pick the one of two sounds you’d reach for, and breed |
+| **Taste** | The sound among all sounds | See your pool on a map, and how each pick moved what it guesses you’d like |
+| **Learning,** Taste’s other half | How it learns | Read what it weighs, how its guesses have scored, and name your styles |
 
-PERFORM is where you play, EVOLVE is where you teach, and PATCH is where you
-open the sound up. TASTE and LEARNING are where you see whether it’s learning.
+Perform is where you play, Evolve is where you teach, and Patch is where you
+open the sound up. Taste and Learning are where you see whether it’s learning.
 <kbd>⌘K</kbd> finds any sound, and anything to do, from any of them.
 
 ```admonish tip title="The whole loop"
 1. Pick the three you’d reach for when the warm start asks.
-2. Pick between pairs in EVOLVE, a dozen or so.
+2. Pick between pairs in Evolve, a dozen or so.
 3. Press **EVOLVE POOL**, and play what it bred.
 ```
 
@@ -80,9 +79,9 @@ to end, but:
   useful generations come after a dozen or two, and sure ones later. From
   nothing it would take hundreds, which is why the [warm
   start](./teaching.md#the-warm-start) exists.
-- **It says when it doesn’t know.** LEARNING counts toward 20 guesses before
-  it grades the model, and then, early on, says *not beating a coin flip yet*.
-  That is the grading working.
+- **It says when it doesn’t know.** Its forecasts, in Learning, count toward 20
+  guesses before they grade the model, and then, early on, say *not beating a
+  coin flip yet*. That is the grading working.
 - **The saved format may change between versions.** Your session lives in your
   browser and older ones are upgraded, but [download anything you care
   about](./your-data.md#download-and-open).

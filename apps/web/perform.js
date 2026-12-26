@@ -3541,7 +3541,7 @@ export function createPerform(host) {
     const h = el("div", "pf-hood-h");
     h.append(el("span", "", "under the hood"), (hoodCount = el("span", "pf-hood-n", "")));
     h.title =
-      "The patch’s own knobs these controls are turning now. Click one to open it in PATCH, which shows the kept sound until you press Keep.";
+      "The patch’s own knobs these controls are turning now. Click one to open it in Patch, which shows the kept sound until you press Keep.";
     hood.append(h);
     if (none) return hood.append(el("div", "pf-hood-none", none));
     const grid = el("div", "pf-hood-grid");
@@ -3549,7 +3549,7 @@ export function createPerform(host) {
       const { module, label } = info(a);
       const row = el("button", "pf-hood-row");
       row.type = "button";
-      row.title = `${module} ${label}: open in PATCH (it shows the kept value until you Keep)`;
+      row.title = `${module} ${label}: open in Patch (it shows the kept value until you Keep)`;
       // Drawn unseen in the value's place (style.css): the column is as wide
       // as the longest value it can show, whatever it shows now.
       row.dataset.room = room(a);

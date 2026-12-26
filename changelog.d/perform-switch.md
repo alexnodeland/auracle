@@ -1,6 +1,6 @@
 ### Changed: One switch between your sound and the offer
 
-- **Hearing an offer takes one press.** When PERFORM grows you a variant of your
+- **Hearing an offer takes one press.** When Perform grows you a variant of your
   sound, a switch comes up under the two faces, from **Yours** to **Offer**.
   Press an end to go there, or slide the thumb to hear some of both: it says
   how much of the offer you hear (*40%*), and each face is as bright as its
@@ -29,5 +29,5 @@
 
 - **Turning a dial with each hand no longer zooms the screen.** Two fingers on a
   touch screen that moved apart or together were taken for a pinch, and moved you
-  to another level in the middle of a phrase. A finger that is turning something
-  isn't counted now. Two anywhere else on a level still zoom it.
+  to another place in the middle of a phrase. A finger that is turning something
+  isn't counted now. Two anywhere else still zoom.

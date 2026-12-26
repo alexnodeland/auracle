@@ -22,11 +22,11 @@ in what they say about that.
 
 | You | Where | What it says |
 |---|---|---|
-| **Pick** between two sounds | EVOLVE, or **TEACH** at the foot of PATCH's well | You’d reach for A over B |
-| **Take** or **pass** (NEXT or PASS) on an offer you heard | PERFORM | The same, between the sound you were playing and the offer |
+| **Pick** between two sounds | Evolve, or **TEACH** at the foot of Patch's well | You’d reach for A over B |
+| **Take** or **pass** (NEXT or PASS) on an offer you heard | Perform | The same, between the sound you were playing and the offer |
 | **★** a sound | Any bank row: its **★** opens five stars, or <kbd>1</kbd>–<kbd>5</kbd> on the row under the cursor | Where it sits on your scale, one to five |
 | **×** cut a sound | Any bank row | Not this one |
-| **Keep as new** an edit | PATCH's edit bar: the **WHICH WOULD YOU REACH FOR?** card, or **PICK THE EDIT** to skip it | Your edit over the original, or the original over your edit |
+| **Keep as new** an edit | Patch's edit bar: the **WHICH WOULD YOU REACH FOR?** card, or **PICK THE EDIT** to skip it | Your edit over the original, or the original over your edit |
 
 **Picks teach the most.** People compare two sounds reliably, and give one
 sound a number much less reliably, even against themselves an hour later. If
@@ -61,9 +61,9 @@ it or that you’re puzzled by it.
 **Saving a sound teaches nothing.** See [stars are not
 saves](./bank.md#stars-are-not-saves).
 
-**In PERFORM, only an answered offer teaches.** KEEP, BACK, and control turns
+**In Perform, only an answered offer teaches.** KEEP, BACK, and control turns
 are logged with your session, and the model doesn’t learn from them. See
-[what PERFORM teaches the model](./views/perform.md#what-perform-teaches-the-model).
+[what Perform teaches the model](./views/perform.md#what-perform-teaches-the-model).
 
 ## The warm start
 
@@ -80,7 +80,7 @@ finds.
 
 Your three are saved, so no generation replaces them: they take 3 of your 10
 saves, and the toast that ends the warm start says so. The first of them opens
-in PERFORM, ready to play.
+in Perform, ready to play.
 
 1. Open [⌘K](./levels.md#k-find-anything).
 2. Choose *Re-run the three-pick warm start*, any time, to teach it 18 more.
@@ -97,16 +97,16 @@ last pick. This costs almost nothing.
 few seconds of work at most, off the audio thread. This is where it can change its mind,
 find a new style, or move the points on your star scale.
 
-In EVOLVE, the teaching line counts down to the refit in six pips (*3 more
-picks and it redraws your taste map.*). A pick counts from EVOLVE, TEACH in
-PATCH, or an offer answered in PERFORM. Then:
+In Evolve, the teaching line counts down to the refit in six pips (*3 more
+picks and it redraws your taste map.*). A pick counts from Evolve, TEACH in
+Patch, or an offer answered in Perform. Then:
 
 1. On the sixth pick, the pips fill and the line reads *● learning from your
    last 6 picks…*. The sixth pick keeps its seven seconds to be taken back
    like any other, and the refit goes out when they’re up, or at once if you
    pick again first.
 2. The amber lamp after the wordmark lights while the refit runs.
-3. When it lands, the TASTE map is redrawn, and the line reads *● it just
+3. When it lands, the Taste map is redrawn, and the line reads *● it just
    learned: see what changed ▸* until your next pick.
 
 While a generation or a ⚡ walk is breeding, the line reads *● it will learn
@@ -157,7 +157,7 @@ Roughly in order:
 5. **Edits, kept as new.** These carry a lot: a change to the patch, and your
    verdict on it. Answered on the **WHICH WOULD YOU REACH FOR?** card, the
    verdict is heard, and picking the original teaches the most. Ticked as
-   **PICK THE EDIT**, it is a claim. LEARNING grades the two apart.
+   **PICK THE EDIT**, it is a claim. The two are graded apart, in Learning.
 
 ## What it cannot learn
 

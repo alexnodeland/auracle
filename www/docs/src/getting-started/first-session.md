@@ -62,22 +62,22 @@ third pick it reads **TEACH IT** and lights up amber: that’s the next step. On
 a phone the cards scroll, and **SKIP** and the button stay at the bottom of
 the screen.
 
-When you press it, PERFORM opens on your first pick, and **Taught**, in
+When you press it, Perform opens on your first pick, and **Taught**, in
 **⋯** at the end of the header, reads 18. The toast says what happened: *Your three taught it 18
 picks. Glass Pad is in your hands.*
 
 Your three are **saved**, so no generation will replace them. They take 3 of
 your 10 save slots; release any of them from its row if you want the room.
 
-At the bottom left, a pill shows the first things to try in PERFORM,
+At the bottom left, a pill shows the first things to try in Perform,
 one step at a time: *Play a key*, then a control to turn on this sound (on a
 sound none of them reach, the pill leaves this step out, pip and all, and
 asks for it again on a sound one of them turns), then *Press OFFER*, then
-*Press ⌥↑ to zoom out to TASTE*, and last *Hold ⌥ to see what the model
+*Press ⌥↑ to zoom out to Taste*, and last *Hold ⌥ to see what the model
 believes*. Each ticks off (a pip fills) when you do it, not
 when you read it. When they are done, the pill says what the loop was and
 goes; it says that only once, so a turn it comes back for later just ticks
-off. **×** stops PERFORM's showing. PATCH has four of its own, in the same
+off. **×** stops Perform's showing. Patch has four of its own, in the same
 pill under its well: *Play it* (done already if you have played), *Drag a
 knob*, *Lock what you love*, and *Press ⚡ EVOLVE FROM THIS*; its **×** stops
 those. It is the one place first steps are shown.
@@ -94,33 +94,32 @@ three-pick warm start*.
 
 ## 3. Pick between pairs
 
-EVOLVE is where you teach the model most. It plays you two sounds, A and B,
+Evolve is where you teach the model most. It plays you two sounds, A and B,
 on the same phrase, and you pick the one you’d reach for.
 
-PERFORM, PATCH, EVOLVE, TASTE and LEARNING are the levels of one space around
-the sound you’re playing, and a bar of three places shows where you are:
-**Perform** (PERFORM, and PATCH on its switch), **Evolve**, and **Taste**
-(TASTE, and LEARNING on its switch). Click a place to go there, or press
+Perform, Evolve and Taste are three places in one space around the sound
+you’re playing, and a bar with their names shows where you are. A switch
+beside it holds the two halves of Perform (**Controls**, **Patch**) and of
+Taste (**Map**, **Learning**). Click a place to go there, or press
 <kbd>⌥1</kbd>, <kbd>⌥2</kbd> or <kbd>⌥3</kbd> (Alt off a Mac), and <kbd>⌥↑</kbd>
 and <kbd>⌥↓</kbd> to zoom out and in (or hold <kbd>⌥</kbd> and turn the wheel).
-**⋯** at the end of the header names the level you’re at, and as you move, the
-face of the sound you’re playing travels with you to where the next level draws
-it.
+**⋯** at the end of the header names where you are, and as you move, the
+face of the sound you’re playing travels with you.
 
 <figure>
-<img src="../img/evolve.webp" alt="EVOLVE: the question Pick the one you’d reach for, with a teaching line and a small TASTE map; two cards side by side, each with its sound’s face large in a well, its name, and PLAY and PICK below it." loading="lazy" width="1440" height="900">
-<figcaption><strong>EVOLVE.</strong> Two sounds and one question. The line
+<img src="../img/evolve.webp" alt="Evolve: the question Pick the one you’d reach for, with a teaching line and a small Taste map; two cards side by side, each with its sound’s face large in a well, its name, and PLAY and PICK below it." loading="lazy" width="1440" height="900">
+<figcaption><strong>Evolve.</strong> Two sounds and one question. The line
 under it counts down to the next refit.</figcaption>
 </figure>
 
-1. Go to **EVOLVE**: **Evolve** in the bar, or <kbd>⌥2</kbd>.
+1. Go to **Evolve**: **Evolve** in the bar, or <kbd>⌥2</kbd>.
 2. Press <kbd>1</kbd> and <kbd>2</kbd> (or **▶ PLAY** on each card) to hear A
    and B.
 3. Click a card’s body to play that sound live on the keys, if the phrase
    doesn’t tell you enough.
 4. Press <kbd>←</kbd> or <kbd>→</kbd> (or **PICK A**, **PICK B**) for the one
    you’d reach for.
-5. Press **ANOTHER PAIR** (<kbd>N</kbd>) when a pair tells you nothing.
+5. Press **another pair** (<kbd>N</kbd>) when a pair tells you nothing.
 
 Ten or fifteen picks is a good first batch. If neither sound is one you’d
 reach for, pick the nearer one: what the model learns from a pick is a
@@ -140,28 +139,28 @@ What you see:
   the place of the sound’s name, with **NOT WHAT I MEANT** for seven seconds. <kbd>⌘Z</kbd> (Ctrl Z) does the same.
 - **The refit.** On the sixth pick the line reads *● learning from your last 6
   picks…*, and the amber lamp after the wordmark lights while the model fits. Then it
-  reads *● it just learned: see what changed ▸*, and the link opens TASTE.
+  reads *● it just learned: see what changed ▸*, and the link opens Taste.
 
 ## 4. See what it learned
 
-1. Go to **TASTE** (<kbd>⌥↑</kbd> from PERFORM or EVOLVE): every sound in the pool, glowing by how much the model
+1. Go to **Taste** (<kbd>⌥↑</kbd> from Perform or Evolve): every sound in the pool, glowing by how much the model
    guesses you’d like it. Point at one to see its card.
-2. Go to **LEARNING** (<kbd>⌥↑</kbd> again), and read each style’s name on its chip.
+2. Go to **Learning** (<kbd>⌥↑</kbd> again), and read each style’s name on its chip.
 3. Read **ITS FORECASTS**, and see how close it is to grading the model.
 
 Early on the glows are a first guess, and the styles too. A style is named
 for what it leans toward until you rename it, so a style called *analog
 sustain* means the model has heard you leaning that way.
 
-LEARNING grades the model once it has made 20 guesses, one before each pick,
-and until then it counts toward them (*calibrating · 4/20*). Once it has 20,
+In Learning the model is graded once it has made 20 guesses, one before each
+pick, and until then it counts toward them (*calibrating · 4/20*). Once it has 20,
 it will likely say *not beating a coin flip yet*. That is the honest answer
-this early, and [the LEARNING guide](../views/learning.md#its-forecasts) says
+this early, and [the Learning guide](../views/learning.md#its-forecasts) says
 why a plain hit rate would have flattered it.
 
 ## 5. Breed a generation
 
-1. Go to **EVOLVE**.
+1. Go to **Evolve**.
 2. Press **EVOLVE POOL**.
 3. Play the new sounds as they land at the top of the bank.
 
@@ -170,7 +169,7 @@ each, toward what it has learned. Hover **EVOLVE POOL** before you press it,
 and the bank marks those ten **SEED**. **EVOLVE POOL** becomes its own
 progress bar, saying each walk as it comes back (**WALK 3 OF 10** *joined the
 pool*), with **STOP** beside it, and the job slot in the header shows it
-at every level with a **Stop** of its own, counting the walks where it has the
+wherever you are with a **Stop** of its own, counting the walks where it has the
 room (on a phone held upright, ⚡ and **Stop**). A generation takes from under a minute to a few,
 depending on the machine, and the instrument keeps answering while it breeds.
 
@@ -218,10 +217,10 @@ which.
 
 - Turn some knobs: [reading and editing the rack](../rack.md).
 - Rewire it: [wiring and the catalog](../wiring.md).
-- Play it: [playing it](../playing.md) and [PERFORM](../views/perform.md).
+- Play it: [playing it](../playing.md) and [Perform](../views/perform.md).
 - Lock what you love and breed around it: [⚡ evolve from this](../rack.md#locks-and-evolving-from-here).
 - See what the model learns from: [what the model learns from](../teaching.md).
 
 Press <kbd>⌘K</kbd> in the app at any point (or <kbd>?</kbd> anywhere but over
-one of PERFORM’s controls) for every command with its key, and [the keyboard
+one of Perform’s controls) for every command with its key, and [the keyboard
 map](../keyboard.md) has them all in one place.

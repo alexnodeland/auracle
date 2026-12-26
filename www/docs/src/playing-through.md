@@ -7,7 +7,7 @@ knobs.</p>
 
 ## Add AUDIO IN
 
-1. Open a sound in [PATCH](./views/play.md).
+1. Open a sound in [Patch](./views/play.md).
 2. Press **ADD MODULE** and, in the catalog, under **SOURCES**, click **audio
    in**. Every socket it can take lights up.
 3. Click a lit socket. AUDIO IN takes it, as any source does.
@@ -201,4 +201,4 @@ it too, and a CAPTURE keeps its take.
   further it opens.
 - Put AUDIO IN in a **ducker**’s key socket under a pad, or in a **vocoder**’s
   voice socket, and let your playing shape a sound the keys play.
-- Read the [PATCH guide](./views/play.md) for the rest of the rack.
+- Read the [Patch guide](./views/play.md) for the rest of the rack.

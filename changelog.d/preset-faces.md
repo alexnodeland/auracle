@@ -16,13 +16,13 @@
 
 ### Fixed: the model view's Esc, subtitle and leans
 
-- **Esc closes the nearest thing first at every level, and a tapped model
-  view goes last.** In PATCH one press closed one thing and the view
-  outlasted it, but elsewhere the same press that put PERFORM's XY or How
+- **Esc closes the nearest thing first wherever you are, and a tapped model
+  view goes last.** In Patch one press closed one thing and the view
+  outlasted it, but elsewhere the same press that put Perform's XY or How
   it works away, closed the ? card, the scope or picture panel, or a
-  sound's card on TASTE's map also ended the view. A press that folded a
-  bank row's ★ took a second thing with it at every level: the view, or in
-  PATCH the module you had selected. In PATCH so did a press that closed
+  sound's card on Taste's map also ended the view. A press that folded a
+  bank row's ★ took a second thing with it everywhere: the view, or in
+  Patch the module you had selected. In Patch so did a press that closed
   the scope or picture panel: it put down the module you had selected, or
   ended a new patch, and the scope panel left the keyboard focus nowhere
   rather than on ⋯. So did a press that closed a module's structure menu

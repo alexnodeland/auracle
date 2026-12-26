@@ -2,7 +2,7 @@
 
 - **When the sound starts to fall behind, Auracle protects it.** On a slower
   laptop the sound under your hands could run short and crackle: with an
-  offer in PERFORM's B, the instrument played a second set of four voices
+  offer in Perform's B, the instrument played a second set of four voices
   all the time, and the work Auracle does on its own (filling the bank,
   Wander, growing the next offer, a generation) ran beside it. Auracle now
   listens for the sound falling behind, and only while it does, B follows

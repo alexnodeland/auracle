@@ -43,10 +43,16 @@ made room | player | replaced
 measuring… | player | listening…
 ```"""
 LIST = W.parse_banned(BANNED)
+NAMES = """```names
+PERFORM | Perform
+PATCH | Patch
+EVOLVE | Evolve
+TASTE | Taste
+```"""
 
 # The fixture tree: a guide, and one file on each surface, each holding a hit
 # or two its baseline starts with.
-VOICE = f"# Voice\n\nThe guide quotes the bench, the AI and an em dash — and is never read.\n\n{BANNED}\n"
+VOICE = f"# Voice\n\nThe guide quotes the bench, the AI and an em dash — and is never read, nor its PATCH.\n\n{NAMES}\n\n{BANNED}\n"
 FIXTURES = {
     "apps/web/index.html": "<!doctype html>\n<title>Auracle</title>\n<p>Back on the bench.</p>\n</body>\n",
     "apps/web/main.js": 'const bench = 1;\nnote("Back on the bench: play it.");\n$("bench-tour");\n',
@@ -141,6 +147,21 @@ class TheList(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError) as e:
                 W.parse_banned(bad)
+            self.assertIn(why, str(e.exception))
+
+    def test_the_guides_names_block_parses(self):
+        got = W.parse_names(open(os.path.join(REAL_ROOT, W.VOICE), encoding="utf-8").read())
+        self.assertEqual([n.new for n in got], ["Perform", "Patch", "Evolve", "Taste", "Learning"])
+
+    def test_a_malformed_name_is_refused_with_its_line(self):
+        for bad, why in [
+            ("```names\nPERFORM\n```", ":2:"),
+            ("```names\nPERFORM | Play\n```", ":2:"),
+            ("```names\nPERFORM | Perform | all\n```", ":2:"),
+            ("PERFORM | Perform", "no ```names block"),
+        ]:
+            with self.assertRaises(ValueError) as e:
+                W.parse_names(bad)
             self.assertIn(why, str(e.exception))
 
     def test_the_check_reads_the_list_from_the_guide_when_it_runs(self):
@@ -473,6 +494,37 @@ class HowItMatches(unittest.TestCase):
         self.assertEqual([h.rule for h in hits], ["AI"])
 
 
+class TheNames(unittest.TestCase):
+    """The places' names in capitals: the old spelling, and what is not it."""
+
+    LIST = W.parse_names(NAMES)
+
+    def found(self, text, kind="md"):
+        return [(h.line, h.rule) for h in W.names_in(W.extract("x", kind, text), self.LIST)]
+
+    def test_a_name_in_capitals_is_the_old_spelling(self):
+        for text in ("Open it in PATCH.", "PERFORM's well", "**EVOLVE**", "↓ PATCH", "PERFORM, PATCH and EVOLVE"):
+            self.assertTrue(self.found(text), text)
+        self.assertEqual(self.found("A PERFORM offer,\ntaken in EVOLVE"), [(1, "PERFORM"), (2, "EVOLVE")])
+        self.assertEqual(self.found('note("Stop it at EVOLVE.");', "js"), [(1, "EVOLVE")])
+        self.assertEqual(self.found('<img alt="TASTE: every sound">', "html"), [(1, "TASTE")])
+
+    def test_the_new_spelling_the_words_and_code_pass(self):
+        for text in ("In Patch, evolve a patch to your taste.", "`PATCH`", "EVOLVER", "<!-- in PATCH -->"):
+            self.assertEqual(self.found(text), [], text)
+        self.assertEqual(self.found('// PATCH\n$("view").dataset.level = "patch";', "js"), [])
+
+    def test_a_label_the_panel_draws_in_capitals_passes(self):
+        for text in ("EVOLVE POOL", "⚡ EVOLVE\nFROM THIS", "NEW PATCH", "**IN THIS PATCH**", "*PATCH · BASS*", "SOUND / TASTE"):
+            self.assertEqual(self.found(text), [], text)
+
+    def test_a_label_does_not_cross_a_blank_line(self):
+        for blank in ("\n\n", "\n  \n", "\n\n\n"):
+            self.assertEqual(self.found(f"## In PATCH{blank}PATCH asks."), [(1, "PATCH"), (1 + blank.count("\n"), "PATCH")], blank)
+            self.assertEqual(self.found(f"Press KEEP{blank}EVOLVE{blank}TAKE"), [(1 + blank.count("\n"), "EVOLVE")], blank)
+        self.assertEqual(self.found("one /\n\nTASTE\n\n/ two"), [(3, "TASTE")])
+
+
 class TheRatchet(unittest.TestCase):
     def test_the_tree_passes_at_its_own_baseline(self):
         with Tree() as t:
@@ -521,6 +573,55 @@ class TheRatchet(unittest.TestCase):
             for rel, (rule, _) in planted.items():
                 self.assertIn(f"  {rel}: {rule} (", err)
             self.assertEqual(err.count(" hits, and "), len(planted))
+
+    def test_a_places_old_name_fails_on_each_surface_but_the_films(self):
+        old = {
+            "apps/web/index.html": lambda s: s.replace("</body>", '<b title="Open it in PATCH"></b></body>', 1),
+            "apps/web/main.js": lambda s: s + 'note("Edits undo in PATCH.");\n',
+            "crates/auracle-grammar/src/presets.rs": lambda s: s + 'pub const W: &str = "Turn it in PATCH.";\n',
+            "www/landing/index.html": lambda s: s.replace("</body>", "<p>PATCH.</p></body>", 1),
+            "www/landing/hero.js": lambda s: s + 'const x = "Drawn in PATCH.";\n',
+            "www/viz/viz.js": lambda s: s + 'cap.textContent = "In PATCH.";\n',
+            "www/docs/src/page.md": lambda s: s + "\n- [PATCH](./play.md)\n",
+            "www/reference/src/page.md": lambda s: s + "\nA PATCH edit.\n",
+            "README.md": lambda s: s + "\nPATCH opens it.\n",
+            "CHANGELOG.md": lambda s: s + "- Fixed in PATCH.\n",
+            "changelog.d/topic.md": lambda s: s + "- Fixed in PATCH.\n",
+        }
+        films = {
+            "www/video/films/demo/script.json": lambda s: s.replace('"text": "', '"text": "Now PATCH. ', 1),
+            "www/video/films/demo/film.js": lambda s: s + 'txt(over, "inside PATCH");\n',
+            "www/video/films/demo/cards.js": lambda s: s.replace('"One pair"', '"One PATCH"'),
+        }
+        self.assertEqual(set(old) | set(films), set(FIXTURES))
+        with Tree() as t:
+            for rel, fn in films.items():
+                t.edit(rel, fn)
+            self.assertEqual(t.run()[0], 0)
+            for rel, fn in old.items():
+                t.edit(rel, fn)
+            code, _, err = t.run()
+            self.assertEqual(code, 1)
+            for rel in old:
+                self.assertIn(f"  {rel}: PATCH (the place's name is Patch): 1 hits", err)
+            self.assertEqual(err.count(" hits, and "), len(old))
+
+    def test_what_is_written_from_the_films_and_a_released_version_keep_the_old_names(self):
+        with Tree() as t:
+            film = "\n<!-- film:tour -->\nThe tour, in PATCH\n<!-- /film:tour -->\n"
+            t.edit("www/docs/src/page.md", lambda s: s + film)
+            t.edit("www/docs/src/films.md", lambda _: "# Films\n\nThen you play it, in PATCH.\n")
+            t.edit("README.md", lambda s: s + "\n<!-- films:readme -->\nPATCH\n<!-- /films:readme -->\n")
+            t.edit("CHANGELOG.md", lambda s: s + "\n## [0.2.0] - 2026-08-04\n\n- PATCH is new.\n")
+            self.assertEqual(t.run()[0], 0)
+            # Past the block's end, and above the release, it is read again.
+            t.edit("www/docs/src/page.md", lambda s: s + "\nAnd PATCH.\n")
+            t.edit("CHANGELOG.md", lambda s: s.replace("## [0.2.0]", "- PATCH, again.\n\n## [0.2.0]"))
+            code, _, err = t.run()
+            self.assertEqual(code, 1)
+            self.assertIn("www/docs/src/page.md:9: PATCH: And PATCH.", err)
+            self.assertIn("CHANGELOG.md:5: PATCH: - PATCH, again.", err)
+            self.assertEqual(err.count(" hits, and "), 2)
 
     def test_a_marked_quotation_passes(self):
         with Tree() as t:

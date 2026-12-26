@@ -149,7 +149,7 @@ filed under another key (`tests/web/boot_agrees.spec.js`): a face is
 quantized to half a decibel, so a last-digit difference between the two
 builds could move one preset’s band by a step.
 
-**The stage’s live outline** (PERFORM’s stage mode) is measured as a face
+**The stage’s live outline** (Perform’s stage mode) is measured as a face
 is: the output’s latest 2048 samples, through the same Hann frame and FFT,
 read as each band’s mean power density over the same fractional bins
 (`faces.js` `createLiveMeter`, `bandWeights`), into buffers made once. Not

@@ -65,7 +65,7 @@ direction is worse.
 
 Human-paced, and persistent across sessions.
 
-1. **Observe.** Every duel (an EVOLVE pair, a heard PERFORM offer, or an edit
+1. **Observe.** Every duel (an Evolve pair, a heard Perform offer, or an edit
    claim), star, and cut appends to the observation log, as **raw** $\varphi$,
    never standardized. That is what lets
    the standardizer be re-fit later without invalidating history.

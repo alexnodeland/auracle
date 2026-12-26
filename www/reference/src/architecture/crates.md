@@ -88,7 +88,7 @@ The **engine** every frontend drives.
 |---|---|
 | `engine` | `Engine`: pool, log, posterior, refinement, workbench, lineage. About 4,100 lines |
 | `walk` | A generation’s walks as data: the jobs, the context they share, and the walk as a pure function |
-| `perform` | PERFORM’s named controls, drift, and offers |
+| `perform` | Perform’s named controls, drift, and offers |
 | `surrogate` | The learned taste as a fugue-evo `Fitness` |
 | `calib` | Prequential forecast scoring and reliability diagrams |
 | `map` | The 2D projection behind the taste map |
@@ -114,11 +114,11 @@ is the same compiled artifact. See [The web runtime](../runtime.md).
 Vanilla JavaScript, no build step, no framework, no dependencies. Among its
 scripts: `main.js` (UI and Web Audio), `worker.js` (the engine), `farm.js` (a
 stateless render and walk worker), `live-audio.js` (worklet assembly),
-`perform.js` (PERFORM), `taste.js` (TASTE and LEARNING), `midi.js` (MIDI
+`perform.js` (Perform), `taste.js` (Taste and Learning), `midi.js` (MIDI
 controllers) and `booth.js` (booth mode). Beside them are smaller modules,
 most of them pure rules with unit tests of their own, such as `words.js`
-(sentences built from engine facts), `taste-geom.js` (TASTE’s and LEARNING’s
-geometry), `deal.js` (EVOLVE’s dealing) and `toasts.js` (the toast lane).
+(sentences built from engine facts), `taste-geom.js` (Taste’s and Learning’s
+geometry), `deal.js` (Evolve’s dealing) and `toasts.js` (the toast lane).
 [`apps/web/AGENTS.md`](https://github.com/alexnodeland/auracle/blob/main/apps/web/AGENTS.md)
 lists every one and what it holds.
 
