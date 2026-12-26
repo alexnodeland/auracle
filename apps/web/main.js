@@ -7261,16 +7261,17 @@ function applyKeybed() {
   window.dispatchEvent(new Event("resize"));
 }
 /** ⇕ TALL says what it does here. On a screen too short for a taller
- *  drawer (a phone on its side, where the keys' one row keeps PERFORM's
- *  pads above it in reach) it changes no height: the choice is kept for a
+ *  drawer (a phone on its side, or held upright under 640 px, where PERFORM's
+ *  buttons over it would be out of reach) it changes no height: the choice is kept for a
  *  taller screen, and its title and its toasts say one is needed. */
 const TALL_NO_ROOM = "Taller keys need a taller screen";
+const NO_TALL = window.matchMedia("(max-height: 500px) and (max-width: 999px), (max-height: 639px) and (max-width: 700px)");
 function paintTallTitle() {
   const btn = $("bigkeys-btn");
   btn.dataset.title ??= btn.title;
-  btn.title = SHORT_SCREEN.matches ? TALL_NO_ROOM : btn.dataset.title;
+  btn.title = NO_TALL.matches ? TALL_NO_ROOM : btn.dataset.title;
 }
-SHORT_SCREEN.addEventListener?.("change", paintTallTitle);
+NO_TALL.addEventListener?.("change", paintTallTitle);
 paintTallTitle();
 /** SPAN says what the keybed shows. On a touch screen a span whose white
  *  keys would be narrower than a finger is not offered (disabled) at the
@@ -7310,7 +7311,7 @@ $("bigkeys-btn").onclick = () => {
   // TALL changes no height (`paintTallTitle`), on or off, and says why: one
   // slot, so a second press says it again at once and not behind itself.
   const choice = !TOUCH.matches || keybedRoom() > KEY_SPANS[0];
-  if (SHORT_SCREEN.matches) {
+  if (NO_TALL.matches) {
     note(`${TALL_NO_ROOM}.`, { replace: "keys-tall" });
   } else {
     note(perf.bigKeys

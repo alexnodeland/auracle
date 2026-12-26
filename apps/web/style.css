@@ -7913,7 +7913,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .keys-cluster .vol .pc-cap { display: none; }
   #vol { width: 64px; }
   .piano { order: 3; flex: 1 0 100%; height: 120px; }
-  .app.bigkeys .piano { height: clamp(160px, 32vh, 260px); }
   .keys-pop { right: 0; max-width: calc(100vw - 2 * var(--s3)); white-space: normal; }
   .kp-row { flex-wrap: wrap; }
 
@@ -8700,6 +8699,32 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .piano { order: 3; flex: 1 0 100%; height: clamp(80px, 10dvh, 120px); }
   .app.bigkeys .piano { height: clamp(160px, 32vh, 260px); }
 }
+/* On a phone held upright TALL is as tall as PERFORM leaves over it, its dials
+   drawn smaller: its tabs, the dials, the switch and the buttons, `--pf-over`.
+   Under 640 px that is no taller than the keys are, and TALL says so (main.js
+   `NO_TALL`). */
+@media (max-width: 700px) and (min-height: 640px) {
+  .app.bigkeys .piano { height: clamp(88px, calc(100dvh - var(--header-h) - var(--foot-h) - 61px - var(--pf-over, 312px)), 260px); } /* token-exempt: 61 px is the drawer round the keys */
+  body.keys-open .bigkeys .view.perform .pf-deck { --dial: 32px; }
+}
+@media (max-width: 700px) and (min-height: 680px) {
+  .app.bigkeys { --pf-over: 348px; } /* token-exempt: measured */
+  body.keys-open .bigkeys .view.perform .pf-deck { --dial: 44px; }
+}
+/* From 800 px the well gives way to TALL keys, as to any keys under that: it
+   was hardly taller than the switch, which stood on both faces (#827). */
+@media (max-width: 700px) and (min-height: 800px) {
+  body.keys-open .bigkeys .view.perform .pf-left { display: none; }
+  body.keys-open .bigkeys .view.perform .pf-right { flex: 1 1 0; }
+  body.keys-open .bigkeys .pf-pads { grid-template-rows: var(--ctl) auto; row-gap: var(--s2); padding-bottom: var(--s1); }
+  body.keys-open .bigkeys .pf-pads > :not(.pf-blend-slot) { grid-row: 2; }
+  body.keys-open .bigkeys .pf-pads > .pf-blend-slot { grid-area: 1 / 1 / auto / -1; }
+}
+/* Elsewhere the well gives way, and the row stays over what doesn't fit. */
+@media (min-width: 1000px), (min-width: 701px) and (min-height: 501px) {
+  .app.bigkeys .view.perform { padding-block: var(--s2); }
+  .app.bigkeys .pf-well { min-height: 120px; }
+}
 /* A phone on its side keeps its drawer one row, so the level over it keeps
    its room (a second line hid PERFORM's pads), and the keybed as tall as the
    drawer was. ⇕ TALL leaves it so, as it always has here: a taller drawer
@@ -9269,12 +9294,12 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-offer-how, .pf-ghost-how { font-size: var(--t-label); }
 }
 @media (min-width: 701px) and (min-height: 501px), (min-width: 1000px) {
-  @container pf-well (max-width: 485px) and (min-height: 160px) {
+  @container pf-well (max-width: 485px) and (min-height: 216px) {
     .pf-well.offered .pf-faces { --pf-lift: calc(2 * 1.35 * var(--t-label)); bottom: calc(var(--s7) + var(--s2) + var(--pf-lift)); }
     .pf-offer.ready .pf-offer-body { bottom: calc(-1 * var(--pf-lift)); min-height: calc(18% + var(--pf-lift)); }
   }
   @media (pointer: coarse) {
-    @container pf-well (max-width: 485px) and (min-height: 160px) and (max-height: 399px) {
+    @container pf-well (max-width: 485px) and (min-height: 216px) and (max-height: 399px) {
       .pf-well.offered .pf-faces { --pf-lift: calc(3 * 1.35 * var(--t-label)); }
     }
   }
@@ -9298,6 +9323,13 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* Everything in the well is laid over it (absolute), so it is sized by the
    layout alone and can be its children's container. */
 .pf-well { container: pf-well / size; }
+/* A well lower than that (the keys TALL) has room under B's floor for what
+   changed and no more: the rest is in its title, and for a screen reader. Its
+   label stands under the corner's row. */
+@container pf-well (max-height: 215px) {
+  .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); }
+  .pf-offer-how, .pf-ghost-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 /* A tablet's corner buttons are a finger's size: the two faces stand under
    the corner's row while B holds an offer, so B's label is never under it. */
 @media (pointer: coarse) {
