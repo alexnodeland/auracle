@@ -1394,6 +1394,11 @@ function hearErrors(page, errors, consoleErrors, testInfo) {
   if (consoleErrors) page.on("console", (m) => { if (m.type() === "error") heard(`console.error: ${m.text()}`); });
 }
 
+/** Its pages' routes let go, before a context is closed. A test may end as a page
+ *  is loading (a reset reloads it), and a worker's file still being served then
+ *  threw "Response has been disposed" into a test that had passed. */
+const letGoOfRoutes = (context) => Promise.all(context.pages().map((p) => p.unrouteAll({ behavior: "ignoreErrors" }).catch(() => {})));
+
 const test = base.test.extend({
   consoleErrors: [false, { option: true }],
   // First, so it is torn down last and sees a failure the others' teardown
@@ -1439,6 +1444,7 @@ const test = base.test.extend({
       if (seen) await testInfo.attach("tap", { body: JSON.stringify(seen, null, 1), contentType: "application/json" });
       if (seen && process.env.AURACLE_TAP_LOG) console.log(`tap at failure (timeout ${testInfo.timeout} ms, ${Math.round(testInfo.duration)} ms in): ${JSON.stringify(seen)}`);
     }
+    await letGoOfRoutes(page.context());
   },
   // Another context of the test's own (another device, a second visit):
   // `newContext(options)` is `browser.newContext`, the project's `use` under
@@ -1454,7 +1460,10 @@ const test = base.test.extend({
       context.on("page", (p) => hearErrors(p, pageErrors, consoleErrors, testInfo));
       return context;
     });
-    for (const c of made) await c.close().catch(() => {});
+    for (const c of made) {
+      await letGoOfRoutes(c);
+      await c.close().catch(() => {});
+    }
   },
 });
 
