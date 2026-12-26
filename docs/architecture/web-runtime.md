@@ -2352,6 +2352,35 @@ which comes before the first file it hears of):
   MIDI, explain and booth mode are not needed to play, and their loss fails
   no start: it is a warning in the console (`spare`), and PERFORM waits on
   none of them.
+- **A file that is never answered** is no error in any browser: with one held
+  back for six and a half minutes, Chromium, Firefox and WebKit each still
+  waited, and so did the start, with nothing said (#789). So the head counts
+  the seconds in which nothing arrives, and at 60 in a row (`QUIET_S`) the
+  start has failed.
+  - *What counts as arriving:* a file of the page's in whole (its resource
+    timing, looked at each second), or a piece of the engine's binary, which
+    the head reads as it comes (`heard`). A start is never judged by how long
+    it has taken: twenty minutes with something in each of them is waited for.
+  - *Why a minute.* Of every file but the engine only the end is seen, so
+    the minute is what the largest of them, `main.js` (175 kB as it is sent),
+    may take by itself: down to 23 kbit/s, half of what browsers call slow 2G.
+    Measured in WebKit on the published files at 50 kbit/s with a 2 s round
+    trip, each on one load of the page: a first visit lifted the veil after
+    288 s, and the longest it went with nothing arriving was 6 s; with the
+    engine already in the browser's cache, so that none of its pieces were
+    left to see, it was 108 s, and 25 s with nothing.
+  - *Ticks, not the time of day.* A phone asleep, or a tab the browser has
+    stopped, counts none.
+  - *Until when.* `owed` is how many things the app can't do without are still
+    on their way: `main.js`, and then what `needed` waits for, the engine's
+    answer to `init` among them. At none the counting stops, so an engine that
+    takes minutes to bring a session back is never taken for a lost file. Nor
+    is a start nobody has touched: with the audio context still suspended,
+    the count came to none within a second in all three browsers. The
+    voices and PERFORM can be owed with the veil already up: then the strip
+    says so.
+  - What a worker asks for itself isn't seen from the page. Those files are
+    small, but for the engine's binary where the page's own copy was lost.
 - **What does not.** A browser that will not run the engine, a worker that
   throws, a restore or a fill that throws: no file is lost, the connection
   has nothing to do with it, and the strip says what went wrong in words of
@@ -2364,8 +2393,8 @@ which comes before the first file it hears of):
   import failed, but a module that has already run and failed cannot be run
   again (`main.js` itself), and the worker's failure would need a path of its
   own. The page never reloads itself twice running: `sessionStorage` holds a
-  mark from the reload until the veil is down or the failure has been said,
-  and where it can't be kept the page doesn't reload. It asks the server for
+  mark from the reload until the veil is down or the failure has been said
+  (until RELOAD is pressed, where the reload itself was lost), and where it can't be kept the page doesn't reload. It asks the server for
   itself first (a `HEAD`), because a reload with no server to answer puts the
   browser's own error page where the veil is. The question can be lost as the
   file was: a server too busy to take a connection drops the next one too. So
@@ -2373,21 +2402,28 @@ which comes before the first file it hears of):
   http.server` one question was lost: asked again at once it was lost too,
   and 50 ms later it was answered). With no answer a second after the
   first question, or with two lost, the failure is said.
+- **The reload can be lost too** (#789). Reset, it leaves WebKit on the page it
+  was asked from, with no event to say so: one start in 240 did, on a server
+  with a queue of five connections. Chromium and Firefox put up an error page
+  of their own. Never answered, it leaves every browser on that page. So a
+  page still here 5 s after it asked for itself (`LEAVE_MS`) says that it
+  didn't load. The mark stays up until RELOAD is pressed: a reload that comes
+  after all, and fails, says so and does not go round.
 - **The veil says it.** *Auracle didn't load. Check your connection, then
   reload.* in a live region, with RELOAD focused and everything behind the
   veil inert. It is over everything the app may have opened by then (⌘K's
   list is, at a level), and needs no stylesheet: the rest of the page, and
   what the veil said while it waited (`data-wait`), are put out of sight by
-  `hidden`. No key reaches the app: the head's listeners are the first on
-  the page, and once the failure is said they stop every key there. RELOAD's
-  own keys are the browser's.
+  `hidden`. Where the veil itself never came (the page was cut short, or a
+  stylesheet that is never answered holds the rest of it back, for good in
+  Firefox), the message is written in the page's place. No key reaches the
+  app: the head's listeners are the first on the page, and once the failure
+  is said they stop every key there. RELOAD's own keys are the browser's.
 - **It stays.** `startLost` ends the engine worker, but a `main.js` that
   stopped part way leaves one running, and its `playable` still arrives. So
   `dropBootVeil` asks the guard (`up`), which says no once a failure has
   reached it, and `playable` goes no further: nothing is dealt, and no warm
   start opens. The veil never lifts, so nothing is saved (`saveNow`).
-- **No clock.** Nothing decides that a start has failed by how long it has
-  taken; a slow file is waited for.
 - **A page being left fails nothing, except on an iPhone or iPad.** Safari
   fails every import still on its way when the page is left or reloaded. From
   `beforeunload` on, a failure is set aside, and heard only if the page is
@@ -2472,7 +2508,8 @@ which comes before the first file it hears of):
 The guard's rule is unit-tested as it stands in the page
 (`apps/web/tests/start-guard.test.mjs`); which failures the worker marks
 `lost` is `tests/worker/boot_failed.test.mjs`'s; that each reaches the player
-is `tests/web/failure_flows.spec.js`.
+is `tests/web/failure_flows.spec.js`; that no file a start asks for can be
+lost with nothing said is `tests/web/start_says.spec.js`.
 
 ## Timing marks
 

@@ -120,9 +120,9 @@
   --bezel-82: rgba(7, 8, 10, 0.82);
 
   /* families */
-  --font-silk: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-voice: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-silk: "Jost", "Auracle Signs", "Futura", "Avenir Next", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Auracle Signs", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-voice: "Newsreader", "Auracle Signs", Georgia, "Times New Roman", system-ui, serif;
 
   /* type: one ratio (1.2) and six roles. The steps run up from the value size,
      12 × 1.2ⁿ rounded: 12, 14, 17, 21, and 52 at n = 8. Labels sit under the

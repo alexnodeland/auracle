@@ -3051,6 +3051,7 @@ worker.onmessage = (e) => {
     // (`playable` comes after it): what the player does from there is saved, as
     // ever, for as long as there is an engine.
     case "boot_failed": {
+      engineAnswered();
       if (m.lost) {
         startLost(m.error);
         break;
@@ -3949,6 +3950,7 @@ worker.onmessage = (e) => {
     // budget readout cannot restate a number the grammar has since moved.
     case "ready": {
       engineUp = true;
+      engineAnswered();
       renderNs = typeof m.ns === "string" && m.ns ? m.ns : null;
       if (m.clip || m.clips) audioIn.clip({ clip: m.clip, clips: m.clips });
       takes.setLimit(m.takeSeconds);
@@ -4663,7 +4665,12 @@ function releaseEverything(message) {
 let engineDown = false;
 // The engine has answered `init` (`ready`): its worker and its binary arrived.
 let engineUp = false;
+/** Called at `init`'s answer, or a crash in its place: the start waits for no
+ *  file of the engine's any more (`needed`). */
+let engineAnswered;
+needed(new Promise((answered) => { engineAnswered = answered; }));
 function engineCrashed(message) {
+  engineAnswered();
   // An edit this start brought back, on the bench or on its way there: what is
   // saved of it says it was there, before saving goes off, so that one which
   // stops the engine cannot stop every start (`firstSound`).
@@ -4751,14 +4758,19 @@ function sayFillStopped() {
     { stays: true },
   );
 }
+if (window.__aurStart) window.__aurStart.stalled = startLost;
 /** Something the app cannot do without, on its way (`loading`). Lost, the start
  *  has failed, and what waits on it waits for good: there is nothing for it to
- *  go on with. `lost` says whether an error is that (an import's is taken to
- *  be: a module that throws as it runs is rejected the same way); any other
- *  is thrown as it was, unless the page is done with (`ending`): Safari cuts
- *  the voices' worklet off as a failed start reloads the page. */
+ *  go on with. While one is on its way and nothing arrives at all, index.html's
+ *  head says so to `startLost` (`owed`, `stalled`). `lost` says whether an
+ *  error is that (an import's is taken to be: a module that throws as it runs
+ *  is rejected the same way); any other is thrown as it was, unless the page is
+ *  done with (`ending`): Safari cuts the voices' worklet off as a failed start
+ *  reloads the page. */
 function needed(loading, lost = () => true) {
-  return loading.catch((err) => {
+  const start = window.__aurStart;
+  if (start) start.owed++;
+  return loading.finally(() => { if (start) start.owed--; }).catch((err) => {
     if (lost(err)) startLost(err);
     else if (!window.__aurStart?.ending()) throw err;
     return new Promise(() => {});

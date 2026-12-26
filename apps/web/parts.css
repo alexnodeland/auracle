@@ -130,8 +130,9 @@ html.glass {
 .btn.small { height: var(--ctl-s); padding: 0 var(--s3); }
 .btn.small.round { width: var(--ctl-s); padding: 0; }
 .btn svg, .capsule svg, .running svg { flex: none; }
-/* A sign iOS would draw as a colored picture (⚡, ◼) is drawn here instead, in
-   the button's own ink. ▶ and the arrows come from the font there, as typed. */
+/* ⚡ and ◼ on a button are drawn, a sign's size and in the button's own ink. In
+   a sentence they are typed, in the font cut from these drawings
+   (www/brand/signs.py), and so are ▶ and the arrows everywhere. */
 .sign { display: block; width: 14px; height: 14px; fill: currentColor; }
 .btn[hidden] { display: none; }
 

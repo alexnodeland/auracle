@@ -41,6 +41,15 @@
   font-style: italic;
   font-display: swap;
 }
+/* ⚡ and ◼, which an iPhone draws as colored pictures in every other face here
+   (www/brand/signs.py). */
+@font-face {
+  font-family: "Auracle Signs";
+  src: url("fonts/signs.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range: U+25FC, U+26A1;
+}
 
 /* The colors, font families, type scale, spacing, radii and motion come from
    www/brand/tokens.json, one source for every surface (`make tokens`). `make
@@ -264,9 +273,9 @@
   --silk-60: rgba(217, 212, 200, 0.6);
 
   /* families */
-  --font-silk: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-voice: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-silk: "Jost", "Auracle Signs", "Futura", "Avenir Next", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Auracle Signs", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-voice: "Newsreader", "Auracle Signs", Georgia, "Times New Roman", system-ui, serif;
 
   /* type: one ratio (1.2) and six roles. The steps run up from the value size,
      12 × 1.2ⁿ rounded: 12, 14, 17, 21, and 52 at n = 8. Labels sit under the

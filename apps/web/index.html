@@ -30,14 +30,16 @@
      file it hears of. The first failure reloads the page, once, if the server
      still answers: a new page asks for every file again, whichever it was. One
      that fails again, or with no server to ask, says so on the boot veil, with
-     RELOAD. No clock decides that a start has failed: a slow file is waited
-     for, however long it takes.
+     RELOAD. A file that is never answered is no error in any browser, so a
+     start in which nothing at all arrives for a minute has failed too (#789).
+     A slow file is waited for, however long the start takes.
      Unit-tested as it stands here: tests/start-guard.test.mjs. -->
 <script id="start-guard">
 window.__aurStart = (function () {
   // Kept for the tab: this page is the retry of one that failed. Put up as
   // the page reloads itself, and taken down once a start gets through, and
-  // once a failure is said, so RELOAD has a retry of its own. The page never
+  // once a failure is said, so RELOAD has a retry of its own (or, said while
+  // the reload may still come, once RELOAD is pressed). The page never
   // reloads itself with the mark up, nor where the mark cannot be kept, so it
   // cannot go round.
   var MARK = "auracle-start-retried";
@@ -47,11 +49,24 @@ window.__aurStart = (function () {
   // and one asked again at once.
   var ANSWER_MS = 1000;
   var AGAIN_MS = 250;
-  // How long a page being left has to go before a failure on it is believed.
+  // How long a page being left has to go before a failure on it is believed,
+  // and this page's own reload before it is taken for lost.
   var LEAVE_MS = 5000;
+  // The seconds in a row with nothing arriving that end a start: no file in
+  // whole, and none of the engine's bytes. Only the engine's are seen on
+  // their way, so this is the longest any other file may take by itself:
+  // main.js, the largest (175 kB as it is sent), at 23 kbit/s, half of what
+  // browsers call slow 2G. Counted in ticks, not by the time of day: a phone
+  // asleep, or a tab the browser has stopped, counts none.
+  var QUIET_S = 60;
+  var LOST = "Auracle didn’t load. Check your connection, then reload.";
   var over = false; // the veil is down, or this page's failure is seen to
   var failed = false; // a failure has been heard: the veil stays (`up`)
   var said = false; // and the player has been told
+  var reloading = false; // the page has asked for itself again
+  var stuck = false; // what of the page is not here yet is not coming
+  var quiet = 0; // seconds since anything arrived
+  var files = 0; // how many files had, by then
   // The page is being left or reloaded. Safari then fails every import still
   // on its way, which is no file lost: unheeded, it said so on the veil until
   // the next page came. It still does on an iPhone or iPad, where Safari
@@ -103,16 +118,24 @@ window.__aurStart = (function () {
     ]);
   }
   function say() {
+    if (said) return;
+    if (!document.getElementById("boot-reload")) {
+      if (document.readyState === "loading" && !stuck) { document.addEventListener("DOMContentLoaded", say); return; }
+      // The veil is not coming: the page was cut short, or a stylesheet that
+      // is never answered holds the rest of it back. The message is the page.
+      document.open();
+      document.write('<!doctype html><title>Auracle | Play</title><section id="boot"><p id="boot-lost" role="alert"></p><button id="boot-reload" type="button">reload</button></section>');
+      document.close();
+    }
     var line = document.getElementById("boot-lost");
     var button = document.getElementById("boot-reload");
-    if (!button) { document.addEventListener("DOMContentLoaded", say); return; }
-    unmark();
+    if (!reloading) unmark();
     said = true;
     var veil = document.getElementById("boot");
     veil.classList.add("lost");
     // Written now, not shown now: a live region is read out when it changes.
-    line.textContent = line.dataset.lost;
-    button.onclick = function () { location.reload(); };
+    line.textContent = LOST;
+    button.onclick = function () { unmark(); location.reload(); };
     // Nothing behind the veil works, so the button is all there is to reach.
     // Out of sight as well (`hidden`), and so is what the veil said while it
     // waited: the stylesheet may be what was lost, and with none the whole
@@ -131,7 +154,14 @@ window.__aurStart = (function () {
       // Left while the server was being asked: a reload now would pull the
       // player back. If the page stays it is asked again.
       if (leaving) return ifStaying(retry);
-      if (ok && mark()) location.reload(); else say();
+      if (!ok || !mark()) return say();
+      reloading = true;
+      location.reload();
+      // The reload can be lost as the file was. Safari's engine then keeps
+      // this page and tells it nothing, and every browser keeps it while the
+      // reload is not answered. The mark stays up: the page may still come,
+      // and must not find that it has a reload of its own.
+      after(LEAVE_MS).then(function () { ifStaying(say); });
     });
   }
   function lost(reason) {
@@ -144,8 +174,26 @@ window.__aurStart = (function () {
       if (retried()) say(); else retry();
     });
   }
-  return {
+  var clock = setInterval(function () {
+    if (said || !guard.owed) return clearInterval(clock);
+    var n = performance.getEntriesByType("resource").length;
+    quiet = n === files ? quiet + 1 : 0;
+    files = n;
+    if (quiet < QUIET_S) return;
+    clearInterval(clock);
+    stuck = true;
+    if (failed) say(); else guard.stalled("nothing has arrived for " + QUIET_S + " s");
+  }, 1000);
+  var guard = {
     lost: lost,
+    // Told when nothing arrives any more: main.js's `startLost`, once it runs.
+    stalled: lost,
+    // How many things the app can't do without are still on their way: main.js
+    // here, and what it waits for in its turn (`needed`). With none, nothing
+    // is listened for any more.
+    owed: 1,
+    // A piece of a file has arrived.
+    heard: function () { quiet = 0; },
     // May the veil lift? Not once a start has failed: main.js may have
     // stopped part way, with its worker still running to say `playable`. From
     // here on what is lost is main.js's to say.
@@ -164,6 +212,7 @@ window.__aurStart = (function () {
     // What the browser cuts off then is no failure of its own.
     ending: function () { return failed || leaving > 0; },
   };
+  return guard;
 })();
 </script>
 <!-- The build stamp (pkg/build.json), asked for before the stylesheets: no
@@ -236,16 +285,31 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
     // bytes: the same download's (live-audio.js), read off a copy of the reply
     // that is taken before the compiler has begun on it.
     var engine = Promise.resolve().then(function () { return fetch("./pkg/auracle_wasm_bg.wasm?v=" + build); });
+    // Taken piece by piece: on a slow line the engine alone can take minutes,
+    // and each piece says that it is still coming.
     window.__aurWasmBytes = engine.then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.clone().arrayBuffer();
+      var body = r.clone().body.getReader();
+      var pieces = [];
+      var size = 0;
+      return body.read().then(function next(piece) {
+        window.__aurStart.heard();
+        if (!piece.done) {
+          pieces.push(piece.value);
+          size += piece.value.length;
+          return body.read().then(next);
+        }
+        var whole = new Uint8Array(size);
+        pieces.reduce(function (at, part) { whole.set(part, at); return at + part.length; }, 0);
+        return whole.buffer;
+      });
     });
     window.__aurWasm = engine.then(function (r) { return WebAssembly.compileStreaming(r); });
     window.__aurWasmBytes.catch(function () {});
     window.__aurWasm.catch(function () {});
     // An import, not a script element: its one promise hears main.js lost, a
     // module main.js waits for lost, and main.js stopping part way.
-    import("./" + main).catch(window.__aurStart.lost);
+    import("./" + main).then(function () { window.__aurStart.owed--; }, window.__aurStart.lost);
   };
   window.__aurStamp
     .then(function (j) { return j && typeof j.build === "string" && /^[0-9a-f]{8,64}$/.test(j.build) ? j.build : String(Date.now()); })
@@ -1382,9 +1446,10 @@ window.__aurStamp = fetch("./pkg/build.json", { cache: "no-cache" })
     <div class="boot-meter" data-wait><div id="boot-fill" class="boot-fill"></div></div>
     <div id="boot-status" class="boot-status mono" data-wait>warming up the engine…</div>
     <!-- A start that failed: the line and RELOAD take the place of the wait,
-         what is marked `data-wait` (the head's `__aurStart`). The second line
-         is main.js's, for a file lost once the veil is down (`startLost`). -->
-    <p class="boot-lost" id="boot-lost" role="alert" data-lost="Auracle didn’t load. Check your connection, then reload." data-part="Part of Auracle didn’t load. Check your connection, then reload."></p>
+         what is marked `data-wait` (the head's `__aurStart`, which has the
+         line). `data-part` is main.js's, for a file lost once the veil is down
+         (`startLost`). -->
+    <p class="boot-lost" id="boot-lost" role="alert" data-part="Part of Auracle didn’t load. Check your connection, then reload."></p>
     <button class="btn flat caps boot-reload" id="boot-reload" type="button" aria-describedby="boot-lost" hidden>reload</button>
   </div>
 </section>
