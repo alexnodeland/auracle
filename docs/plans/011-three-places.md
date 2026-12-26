@@ -35,10 +35,10 @@ alone until then.
 | 1d | The round buttons and segmented switches | |
 | 1e | The rows in the sounds list | |
 | 2a | The header: the sound's capsule, what is running with its Stop, Find, the … menus | The menu bar is gone, and each of its rows has its new home: one line at every width (`header.js`, held by `header.spec.js`), with the sound's sheet and … opened from it. Recording and latched notes still show only at their own controls. A toast stands on the line, in the place of the sound's name, at every level and size, with ▶ and Stop in reach (`toast-view.js`, held by `toasts_keep_clear.spec.js`) |
-| 2b | The bar, the depth switches, Keys, ⌥1 to ⌥3 and the arrows; the hidden live region | The rail and the phone's tab bar are gone; hashes, zoom and saved view behave as before |
+| 2b | The bar, the depth switches, Keys, ⌥1 to ⌥3 and the arrows; the hidden live region | The rail and the phone's tab bar are gone; hashes, zoom and saved view behave as before: `bar.js`, held by `bar.spec.js` and `header.spec.js`. On a phone held upright the sounds' button stands at the foot, before the places, until step 4 moves the sounds into the capsule's sheet: the line at the top has no room for it beside the name, Stop and the switch. Decided by the maintainer on 2026-12-25, with the boards in front of them: there the model view is a row of … (as on a small phone on its side, under 660 px wide, whose line has no room for the button either: that follows from the answer, which was about upright phones), the bar stays at the bottom under the keys, and on a phone on its side a message stands just under the line |
 | 2c | The names in sentence case and *places* for *levels*, in the app, the guide, the reference and the landing page | Queued with 2b, so a player never meets both |
-| 3 | Perform | One main action; … holds the rest |
-| 4 | The sounds: a sidebar when wide, a sheet when not | One list in both |
+| 3 | Perform | One main action; … holds the rest. Its own tabs on a phone, *controls* and *under the hood*, stand right under the switch's Controls and Patch, the same word twice, until then: this step takes them away |
+| 4 | The sounds: a sidebar when wide, a sheet when not | One list in both, and no button for it at a phone's foot |
 | 5 | Evolve | One question on screen; Pool uses step 4's list, and with the sidebar open isn't shown twice |
 | 6 | Taste, then Learning | Map and Learning behind a switch |
 | 7a | Patch's controls | |
@@ -64,7 +64,7 @@ rows went. A row is removed only with the maintainer's yes.
 | Rate and save the sound in hand | The top of the capsule's sheet; 1 to 5 and M still work, and so does swiping a row |
 | Rename, compare, record again, cut | A row's …; a group's fold and the walkthrough stay at the list's head |
 | Stop, the job's words, recording, latched notes | Beside the capsule, in every place |
-| MODEL ⌥ | A hold on ⌥; on a touch screen it stays a visible toggle |
+| MODEL ⌥ | A hold on ⌥; on a touch screen it stays a visible toggle, to hold or to tap, but on a phone held upright (2026-12-25) or a small one on its side, whose lines have no room for it, where it is the row *The model view* in … |
 | TAUGHT n | Beside Learning's switch, and in Evolve while you pick |
 | Film link, first-steps pill, ? answers and the lesson | Unchanged; the film link moves into … |
 | Offer and Next, Take | Offer (N passes and grows another), Take it |
@@ -85,7 +85,7 @@ rows went. A row is removed only with the maintainer's yes.
 | Octave, hold, volume, silence | Always on the keyboard strip |
 | Arp, unison, sync, glide, span, MIDI | The keyboard strip's own … |
 | Warm start, keep-as-new comparison, scope, picture panel, alarms | Unchanged, drawn from the parts |
-| Toasts | On the header's line, in the place of the sound's name, for their few seconds |
+| Toasts | On the header's line, in the place of the sound's name, for their few seconds; under it on a phone on its side, and on its second row under 350 px wide |
 | ⌘K only items | Stay, and … names the ones that belong to a place |
 
 ## Checks every step owes

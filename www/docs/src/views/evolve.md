@@ -6,10 +6,9 @@ EVOLVE POOL grows new sounds toward your picks.</p>
 
 <!-- film:view-evolve --><!-- /film:view-evolve -->
 
-EVOLVE is [the level](../levels.md) beside PERFORM: <kbd>⌥←</kbd> (or
-<kbd>⌥3</kbd>, or the stop left of PERFORM’s) goes there, and <kbd>⌥→</kbd>
-comes back. Zooming from it is measured from PERFORM: <kbd>⌥↑</kbd> goes to
-TASTE, <kbd>⌥↓</kbd> to PATCH.
+EVOLVE is [the level](../levels.md) beside PERFORM, and the middle place in the
+bar: **Evolve**, or <kbd>⌥2</kbd>, goes there from anywhere. Zooming from it is
+measured from PERFORM: <kbd>⌥↑</kbd> goes to TASTE, <kbd>⌥↓</kbd> to PATCH.
 
 <figure>
 <img src="../img/evolve.webp" alt="EVOLVE: the question Pick the one you’d reach for, with six pips and a teaching line under it and a small TASTE map at its right; two cards, each with its sound’s face large in a well, its name, and PLAY and PICK; ANOTHER PAIR and EVOLVE POOL under them." loading="eager" width="1440" height="900">

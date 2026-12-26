@@ -169,7 +169,9 @@ export function createModelTag(host) {
       if ((q.top + q.bottom) / 2 < mid) above = Math.max(above, q.bottom);
       else below = Math.min(below, q.top);
     }
-    if (left + w > window.innerWidth || below - above < h - 0.5) return null;
+    // Half a pixel over is let by, and a hair more: room of just that much (the
+    // name's row at 874 × 330 in WebKit) had it at one placing and not the next.
+    if (left + w > window.innerWidth || below - above < h - 0.51) return null;
     return { left, top: Math.max(above, Math.min(mid - h / 2, below - h)), w, line };
   }
 
@@ -182,7 +184,7 @@ export function createModelTag(host) {
     // What the tag itself is hiding counts as shown: its place must come out
     // the same measured before it takes a line and after.
     const visible = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true }) || !!el.closest(".under-tag")?.checkVisibility();
-    const parts = [TAG_CONTROLS, ...TAG_PICTURES, ...TAG_PANELS, "#guide", ".keybar", "#rail"].join(", ");
+    const parts = [TAG_CONTROLS, ...TAG_PICTURES, ...TAG_PANELS, "#guide", ".keybar", "#foot"].join(", ");
     for (const el of document.querySelectorAll(parts)) {
       if (!el.closest(`#header, #bank, .view:not(.on), ${TAG_SURFACES}`) && visible(el)) add(el, el.getBoundingClientRect());
     }

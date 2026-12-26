@@ -4,7 +4,7 @@
 // `aria-selected`, `body.model-view`, the list's options), never a
 // test-only attribute.
 const { expect } = require("@playwright/test");
-const { stopOf, STOPS, STOP_NAMES, MOVING, pressTo } = require("./stops");
+const { stopOf, youAreAt, STOPS, STOP_NAMES, MOVING, pressTo } = require("./stops");
 
 /** Go to a level by its own control, as a player does, and wait until the
  *  control says you are there and the move has landed: its level alone on,
@@ -21,7 +21,7 @@ async function goLevel(page, level) {
  *  assertion's own (`{ timeout }`). It says nothing about the move having
  *  landed (`landed`). */
 async function atLevel(page, level, opts) {
-  await expect(page.locator(stopOf(level)), `at ${level}`).toHaveAttribute("aria-current", "location", opts);
+  await expect(page.locator(youAreAt(level)), `at ${level}`).toHaveCount(1, opts);
 }
 
 /** The move between the levels in flight has landed (shell.js `settle`):
@@ -161,4 +161,4 @@ async function notch(page, px) {
   await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
-module.exports = { goLevel, atLevel, landed, stopOf, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };
+module.exports = { goLevel, atLevel, landed, stopOf, youAreAt, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };

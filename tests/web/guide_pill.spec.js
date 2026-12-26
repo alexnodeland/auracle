@@ -18,7 +18,11 @@
 // - It counts as said from when it is on the screen: with TASTE the last step,
 //   reached by way of EVOLVE, it is said back on PERFORM, a reload between or
 //   not, and PATCH a moment later shows its own step.
-const { test, expect, goLevel, modelView, SEED } = require("./fixtures");
+// - On a phone each step names what that screen has, and says so again as the
+//   window turns or the keys come up: the keys' button by its sign until the
+//   keys are up, and for the model view … and its row held upright, MODEL's dot
+//   on its side.
+const { test, expect, goLevel, setKeys, modelView, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
 // reach ("0 of 6 controls reach this patch"). They are rare: since the draws
@@ -246,4 +250,40 @@ test("a first visit that starts on PATCH is asked to play before anything else, 
   await page.keyboard.press("a");
   await expect(page.locator("#guide .pf-step.now")).toContainText(/^(Drag a knob|Tap a module)/);
   await expect(page.locator("#guide .pips i.done")).toHaveCount(1);
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, viewport: { width: 402, height: 725 } });
+
+  test("a step names the button this screen has for it, held upright and on its side, the keys down and up", async ({ page, app }) => {
+    const step = page.locator("#guide .pf-step.now"), sign = (q) => step.locator(q);
+    await boot(app);
+    await expect(step).toHaveText("Tap Keys, then play the keybed");
+    await expect(sign("svg"), "the button's own sign").toBeVisible();
+    await setKeys(page, "up");
+    await expect(step).toHaveText("Play it: tap the keybed");
+    await setKeys(page, "down");
+    await expect(step).toHaveText("Tap Keys, then play the keybed");
+    // PATCH's first step has the face at OUT, or the same button.
+    await goLevel(page, "patch");
+    await expect(step).toHaveText("Play it: tap the face at OUT, or Keys and the keybed");
+    await expect(sign("svg"), "the button's own sign").toBeVisible();
+    await setKeys(page, "up");
+    await expect(step).toHaveText("Play it: tap the keybed, or the face at OUT");
+    await setKeys(page, "down");
+    await goLevel(page, "perform");
+    // The last of the five.
+    await page.evaluate(() => localStorage.setItem("auracle-guide", JSON.stringify({ done: ["play", "turn", "offer", "zoom"], closed: [], ended: [], owed: [] })));
+    await app.reload();
+    await expect(step).toHaveText("Tap More, then The model view");
+    await expect(sign("svg")).toBeVisible();
+    await page.setViewportSize({ width: 874, height: 330 });
+    await expect(step).toHaveText("Hold MODEL to see what the model believes");
+    await expect(sign(".led"), "MODEL's dot").toBeVisible();
+    await page.setViewportSize({ width: 402, height: 725 });
+    await expect(step).toHaveText("Tap More, then The model view");
+    await page.locator("#more-btn").tap();
+    await page.locator("#more-model").tap();
+    await expect(page.locator("#guide .pf-step.all"), "the last step, done").toBeVisible();
+  });
 });

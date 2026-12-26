@@ -22,10 +22,9 @@ Check in this order:
 
 ## On a phone, the bank and the keys are missing
 
-They are a press away. The button of three lines, at the start of the menu
-bar, opens the bank; **KEYS**, at the end of the bar along the bottom, brings
-the keys up (on a phone on its side, a small keybed under the levels at the
-right edge does). See [phones and
+They are a press away. The button of three lines opens the bank, and the one with a small keybed
+brings the keys up. On a phone held upright they are at the two ends of the bar
+at the foot of the screen, and on its side both are at the top. See [phones and
 tablets](./getting-started/running-locally.md#phones-and-tablets).
 
 ## Auracle didn’t load

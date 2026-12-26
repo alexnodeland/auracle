@@ -175,6 +175,37 @@ function performGuide(visit, none, more = {}) {
   return g;
 }
 
+test("a step that names a button with only a sign shows the sign in the name's place, and keeps the name for a screen reader", (t) => {
+  const visit = onPage(t).load();
+  const g = createGuide({ el: visit.el });
+  g.setLevel("perform");
+  let drawer = true;
+  g.add({ id: "play", text: () => (drawer ? "Tap Keys, then play" : "Play a key"), sign: () => (drawer ? ["Keys", { cloneNode: () => "the sign" }] : null) });
+  const step = () => visit.el.children[0].children[1];
+  assert.deepEqual(step().children.map((c) => (c.className ? [c.className, c.textContent] : c)), ["Tap ", "the sign", ["sr-only", "Keys"], ", then play"]);
+  assert.match(step().title, /^Tap Keys, then play/);
+  // Turned, the window may have another way to do it.
+  drawer = false;
+  visit.keys(false);
+  assert.deepEqual([step().textContent, step().children], ["Play a key", []]);
+});
+
+test("the keys' button is a step's sign only on a screen that has it, and only until the keys are up", (t) => {
+  const visit = onPage(t).load();
+  const g = createGuide({ el: visit.el });
+  const button = { display: "inline-flex", up: "false", getAttribute: () => button.up, querySelector: () => "its svg" };
+  document.getElementById = (id) => (id === "keys-toggle" ? button : null);
+  globalThis.getComputedStyle = (el) => ({ display: el.display });
+  t.after(() => delete globalThis.getComputedStyle);
+  assert.deepEqual(g.keysSign(), ["Keys", "its svg"]);
+  button.up = "true";
+  assert.equal(g.keysSign(), null);
+  Object.assign(button, { up: "false", display: "none" });
+  assert.equal(g.keysSign(), null);
+  document.getElementById = () => null;
+  assert.equal(g.keysSign(), null);
+});
+
 test("the closing line is said once: the turn done on a later sound ticks off without it", (t) => {
   const page = onPage(t);
   const pill = page.load();

@@ -142,7 +142,7 @@ test.describe("a phone, 402 × 725", () => {
     });
     await firstVisit(app);
     await page.locator("#warm-skip").tap();
-    await expect(page.locator("#guide .pf-step.now")).toHaveText(/Tap KEYS, then play the keybed/);
+    await expect(page.locator("#guide .pf-step.now")).toHaveText(/Tap Keys, then play the keybed/);
     await expect(page.locator("#warmstart")).toBeHidden();
     expect(await page.evaluate(() => window.__toasts), "toasts shown").toEqual([]);
   });

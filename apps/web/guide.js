@@ -135,6 +135,7 @@ export function createGuide({ el, ends = {}, up = () => true }) {
   function close() {
     if (el.dataset.level !== level || !el.querySelector(".all")) {
       el.innerHTML = "";
+      said = "";
       el.dataset.level = level;
       el.classList.remove("hidden");
       const pill = make("div", "next pf-steps");
@@ -165,8 +166,17 @@ export function createGuide({ el, ends = {}, up = () => true }) {
       owed.add(level);
       save();
     } else if (!ending && due()) close();
+    // Turned, the window may have another way to do it.
+    else if (!ending && said && says() !== said) render();
   };
-  if (typeof ResizeObserver === "function") new ResizeObserver(watch).observe(el);
+  let said = ""; // what the step drawn says and the sign in it, or "" with none
+  const says = () => { const { now } = stepsShown(steps, level, done); return now ? [now.text(), ...(now.sign?.() ?? []).slice(0, 1)].join() : ""; };
+  if (typeof ResizeObserver === "function") {
+    const size = new ResizeObserver(watch);
+    // The stage's too: the keys coming up or the window turning changes it, and
+    // with it what a step says.
+    for (const e of [el, el.parentElement]) if (e) size.observe(e);
+  }
   // The pill: pips, the step, ×. A status, so a screen reader hears each new
   // step once.
   function render() {
@@ -174,6 +184,7 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     if (due()) return close();
     el.innerHTML = "";
     const { here, now } = stepsShown(steps, level, done);
+    said = closed.has(level) ? "" : says();
     el.dataset.level = level;
     if (closed.has(level) || !now) {
       el.classList.add("hidden");
@@ -187,6 +198,14 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     for (const s of here) pips.append(make("i", done.has(s.id) ? "done" : ""));
     const i = here.indexOf(now);
     const text = make("span", "pf-step now", now.text());
+    // A button it names that has a sign and no word (`sign`: the name, and the
+    // sign as the button draws it) is drawn as it is; the name is a screen reader's.
+    const [name, sign] = now.sign?.() ?? [];
+    if (name) {
+      const [before, after] = now.text().split(name);
+      text.textContent = "";
+      text.append(before, sign.cloneNode(true), make("span", "sr-only", name), after);
+    }
     text.dataset.step = now.id;
     // The whole step where a narrow pill cuts it, and how far along it is.
     text.title = `${now.text()} (step ${i + 1} of ${here.length})`;
@@ -206,6 +225,12 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     el.append(pill);
   }
   return {
+    /** The button that brings the keys up, as a step's `sign`: null while they
+     *  are up, and where they always are. */
+    keysSign() {
+      const b = document.getElementById("keys-toggle");
+      return b && getComputedStyle(b).display !== "none" && b.getAttribute("aria-expanded") !== "true" ? ["Keys", b.querySelector("svg")] : null;
+    },
     /** Which level is up: the pill shows that level's steps. */
     setLevel(l) {
       if (level === l) return;

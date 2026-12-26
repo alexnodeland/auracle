@@ -11,8 +11,10 @@ everything is visible at once.
 
 PERFORM, PATCH, EVOLVE, TASTE and LEARNING are **levels** of one space around
 the sound in hand (`shell.js`, `levels.js`): TASTE zoomed out, PATCH zoomed
-in, LEARNING past TASTE, EVOLVE beside PERFORM. The rail's stops go there, as
-do ⌥↑/⌥↓, ⌥←/⌥→ and ⌥1–5 (ADR-017), ⌥ and the wheel, and a pinch; a move
+in, LEARNING past TASTE, EVOLVE beside PERFORM. Three places hold them in one
+bar (`bar.js`): Perform (PERFORM, PATCH), Evolve, and Taste (TASTE, LEARNING),
+with a switch between the halves. It goes there, as do ⌥1–3, ⌥↑/⌥↓ and
+⌥←/⌥→ (ADR-017), ⌥ and the wheel, and a pinch; a move
 carries the sound's face from one level to the next. It opens at PERFORM, or at the level in
 the address's hash, or the one you were at last. Holding ⌥ (or MODEL in the
 header on a touch screen) shows **the model view**: the bank's guesses and the pool in the
@@ -442,15 +444,15 @@ to a pinned `role="alert"` strip that stays until resolved.
   away ⌘K's hint for SPAN says nothing (the keybed has no width to fit). A
   touch tablet's bar is two lines, the octave and the cluster over a keybed
   the screen's width.
-- **A phone and a narrow window** (#134): every size boots, and the
-  stylesheet alone picks the shape (its last section). At 999 px and under
-  the bank is a sheet from the left behind the first button in the header; on a phone
-  held upright the bank is a sheet from the bottom, the levels' cross is the
-  bar along the bottom (with KEYS at its end), and the keys are a drawer over
-  it; on a short screen the cross keeps the right edge with KEYS under it.
+- **A phone and a narrow window** (#134): every size boots, and the stylesheet
+  alone picks the shape (its last section). At 999 px and under the bank is a
+  sheet from the left behind the first button in the header; on a phone held
+  upright the bank is a sheet from the bottom, the places stand at the foot
+  (`#foot`) with the bank's button before them and Keys after, and the keys
+  are a drawer over it; on a short screen they are all on the header's line.
   `shell.js` (`sheets`) only opens and closes them (`body.bank-open`,
-  `body.keys-open`). The gates that refused a phone and a window under
-  1000 px are gone.
+  `body.keys-open`). The gates that refused a phone and a window under 1000 px
+  are gone.
 - **main.js** is UI + WebAudio: audition plays pre-rendered, LUFS-normalized
   buffers transferred from the worker (never an unvetted patch: the vetting
   gate). The live keys play an edit before its check (a knob as a parameter,

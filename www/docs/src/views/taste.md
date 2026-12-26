@@ -12,8 +12,8 @@ one level up, in [LEARNING](./learning.md).
 
 1. Make a few picks in [EVOLVE](./evolve.md). The glows light once the model
    first fits: at the sixth pick, or right after the warm start.
-2. Go to **TASTE**: its stop above PERFORM’s, <kbd>⌥↑</kbd> from PERFORM, or
-   <kbd>⌥4</kbd> ([the levels](../levels.md)).
+2. Go to **TASTE**: **Taste** in the bar, <kbd>⌥3</kbd>, or <kbd>⌥↑</kbd> from
+   PERFORM ([the levels](../levels.md)).
 3. Point at a sound to see its card, and click it to open it.
 
 On the way, the face of the sound you’re playing flies to its mark on the
@@ -55,8 +55,8 @@ under the switch sits just below it or beside it.
   guess.
 
 Holding <kbd>⌥</kbd> for [the model view](../reading-the-model.md#the-model-view)
-switches the map to its **TASTE** side while you hold it (or while **MODEL**
-is tapped on), and back to where you left the switch when it goes. While the
+switches the map to its **TASTE** side while you hold it (or while the
+view is kept up), and back to where you left the switch when it goes. While the
 view is up the switch rests, dimmed, and its tooltip says why. On a touch
 screen, a long press on the map shows the model view while your finger stays
 down; a long press on a dot does not open its sound, as a tap does.

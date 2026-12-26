@@ -157,7 +157,7 @@ async function moveFromHome(page, app) {
 }
 
 // Where the tag may stand, a pattern for each level. The header has the
-// room on a wide desk and on a wide phone on its side. Elsewhere one of the
+// room on a wide desk. Elsewhere one of the
 // level's own lines makes way (which one is the sound's: a preset has a blurb,
 // a bred sound none), or the bar where a level's short name leaves it the
 // room; and over PATCH the belief line, which only this view shows, says it.
@@ -177,12 +177,11 @@ const PLACES = {
   "390 × 844": { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
   "375 × 667": { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
   "320 × 568": { width: 320, height: 568, phone: true, at: SMALL, keys: KEYS },
-  "874 × 330": { width: 874, height: 330, phone: true, at: BAR, keys: BAR },
-  "844 × 390": { width: 844, height: 390, phone: true, at: BAR, keys: BAR },
+  "874 × 330": { width: 874, height: 330, phone: true, at: LINE, keys: KEYS },
+  "844 × 390": { width: 844, height: 390, phone: true, at: LINE, keys: KEYS },
   // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
-  // the line's room beside the deck is 1.4 px more than a Mac's need. And
-  // LEARNING's line is beside its tabs, with less room than the tag takes.
-  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: { ...SMALL, learning: "aside" }, keys: { ...KEYS, patch: "header|aside", learning: "aside" } },
+  // the line's room beside the deck is 1.4 px more than a Mac's need.
+  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: SMALL, keys: KEYS },
 };
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 
