@@ -127,5 +127,5 @@ test("on a touch screen a tap on the switch plays B", { tag: "@slow" }, async ({
   await app.quiet(HEARD_MS); // B must sound for a second while a note does
   await page.keyboard.up("a");
   await page.locator("[data-pad=pass]").tap();
-  await expect(page.locator("#toasts")).toContainText("Passed on B. That counts as a pick.");
+  await expect(page.locator("#toasts")).toContainText("Passed on the offer. That counts as a pick.");
 });

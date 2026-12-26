@@ -22,6 +22,8 @@
 //   with a level's hash, even when only the hash changed.
 // - A page error in a context `newContext` made fails the test, as one in
 //   the test's own context does; the context has the project's `use`.
+// - A test may end while a file it serves is still on its way, on a page of its
+//   own context or of one `newContext` made: that fails nothing.
 const { test, expect, UNANSWERED } = require("./fixtures");
 
 const ECHO = "self.onmessage = (e) => postMessage(e.data);";
@@ -191,4 +193,22 @@ test("a page error in a context of the test's own fails the test, as one in its 
   await expect.poll(() => [...pageErrors]).toEqual(["thrown in another context"]);
   // Taken off again: thrown on purpose, and the test's teardown would fail on it.
   pageErrors.splice(0);
+});
+
+for (const [whose, open] of [
+  ["the test's own page", (page) => page],
+  ["a page of another context", async (page, newContext) => (await newContext()).newPage()],
+]) test(`a file still on its way to ${whose} as the test ends fails nothing`, async ({ page, app, newContext }) => {
+  const late = await open(page, newContext);
+  const closed = new Promise((ok) => late.on("close", ok));
+  await late.goto("/pkg/build.json");
+  // Read once the page has gone, as a worker's file was after a reset.
+  const fetched = new Promise((ok) => late.route("**/dom.js", async (route) => {
+    const response = await route.fetch();
+    ok(response.status());
+    await closed;
+    await route.fulfill({ response, body: await response.text() });
+  }));
+  await late.evaluate(() => { fetch("/dom.js").catch(() => {}); });
+  expect(await fetched, "fetched, and not read yet").toBe(200);
 });

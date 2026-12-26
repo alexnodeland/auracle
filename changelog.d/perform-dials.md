@@ -19,9 +19,9 @@
 
 ### Fixed: B held and TAKE say an offer is on its way while it grows
 
-- **Holding B or pressing ⇧↵ (TAKE) while B is growing an offer now
+- **Holding B or pressing ⇧↵ (TAKE) while an offer is growing now
   says so.** It said *Nothing offered yet. Press Offer first.*, though you
   had just pressed Offer. Now it says *Still growing an offer.*, and what to
   do: keep holding B and you hear the offer as it lands, all of it at
-  once; press TAKE once it's in B. The message goes as the offer lands
+  once; press TAKE once it's here. The message goes as the offer lands
   (`perform_dials.spec.js`, #523).

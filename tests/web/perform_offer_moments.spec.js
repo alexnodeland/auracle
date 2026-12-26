@@ -102,7 +102,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await hearOffer(page, app);
   n0 = (await anims(page)).length;
   await page.locator("[data-pad]", { hasText: "Next" }).click();
-  await expect(page.locator("#toasts")).toContainText("Passed on B.", { timeout: 10_000 });
+  await expect(page.locator("#toasts")).toContainText("Passed on the offer.", { timeout: 10_000 });
   // The copy folds a frame after the press, into the face as it stands once
   // the well has reflowed (NEXT keeps B's room while the next grows).
   const foldOf = (from) => expect.poll(async () => (await anims(page)).slice(from).find((a) => /ghost/.test(a.cls) && a.moment === "folded") || null, { timeout: 5_000 }).not.toBeNull();
@@ -117,7 +117,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await hearOffer(page, app);
   n0 = (await anims(page)).length;
   await page.locator("[data-pad=pass]").click();
-  await expect(page.locator("#toasts")).toContainText("Passed on B.", { timeout: 10_000 });
+  await expect(page.locator("#toasts")).toContainText("Passed on the offer.", { timeout: 10_000 });
   await foldOf(n0);
   const passed = (await anims(page)).slice(n0).find((a) => /ghost/.test(a.cls) && a.moment === "folded");
   await expect(page.locator(".pf-well")).not.toHaveClass(/\boffered\b/);

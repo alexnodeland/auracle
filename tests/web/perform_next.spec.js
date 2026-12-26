@@ -70,7 +70,7 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
   // What NEXT does beyond its name, on the line under the pads that is its
   // description.
-  await expect(page.locator("[data-pad=offer]")).toHaveAccessibleDescription("passes on B");
+  await expect(page.locator("[data-pad=offer]")).toHaveAccessibleDescription("passes on the offer");
   const bFirst = await page.locator(".pf-offer-body").textContent();
 
   // Heard, and a second spare grows while B holds the first.
@@ -80,7 +80,7 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   const second = await pressOffer(page);
   console.log(`offer → B: first ${first.ms.toFixed(0)} ms, NEXT ${second.ms.toFixed(0)} ms`);
   expectHandedOver(app, second, "NEXT, with the spare grown while B was full");
-  const toast = page.locator(".toast", { hasText: "Passed on B. That counts as a pick." });
+  const toast = page.locator(".toast", { hasText: "Passed on the offer. That counts as a pick." });
   await expect(toast).toBeVisible({ timeout: 5_000 });
   await expect(toast.locator(".toast-undo")).toHaveText("undo");
 
@@ -94,13 +94,13 @@ test("the second offer is as fast as the first, and a pass says what it did and 
 
   // A heard pass left alone counts once its window closes.
   await pressOffer(page);
-  await expect(page.locator(".toast", { hasText: "Passed on B" })).toBeVisible({ timeout: 5_000 });
+  await expect(page.locator(".toast", { hasText: "Passed on the offer" })).toBeVisible({ timeout: 5_000 });
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p0 + 1), { ms: 30_000 });
 
   // An unheard B passed on says it was not counted, and can come back.
   const bUnheard = await page.locator(".pf-offer-body").textContent();
   await page.locator("[data-pad]", { hasText: "Next" }).click();
-  const skipped = page.locator(".toast", { hasText: "Skipped B. Not counted: you hadn’t heard it." });
+  const skipped = page.locator(".toast", { hasText: "Passed on the offer. Not counted: you hadn’t heard it." });
   await expect(skipped).toBeVisible({ timeout: 5_000 });
   await skipped.locator(".toast-undo").click();
   await expect(page.locator(".pf-offer-body")).toHaveText(bUnheard, { timeout: 5_000 });
