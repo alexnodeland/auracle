@@ -822,7 +822,7 @@ alternative (grow several undirected offers and keep the one that moved most)
 would have done.
 
 The reply carries `moved` $= \hat e^\top\big(z(\text{offer}) - z(\text{home})\big)$
-(`Engine::moved_along`), and B’s strip prints $s \cdot$ `moved` in amber:
+(`Engine::moved_along`), and the words under the offer say $s \cdot$ `moved` in amber:
 *grittier by 1.8σ*. Below half of `REACH_FLOOR` (`AIM_SAID`, in `perform.js`:
 the line a verified half must clear to be said to turn that way), it says the
 walk did not get there, *not grittier: this walk found no way there*, and
@@ -867,7 +867,7 @@ still climbs $\E[u]$.
 Some asks have nowhere to go, and no $\gamma$ changes that: **Grit down** and
 **Space down** moved in none of 28 and 24 trials, because a patch with no
 noise sits at the floor of flatness and one with no tail at the floor of
-`tail_ratio`. B says *not smoother* then, which is the truth. **Space up**
+`tail_ratio`. The offer says *not smoother* then, which is the truth. **Space up**
 reaches 29–45%; the instrument asks for it only when the release graft did
 not reach.
 
@@ -876,8 +876,8 @@ Timed natively on a shared four-core machine (`offer_census --timed`, each
 offer from a fresh memo holding only the patch it grew from, as in the app),
 one tilted walk took 5.1 s on average against 5.1 s for the untilted one, and
 the shipped offer, which walks again only when it has not arrived, 15.6 s
-against 6.0 s for the Offer pad’s. The instrument counts the seconds in B
-while it grows. Growing it on the render farm, and starting both ways at
+against 6.0 s for the Offer pad’s. The instrument counts the seconds in the
+well while it grows. Growing it on the render farm, and starting both ways at
 pointer-down, would take the wait off the player’s hands; that belongs to
 the farm’s walk path and is not built here.
 
@@ -922,8 +922,8 @@ controls needs no taste at all, only a standardizer.
 
 ## The B slot
 
-An offer is heard through a second `LivePoly` in the same AudioWorklet. It
-receives every note-on, note-off, bend, glide, unison, and arpeggiator message
+An offer is heard through a second `LivePoly` in the same AudioWorklet, B here
+and in the code, where your sound is A. It receives every note-on, note-off, bend, glide, unison, and arpeggiator message
 the first one does, and notes held when it loads are replayed into it, so it
 joins a chord already sounding. It renders continuously while loaded, so its
 envelopes and tails are in step with A when the mix moves.
@@ -1033,7 +1033,7 @@ reweighting, a taste file opened), never per frame.
   and [implicit
   signals](../taste/likelihoods.md#implicit-signals-are-logged-not-modeled)
   stay out of the model until a fit using them can be validated against the
-  explicit ones. The exception is an offer’s answer: once B has been heard for
+  explicit ones. The exception is an offer’s answer: once it has been heard for
   a second (`HEARD_MS`, in `perform.js`), Take, or asking for another offer, is
   recorded as a duel with the `PerformOffer`
   [provenance](../taste/likelihoods.md#edit-beats-original), and it counts as a

@@ -58,7 +58,7 @@ from and what changed; click that line to compare the two.
 ### Control
 
 One of PERFORM’s round controls: the named controls on your panel (the six
-to start, up to eight), and **WANDER** at the start of the pads. While B holds
+to start, up to eight), and **WANDER** at the start of the pads. While there is
 an offer, the [switch](#the-switch-yours-and-offer) under the faces in the well
 is one too.
 
@@ -240,14 +240,14 @@ way. Until it’s measured, it reads *listening…* and does nothing.
 
 See [the named controls](./views/perform.md#the-named-controls).
 
-### Offer, B
+### Offer
 
 A variant grown from the sound you’re playing, held in a second set of voices
-called **B** that plays every note you play. Its face stands in amber beside
+that plays every note you play. Its face stands in amber beside
 your sound’s in PERFORM’s well. You hear it with the
 [switch](#the-switch-yours-and-offer) under the two, or while you hold
 <kbd>B</kbd>, at matched loudness, and it becomes your sound only if you press **TAKE**;
-**NEXT** and **PASS** pass on it. An offer may add or change a module; Wander
+**NEXT** and **PASS** pass on it. The films still call it **B**. An offer may add or change a module; Wander
 never does. See [your sound and the
 offer](./views/perform.md#your-sound-and-the-offer).
 
@@ -322,7 +322,7 @@ generation replaced. Only their names are kept.
 A named control drawn in amber with a dashed ring: this patch’s knobs can’t
 make the change it names. Turn it past the notch and let go. Either the patch
 gets something to turn (a tone EQ for BRIGHT and BODY, a longer release for
-SPACE turned up), or an offer grows in B, aimed the way you turned it. See
+SPACE turned up), or an offer grows, aimed the way you turned it. See
 [search controls](./views/perform.md#amber-dashed-search-controls).
 
 ### Seed
@@ -380,7 +380,7 @@ them.
 ### Wander
 
 PERFORM’s dial for how alive the sound is on its own: *still*, *ideas*
-(variants appear in B), *drift* (the knobs glide through nearby settings), and
+(variants appear on offer), *drift* (the knobs glide through nearby settings), and
 *roam* (bigger and faster). It never changes the patch’s structure, it pauses
 while your hands are on the other controls, and a tap (or <kbd>Enter</kbd>
 on it) freezes it. It leads PERFORM’s pads. See

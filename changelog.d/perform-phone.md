@@ -31,10 +31,10 @@
   two to four lines, so it stood twice the height of the others; at 1440 pixels
   **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
   line, its name and its key, the same height, and the hint (or **NEXT**'s
-  *passes on B*) is a line under the pads. **WANDER** stands clear of
+  *passes on the offer*) is a line under the pads. **WANDER** stands clear of
   **OFFER** on a phone, and its word (*still*) sits on its name's line.
-- **B's label is never under XY, and an offer doesn't shrink your sound's
-  face.** In a short well B's amber **B** rose under the corner's buttons,
+- **An offer's label is never under XY, and an offer doesn't shrink your sound's
+  face.** In a short well its label rose under the corner's buttons,
   and its words ran down under the slider at the well's foot. On a phone the two faces now
   stand beside the corner's buttons (under them where the well is tall
   enough), with what moves you between the two in a row of its own at the well's foot: when an
@@ -42,16 +42,16 @@
   For that it is drawn smaller while there is no offer: with the first
   steps' pill up, 111 pixels tall at 390 × 844 where it was 147, and 151 at
   430 × 932 where it was 235. On a tablet the two stand under the
-  corner's row while B holds an offer.
-  B's words end above it. On a laptop or a tablet, where B's column
+  corner's row while there is an offer.
+  Its words end above it. On a laptop or a tablet, where its column
   is narrow, what changed is one line and where it grew from and how to
   hear it are a size smaller, the two faces standing a little higher to
   leave them room; on a tablet held upright, or a small one on its side,
-  they run left under your sound's floor. On a phone B shows only what
+  they run left under your sound's floor. On a phone it shows only what
   changed, and not even that in a well under 110 pixels tall; a screen reader
-  still reads all of it, and with a mouse it is in B's tooltip. An aimed
-  offer's label (*B · more restless*) is one line, where on a phone it took
-  two, over B's face.
+  still reads all of it, and with a mouse it is in its tooltip. An aimed
+  offer's label (*Offer · more restless*) is one line, where on a phone it took
+  two, over its face.
 - **What a control turns breaks between its knobs.** On a phone, the line
   naming the knobs a control turns could split a name across its two lines
   (*decay · chorus* over *rate +2*). It now breaks between the two names, or
@@ -61,7 +61,7 @@
 - **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement filled **UNDER THE HOOD** (the
   hood grew, and the controls and pads around it moved by 15 pixels), and
-  again when B filled (**OFFER**'s words changed length). The hood, the
+  again when an offer came (**OFFER**'s words changed length). The hood, the
   line over the controls and each control's own line (two lines, on a
   phone on its side too, where a one-way control's arrow stands over its
   word) now keep their room whatever they say.
@@ -81,7 +81,7 @@
   says so under the hood (*None of the controls turns a knob on this
   sound.*), where the pane was blank.
 - **Two modules of a kind are numbered wherever a knob is named.** On a
-  sound with two LFOs, a control's line and tooltip, B's line, a toast,
+  sound with two LFOs, a control's line and tooltip, the offer's line, a toast,
   **UNDER THE HOOD** and PATCH's knobs said *LFO rate* for either. Now each
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
   2 rate*), and has the same number in every place. The line under a control

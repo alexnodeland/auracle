@@ -86,11 +86,12 @@ modal dialog. Each named control and WANDER is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
 sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
 since a slider cannot also be a toggle. The switch between your sound and the
-offer, there while B holds one, is a native slider named *Yours or Offer*: its
-value reads *Yours*, *Offer*, or how much of the offer you hear (*40%*). Its
+offer, there while there is one, is a native slider named *Your sound or the
+offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear
+(*40% offer*). Its
 thumb’s place and its word say the same as its color, and where motion is
 reduced it is there at once. What an offer changed, where it grew from and
-how to hear it are read with B at every size, though a phone shows only the
+how to hear it are read with its face at every size, though a phone shows only the
 first of them, and in a short well none. **XY** in the well’s corner is a toggle button
 (`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
 fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
