@@ -971,7 +971,15 @@ export function createPerform(host) {
       setTimeout(wanderTick, WANDER_FIRST_MS + 20);
     }
     state.wanderSettled = z;
+    restWander();
     renderWander();
+  }
+  // Whether Wander moves the sound where it is: in drift or roam, and not
+  // frozen. Where it doesn't, a glide of its own stops where it is, and a walk
+  // still out is dropped as it lands.
+  const wanderMoves = () => !state.hold && ["drift", "roam"].includes(wanderZone(state.wander));
+  function restWander() {
+    if (!wanderMoves() && state.glide?.why === "Wander") endGlide();
   }
 
   // When Wander moves next, as [from, at] in performance.now() time: a first
@@ -2848,8 +2856,9 @@ export function createPerform(host) {
     }
     if (m.type === "perform_drifted") {
       // Hands came on while the walk ran: the player's sound wins, and the
-      // proposal (made from where the knobs were) is dropped.
-      if (state.lastTouch > p.at) {
+      // proposal (made from where the knobs were) is dropped. So it is once
+      // Wander rests.
+      if (state.lastTouch > p.at || !wanderMoves()) {
         renderWander();
         return true;
       }
@@ -3130,17 +3139,19 @@ export function createPerform(host) {
     requestAnimationFrame(stepGlide);
   }
 
+  // A glide ends where it is.
+  function endGlide() {
+    state.glide = null;
+    renderWander();
+    if (outsideTrust()) recheck();
+  }
+
   function stepGlide() {
     const g = state.glide;
     if (!g) return;
     // Hands on, it waits: a touch mid-glide stops it where it is, and the
     // sound stays there. It never snaps back or finishes on its own.
-    if (performance.now() - state.lastTouch < 60 && performance.now() - g.t0 > 60) {
-      state.glide = null;
-      renderWander();
-      if (outsideTrust()) recheck();
-      return;
-    }
+    if (performance.now() - state.lastTouch < 60 && performance.now() - g.t0 > 60) return endGlide();
     const u = clamp((performance.now() - g.t0) / g.dur, 0, 1);
     const e = u * u * (3 - 2 * u); // smoothstep: no velocity step at either end
     for (const [a, v0] of g.from) {
@@ -3484,6 +3495,7 @@ export function createPerform(host) {
   // state is shown on Wander, the thing tapped (`paintKnob`).
   function toggleHold() {
     state.hold = !state.hold;
+    restWander();
     knobs.forEach(paintKnob);
   }
 
@@ -4642,9 +4654,8 @@ export function createPerform(host) {
     if (state.wanderLater != null) placeWander(state.wanderLater);
     if (state.panelLater) setPanel(state.panelLater);
   }
-  // Wander on the panel, or off it: off, it is still. A glide it began ends
-  // where it was going, as when it is turned down to still. Like a control's,
-  // the change waits for the hand to let go.
+  // Wander on the panel, or off it: off, it is still (`restWander`). Like a
+  // control's, the change waits for the hand to let go.
   function placeWander(on) {
     state.wanderLater = null;
     if (on === !state.wanderOff) return;
@@ -4654,6 +4665,7 @@ export function createPerform(host) {
     }
     endSweeps();
     Object.assign(state, { wanderOff: !on, wander: 0, wanderSettled: "still", wanderGrab: false, hold: false, moveAt: null });
+    restWander();
     host.keep?.("wanderOff", !on);
     buildDeck();
     renderPalette();
