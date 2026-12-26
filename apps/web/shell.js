@@ -75,13 +75,15 @@ function typing(target) {
  *  again (iOS 27.2), it scrolls the page by the height of the clock, and the
  *  top line stays under it. So the page goes back as soon as it has moved, but
  *  not while it is zoomed or a keyboard covers some of it (less is seen than
- *  is laid out), nor while someone types: iOS scrolls a page to the field. */
+ *  is laid out), nor while someone types: iOS scrolls a page to the field. (A
+ *  `select` keeps the focus after its choice, and no one types in one.) */
 export function holdPage(win = window) {
   const root = win.document.documentElement;
   const seen = win.visualViewport;
   const whole = () => !seen || (seen.width > root.clientWidth - 1 && seen.height > root.clientHeight - 1);
+  const inField = (e) => typing(e) && e.tagName !== "SELECT";
   const hold = () => {
-    if ((win.scrollX || win.scrollY) && whole() && !typing(win.document.activeElement)) win.scrollTo(0, 0);
+    if ((win.scrollX || win.scrollY) && whole() && !inField(win.document.activeElement)) win.scrollTo(0, 0);
   };
   win.addEventListener("scroll", hold, { passive: true });
   // The move can be there before its `scroll` is said, and the keyboard's

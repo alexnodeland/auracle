@@ -2,7 +2,8 @@
 // screen and no browser bars.
 //
 // What this claims, on phones held upright (430 × 873, a 430 × 932 iPhone less
-// its clock; 402 × 725; 375 × 547), at every level, and in stage mode:
+// its clock; 402 × 725; 375 × 547), at every level, with a message up, and in
+// stage mode:
 //
 // - What stands at the top of the page is pinned there, as wide as the page, as
 //   solid as the page's own ground, and tall enough. Some versions of iOS (27.2
@@ -25,34 +26,42 @@ const { TOUCH } = require("./screens");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 
-/** The pinned box at the top of the page, as WebKit looks for it: from what is
- *  4 px down in the middle, outward. */
+/** What the page's top is drawn on, 4 px down in the middle: the first solid
+ *  thing there, whether it takes a press or not, and whether a message is up. */
 const PINNED = () => {
-  for (let e = document.elementFromPoint(innerWidth / 2, 4); e; e = e.parentElement) {
-    const { position, backgroundColor, backdropFilter } = getComputedStyle(e);
-    if (position !== "fixed" && position !== "sticky") continue;
-    const r = e.getBoundingClientRect();
-    return { top: r.top, wide: r.width / innerWidth, tall: r.height > 10, ground: backgroundColor, filter: backdropFilter || "none" };
-  }
-  return null;
+  const all = document.head.appendChild(document.createElement("style"));
+  all.textContent = "* { pointer-events: auto !important; }";
+  const solid = document.elementsFromPoint(innerWidth / 2, 4).find((e) => getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)");
+  const { position, backgroundColor, backdropFilter } = getComputedStyle(solid);
+  const r = solid.getBoundingClientRect();
+  all.remove();
+  return {
+    pinned: position === "fixed" || position === "sticky", top: r.top, wide: r.width / innerWidth, tall: r.height > 10,
+    ground: backgroundColor, filter: backdropFilter || "none", said: "said" in document.getElementById("header").dataset,
+  };
 };
 
 for (const [width, height] of [[430, 873], [402, 725], [375, 547]]) {
   test.describe(`${width} × ${height}`, () => {
     test.use({ ...TOUCH, viewport: { width, height } });
 
-    test(`at ${width} × ${height} what stands at the top of the page is pinned there and solid, at every level and in stage mode`, async ({ page, app }) => {
+    test(`at ${width} × ${height} what stands at the top of the page is pinned there and solid, at every level, under a message and in stage mode`, async ({ page, app }) => {
       await app.boot();
+      await expect(page.locator("#toasts .toast"), "the visit's own messages gone").toHaveCount(0, { timeout: 60_000 });
       const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       expect(ground).toMatch(/^rgb\(/);
       for (const level of LEVELS) {
         await goLevel(page, level);
-        await expect.poll(() => page.evaluate(PINNED), level).toEqual({ top: 0, wide: 1, tall: true, ground, filter: "none" });
+        await expect.poll(() => page.evaluate(PINNED), level).toEqual({ pinned: true, top: 0, wide: 1, tall: true, ground, filter: "none", said: false });
       }
+      await goLevel(page, "evolve");
+      await app.engine((timeout) => expect(page.locator("#choose-a")).toBeEnabled({ timeout }), { ms: 30_000 });
+      await page.locator("#choose-a").tap();
+      await expect.poll(() => page.evaluate(PINNED), "under a message").toEqual({ pinned: true, top: 0, wide: 1, tall: true, ground, filter: "none", said: true });
       await goLevel(page, "perform");
       await page.locator(".pf-stage-btn").tap();
       await expect(page.locator(".st-stage")).toBeVisible();
-      await expect.poll(() => page.evaluate(PINNED), "stage mode").toMatchObject({ top: 0, wide: 1, tall: true, ground: expect.stringMatching(/^rgb\(/), filter: "none" });
+      await expect.poll(() => page.evaluate(PINNED), "stage mode").toMatchObject({ pinned: true, top: 0, wide: 1, tall: true, ground: expect.stringMatching(/^rgb\(/), filter: "none" });
     });
   });
 }

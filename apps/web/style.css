@@ -469,6 +469,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   container: header / inline-size;
 }
 @media (max-width: 999px) { .header { padding: 0 var(--edge); } } /* .app is clear of it already */
+/* The same ground under a toast, which stands between it and the line: the
+   line has none of its own then, or it would paint over the toast. */
+.ground { position: fixed; inset: 0 0 auto; z-index: 4; height: var(--header-h); background: var(--rack); pointer-events: none; }
+.header[data-said] { background: none; }
 .header > * { flex: none; }
 :is(.header, .foot) .btn svg { fill: none; stroke: currentColor; }
 .header #more-btn svg { fill: currentColor; stroke: none; }

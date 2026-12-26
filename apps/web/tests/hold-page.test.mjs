@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { holdPage } from "../shell.js";
 
-/** A phone's window, 430 × 873, moved by `at` px. */
+/** A phone's window, 430 × 873, with less of it `seen`, or a `field` in use. */
 function phone({ seen = {}, field = null } = {}) {
   const win = Object.assign(new EventTarget(), {
     scrollX: 0, scrollY: 0,
@@ -18,7 +18,7 @@ function phone({ seen = {}, field = null } = {}) {
   holdPage(win);
   return win;
 }
-const FIELD = { closest: () => ({}) };
+const FIELD = { tagName: "INPUT", closest: () => ({}) };
 const moved = (win, on, event) => { win.scrollY = 59; on.dispatchEvent(new Event(event)); return win.scrollY; };
 
 test("a page moved by the clock's height goes back, whichever event says so first", () => {
@@ -49,6 +49,8 @@ test("while someone types the page stays at their field, and goes back when they
   win.document.activeElement = null;
   win.dispatchEvent(new Event("focusout"));
   assert.equal(win.scrollY, 0);
+  const chose = phone({ field: { ...FIELD, tagName: "SELECT" } });
+  assert.equal(moved(chose, chose, "scroll"), 0, "a menu that kept the focus is no field");
 });
 
 test("a browser that can't say what is seen still holds its page", () => {
