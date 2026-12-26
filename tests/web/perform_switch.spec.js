@@ -7,6 +7,8 @@
 // - it is there while an offer is, from Yours; each face is as bright as its
 //   share; at Offer the audio is told all of the offer and none of yours, and B
 //   held says so over wherever it stands and lets go of it;
+// - nothing on PERFORM, a tooltip and what a screen reader hears included, calls
+//   an offer B: that is only the key that plays it;
 // - a second of the offer, past the middle, while a note sounds makes passing
 //   it a pick; the same second at 40% does not (ADR-012);
 // - turning one of your sound's controls at Offer (a dial, the XY pad, the
@@ -85,12 +87,22 @@ async function toForty(page) {
 /** How bright the two faces are drawn, once they have got there. */
 const bright = (page) => page.evaluate(() => [".pf-faces > .pf-face", ".pf-offer > .pf-face"].map((q) => Math.round(getComputedStyle(document.querySelector(q)).opacity * 100) / 100));
 
+/** What PERFORM says, shown or read, that calls an offer B: every word, tooltip
+ *  and label with a B in it that isn't the key ("hold B"). */
+const CALLED_B = () => [...document.querySelectorAll("#view-perform *")]
+  .flatMap((e) => [...e.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data).concat(["title", "aria-label", "aria-valuetext", "alt"].map((a) => e.getAttribute(a) || "")))
+  .filter((words) => /\bB\b/.test(words.replace(/\bhold B\b/gi, "")));
+
 test("the switch is there while an offer is, from Yours, and each face is as bright as its share", async ({ page, app }) => {
   await boot(page, app);
   await expect(blendOf(page)).toBeHidden();
   await landOffer(page, app);
   await expect(blendOf(page)).toBeVisible();
   await expect(saysOf(page)).toHaveText("Yours");
+  await expect(page.locator(".pf-offer-label")).toHaveText("Offer");
+  await expect(page.locator(".pf-offer-how")).toContainText("on offer · switch over or hold B to play it");
+  await expect(blendOf(page)).toHaveAttribute("title", "Your sound or the offer. Click an end, or drag to stop between. Hold B for the offer.");
+  await expect.poll(() => page.evaluate(CALLED_B), "what calls the offer B").toEqual([]);
   await expect.poll(() => lastMix(page)).toBe(0);
   await expect.poll(() => bright(page)).toEqual([1, 0.38]);
   await goTo(page, "offer");
@@ -123,12 +135,12 @@ test("a second at Offer while a note sounds makes a pass a pick, and the same se
   await page.keyboard.down("a");
   await app.quiet(HEARD_MS);
   await page.locator("[data-pad=pass]").click();
-  await app.toast(/Skipped B\. Not counted/);
+  await app.toast(/Passed on the offer\. Not counted/);
   await landOffer(page, app);
   await goTo(page, "offer");
   await app.quiet(HEARD_MS);
   await page.locator("[data-pad=pass]").click();
-  await app.toast(/Passed on B\. That counts as a pick/);
+  await app.toast(/Passed on the offer\. That counts as a pick/);
   await page.keyboard.up("a");
 });
 

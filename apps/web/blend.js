@@ -81,8 +81,8 @@ export function createBlend(host) {
     return e;
   };
   const part = (cls, words) => make("span", { className: cls, textContent: words }, { "aria-hidden": "true" });
-  const el = make("div", { className: "blend hidden" });
-  const slider = make("input", { type: "range", min: "0", max: "1", step: String(FINE) }, { "aria-label": "Yours or Offer", "aria-keyshortcuts": "B" });
+  const el = make("div", { className: "blend hidden", title: "Your sound or the offer. Click an end, or drag to stop between. Hold B for the offer." });
+  const slider = make("input", { type: "range", min: "0", max: "1", step: String(FINE) }, { "aria-label": "Your sound or the offer", "aria-keyshortcuts": "B" });
   const thumb = part("thumb", "");
   for (const e of [slider, part("end", "Yours"), part("end", "Offer"), thumb]) el.appendChild(e);
 
@@ -94,7 +94,7 @@ export function createBlend(host) {
     el.dataset.at = now <= 0 ? "yours" : now >= 1 ? "offer" : "between";
     if (thumb.textContent !== word) thumb.textContent = word;
     slider.value = String(now);
-    slider.setAttribute("aria-valuetext", word);
+    slider.setAttribute("aria-valuetext", el.dataset.at === "between" ? `${word} offer` : word);
     host.drawn(brightness(now));
   }
 

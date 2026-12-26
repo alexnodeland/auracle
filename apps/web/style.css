@@ -5623,7 +5623,7 @@ input[type="range"]::-moz-range-thumb {
 .pf-offer { position: relative; min-width: 0; transform-origin: 0 0; }
 .pf-offer.empty { display: none; }
 .pf-offer.moving { pointer-events: none; }
-/* Its label keeps one line. An aimed offer's (B · MORE RESTLESS) can be
+/* Its label keeps one line. An aimed offer's (OFFER · MORE RESTLESS) can be
    wider than B's column, where it took two, the second over B's face: over
    B's middle where it fits, a longer one runs to the left, over the sound's
    side, never to the right, under the corner's buttons. */
@@ -5867,7 +5867,7 @@ input[type="range"]::-moz-range-thumb {
 @media (hover: hover) {
   .pf-knob:not(.search):not(.pending):hover .pf-k-half:not(.closed) { stroke: var(--silk-dim); }
 }
-/* What OFFER's press does beyond its name (NEXT · passes on B), or what the
+/* What OFFER's press does beyond its name (NEXT · passes on the offer), or what the
    pads waiting on it wait for (OFFER · then take or pass), on a line
    of its own under the row, from OFFER's left edge (perform.js `padHint`).
    In the pad it took two to four lines, and OFFER stood twice the height of
@@ -9389,8 +9389,14 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
     .pf-corner > button { width: var(--pf-corner-h); min-width: 0; min-height: var(--pf-corner-h); padding-left: 0; padding-right: 0; }
   }
   .pf-well .pf-faces, .pf-well.offered .pf-faces { top: calc(var(--s3) + var(--pf-corner-h, 28px) + var(--s1)); bottom: calc(var(--s7) + var(--s2)); }
-  /* Set closer, so an aimed offer's (B · BRIGHTER) keeps to B's column. */
+  /* Set closer, so an aimed offer's (OFFER · BRIGHTER) keeps to B's column. */
   .pf-offer-label, .pf-ghost-label { letter-spacing: 0.02em; }
+  /* In a column too narrow for that it ran over the sound's own face, amber on
+     green (375 px wide and less, 740 on its side): the aim's word stands alone
+     there, over the face it is of. */
+  @container pf-offer (max-width: 99px) {
+    .pf-offer-lead, .pf-ghost-lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
   @container pf-well (max-height: 239px) {
     .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s3); right: var(--pf-beside); }
     /* The live trace under the corner: the faces stand where it was. */
