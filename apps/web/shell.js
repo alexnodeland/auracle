@@ -933,12 +933,12 @@ export function createShell(host = {}) {
       if (!f) return;
       Object.assign(f, { x: e.clientX, y: e.clientY });
       if (fingers.size !== 2 || !d0) return;
-      const r = pinchStep(spread() / d0);
-      if (r.dir) {
+      const dir = pinchStep(spread() / d0);
+      if (dir) {
         // One level a pinch: the fingers lift before the next.
         d0 = 0;
         if (host.blocked && host.blocked()) return;
-        zoom(r.dir, { gesture: true });
+        zoom(dir, { gesture: true });
       }
     }, true);
     const lift = (e) => {
