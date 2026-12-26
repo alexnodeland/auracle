@@ -15,8 +15,9 @@ const { clamp } = await import(`./num.js${new URL(import.meta.url).search}`);
 
 /** A drag this near an end is at it: at the very end one sound is silent. */
 const SNAP = 0.02;
-/** A finger or a mouse gone this far is a drag, not a tap. */
-const SLOP_PX = 5;
+/** Gone this far a press is a drag, not a tap: a mouse, and a finger, which
+ *  wobbles as it taps (as far as taps.js lets one). */
+const SLOP_PX = 4, FINGER_SLOP_PX = 10;
 /** The thumb's distance from the outside at an end: the border and the padding
  *  parts.css gives it. */
 const EDGE_PX = 3;
@@ -48,8 +49,9 @@ export function keyTo(key, at, fine) {
  *  went up or down (a scroll, and not the switch's), null for one still where
  *  it was. A mouse never scrolls by dragging. */
 export function slides(dx, dy, mouse) {
-  if (Math.abs(dx) > SLOP_PX && (mouse || Math.abs(dx) >= Math.abs(dy))) return true;
-  return !mouse && Math.abs(dy) > SLOP_PX ? false : null;
+  const far = mouse ? SLOP_PX : FINGER_SLOP_PX;
+  if (Math.abs(dx) > far && (mouse || Math.abs(dx) >= Math.abs(dy))) return true;
+  return !mouse && Math.abs(dy) > far ? false : null;
 }
 
 /** `host`:

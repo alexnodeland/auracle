@@ -58,10 +58,10 @@ test("each face is as bright as its share, and the one not heard can still be re
 });
 
 test("a press gone sideways slides, one gone up or down does not, and a mouse has nothing to scroll", () => {
-  assert.equal(slides(3, 4, false), null);
-  assert.equal(slides(-9, 4, false), true);
-  assert.equal(slides(4, 9, false), false);
-  assert.equal(slides(9, 14, false), false);
+  assert.equal(slides(9, 9, false), null, "a finger wobbles as it taps");
+  assert.equal(slides(-12, 4, false), true);
+  assert.equal(slides(4, 12, false), false);
+  assert.equal(slides(12, 14, false), false);
   assert.equal(slides(4, 40, true), null);
   assert.equal(slides(9, 14, true), true);
 });
@@ -102,13 +102,21 @@ test("a mouse is heard as it presses, a finger as it lifts, since it may be star
   assert.deepEqual(s.did.mix, [1, 0]);
 });
 
+test("a finger that wobbles 9 px as it taps still taps", (t) => {
+  const s = blend(t);
+  s.down(at(0.9), { by: "touch" });
+  s.move(at(0.9) - 9, { y: 25, by: "touch" });
+  s.up(at(0.9) - 9, { y: 25, by: "touch" });
+  assert.deepEqual(s.did.mix, [1]);
+});
+
 test("a drag takes the thumb from where it is, stops anywhere, and says how much", (t) => {
   const s = blend(t);
   s.down(at(0.1), { by: "touch" });
-  s.move(at(0.1) + 6, { by: "touch" }); // it is a slide: from here on
+  s.move(at(0.1) + 12, { by: "touch" }); // it is a slide: from here on
   assert.equal(s.it.el.classList.contains("sliding"), true);
   assert.equal(s.it.held, true);
-  s.move(at(0.1) + 6 + 0.4 * TRAVEL, { by: "touch" });
+  s.move(at(0.1) + 12 + 0.4 * TRAVEL, { by: "touch" });
   assert.deepEqual(s.says(), ["40%", "40%", "0.40", "between"]);
   s.up(at(0.5), { by: "touch" });
   assert.equal(s.it.level(), 0.4);
@@ -116,8 +124,8 @@ test("a drag takes the thumb from where it is, stops anywhere, and says how much
   assert.equal(s.it.el.classList.contains("sliding"), false);
   // Taken up again anywhere, it goes on from there.
   s.down(at(0.9), { by: "touch" });
-  s.move(at(0.9) - 6, { by: "touch" });
-  s.move(at(0.9) - 6 - 0.1 * TRAVEL, { by: "touch" });
+  s.move(at(0.9) - 12, { by: "touch" });
+  s.move(at(0.9) - 12 - 0.1 * TRAVEL, { by: "touch" });
   assert.equal(s.it.level(), 0.3);
 });
 
