@@ -6,10 +6,10 @@
 
 ### Fixed: A tap on Wander stops the sound where it is
 
-- **Freezing Wander stops it at once.** It said *frozen* while a glide it had
-  begun went on, for up to six seconds. A move still being worked out when you
-  froze it, or turned it down to *still*, moved the sound afterwards. Now
-  neither does.
+- **Freezing Wander, or turning it down to *still*, stops it at once.** A
+  glide it had begun went on for up to six seconds, under the word *frozen* or
+  *still*, and a move it was still working out was made afterwards. Now the
+  sound stays where it is.
 
 ### Fixed: Booth mode moved the wrong dial on a longer panel
 

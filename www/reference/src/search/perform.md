@@ -774,7 +774,8 @@ The instrument then glides the knobs from where they are to the returned values
 along a smoothstep, $v(t) = v_0 + (v_1 - v_0)(3u^2 - 2u^3)$, over 2 to 6
 seconds. The intermediate states are interpolations, not states of the walk.
 They are all valid patches, since the structure is fixed and the knob box is
-convex. A touch stops the glide where it is.
+convex. A touch stops the glide where it is, and so does Wander frozen or
+turned out of *drift* and *roam*, which also drops a walk still out.
 
 ## Offers
 

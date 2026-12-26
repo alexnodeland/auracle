@@ -815,6 +815,7 @@ answers once you let go.
 **Tap to freeze.** A short tap on WANDER stops it where it is: its ring
 lights, and the word under it reads *frozen*. Tap again to release it. With WANDER
 focused, <kbd>Enter</kbd> does the same. Freeze has no key of its own.
+Turning WANDER down to *ideas* or *still* stops a glide where it is too.
 
 ## The pads
 
