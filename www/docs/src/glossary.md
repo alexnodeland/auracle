@@ -58,7 +58,7 @@ from and what changed; click that line to compare the two.
 ### Control
 
 One of Perform’s round controls: the named controls on your panel (the six
-to start, up to eight), and **WANDER** at the start of the pads. While there is
+to start, up to eight), and **WANDER**, the last of them. While there is
 an offer, the [switch](#the-switch-yours-and-offer) under the faces in the well
 is one too.
 
@@ -222,7 +222,8 @@ One of Perform’s controls named for what you hear: **BRIGHT**, **SNAP**,
 more in [the palette](./views/perform.md#the-palette). Each has the same name
 and the same two end words on every sound. What it turns is measured for each sound: up
 to four of that patch’s knobs, the ones that move the sound most purely that
-way. Until it’s measured, it reads *listening…* and does nothing.
+way. Until it’s measured it does nothing, and it reads *listening…* while
+Perform measures it.
 
 See [the named controls](./views/perform.md#the-named-controls).
 
@@ -382,7 +383,7 @@ Perform’s dial for how alive the sound is on its own: *still*, *ideas*
 (variants appear on offer), *drift* (the knobs glide through nearby settings), and
 *roam* (bigger and faster). It never changes the patch’s structure, it pauses
 while your hands are on the other controls, and a tap (or <kbd>Enter</kbd>
-on it) freezes it. It leads Perform’s pads. See
+on it) freezes it. It is the last of Perform’s dials. See
 [Wander](./views/perform.md#wander).
 
 ### Warm start

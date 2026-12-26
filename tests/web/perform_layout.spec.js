@@ -3,7 +3,8 @@
 //
 // - At 1000, 1280 and 1440 px the sound is on the left (the cap, the name,
 //   the well with its face) and what you turn is on the right (CONTROLS, the
-//   knobs, the hood, the pad row WANDER · OFFER · TAKE · PASS), with
+//   dials, WANDER the last of them, the hood, the pad row OFFER · TAKE ·
+//   PASS), with
 //   the pads above the keybed and no pad's words past its edge, and each
 //   value under the hood whole (at 1000 px a row has the column's width; at
 //   1280 and 1440 the rows stand two or three across), on Glass Pad's
@@ -52,8 +53,9 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
           const b = document.querySelector(sel).getBoundingClientRect();
           return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height };
         };
-        // The row's controls (the line under them is OFFER's description).
-        const pads = [...document.querySelectorAll(".pf-pads > :is(.pf-knob, [data-pad])")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
+        // The dials, then the row's pads (the line under them is OFFER's
+        // description).
+        const pads = [...document.querySelectorAll(".pf-deck > .pf-knob, .pf-pads > :is(.pf-knob, [data-pad])")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
         const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-ctlhead button, .pf-cap")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
@@ -67,8 +69,9 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
       expect(box.well.width).toBeGreaterThan(200);
       expect(box.well.height).toBeGreaterThan(200);
       expect(box.deck.left).toBeGreaterThanOrEqual(box.right.left - 1);
-      // The pad row, in its order, above the keybed, and nothing in it cut.
-      expect(box.order).toEqual(["Wander", "Offer", "Take", "Pass"]);
+      // The dials and the pad row, in their order, the row above the keybed,
+      // and nothing in it cut.
+      expect(box.order).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Wander", "Offer", "Take", "Pass"]);
       expect(box.pads.bottom, "the pads are above the keybed").toBeLessThanOrEqual(box.keybar.top + 1);
       expect(box.cut, "words past their edge").toEqual([]);
       // Under the hood, every value whole, in its own units.
@@ -118,7 +121,7 @@ test("XY is a mode of the well: the button swaps the face for the field, and the
 test("Freeze is a tap on Wander, or Enter on it, and Wander says so", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
-  const wander = page.locator(".pf-pads .pf-wander");
+  const wander = page.locator(".pf-deck .pf-wander");
   await expect(wander).toHaveAttribute("data-frozen", "false");
   await expect(page.locator("[data-pad]", { hasText: /^Freeze$/ })).toHaveCount(0);
   await wander.click();

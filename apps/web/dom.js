@@ -1,9 +1,16 @@
-// The page: an element by its id, text made safe for a template, an SVG
-// element made. A helper (ADR-030): it keeps no state of the app's. Asked for
-// under the build's stamp, as ink.js is. Unit-tested (tests/dom.test.mjs).
+// The page: an element by its id, one made, text made safe for a template, an
+// SVG element made, and the focus a press takes. A helper (ADR-030): it keeps
+// no state of the app's. Asked for under the build's stamp, as ink.js is.
+// Unit-tested (tests/dom.test.mjs).
 
 export const $ = (id) => document.getElementById(id);
 export const SVG_NS = "http://www.w3.org/2000/svg";
+export const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
 
 // Names are the one thing on this surface the user (or a *file*) writes, and
 // every list on the surface is built by interpolating them into `innerHTML`.
@@ -26,4 +33,18 @@ export function svgEl(tag, attrs, cls) {
   for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
   if (cls) el.setAttribute("class", cls);
   return el;
+}
+
+// Focus taken by a press (a dial's, the XY pad's), so the keys go to it
+// while it is held: a pointer's, never the keyboard's, so it draws no
+// ring. The press's own default is prevented (no text selected, no
+// scroll), so the browser does not focus it, and a focus a script gives
+// is shown as the keyboard's once a key has been pressed anywhere (any key
+// in Chromium, Tab in Firefox): the ring came up under the mouse.
+// `focusVisible: false` says it is not; a control the keyboard had already
+// focused is let go first, so its ring goes for the drag too. The ring
+// stays `:focus-visible`'s, for Tab and the arrows.
+export function pointerFocus(node) {
+  if (document.activeElement === node) node.blur();
+  node.focus({ preventScroll: true, focusVisible: false });
 }

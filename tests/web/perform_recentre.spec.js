@@ -102,7 +102,8 @@ test("a re-centred control glides home with a fading ghost, and a background re-
 
   // Turned again after the Keep; the Keep's re-check (the knobs had travelled
   // far) lands in the background and must not take the turn away.
-  const caption = await bright.locator(".pf-k-sub").textContent();
+  const knobsOf = async () => (await bright.getAttribute("title")).split("\n")[0];
+  const before = await knobsOf();
   await drag(page, bright, -90);
   const set = await bright.getAttribute("aria-valuenow");
   expect(Number(set)).toBeGreaterThan(0.3);
@@ -111,7 +112,7 @@ test("a re-centred control glides home with a fading ghost, and a background re-
   await expect(status).not.toContainText("re-checking", { timeout: RECHECK_MS });
   // Watched past the pause a re-check waits for.
   await app.quiet(2_500);
-  if ((await bright.locator(".pf-k-sub").textContent()) === caption) {
+  if ((await knobsOf()) === before) {
     await expect(bright, "same knobs: the control stays where the hand left it").toHaveAttribute("aria-valuenow", set);
   }
 });

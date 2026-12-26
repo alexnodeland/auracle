@@ -5,7 +5,7 @@
 // PERFORM, holds a chord and moves two named controls; one key press stops it
 // on the spot (banner gone, Wander and Blend home) — and nothing it did was
 // counted as a pick. Attract runs quiet: its offers are never answered.
-const { test, expect, atLevel } = require("./fixtures");
+const { test, expect, atLevel, goLevel } = require("./fixtures");
 
 test("attract plays in PERFORM, hands over on a key, and teaches nothing", async ({ page, app }) => {
   // A first visit (the warm start and the tours not yet seen), seeded.
@@ -26,7 +26,7 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
   await expect(page.locator("#booth-attract")).toHaveClass(/hidden/, { timeout: 5000 });
   // Given the time to, nothing it did is counted as a pick.
   await app.quiet();
-  // Blend at Yours, with no offer up, and Wander (at the start of the pads)
+  // Blend at Yours, with no offer up, and Wander (the last of the dials)
   // home.
   await expect(page.locator("#view-perform .blend input")).toHaveValue("0");
   await expect(page.locator('.pf-knob[data-i="7"]')).toHaveAttribute("aria-valuenow", "0.00");
@@ -36,4 +36,28 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
   // the engine's reply).
   expect(await app.sentCount("record_duel"), "a pick sent from EVOLVE's table").toBe(0);
   expect(await app.sentCount("perform_record"), "an offer's answer sent as a pick").toBe(0);
+});
+
+test("with seven controls on the panel, a key puts Wander home and leaves the seventh where it was", async ({ page, app }) => {
+  // It counted six controls, so what it put home as Blend was the seventh:
+  // a visitor's first key threw it to its low end.
+  await app.boot();
+  await goLevel(page, "perform");
+  await page.locator(".pf-arrange").click();
+  await page.locator(".pp-row", { has: page.locator(".pp-name", { hasText: /^Bite$/ }) }).locator(".pp-place").click();
+  await expect.poll(async () => (await app.savedUi())?.perf?.panel?.length, { timeout: 30_000 }).toBe(7);
+  await app.visit("/?booth=3");
+  await app.engine((timeout) => expect(page.locator("#ba-cap")).toContainText("under one hand", { timeout }), { ms: 90_000 });
+  // Every value it takes: one this sound can't turn springs back.
+  const seventh = page.locator('.pf-knob[data-i="6"]');
+  await expect(seventh).toHaveAttribute("aria-label", "Bite");
+  await seventh.evaluate((e) => {
+    window.__was = [e.getAttribute("aria-valuenow")];
+    new MutationObserver(() => window.__was.push(e.getAttribute("aria-valuenow"))).observe(e, { attributeFilter: ["aria-valuenow"] });
+  });
+  await page.keyboard.press("h");
+  await expect(page.locator("#booth-attract")).toHaveClass(/hidden/, { timeout: 5000 });
+  await app.quiet();
+  expect([...new Set(await page.evaluate(() => window.__was))], "what the seventh read").toEqual(["0.00"]);
+  await expect(page.locator(".pf-wander")).toHaveAttribute("aria-valuenow", "0.00");
 });
