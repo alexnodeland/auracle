@@ -36,6 +36,7 @@
 // run.
 const { test, expect, goLevel, stopOf } = require("./fixtures");
 const { votes } = require("./evolve_page");
+const { MOUSE } = require("./screens");
 
 // What this spec watches besides the engine: where the requests stood when
 // each cut was pressed (taken in the click's capture phase, before the cut's
@@ -298,6 +299,9 @@ test("another pair leaves no live-looking buttons while it deals, and says why w
 // when a cut is taken back.
 const NOTHING_TO_PAIR = "Nothing to pair. Fewer than two sounds are left to deal.";
 
+test.describe("at a desk, a cut from the bank beside the table", () => {
+  test.use({ ...MOUSE, viewport: { width: 1280, height: 720 } });
+
 test("a deal that comes back empty leaves the table off and says there is nothing to pair", async ({ page, app }) => {
   await app.stall(AHEAD);
   await boot(page, app);
@@ -385,6 +389,7 @@ test("a cut patch is not dealt again, and its toast names it without an id", asy
   expect(shown.length).toBeGreaterThanOrEqual(8);
   expect(deals.length).toBeGreaterThanOrEqual(7);
 });
+});
 
 test("after clicking EVOLVE in the bar, → picks", async ({ page, app }) => {
   await boot(page, app);
@@ -408,6 +413,9 @@ test("after clicking EVOLVE in the bar, → picks", async ({ page, app }) => {
 // main.js `OPEN_SAID_MS`: an open the player asked for that waited longer is
 // said when it lands.
 const OPEN_SAID_MS = 1_000;
+
+test.describe("at a desk, an open from the bank beside the rack", () => {
+  test.use({ ...MOUSE, viewport: { width: 1280, height: 720 } });
 
 test("opening a patch is not announced unless it kept you waiting", async ({ page, app }) => {
   await boot(page, app);
@@ -463,6 +471,7 @@ test("opening a patch is not announced unless it kept you waiting", async ({ pag
   expect(opened && opened.detail.waited, `the app marked ${name}'s open as waiting over ${OPEN_SAID_MS} ms`).toBeGreaterThan(OPEN_SAID_MS);
   await app.undelay();
 });
+});
 
 // With no render farm (`?farm=0`, or a machine too small for one) a
 // generation's walks run in the engine worker, and a deal can wait for the
@@ -490,6 +499,10 @@ test("with no farm, a pick's deal during a generation says which seed it waits o
   await page.locator("#evolve-btn").click();
   await expect(page.locator("#wm-lamp")).toHaveClass(/\bthinking\b/);
   const breedingNow = () => page.locator("#evolve-btn").isDisabled();
+  // From the first seed bred on. The engine answers the player before it
+  // starts a walk, so six quick picks were all dealt before the first one, and
+  // no card had a seed to wait on (#808).
+  await app.engine((timeout) => expect(page.locator("#evolve-btn")).toContainText(/walk \d+ of 10/, { timeout }), { ms: 60_000 });
   // Picks while it breeds. A deal waits for the seed being bred, and the
   // dimmed cards say so, with the seed it waits on.
   // Pick until six picks have counted toward the next refit. A pick can be
