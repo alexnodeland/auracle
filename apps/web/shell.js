@@ -94,8 +94,24 @@ export function holdPage(win = window) {
   win.addEventListener("focusout", () => win.setTimeout(hold));
 }
 
+/** How tall what is in sight is while an iPhone's keyboard covers some of the
+ *  page, as `--seen` on it, for what ends above the keys (Find, the sounds'
+ *  list). Safari lays the page out as if the keyboard were not there: only
+ *  `visualViewport` says. Not said with no keyboard, nor zoomed, when less is
+ *  seen too. */
+export function sayWhatIsSeen(win = window) {
+  const root = win.document.documentElement;
+  const seen = win.visualViewport;
+  const say = () => {
+    if (seen.scale === 1 && seen.height < root.clientHeight - 1) root.style.setProperty("--seen", `${seen.height}px`);
+    else root.style.removeProperty("--seen");
+  };
+  seen?.addEventListener("resize", say);
+}
+
 export function createShell(host = {}) {
   holdPage();
+  sayWhatIsSeen();
   const levels = new Map(); // level -> { el, anchor }
   let cur = null;
   // A motion token's length now (ink.js `motionMs`): 0 under reduced motion.
@@ -1345,6 +1361,9 @@ export function createShell(host = {}) {
     K.list.addEventListener("scroll", () => {
       if (K.list.scrollTop > 0) kWhole();
     }, { passive: true });
+    // A list with nothing more to show takes no swipe (its touch-action): it
+    // would go to the page, which Safari scrolls under its keyboard.
+    new ResizeObserver(() => K.list.classList.toggle("short", K.list.scrollHeight <= K.list.clientHeight)).observe(K.list);
     if (K.btn) K.btn.addEventListener("click", (e) => (kOpen() ? kHide() : kShow({ pointer: e.detail > 0 })));
   }
   // ⌘K or Ctrl K, from anywhere but under another modal dialog; taken
