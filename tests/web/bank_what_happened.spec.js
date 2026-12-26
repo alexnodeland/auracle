@@ -164,6 +164,22 @@ test("a generation that ended while the page was away, with no lineage to count 
   await namesInView(page, gone.map(g.names), gen);
 });
 
+test("a generation whose trim retired only its own children keeps the sentence it had, with the names", async ({ page, app }) => {
+  const g = await held(page, app);
+  const gen = (g.s.status.generation || 0) + 1;
+  const kid = g.ids.at(-1);
+  const event = { generation: gen, kind: "refine", parent_id: g.ids[0], child_id: kid, diff: [], parent_utility: 0.4, child_utility: 0.5 };
+  await app.inject({
+    type: "pool_trimmed", re: g.rid,
+    views: { ...g.s.views, ranked: g.s.ranked.filter((r) => r.id !== kid), lineage: [...(g.s.lineage || []), event] },
+    status: { ...g.s.status, generation: gen },
+    retired: [kid],
+  });
+  const said = await app.toast(/^The generation that was breeding when you left has ended\. It replaced /);
+  expect(said).toContain(g.names(kid));
+  await expect(button(page)).toHaveCount(0);
+});
+
 test.describe("a phone, 375 × 547", () => {
   test.use({ viewport: { width: 375, height: 547 }, hasTouch: true, isMobile: true });
 

@@ -122,7 +122,7 @@ const unescape = (s) => s.replace(/\\(.)/g, (_, c) => (c === "n" ? " " : c));
  *  adds, a number when it reads as a count, else a name. */
 const standIn = (expr) => {
   if (/replacedClause\(/.test(expr)) return " It replaced 3 sounds.";
-  if (/madeRoom\(/.test(expr)) return " It replaced Soft Wash and 2 more.";
+  if (/madeRoom\(/.test(expr)) return " It replaced Soft Wash and Tin Bell.";
   if (/\[\d\]|\.length|\bn\b|\.n\b|count|Budget|BM_MAX|\bgen|restored|\.held|placed|\.size|Math\.|seconds|slot|lost|dropped|size|subtree/i.test(expr)) return "3";
   return /nameOf|nameOrKnown|firstName|seedName|keptName|\br\.name|preset/i.test(expr) ? SOUND : MODULE;
 };
@@ -236,6 +236,24 @@ const EXAMPLES = () => {
       for (const replaced of [0, 2]) (replaced ? sayWithButton : say)(W.emptyGeneration(3, reasons, { stopped, replaced }));
     }
   }
+  // The sentences with the widest numbers they can carry: a two-digit
+  // generation, counts up to ten, every outcome and every clause.
+  for (const stopped of [false, true]) {
+    for (const replaced of [0, 10]) {
+      for (const reasons of [Array(10).fill("no_move"), Array(10).fill("not_admitted"), Array(10).fill("duplicate"), Array(10).fill("outside_support"), [...Array(3).fill("not_admitted"), ...Array(3).fill("duplicate"), ...Array(2).fill("no_move"), ...Array(2).fill("outside_support")]]) {
+        (replaced ? sayWithButton : say)(W.emptyGeneration(12, reasons, { stopped, replaced }));
+      }
+    }
+    say(W.generationNoneRated(12, 10, { stopped }));
+  }
+  // KEEP AS NEW after a blind comparison, with one, two and three sounds replaced.
+  for (const outcome of ["heard_edited", "heard_original", "self_edited", null]) {
+    for (const edit of ["A", "B", null]) {
+      for (const clause of [W.replacedClause(["Soft Wash"]), W.replacedClause(["Soft Wash", "Tin Bell"]), W.replacedClause(["Soft Wash", "Tin Bell", "Low Hum"])]) {
+        say(`${W.keptSaid("Glass Pad", outcome, edit)}${clause}`);
+      }
+    }
+  }
   for (const reason of ["outside_support", "no_taste", "unknown_seed", "duplicate", "not_admitted", "no_move"]) {
     say(W.evolveRefusal(reason, NAME), W.evolveRefusal(reason, null));
   }
@@ -249,6 +267,9 @@ const EXAMPLES = () => {
 // as it was, and reported with a suggestion. A message is shortened by the
 // approved wording, never by one written here.
 const LONG = [
+  { re: /^The generation that was breeding when you left has ended\./, why: "Every sound the trim retired was its own child (nothing older was replaced): no approved wording says that, so the sentence as it was, with its clause." },
+  { re: /^Kept .+\. [AB] was your edit, and you picked (it|[AB])\. It replaced .+ and /, why: "The approved wording with two or more sounds replaced (a keep that replaces one is two lines; a keep seldom replaces more): the clause pushes it to three." },
+  { re: /^Kept .+ as new, and you picked the original \(it learns most from that\)\./, why: "A keep after a comparison that named no side (no letter to say): its words as they were; the approved wording needs the letter." },
   { re: /^Generation \d\d, stopped: no new sounds, \d\d replaced\./, why: "The approved wording, for a two-digit generation with two-digit counts beside its button: three lines by the count." },
   { re: /^Generation \d+ stopped: \d+ (was|were) bred before it stopped, but (it matched|each matched) a sound already in the pool\./, why: "A stopped generation whose only children matched a sound in the pool: no approved wording; today's words fit two lines only for a generation that ran to its end." },
 ];

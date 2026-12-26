@@ -3494,13 +3494,15 @@ worker.onmessage = (e) => {
       const born = new Set((m.views?.lineage || []).filter((e) => e.generation === m.status.generation && e.kind === "refine").map((e) => e.child_id));
       const old = trimmed.filter((id) => !born.has(id));
       const joined = (m.views?.ranked || []).filter((r) => born.has(r.id)).length;
-      if (trimmed.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
+      if (old.length) replacedLast = { gen: m.status.generation, names: old.map((id) => knownNames.get(id) || "a sound") };
       applyStatus(m.status);
       refreshInstruments({ later: true });
       scheduleSave();
-      // Counts when the lineage says how many joined; with nothing to count
-      // from (the lineage does not hold that generation), the names as they were.
-      if (trimmed.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : generationLanded(m.status.generation, null, trimmed.length, { away: true }), { ...whatHappened(old.length), bank: true });
+      // Counts when the lineage says how many joined; else what was replaced
+      // alone. Nothing older replaced (the sounds it retired were its own
+      // children): no wording is approved for that, so the sentence as it was.
+      if (old.length) note(joined ? generationLanded(m.status.generation, joined, old.length, { away: true }) : generationLanded(m.status.generation, null, old.length, { away: true }), { ...whatHappened(old.length), bank: true });
+      else if (trimmed.length) note(`The generation that was breeding when you left has ended.${madeRoom(trimmed)}`, { bank: true });
       break;
     }
     case "refined": {

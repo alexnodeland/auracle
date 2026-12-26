@@ -80,7 +80,7 @@ test("⚡'s child opens itself only with nothing in the hand, and else waits at 
   await zapLands(app, pool[0], pool[1]);
   // The clean case's "ready to play" can still be on its way into the
   // lane: this one is told by its own words.
-  await app.toast(/^⚡ bred [^.]+\./, { since: mark });
+  await app.toast(/^⚡ bred [^.]+\. (It’s at the top of the pool\.|It replaced )/, { since: mark });
   await page.keyboard.up("a");
   await app.quiet();
   expect(await opened(app, pool[1], t), "the child opened over a held note").toBe(0);
@@ -92,7 +92,7 @@ test("⚡'s child opens itself only with nothing in the hand, and else waits at 
   mark = await app.toastMark();
   t = await app.now();
   await zapLands(app, pool[0], pool[3]);
-  await app.toast(/^⚡ bred [^.]+\./, { since: mark });
+  await app.toast(/^⚡ bred [^.]+\. (It’s at the top of the pool\.|It replaced )/, { since: mark });
   expect(await opened(app, pool[3], t), "the child opened over the sound opened since").toBe(0);
   await page.locator("#toasts .toast button", { hasText: /open it/i }).last().click();
   await expect.poll(() => opened(app, pool[3], t), { message: "OPEN IT opened the child" }).toBe(1);
