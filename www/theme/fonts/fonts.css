@@ -42,3 +42,13 @@
     font-style: italic;
     font-display: swap;
 }
+
+/* ⚡ and ◼, which an iPhone draws as colored pictures in every other face here
+   (www/brand/signs.py). */
+@font-face {
+    font-family: "Auracle Signs";
+    src: url("signs.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: block;
+    unicode-range: U+25FC, U+26A1;
+}
