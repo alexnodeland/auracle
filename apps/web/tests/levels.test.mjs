@@ -9,7 +9,7 @@ import {
   LEVELS, ASIDE, HOME, PLACES, DEEPER, LISTED, WHERE, ALL,
   isLevel, placeOf, pressPlace, walkPlaces, keysTo, dirOf, step, savedLevel, hashLevel, startLevel, levelForKey,
   MORPH, MORPH_GONE, MORPH_SHOWN, flightEnds, easeInOut, flightAt,
-  WHEEL_STEP, WHEEL_IDLE_MS, WHEEL_LOCK_MS, wheelStep, wheelOwner, PINCH_IN, PINCH_OUT, pinchStep,
+  WHEEL_STEP, WHEEL_IDLE_MS, WHEEL_LOCK_MS, wheelStep, wheelOwner, PINCH_IN, PINCH_OUT, pinchStep, turning, PINCH_APART_MS, PINCH_SLOP_PX,
   rank, fuzzy, hitMarks, cmdkList, SOUNDS_SHOWN,
   cmdkLines, cmdkFirst, cmdkRestPx, CMDK_ROW_PX, CMDK_ROW_TOUCH_PX, CMDK_GROUP_PX, CMDK_TALL,
 } from "../levels.js";
@@ -236,6 +236,15 @@ test("a pinch spread past 1.3 goes in, closed under 0.77 goes out, and leans on 
   assert.equal(pinchStep(PINCH_IN).lean.t, 1);
   assert.deepEqual(pinchStep(0), { dir: null, lean: null });
   assert.deepEqual(pinchStep(NaN), { dir: null, lean: null });
+
+test("a finger that has turned a control, or has rested on one longer than a pinch takes, is no finger of a pinch's", () => {
+  const down = { turns: true, at: 1000, x: 40, y: 60, x0: 40, y0: 60 };
+  assert.equal(turning(down, 1000 + PINCH_APART_MS), false, "the two came down together");
+  assert.equal(turning(down, 1001 + PINCH_APART_MS), true, "held");
+  assert.equal(turning({ ...down, y: 60 - PINCH_SLOP_PX }, 1020), false, "a finger's own waver");
+  assert.equal(turning({ ...down, y: 59 - PINCH_SLOP_PX }, 1020), true, "turned");
+  assert.equal(turning({ ...down, turns: false, y: 0 }, 9000), false, "on nothing it turns");
+});
 });
 
 // ---------- ⌘K ----------

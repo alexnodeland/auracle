@@ -24,7 +24,7 @@ were last time.
 | <kbd>⌥1</kbd>, <kbd>⌥2</kbd>, <kbd>⌥3</kbd> | Perform, Evolve, Taste, from anywhere. Pressed where you are, <kbd>⌥1</kbd> changes between Perform and Patch and <kbd>⌥3</kbd> between Taste and Learning; <kbd>⌥2</kbd> does nothing more |
 | <kbd>⌥</kbd> and the wheel | Zoom: up in, down out, one step a turn, anywhere on the stage (over the rack in Patch too). Over a list or a panel that can still scroll that way, such as Patch's catalog, they scroll it instead, and the model view stays up |
 | <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over the rack in Patch, which they zoom instead |
-| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on the rack in Patch don't move you, and neither does one that is turning something: a control, the XY pad, the switch to an offer |
+| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on the rack in Patch don't move you, and neither does one that is already turning something: a control, the XY pad, the switch to an offer |
 | A click or a tap on a place | The same as its key. The bar is at the foot of a window held upright |
 | Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over what you see. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side, where there is room for it; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, wherever you are) |
 
