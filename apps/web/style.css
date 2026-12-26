@@ -541,10 +541,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #job-slot > .zap { display: none; width: 14px; height: 14px; fill: currentColor; }
 #job-slot[data-form="icon"] > .zap { display: block; }
 /* A phone: Stop alone, the lamp lit in the capsule beside it, so there is room
-   for some of the sound's name. */
+   for some of the sound's name; and ⚡ in the same box while there is no Stop,
+   before a generation's first child and after its Stop is pressed. */
 @media (max-width: 700px) and (min-height: 501px), (max-width: 599px), (max-width: 999px) and (max-height: 500px) {
   #job-slot[data-form="icon"], #job-slot.stops[data-form="icon"] { width: 52px; padding: 0; }
-  #job-slot[data-form="icon"] > .zap { display: none; }
+  #job-slot.stops[data-form="icon"] > .zap { display: none; }
   #job-slot[data-form="icon"] > .stop { flex: 1; align-self: stretch; padding: 0; border: 0; }
   .header[data-said] #job-slot[data-form="icon"] > #job-stop::before { right: -1px; left: -1px; }
 }

@@ -132,7 +132,8 @@ sound you’re playing: a generation (*⚡ breeding 3/10 · about 40 s*), ⚡ ev
 from this, or a refit, with **Stop** at its end where the job can be stopped.
 A line along its foot fills as a generation’s walks come back, and the amber
 lamp is lit exactly while long work runs. Where the header has less room it
-shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone **Stop** alone; a
+shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone **Stop** alone, or ⚡ in its
+place while there is nothing to stop yet; a
 refit, a file or an edit you kept is the lit lamp alone there. The sheet that
 opens from the sound’s name says the job’s words and what it is, at every
 size. **EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ on PATCH,
