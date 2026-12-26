@@ -307,6 +307,72 @@ html.glass {
 .segment button[aria-pressed="true"].is-yours::before { border-top-color: var(--phos-a); }
 .segment button[aria-pressed="true"].is-offer::before { border-top-color: var(--phos-b); }
 
+/* ── your sound or the offer, or some of both (blend.js) ──
+   A panel's own, over nothing that moves, so glass leaves it plain. The two
+   words stay where they are. The thumb lies over the word it is at and says it
+   lit, with the line under it that a pressed half has: at the left in green
+   for yours, at the right in amber for the offer. Between them it says how
+   much of the offer. --at is where it is, 0 to 1; --word is how wide the thumb
+   and each word are. */
+.blend {
+  --word: 84px;
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  height: var(--ctl);
+  padding: 2px;
+  border: 1px solid var(--white-13);
+  border-radius: 999px;
+  background: var(--panel-hi);
+  box-shadow: var(--ring);
+  color: var(--silk-dim);
+  font: 500 var(--t-control) / 1.2 var(--font-silk);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: pan-y; /* a swipe up or down on it is still the page's */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.blend > .end { width: var(--word); text-align: center; transition: color var(--d-state); }
+.blend::before { content: ""; position: absolute; left: calc(var(--word) + var(--s2)); right: calc(var(--word) + var(--s2)); top: 50%; border-top: 1px solid var(--white-18); }
+/* Moved by --at of the room it has, and nothing is laid out again. */
+.blend > .thumb {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: var(--word);
+  transform: translateX(calc(var(--at, 0) * (100cqi - var(--word))));
+  transition: transform var(--d-state) var(--e-settle), color var(--d-state);
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(var(--white-13), var(--white-13)) border-box, var(--panel-hi) border-box;
+  color: var(--silk);
+}
+.blend.sliding > .thumb { transition: none; } /* it is under the hand */
+.blend[data-at="yours"] > .thumb { color: var(--phos-a); }
+.blend[data-at="offer"] > .thumb { color: var(--phos-b); }
+.blend:not([data-at="between"]) > .thumb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 14px;
+  margin-left: -7px; /* token-exempt: half its own width */
+  border-top: 2px solid currentColor;
+  border-radius: 1px;
+}
+.blend:focus-visible { outline: 2px solid var(--silk); outline-offset: 2px; --ring: 0 0 0 6px var(--rack); }
+@media (hover: hover) { .blend:hover { border-color: var(--white-35); } .blend:hover > .end { color: var(--silk); } }
+@media (pointer: coarse) { .blend::after { content: ""; position: absolute; inset: calc((var(--ctl) - var(--reach)) / 2 - 1px) 0; } }
+@media (prefers-contrast: more) { .blend { color: var(--silk); } }
+@media (forced-colors: active) { .blend > .thumb { border-color: Highlight; } }
+
 /* ── the sound in hand, and what is running ── */
 .capsule { max-width: 230px; padding: 0 var(--s3); }
 .capsule .name { overflow: hidden; text-overflow: ellipsis; }

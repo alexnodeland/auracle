@@ -118,8 +118,10 @@ export const MODULES = {
   // all. Every screen loads the styles (PAGE, below), and draws its text
   // buttons and its Closes from them; the header is the first to load the script.
   "apps/web/parts.js": ["parts", "header"],
-  "apps/web/parts.css": ["parts", "raised_buttons", "small_buttons", "header"],
-  "apps/web/parts.html": ["parts"],
+  "apps/web/parts.css": ["parts", "blend", "raised_buttons", "small_buttons", "header"],
+  "apps/web/parts.html": ["parts", "blend"],
+  // The switch between your sound and the offer.
+  "apps/web/blend.js": ["blend", "parts"],
 };
 // The helpers every view is made with (ADR-030): a change to one runs each
 // view's sample, in CI too, and the start they are asked for in.
@@ -146,12 +148,12 @@ export const VIEWS = {
   },
 };
 // Specs no view draws: the fixture's own tests (its tap, the renders a boot
-// reuses, and the reference profile it boots the budgets on), the parts'
-// (a page of their own, which main.js draws none of), and the engine's, which
+// reuses, and the reference profile it boots the budgets on), the parts' and
+// the blend's (a page of their own, which main.js draws none of), and the engine's, which
 // opens no page (the browser's engine deals what the native one deals). A change to the engine runs the engine's beside the samples,
 // and the profile's, which renders through the engine's exports and the
 // address worker.js imports them from.
-export const NO_VIEW = ["fixture_tap", "fixture_renders", "reference_profile", "parts", "boot_agrees"];
+export const NO_VIEW = ["fixture_tap", "fixture_renders", "reference_profile", "parts", "blend", "boot_agrees"];
 export const ENGINE_SPECS = ["boot_agrees", "reference_profile"];
 
 // main.js's sections, by their headings, and the views each draws. The first

@@ -17,7 +17,7 @@
      among them: the copies that ship say each one's stamp here
      (www/stamppage.py), so none is an old one kept by the browser. -->
 <script type="importmap">
-{ "imports": { "./faces.js": "./faces.js", "./num.js": "./num.js", "./parts.js": "./parts.js" } }
+{ "imports": { "./faces.js": "./faces.js", "./num.js": "./num.js", "./parts.js": "./parts.js", "./blend.js": "./blend.js" } }
 </script>
 <style>
   /* What Tab brings into view stops clear of the page's header. */
@@ -108,6 +108,7 @@
 <script type="module">
 import { decodeFace, FACE_BANDS } from "./faces.js";
 import { openSheet, refuse, canGlass } from "./parts.js";
+import { createBlend } from "./blend.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -184,6 +185,11 @@ const states = [
   ["a field", `<div style="width: 260px">${field}</div>`],
 ];
 for (const [name, html] of states) $("states").append(el(`<dt>${name}</dt>`), el(`<dd>${html}</dd>`));
+// The switch between your sound and the offer, as PERFORM makes it, with no
+// sound to play: at each end, and between.
+const heard = (level) => { const b = createBlend({ mix() {}, drawn() {}, moved() {}, touched() {}, letGo() {} }); b.came(); b.set(level); return b.el; };
+$("states").append(el("<dt>yours, or the offer</dt>"), el("<dd></dd>"));
+$("states").lastElementChild.append(heard(0), heard(0.4), heard(1));
 refuse($("refused"), "Nothing to breed toward yet. Make a few picks first, then evolve.");
 $("refused").onclick = () => { $("why").textContent = $("refused").dataset.why; };
 $("dots").onclick = () => openSheet($("more"), $("dots"));

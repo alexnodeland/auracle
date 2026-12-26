@@ -15,7 +15,7 @@ engine are stamped at run time from `pkg/build.json` (`make wasm-stamp`).
 
 A module that hands its own stamp on to one it loads is stamped by both files'
 bytes, or a change to the second would be asked for under the old URL:
-`parts.js` asks for `taps.js` that way.
+`parts.js` asks for `taps.js` that way, and `blend.js` for `num.js`.
 
 Each name must appear exactly once in its page, as written below, or this
 stops the build: a page that lost a stamp would be cached across deploys.
@@ -39,6 +39,7 @@ PAGES = {
         ('"./faces.js": "./faces.js"', ("faces.js",)),
         ('"./num.js": "./num.js"', ("num.js",)),
         ('"./parts.js": "./parts.js"', ("parts.js", "taps.js")),
+        ('"./blend.js": "./blend.js"', ("blend.js", "num.js")),
         ('fetch("preset-faces.json"', ("preset-faces.json",)),
     ),
 }
