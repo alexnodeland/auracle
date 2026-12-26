@@ -868,8 +868,10 @@ export function createShell(host = {}) {
 
     // Two fingers on a touch screen: spread to zoom in, close to zoom out
     // (levels.js `pinchStep`). Not over the rack: two fingers there are the
-    // rack's. Heard in the capture phase, so a control that holds a finger
-    // still lets the stage see both.
+    // rack's. Nor is a finger on what it moves (a dial, the XY pad, the switch)
+    // one of a pinch's: two hands may each be turning something. Heard in the
+    // capture phase, so any other control that holds a finger still lets the
+    // stage see both.
     const fingers = new Map();
     let d0 = 0;
     const spread = () => {
@@ -877,7 +879,7 @@ export function createShell(host = {}) {
       return Math.hypot(a.x - b.x, a.y - b.y);
     };
     stage.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "touch" || e.target.closest?.("#rack-scroll")) return;
+      if (e.pointerType !== "touch" || e.target.closest?.("#rack-scroll, [role=slider], input, .blend")) return;
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       d0 = fingers.size === 2 ? spread() : 0;
     }, true);
