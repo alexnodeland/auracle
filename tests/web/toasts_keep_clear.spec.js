@@ -36,12 +36,13 @@
 //   toast is over them, covers nothing in them, and its action works. A toast
 //   that comes in a header's sheet is in that sheet, where a screen reader
 //   hears it (the sheet is modal).
-// - A finger's swipe up puts it away.
+// - A finger's swipe up puts it away; on a phone on its side, where it can stand
+//   over PERFORM's KEEP, KEEP takes the next tap.
 //
 // What it does not claim: the queue's order and its count (toasts.test.mjs),
 // how long a press stays the line's (toast-view.test.mjs), or the page in the
 // two other browsers' own drawing (this file passes in all three).
-const { test, expect, goLevel, atLevel, landed, setKeys, stopUp } = require("./fixtures");
+const { test, expect, PERFORM_SEED, goLevel, atLevel, landed, setKeys, stopUp } = require("./fixtures");
 
 const LEVELS = ["evolve", "perform", "patch", "taste", "learning"];
 const SIZES = [
@@ -328,6 +329,24 @@ for (const size of [SIZES[0], SIZES.at(-1)]) {
   });
 }
 
+/** The browser's own finger, down on the words of `toast` and 24 px up. Hands back
+ *  how to ask what it left: whether the toast itself went, and as swiped
+ *  (`SWIPED`). The element is held: a toast whose window ran out leaves too, and
+ *  nothing but a swipe marks it. */
+const SWIPED = { swiped: true, onScreen: false };
+async function swipeUp(page, toast) {
+  const swiped = await toast.elementHandle();
+  const box = await toast.locator(".toast-msg").boundingBox();
+  const [x, y] = [Math.round(box.x + 20), Math.round(box.y + box.height / 2)];
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const finger = (type, dy) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: dy == null ? [] : [{ x, y: y - dy, id: 1 }] });
+  await finger("touchStart", 0);
+  for (const dy of [8, 16, 24]) await finger("touchMove", dy);
+  await finger("touchEnd");
+  return () => swiped.evaluate((el) => ({ swiped: el.classList.contains("swiped"), onScreen: el.isConnected }));
+}
+
 test.describe("a phone, 402 × 725", () => {
   test.use(sized(SIZES[0]));
 
@@ -337,17 +356,40 @@ test.describe("a phone, 402 × 725", () => {
     await app.boot();
     await pick(page, app);
     await stands(page, RECEIPT, { upright: true }, "the receipt");
-    // The element itself is held: a toast whose window ran out leaves too, and
-    // nothing but a swipe marks it `.swiped`.
-    const swiped = await receipt(page).elementHandle();
-    const box = await receipt(page).locator(".toast-msg").boundingBox();
-    const [x, y] = [Math.round(box.x + 20), Math.round(box.y + box.height / 2)];
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-    const finger = (type, dy) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: dy == null ? [] : [{ x, y: y - dy, id: 1 }] });
-    await finger("touchStart", 0);
-    for (const dy of [8, 16, 24]) await finger("touchMove", dy);
-    await finger("touchEnd");
-    await expect.poll(() => swiped.evaluate((el) => ({ swiped: el.classList.contains("swiped"), onScreen: el.isConnected })), { message: "the receipt, swiped up", timeout: 2_000 }).toEqual({ swiped: true, onScreen: false });
+    const left = await swipeUp(page, receipt(page));
+    await expect.poll(left, { message: "the receipt, swiped up", timeout: 2_000 }).toEqual(SWIPED);
   });
 });
+
+for (const size of SIZES.filter((s) => s.side)) {
+  const { width, height } = size;
+
+  test.describe(`over PERFORM's KEEP, ${width} × ${height}`, () => {
+    test.use(sized(size));
+
+    test(`at ${width} × ${height} a toast that stands over PERFORM's KEEP goes with a finger's swipe up, and the next tap is KEEP's`, async ({ page, app, browserName }) => {
+      // eslint-disable-next-line playwright/no-skipped-test -- a finger of the browser's own is Chromium's (CDP)
+      test.skip(browserName !== "chromium", "a finger of the browser's own is Chromium's (CDP)");
+      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+      await page.locator("#bank-btn").tap();
+      await app.openOnPerform("Glass Pad");
+      await expect(page.locator("#toasts .toast"), "the toasts of opening it gone").toHaveCount(0, { timeout: 60_000 });
+      await page.getByRole("slider", { name: "Bright", exact: true }).focus();
+      await page.keyboard.press("ArrowUp");
+      await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
+      const keep = page.locator(".pf-moved .pf-keep");
+      /** Whose a press at KEEP's middle is. */
+      const whose = () => keep.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest(".pf-keep, .toast")?.classList[0];
+      });
+      await say(app, LONGEST);
+      await expect.poll(whose, "a press on KEEP, under the toast").toBe("toast");
+      const left = await swipeUp(page, page.locator("#toasts .toast:not(.out)", { hasText: SAID }));
+      await expect.poll(left, { message: "the toast, swiped up", timeout: 2_000 }).toEqual(SWIPED);
+      expect(await whose(), "a press on KEEP, the toast gone").toBe("btn");
+      await keep.tap();
+      await app.engine((timeout) => expect(page.locator("#toasts")).toContainText("Kept: this is home now.", { timeout }), { ms: 15_000 });
+    });
+  });
+}
