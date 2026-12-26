@@ -1,9 +1,9 @@
 ### Changed: What Auracle says stands in one place, clear of ▶, Stop and what you pick with
 
 - **A toast stands at the top of the screen, in the place of the sound's
-  name,** at every level, and the name is back a few seconds later. On a phone
+  name,** wherever you are, and the name is back a few seconds later. On a phone
   on its side, where the places are on that line, it stands just under them.
-  It used to look for a free place at each level, and a small phone has none:
+  It used to look for a free spot on each screen, and a small phone has none:
   one that came as you opened the list of sounds lay over its **PRESETS** tab.
 - **▶ and Stop stay beside it.** You can play, and stop what is running, while a
   toast is up. If one comes as you press the sound's name, your press still opens

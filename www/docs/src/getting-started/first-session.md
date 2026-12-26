@@ -97,15 +97,14 @@ three-pick warm start*.
 Evolve is where you teach the model most. It plays you two sounds, A and B,
 on the same phrase, and you pick the one you’d reach for.
 
-Perform, Patch, Evolve, Taste and Learning are the levels of one space around
-the sound you’re playing, and a bar of three places shows where you are:
-**Perform** (Perform, and Patch on its switch), **Evolve**, and **Taste**
-(Taste, and Learning on its switch). Click a place to go there, or press
+Perform, Evolve and Taste are three places in one space around the sound
+you’re playing, and a bar with their names shows where you are. A switch
+beside it holds the two halves of Perform (**Controls**, **Patch**) and of
+Taste (**Map**, **Learning**). Click a place to go there, or press
 <kbd>⌥1</kbd>, <kbd>⌥2</kbd> or <kbd>⌥3</kbd> (Alt off a Mac), and <kbd>⌥↑</kbd>
 and <kbd>⌥↓</kbd> to zoom out and in (or hold <kbd>⌥</kbd> and turn the wheel).
-**⋯** at the end of the header names the level you’re at, and as you move, the
-face of the sound you’re playing travels with you to where the next level draws
-it.
+**⋯** at the end of the header names where you are, and as you move, the
+face of the sound you’re playing travels with you.
 
 <figure>
 <img src="../img/evolve.webp" alt="Evolve: the question Pick the one you’d reach for, with a teaching line and a small Taste map; two cards side by side, each with its sound’s face large in a well, its name, and PLAY and PICK below it." loading="lazy" width="1440" height="900">
@@ -153,8 +152,8 @@ Early on the glows are a first guess, and the styles too. A style is named
 for what it leans toward until you rename it, so a style called *analog
 sustain* means the model has heard you leaning that way.
 
-Learning grades the model once it has made 20 guesses, one before each pick,
-and until then it counts toward them (*calibrating · 4/20*). Once it has 20,
+In Learning the model is graded once it has made 20 guesses, one before each
+pick, and until then it counts toward them (*calibrating · 4/20*). Once it has 20,
 it will likely say *not beating a coin flip yet*. That is the honest answer
 this early, and [the Learning guide](../views/learning.md#its-forecasts) says
 why a plain hit rate would have flattered it.
@@ -170,7 +169,7 @@ each, toward what it has learned. Hover **EVOLVE POOL** before you press it,
 and the bank marks those ten **SEED**. **EVOLVE POOL** becomes its own
 progress bar, saying each walk as it comes back (**WALK 3 OF 10** *joined the
 pool*), with **STOP** beside it, and the job slot in the header shows it
-at every level with a **Stop** of its own, counting the walks where it has the
+wherever you are with a **Stop** of its own, counting the walks where it has the
 room (on a phone held upright, ⚡ and **Stop**). A generation takes from under a minute to a few,
 depending on the machine, and the instrument keeps answering while it breeds.
 

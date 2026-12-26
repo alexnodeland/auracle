@@ -8,7 +8,7 @@
   taste map, is now drawn at the size it is shown, at the screen's own
   sharpness, once its panel is on the screen (`taste_phone.spec.js`, #524).
 
-### Fixed: Taste's track and the levels have room on a phone and a tablet
+### Fixed: Taste's track, and every place, has room on a phone and a tablet
 
 - **Taste's track of taste over time takes the width of its bar on a phone
   held upright.** Its label (*now · after 3 picks*) stood beside it and
@@ -23,7 +23,7 @@
 - **Taste's map stays usable with the keys up on a small phone.** On a phone
   under 380 px tall held on its side, or a 320 px wide one held upright, the
   map was squeezed until its track stood over **SOUND / TASTE** and over the
-  sounds. The map now keeps the height it needs and the level scrolls to the
+  sounds. The map now keeps the height it needs and Taste scrolls to the
   note under it (`taste_phone.spec.js`, #529).
 - **No two sounds on Taste's map share a point.** On a small map a crowd of
   sounds could leave two on the very same one, and a tap there only ever
@@ -32,10 +32,10 @@
   (`apps/web/tests/taste-geom.test.mjs`, #529).
 - **Evolve's PLAY and PICK can be pressed on a short phone on its side.** At
   568 × 320 each card's picture lay over its own buttons, and a tap on
-  **PICK A** pressed *↓ patch*. The cards keep their height and the level
+  **PICK A** pressed *↓ patch*. The cards keep their height and Evolve
   scrolls (`shell_phone.spec.js`, #529).
 - **Evolve's guess reads whole on a touch screen.** With the model view up,
-  *it guesses this · 62% · leaning* stood half behind **CIRCUIT** and **Patch**,
+  *it guesses this · 62% · leaning* stood half behind **⇄ CIRCUIT** and **↓ PATCH**,
   and a phone held upright cut it off before the number. It stands under them
   now, whole, over two or three lines where the card is narrow
   (`model_view.spec.js`, #529).

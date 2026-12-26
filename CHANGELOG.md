@@ -99,7 +99,7 @@ written before that folder existed.
 
 ### Changed: Patch is a canvas that reads in signal order
 
-- **A head above the patch.** Patch · BASS (the family, for a sound opened
+- **A head above the patch.** PATCH · BASS (the family, for a sound opened
   from the library), the sound's name, large, and what it is made of: *4
   modules · 1 modulator, in signal order*. On the right: ⚡ EVOLVE FROM THIS,
   whose ▾ holds LOCK KNOBS, LOCK WIRING and CLEAR LOCKS (and STOP while it
@@ -210,17 +210,17 @@ written before that folder existed.
 - **Hold ⌥ (Alt) for the model view.** Every row shows the model's guess, a
   percentage and a bar, and once it has fitted the pool glides into the order
   it rates the sounds, and back when you let go. At rest the pool stands in
-  the order its sounds joined it, and the guesses are hidden. Taste switches
-  to its Taste side while you hold, and in Evolve the card the model favours
+  the order its sounds joined it, and the guesses are hidden. Taste's map is
+  colored by taste while you hold, and in Evolve the card the model favours
   says its guess before you pick (*it guesses this · 62% · leaning*), as does
   each card's style. A tag under the top bar says what it believes and from
   how many picks. **MODEL** in the top bar does the same when held, and a tap
   keeps it up until you tap again or press Esc. ⌥ and an arrow still move
-  between levels without flashing it.
+  you without flashing it.
 
-### Changed: the views are levels of one space, and the frame around them is new
+### Changed: the views are places in one space, and the frame around them is new
 
-- **Perform, Patch, Evolve, Taste and Learning are levels now, not tabs.**
+- **Perform, Patch, Evolve, Taste and Learning are in one space now, not on tabs.**
   They sit around the sound you're playing: Taste is zoomed out (the sound
   among all sounds), Patch zoomed in (what it's made of), Learning past
   Taste, and Evolve beside Perform. A cross of stops at the right edge of
@@ -232,11 +232,11 @@ written before that folder existed.
   Taste or Learning (Alt on Windows and Linux). They work with a knob or a
   list focused, but not while you type in a field (where on a Mac ⌥ and an
   arrow still move by word) or while a dialog such as stage mode is up. With the stops focused, the plain arrows walk them.
-- **It opens at Perform,** or at the level you were at last time, or at the
+- **It opens at Perform,** or where you were last time, or at the
   one a link names (`…/play/#taste`). It used to open on Patch.
 - **The top bar is new.** The wordmark has a round amber lamp after it, lit
   while the model works, where the final E used to light. Beside it, the
-  level's name and what it is. The sound you're playing moved up from the
+  name of where you are and what it is. The sound you're playing moved up from the
   keyboard to the bar, with its face and a ▶ that does what Space does.
   **GENERATIONS** moved to the top of Evolve. The forecast skill line moved
   out of the bar: Learning's forecasts show it, as they did. **?** and **⋯**
@@ -246,8 +246,8 @@ written before that folder existed.
   and **KEYS ⋯**, which holds HOLD, UNI, ARP and its settings, SYNC, GLIDE,
   ⇕ TALL, the keybed's span and ◼ SILENCE. KEYS ⋯ lights while HOLD, UNI,
   ARP or SYNC is on, and its tooltip says which; while ARP or SYNC runs, a
-  chip beside VOL says what it's set to. The bar is shorter, so the levels
-  above it are taller.
+  chip beside VOL says what it's set to. The bar is shorter, so what is
+  above it is taller.
 - On a window under 1180 px, Perform's controls sit in two rows of four and
   Patch's next-step line has a row of its own, so neither cuts its words
   beside the stops.
@@ -284,7 +284,7 @@ written before that folder existed.
 ### Fixed: a taken offer is measured first when you come back to Perform
 
 - **Take an offer, look at Patch, come back, and the taken sound's
-  measurement carries on first.** Going to another level hands Perform's
+  measurement carries on first.** Going somewhere else hands Perform's
   measurements to the engine's background work, and coming back hands back
   the ones you are waiting on. A Take's measurement was left there: it waited
   behind anything else in the background (a cable probe, the model's guess),
@@ -481,7 +481,7 @@ written before that folder existed.
   session has kept, with that pick's arrow. It is saved with your session
   and starts when this version first ran.
 - **SOUND / TASTE** at the map's top left: SOUND shows the sounds as they
-  are, Taste dims each by how little the model likes it.
+  are, and the other side dims each by how little the model likes it.
 - **Learning's weights move with every pick, and REPLAY (R) steps them
   through your picks.** Pointing at a weight shades the small map by how
   much of that quality each sound has.

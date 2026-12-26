@@ -1,6 +1,6 @@
-### Fixed: at Patch, no words are drawn over other words
+### Fixed: in Patch, no words are drawn over other words
 
-- **Every word at Patch has a place of its own, on every screen.** On a phone
+- **Every word in Patch has a spot of its own, on every screen.** On a phone
   the model view's figures, the model's guess, a module's line, the camera's
   buttons and **TEACH** were drawn over the patch and over each other, so that
   neither could be read. The patch now has the middle of the well to itself,
@@ -18,7 +18,7 @@
   they used to cover a module's name when the well was full.
 - **On a phone, what to do next is a button the size of a finger**, beside the
   sound's name. *It's learned something. Breed a generation* was a line 24 px
-  tall that lay over the level's name on the smallest phones.
+  tall that lay over Patch's name on the smallest phones.
 - **On a tablet and a phone, a module's line can be read whole.** What the
   selected module does, and which of Perform's controls turn it, was cut short
   beside the camera's buttons. It reads along the well's top now, with the keys
@@ -50,7 +50,7 @@
 
 - **On a touch screen, no message names keys it doesn't have.** After skipping
   the first picks a message about pressing a key and ⌘K lay over both sounds'
-  pictures; the line under the level already says how to play.
+  pictures; the line over the pair already says how to play.
 - **Tapping a field no longer zooms the page on an iPhone.** A style's name, a
   sound's, the tempo and the catalog's search were under 16 px, the size below
   which Safari zooms in as you tap a field, and stays there.

@@ -43,8 +43,8 @@ the face.
 
 ## Where faces appear
 
-- **The header**, beside the name of the sound you’re playing, at every
-  level: the face of what the keys play. A sound you open flies into it, or
+- **The header**, beside the name of the sound you’re playing, wherever you
+  are: the face of what the keys play. A sound you open flies into it, or
   into Perform’s well, from its row or card, and it shows the new face as
   that one lands.
 - **[The bank](./bank.md)**, on every row, in a column left of the row’s two
@@ -110,8 +110,8 @@ this moment is drawn over it and fades like phosphor. When the sound stops,
 it fades and is gone, and the face is as it was.
 
 It happens wherever the face of what you’re playing is, at that face’s own
-size: Perform’s well, the face at **OUT** in Patch, the face flying between
-the levels, the Evolve card whose **PLAY** you pressed, the sound’s mark on
+size: Perform’s well, the face at **OUT** in Patch, the face flying from
+place to place, the Evolve card whose **PLAY** you pressed, the sound’s mark on
 Taste’s map and its ring on Learning’s, and the whole screen in stage mode.
 A small face, like a mark on the map, only brightens its outline.
 

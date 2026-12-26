@@ -4,12 +4,12 @@
 liking rises on the map, how its guesses have scored, your taste as JSON, and
 the math behind all of it.</p>
 
-Learning only shows; nothing here changes the model, except a style’s name.
-It is [the level](../levels.md) above [Taste](./taste.md), out at the top,
-for when you want to see inside.
+Learning is for looking: nothing here changes the model, except a style’s name.
+It is the other half of [Taste](./taste.md), [zoomed out](../levels.md) past the
+map, for when you want to see inside.
 
-1. Make a few picks in [Evolve](./evolve.md). Learning fills in once the model
-   first fits: at the sixth pick, or right after the warm start.
+1. Make a few picks in [Evolve](./evolve.md). The panels here fill in once the
+   model first fits: at the sixth pick, or right after the warm start.
 2. Go to **Learning**: **Taste** in the bar, then **Learning** on the switch, or
    <kbd>⌥3</kbd> twice.
 3. Choose a style, read what it weighs, and name it.
@@ -23,7 +23,7 @@ a phone on its side) show one of its panels at a time, **where liking rises**
 (the map, first), **what it weighs** (a list that scrolls, its foot fading
 while there is more below) and **its forecasts**, with **COPY AS JSON** and
 **THE MATH** under them. The panel keeps room to be read, and on a small
-phone, or one on its side with the browser's bars showing, the level scrolls
+phone, or one on its side with the browser's bars showing, Learning scrolls
 to the rest. Before the first fit, on a
 phone held upright, what it weighs and its forecasts each have one line to
 say, and the map fills the room under it where the screen has the height for
@@ -169,8 +169,8 @@ The [reference](../../reference/taste/utility.html) goes further.
 
 ## In ⌘K
 
-At Learning, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
-LEVEL: *Replay what it weighs* (<kbd>R</kbd>), *Copy as JSON*, and *The
+In Learning, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
+PLACE: *Replay what it weighs* (<kbd>R</kbd>), *Copy as JSON*, and *The
 math* (it says *open* while the math is open).
 
 ## What to try next

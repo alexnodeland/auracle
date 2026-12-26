@@ -2,18 +2,18 @@
 
 - **Press ⌘K (Ctrl K off a Mac), or Find or do anything in the menu bar,
   and one list opens with everything the instrument can do and every sound
-  it holds.** Type part of what you want (a sound's name, a level, *octave*,
-  *download*), choose with the arrows, and press Enter. What the level
-  you're at does comes first, then what works anywhere (the levels, the
+  it holds.** Type part of what you want (a sound's name, a place, *octave*,
+  *download*), choose with the arrows, and press Enter. What the place
+  you're at does comes first, then what works anywhere (the places, the
   keys bar and every setting in KEYS ⋯, your files and your taste, booth
   mode, the films), then the sounds, each with its face. Each command shows
   the key that does the same, so the list teaches the keys as you go. A
-  sound you choose is in your hands at the level you're at
+  sound you choose is in your hands where you are
   (`cmdk.spec.js`, #132).
 - **? anywhere but over one of Perform's controls opens the same list.**
   Over a control, ? still shows what that control does (`cmdk.spec.js`,
   #132).
-- **The guide has a page for the levels:** *One space*, on how Perform,
+- **The guide has a page for the places:** *One space*, on how Perform,
   Patch, Evolve, Taste and Learning fit together, how to move between them,
   the model view, and ⌘K (#132).
 
@@ -25,5 +25,5 @@
   analyzer…, Re-run the three-pick warm start, Reset your taste…, Show
   measurements, Booth mode, New visitor and Watch the films. The ? card's
   key map lives in the guide's keyboard page, which *Keys and gestures* in
-  the list opens, and its link to a level's film is *Watch Perform in
+  the list opens, and its link to a place's film is *Watch Perform in
   depth* (and the others) once that film is out (#132).

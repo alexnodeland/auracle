@@ -19,7 +19,7 @@ bank’s three tabs are a tab list, one stop, whose <kbd>←</kbd> and
 <kbd>→</kbd> show the next bank as they move; **Find a sound** and the
 walkthrough’s **?** are a stop each between the tabs and the list.
 
-**The levels.** <kbd>⌥↑</kbd> and <kbd>⌥↓</kbd> zoom out and in,
+**The places.** <kbd>⌥↑</kbd> and <kbd>⌥↓</kbd> zoom out and in,
 <kbd>⌥←</kbd> and <kbd>⌥→</kbd> go along the bar, and <kbd>⌥1</kbd>,
 <kbd>⌥2</kbd> and <kbd>⌥3</kbd> go to Perform, Evolve and Taste, from anywhere
 but a text field or a modal dialog (Alt off Apple platforms; in a text field
@@ -31,7 +31,7 @@ pressed button (`aria-pressed`) is the half you’re at. Both show it by a line
 under the word as well as by a lighter ground, and in a high-contrast theme by
 the system’s highlight. Reached with <kbd>Tab</kbd>, <kbd>←</kbd> and
 <kbd>→</kbd> walk either, <kbd>Home</kbd> and <kbd>End</kbd> go to its ends, and
-the keyboard stays on it. Clicking one moves focus into its level, so Evolve’s
+the keyboard stays on it. Clicking one moves focus to what it opens, so Evolve’s
 <kbd>←</kbd> and <kbd>→</kbd> work at once. A polite live region says the place
 and the half you come to (*Perform, Patch*), so a key is announced where it
 went, and **⋯** at the end of the header opens a sheet with that name as its
@@ -92,7 +92,7 @@ first of them, and in a short well none. **XY** in the well’s corner is a togg
 fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
 The moved bar’s KEEP and BACK leave the tab order while the sound is home.
 The first-steps pill’s step is a status, read once as each new step comes up, and
-its **×** is a button named *Stop showing these* (that level's steps). In Patch,
+its **×** is a button named *Stop showing these* (Perform's steps, or Patch's). In Patch,
 <kbd>Home</kbd> and <kbd>End</kbd> walk to the first and last module only from
 the canvas or with nothing in focus: on **VOL**, in a menu, in the catalog's
 rows or under a dialog they keep their own meaning. **UNDO TO AS OPENED**
@@ -177,9 +177,9 @@ tap another row and they go. They are still there for a screen reader, a
 keyboard and a mouse: focus in the row slides them out as a swipe does. Where
 **MODEL** is a button of its own, its press and hold is the model view under a
 finger; on a phone held upright **The model view** in **⋯** keeps it up. Two
-fingers spread or pinched on the stage zoom between the levels (two that start
-on Patch’s patch move no level); a tap on a place, or on a half, does the
-same. The stage keeps a pinch for the levels, so the browser does not zoom the
+fingers spread or pinched on the stage zoom in and out of the sound (two that
+start on the rack in Patch don’t); a tap on a place, or on a half, takes you
+there too. The stage keeps a pinch for that, so the browser does not zoom the
 page there, by a pinch or by a double tap. A pinch still zooms the page over
 the bank, the header and the keys, and your system’s own zoom works
 everywhere. Small glyphs get an invisible pad for a finger, only on touch
@@ -232,7 +232,7 @@ On a phone held upright:
   **Evolve**, **Taste**, with the bank’s button (three lines) before them and
   the keys’ button (a small keybed) after. A tap goes there, and a tap on the
   one you’re at opens its other half. The halves’ switch is at the top, beside
-  the sound’s name. Nothing at a level is ever under the bar: the level ends
+  the sound’s name. Nothing is ever under the bar: what the place shows ends
   above it.
 - The keys’ button brings the keys up over the bar, which stays where it is,
   so the same spot puts them away: the octave, the volume, **REC** (its dot)
@@ -244,21 +244,21 @@ On a phone held upright:
   MIDI a button among them.
 - The bank rises from the bottom. Pull its handle down, or tap it, to put it
   away.
-- Each level is one screen and stands still, as an app's view does, with
-  the keys up or down: nothing in it scrolls, and what it is for (Perform's
+- Each place, and each half, is one screen and stands still, as an app's view
+  does, with the keys up or down: nothing in it scrolls, and what it is for (Perform's
   controls, Evolve's **PLAY** and **PICK**, the rack, the maps) is in sight.
-  What says again what the bar says (a level's name over it) is left off,
+  What says again what the bar says (the place's name over it) is left off,
   and with the keys up what is for looking at gives its room to what is for
   the hands: Perform's name and well (on a phone under 800 px tall),
-  Evolve's map and the row under the pair, until the keys go down. Where a
-  level holds more than one screen, a row of tabs under its head shows one
+  Evolve's map and the row under the pair, until the keys go down. Where one
+  holds more than a screen, a row of tabs under its head shows one
   part at a time: Perform's **controls** (with the pads) or **under the
   hood**, and Learning's **where liking rises**, **what it weighs** or **its
   forecasts**. A list scrolls, as a phone's own lists do: the bank's, the
   catalog's, the rows under the hood, and what Learning weighs, which fades
   at its foot while there is more below. On a phone smaller than 360 × 640,
-  or with larger text, a level that cannot fit scrolls rather than cutting
-  anything off. No level scrolls sideways; in Patch the line along the well's
+  or with larger text, one that cannot fit scrolls rather than cutting
+  anything off. None scrolls sideways; in Patch the line along the well's
   top does (the model's guess, and the model view's chips), and so does what
   adds up to the belief line.
 - The header is one line: the sound in hand (**▶**, its face with the lamp on
@@ -275,7 +275,7 @@ On a phone held upright:
   and each answers a finger over 44 px. Nothing in it moves as the instrument
   starts, as a job starts or ends, or as a sheet opens, but the end of the
   sound’s name, which makes the room for **Stop**.
-- In the levels, the bank and the keys, every button, tab and field answers a
+- In every place, the bank and the keys, every button, tab and field answers a
   finger over at least 44 px each way, and the next one's middle is as far
   away; a button is drawn smaller than that, 28 to 36 px tall. Two things are
   the exception: what is drawn on the rack at its zoom (a tapped module opens
@@ -298,11 +298,11 @@ width: **KEYS ⋯** lights and says what it is set to under its own name (*arp
 1/8*, *120*). **KEYS ⋯** rises from the keys with its rows two to a line. **⇕
 TALL** leaves them one row there, so Perform's pads above them stay in reach:
 it says *Taller keys need a taller screen*, and keeps the choice for one. Each
-level is one screen there too, Perform and Learning with the same tabs
+place and half is one screen there too, Perform and Learning with the same tabs
 (Learning's beside its title, on all but the smallest). Evolve's cards,
 Taste's map and Learning's panel are never squeezed too short to read or
 press: under 390 px tall (a small phone, or a large one with the browser's
-bars showing) a level scrolls to what does not fit. With the keys up, Evolve's
+bars showing) each scrolls to what does not fit. With the keys up, Evolve's
 map and the row under its pair, and Learning's **COPY AS JSON** and **THE
 MATH** (with neither open), give up their room until the keys go down; both
 are in ⌘K, the first row of **⋯**, meanwhile. On a phone under 600 px wide on
@@ -313,16 +313,16 @@ stage, over the keys, which have a row of their own, and on its side at the
 top. Perform keeps its controls wide enough that each dial's two ends (*dark ·
 bright*) read on one line, its well taking the rest.
 
-A toast is in one place at every level: at the top of the screen, beside
+A toast is in one spot wherever you are: at the top of the screen, beside
 **▶**, in the place of the sound’s name, for four seconds, or seven with an
 undo. The name is back when it goes. It covers no other control, but on a
 phone, for its seconds: held upright it takes the rest of its line, the switch
 and **⋯**, and on its side, where the line holds the places, it stands just
-under the line, over what is at the top of the level (**SHARE**, **KEEP** and
-**BACK** on Perform), and never over Evolve’s **PLAY** and **PICK**. **▶**
+under the line, over what comes first below it (**SHARE**, **KEEP** and
+**BACK** in Perform), and never over Evolve’s **PLAY** and **PICK**. **▶**
 stays in reach beside it, and so does **Stop** while something runs. A press
 on its way to that line as it comes still does what you meant. Its words are
-one or two lines, and a longer one grows down over the top of the level for
+one or two lines, and a longer one grows down over what is under it for
 its seconds.
 
 A toast shows over what is open too (the bank on a phone, what the sound’s name
@@ -383,8 +383,8 @@ glyph on a button (▶, ✓) is sized to its button.
 
 Your browser’s own zoom (<kbd>⌘+</kbd> and <kbd>⌘−</kbd>; Ctrl + and Ctrl −
 off a Mac) scales the whole page. Over the stage, <kbd>Ctrl</kbd> and the
-wheel and a pinch don’t: they move between the levels there, and zoom the
-patch in Patch.
+wheel and a pinch don’t: they zoom in and out of the sound there, and zoom the
+rack in Patch.
 
 ## Motion
 
@@ -395,13 +395,13 @@ cable whose modulator doesn’t repeat, or that joins modulators at different
 rates, holds still too. With your system’s reduced motion setting on, none of
 them pulse.
 
-Moving between the levels, the level you leave fades and the one you reach
+As you move, the place you leave fades and the one you reach
 comes in from the other side while the face of the sound you’re playing
 travels between them, for about two thirds of a second.
 
 Auracle follows your system’s reduced-motion setting, and follows it live if
 you change it with the app open. With it on, the cable pulses, glows, and
-transitions stop; a move between the levels is instant, with no face
+transitions stop; a move from place to place is instant, with no face
 traveling, and the bar doesn’t nod; the rack jumps to a new layout or
 view instead of gliding, and the bank’s rows jump to the model view’s order
 rather than glide; a card waiting for its sound stops sweeping; and nothing
@@ -418,7 +418,7 @@ than every frame. The guide and the reference follow the setting too.
 - **The taste map is mostly visual.** Its sounds can be walked with the arrow
   keys, each card says the sound’s name and the model’s guess, and a pick is
   announced (*You picked Glass Pad over Soft Wash. Every rating moved.*).
-  Learning’s weights carry the model’s leans as named qualities, each row
+  In Learning, its weights carry the model’s leans as named qualities, each row
   read with its weight and whether it is still a guess. The map’s spatial
   reading has no other form.
 - **Screen-reader support is deepest where it was tested.** The bank and the

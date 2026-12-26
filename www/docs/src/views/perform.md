@@ -11,7 +11,7 @@ ask you a question.</p>
 playing it: you reach for *brighter*, not for a filter’s cutoff, and the
 instrument works out which of this patch’s knobs make it brighter. It plays
 the sound already under your fingers, and the keybed below is the same one
-every level shares. It is the middle of [the levels](../levels.md), where the
+every place shares. It is in the middle of [one space](../levels.md), where the
 app opens: zoom out (<kbd>⌥↑</kbd>) to Taste, in (<kbd>⌥↓</kbd>) to Patch, or go
 along the bar (<kbd>⌥→</kbd>) to Evolve.
 
@@ -41,7 +41,7 @@ controls reach (every one amber), the pill leaves that step out, pip and all,
 and asks for it again on a sound one of them turns. When the steps it shows
 are done, it says what the loop was (*That is the loop. Every offer you hear,
 then take or pass, teaches it what you like.*) and goes; where you did the
-last one on another level, it says so when you are back. It says that only
+last one somewhere else, it says so when you are back. It says that only
 once, so a turn it comes back for later just ticks off. Its **×** stops it
 showing. The pill steps aside for the model view’s tag, where none of
 Perform’s lines has room for it (on a small phone, or scrolled past them in a
@@ -414,7 +414,7 @@ after your hand rests, it is measured again, and the last figure stays,
 dimmed, under *measuring…* until the new one is drawn. A control placed from
 the palette and asked about before it has been measured says so, and answers
 once it has. <kbd>Esc</kbd>, the ×, a click
-elsewhere, another level, or booth mode's attract puts it away. **HEAR IT**
+elsewhere, a move to another place, or booth mode's attract puts it away. **HEAR IT**
 plays the long-press sweep. <kbd>Space</kbd> still plays the sound while it
 is open, after a click on one of its buttons too, and <kbd>?</kbd>
 answers for the control under the pointer, or one you reached with the
@@ -422,7 +422,7 @@ keyboard; a control you just turned with the mouse, once the pointer has
 left it, is not asked again, and <kbd>?</kbd> opens [⌘K’s
 list](../levels.md#k-find-anything) instead. In ⌘K, *What does BRIGHT do?*
 opens BRIGHT’s answer while BRIGHT is on the panel, and *Learn: what a filter
-does* opens the lesson below from any level.
+does* opens the lesson below from anywhere.
 
 ### Learn: what a filter does
 
@@ -857,7 +857,7 @@ until you leave. A refusal said while it is on (*Nothing to undo here*) shows
 over the stage, and in its line at the bottom for a few seconds.
 
 In Perform, <kbd>⇧F</kbd> takes the place of F’s accent (Shift with a note key
-plays it harder). F on its own is still a note, and at every other level
+plays it harder). F on its own is still a note, and everywhere else
 <kbd>⇧F</kbd> is the accented F it always was.
 
 ## Nothing opens a dialog
@@ -871,8 +871,8 @@ on filters, and <kbd>Esc</kbd> closes each.
 
 ## In ⌘K
 
-At Perform, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
-LEVEL: the pads and the buttons, each with its key. *Offer: grow a variant
+In Perform, [⌘K’s list](../levels.md#k-find-anything) starts with THIS
+PLACE: the pads and the buttons, each with its key. *Offer: grow a variant
 into B* (<kbd>N</kbd>), *Take the offer in B* (<kbd>⇧↵</kbd>), *Pass on the
 offer in B*, and once the sound has moved *Keep: make the sound home*
 (<kbd>↵</kbd>) and *Back: glide back to the last sound you kept*

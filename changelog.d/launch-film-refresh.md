@@ -12,5 +12,5 @@
   guess closing in on your sound as you pick, new patches growing toward
   it, and what BRIGHT and WANDER reach. The map says it is an illustration.
 - **It sounds like the instrument.** The bed plays in the films' own key
-  and room from the first frame, the narration names the levels it shows,
+  and room from the first frame, the narration names the places it shows,
   and three times the narrator stops and you hear the instrument alone.

@@ -6,8 +6,8 @@ properly, change it, and aim the next breeding at it.</p>
 
 <!-- film:view-patch --><!-- /film:view-patch -->
 
-Patch is [the level](../levels.md) zoomed in from Perform (**Patch** on
-Perform’s switch, <kbd>⌥↓</kbd>, or <kbd>⌥1</kbd> once more): it shows the sound
+Patch is Perform’s other half, [zoomed in](../levels.md) (**Patch** on
+the switch, <kbd>⌥↓</kbd>, or <kbd>⌥1</kbd> once more): it shows the sound
 you’re playing as its patch, every knob at its true position, on a rounded
 canvas: the well. Sound flows left to right, from the sources to the amp, out
 through **OUT** into the sound’s [face](../faces.md). It runs live the whole
@@ -22,8 +22,8 @@ it.</figcaption>
 
 ## Open a sound and change it
 
-1. At Patch, click a row in the [bank](../bank.md). It opens here as the sound
-   you’re playing (a row opens its sound at whichever level you’re at).
+1. In Patch, click a row in the [bank](../bank.md). It opens here as the sound
+   you’re playing (a row opens its sound wherever you are).
 2. Play it from the keybed. Hold a chord, or run the arpeggiator.
 3. Drag a knob, and hear it change.
 4. Press **KEEP AS NEW** in the edit bar to add your edit to the pool as a new
@@ -35,11 +35,11 @@ You can also open a sound with **↓ PATCH** on either side of a pair in
 
 ## The head
 
-**The cap:** *Patch · BASS*. The family shows only where the engine has one: a
+**The cap:** *PATCH · BASS*. The family shows only where the engine has one: a
 preset's category, as it was made. A bred or edited sound has none, and a
-patch started from nothing says *Patch · FROM NOTHING*.
+patch started from nothing says *PATCH · FROM NOTHING*.
 
-**The name,** at the level's size, *(edited)* once you have changed it (on a
+**The name,** large, *(edited)* once you have changed it (on a
 phone on its side the edit bar beside it says that alone).
 
 **The subtitle** counts what the rack is made of: *4 modules · 1 modulator, in
@@ -145,9 +145,8 @@ again to take that back. Space plays the same phrase from Perform and Evolve,
 and waits the same way: *▶ waiting for the edit…* stands in for the name in
 the header until it lands (on a phone, the ring alone). While you play, what you hear is drawn over the
 face, and fades when the sound stops ([while you play
-it](../faces.md#while-you-play-it)). Coming to Patch from another level, the
-face flies here from where that level drew it (or fades in, from a level that
-doesn’t draw it). A sound opened from the bank while you’re here flies from
+it](../faces.md#while-you-play-it)). As you come to Patch, the
+face flies here from where it was drawn (or fades in, where it wasn’t). A sound opened from the bank while you’re here flies from
 its row to the sound in hand in the header, and OUT shows its face once
 the rack is that patch.
 
@@ -468,7 +467,7 @@ short structural summary to the subtitle, and all three budget ceilings
 ## A patch from nothing
 
 **NEW PATCH** empties the sound you're playing down to its amp envelope: the
-cap reads *Patch · FROM NOTHING*, the name *New patch*, the subtitle *0 modules
+cap reads *PATCH · FROM NOTHING*, the name *New patch*, the subtitle *0 modules
 · nothing to hear yet*, and the well holds one [empty
 socket](../rack.md#empty-sockets) before `ENV / OUT`. The catalog opens beside
 it. Then:
@@ -488,7 +487,7 @@ also ends it.
 
 ## In ⌘K
 
-At Patch, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL,
+In Patch, [⌘K’s list](../levels.md#k-find-anything) starts with THIS PLACE,
 each with its key where it has one: *Add a module* (<kbd>/</kbd>), *How the
 catalog works* (its walkthrough), *How to read this patch*, *⚡ Evolve from this* and the three locks of its ▾ (*Lock
 knobs*, *Lock wiring*, *Clear locks*), *Keep as new* and *Undo to as opened*

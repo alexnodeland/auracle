@@ -1,7 +1,7 @@
 ### Fixed: buttons answer one hand while the other holds a key
 
 - **Press any button while you hold a note.** On a phone or a tablet, a finger
-  on a key made most other buttons go dead: the octave, the levels, a sound's
+  on a key made most other buttons go dead: the octave, the places, a sound's
   **PICK**, a module's **⋯**. (**OFFER**, **TAKE** and Perform's other pads
   always answered.) Now each answers a second finger at once, and the note
   you're holding goes on. A finger that rests on a button for more than a

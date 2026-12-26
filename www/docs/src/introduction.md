@@ -17,7 +17,7 @@ Auracle is a modular synthesizer you play in the browser. Pick between two
 sounds, and it learns what you like, breeds new sounds toward it, and shows you
 what it learned. Every sound is a patch you can open and change.
 
-This guide is for playing it: each page is one level or one task, and says what
+This guide is for playing it: each page is one part of it or one task, and says what
 to do and what you’ll see. The [reference](../reference/) is for how it works,
 with the math.
 
@@ -47,19 +47,19 @@ you can turn, rewire, and lock, live while you edit it.</figcaption>
 - **What you play is what it heard.** The patch you play live is the same one
   that was bred, checked, and measured.
 
-## The five levels
+## Three places
 
-The instrument is [one space](./levels.md) around the sound you’re playing:
-zoom out to see it among every sound, in to see what it is made of, and step
-beside it to breed.
+The instrument is [one space](./levels.md) around the sound you’re playing,
+with three places in it: Perform, Evolve and Taste. Zoom out to see the sound
+among every sound, in to see what it is made of, and step beside it to breed.
 
-| Level | Shows | What you do there |
+| Place | Shows | What you do there |
 |---|---|---|
-| **Learning** | How it learns | Read what it weighs, how its guesses have scored, and name your styles |
-| **Taste** | The sound among all sounds | See your pool on a map, and how each pick moved what it guesses you’d like |
 | **Perform** | The sound | Play it with controls named for what you hear, let it wander, and hear offers |
-| **Patch** | The patch | Hear it, play it, turn its knobs, rewire it, and lock what you like |
+| **Patch,** Perform’s other half | The patch | Hear it, play it, turn its knobs, rewire it, and lock what you like |
 | **Evolve** | The question | Pick the one of two sounds you’d reach for, and breed |
+| **Taste** | The sound among all sounds | See your pool on a map, and how each pick moved what it guesses you’d like |
+| **Learning,** Taste’s other half | How it learns | Read what it weighs, how its guesses have scored, and name your styles |
 
 Perform is where you play, Evolve is where you teach, and Patch is where you
 open the sound up. Taste and Learning are where you see whether it’s learning.
@@ -80,9 +80,9 @@ to end, but:
   useful generations come after a dozen or two, and sure ones later. From
   nothing it would take hundreds, which is why the [warm
   start](./teaching.md#the-warm-start) exists.
-- **It says when it doesn’t know.** Learning counts toward 20 guesses before
-  it grades the model, and then, early on, says *not beating a coin flip yet*.
-  That is the grading working.
+- **It says when it doesn’t know.** Its forecasts, in Learning, count toward 20
+  guesses before they grade the model, and then, early on, say *not beating a
+  coin flip yet*. That is the grading working.
 - **The saved format may change between versions.** Your session lives in your
   browser and older ones are upgraded, but [download anything you care
   about](./your-data.md#download-and-open).

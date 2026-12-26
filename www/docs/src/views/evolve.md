@@ -6,7 +6,7 @@ EVOLVE POOL grows new sounds toward your picks.</p>
 
 <!-- film:view-evolve --><!-- /film:view-evolve -->
 
-Evolve is [the level](../levels.md) beside Perform, and the middle place in the
+Evolve is [the place](../levels.md) beside Perform, in the middle of the
 bar: **Evolve**, or <kbd>⌥2</kbd>, goes there from anywhere. Zooming from it is
 measured from Perform: <kbd>⌥↑</kbd> goes to Taste, <kbd>⌥↓</kbd> to Patch.
 
@@ -46,19 +46,19 @@ counts, unless a generation ended in the moment the pair went up
 ([below](#breed-a-generation)).
 
 <kbd>⌘Z</kbd> in Evolve only ever takes back a pick or a cut. With none to
-take back it says *Nothing to undo here. Patch edits undo in Patch.*
+take back it says *Nothing to undo here. Edits undo in Patch.*
 
 ## What you see
 
 On a phone the head is the pips and the teaching line (the bar along the
-bottom names the level, and the line asks the question), the small map runs
+bottom names the place, and the line asks the question), the small map runs
 the screen's width under it, and each card keeps its **PLAY** and **PICK**
-under its name. The level is one screen that stands still, and the two faces
+under its name. Evolve is one screen that stands still, and the two faces
 take what the words, the map and the foot leave, so **PLAY** and **PICK** are
 in sight. On a phone on its side under about 370 px tall (a small one, or a
 large one with the browser's bars showing) the faces keep a height of their
 own instead, and on one under about 330 px the foot's last line is a scroll
-away. **CIRCUIT** and **Patch** are a row of their own at the top of each
+away. **⇄ CIRCUIT** and **↓ PATCH** are a row of their own at the top of each
 card's well, over the face rather than on it, and the foot reads one line
 each: **ANOTHER PAIR** beside **EVOLVE POOL**, how the pair was dealt, then
 what each generation did. On a phone on its side what the model guessed comes
@@ -126,7 +126,7 @@ the model refits while the pair is up, the card’s guess is asked again.
 window has the width, *◇ random pair · a fair test* says that every pair is
 dealt at random from the pool. The model doesn’t choose what you hear, so
 every pick is a fair test of its guess.
-[its forecasts in Learning](./learning.md#its-forecasts) are graded on them all.
+[Its forecasts in Learning](./learning.md#its-forecasts) are graded on them all.
 
 **EVOLVE POOL**, at the right under the cards, with **WHAT EACH GENERATION
 DID** under it. It’s the next section. Until your picks have taught the model
@@ -218,7 +218,7 @@ says each walk as it comes back, and what came of it: **WALK 3 OF 10**
 *joined the pool*, *rated below the pool*, *already in the pool*, *came back
 unchanged*, or *couldn’t start* (under the count on a phone). It keeps one
 size from the press to the generation’s end. The job slot in the header
-shows it at every level: the walks with the time left (*⚡ breeding 3/10 ·
+shows it wherever you are: the walks with the time left (*⚡ breeding 3/10 ·
 about 40 s*) and **Stop**, *⚡ 3/10* and **Stop** where the header has less
 room, or on a phone held upright ⚡ and **Stop**, where a tap on the sound’s
 name shows the words.
@@ -353,7 +353,7 @@ put a new sound in the pool.*).
 
 ## In ⌘K
 
-At Evolve, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL,
+In Evolve, [⌘K’s list](../levels.md#k-find-anything) starts with THIS PLACE,
 each with its key: *Play A* (<kbd>1</kbd>) and *Play B* (<kbd>2</kbd>), *Pick
 A* (<kbd>←</kbd>) and *Pick B* (<kbd>→</kbd>) while a pair is dealt,
 *Another pair* (<kbd>N</kbd>), *Evolve pool: breed a generation from the

@@ -6,7 +6,7 @@ output, in the structural design's order, scores each by the posterior's
 draws of what it adds, and leads with the one whose lower bound is
 highest.</p>
 
-Patch starts from nothing and grows a module at a time. The guess is the
+In Patch a sound can start from nothing and grow a module at a time. The guess is the
 model's answer to "what next?": GUESS · FILTER at the output, with its reason
 in the model's italic. It lives in `auracle_session::guess` and reaches the
 browser as `guess_plan`, `guess_rank`, `guess_skip` and `guess_take` on

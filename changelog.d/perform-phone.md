@@ -100,6 +100,6 @@
   BRIGHT's dial; and Evolve's *◇ random pair · a fair test* breaks after
   its dot, never before it.
 - **The first steps' last line waits for you.** When the last of Perform's
-  first steps was done on another level (going to **Taste**, or holding the
+  first steps was done somewhere else (going to **Taste**, or holding the
   model view there), *That is the loop…* came and went while you were away,
   or was never said. It now waits until you are back in Perform.

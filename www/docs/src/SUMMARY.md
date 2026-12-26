@@ -9,7 +9,7 @@
 
 # The instrument
 
-- [One space: the levels](./levels.md)
+- [One space: three places](./levels.md)
 - [Perform](./views/perform.md)
 - [Patch](./views/play.md)
 - [Evolve](./views/evolve.md)

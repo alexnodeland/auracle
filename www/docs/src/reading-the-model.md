@@ -110,8 +110,8 @@ Two things follow:
 
 ## The model view
 
-Hold <kbd>⌥</kbd> (Alt off Apple platforms) for a moment, at any level, and
-what the model believes comes up over it; let go and it goes. To keep it up,
+Hold <kbd>⌥</kbd> (Alt off Apple platforms) for a moment, anywhere, and
+what the model believes comes up over what you see; let go and it goes. To keep it up,
 choose **The model view** in the header’s **⋯**; on a tablet, or a phone on
 its side, press and hold **MODEL** beside it for a look, or tap it to keep the
 view. It is up until you choose or tap it again, or press <kbd>Esc</kbd> with
@@ -122,7 +122,7 @@ a reload. Its light is lit while the view is up, and a tag says what it is
 reading from: *what it believes, from 18 picks*, or *still guessing · 4 more
 picks and it fits* before its first fit. The tag covers no control, word or
 picture. It stands in the header where there’s room; elsewhere it takes the
-place of the level’s own line (Evolve’s *Play both. Pick the one you’d reach
+place of the line already there (Evolve’s *Play both. Pick the one you’d reach
 for.*, Taste’s *From 18 picks.*), and the line is back when the view goes, or,
 with the view tapped on, once the tag has said its words. Where a phone has no
 room for all of them it leaves out the stars and the cuts, which Taste’s line
@@ -136,15 +136,15 @@ the smallest phone on its side, and on Perform on a phone on its side with the
 keys up, when the pill can’t make way, or is gone. The light on **⋯** (or on
 **MODEL**, where that is a button of its own) still says the view is up, and a
 screen reader still reads the tag. A key pressed while you hold <kbd>⌥</kbd>
-(a level key such as <kbd>⌥↑</kbd>) is that key, and the view doesn’t come up;
+(<kbd>⌥↑</kbd>, say) is that key, and the view doesn’t come up;
 in a text field or under a dialog <kbd>⌥</kbd> is left alone.
 
 It shows only what the engine has:
 
 - **The bank:** each row’s guess, a percentage and a bar (below), and the pool
   in the order the model rates it, which the rows glide into and back out of.
-- **Taste:** the halos, and the map’s Taste side, as if you had switched the
-  toggle; dashed rings before the first fit, when there is no rating to draw.
+- **Taste:** the halos, and the map colored by taste, as if you had switched it
+  yourself; dashed rings before the first fit, when there is no rating to draw.
 - **Evolve:** its guess for the pair on the table before you pick, on the card
   it favours (*it guesses this · 62% · leaning*), and each card’s
   [style](#styles-are-leanings-not-genres). The guess is the same one the line

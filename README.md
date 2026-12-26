@@ -225,7 +225,7 @@ it keeps what you teach it, across sessions, and breeds toward it.
 
 | | Where | What's there |
 | :-: | --- | --- |
-| 📖 | **[The guide](https://auracle.alexnodeland.com/docs/)** | Playing it. The five levels, teaching it your taste, reading what it learned, the key map, accessibility, and troubleshooting. Start at [your first session](https://auracle.alexnodeland.com/docs/getting-started/first-session.html). |
+| 📖 | **[The guide](https://auracle.alexnodeland.com/docs/)** | Playing it. The three places, teaching it your taste, reading what it learned, the key map, accessibility, and troubleshooting. Start at [your first session](https://auracle.alexnodeland.com/docs/getting-started/first-session.html). |
 | 🧮 | **[The reference](https://auracle.alexnodeland.com/reference/)** | How it works, with the math. The grammar, the audition, the features, the taste model, the search, and the safety layers, with the [design decisions](https://auracle.alexnodeland.com/reference/design/decisions.html) and [rustdoc for every crate](https://auracle.alexnodeland.com/reference/api/auracle_session/index.html). |
 | 🗂️ | **[`docs/`](./docs/README.md)** | For contributors. Architecture notes, decisions (ADRs), proposals, plans, and runbooks. |
 
@@ -267,7 +267,7 @@ flowchart LR
 | `auracle-taste` | The max-of-experts utility, three likelihoods, recency weighting, the MCMC posterior, label alignment, and portable profiles |
 | `auracle-session` | The two-loop engine: the pool, dealing pairs (at random by default; BALD selectable), locked refinement, taste-tilted proposals, and session persistence |
 | `auracle-wasm` | `WasmEngine` (the worker's engine) and `LivePoly` (the worklet's instrument) |
-| `apps/web` | The instrument: Perform, Patch, Evolve, Taste and Learning as levels of one space, the bank, the keyboard dock, and MIDI |
+| `apps/web` | The instrument: Perform (with Patch), Evolve and Taste (with Learning) as three places in one space, the bank, the keyboard dock, and MIDI |
 
 Auracle builds on [`quiver-dsp`](https://crates.io/crates/quiver-dsp)
 (patch-graph DSP), [`fugue-ppl`](https://crates.io/crates/fugue-ppl), and

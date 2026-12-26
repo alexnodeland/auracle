@@ -7,26 +7,26 @@ The keys below use the Mac’s ⌘ and ⌥. On Windows and Linux, use Ctrl where
 you see ⌘ and Alt where you see ⌥: <kbd>⌘Z</kbd> is Ctrl Z and <kbd>⌥↑</kbd>
 is Alt ↑, and the app shows them that way there.
 
-## The levels
+## The places
 
-Perform, Patch, Evolve, Taste and Learning are levels of one space around the
-sound you’re playing: Taste is zoomed out (the sound among all sounds),
-Patch zoomed in (what it is made of), Learning past Taste, and Evolve beside
-Perform. A bar of three places, **Perform**, **Evolve** and **Taste**, shows
-where you are, and a click on one goes there; a switch beside it holds the two
-halves of Perform (**Controls**, **Patch**) and of Taste (**Map**,
-**Learning**). The app opens at Perform, or at the level you were at last time.
+Perform, Evolve and Taste are three places in one space around the sound you’re
+playing. The bar with their names shows where you are, and a click on one goes
+there; a switch beside it holds the two halves of Perform (**Controls**,
+**Patch**) and of Taste (**Map**, **Learning**). Zoomed out is Taste (the sound
+among all sounds), and past it Learning; zoomed in is Patch (what the sound is
+made of); and Evolve is beside Perform. The app opens at Perform, or where you
+were last time.
 
 | | |
 |---|---|
 | <kbd>⌥↑</kbd> / <kbd>⌥↓</kbd> | Zoom out / in: Patch, Perform, Taste, Learning. From Evolve, out goes to Taste and in to Patch. At either end the bar nods and nothing else moves |
 | <kbd>⌥←</kbd> / <kbd>⌥→</kbd> | The place to the left / right in the bar: Perform, Evolve, Taste, each at its first half |
 | <kbd>⌥1</kbd>, <kbd>⌥2</kbd>, <kbd>⌥3</kbd> | Perform, Evolve, Taste, from anywhere. Pressed where you are, <kbd>⌥1</kbd> changes between Perform and Patch and <kbd>⌥3</kbd> between Taste and Learning; <kbd>⌥2</kbd> does nothing more |
-| <kbd>⌥</kbd> and the wheel | Zoom: up in, down out, one level a turn, anywhere on the stage (over Patch's patch too). Over a list or a panel that can still scroll that way, such as Patch's catalog, they scroll it instead, and the model view stays up |
-| <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over Patch's patch, where they zoom the patch itself |
-| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on Patch's patch move no level |
+| <kbd>⌥</kbd> and the wheel | Zoom: up in, down out, one step a turn, anywhere on the stage (over the rack in Patch too). Over a list or a panel that can still scroll that way, such as Patch's catalog, they scroll it instead, and the model view stays up |
+| <kbd>Ctrl</kbd> and the wheel, or a trackpad's pinch | Zoom the same way, except over the rack in Patch, which they zoom instead |
+| Two fingers on a touch screen | Spread to zoom in, pinch to zoom out. Two that start on the rack in Patch don't move you |
 | A click or a tap on a place | The same as its key. The bar is at the foot of a window held upright |
-| Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over the level you’re at. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, at every level) |
+| Hold <kbd>⌥</kbd> | [The model view](./reading-the-model.md#the-model-view) while you hold it: what the model believes, over what you see. **The model view** in the header’s **⋯** keeps it up, across a reload too, and so does a tap on **MODEL** beside it on a tablet or a phone on its side; <kbd>Esc</kbd> ends it once nothing nearer is open (a press closes the nearest thing first, wherever you are) |
 
 They work with a knob or a list focused. A held <kbd>⌥</kbd> shows the model
 view after a moment; a key pressed while it is down (<kbd>⌥↑</kbd>, say) is
@@ -36,17 +36,17 @@ Alt ← is the browser’s Back, so it can leave the page from a field (elsewher
 the app takes it). With a modal dialog up (the warm start, ⌘K’s list, stage
 mode, a lesson) they do nothing; a panel that leaves the page usable (MIDI,
 **KEYS ⋯**, the scope’s settings, Compare) doesn’t stop them. Clicking a place
-or a half puts the keyboard in that level. If you reach the bar or the switch
+or a half puts the keyboard there. If you reach the bar or the switch
 with <kbd>Tab</kbd>, <kbd>←</kbd> and <kbd>→</kbd> walk it, and <kbd>Home</kbd>
 and <kbd>End</kbd> go to its ends.
 
-A move carries the face of the sound you’re playing from where one level
-draws it to where the next does: Perform’s well, the face at **OUT** in
+A move carries the face of the sound you’re playing from where it was
+drawn to where it is drawn next: Perform’s well, the face at **OUT** in
 Patch, its mark on Taste’s map, its ring on Learning’s, and the card in
-Evolve that holds it, if one does. Where a level doesn’t draw it (an edited
+Evolve that holds it, if one does. Where it isn’t drawn (an edited
 sound has no mark on the map), the face fades instead of flying, and while
 the sound is still on its way to you (just opened, or an edit not yet
-rendered) one level simply fades into the next. With reduced motion set on
+rendered) where you were fades into where you’re going. With reduced motion set on
 your system every move is instant.
 
 ## Notes
@@ -83,7 +83,7 @@ you choose, unless you are stepping through them with the arrow keys.
 | <kbd>[</kbd> / <kbd>]</kbd> | Step through the bank |
 | <kbd>1</kbd>–<kbd>5</kbd> | Rate the sound you’re on |
 | <kbd>m</kbd> | Save the sound you’re on |
-| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, at any level. Otherwise, in Patch, undo an edit; elsewhere it changes nothing and says *Nothing to undo here. Patch edits undo in Patch.* |
+| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, wherever you are. Otherwise, in Patch, undo an edit; elsewhere it changes nothing and says *Nothing to undo here. Edits undo in Patch.* |
 | <kbd>⇧⌘Z</kbd> | In Patch, redo an edit |
 | <kbd>⌘K</kbd> | [The one list](./levels.md#k-find-anything): every command, with its key, and every sound, found by typing. <kbd>⌘K</kbd> again or <kbd>Esc</kbd> closes it |
 | <kbd>?</kbd> | What the Perform control under the pointer, or in focus, does (its figure); anywhere else, ⌘K’s list |
@@ -100,7 +100,7 @@ you choose, unless you are stepping through them with the arrow keys.
 | <kbd>Esc</kbd>, or <kbd>⌘K</kbd> | Close it, with the focus back where it was |
 
 Everything else you press while it is open goes into its field: no note
-plays and no level moves. [One space](./levels.md#k-find-anything) says what
+plays, and you stay where you are. [One space](./levels.md#k-find-anything) says what
 it lists.
 
 ## In Evolve
@@ -108,7 +108,7 @@ it lists.
 | | |
 |---|---|
 | <kbd>1</kbd> / <kbd>2</kbd> | Hear A / B |
-| <kbd>←</kbd> / <kbd>→</kbd> | Pick A / B, from the moment you click Evolve’s stop in the levels |
+| <kbd>←</kbd> / <kbd>→</kbd> | Pick A / B, from the moment you click Evolve in the bar |
 | <kbd>n</kbd> | Another pair: N means next, as it does in Perform |
 | <kbd>⌘Z</kbd> | Take back your last pick, the sixth included, within seven seconds |
 
@@ -223,7 +223,7 @@ The pads’ keys, printed on each pad:
 | <kbd>⇧↵</kbd> | **TAKE** the offer in B. Not from a focused button, link or drop-down, where Enter is theirs |
 | <kbd>↵</kbd> | **KEEP**: make the sound home, once it has moved. Only with nothing focused: a control you reached with <kbd>Tab</kbd> keeps its own Enter. A turn with the mouse or a finger leaves nothing focused, so ↵ keeps straight after it |
 | <kbd>⇧⌫</kbd> | **BACK**: glide back to the last sound you kept, once it has moved |
-| <kbd>⇧F</kbd> | Stage mode: the sound you’re playing on the whole screen. <kbd>⇧F</kbd> again or <kbd>Esc</kbd> leaves. It takes the place of F’s accent here; <kbd>F</kbd> on its own is still a note, and at every other level <kbd>⇧F</kbd> is the accented F |
+| <kbd>⇧F</kbd> | Stage mode: the sound you’re playing on the whole screen. <kbd>⇧F</kbd> again or <kbd>Esc</kbd> leaves. It takes the place of F’s accent here; <kbd>F</kbd> on its own is still a note, and everywhere else <kbd>⇧F</kbd> is the accented F |
 
 None of them acts while you type in a field, while a dialog is open (the
 warm start, ⌘K’s list, stage mode, a lesson), or with <kbd>⌘</kbd>,
@@ -315,7 +315,7 @@ way.
 
 A sound’s controls have to be measured before they turn anything. Moving a
 mapped knob measures the sound you’re playing if Perform hasn’t already, so the
-knobs work from any level.
+knobs work from anywhere.
 
 ### Endless encoders
 
@@ -434,7 +434,7 @@ them (beside **⇕ TALL**).
 ## On a touch screen
 
 Hold a chord with one hand and press buttons with the other: the octave, a
-level, **OFFER**, a **PICK**. The notes go on.
+place, **OFFER**, a **PICK**. The notes go on.
 
 What a key does, a finger does like this:
 

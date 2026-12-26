@@ -1,6 +1,6 @@
 # The bank
 
-<p class="lede">The bank, on the left of every level, holds your sounds in
+<p class="lede">The bank, on the left wherever you are, holds your sounds in
 three tabs. This page is about finding a sound, keeping it, seeing where a
 bred sound came from, what the model thinks of each, and knowing which sounds
 a generation may replace.</p>
@@ -33,7 +33,7 @@ The **?** at the end of the find row walks you through the three tabs and
 what a generation is, starting at the tab you’re on.
 
 On a window under 1000 px wide the bank is not on the left: the button of
-three lines, at the start of the header, opens it as a sheet over the level (from the left, or
+three lines, at the start of the header, opens it as a sheet (from the left, or
 on a phone held upright from the bottom). A sound chosen in it opens and the
 sheet goes; a row's **▶**, **★**, save and cut leave it up. A tap beside it,
 <kbd>Esc</kbd>, that button again, or on a phone its handle pulled down, puts it
@@ -52,9 +52,9 @@ preset is found by that preset’s too. Typing in the field plays no notes.
 
 ## Find and keep a sound
 
-1. Click a row to open it as the sound you’re playing. You stay at the level
-   you’re at, and its face flies from the row at once to where that level
-   shows it (Perform’s well, its mark on Taste’s map), or to the sound in
+1. Click a row to open it as the sound you’re playing. You stay where you
+   are, and its face flies from the row at once to where the sound is shown
+   there (Perform’s well, its mark on Taste’s map), or to the sound in
    hand in the header (from Evolve, and from Patch, whose rack follows once
    the sound has opened). The well keeps the face it had until the new one
    lands; with reduced motion set, the new face is simply there.
@@ -68,8 +68,8 @@ preset is found by that preset’s too. Typing in the field plays no notes.
 5. **×** cuts it: it tells the model “not this one” and takes the row out of
    the pairs.
 
-From the keyboard, <kbd>[</kbd> and <kbd>]</kbd> step through the bank at any
-level; [the keys](#the-bank-from-the-keyboard) are below.
+From the keyboard, <kbd>[</kbd> and <kbd>]</kbd> step through the bank
+wherever you are; [the keys](#the-bank-from-the-keyboard) are below.
 
 ## Reading a row
 
@@ -118,12 +118,12 @@ lineage line shares that line and passes under them.</figcaption>
   three changes and then how many more. The modules are counted, so the line
   says what the patch gained and lost: a module that moved from one place in
   the patch to another isn’t a change, and a swap (`filter → delay`) is said
-  only where one module went and another came. Click the line, the row’s
-  Evolve mark among its actions, or press <kbd>c</kbd> on the row, to
+  only where one module went and another came. Click the line, or *Compare
+  with its seed* among the row’s actions, or press <kbd>c</kbd> on the row, to
   [compare](#compare-a-sound-beside-its-seed) the sound with its seed.
 - **The actions**, on the line under the name, at the row’s end, when you
-  point at it or the cursor is on it: the Evolve mark for a bred sound
-  (compare), **▶**, **★**, the save icon and **×**. Out of sight they can’t be
+  point at it or the cursor is on it: *Compare with its seed* for a bred
+  sound, **▶**, **★**, the save icon and **×**. Out of sight they can’t be
   pressed either. Every row keeps that line, so a row is as tall with its
   actions or its stars showing as without, and none moves when you point at
   one. On a touch screen every row shows them at rest, on a line under its
@@ -192,8 +192,8 @@ under its name, as before.
 
 ## Compare a sound beside its seed
 
-Click the line under a bred sound’s name, its Evolve mark among the row’s
-actions, or press <kbd>c</kbd> with the bank’s cursor on it. Compare opens
+Click the line under a bred sound’s name, or *Compare with its seed* among the
+row’s actions, or press <kbd>c</kbd> with the bank’s cursor on it. Compare opens
 beside the bank:
 
 - **The figure** draws the seed’s phrase as a dashed outline, and the child’s

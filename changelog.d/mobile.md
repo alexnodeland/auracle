@@ -10,10 +10,10 @@
   them, brings the keys up over them, one octave across the screen with each
   key a finger wide, and puts them away from the same spot.
 - **Under 1000 px the bank is a sheet.** The button of three lines opens it
-  over the level, from the left, or on a phone from the bottom with a handle
+  from the left, or on a phone from the bottom with a handle
   to pull it down. A sound chosen in it opens and the sheet goes; a tap beside
   it or <kbd>Esc</kbd> puts it away too.
-- **Each level is one column on a phone, and scrolls.** Perform's sound and
+- **Each place is one column on a phone, and scrolls.** Perform's sound and
   well come first, then its controls, hood and pads; Evolve's cards keep
   **PLAY** and **PICK** under each name; Patch's head stacks over the well;
   nothing scrolls sideways. On a phone on its side the places and the keys'

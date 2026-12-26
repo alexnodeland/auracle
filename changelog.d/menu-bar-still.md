@@ -14,7 +14,7 @@
   While a refit ran, the sound's pill shrank until its ▶ stood over the
   TAUGHT count, and the job's words were cut to *refittin…*. The pill keeps
   its size. On a desktop the job's words come first: in a narrower window what
-  the level is (*the sound, under your hands*) makes way for them until the
+  the place is (*the sound, under your hands*) makes way for them until the
   work is done. Held upright, a phone shows a generation or ⚡ as ⚡ (on one
   320 px wide, as the lit lamp after the wordmark), and a refit, a file or
   an edit you kept as the lamp alone. At any size, where the words don't fit
@@ -35,9 +35,9 @@
 - **The model view's tag no longer covers what's under it.** *What it
   believes, from 8 picks* stood centered under the menu bar, over KEEP and
   BACK on a desktop, over CONTROLS on a laptop, and on a phone over Evolve's
-  question and each level's title. It covers no control, word or picture now.
+  question and each place's title. It covers no control, word or picture now.
   It stands in the menu bar where there's room, and otherwise takes the place
-  of the level's own line, which is back once the tag has said its words. On
+  of the line already there, which is back once the tag has said its words. On
   Perform, where none of its lines has the room (on a small phone, or scrolled
   past them in a low window), the first steps' pill makes way for it, but
   never while it says its last line. Where nothing can make way, the tag isn't

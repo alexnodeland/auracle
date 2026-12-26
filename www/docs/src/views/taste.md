@@ -6,14 +6,14 @@ pick draws as an arrow, and every glow moves with it.</p>
 
 <!-- film:view-taste --><!-- /film:view-taste -->
 
-Taste only shows; nothing here changes the model. What it has learned in
+Taste is for looking: nothing here changes the model. What it has learned in
 detail (the weights, which way liking rises, how its guesses have scored) is
-one level up, in [Learning](./learning.md).
+in Taste’s other half, [Learning](./learning.md).
 
 1. Make a few picks in [Evolve](./evolve.md). The glows light once the model
    first fits: at the sixth pick, or right after the warm start.
 2. Go to **Taste**: **Taste** in the bar, <kbd>⌥3</kbd>, or <kbd>⌥↑</kbd> from
-   Perform ([the levels](../levels.md)).
+   Perform ([one space](../levels.md)).
 3. Point at a sound to see its card, and click it to open it.
 
 On the way, the face of the sound you’re playing flies to its mark on the
@@ -33,14 +33,14 @@ fits your taste.*).
 | **Amber glow** | How much it guesses you’d like the sound: brighter and wider is more |
 | **The sound's mark** | Its [face](../faces.md), or a dot until the face arrives. The face of the sound you’re playing lights up while you play it |
 | **Mark size** | How unsure it is: bigger is less sure |
-| **Dashed ring** | No guess yet: before the first fit, and after you open a taste file until its fit lands, with **Taste** on, every glow is a dashed ring |
+| **Dashed ring** | No guess yet: before the first fit, and after you open a taste file until its fit lands, with the map colored by taste, every glow is a dashed ring |
 | **Green ring** | The sound you’re playing |
 | **Dotted ring** | A sound on its way to you, after a click, when it can’t play yet |
 
 The legend at the top right says which you are looking at: *it likes more*
 beside two glows, or *still a guess* beside a dashed ring.
 
-## SOUND and Taste
+## SOUND / TASTE
 
 The switch at the map’s top left chooses how the sounds are shown. No
 sound is drawn under it, or under the track along the map’s foot, so every
@@ -49,14 +49,14 @@ under the switch sits just below it or beside it.
 
 - **SOUND**, the default, shows the sounds as they are. Once the model has
   fitted, their glows show too; before that, there are none.
-- **Taste** colors the map by what the model thinks you’d like: every sound
+- **The other side** colors the map by what the model thinks you’d like: every sound
   is dimmed by how little it is liked, so the ones it guesses you’d reach for
   stand out. Before the first fit it shows every glow as a dashed ring, a
   guess.
 
 Holding <kbd>⌥</kbd> for [the model view](../reading-the-model.md#the-model-view)
-switches the map to its **Taste** side while you hold it (or while the
-view is kept up), and back to where you left the switch when it goes. While the
+colors the map by taste while you hold it (or while the
+view is kept up); when it goes, the map is back as the switch has it. While the
 view is up the switch rests, dimmed, and its tooltip says why. On a touch
 screen, a long press on the map shows the model view while your finger stays
 down; a long press on a dot does not open its sound, as a tap does.
@@ -91,8 +91,8 @@ refits the two can differ.
 
 From the keyboard: Tab to the map, then the arrow keys move to the nearest
 sound in that direction, <kbd>Enter</kbd> opens it, and <kbd>Esc</kbd> closes
-its card. <kbd>Space</kbd> plays the sound you’re playing, as it does at
-every level.
+its card. <kbd>Space</kbd> plays the sound you’re playing, as it does
+everywhere.
 
 ## Taste over time
 
@@ -179,7 +179,7 @@ reply to the pick. The dot’s size is how far that rating could be off.
 
 ## In ⌘K
 
-At Taste, [⌘K’s list](../levels.md#k-find-anything) starts with THIS LEVEL:
+In Taste, [⌘K’s list](../levels.md#k-find-anything) starts with THIS PLACE:
 *Color by taste* (it says *on* while the map is colored by taste) and
 *Replay how your taste moved*, the track’s ▶.
 

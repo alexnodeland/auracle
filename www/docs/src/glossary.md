@@ -79,8 +79,8 @@ narrow where it has less. See [a sound’s face](./faces.md).
 
 The pairs dealt at random, which is every pair Evolve and Patch deal you; the
 line beside **ANOTHER PAIR** says so (*◇ random pair · a fair test*).
-Learning grades the model on them apart, as *the number to trust*, because
-you didn’t choose them.
+In Learning the model is graded on them apart, as *the number to trust*,
+because you didn’t choose them.
 
 ### Generation
 
@@ -113,13 +113,13 @@ show with their lower bounds.
 
 The line across the top: the wordmark and its lamp, the sound you’re playing
 (▶, which is <kbd>Space</kbd>, its face and its name), the [job
-slot](#job-slot) while long work runs, the bar of [places](#levels) (at the
+slot](#job-slot) while long work runs, the bar of [places](#place) (at the
 foot of a window held upright) and its switch, **Find or do anything ⌘K**, the
 one list of every command and every sound ([one
 space](./levels.md#k-find-anything)), and **⋯**. The sound’s name opens its
-sheet: your stars for it, and **Save**. **⋯** says which level you’re at and
-holds what belongs to it: **Find or do anything**, **The model view**, the
-film of that level once it’s out, and [**Taught**](#taught). On a tablet, and
+sheet: your stars for it, and **Save**. **⋯** says where you are and
+holds what belongs there: **Find or do anything**, **The model view**, the
+film of it once it’s out, and [**Taught**](#taught). On a tablet, and
 on a phone on its side, **MODEL** is a button of its own beside **⋯**, and on
 a window under 1080 px wide there is no wordmark and the lamp is on the corner
 of the sound’s face. Under 1000 px the bank’s button comes first (on a phone
@@ -135,7 +135,7 @@ lamp is lit exactly while long work runs. Where the header has less room it
 shows fewer words (*⚡ 3/10*, *refitting…*), and on a phone **Stop** alone; a
 refit, a file or an edit you kept is the lit lamp alone there. The sheet that
 opens from the sound’s name says the job’s words and what it is, at every
-size. **EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ on Patch,
+size. **EVOLVE POOL**’s own **STOP**, and **STOP EVOLVING** in ⚡’s ▾ in Patch,
 are there too. The words are its tooltip, and a screen reader reads them.
 
 ### Keep as new
@@ -175,20 +175,6 @@ its home now. In Perform, each control carries its lean: an amber arc toward
 the end your taste leans to, dashed while it is a guess
 ([which way your taste leans](./views/perform.md#which-way-your-taste-leans)).
 
-### Levels
-
-Perform, Patch, Evolve, Taste and Learning are **levels** of one space around
-the sound you’re playing: zoom out to Taste (the sound among all sounds) and
-Learning (how it learns), in to Patch (what the sound is made of), and beside
-it to Evolve (what it could become). They are in three places, the bar’s
-**Perform** (Perform and Patch), **Evolve** and **Taste** (Taste and Learning),
-which shows where you are; click a place to go there, or use
-<kbd>⌥1</kbd>–<kbd>⌥3</kbd>, <kbd>⌥↑</kbd>, <kbd>⌥↓</kbd>, <kbd>⌥←</kbd> and
-<kbd>⌥→</kbd>, <kbd>⌥</kbd> and the wheel, or a pinch ([the keyboard
-map](./keyboard.md#the-levels), [one space](./levels.md)). **⋯** at the end of
-the header names the level you’re at, and a move carries the sound’s face from
-one level to the next.
-
 ### Lock
 
 Holding a knob, a module, or the whole wiring, so breeding can’t touch it.
@@ -211,8 +197,8 @@ show in these, it can’t be learned.**
 ### Model view
 
 What holding <kbd>⌥</kbd> (or **MODEL** in the header on a touch screen, or
-**The model view** in **⋯**) shows: what the model believes, over whatever
-level is up. The bank’s guesses and the pool in the order the model rates it,
+**The model view** in **⋯**) shows: what the model believes, over what
+you see. The bank’s guesses and the pool in the order the model rates it,
 Taste’s halos, Evolve’s guess for the pair before you pick, in Patch the
 belief line, the [leans](#leans), a [worth](#worth) chip per kind and the
 guess's runners-up, and in Perform each control's lean. A tap on **MODEL**, or
@@ -280,6 +266,19 @@ warm start, or keep as new. **Taught**, in **⋯**, counts picks, stars, and cut
 Soft takeover for a MIDI knob: it does nothing until it passes through the
 control’s current position, and then follows your hand. See [soft
 takeover](./keyboard.md#soft-takeover).
+
+### Place
+
+One of the three in the bar, **Perform**, **Evolve** and **Taste**, in one
+space around the sound you’re playing: zoom out to Taste (the sound among all
+sounds), and go beside Perform to Evolve (what the sound could become). Two of
+them have two halves, on a switch: **Controls** and **Patch** (what the sound
+is made of) in Perform, **Map** and **Learning** (how it learns) in Taste. The
+bar shows where you are; click a place to go there, or use
+<kbd>⌥1</kbd>–<kbd>⌥3</kbd>, <kbd>⌥↑</kbd>, <kbd>⌥↓</kbd>, <kbd>⌥←</kbd> and
+<kbd>⌥→</kbd>, <kbd>⌥</kbd> and the wheel, or a pinch ([the keyboard
+map](./keyboard.md#the-places), [one space](./levels.md)). **⋯** at the end of
+the header names where you are, and a move carries the sound’s face with it.
 
 ### Pool
 
