@@ -2,10 +2,11 @@
 // 130 px: 402 × 725 is a current iPhone held upright and 375 × 547 an iPhone
 // SE; on their sides, 874 × 330 and 667 × 331. At each, with the keys up and
 // down and the first steps' pill up and gone:
-// - every pad (WANDER, OFFER, TAKE, PASS) is whole on the screen, and a
+// - every pad (OFFER, TAKE, PASS) is whole on the screen, and a
 //   press at its middle reaches it;
 // - the pill stands over no control, and the well not over the tabs under it;
-// - every control can be brought whole into sight, dial and name, and a press
+// - every control, WANDER with them, can be brought whole into sight, dial and
+//   name, and a press
 //   at its middle reaches it: where they do not all fit, the level scrolls
 //   and the pads stay at its foot;
 // - nothing runs off sideways, nor scrolls the controls' column sideways;
@@ -63,7 +64,7 @@ const WRONG = () => {
   const { __shown: shown, __meets: meets, __hit: hit } = window;
   const says = (e) => e.getAttribute("aria-label") || e.textContent.trim();
   const out = [];
-  for (const pad of document.querySelectorAll(".pf-pads > :is(button, [role=slider])")) {
+  for (const pad of document.querySelectorAll(".pf-pads > button")) {
     const r = pad.getBoundingClientRect();
     const b = shown(pad);
     if (!b || b.bottom < r.bottom - 1 || b.top > r.top + 1) out.push(`${says(pad)} is cut: ${b ? Math.round(b.bottom - b.top) : 0} of ${Math.round(r.height)} px`);
@@ -83,7 +84,7 @@ const WRONG = () => {
   return out;
 };
 
-/** The controls that cannot be brought whole into sight and pressed, dial and
+/** The controls, and Wander, that cannot be brought whole into sight and pressed, dial and
  *  name. Read once, not until it holds: a layout that
  *  came late is a fault, not a wait. */
 const OUT_OF_REACH = () => {
@@ -114,7 +115,7 @@ const LEANS_MEET = async (side) => {
     const { top, bottom } = e.getBoundingClientRect();
     return { left, right, top, bottom };
   };
-  const knobs = [...document.querySelectorAll(".pf-deck .pf-knob")];
+  const knobs = [...document.querySelectorAll(".pf-deck .pf-knob[data-index]")];
   const was = knobs.map((k) => [k.className, k.querySelector(".pf-k-leanw").textContent]);
   document.body.classList.add("model-view");
   for (const k of knobs) {
@@ -122,7 +123,7 @@ const LEANS_MEET = async (side) => {
     k.querySelector(".pf-k-leanw").textContent = leanWord(PALETTE[Number(k.dataset.index)].aim, side, true);
   }
   const words = knobs.map((k) => ({ says: k.querySelector(".pf-k-leanw").textContent, box: text(k.querySelector(".pf-k-leanw")) }));
-  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, .pf-wander .pf-k-name, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
+  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, .pf-wander .pf-k-sub, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
   const col = document.querySelector(".pf-right").getBoundingClientRect();
   const out = words.flatMap((w, i) => [
     ...(w.box.left < col.left - 0.5 || w.box.right > col.right + 0.5 ? [`"${w.says}" past the column's edge`] : []),

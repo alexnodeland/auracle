@@ -694,7 +694,7 @@ export function longestOf(says, steps = 1000) {
   return longest;
 }
 
-/** A module's name wherever one of its knobs is named (PERFORM's captions,
+/** A module's name wherever one of its knobs is named (PERFORM's dials,
  *  tooltips and hood, its toasts, PATCH's knobs): its rack title, and where
  *  the rack has more than one module of that title, its place among them,
  *  counted as the rack lays them out, left to right from the patch's start
@@ -847,48 +847,33 @@ export function knobNames(knobs) {
   return knobs.map((k, i) => (bare.indexOf(bare[i]) !== bare.lastIndexOf(bare[i]) ? knobName(k, true) : bare[i]));
 }
 
-/** Do two names say a word twice? */
-const sharesWord = (a, b) => {
-  const words = new Set(a.split(" ").filter((w) => /\w/.test(w)));
-  return b.split(" ").some((w) => words.has(w));
-};
-
-/** The caption under a PERFORM control, from its knobs' names
- *  (`knobNames`): two of them, then how many more ("mod depth · lfo rate
- *  +2"), or the first and how many more where two would run past
- *  `CAPTION_CHARS` ("wavefolder mod depth +1"), say a word twice (two
- *  filters' cutoffs are "filter 1 cutoff +1", a chorus's rate and an lfo's
- *  "chorus rate +1"), or not each stand on a line of `CAPTION_LINE`
- *  characters ("depth · flanger rate +2" is "depth +3"). The caption wraps
- *  in three lines, and three lines of the narrowest column (1000 px) hold 24
- *  characters on any renderer; on a phone it has two (`captionParts`). The
- *  tooltip and the under-the-hood strip list every knob. */
-export const CAPTION_CHARS = 24;
-/** The characters one line of a caption holds in the narrowest phone's cell:
- *  98 px, at 7 px a character in Chromium on Linux (6.6 elsewhere). A caption
- *  has 112 px on a 360 px phone, and 100 on a 390 px one with its text at
- *  125% (312 CSS px). */
-export const CAPTION_LINE = 14;
-export function knobCaption(names) {
-  if (names.length < 2) return names.join("");
-  const more = (n) => (n > 0 ? ` +${n}` : "");
-  const two = `${names[0]} · ${names[1]}${more(names.length - 2)}`;
-  const lines = captionParts(two).every((part) => part.length <= CAPTION_LINE);
-  if (two.length <= CAPTION_CHARS && lines && !sharesWord(names[0], names[1])) return two;
-  return `${names[0]}${more(names.length - 1)}`;
+/** The one word (or pair of them) under a PERFORM dial, and what kind it is,
+ *  which its color follows: `rest`, `turned` or `ask`. `low` and `high` are
+ *  its two ends, `only` the end it turns toward where the sound has just the
+ *  one, `turn` where it is (-1 to 1). A dial being measured says so whatever
+ *  it is set to, and one no knob here reaches says what to do about it.
+ *  Where a word takes two lines it breaks after the dot, never before it: the
+ *  space there is a no-break one. */
+export function dialWord({ low, high, only = "", turn = 0, listening = false, ask = false }) {
+  if (listening) return ["listening…", "rest"];
+  if (ask) return ["ask for it", "ask"];
+  if (Math.abs(turn) >= DIAL_TURNED) return [turn > 0 ? high : low, "turned"];
+  return [only ? `toward ${only}` : `${low}\u00a0· ${high}`, "rest"];
 }
+/** How far from its middle a dial counts as turned: under it, its value reads
+ *  *center* to a screen reader too. */
+export const DIAL_TURNED = 0.005;
 
-/** Where a caption (`knobCaption`) breaks when it takes two lines, as a
- *  phone draws it: its parts, each whole on a line. Two knobs, a line each,
- *  the dot with the first ("decay ·", "chorus rate +2"); one knob, its
- *  module and its own name (`label`, the knob's name without its module)
- *  with how many more ("filter", "resonance +1"). Broken wherever the words
- *  fitted, a name was split ("decay · chorus" over "rate +2"). */
-export function captionParts(caption, label = "") {
-  const dot = caption.indexOf(" · ");
-  if (dot > 0) return [caption.slice(0, dot + 2), caption.slice(dot + 3)];
-  const at = label ? caption.lastIndexOf(` ${label}`) : -1;
-  return at > 0 ? [caption.slice(0, at), caption.slice(at + 1)] : [caption];
+/** The knobs a dial moves, by name, in a line of `room` characters: all of
+ *  them where they fit, else as many as do and how many more ("mod depth ·
+ *  lfo rate +2"). A name is never cut. */
+export function knobLine(names, room) {
+  for (let n = names.length; n > 1; n--) {
+    const more = names.length - n;
+    const line = names.slice(0, n).join(" · ") + (more ? ` +${more}` : "");
+    if (line.length <= room) return line;
+  }
+  return names.length > 1 ? `${names[0]} +${names.length - 1}` : names.join("");
 }
 
 /** A weight row's words for a screen reader: the quality, which way it
