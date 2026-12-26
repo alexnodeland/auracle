@@ -62,5 +62,5 @@ test("the filled button is one act on each screen", () => {
   assert.deepEqual(html.sort(), ["evolve-btn", "pt-evolve-more", "rack-evolve", "warm-go"]);
   const js = FILES.filter((f) => f !== "index.html")
     .flatMap((f) => read(f).split("\n").filter((l) => /["'`]btn go\b/.test(l)).map((l) => `${f} ${l.trim().match(/^pad\("(\w+)"/)?.[1]}`));
-  assert.deepEqual(js, ["perform.js offer"]);
+  assert.deepEqual(js, ["row.js offer"]);
 });
