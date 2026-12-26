@@ -8,15 +8,19 @@
 //   and on one of eight (five across). Each stands whole, in its own column,
 //   clear of the next one's, of the name over it and of what is under it, and
 //   none of them moves a dial: the room a second line takes is there before
-//   it is needed. The same of the model view's words over them.
+//   it is needed. The same of the model view's words over them. Nor does any
+//   word of a dial's own, in the room the app itself keeps for it.
 // - Nothing moves: not as a dial is held, turned and let go, nor as an offer
 //   lands, at a phone's sizes with the keys down, up and TALL.
 // - The line names a held dial's knobs as its tooltip does, in its order, all
 //   of them or how many more, for a mouse, a finger, the arrow keys and a MIDI
 //   knob; it says what letting go of an amber dial asks for, and whether
-//   velocity plays the dial. It is empty at rest: as the hand lifts, as a
-//   press is taken away from the page, and once the keys or the knob are quiet.
-// - Wander among them turns under a finger, freezes on a tap, goes by the
+//   velocity plays the dial. Of two dials turned at once it names the last
+//   one taken, until that one is let go. It is empty at rest: as the hand
+//   lifts, as a press is taken away from the page, and once the keys or the
+//   knob are quiet.
+// - Wander among them turns under a finger, and the line says what it is doing
+//   while it is held, as its tooltip does; it freezes on a tap, goes by the
 //   arrow keys, and is left alone by a wheel (no dial answers one).
 const { test, expect, PERFORM_SEED, setKeys, openKeys } = require("./fixtures");
 const { SCREENS, TOUCH } = require("./screens");
@@ -56,6 +60,27 @@ async function eight(page) {
   await expect(deck(page).locator(".pf-knob")).toHaveCount(9);
 }
 
+/** Every dial given each word of its own in turn (its ends, the one way it
+ *  turns, the end it is turned to, *listening…*, *ask for it*), in the room the
+ *  app keeps for it: which of them move a ring. */
+const OWN_WORDS_MOVE = async () => {
+  const { PALETTE, dialWord } = await import("/words.js");
+  const tiles = [...document.querySelectorAll("#view-perform .pf-deck > .pf-knob[data-index]")];
+  const subs = tiles.map((t) => t.querySelector(".pf-k-sub"));
+  const at = () => tiles.map((t) => { const r = t.querySelector("svg").getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)}`; }).join(" ");
+  const KINDS = {
+    ends: () => ({}), "toward its low end": (c) => ({ only: c.low }), "toward its high end": (c) => ({ only: c.high }),
+    low: () => ({ turn: -1 }), high: () => ({ turn: 1 }), listening: () => ({ listening: true }), ask: () => ({ ask: true }),
+  };
+  const was = subs.map((e) => e.textContent), base = at();
+  const moved = Object.entries(KINDS).filter(([, state]) => {
+    subs.forEach((e, i) => { const c = PALETTE[tiles[i].dataset.index]; [e.textContent] = dialWord({ low: c.low, high: c.high, ...state(c) }); });
+    return at() !== base;
+  });
+  subs.forEach((e, i) => { e.textContent = was[i]; });
+  return moved.map(([kind]) => `the dials' own words, ${kind}, move a ring`);
+};
+
 /** Every dial given the longest word of each kind in turn, and what is wrong
  *  with how it stands. In one task, so nothing repaints between. */
 const WORDS_WRONG = async () => {
@@ -76,7 +101,9 @@ const WORDS_WRONG = async () => {
   // The pads are over them where the screen scrolls to what is under.
   const scrolls = [root, root.querySelector(".pf-right")].some((e) => e.scrollHeight > e.clientHeight + 1);
   const below = scrolls ? [] : [...root.querySelectorAll(".pf-pads .btn")];
-  for (const t of tiles) { const l = t.querySelector(".pf-k-line"); l.dataset.ends = ends; l.dataset.toward = toward; }
+  // The room for them, as the app keeps it for its own (OWN_WORDS_MOVE holds
+  // it to that), put back after.
+  const kept = tiles.map((t) => { const l = t.querySelector(".pf-k-line"), { ends: e, toward: w } = l.dataset; Object.assign(l.dataset, { ends, toward }); return () => { for (const [k, v] of [["ends", e], ["toward", w]]) { if (v == null) delete l.dataset[k]; else l.dataset[k] = v; } }; });
   const base = at();
   const check = (kind, text, sel, near = 3) => {
     const words = tiles.map((t) => t.querySelector(sel));
@@ -110,7 +137,7 @@ const WORDS_WRONG = async () => {
     const q = names[i + 1];
     if (q && Math.abs(q.top - r.top) < 4 && q.left - r.right < 2) bad.push(`names ${i} and ${i + 1} are ${(q.left - r.right).toFixed(1)} px apart`);
   });
-  tiles.forEach((t, i) => { t.querySelector(".pf-k-sub").textContent = was[i][0]; t.querySelector(".pf-k-leanw").textContent = was[i][1]; t.className = was[i][2]; });
+  tiles.forEach((t, i) => { t.querySelector(".pf-k-sub").textContent = was[i][0]; t.querySelector(".pf-k-leanw").textContent = was[i][1]; t.className = was[i][2]; kept[i](); });
   return [...new Set(bad)];
 };
 
@@ -124,7 +151,7 @@ async function wordsWrong(page, states, n) {
   const wrong = {};
   for (const [width, height, keys] of states) {
     await sized(page, width, height, keys);
-    const bad = await page.evaluate(WORDS_WRONG);
+    const bad = [...(await page.evaluate(OWN_WORDS_MOVE)), ...(await page.evaluate(WORDS_WRONG))];
     if (bad.length) wrong[`${width}x${height}, keys ${keys || "there"}, ${n} dials`] = bad;
   }
   return wrong;
@@ -254,7 +281,10 @@ test.describe("a phone", () => {
     await boot(page, app);
     await sized(page, 402, 725, "down");
     const cdp = await page.context().newCDPSession(page);
-    const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    // Each finger down is [x, y], and its place in the list its id; a "touchEnd"
+    // names the one that lifts by its id, or lifts them all.
+    const fingers = (type, ...at) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at.map(([x, y, n], id) => ({ x, y, id: n ?? id })) });
+    const touch = (type, ...at) => fingers(type, ...(at.length ? [at] : []));
     const mid = async (name) => { const b = await dial(page, name).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 3]; };
     const [bx, by] = await mid("Bright");
     await touch("touchStart", bx, by);
@@ -263,14 +293,51 @@ test.describe("a phone", () => {
     await expect(said(page, "Bright")).toHaveText("bright");
     await touch("touchEnd");
     await expect(line(page)).toHaveText("");
+    // Two at once, both turned: the line names the last one taken, whichever
+    // moved last, and the other once that one is let go.
+    const moves = async (name) => {
+      const [x, y] = await mid(name);
+      await touch("touchStart", x, y);
+      await expect(line(page)).not.toHaveText("");
+      const text = await line(page).textContent();
+      await touch("touchEnd");
+      await expect(line(page)).toHaveText("");
+      return text;
+    };
+    const other = await moves("Motion");
+    expect(other).not.toBe("cutoff");
+    const [mx, my] = await mid("Motion");
+    await fingers("touchStart", [bx, by]);
+    await fingers("touchStart", [bx, by], [mx, my]);
+    await expect(line(page)).toHaveText(other);
+    const said2 = await seenOn(page);
+    for (let i = 1; i <= 6; i++) await fingers("touchMove", [bx, by + 5 * i], [mx, my - 5 * i]);
+    for (let i = 1; i <= 6; i++) await fingers("touchMove", [bx, by + 30 + 5 * i], [mx, my - 30]);
+    await app.quiet(100);
+    expect(await said2(), "the line while both turn").toEqual([other]);
+    await fingers("touchEnd", [mx, my - 30, 1]);
+    await expect(line(page)).toHaveText("cutoff");
+    await touch("touchEnd");
+    await expect(line(page)).toHaveText("");
     // Wander: 60 px up is a third of the way, into *ideas*.
     const [wx, wy] = await mid("Wander");
     await expect(said(page, "Wander")).toHaveText("still");
     await touch("touchStart", wx, wy);
     for (let i = 1; i <= 6; i++) await touch("touchMove", wx, wy - 10 * i);
     await expect(said(page, "Wander")).toHaveText("ideas");
-    await expect(line(page), "Wander moves the knobs itself, and names none").toHaveText("");
+    await expect(line(page), "turned to another zone, its first move comes after it is let go").toHaveText("ideas");
     await touch("touchEnd");
+    await expect(line(page)).toHaveText("");
+    // Held again, settled there: what it is doing, as its tooltip says it, the
+    // seconds going down.
+    await touch("touchStart", wx, wy);
+    await touch("touchMove", wx, wy - 4);
+    await expect(line(page)).toHaveText(/^ideas · /);
+    expect(await page.evaluate(() => document.querySelector("#view-perform .pf-wander").title.split("\n").includes(document.querySelector("#view-perform .pf-moves-w").textContent)), "the tooltip says the same").toBe(true);
+    const whole = () => page.locator(".pf-moves").evaluate((e) => e.scrollWidth <= e.clientWidth);
+    expect(await whole()).toBe(true);
+    await touch("touchEnd");
+    await expect(line(page)).toHaveText("");
     await page.touchscreen.tap(wx, wy);
     await expect(said(page, "Wander")).toHaveText("frozen");
     await page.touchscreen.tap(wx, wy);
@@ -282,6 +349,18 @@ test.describe("a phone", () => {
     await expect(dial(page, "Wander")).toHaveAttribute("aria-valuenow", was);
   });
 });
+
+/** What the line over the dials says from here on, each once. */
+async function seenOn(page) {
+  await page.evaluate(() => {
+    const e = document.querySelector("#view-perform .pf-moves-w");
+    const all = (window.__said = new Set([e.textContent]));
+    window.__saying?.disconnect();
+    window.__saying = new MutationObserver(() => all.add(e.textContent));
+    window.__saying.observe(e, { childList: true, characterData: true, subtree: true });
+  });
+  return () => page.evaluate(() => [...window.__said]);
+}
 
 /** What a dial's tooltip says it moves: "raises filter cutoff, lowers …". */
 const tooltipKnobs = async (page, name) => [...(await dial(page, name).getAttribute("title")).split("\n")[0].matchAll(/(?:raises|lowers) (.+?)(?=, (?:raises|lowers) | as you turn)/g)].map((m) => m[1]);

@@ -84,12 +84,16 @@ export function createDeck(host) {
   let room = 40;
   if (typeof ResizeObserver === "function") new ResizeObserver(([e]) => { room = Math.floor(e.contentRect.width / LINE_CH); }).observe(line);
   // In the hand: held by a pointer, or by a run of arrow keys or a pot not
-  // quiet yet, or sweeping by ear. Of two held at once, the last taken.
-  const inHand = (k) => !k.dead && (k.held || k.keyTimer || k.sweep);
-  let last = null;
-  function sayLine(k) {
-    if (k && inHand(k)) last = k;
-    if (last && !inHand(last)) last = knobs.find(inHand) || null;
+  // quiet yet, or sweeping by ear. Of two at once it is said of the last
+  // taken (`took`) until that one is let go, however the other turns.
+  const inHand = (k) => k.spec.kind !== "blend" && !k.dead && (k.held || k.keyTimer || k.sweep);
+  let taken = 0;
+  function sayLine() {
+    let last = null;
+    for (const k of knobs) {
+      k.took = inHand(k) ? k.took || ++taken : 0;
+      if (k.took > (last ? last.took : 0)) last = k;
+    }
     const [text, vel] = (last && host.moves(last, room)) || ["", false];
     if (words.textContent !== text) words.textContent = text;
     line.classList.toggle("vel", vel);
@@ -242,6 +246,7 @@ export function createDeck(host) {
       // and a drag starts from there, not from wherever the sweep had it.
       host.endSweep(k, { push: true });
       k.held = true;
+      k.took = 0; // a press takes it anew, its arrow keys quiet yet or not
       if (k.tween) cancelAnimationFrame(k.tween), (k.tween = null);
       k.drawn = null;
       k.atStop = false;
@@ -259,7 +264,7 @@ export function createDeck(host) {
         clearTimeout(k.keyTimer);
         host.wanderGrab();
       } else host.touchControl();
-      sayLine(k);
+      sayLine();
       if (k.spec.kind === "named") {
         const touchHold = e.pointerType === "touch";
         hearTimer = setTimeout(() => {
@@ -303,7 +308,7 @@ export function createDeck(host) {
         if (performance.now() - pressT < 300) host.toggleHold();
         host.wanderLetGo();
       } else if (held && k.spec.kind === "named" && !host.turns(host.state.wire?.[k.i])) host.springBack(k);
-      sayLine(k);
+      sayLine();
       // A pointer's turn leaves no focus behind (as a click leaves none on a
       // button): ↵ is then KEEP, not this control's own Enter (ADR-018).
       // That holds for a control the keyboard had reached too: the press
@@ -354,9 +359,9 @@ export function createDeck(host) {
       k.keyTimer = setTimeout(() => {
         k.keyTimer = null;
         host.onRelease(k);
-        sayLine(k);
+        sayLine();
       }, 450);
-      sayLine(k);
+      sayLine();
     });
   }
 

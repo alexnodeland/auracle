@@ -725,7 +725,7 @@ export function createPerform(host) {
       // half closes because the renders did not confirm it, which is not the
       // same as the sound being at that end, and the dot often said otherwise.
       sayWord(k, dialWord({ low: k.spec.low, high: k.spec.high, only: halfLo ? k.spec.high : halfHi ? k.spec.low : "", turn: pending ? 0 : v, listening: waiting, ask: search }));
-      sayLine(k);
+      sayLine();
       if (w && !pending) {
         // Where the sound measures on this axis: z through a soft squash onto
         // the dial's travel, so "very bright for this bank" sits near the stop.
@@ -778,7 +778,9 @@ export function createPerform(host) {
       sayWord(k, [state.hold ? "frozen" : wanderZone(v), "rest"]);
       k.wrap.classList.toggle("held", state.hold);
       k.wrap.dataset.frozen = String(state.hold);
-      k.wrap.setAttribute("aria-valuetext", words);
+      // (While it is turned, the zone alone: the rest once it is let go.)
+      k.wrap.setAttribute("aria-valuetext", state.wanderGrab && !state.hold ? wanderZone(v) : words);
+      sayLine();
       k.wrap.title = wanderTitle(words);
       // The wait for the next move, as a thin arc filling clockwise from the
       // dial's start: drawn only while Wander is counting down to one.
@@ -990,7 +992,8 @@ export function createPerform(host) {
     const z = wanderZone(state.wander);
     if (state.hold) return ["frozen", null];
     if (z === "still") return ["still", null];
-    if (state.wanderGrab) return [z, null];
+    // Turned to another zone and not let go: its first move comes after that.
+    if (state.wanderGrab && z !== state.wanderSettled) return [z, null];
     const now = performance.now();
     if (handsOn()) return [`paused ${Math.max(1, Math.ceil((state.lastTouch + HANDS_OFF_MS - now) / 1000))} s`, null];
     if (state.glide && state.glide.why === "Wander") return [`${z} · gliding${state.wanderTaste === false ? " · no taste yet" : ""}`, null];
@@ -1003,8 +1006,10 @@ export function createPerform(host) {
     if (state.wanderStay && now - state.wanderStay < 6000) return ["nothing better nearby", null];
     const [from, at] = wanderDue();
     const left = Math.max(0, at - now);
+    if (state.wanderGrab && !left) return [z, null]; // due, and it waits for the hand
     const span = Math.max(1, at - from);
-    return [`${z} · next in ${Math.max(1, Math.ceil(left / 1000))} s`, Math.min(1, left / span)];
+    // (No arc under the hand that turns it.)
+    return [`${z} · next in ${Math.max(1, Math.ceil(left / 1000))} s`, state.wanderGrab ? null : Math.min(1, left / span)];
   }
   function wanderTitle(doing) {
     const base = "Wander: how alive the sound is. Still, ideas (variants appear on offer), drift (small steps toward your taste, glided), roam (bigger, faster). Tap to freeze it. Enter does the same when it has focus.";
@@ -1329,11 +1334,13 @@ export function createPerform(host) {
   }
 
   // What the line over the dials says of the one in the hand, in `room`
-  // characters, and whether velocity plays it: the knobs it moves (none for
-  // Wander, which moves them itself), what letting go of a search control
-  // would ask for, or when a control not measured yet will turn.
+  // characters, and whether velocity plays it: the knobs it moves, what letting
+  // go of a search control would ask for, or when a control not measured yet
+  // will turn. Of Wander, which moves the knobs itself, what it is doing: a
+  // finger has no tooltip to read it in.
   const VEL_ROOM = 5; // the vel tag's width and its gap, in characters
   function moves(k, room) {
+    if (k.spec.kind === "wander") return [wanderState()[0], false];
     if (k.spec.kind !== "named") return ["", false];
     const w = state.wire && state.wire[k.i];
     if (w && w.search) return [k.asking ? askWords(w, k.value) : "", false];
@@ -1544,7 +1551,7 @@ export function createPerform(host) {
     const s = k.sweep;
     if (!s) return;
     k.sweep = null;
-    sayLine(k);
+    sayLine();
     if (back) {
       k.value = s.start;
       state.c[k.i] = s.start;
@@ -5062,9 +5069,9 @@ export function createPerform(host) {
       k.keyTimer = setTimeout(() => {
         k.keyTimer = null;
         onRelease(k);
-        sayLine(k);
+        sayLine();
       }, 450);
-      sayLine(k);
+      sayLine();
     },
     // The control's position as 0..1, what a MIDI pot is compared against
     // for pickup.

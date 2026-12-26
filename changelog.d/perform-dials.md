@@ -15,17 +15,18 @@
   a control's two ends, the knobs it turns, and what state it was in. Now it
   says what turning it does: *dark · bright*, or *toward bloom* when it turns
   only one way on this sound. Turn it, and the word is the end you have
-  turned it to, in green. A dial still being measured says *listening…*, and
-  one this sound has no knob for says *ask for it*. **WANDER** says how far
-  it is turned: *still*, *ideas*, *drift* or *roam*. What it is doing right
-  now (*drift · next in 9 s*) is in its tooltip.
+  turned it to, in green. A dial says *listening…* only while the sound is
+  being measured, and one this sound has no knob for says *ask for it*.
+  **WANDER** says how far it is turned: *still*, *ideas*, *drift* or *roam*.
 - **Hold a dial to see which knobs it moves.** While you hold one, with a
   finger, the mouse, the arrow keys or a MIDI knob, a line above the dials
   names them (*mod depth · lfo rate*), with *vel* after them when how hard
-  you play moves them too. Its room is always there, so nothing moves under
-  your hand. The smallest phones have no room for it; there, and everywhere
-  else, the knobs are also under **under the hood** and in the dial's
-  tooltip.
+  you play moves them too. Hold **WANDER** and it says what Wander is doing
+  (*drift · next in 9 s*). With two dials held, it is about the last one you
+  took. Its room is always there, so nothing moves under your hand. The
+  smallest phones have no room for it: there the knobs are under **under the
+  hood**, and a finger held on a dial opens its figure, which says what it
+  turns.
 
 ### Fixed: Perform's controls name their knobs in words, and a drag draws no focus ring
 

@@ -62,12 +62,13 @@ dials stand five across, a little smaller.
 
 Each dial has one plain word or two under its name (see [the named
 controls](#the-named-controls)), and while you hold one, the line above them
-names the knobs it moves. Both keep their room whether they say anything or
-not, so nothing moves as you turn a dial or a measurement lands. The smallest
-screens have no room for the line above: a phone held upright under 540
-pixels tall, or under 600 with the keys up, and one on its side under 660
-pixels wide. There the knobs are under **under the hood** and in the dial's
-tooltip.
+names the knobs it moves, or says what Wander is doing. Both keep their room
+whether they say anything or not, so nothing moves as you turn a dial or a
+measurement lands. The smallest screens have no room for the line above: a
+phone held upright under 540 pixels tall, or under 600 with the keys up, and
+one on its side under 660 pixels wide. There the knobs are under **under the
+hood**, and a finger held on a dial opens [its figure](#ask-what-it-does),
+which says what it turns.
 
 On a phone held upright with the keys down, the line over the controls
 says how many reach the patch, what it is listening to, and to turn an
@@ -156,7 +157,8 @@ On the right, what you turn:
   arrow keys or MIDI). Then it names the knobs that dial moves, the one it
   moves most first, or one and how many more where they don’t all fit
   (*cutoff · resonance +2*), with *vel* after them where velocity plays that
-  dial.
+  dial. While you hold Wander it says [what Wander is doing](#wander). With
+  two dials held it is about the last one you took, until you let that one go.
 - **UNDER THE HOOD.** The patch’s own knobs the controls and Wander are
   turning right now, each a bar with its value, whole, in its own units. Each
   value has the room of the longest its knob can show, so no bar moves as
@@ -779,8 +781,8 @@ the zone’s pace sets the moves after that.
 
 The word under WANDER is the zone it is in: *still*, *ideas*, *drift* or
 *roam*, or *frozen* while it is frozen. A thin amber arc inside the ring fills
-toward the next move. Its tooltip, and its value for a screen reader, say what
-it is doing:
+toward the next move. Its tooltip, its value for a screen reader and, while you
+hold it, the line above the dials say what it is doing:
 
 - *drift · next in 9 s* while it waits for its next move;
 - *drift · walking…* while the walk looks for the next setting;
@@ -925,7 +927,8 @@ drift · gliding · no taste yet
 grown before it has learned your taste
 ```
 
-The first is in WANDER’s tooltip, the second the offer’s words in the well. Once the model has
+The first is in WANDER’s tooltip, and in the line above the dials while you
+hold it; the second is the offer’s words in the well. Once the model has
 been fitted, the first loses *· no taste yet*, and the second reads *grown
 toward your taste*.
 

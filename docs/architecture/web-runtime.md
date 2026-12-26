@@ -1993,8 +1993,10 @@ measurement and no turn moves one. The knobs' names are the rack's and as
 long as they like, so they have one line above all the dials (`.pf-moves`,
 `sayLine` in `deck.js`), written only while a dial is held (a pointer down,
 or a dial being turned by its arrow keys, MIDI or its own sweep) and with its
-room always kept. `knobLine` gives it as many whole names as fit the width a
-`ResizeObserver` last read, then how many more; it is `aria-hidden`, since the
+room always kept. Of two held at once it is about the last one taken
+(`took`), however the other turns; of Wander it says what Wander is doing
+(`wanderState`), which a finger has no tooltip to read. `knobLine` gives it as
+many whole names as fit the width a `ResizeObserver` last read, then how many more; it is `aria-hidden`, since the
 dial's `title`, its description for a screen reader, names them all. Where a rack has
 two modules of one title, each is numbered, left to right as the rack lays
 them out (words.js `placeTitle`: LFO 1 rate, LFO 2 rate; #526), in every
