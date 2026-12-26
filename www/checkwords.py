@@ -9,7 +9,7 @@ Auracle speaks, and held to a baseline that only goes down.
     python3 www/checkwords.py --update --allow-rise
                                              rewrite the baseline, rises and all
 
-It counts three things on every surface in SURFACES:
+It counts four things on every surface in SURFACES:
 - the words and phrases in voice.md's `banned` block, read at run time so the
   guide stays the one list. Each line there is `word or phrase | scope | say
   instead`; `player` applies to the app (and the words the engine's Rust
@@ -18,7 +18,9 @@ It counts three things on every surface in SURFACES:
   waiting in `changelog.d/`);
 - em dashes (voice.md: "No em dashes, anywhere");
 - the British spellings in BRITISH below (voice.md: "The spelling is
-  American").
+  American");
+- the places' names in capitals (voice.md's `names` block: "in PERFORM" is "in
+  Perform"), everywhere but the films (see `names_in`).
 
 Only what a reader sees or hears is read: a script's string and template
 literals (not its comments, its names, or a literal used as a name: see
@@ -133,6 +135,15 @@ EXEMPT = [
 
 EM_DASH = "em dash"
 
+# Where the places' names may still be in capitals: the films, which keep them
+# until they are recorded again (#696), and what `video/tools/publish.py`
+# writes from the films' own words (a page of its own, and the blocks between
+# its markers in others). A released version's notes keep the words of their day.
+NAMES_NOT_ON = {"films"}
+NAMES_NOT_IN = {"www/docs/src/films.md"}
+FILM_BLOCK_RE = re.compile(r"<!--\s*(films?:[\w-]+)\s*-->.*?<!--\s*/\1\s*-->", re.S)
+RELEASED_RE = re.compile(r"^## \[\d.*", re.M | re.S)
+
 
 def ise(stem: str) -> str:
     """The British forms of an -ise verb: optimise, optimised, optimises,
@@ -179,6 +190,7 @@ NOT_IN_SCRIPTS = {"dialogue"}
 
 Entry = namedtuple("Entry", "word scope instead")
 Hit = namedtuple("Hit", "line rule text")
+Name = namedtuple("Name", "old new")
 
 # What to write instead, for each rule that is not a banned entry.
 INSTEAD = {EM_DASH: "a colon, a comma, a period, or parentheses"}
@@ -207,6 +219,24 @@ def parse_banned(text: str) -> list[Entry]:
             raise ValueError(f"{VOICE}:{first + i}: `{parts[0]}` is listed twice")
         seen.add(parts[0])
         out.append(Entry(*parts))
+    return out
+
+
+def parse_names(text: str) -> list[Name]:
+    """voice.md's `names` block, one Name a line. Raises ValueError on a
+    missing block or a line that is not `NAME | Name`."""
+    m = re.search(r"^```names[ \t]*\n(.*?)^```", text, re.M | re.S)
+    if not m:
+        raise ValueError(f"{VOICE}: no ```names block")
+    first = text.count("\n", 0, m.start(1)) + 1
+    out = []
+    for i, line in enumerate(m.group(1).split("\n")):
+        if not line.strip():
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) != 2 or not parts[1] or parts[0] != parts[1].upper():
+            raise ValueError(f"{VOICE}:{first + i}: not `NAME | Name`: {line.strip()}")
+        out.append(Name(*parts))
     return out
 
 
@@ -842,6 +872,35 @@ def hits_in(segments, entries: list[Entry], kind: str) -> list[Hit]:
     return sorted(out)
 
 
+# A name beside another word in capitals (a middle dot between them or not), or
+# after ↓ or beside a slash, is part of a longer label the panel still draws in
+# capitals: EVOLVE POOL, NEW PATCH, IN THIS PATCH, PATCH · BASS, ↓ PATCH,
+# SOUND / TASTE. One capital letter is no word: "A PERFORM offer" is the name.
+LABEL_BEFORE = re.compile(r"(?:(?<![^\W_])[A-Z]{2,}\s+(?:·\s+)?|[↓/]\s*)$")
+LABEL_AFTER = re.compile(r"\s+(?:·\s+)?[A-Z]{2,}(?![^\W_])|\s*/")
+
+
+def names_in(segments, names: list[Name]) -> list[Hit]:
+    """Every place's name written in capitals in `segments`, less those inside
+    a longer label."""
+    if not names:
+        return []
+    pat = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n.old) for n in names) + r")(?!\w)")
+    return [
+        Hit(line + s.count("\n", 0, m.start()), m.group(0), m.group(0))
+        for line, s in segments
+        for m in pat.finditer(s)
+        if not LABEL_BEFORE.search(s, max(0, m.start() - 40), m.start()) and not LABEL_AFTER.match(s, m.end())
+    ]
+
+
+def names_text(rel: str, text: str) -> str:
+    """A file's text as its names are read: without what is written from the
+    films, or a version already released (both blanked, so lines hold)."""
+    text = FILM_BLOCK_RE.sub(lambda m: blank(m.group(0)), text)
+    return RELEASED_RE.sub(lambda m: blank(m.group(0)), text) if rel == "CHANGELOG.md" else text
+
+
 def read(rel: str) -> str:
     with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return f.read()
@@ -861,13 +920,18 @@ def files() -> list[tuple[str, str, str, str]]:
     return out
 
 
-def scan(entries: list[Entry]) -> dict[str, list[Hit]]:
+def scan(entries: list[Entry], names: list[Name]) -> dict[str, list[Hit]]:
     """Every file's hits (a file with none is listed, with none)."""
     applies = {
         "player": [e for e in entries if e.scope in ("player", "all")],
         "all": [e for e in entries if e.scope == "all"],
     }
-    return {rel: hits_in(segments(rel, kind), applies[tier], kind) for rel, _, tier, kind in files()}
+    out = {}
+    for rel, surface, tier, kind in files():
+        out[rel] = hits_in(segments(rel, kind), applies[tier], kind)
+        if surface not in NAMES_NOT_ON and rel not in NAMES_NOT_IN:
+            out[rel] = sorted(out[rel] + names_in(extract(rel, kind, names_text(rel, read(rel))), names))
+    return out
 
 
 def counts(hits: dict[str, list[Hit]]) -> dict[str, dict[str, int]]:
@@ -996,15 +1060,16 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     try:
-        entries = parse_banned(read(VOICE))
+        guide = read(VOICE)
+        entries, names = parse_banned(guide), parse_names(guide)
         base = load_baseline()
     except ValueError as e:
         print(f"  voice: {e}", file=sys.stderr)
         return 1
-    hits = scan(entries)
+    hits = scan(entries, names)
     now = counts(hits)
     surface_of = {rel: s for rel, s, _, _ in files()}
-    instead = {**INSTEAD, **{e.word: e.instead for e in entries}}
+    instead = {**INSTEAD, **{n.old: f"the place's name is {n.new}" for n in names}, **{e.word: e.instead for e in entries}}
 
     if where is not None:
         if where not in hits:
