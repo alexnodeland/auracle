@@ -197,6 +197,10 @@ $("dots").onclick = () => openSheet($("more"), $("dots"));
 $("up").innerHTML = `<div class="group">${btn(I.sounds, "round", 'aria-label="Sounds"')}${capsule()}</div><div class="group">${seg("How deep", "Controls", "Patch")}${btn(I.more, "round", 'aria-label="More"')}</div>`;
 $("down").innerHTML = `<div class="group">${btn("Undo")}${btn(`${I.gem}Offer`, "go")}</div><div class="group">${places()}${btn(I.keys, "round", 'aria-label="Keys"')}</div>`;
 
+// Tab brings what it reaches clear of the page's header. Firefox leaves one
+// that is half under it where it is, so where that row happens to stand counts.
+document.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) e.target.scrollIntoView({ block: "nearest" }); });
+
 const root = document.documentElement;
 const look = (glass) => {
   root.classList.toggle("glass", glass);
