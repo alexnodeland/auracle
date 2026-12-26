@@ -16,9 +16,10 @@ const TOUCH = { hasTouch: true, isMobile: async ({ browserName }, use) => use(br
 const MOUSE = { hasTouch: false, isMobile: false };
 
 const SCREENS = {
-  // A current iPhone, an iPhone SE, a small Android phone, and the shortest
-  // screen that is given the upright layout (a phone at a larger text size).
-  "a phone held upright": { use: TOUCH, sizes: [[402, 725], [375, 547], [360, 640], [320, 501]] },
+  // A current iPhone, an iPhone SE, a small Android phone, the shortest
+  // screen that is given the upright layout (a phone at a larger text size),
+  // and an iPhone Pro Max opened from its Home Screen, with no Safari round it.
+  "a phone held upright": { use: TOUCH, sizes: [[402, 725], [375, 547], [360, 640], [320, 501], [430, 873]] },
   "a phone on its side": { use: TOUCH, sizes: [[874, 330], [667, 331]] },
   "a tablet": { use: TOUCH, sizes: [[820, 1106], [1180, 746]] },
   "a laptop": { use: MOUSE, sizes: [[1280, 720], [1440, 789]] },
