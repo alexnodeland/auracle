@@ -215,8 +215,9 @@ function floorJobs({ held = false } = {}) {
     NOW, SOON, LATER, 3, lanes, null, () => false, () => false, engine,
     (m) => log.push(`reply ${m.type}`),
     // A reply to `m` from after an await (worker.js `answer`): its request's
-    // number aside, a reply like any other.
-    (m, msg) => log.push(`reply ${msg.type}`),
+    // number aside, a reply like any other. A measurement says when it starts
+    // and when it gives way.
+    (m, msg) => log.push(msg.type === "perform_measuring" ? `measuring: ${msg.on}` : `reply ${msg.type}`),
     // A request served between the job's renders; one in the background
     // (`bg`: a dealt pair's sound, a warm-start card) is a render of its own.
     async (m) => {
@@ -252,7 +253,7 @@ test("an open while PERFORM's background measurement renders is answered before 
   w.owe("p1", "p2", "p3");
   w.during(2, { type: "edit_begin" });
   await w.measure({ type: "perform_wire", bg: true, req: 1, tree: "t" });
-  assert.deepEqual(w.log, ["render p1", "render p2", "served edit_begin", "render p3", "reply perform_wired"]);
+  assert.deepEqual(w.log, ["measuring: true", "render p1", "render p2", "served edit_begin", "render p3", "reply perform_wired"]);
 });
 
 test("an open made while a background render runs between a measurement's renders is answered before the measurement's next", async () => {
@@ -263,7 +264,7 @@ test("an open made while a background render runs between a measurement's render
   w.lanes[NOW].push({ type: "render", bg: true, what: "the pair's sound" });
   w.during(2, { type: "edit_begin" });
   await w.measure({ type: "perform_wire", req: 1, tree: "t" });
-  assert.deepEqual(w.log, ["render p1", "served render", "render the pair's sound", "served edit_begin", "render p2", "reply perform_wired"]);
+  assert.deepEqual(w.log, ["measuring: true", "render p1", "served render", "render the pair's sound", "served edit_begin", "render p2", "reply perform_wired"]);
 });
 
 test("the guess gives way to long work the player asks for, at the front of later with what it spent", async () => {
@@ -568,12 +569,12 @@ test("while room is made, a background job holding the floor gives way at its ne
   bg.owe("p1", "p2");
   const left = { type: "perform_wire", bg: true, req: 1, tree: "t" };
   await bg.measure(left);
-  assert.deepEqual(bg.log, ["render p1"]);
+  assert.deepEqual(bg.log, ["measuring: true", "render p1", "measuring: false"]);
   assert.equal(bg.lanes[LATER][0], left, "back at the front of later");
   const own = floorJobs({ held: true });
   own.owe("p1", "p2");
   await own.measure({ type: "perform_wire", req: 2, tree: "t" });
-  assert.deepEqual(own.log, ["render p1", "render p2", "reply perform_wired"]);
+  assert.deepEqual(own.log, ["measuring: true", "render p1", "render p2", "reply perform_wired"]);
 });
 
 test("while room is made, a background render in now waits, and a gesture is served", async () => {

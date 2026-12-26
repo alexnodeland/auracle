@@ -10,8 +10,10 @@
 //
 // Now: let go in a new zone and the first move is asked for about 1.5 s later;
 // Wander's drag never pauses it; three ticks mark ideas, drift and roam; the
-// line under Wander carries its state ("drift · next in 9 s", "paused 3 s",
-// "frozen") with a thin arc counting down; the status line keeps to the patch.
+// word under Wander is its zone, or *frozen*, and a thin arc in its ring counts
+// down to the next move; what it is doing ("drift · next in 9 s", "paused
+// 3 s") is its value's words for a screen reader and the last line of its
+// tooltip; the status line keeps to the patch.
 //
 // PERFORM's requests to the engine are read through the fixture's tap.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
@@ -21,13 +23,18 @@ test("Wander answers a second and a half after it is let go, and says what it is
   await app.openOnPerform("Glass Pad");
   const wander = page.locator('.pf-knob[data-i="7"]');
   const sub = wander.locator(".pf-k-sub");
+  /** What it is doing, in its value's words and its tooltip's. */
+  const doing = async (what, by = {}) => {
+    await expect(wander).toHaveAttribute("aria-valuetext", what, by);
+    expect(await wander.evaluate((e) => e.title.split("\n").includes(e.getAttribute("aria-valuetext"))), "its tooltip says the same").toBe(true);
+  };
   await page.evaluate(() => {
     const s = document.querySelector(".pf-status");
     window.__statuses = [s.textContent];
     new MutationObserver(() => window.__statuses.push(s.textContent)).observe(s, { childList: true, characterData: true, subtree: true });
-    const w = document.querySelector('.pf-knob[data-i="7"] .pf-k-sub');
-    window.__wander = [[performance.now(), w.textContent]];
-    new MutationObserver(() => window.__wander.push([performance.now(), w.textContent])).observe(w, { childList: true, characterData: true, subtree: true });
+    const w = document.querySelector('.pf-knob[data-i="7"]'), says = () => [performance.now(), w.getAttribute("aria-valuetext"), w.querySelector(".pf-k-sub").textContent];
+    window.__wander = [says()];
+    new MutationObserver(() => window.__wander.push(says())).observe(w, { attributeFilter: ["aria-valuetext"] });
   });
 
   // Three ticks where ideas, drift and roam begin.
@@ -37,7 +44,7 @@ test("Wander answers a second and a half after it is let go, and says what it is
   // The middle zone is "ideas".
   await wander.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowUp"); // 0.20
-  await expect(sub).toHaveText(/^ideas/);
+  await expect(sub).toHaveText("ideas");
   await page.keyboard.press("Home");
   await expect(sub).toHaveText("still", { timeout: 5_000 });
 
@@ -49,7 +56,7 @@ test("Wander answers a second and a half after it is let go, and says what it is
   const grabbed = await app.now();
   await page.mouse.down();
   await page.mouse.move(x, y - 99, { steps: 12 }); // +0.55: drift
-  expect(await sub.textContent()).toMatch(/^drift/);
+  await expect(sub).toHaveText("drift");
   const released = await app.now();
   await page.mouse.up();
   await page.mouse.move(10, 10);
@@ -61,22 +68,24 @@ test("Wander answers a second and a half after it is let go, and says what it is
   expect(firstMove).toBeLessThan(3_000);
 
   // After the move, it counts down to the next one, with its arc.
-  await app.engine((timeout) => expect(sub).toHaveText(/^(drift · next in \d+ s|nothing better nearby)$/, { timeout }), { ms: 120_000 });
-  await app.engine((timeout) => expect(sub).toHaveText(/^drift · next in \d+ s$/, { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => doing(/^(drift · next in \d+ s|nothing better nearby)$/, { timeout }), { ms: 120_000 });
+  await app.engine((timeout) => doing(/^drift · next in \d+ s$/, { timeout }), { ms: 30_000 });
   // The arc starts empty (the wait has barely begun) and fills as the
   // countdown repaints, so it is waited for rather than read the instant the
-  // caption appears.
+  // words appear.
   await expect(wander.locator(".pf-k-count")).toHaveAttribute("d", /^M /, { timeout: 5_000 });
 
   // Hands on another control: Wander says it is paused, and for how long.
   const bright = page.locator('.pf-knob[data-i="0"]');
   await bright.click();
-  await expect(sub).toHaveText(/^paused [1-4] s$/, { timeout: 2_000 });
-  await expect(sub).not.toHaveText(/^paused/, { timeout: 8_000 });
+  await doing(/^paused [1-4] s$/, { timeout: 2_000 });
+  await expect(wander).not.toHaveAttribute("aria-valuetext", /^paused/, { timeout: 8_000 });
+  await expect(sub, "its zone all the while").toHaveText("drift");
 
   // Frozen: a tap on Wander (the FREEZE pad went into it, Plan-008 C1).
   await wander.click();
   await expect(sub).toHaveText("frozen");
+  await doing("frozen");
   await wander.click();
 
   const statuses = await page.evaluate(() => window.__statuses);
@@ -85,6 +94,7 @@ test("Wander answers a second and a half after it is let go, and says what it is
   const whileTurned = said.filter(([t]) => t >= grabbed && t <= released).map(([, w]) => w);
   expect(whileTurned.filter((w) => /paused/.test(w)), "turning Wander is not a touch").toEqual([]);
   expect(said.some(([, w]) => /^drift · (walking…|gliding)/.test(w)), "it said it was moving").toBe(true);
+  expect(said.map(([, , w]) => w).filter((w) => !/^(still|ideas|drift|roam|frozen)$/.test(w)), "under it a word, never a sentence").toEqual([]);
 });
 
 // A tap on Wander freezes it (#80 named the pad FREEZE and the state

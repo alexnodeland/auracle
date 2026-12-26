@@ -81,10 +81,11 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   await expect(places).toHaveCount(10);
   for (let i = 0; i < 10; i++) await expect(places.nth(i)).toBeDisabled();
   // Blend and Wander keep the slots after the eight (MIDI's and the keys'):
-  // Wander, at the start of the pad row, is the tenth, so Blend, whose switch
-  // is there only with an offer, is the ninth.
-  await expect(page.locator(".pf-deck .pf-knob")).toHaveCount(8);
-  await expect(page.locator('.pf-pads .pf-knob[data-i="9"]')).toHaveAttribute("aria-label", "Wander");
+  // Wander, the deck's last dial, is the tenth, so Blend, whose switch is there
+  // only with an offer, is the ninth.
+  await expect(page.locator(".pf-deck .pf-knob")).toHaveCount(9);
+  await expect(page.locator(".pf-deck .pf-knob").last()).toHaveAttribute("aria-label", "Wander");
+  await expect(page.locator(".pf-deck .pf-wander")).toHaveAttribute("data-i", "9");
 
   // Hide one, and there is room again.
   await row(page, "Snap", true).locator(".pp-hide").click();
@@ -157,7 +158,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
     if (!k) return null;
     return {
       waiting: k.classList.contains("waiting"),
-      sign: k.querySelector(".pf-k-wait").textContent,
+      sign: k.querySelector(".pf-k-sub").textContent,
       status: /listening to Bite…/.test(document.querySelector(".pf-status").textContent),
       row: r ? r.querySelector(".pp-wait").textContent : null,
       // The controls already measured still turn meanwhile.
@@ -166,8 +167,8 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   });
   await row(page, "Bite", false).locator(".pp-place").click();
 
-  // While it was measured, the new control waited, and said so in its own
-  // box, on its palette row and on the status line, with Bright playing on.
+  // While it was measured, the new control waited, and said so under its
+  // name, on its palette row and on the status line, with Bright playing on.
   const bite = page.locator('.pf-knob[data-index="16"]');
   await app.engine(
     (timeout) =>
@@ -185,7 +186,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   // Measured: the sign goes, and the control is wired (or a search control).
   await app.engine((timeout) => expect(bite).not.toHaveClass(/\bwaiting\b/, { timeout }), { ms: 150_000 });
   await expect(bite).not.toHaveClass(/\bpending\b/);
-  await expect(bite.locator(".pf-k-wait")).toHaveText("");
+  await expect(bite.locator(".pf-k-sub")).toHaveText(/^(mild\s· biting|toward \S+|ask for it)$/);
 
   // Hidden and placed again: the set was measured, so its row and its knob
   // say what it does at once, never "not measured".

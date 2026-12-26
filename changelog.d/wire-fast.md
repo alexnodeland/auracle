@@ -8,7 +8,7 @@
   what each kind of knob usually does, learned from measuring the presets
   and pools of sounds. That second kind plays only the controls it gets
   right well more often than not (**Bright**, **Snap** and **Space** among
-  the six today); the rest say *listening…* until the sound is measured.
+  the six today); the rest say *listening…* while the sound is measured.
   The status line says *listening…* while the sound is measured, naming
   the controls still waiting, and counts the controls that reach the sound
   once it is measured; the controls that play are drawn with a thin, dim

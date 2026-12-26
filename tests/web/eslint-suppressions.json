@@ -396,9 +396,6 @@
     }
   },
   "perform_wander.spec.js": {
-    "auracle/no-read-after-action": {
-      "count": 1
-    },
     "playwright/prefer-to-have-length": {
       "count": 1
     }
