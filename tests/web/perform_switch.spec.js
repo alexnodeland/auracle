@@ -42,22 +42,26 @@ const FAKE_MIDI = `(() => {
   window.__cc = (cc, v) => input.onmidimessage && input.onmidimessage({ data: new Uint8Array([0xb0, cc, v]), timeStamp: performance.now() });
 })();`;
 
-/** Every sample the page plays, kept in \`window.__out\` while it is on. */
+/** Every sample the page plays, kept in \`window.__out\` while it is on, 128 at a
+ *  time. Taken on the audio's own thread: a ScriptProcessor's block is written
+ *  over while a busy page still reads it, which is a step no one heard. */
 const OUTPUT = `(() => {
   const connect = AudioNode.prototype.connect;
+  const tap = 'registerProcessor("out-tap", class extends AudioWorkletProcessor { process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true; } })';
   AudioNode.prototype.connect = function (dest, ...rest) {
     const r = connect.call(this, dest, ...rest);
-    if (dest instanceof AudioDestinationNode && !window.__tapped) {
-      window.__tapped = true;
-      const tap = this.context.createScriptProcessor(1024, 2, 1);
-      connect.call(this, tap);
-      connect.call(tap, dest);
+    if (dest instanceof AudioDestinationNode && !window.__out) {
       window.__out = [];
-      tap.onaudioprocess = (e) => {
-        window.__rate = e.inputBuffer.sampleRate;
-        window.__out.push(e.inputBuffer.getChannelData(0).slice());
-        if (window.__out.length > 400) window.__out.shift();
-      };
+      window.__rate = this.context.sampleRate;
+      this.context.audioWorklet.addModule(URL.createObjectURL(new Blob([tap], { type: "text/javascript" }))).then(() => {
+        const node = new AudioWorkletNode(this.context, "out-tap");
+        node.port.onmessage = (e) => {
+          window.__out.push(e.data);
+          if (window.__out.length > 3200) window.__out.shift();
+        };
+        connect.call(this, node);
+        connect.call(node, dest);
+      });
     }
     return r;
   };
@@ -196,29 +200,23 @@ test.describe("turning your own sound at Offer", () => {
 test.describe("with a key held", () => {
   /** The output's level now, in dBFS, over its last 100 ms. */
   const level = (page) => page.evaluate(() => {
-    const all = window.__out.slice(-5).flatMap((b) => [...b]);
+    const all = window.__out.slice(-38).flatMap((b) => [...b]);
     return 10 * Math.log10(all.reduce((s, x) => s + x * x, 0) / all.length + 1e-12);
   });
-  /** The largest step from one sample to the next over the last `ms`, inside
-   *  each block: a busy page can lose a block between two. */
+  /** The largest step from one sample to the next over the last `ms`. */
   const step = (page, ms) => page.evaluate((ms) => {
-    const n = Math.ceil((ms / 1000) * window.__rate / 1024);
-    let most = 0;
-    for (const b of window.__out.slice(-n)) for (let i = 1; i < b.length; i++) most = Math.max(most, Math.abs(b[i] - b[i - 1]));
-    return most;
+    const all = window.__out.slice(-Math.ceil((ms / 1000) * window.__rate / 128)).flatMap((b) => [...b]);
+    return all.reduce((most, x, i) => (i ? Math.max(most, Math.abs(x - all[i - 1])) : 0), 0);
   }, ms);
   const HELD_MS = 1_500, AFTER_MS = 500;
   // Smooth sounds: a step of theirs is 0.005 to 0.007 of a level near 0.1, and
-  // one cut short under the other, a step of about that level. Playwright's
-  // WebKit loses 128 samples now and then with no offer up at all (a step of
-  // 0.05 to 0.15 where they were), so what it plays is read for its level only.
-  const STEPS = { webkit: Infinity };
+  // one cut short under the other, a step of about that level.
 
   for (const [how, go] of [
     ["passed", (page) => page.locator("[data-pad=pass]").click()],
     ["left by opening another sound", (page) => page.locator(".bank-item", { hasText: "Cathedral" }).first().click()],
   ]) {
-    test(`an offer ${how} at the Offer end gives your sound back at once, with no click and no note left on`, async ({ page, app, browserName }) => {
+    test(`an offer ${how} at the Offer end gives your sound back at once, with no click and no note left on`, async ({ page, app }) => {
       await boot(page, app, { heard: true, sound: "Choirboy" });
       await landOffer(page, app, "First Bass");
       await page.keyboard.down("a");
@@ -234,7 +232,7 @@ test.describe("with a key held", () => {
       const across = await step(page, AFTER_MS + 200);
       test.info().annotations.push({ type: "step", description: `yours ${yours.toFixed(4)}, the offer's ${offers.toFixed(4)}, across ${across.toFixed(4)}` });
       expect(await level(page), "still sounding").toBeGreaterThan(-60);
-      expect(across, "the largest step at the output").toBeLessThan((STEPS[browserName] ?? 2) * Math.max(yours, offers));
+      expect(across, "the largest step at the output").toBeLessThan(2 * Math.max(yours, offers));
       await page.keyboard.up("a");
       await expect.poll(() => level(page), { timeout: 15_000 }).toBeLessThan(-80);
     });
