@@ -57,6 +57,7 @@
 // counted here: an uncaught exception still fails any test.
 const { test, expect, goLevel, runCommand, openApp } = require("./fixtures");
 const { LOST_LINE, serverAnswers, veil, reloadOf, forgetCutOff } = require("./start_page");
+const { MOUSE } = require("./screens");
 const fs = require("fs");
 const path = require("path");
 
@@ -103,6 +104,7 @@ async function rateFirstRow(page, stars) {
   await page.locator("#bank-list").focus();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press(String(stars));
+  await expect(page.locator("#bank-list .bi-star[aria-pressed=true]"), "a row rated").toHaveCount(1);
 }
 
 /** Boot seeded, the overlays seen (the fixture's `app.boot`), after `seed`
@@ -130,6 +132,9 @@ async function boot(page, app, { seed } = {}) {
 const alarmOf = (page) => page.locator("#alarm[role=alert]");
 
 test.afterEach(forgetCutOff);
+
+test.describe("at a desk, a rating over a save that can't be read", () => {
+  test.use({ ...MOUSE, viewport: { width: 1280, height: 720 } });
 
 test("AU-S1: a save this build cannot parse is quarantined, not overwritten, until 'start fresh'", async ({ page, app }) => {
   // `SessionState` requires `profile`, `bank`, `lineage`, `generation`; a
@@ -182,6 +187,7 @@ test("AU-S1: a save this build cannot parse is quarantined, not overwritten, unt
   expect(Array.isArray(JSON.parse(fresh.session).bank)).toBe(true);
   expect(await idb(page, "get", "state-prev")).toEqual(seed);
   expect(await idb(page, "get", quarantineKeys[0])).toEqual(seed);
+});
 });
 
 test("AU-S2: a request that throws is released and reported; a fatal error pins the alarm and stops saves (fatal half injected)", async ({ page, app }) => {
@@ -250,6 +256,9 @@ test("AU-S2: a request that throws is released and reported; a fatal error pins 
   // different finding, and fails the test by itself.
 });
 
+test.describe("at a desk, a vote refused", () => {
+  test.use({ ...MOUSE, viewport: { width: 1280, height: 720 } });
+
 test("AU-S4: a vote the engine did not take is reported and rolled back (duel real, star reply injected)", async ({ page, app }) => {
   await boot(page, app);
   // A pair the engine dealt: two sounds in the pool.
@@ -314,6 +323,7 @@ test("AU-S4: a vote the engine did not take is reported and rolled back (duel re
   await sawToast(app, "the rating wasn’t recorded", 2_000);
   expect(await star().getAttribute("aria-pressed")).toBe("false");
   expect(await row.locator(".star.lit").count()).toBe(0);
+});
 });
 
 test("AU-S9: importing a profile over an existing log asks first, and exports the current one before replacing it", async ({ page, app }) => {
@@ -1321,6 +1331,7 @@ test(`with the browser's storage blocked${how} the app starts, and the warm star
   await app.engine((timeout) => expect(skip).toBeVisible({ timeout }), { ms: 30_000 });
   await skip.click();
   await expect(page.locator("#warmstart")).toBeHidden();
-  await app.toast("Press a key to hear it.");
+  await expect(page.locator("#inhand-play"), "a sound to play").toBeEnabled();
+  await expect(alarmOf(page)).toHaveClass(/\bhidden\b/);
 });
 }
