@@ -3936,7 +3936,7 @@ export function createPerform(host) {
       const what = el("span", "pf-offer-line");
       if (state.offer.changes) what.append(el("b", "pf-offer-what", state.offer.changes));
       if (aim) what.append(document.createTextNode(state.offer.changes ? " · " : ""), aimNote(aim));
-      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · offered · ${touchOnly ? "switch over to play it" : "hold B to peek"}`);
+      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · ${touchOnly ? "on offer · switch over to play it" : "offered · hold B to peek"}`);
       if (what.childNodes.length) body.append(what);
       body.append(how);
       offerCard.title = [what.textContent, how.textContent].filter(Boolean).join(" · ");
