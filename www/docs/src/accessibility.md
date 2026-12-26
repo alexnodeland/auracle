@@ -255,8 +255,9 @@ On a phone held upright:
   controls, Evolve's **PLAY** and **PICK**, the rack, the maps) is in sight.
   What says again what the bar says (the place's name over it) is left off,
   and with the keys up what is for looking at gives its room to what is for
-  the hands: Perform's name and well (on a phone under 800 px tall),
-  Evolve's map and the row under the pair, until the keys go down. Where one
+  the hands: Perform's name (on a phone under 900 px tall) and its well
+  (under 800), Evolve's map and the row under the pair, until the keys go
+  down. Where one
   holds more than a screen, a row of tabs under its head shows one
   part at a time: Perform's **controls** (with the pads) or **under the
   hood**, and Learning's **where liking rises**, **what it weighs** or **its
