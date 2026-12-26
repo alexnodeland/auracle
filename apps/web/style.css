@@ -440,8 +440,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .keybar { grid-area: keys; }
 
 /* ---- the header (header.js) ----
-   One line at every width, of the parts (parts.css), over the page itself with
-   no ground or edge of its own. Each width has one layout, and nothing on the
+   One line at every width, of the parts (parts.css), on the page's own ground
+   with no edge. It is pinned to the top and solid for an iPhone's sake: opened
+   from the Home Screen, some versions of iOS (27.2 is one) blur the page under
+   the clock, and 20 px on, over this line, unless what stands at its top is
+   both. Nothing scrolls it. Each width has one layout, and nothing on the
    line moves because of what it shows: the capsule is one width whatever the
    name, and what runs has a box of one width for each length of its words, its
    Stop at its end. What gives way on a narrower window: Find's words under
@@ -451,8 +454,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
    `wordsFor`). On a phone the capsule fills the line, and what runs takes its
    room from the end of the name. */
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
+  background: var(--rack);
   height: var(--header-h);
   display: flex;
   align-items: center;
@@ -464,6 +469,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   container: header / inline-size;
 }
 @media (max-width: 999px) { .header { padding: 0 var(--edge); } } /* .app is clear of it already */
+/* The same ground under a toast, which stands between it and the line: the
+   line has none of its own then, or it would paint over the toast. */
+.ground { position: fixed; inset: 0 0 auto; z-index: 4; height: var(--header-h); background: var(--rack); pointer-events: none; }
+.header[data-said] { background: none; }
 .header > * { flex: none; }
 :is(.header, .foot) .btn svg { fill: none; stroke: currentColor; }
 .header #more-btn svg { fill: currentColor; stroke: none; }

@@ -236,6 +236,7 @@ test("a pinch spread past 1.3 goes in, closed under 0.77 goes out, and leans on 
   assert.equal(pinchStep(PINCH_IN).lean.t, 1);
   assert.deepEqual(pinchStep(0), { dir: null, lean: null });
   assert.deepEqual(pinchStep(NaN), { dir: null, lean: null });
+});
 
 test("a finger that has turned a control, or has rested on one longer than a pinch takes, is no finger of a pinch's", () => {
   const down = { turns: true, at: 1000, x: 40, y: 60, x0: 40, y0: 60 };
@@ -244,7 +245,6 @@ test("a finger that has turned a control, or has rested on one longer than a pin
   assert.equal(turning({ ...down, y: 60 - PINCH_SLOP_PX }, 1020), false, "a finger's own waver");
   assert.equal(turning({ ...down, y: 59 - PINCH_SLOP_PX }, 1020), true, "turned");
   assert.equal(turning({ ...down, turns: false, y: 0 }, 9000), false, "on nothing it turns");
-});
 });
 
 // ---------- ⌘K ----------
