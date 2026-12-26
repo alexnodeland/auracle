@@ -12,8 +12,7 @@
   sound, so at **Offer** you couldn't hear what you turned. Now turning one
   there goes back to **Yours**. Anywhere short of the end the switch stays.
 - **Nothing moves when an offer comes or goes** but the two faces, on a phone
-  too, with the keys up or down. **OFFER**, **TAKE** and **PASS** fill the row
-  that four pads had.
+  too, with the keys up or down.
 
 ### Fixed: A MIDI knob on Blend can't pour in an offer you haven't asked to hear
 

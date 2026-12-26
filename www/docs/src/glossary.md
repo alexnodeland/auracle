@@ -233,8 +233,8 @@ A variant grown from the sound you’re playing, held in a second set of voices
 that plays every note you play. Its face stands in amber beside
 your sound’s in Perform’s well. You hear it with the
 [switch](#the-switch-yours-and-offer) under the two, or while you hold
-<kbd>B</kbd>, at matched loudness, and it becomes your sound only if you press **TAKE**;
-**NEXT** and **PASS** pass on it. The films still call it **B**. An offer may add or change a module; Wander
+<kbd>B</kbd>, at matched loudness, and it becomes your sound only if you press **Take it**;
+**Pass** passes on it, and so does <kbd>N</kbd>, which brings another. The films still call it **B**. An offer may add or change a module; Wander
 never does. See [your sound and the
 offer](./views/perform.md#your-sound-and-the-offer).
 

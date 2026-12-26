@@ -6,8 +6,7 @@
   cut off by its edge. A phone held upright shorter than 760 pixels now
   gives the well the room of the sound's blurb (not shown on that phone),
   and sets the dials a little smaller. From 600 pixels tall it keeps the line over the controls
-  (*turn an amber one to ask for it*) and the line under the pads (*then
-  take or pass*). The well keeps what is left: at 375 × 667, 100 pixels with the
+  (*turn an amber one to ask for it*). The well keeps what is left: at 375 × 667, 100 pixels with the
   first steps' pill up, a face 66 pixels tall, and 156 once the pill has
   gone, a face of 106.
 - **Perform holds together inside a browser's bars.** Safari leaves an
@@ -16,10 +15,10 @@
   **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
   were under the keys. Held upright under 640 pixels tall, what doesn't fit
   now scrolls, and the pads stay at the foot of the screen; under 600 the
-  well keeps 80 pixels (a face 46 tall), and the line over the controls and
-  the line under the pads give it their room. On its side the sound's face is more than
-  twice as tall (106 pixels at 874 × 330, from 42), because **KEEP** and
-  **BACK** moved from an empty row over the name to the end of its line.
+  well keeps 80 pixels (a face 46 tall), and the line over the controls
+  gives it its room. On its side the sound's face is more than
+  twice as tall (106 pixels at 874 × 330, from 42), because **Keep** and
+  **Back** left an empty row over the name.
   With the keys up there, under 390 pixels tall the pill waits until the keys are down. In the model view
   *it leans more restless?* no longer runs into the control beside it. And
   the receipt of a pick, which stood over the controls at most of these
@@ -27,8 +26,7 @@
 - **The pads are one height.** **OFFER** carried a hint inside it, on
   two to four lines, so it stood twice the height of the others; at 1440 pixels
   **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
-  line, its name and its key, the same height, and the hint (or **NEXT**'s
-  *passes on the offer*) is a line under the pads.
+  line, its name and its key, the same height.
 - **An offer's label is never under XY, and an offer doesn't shrink your sound's
   face.** In a short well its label rose under the corner's buttons,
   and its words ran down under the slider at the well's foot. On a phone the two faces now

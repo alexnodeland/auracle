@@ -249,7 +249,7 @@ whatever you picked:
 
 - **a pair in Evolve** (or Patch’s TEACH) with it in it;
 - **an offer in Perform** you [heard and answered](./views/perform.md#what-perform-teaches-the-model)
-  while playing it, TAKE or NEXT, counted when the answer is (after its
+  while playing it, Take it or Pass, counted when the answer is (after its
   window), and only if you had kept the sound before you answered;
 - **keeping an edit of it as new** with an answer: you picked between your
   edit and it on the **WHICH WOULD YOU REACH FOR?** card, or ticked **PICK

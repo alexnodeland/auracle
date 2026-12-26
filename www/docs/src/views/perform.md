@@ -21,12 +21,13 @@ along the bar (<kbd>⌥→</kbd>) to Evolve.
    the keybed.
 2. Turn a named control: drag it up or down. Double-click it to go back to the
    center.
-3. Press **OFFER** (<kbd>N</kbd>), then press **Offer** on the switch under the
-   two faces (or hold <kbd>B</kbd>) to hear the variant it grew beside your
-   sound. **TAKE** (<kbd>⇧↵</kbd>) makes it yours.
-4. Once the sound has moved, *moved · KEEP · BACK* shows by its name. Press
-   **KEEP** (<kbd>↵</kbd>) when you like where you are; **BACK**
-   (<kbd>⇧⌫</kbd>) returns there.
+3. Press the **Offer** button (<kbd>N</kbd>). A variant of your sound stands
+   beside it: press **Offer** on the switch under the two faces (or hold
+   <kbd>B</kbd>) to hear it. The button reads **Take it** now
+   (<kbd>⇧↵</kbd>), and makes it yours.
+4. Once the sound has moved, **Back** and **Keep** stand at the other end of
+   that row. Press **Keep** (<kbd>↵</kbd>) when you like where you are;
+   **Back** (<kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd>) returns there.
 5. Turn **WANDER**, the last of the dials, up, and let the sound move on
    its own.
 
@@ -72,21 +73,19 @@ which says what it turns.
 
 On a phone held upright with the keys down, the line over the controls
 says how many reach the patch, what it is listening to, and to turn an
-amber one to ask for it, and the line under the pads says what OFFER's
-press does beyond its name. On one from 600 to 759 pixels tall (an iPhone
-SE's 667, or a larger phone with Safari's bars) both stay, and the sound's
+amber one to ask for it. On one from 600 to 759 pixels tall (an iPhone
+SE's 667, or a larger phone with Safari's bars) it stays, and the sound's
 blurb gives the well its room; the dials are a little smaller,
 and the well keeps what is left: at 375 × 667, 100 pixels with the first
 steps' pill up (a face 66 pixels tall) and 156 once it has gone (106).
 
 A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
 On a phone held upright under 600 pixels tall the well keeps 80, and the line
-over the controls and the line under the pads are for a screen reader only.
-All of Perform is on the screen once the first steps' pill has gone, with the
-keys up too from 540 pixels tall. What doesn't fit while the pill is up
-scrolls, and the pads stay at the foot of the screen; from 620 pixels tall
-nothing does. A phone 320 pixels wide and 568 tall scrolls with the pill gone
-too.
+over the controls is for a screen reader only. With the keys down all of
+Perform is on the screen once the first steps' pill has gone, and from 620
+pixels tall before it has. What doesn't fit while the pill is up, or with the
+keys up, scrolls, and the pads stay at the foot of what is shown. A phone 320
+pixels wide and 568 tall scrolls with the pill gone and the keys down too.
 
 With the keys up, and on a phone on its side, the line that counts the
 controls goes: a control being measured says *listening…* under its own name,
@@ -94,11 +93,15 @@ and an amber one reads *ask for it*.
 
 On a phone on its side the well is on the left and the dials four across on
 the right; with the keys up the well gives its room to them, and they stand
-in one row. The keys come up with the round button that has a keybed on
+in one row. Under 660 pixels wide they stand in one row across the screen with
+the keys down too: the well is beside the tabs, in the name's place, and the
+switch to the offer among the pads. The keys come up with the round button that has a keybed on
 it; held upright, while they are up, a phone shorter than 800 px gives the
 name and the well's room to the controls (a taller one keeps the well, which
-under 900 px has the name's room too until **KEEP** and **BACK** stand there),
-and they come back when the keys go.
+under 900 px has the name's room too), and they come back when the keys go.
+With **⇕ TALL** keys the well goes on every phone held upright, and the keys are
+as tall as leaves the pads in reach, with the dials smaller; under 640 px tall
+there is no room for them, and TALL says so.
 
 <img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
@@ -109,8 +112,7 @@ On the left, the sound:
   sound has none, so it reads *IN HAND*), its name, large, with **share**
   beside it, and its blurb where it has one. Share opens **Download a
   picture** on *the sound’s card*: its face, its name and its patch in one
-  picture. When the sound has moved from home, *moved · KEEP · BACK* shows at
-  the end of the first line (see [the pads](#the-pads)).
+  picture.
 - **The well.** The sound’s [face](../faces.md), large, standing on a floor
   that reflects it, as stage mode draws it. The face is the sound as it was
   last rendered, so turning a control doesn’t change it; keeping or taking
@@ -168,9 +170,10 @@ On the right, what you turn:
   scroll it for the rest. Its room stays the same whatever it lists, so the
   pads never move when it fills. On a sound whose controls turn none of its
   knobs, it says so: *None of the controls turns a knob on this sound.*
-- **The pads:** **OFFER**, **TAKE** and
-  **PASS**, each with its key where it has one, all one height, and under them
-  a line saying what OFFER's press does beyond its name.
+- **[The pads](#the-pads):** one row. At its right the main button, which
+  says what it does now (**Offer**, **Growing…** or **Take it**), with **Pass**
+  beside it while there is an offer; at its left **Back** and **Keep**, once
+  the sound has moved. With a mouse each has its key on it, where it has one.
 
 **Show measurements**, in [⌘K](../levels.md#k-find-anything), adds the
 numbers behind each control to its tooltip: purity, reach in σ, the measured
@@ -300,8 +303,7 @@ a sound before is kept, so on that sound it plays at once, after a reload too.
 
 Hiding a control you have turned leaves the sound where it is: what it was
 doing stays in the knobs, and the controls you keep turn on from there.
-**BACK** returns to the last sound you kept, from before it; ⌘Z doesn’t,
-because hiding a control is not an edit of the patch. A mod wheel or
+**Back** returns to the last sound you kept, from before it. A mod wheel or
 pressure held on the control you hide is let go. If velocity was playing
 it, velocity moves to the first control left that turns both ways, or to
 loudness only, and a note says which. Reordering costs nothing at all: the
@@ -350,7 +352,7 @@ drift walk](../../reference/search/perform.html) has the wiring in full.
 Turning a control changes knob values only. The voices take them without
 rebuilding the patch, so a held chord keeps sounding through the turn.
 
-**The controls re-center without moving the sound.** After a KEEP, a TAKE, a
+**The controls re-center without moving the sound.** After a Keep, a Take it, a
 fresh measurement, or a Wander glide, what the controls were doing is folded
 into the patch, and they return to 12 o’clock. The pointer glides home over a
 quarter of a second, and a faint tick marks where it was. A MIDI knob on a
@@ -384,9 +386,9 @@ sweep. On a touch screen a long press opens the control's figure instead
 meanwhile waits until the sweep has ended, as it does for your hand, so it
 never moves the control under the sweep. Pressing the control stops the
 sweep and puts the control back where it was, and turning it stops the sweep
-too. <kbd>Enter</kbd> while it plays starts it over. **KEEP** while it plays
+too. <kbd>Enter</kbd> while it plays starts it over. **Keep** while it plays
 keeps the sound where the sweep has it at that moment, and the control
-re-centers from there, as after any KEEP.
+re-centers from there, as after any Keep.
 
 This is the quickest way to learn what a control does on this sound, since the
 same name moves different knobs on different patches.
@@ -573,7 +575,7 @@ so it doesn’t trade everything you like for the one thing you asked for.
 It may add or change a module, so it can bring in the noise or the release
 the patch lacked. If the first walk hasn’t moved that way, it keeps walking
 from where it stopped, up to three walks. That is why an aimed offer can take
-longer than one from the OFFER pad.
+longer than one from the Offer pad.
 
 GRIT gets no added module because of what it measures: noisiness. A drive adds
 harmonics, which read as brighter, and a bitcrusher is transparent only at 16
@@ -581,7 +583,7 @@ bits, where turning it changes nothing measurable.
 
 Over sixteen presets, GRIT turned up came out grittier in about two offers of
 three before any picks, and in about half once the model had learned a taste
-that dislikes noise. An offer from the OFFER pad did one time in seven or
+that dislikes noise. An offer from the Offer pad did one time in seven or
 fewer. It can’t go where there is nowhere to go: a sound with no noise can’t
 get smoother, and one with no tail can’t get closer.
 ```
@@ -651,10 +653,10 @@ amber. The green pointer is the kept value. Hover the amber pointer to see
 what is moving it: a control, a glide, Wander, or *velocity* for the knobs
 your last struck note plays, which fold back when the note ends (the sustain pedal or HOLD keeps it).
 
-**KEEP** writes the amber into the patch, and the two pointers become one.
-Velocity's part belongs to the note, so KEEP leaves it out.
+**Keep** writes the amber into the patch, and the two pointers become one.
+Velocity's part belongs to the note, so Keep leaves it out.
 It works the other way too: a knob you turn in Patch is the kept value from
-that moment, Perform plays from it, and BACK glides home to it.
+that moment, Perform plays from it, and Back glides home to it.
 
 Click a knob under **UNDER THE HOOD** to open its module in [Patch](./play.md),
 pulsing where it is.
@@ -711,8 +713,8 @@ well under 120 pixels tall (a phone held upright shorter than 760 pixels,
 with the first steps' pill up) the offer's face and its label stand alone, the switch
 stands beside the corner's buttons, and what
 changed is read by a screen reader only. With a phone's keys up and no well to
-stand in, the switch is among the pads: on the line above OFFER, or beside it
-on a phone on its side. On a tablet the two faces stand under the corner
+stand in, the switch is among the pads: on the line above them, or between
+**Keep** and **Pass** on a phone on its side. On a tablet the two faces stand under the corner
 while there is an offer.
 
 **The switch** is under the two faces, and is there only while there is an
@@ -730,7 +732,7 @@ them says which you hear.
   go, and you hear what the thumb is at.
 
 A new offer always comes at **Yours**: what you’re playing doesn’t change until
-you switch over. **TAKE** (<kbd>⇧↵</kbd>) makes the offer your sound.
+you switch over. **Take it** (<kbd>⇧↵</kbd>) makes the offer your sound.
 
 **The controls turn your sound, not the offer.** So turning one at **Offer**, by
 its dial, the XY pad, a MIDI knob, or a long press to hear it, takes the switch
@@ -739,9 +741,9 @@ switch stays where it is, since you hear some of your sound there. Turning one
 while you hold <kbd>B</kbd> lets go of the offer, to where the thumb is.
 
 **What you see is what happened.** An offer is grown from the sound you’re
-playing, so its face grows out of your sound’s into its place. TAKE fills it
+playing, so its face grows out of your sound’s into its place. Take it fills it
 with green from the bottom, and it goes into your sound’s face: it is the sound you play
-now, heard or not. NEXT folds it back into the face it grew from: it is dropped, nothing
+now, heard or not. Pass folds it back into the face it grew from: it is dropped, nothing
 joins the pool, and you keep playing what you had. With reduced motion on,
 nothing moves: the offer’s face fills for a moment when taken, and empties when passed.
 
@@ -819,43 +821,46 @@ Turning WANDER down to *ideas* or *still* stops a glide where it is too.
 
 ## The pads
 
-| Pad | Key | What it does |
+One row under the dials. The filled one at its right is the main button, and
+its words are what a press does now:
+
+| It reads | Key | What it does |
 |---|---|---|
-| **OFFER** | <kbd>N</kbd> | Grows a variant of this sound. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
-| **NEXT** | <kbd>N</kbd> | What OFFER reads while there is an offer, with *passes on the offer* on the line under the pads. It passes on it (it goes, and you hear your own sound at once) and brings the next, which has been growing meanwhile |
-| **TAKE** | <kbd>⇧↵</kbd> | Makes the offer your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
-| **PASS** | | Passes on the offer without growing another: it goes, and you hear your own sound at once. A pass as NEXT’s is, with the same UNDO |
+| **Offer** | <kbd>N</kbd> | Grows a variant of this sound. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
+| **Growing…** | | An offer is on its way. A press does nothing |
+| **Take it** | <kbd>⇧↵</kbd> | Makes the offer your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the status line says *re-checking* until it is |
 
-TAKE and PASS wait, dashed, until there is an offer, and OFFER says so once,
-*then take or pass* on the line under the pads (where NEXT says
-*passes on the offer*). Their keys pressed while an offer grows say it is still
-growing, until it lands, and <kbd>B</kbd> held until then plays it as it
-lands. What you hear of an offer is the
-[switch](#your-sound-and-the-offer)’s, under the two faces.
+**Pass** stands beside it while there is an offer: the offer goes, and you
+hear your own sound at once, with an UNDO in the message. <kbd>N</kbd> passes
+too, and brings the next, which has been growing meanwhile.
 
-**Moved · KEEP · BACK.** When the sound has left home (a control turned, a
-drift not kept, a glide under way), *moved · KEEP · BACK* shows at the end of
-the head’s first line, in a place it always keeps, so nothing moves when it
-comes or goes. On a phone that is the name’s line, and a name too long for
-the room left is shortened while it shows, **share** beside it; on one on its
-side narrower than 840 pixels, not counting the room a notch takes at each
-end, it is **KEEP** and **BACK** alone.
+The button acts when you let go of it, on what it said when you pressed. For a
+third of a second after an offer lands it takes no press, so a double tap on
+Offer never takes a sound you haven’t heard.
+
+<kbd>⇧↵</kbd> pressed while an offer grows says it is still growing, until it
+lands, and <kbd>B</kbd> held until then plays it as it lands. What you hear of
+an offer is the [switch](#your-sound-and-the-offer)’s, under the two faces.
+
+**Back and Keep.** When the sound has left home (a control turned, a drift not
+kept, a glide under way), **Back** and **Keep** stand at the row's left. Their
+place is always kept, so nothing moves when they come or go.
 
 | | Key | What it does |
 |---|---|---|
-| **KEEP** | <kbd>↵</kbd>, with nothing focused | Makes the sound you hear home: *Kept: this is home now. Back returns here.* The controls’ positions are written into the patch as one undo step, so Patch shows it, and the controls re-center on it |
-| **BACK** | <kbd>⇧⌫</kbd> | Glides back to home: the last sound you kept or opened |
+| **Back** | <kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd> once no pick or cut waits to be taken back | Glides back to home: the last sound you kept or opened |
+| **Keep** | <kbd>↵</kbd>, with nothing focused | Makes the sound you hear home: *Kept: this is home now. Back returns here.* The controls’ positions are written into the patch as one undo step, so Patch shows it, and the controls re-center on it |
 
 With a control you reached with <kbd>Tab</kbd> focused, <kbd>↵</kbd> is that
-control’s (a button presses, a named control plays its sweep), not KEEP. A
+control’s (a button presses, a named control plays its sweep), not Keep. A
 turn with the mouse or a finger leaves nothing focused, so <kbd>↵</kbd> keeps
-straight after it. With the sound at home, either key
+straight after it. With the sound at home, each of these keys
 says there is nothing to keep or go back to. None of the pad keys act while
 you type in a field or a dialog is open ([the key map](../keyboard.md#in-perform)).
 
-KEEP changes the sound you’re playing, not the bank. To keep the result as a
+Keep changes the sound you’re playing, not the bank. To keep the result as a
 sound of its own, press **KEEP AS NEW** in [Patch](./play.md). Until a sound
-you opened has arrived, KEEP and TAKE change nothing and say why: *Take waits
+you opened has arrived, Keep and Take it change nothing and say why: *Take waits
 for Acid Line to finish opening. Try again in a moment.*
 
 ```admonish info collapsible=true title="How it works: opening a sound"
@@ -945,8 +950,8 @@ asks, without stopping the music. Once you have heard it, your answer counts:
 
 | You | It records |
 |---|---|
-| Press **TAKE** | The offer over what you had: *Took the offer. That counts as a pick over what you had.* |
-| Press **NEXT** or **PASS** | What you had over the offer: *Passed on the offer. That counts as a pick.* |
+| Press **Take it** | The offer over what you had: *Took the offer. That counts as a pick over what you had.* |
+| Press **Pass** (or <kbd>N</kbd>) | What you had over the offer: *Passed on the offer. That counts as a pick.* |
 
 Heard means the switch past its middle, or <kbd>B</kbd> held, for at least a
 second while notes were sounding. An offer you answer without hearing it teaches nothing, and
@@ -958,8 +963,8 @@ COUNT IT** for eight seconds, since taking a sound to hear it in place isn’t
 always a verdict. A pass carries **UNDO** for seven, which brings the offer
 back and records nothing.
 
-KEEP, BACK, control turns, and Wander are logged with your session, and they
-don’t teach the model. A KEEP might mean *this is the one* or *hold on a
+Keep, Back, control turns, and Wander are logged with your session, and they
+don’t teach the model. A Keep might mean *this is the one* or *hold on a
 moment*, and a turn is a gesture, not a verdict.
 
 ```admonish info collapsible=true title="How it works: why both answers count"

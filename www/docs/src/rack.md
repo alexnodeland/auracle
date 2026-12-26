@@ -261,7 +261,7 @@ What each lock holds:
 
 With LOCK KNOBS and LOCK WIRING both pressed, nothing is left to change. To
 breed a few knobs and nothing else, press both, then unlock those knobs.
-Perform’s OFFER keeps to the same locks.
+Perform’s Offer keeps to the same locks.
 
 When ⚡ finds nothing, or only a patch that plays exactly the same audio, it adds
 nothing to the bank and its toast says the sound *came back unchanged*. With
