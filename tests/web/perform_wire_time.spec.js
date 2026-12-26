@@ -250,12 +250,15 @@ test("a predicted panel plays the controls the gate passes and listens on the re
   }
   for (const k of listening) {
     expect(k.unwired, `${k.index} turns nothing`).toBe(true);
-    expect(k.waiting, `${k.index} says its two ends, or that it is listened to`).toMatch(/^(\S+ · \S+|listening…)$/);
+    expect(k.waiting, `${k.index} says its two ends, or that it is listened to`).toMatch(/^(\S+\s· \S+|listening…)$/);
   }
   // The measurement lands: nothing is a guess, and nothing says so.
   const asked = (await app.sent({ type: "perform_wire" }, { after: since })).pop();
   await app.replyTo(asked);
-  expect(await page.evaluate(() => [...window.__heard].sort((a, b) => a - b)), "each said it was listened to while the engine measured").toEqual(listening.map((k) => k.index).sort((a, b) => a - b));
+  // (Which of them, if any: a measurement that had waited may need no render
+  // more. That one running says so is perform_truth.spec.js's.)
+  const heard = await page.evaluate(() => [...window.__heard]);
+  expect(turning.filter((k) => heard.includes(k.index)), "a control playing on the prediction said it was listened to").toEqual([]);
   await expect(page.locator(".pf-knob.guess")).toHaveCount(0);
   await expect(page.locator('.pf-knob[aria-description="not measured yet"]')).toHaveCount(0);
   await expect(page.locator(".pf-knob[data-index]").first()).not.toHaveAttribute("title", /not measured yet/);
