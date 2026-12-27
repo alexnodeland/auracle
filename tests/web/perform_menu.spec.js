@@ -162,6 +162,9 @@ test.describe("on a phone, with a hasty finger", () => {
     await expect.poll(() => body.evaluate((b) => b.scrollTop)).toBe(0);
     await expect(page.locator(".pf-how-all")).toBeHidden();
     await expect(page.locator(".pf-how-more")).toHaveText("Show more");
+    // The six controls' names are whole on the narrow phone too.
+    await page.setViewportSize({ width: 375, height: 547 });
+    for (const name of await page.locator(".pf-how-tab").all()) await expect(name).toBeInViewport({ ratio: 1 });
   });
 
   test("Show more opens the rest of How it works under itself, and Show less puts it away, the button in one place", async ({ page, app }) => {
