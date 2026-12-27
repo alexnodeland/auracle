@@ -177,9 +177,11 @@ for (const { what, use, at } of PLACES) {
         await expect.poll(async () => outside(await page.evaluate(BOXES)), `${place.here}: a dial held`).toEqual(outside(before));
         expect(await face.boundingBox(), `${place.here}: the face, a dial held`).toEqual(stood);
         await page.mouse.up();
-        // The longest PERFORM ever says there, on two lines where it must.
+        // The longest PERFORM ever says there, on two lines where it must; and
+        // nothing.
         const on = await page.evaluate(() => {
-          const e = document.querySelector("#view-perform .pf-moves-w"), was = e.textContent;
+          const stands = () => [".pf-faces > .pf-face", ".pf-deck", ".pf-pads"].flatMap((q) => { const r = document.querySelector(`#view-perform ${q}`).getBoundingClientRect(); return [r.top, r.bottom]; });
+          const e = document.querySelector("#view-perform .pf-moves-w"), was = e.textContent, one = stands();
           e.textContent = "a walk can’t start from this sound: nudge any knob off its stop and try again";
           const words = document.createRange(), out = [];
           words.selectNodeContents(e);
@@ -189,11 +191,15 @@ for (const { what, use, at } of PLACES) {
             if (r.bottom > deck.top + 2) out.push(`${Math.round(r.bottom - deck.top)} px on the dials`);
             if (r.top < bar.bottom - 1) out.push(`${Math.round(bar.bottom - r.top)} px on the header`);
           }
-          const face = document.querySelector("#view-perform .pf-faces > .pf-face").getBoundingClientRect();
+          const long = stands();
+          e.textContent = "";
+          const empty = stands();
           e.textContent = was;
-          return { out, face: face.height };
+          return { out, one, long, empty };
         });
         expect(on.out, `${place.here}: the longest words on the line`).toEqual([]);
+        expect(on.long, `${place.here}: the drawing, the dials and the buttons, with the longest words on the line`).toEqual(on.one);
+        expect(on.empty, `${place.here}: the drawing, the dials and the buttons, with nothing on the line`).toEqual(on.one);
         await page.keyboard.press("Shift+Backspace"); // Back, for the next size
         await expect(page.locator(".pf-moved")).not.toHaveClass(/\bon\b/);
       }
