@@ -277,9 +277,9 @@ for (const { width, height, touch, phone, says } of SIZES) {
       // face into its place, its label with it.)
       await expect.poll(() => page.evaluate(AIMED_LABELS), "an aimed offer's label").toEqual([]);
       // On a tablet and a desk B says all of it, under its floor; on a phone
-      // what changed alone, and in a well too short for a line (the guide
-      // pill up) its face and its label stand alone. Whatever the screen
-      // leaves out, a screen reader still reads.
+      // what changed alone, the guide pill up or gone (a small phone's keys
+      // up leave no room for that either). Whatever the screen leaves out, a
+      // screen reader still reads.
       expect(await page.evaluate(B_WORDS), "B's words on the screen").toEqual(says);
       const read = await page.locator(".pf-offer").ariaSnapshot();
       const { what, how } = await page.evaluate(() => ({ what: document.querySelector(".pf-offer-line").textContent, how: document.querySelector(".pf-offer-how").textContent }));

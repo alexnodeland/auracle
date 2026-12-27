@@ -677,8 +677,9 @@ it makes room, and nothing else moves. Under the floor what changed is one
 line, with … where it is cut. On a phone, and in a window too small for more,
 that line is all: where the offer grew from and how to hear it are in its
 tooltip, with a mouse, and are read by a screen reader. In the shortest room
-(a small phone with its keys or the first steps' pill up) its face and its
-label stand alone, and what changed is read by a screen reader too.
+(a small phone with its keys up, or one on its side under 660 pixels wide) its
+face and its label stand alone, and what changed is read by a screen reader
+too.
 
 **The switch** is under the two faces, or among the buttons on a phone on its
 side with its keys up or under 660 pixels wide, and is there only while there
