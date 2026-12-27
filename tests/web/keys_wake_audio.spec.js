@@ -12,7 +12,8 @@
 // - A key struck after the octave was shifted up and back sends its note
 //   once: the keybed gathered a set of listeners per rebuild.
 // - The tap that wakes the audio is heard, however short (#860): the key is let
-//   go once the audio runs and it has sounded, not before the first sample.
+//   go once the audio runs and it has sounded, not before the first sample. So
+//   is a tap whose press and lift reach the page together (#863).
 // - An iPhone's audio, stopped while the app was away and still called
 //   "running", is stopped and started as the app comes back, which is what
 //   starts it again; a page that stays in sight has it done by the next press.
@@ -63,6 +64,11 @@ test("the tap that wakes the audio is heard, however short", async ({ page, app 
   await app.audioSleeps();
   await page.locator("#piano .pkey").nth(2).tap(); // down and up within a few ms
   await expect.poll(() => app.audioPeak(), "the key was let go before the audio ran").toBeGreaterThan(0.01);
+  // The audio runs now. The same tap again: its press and its lift reach the
+  // voices in one block, as from a page that was busy (#863).
+  await expect.poll(() => app.audioPeak({ again: true }), "the first has died away").toBeLessThan(0.001);
+  await page.locator("#piano .pkey").nth(2).tap();
+  await expect.poll(() => app.audioPeak(), "let go in the block it was struck in").toBeGreaterThan(0.01);
 });
 
 test.describe("an iPhone's audio, stopped under the app", () => {

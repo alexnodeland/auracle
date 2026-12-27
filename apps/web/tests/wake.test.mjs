@@ -2,7 +2,7 @@
 // test moves by hand, and a Safari's audio session where one is given.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWake, isApplePhone, CLOCK_MS, START_MS, STOP_MS, TAP_MS } from "../wake.js";
+import { createWake, isApplePhone, CLOCK_MS, QUICK_MS, START_MS, STOP_MS, TAP_MS } from "../wake.js";
 
 const IPHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
 const MAC = { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", platform: "MacIntel", maxTouchPoints: 0 };
@@ -52,7 +52,7 @@ function rig({ nav = IPHONE, safari = true, state = "suspended", resumes = true,
 /** The voices, as what reached them and when. */
 const voices = (r) => {
   const got = [];
-  const live = r.wake.firstTap({
+  const live = r.wake.heard({
     noteOn: (n, v) => got.push(["on", n, r.now(), v]), noteOff: (n) => got.push(["off", n, r.now()]), allOff: () => got.push(["all", null, r.now()]),
   });
   return { live, got };
@@ -143,7 +143,7 @@ test("a start that comes after it was given up for lost is noticed by the next k
   await late.pass(START_MS + 400);
   const { live, got } = voices(late);
   live.noteOn(60, 0.8);
-  await late.pass(30);
+  await late.pass(QUICK_MS);
   live.noteOff(60);
   assert.deepEqual(got.map((g) => g[0]), ["on", "off"], "let go as the finger lifts");
   const busy = rig();
@@ -176,6 +176,7 @@ test("audio the browser starts by itself, a start asked for with no press, and o
     r.turn("running");
     await r.pass(100);
     live.noteOn(60, 0.8);
+    await r.pass(QUICK_MS);
     live.noteOff(60);
     assert.deepEqual(got.map((g) => g[0]), ["on", "off"], "it runs: let go as the finger lifts");
   }
@@ -236,15 +237,32 @@ test("a key that wakes the audio is let go once it was heard, for as long as it 
   }
 });
 
-test("with the audio awake a key is let go as the finger lifts", async () => {
+test("with the audio awake a key is let go as the finger lifts, however soon; one whose press and lift come together sounds as long as a quick tap", async () => {
   const r = rig();
   const { live, got } = voices(r);
   await r.press();
   await r.pass(100);
   live.noteOn(60, 0.8);
-  await r.pass(30);
+  await r.pass(20);
   live.noteOff(60);
-  assert.deepEqual(got.map((g) => g.slice(0, 3)), [["on", 60, 100], ["off", 60, 130]]);
+  assert.deepEqual(got.splice(0).map((g) => g.slice(0, 3)), [["on", 60, 100], ["off", 60, 120]]);
+  live.noteOn(62, 0.8);
+  live.noteOff(62);
+  live.noteOn(62, 0.8); // twice in one go: struck twice
+  live.noteOff(62);
+  assert.deepEqual(got.map((g) => g[0]), ["on", "off", "on"]);
+  const struck = r.now();
+  await r.pass(200);
+  assert.deepEqual(got.splice(0).slice(3).map((g) => g.slice(0, 3)), [["off", 62, struck + QUICK_MS]]);
+  // A slide that reaches the page in one go: a key at a time, so none is taken
+  // from the voices that hold a chord.
+  for (const n of [64, 65, 67]) {
+    live.noteOn(n, 0.8);
+    live.noteOff(n);
+  }
+  assert.deepEqual(got.map((g) => g.slice(0, 2)), [["on", 64], ["off", 64], ["on", 65], ["off", 65], ["on", 67]]);
+  await r.pass(QUICK_MS + 10);
+  assert.equal(got.at(-1)[0], "off");
 });
 
 test("a finger that slides over the keys before the audio runs plays the key it is on; a chord tapped plays whole", async () => {
@@ -265,6 +283,20 @@ test("a finger that slides over the keys before the audio runs plays the key it 
   assert.deepEqual(got.map((g) => g[0]), ["on", "on", "on"], "all three wait for the audio");
 });
 
+test("a key that woke the audio and is being heard isn't cut short by the next key", async () => {
+  const r = rig();
+  const { live, got } = voices(r);
+  live.noteOn(60, 0.8);
+  await r.pass(60);
+  await r.press();
+  live.noteOff(60);
+  await r.pass(40);
+  live.noteOn(64, 0.8);
+  assert.deepEqual(got.map((g) => g.slice(0, 2)), [["on", 60], ["on", 64]]);
+  await r.pass(TAP_MS.least);
+  assert.deepEqual(got.at(-1).slice(0, 2), ["off", 60]);
+});
+
 test("a key struck again, or all keys let go, ends the wait; a key tapped into a long silence isn't played after it", async () => {
   const r = rig({ resumes: false });
   const { live, got } = voices(r);
@@ -272,13 +304,13 @@ test("a key struck again, or all keys let go, ends the wait; a key tapped into a
   live.noteOff(60);
   live.noteOn(60, 0.9);
   await r.pass(START_MS + 100);
-  assert.deepEqual(got.map((g) => g[0]), ["on", "on"], "held the second time");
+  assert.deepEqual(got.map((g) => g[0]), ["on", "off", "on"], "held the second time");
   live.noteOff(60);
   live.allOff();
   await r.pass(START_MS + 100);
-  assert.deepEqual(got.map((g) => g[0]), ["on", "on", "all"]);
+  assert.deepEqual(got.map((g) => g[0]), ["on", "off", "on", "all"]);
   live.noteOn(64, 0.8);
   live.noteOff(64);
   await r.pass(START_MS + 50);
-  assert.deepEqual(got.slice(3).map((g) => g[0]), ["on", "off"], "let go while nothing sounds");
+  assert.deepEqual(got.slice(4).map((g) => g[0]), ["on", "off"], "let go while nothing sounds");
 });
