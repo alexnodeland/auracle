@@ -5,9 +5,8 @@
   you scrolled all of it to reach the controls, and on a phone on its
   side Evolve's **PICK** was below the fold. Now it stays put: the
   pair's faces take the room the words leave so **PLAY** and **PICK** are
-  always in sight, Perform's well is about a fifth of the screen with its controls
-  under it in a column that scrolls on its own, and Learning's map sits
-  beside its other panels on a phone on its side.
+  always in sight, Perform's drawing, dials and buttons are on one screen, and
+  Learning's map sits beside its other panels on a phone on its side.
 - **Buttons, tabs and fields are at least 44 px on a touch screen.** Many
   were 20 to 34 px: the bank's tabs, search and row buttons, the menu bar's
   ▶ and **MODEL**, Evolve's **PLAY**, **PICK**, *circuit* and *patch*, the

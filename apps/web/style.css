@@ -7992,7 +7992,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   #lineage-btn::after { top: calc(-1 * var(--s1) - 1px); bottom: calc(var(--ctl-s) + var(--s1) - var(--reach) - 1px); }
 }
 
-}
 
 /* Narrower than a 360 px phone (or larger text): ⚡ gives up its bolt and its
    letters stand closer, so PATCH's acts keep to one line. Where they can't (a

@@ -98,6 +98,7 @@ const WRONG = ({ drawing, whole, least }) => {
     // Beside what you turn, or over it.
     if (deck.left < yours.right) for (const [what, r] of [["the dials", deck], ...(getComputedStyle(q(".pf-moves")).position === "absolute" ? [] : [["the line", line]])]) over(what, r.top);
     if (sw && sw.height && q(".pf-well").contains(blend)) over("the switch", sw.top);
+    if (q(".pf-offer.ready") && !offer) out.push("no drawing of the offer");
     if (offer) {
       if (offer.left < yours.right + 4) out.push(`the offer's drawing is ${Math.round(offer.left - yours.right)} px from yours`);
       if (Math.abs(offer.bottom - yours.bottom) > 3) out.push(`their floors are ${Math.round(offer.bottom - yours.bottom)} px apart`);
@@ -158,6 +159,8 @@ for (const { what, use, at } of PLACES) {
       await pillAway(page);
       await stands("the pill gone", TALL);
       await landOffer(page, app, "Choirboy");
+      // Its picture is drawn after it lands; until then there is none to check.
+      await app.engine((timeout) => expect(page.locator(".pf-offer > .pf-face :is(canvas, img)").first()).toBeAttached({ timeout }), { ms: 60_000 });
       await stands("an offer up", TALL);
     });
 
