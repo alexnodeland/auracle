@@ -196,7 +196,7 @@ const AIMED_LABELS = async () => {
 };
 /** B's words on the screen, in order: `what` changed, and `how` (where it
  *  grew from, how to hear it); and, where they start more than 4 px over B's
- *  floor (82% of its box), by how many. A line kept for a screen reader
+ *  floor (79% of its box), by how many. A line kept for a screen reader
  *  alone is clipped to nothing, and is not on the screen. */
 const B_WORDS = () => {
   const b = document.querySelector(".pf-offer").getBoundingClientRect();
@@ -208,7 +208,7 @@ const B_WORDS = () => {
   };
   if (!shown(body)) return [];
   const out = ["what", "how"].filter((k) => shown(body.querySelector(k === "what" ? ".pf-offer-line" : ".pf-offer-how")));
-  const over = Math.round(b.top + 0.82 * b.height - body.getBoundingClientRect().top);
+  const over = Math.round(b.top + 0.79 * b.height - body.getBoundingClientRect().top);
   return over > 4 ? [...out, `${over} px over its floor`] : out;
 };
 

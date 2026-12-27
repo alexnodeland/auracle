@@ -5636,8 +5636,10 @@ input[type="range"]::-moz-range-thumb {
 .pf-offer-how, .pf-ghost-how { width: calc((100% - var(--s4)) * 0.84 / 1.84); color: var(--silk-dim); }
 /* Where there is no room for a line under the floor it is off the screen, still
    in the page: a screen reader reads it with B. */
-@container pf-well (max-width: 439px) or (max-height: 434px) { .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .pf-offer-label { letter-spacing: 0.02em; } }
-@container pf-well (max-height: 151px) { .pf-offer.ready .pf-offer-line { position: absolute; width: 1px; height: 1px; min-width: 0; clip-path: inset(50%); white-space: nowrap; } }
+@container pf-well (max-height: 480px) { .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 999px) { @container pf-well (max-width: 439px) { .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } } }
+@container pf-well (max-width: 439px) or (max-height: 434px) { .pf-offer-label { letter-spacing: 0.02em; } }
+@container pf-well (max-height: 99px) { .pf-offer.ready .pf-offer-line { position: absolute; width: 1px; height: 1px; min-width: 0; clip-path: inset(50%); white-space: nowrap; } }
 /* Growing, or a word with no offer: said where B's face will be. */
 .pf-offer:not(.ready) .pf-offer-body { left: 0; top: 56%; transform: translateY(-50%); justify-items: center; color: var(--phos-b); }
 .pf-offer[data-moment="taken"] .pf-offer-label { color: var(--phos-a); }
