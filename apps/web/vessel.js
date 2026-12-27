@@ -2,8 +2,9 @@
 // bank row's icon, a chip, EVOLVE's cards, PERFORM's sound in hand, the
 // share card and stage mode's full screen. The specimen is prototype v2:
 // `A.face` and `A.vesselPath` (core.js) for the vessel and its layers,
-// stage.js's `drawBase` and `drawCard` for the glow and the floor's
-// reflection (docs/notes/vision-2026-09/prototype/).
+// stage.js's `drawBase` for the glow (docs/notes/vision-2026-09/prototype/).
+// It stands on nothing: the floor and the reflection the specimen had
+// measured nothing (ADR-027).
 //
 // What it draws is a fact of the render (ADR-012): the engine's face
 // (`auracle_features::face`, filed by `WasmEngine::face_of`) against the
@@ -51,47 +52,17 @@ export function traceVessel(ctx, pts) {
  *    (`layerWeight`); a near-silent slice draws none.
  *  - `glow`: the outline's glow, a blur in px (0: none; the specimen's large
  *    faces use 18 to 34).
- *  - `reflection`: the floor under the vessel, a line of light and the
- *    outline mirrored in it, faint and fading (the specimen's stage and card).
  *  - `line`: the outline's width (default h/70, at least 1); `dim`: an
  *    overall alpha.
  *  - `dash`: the outline dashed (`[on, off]` in px), for a face drawn as a
  *    comparison over another (PATCH's "without this module" at OUT). */
-export function drawVessel(ctx, face, stats, { box, color, slices = true, glow = 0, reflection = false, line = null, dim = 1, dash = null } = {}) {
+export function drawVessel(ctx, face, stats, { box, color, slices = true, glow = 0, line = null, dim = 1, dash = null } = {}) {
   const rgb = rgbOf(color);
   if (!face || !stats || !box || !rgb) return false;
   const k = box.h < 36 ? 2 : 1;
   const outline = vesselPoints(smooth(whiten(face.ltas, stats), k), box);
   const width = line ?? Math.max(1, box.h / 70);
   ctx.save();
-  if (reflection) {
-    const floor = box.y + box.h + 2;
-    // The floor: a line of light wider than the vessel, brightest under it.
-    const fx0 = box.x - box.w * 0.9;
-    const fx1 = box.x + box.w * 1.9;
-    const fl = ctx.createLinearGradient(fx0, 0, fx1, 0);
-    fl.addColorStop(0, `rgba(${rgb}, 0)`);
-    fl.addColorStop(0.5, `rgba(${rgb}, ${0.3 * dim})`);
-    fl.addColorStop(1, `rgba(${rgb}, 0)`);
-    ctx.fillStyle = fl;
-    ctx.fillRect(fx0, floor, fx1 - fx0, 1);
-    // The vessel in it, upside down, its base at the floor, fading over a
-    // third of its height.
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(fx0, floor + 1, fx1 - fx0, box.h * 0.32);
-    ctx.clip();
-    ctx.translate(0, 2 * floor);
-    ctx.scale(1, -1);
-    const fade = ctx.createLinearGradient(0, box.y + box.h, 0, box.y + box.h * 0.68);
-    fade.addColorStop(0, `rgba(${rgb}, ${0.14 * dim})`);
-    fade.addColorStop(1, `rgba(${rgb}, 0)`);
-    traceVessel(ctx, outline);
-    ctx.strokeStyle = fade;
-    ctx.lineWidth = width;
-    ctx.stroke();
-    ctx.restore();
-  }
   if (slices) {
     for (let t = 0; t < FACE_SLICES; t++) {
       const l = layerWeight(face.loud[t]);

@@ -61,8 +61,8 @@ const { test, expect, goLevel, atLevel, stopOf, STOPS, landed, bankTab } = requi
 const GAPS = [0, 40, 120, 300];
 // The large face slots' pictures (main.js `FACE_SIZE`): PERFORM's well and
 // PATCH's face at OUT.
-const WELL = [240, 480];
-const OUT = [150, 250];
+const WELL = [300, 500, 0.9, 0.97];
+const OUT = [150, 250, 0.74, 0.79];
 // An engine busy elsewhere: every face is asked for this much later
 // (`app.delay`), so the face of the sound in hand is said seconds after the
 // sound reaches your hands, as it is on a slow machine.
@@ -169,20 +169,20 @@ async function performWithFaces(app) {
 
 /** Where a large face slot draws its vessel, from the page: the picture
  *  fitted whole into the slot (`object-fit: contain`), and the vessel in it
- *  as main.js's `wellBox` places it (74% of the picture's height, 0.6 as
- *  wide as tall, standing on a floor at 79%). */
-function drawnVessel(page, sel, [W, H]) {
-  return page.evaluate(([sel, W, H]) => {
+ *  as main.js's `wellBox` places it: `tall` of the picture's height, 0.6 as
+ *  wide as tall, standing `foot` down it. */
+function drawnVessel(page, sel, size) {
+  return page.evaluate(([sel, [W, H, tall, foot]]) => {
     const el = document.querySelector(sel);
     const r = el && el.getBoundingClientRect();
     if (!r || !r.width) return null;
     const k = Math.min(r.width / W, r.height / H);
     const ox = r.left + (r.width - W * k) / 2;
     const oy = r.top + (r.height - H * k) / 2;
-    const bh = H * 0.74;
+    const bh = H * tall;
     const bw = Math.min(W * 0.9, bh * 0.6);
-    return { x: ox + ((W - bw) / 2) * k, y: oy + (H * 0.79 - bh) * k, w: bw * k, h: bh * k };
-  }, [sel, W, H]);
+    return { x: ox + ((W - bw) / 2) * k, y: oy + (H * foot - bh) * k, w: bw * k, h: bh * k };
+  }, [sel, size]);
 }
 
 /** An element's box in the page. */

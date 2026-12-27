@@ -116,12 +116,13 @@ export function createToastView(host) {
   // What it covers, for the stylesheet: on the header, on the toasts' own box,
   // and on the model view's tag, which can stand in the header. Not on <body>,
   // where each would have the whole page styled again.
-  const header = $("header"), marked = [header, holder, $("model-tag")];
-  // Under the line it covers nothing there, and only its own box says so.
+  const header = $("header"), beneath = [holder, $("guide")], marked = [header, $("model-tag"), ...beneath];
+  // Under the line it covers nothing there, and only its own box says so, and
+  // the first steps' pill, which makes way for it on PERFORM.
   const mark = (k, v) => {
     const free = (k === "said" ? v : holder.dataset.said) === "under";
     for (const el of marked) {
-      if (v == null || (free && el !== holder)) delete el.dataset[k];
+      if (v == null || (free && !beneath.includes(el))) delete el.dataset[k];
       else el.dataset[k] = v;
     }
   };

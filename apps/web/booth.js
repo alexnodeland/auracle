@@ -80,7 +80,11 @@ export function createBooth(host) {
   let lastInput = performance.now();
   let run = null; // the attract run in progress: {stop, timers:Set, notes:Set}
   let cycle = 0;
-  const overlay = host.overlay;
+  /** The band, and the page told of it: PERFORM's first steps wait (style.css). */
+  const band = (on) => {
+    host.overlay?.classList.toggle("hidden", !on);
+    document.documentElement.classList.toggle("attract", on);
+  };
   const caption = host.caption;
 
   function setCaption(text) {
@@ -108,7 +112,7 @@ export function createBooth(host) {
       p.setQuiet(false);
     }
     host.quiet(false);
-    overlay?.classList.add("hidden");
+    band(false);
   }
 
   // Any sign of a person hands the instrument over — onto controls that
@@ -245,7 +249,7 @@ export function createBooth(host) {
     host.quiet(true);
     const p = host.perform();
     if (p) p.setQuiet(true);
-    overlay?.classList.remove("hidden");
+    band(true);
     try {
       while (!r.stop) {
         await oneCycle(r, nextItem());

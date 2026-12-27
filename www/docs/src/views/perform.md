@@ -31,9 +31,9 @@ along the bar (<kbd>⌥→</kbd>) to Evolve.
 5. Turn **Wander**, the last of the dials, up, and let the sound move on
    its own.
 
-Until you have done five first steps once, a pill at the bottom left shows
-them one at a time, with a pip for each, and ticks each off as you do it: the
-first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
+Until you have done five first steps once, a pill at the top left, over the
+sound’s drawing, shows them one at a time, with a pip for each, and ticks each
+off as you do it: the first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
 pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen,
 or on a phone held upright **The model view** in **⋯**) to see what the model
 believes. Its second step names a control that turns on this sound (*Turn
@@ -47,24 +47,26 @@ once, so a turn it comes back for later just ticks off. Its **×** stops it
 showing. The pill steps aside for the model view’s tag, while the tag says
 what the model believes and the line over the dials says what a dial in your
 hand moves (or has no room for it, or is scrolled out of sight in a low
-window), unless the pill is saying its last line, or it stands over a control. With the keys up there is
-no room for it on a phone held upright under 600 pixels tall, or on its side
-under 390 (a browser's bars leave about 330): it waits until the keys are
-down.
+window), unless the pill is saying its last line. It waits, out of sight, while
+[the XY pad](#the-xy-pad) or [How it works](#how-it-works) is open. On a phone
+on its side, or on one held upright under 600 pixels tall, it waits while the
+keys are up or you arrange your controls, too, and on its side while a message
+stands there.
 
 ## What you see
 
 Your sound's drawing, a line, the dials, and one row of buttons. The header
 names the sound. On a phone held upright and on a tablet they stand one under
 the other; in a wide window, and on a phone on its side, the drawing is on the
-left and what you turn on the right. The dials are four across, with Wander the
-last of them, or five across, a little smaller, with eight controls on the
-panel. What you reach for less often is in [**⋯**](#more-in-perform), as on
+left and what you turn on the right. The drawing is as large as there is room
+for, and in a larger window the dials grow with it. The dials are four across,
+with Wander the last of them, or five across, a little smaller, with eight
+controls on the panel. What you reach for less often is in [**⋯**](#more-in-perform), as on
 every screen.
 
 Nothing moves as you hold a dial, as **Back** and **Keep** appear, as an offer
-comes or goes, or as a measurement lands: the drawing keeps its size and its
-floor, and every word keeps its room whether it is said or not.
+comes or goes, or as a measurement lands: the drawing keeps its size and stands
+where it stood, and every word keeps its room whether it is said or not.
 
 The drawing takes the room the rest leaves, so it is smaller over a phone's
 keys, and on a small phone the dials are too. A phone on its side has no room
@@ -83,9 +85,8 @@ it, for the pad is given room to play in.
 
 <img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
-- **Your sound.** Its [face](../faces.md), standing on a floor that reflects
-  it, as stage mode draws it. The face is the sound as it was last rendered, so
-  turning a control doesn’t change it; keeping or taking does. While you play,
+- **Your sound.** Its [face](../faces.md), large, as stage mode draws it. The
+  face is the sound as it was last rendered, so turning a control doesn’t change it; keeping or taking does. While you play,
   what you hear is drawn over it, and fades when the sound stops ([while you
   play it](../faces.md#while-you-play-it)). Click it to play the phrase, as
   <kbd>Space</kbd> does. While there is an offer, its face stands beside it
@@ -107,10 +108,9 @@ it, for the pad is given room to play in.
   patch* and *couldn’t re-check this patch* when the engine failed partway. It
   also says what came of an offer you asked for: how far one [aimed from a
   dial](#amber-dashed-search-controls) went, in amber, or why none grew (*the
-  walk came back unchanged: try again, or loosen a lock*). On the smallest
-  screens (a small phone held upright with its keys up, or one on its side under
-  660 pixels wide) it stands at the drawing’s foot, and waits while there is an
-  offer.
+  walk came back unchanged: try again, or loosen a lock*). On a small phone held
+  upright with its keys up it stands at the drawing’s foot, and waits while there
+  is an offer.
 - **Your controls**, four to a row: to start, **Bright**, **Snap**,
   **Motion**, **Body**, **Grit**, and **Space**, then **Wander**, in amber
   (see [Wander](#wander)). With eight controls they stand five to a row. A
@@ -523,8 +523,7 @@ When it arrives, the line over the dials says how far it went, in amber:
 *grittier by 1.8σ*. σ is the spread of the sounds in your session, so *by 1σ* is
 about as far as a working control moves the sound at a full turn. When the walk
 didn’t get there, it says so: *not grittier: this walk found no way there. Turn
-it again to try another*. On a phone on its side under 660 pixels wide, where the
-line gives its place to the offer, [How it works](#how-it-works) says it.
+it again to try another*.
 
 ```admonish info collapsible=true title="How it works: an aimed offer"
 The offer is a variant grown from where you are, on the same walk breeding
@@ -604,8 +603,7 @@ While there is an offer, it starts with **On offer**: what the walk changed, a
 row for every change of it. A knob has its value before and after (*Decay* 40 ms
 → 17 ms), and a module that came or went says *added* or *removed*. An offer that
 lands while you read moves nothing: scroll up to it. How far an
-[aimed one](#amber-dashed-search-controls) went is on the line over the dials, or
-here where that line has no room.
+[aimed one](#amber-dashed-search-controls) went is on the line over the dials.
 Where an offer grew from (*grown toward your taste*) is in its tooltip, with how
 to hear it, and a screen reader reads both with the offer.
 
@@ -674,7 +672,7 @@ An offer is a second sound in a second set of voices that follows the same
 hands: every note you play is played on both. One switch moves what you hear
 between the two, by a crossfade, never by a jump.
 
-An offer stands beside your sound, its face in amber on the same floor. While
+An offer stands beside your sound, its face in amber on the same line. While
 it grows, the main button says *Growing…* and your sound stays where it is; as
 the offer lands, your sound makes room for it, once, as tall as it was, and
 nothing else moves. There are no words beside the two. What the offer changed is
@@ -853,7 +851,7 @@ In Perform, <kbd>⇧F</kbd>, or **Stage mode** in **⋯**, puts the sound
 you’re playing on the whole screen, for a gig or a stream: the wordmark and
 the model’s lamp at the top left, × at the top right, its name and *family ·
 in hand* at the bottom left (the family only where it has one), the keys along
-the foot, and its [face](../faces.md), large, standing on a floor that reflects it, and over the
+the foot, and its [face](../faces.md), large, and over the
 face what you hear, drawn in the face’s own bands against the same bank, with
 100 Hz, 1 kHz and 10 kHz marked beside it. The face stands whether or not
 anything sounds; what you play lights the face’s outline and draws its own

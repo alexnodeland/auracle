@@ -16,6 +16,9 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
   await expect(page.locator("#booth-attract")).not.toHaveClass(/hidden/, { timeout: 30_000 });
   await app.engine((timeout) => expect(page.locator("#ba-cap")).toContainText("under one hand", { timeout }), { ms: 90_000 });
   await atLevel(page, "perform");
+  // The band has the place of a first visit's steps, which wait for it.
+  const steps = page.locator("#guide").getByRole("button");
+  await expect(steps, "the first steps' ×, under the band").toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() =>
       [0, 1, 2, 3, 4, 5].some((i) => Number(document.querySelector(`.pf-knob[data-i="${i}"]`).getAttribute("aria-valuenow")) !== 0),
@@ -24,6 +27,7 @@ test("attract plays in PERFORM, hands over on a key, and teaches nothing", async
 
   await page.keyboard.press("h");
   await expect(page.locator("#booth-attract")).toHaveClass(/hidden/, { timeout: 5000 });
+  await expect(steps, "the band gone").toHaveCount(1);
   // Given the time to, nothing it did is counted as a pick.
   await app.quiet();
   // Blend at Yours, with no offer up, and Wander (the last of the dials)

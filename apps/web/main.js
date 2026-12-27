@@ -90,7 +90,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - shell.js: the levels and the ways between them (Plan-008). The shell does
 //    the DOM of a move; what a move does to the rest of the instrument is
 //    `levelChanged`, below.
-//  - guide.js: the first-visit steps, one at a time, bottom left of the stage.
+//  - guide.js: the first-visit steps, one at a time, in a pill on the stage.
 //  - toasts.js: the toast lane's queue; toast-view.js: a toast on the page
 //    (`note`), on the header's line; model-tag.js: the model view's tag, and
 //    where it stands.
@@ -297,7 +297,7 @@ let bankAfterPress = null;
   window.addEventListener("pointercancel", up, true);
   window.addEventListener("blur", up);
 }
-// The guide pill: the first-visit steps, one at a time, bottom left of the
+// The guide pill: the first-visit steps, one at a time, in a pill on the
 // stage. PERFORM adds its three when it is built.
 const guide = createGuide({
   el: $("guide"),
@@ -661,31 +661,28 @@ const FACE_SIZE = {
   cmdk: [24, 32],  // ⌘K's list, beside a sound's name (the mock's 24 px)
   // Large, in a well (Plan-008 C1): PERFORM's sound in hand and its B, and
   // an EVOLVE card's sound. Drawn at this size and scaled by the well that
-  // holds it (`FACE_FLUID`), with the glow and the floor's reflection stage
-  // mode draws (`FACE_OPTS`).
-  well: [240, 480],
-  wellb: [200, 480],
+  // holds it (`FACE_FLUID`), with the glow stage mode draws (`FACE_OPTS`).
+  well: [300, 500],
+  wellb: [200, 500],
   evolve: [240, 480],
   // PATCH's face at OUT (Plan-008 C2a): the bench's, scaled with the camera.
   out: [150, 250],
 };
 const FACE_FLUID = new Set(["well", "wellb", "evolve", "out"]);
-// A large face's vessel stands on a floor at 79% of its picture, with room
-// under it for its reflection, as stage mode's does (perform.js
-// `stageBox`), 0.6 as wide as it is tall. B's is the model's, in amber, and
-// smaller, on the same floor: the two pictures share a height in the well,
-// so the floors line up (style.css places B's label and words by these
-// numbers).
-const wellBox = (w, h, scale = 1) => {
-  const bh = h * 0.74 * scale;
+// A large face's vessel is `tall` of its picture, 0.6 as wide as that, and
+// stands `foot` down it. PERFORM's fill theirs, to the glow, and style.css
+// sizes them by these numbers (`.pf-faces`). B's is the model's, in amber, and
+// smaller, on the same line: the two pictures share a height in the well.
+const wellBox = ([w, h], tall = 0.74, foot = 0.79) => {
+  const bh = h * tall;
   const bw = Math.min(w * 0.9, bh * 0.6);
-  return { x: (w - bw) / 2, y: h * 0.79 - bh, w: bw, h: bh };
+  return { x: (w - bw) / 2, y: h * foot - bh, w: bw, h: bh };
 };
 const FACE_OPTS = {
-  well: () => ({ box: wellBox(...FACE_SIZE.well), glow: 18, reflection: true, line: 2, dprMax: 2 }),
-  wellb: () => ({ box: wellBox(...FACE_SIZE.wellb, 0.62), glow: 12, reflection: true, line: 1.6, color: tok("--phos-b"), dprMax: 2 }),
-  evolve: () => ({ box: wellBox(...FACE_SIZE.evolve), glow: 18, reflection: true, line: 2, dprMax: 2 }),
-  out: () => ({ box: wellBox(...FACE_SIZE.out), glow: 14, reflection: true, line: 1.8, dprMax: 2 }),
+  well: () => ({ box: wellBox(FACE_SIZE.well, 0.9, 0.97), glow: 18, line: 2, dprMax: 2 }),
+  wellb: () => ({ box: wellBox(FACE_SIZE.wellb, 0.9 * 0.62, 0.97), glow: 12, line: 1.6, color: tok("--phos-b"), dprMax: 2 }),
+  evolve: () => ({ box: wellBox(FACE_SIZE.evolve), glow: 18, line: 2, dprMax: 2 }),
+  out: () => ({ box: wellBox(FACE_SIZE.out), glow: 14, line: 1.8, dprMax: 2 }),
 };
 // Bounded: a bench edit is a new tree, so a new ref, key and drawing each
 // time. The least recently used go past FACE_KEEP (the bank's faces are used
@@ -1338,7 +1335,7 @@ function levelAnchor(level) {
 
 /** The face in flight, drawn at `box` (its vessel's own box) as the levels
  *  draw it, scaled: the engine's face for this render key (`face_of_key`)
- *  against the bank, its glow, and the well's floor once it is large. */
+ *  against the bank, and its glow. */
 function drawFlyingFace(ctx, key, box, { alpha = 1 } = {}) {
   const face = faceByKey.get(key);
   if (!face || !faceStats) return false;
@@ -1347,7 +1344,6 @@ function drawFlyingFace(ctx, key, box, { alpha = 1 } = {}) {
     color: INK.green,
     slices: box.h >= 20,
     glow: Math.max(4, box.h * 0.05),
-    reflection: box.h >= 60,
     line: Math.max(1, box.h / 180),
     dim: alpha,
   });
@@ -1539,7 +1535,7 @@ function bootLiveFaces() {
   liveFaces.add({ place: (p, n) => currentView === "learning" && markPlace(p, "learning", learnMap, n) });
   // The meter's first run, while the page is idle rather than in the frame
   // of the first key; and the idle probe, a frame of the largest face (PERFORM's
-  // well, at the size it is drawn, which its well scales: 458 × 499 at a
+  // well, at the size it is drawn, which its well scales: 424 × 707 at a
   // 1440 × 900 window) painted here and timed, which decides before the first
   // key whether the faces are painted here or by their painter (live-face.js).
   const [w, h] = FACE_SIZE.well;
@@ -5178,13 +5174,10 @@ function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
   // `alarm(null)`.
   delete el.dataset.tag;
   if (tag) el.dataset.tag = tag;
-  if (!text) {
-    el.classList.add("hidden");
-    el.innerHTML = "";
-    return;
-  }
-  el.classList.remove("hidden");
-  el.innerHTML = `<span class="al-icon">⚠</span><span class="al-msg"></span>`;
+  el.classList.toggle("hidden", !text);
+  document.documentElement.classList.toggle("alarmed", !!text); // PERFORM's first steps wait under it (style.css)
+  el.innerHTML = text ? `<span class="al-icon">⚠</span><span class="al-msg"></span>` : "";
+  if (!text) return;
   el.querySelector(".al-msg").textContent = saveBlocked && !own ? `${text} ${SAVING_OFF}.` : text;
   if (action) {
     const b = document.createElement("button");
@@ -6029,7 +6022,7 @@ async function bootPerform() {
   });
   guide.add(shell.modelStep);
   bootExplain(); // on its own: PERFORM shows whether or not it comes
-  // Booth attract's band lives in PERFORM's marquee row, over the first steps.
+  // Booth attract's band lives in PERFORM's marquee row, where the first steps wait for it.
   if (perform.marquee) perform.marquee.append($("booth-attract"));
   if (liveTreeJson) perform.patchChanged(liveTreeJson, liveMakeup);
   // The shell opened at PERFORM before PERFORM was built (the level at rest,
@@ -13479,9 +13472,8 @@ const EASE_MOTION = bezierEase(0.2, 0, 0.6, 1);
 let rackFrame = null;  // the last interactive build, as the motion system sees it
 let benchOpens = 0;    // other sounds opened on the bench so far (a `bench` reply whose subject is not the one on it)
 // OUT and the face at OUT (Plan-008 C2a), in rack units: the jack this far past
-// the amp's right edge, the face this far past the jack, this tall (its picture
-// stands on a floor at 62% of it, with room for the reflection under), and the
-// zone the layout leaves for both.
+// the amp's right edge, the face this far past the jack, this tall (62% of its
+// picture is over the jack's line), and the zone the layout leaves for both.
 const OUT_JACK_DX = 46;
 const OUT_FACE_DX = 22;
 const OUT_FACE_H = 168;
@@ -14191,7 +14183,7 @@ function paintWithout() {
   const drawn = `${key}|${faceEpoch}`;
   if (el.dataset.drawn !== drawn) {
     const [w, h] = FACE_SIZE.out;
-    el.innerHTML = `<img class="face" src="${faceImage(face, w, h, { ...FACE_OPTS.out(), slices: false, glow: 0, reflection: false, color: tok("--silk"), dash: [4, 4], line: 1.4 })}" width="${w}" height="${h}" alt="">`;
+    el.innerHTML = `<img class="face" src="${faceImage(face, w, h, { ...FACE_OPTS.out(), slices: false, glow: 0, color: tok("--silk"), dash: [4, 4], line: 1.4 })}" width="${w}" height="${h}" alt="">`;
     el.dataset.drawn = drawn;
   }
   el.dataset.face = t;
@@ -23480,10 +23472,8 @@ async function buildCardSvg(sub, { transparent = false, sidecar = null } = {}) {
     }
     const m = px("--s4");
     add("rect", { x: m + 0.5, y: m + 0.5, width: CARD_W - 2 * m - 1, height: CARD_H - 2 * m - 1, rx: px("--r3"), fill: "none", stroke: tok("--hairline") });
-    // The face, by the renderer every size shares, large, with its glow and
-    // the floor's reflection, as the specimen's card draws it; drawn at 3×
-    // so a 3× download is sharp. Its space runs to the frame's foot, for the
-    // reflection.
+    // The face, by the renderer every size shares, large, with its glow;
+    // drawn at 3× so a 3× download is sharp.
     const [fw, fh] = FACE_SIZE.share;
     const fx = px("--s7");
     const fy = px("--s6");
@@ -23497,7 +23487,7 @@ async function buildCardSvg(sub, { transparent = false, sidecar = null } = {}) {
       ctx.setTransform(z, 0, 0, z, 0, 0);
       drawVessel(ctx, sub.face, faceStats, {
         box: { x: fw * 0.06, y: 8, w: fw * 0.88, h: fh },
-        color: tok("--phos-a"), glow: 14, line: 2, reflection: true,
+        color: tok("--phos-a"), glow: 14, line: 2,
       });
       add("image", { x: fx, y: fy, width: fw, height: ih, href: c.toDataURL("image/png") });
     }

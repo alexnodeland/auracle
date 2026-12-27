@@ -26,7 +26,8 @@
 // line beside the tabs is too narrow; and while the focus is in the line
 // (EVOLVE's *see what changed ▸*), which must not vanish from under it.
 //
-// It never stands over a control, a word or a picture (`underTheTag`): it
+// It never stands over a control, a word or a picture (`underTheTag`), but for
+// the drawing of PERFORM's sound, which the first steps' pill lies over: it
 // used to stand centered under the bar whatever was there, over KEEP and
 // BACK at 1440 × 900 and each level's title on a phone. It takes no pointer
 // and nothing is under a hand on it, so it is placed again whenever the page
@@ -128,9 +129,9 @@ export function createModelTag(host) {
 
   /** The lines the tag may take now, the one the player needs least first:
    *  none where PATCH's belief line speaks, not PERFORM's while a dial is in
-   *  the hand, and not the first steps' pill
-   *  while it says its closing line, which is said once ever and is up seven
-   *  seconds: holding MODEL, the last step, brings it up with the view. */
+   *  the hand, and not the first steps' pill while it says its closing line,
+   *  which is said once ever and is up seven seconds: holding MODEL, the last
+   *  step, brings it up with the view. */
   function tagLines() {
     const shown = (el) => !!el && el.getClientRects().length > 0;
     if (host.level() === "patch" && shown($("belief")) && $("belief").textContent.trim()) return [];
@@ -167,7 +168,8 @@ export function createModelTag(host) {
     let above = $("header").getBoundingClientRect().bottom;
     let below = window.innerHeight;
     for (const { el, r: q } of under) {
-      if (line.contains(el) || q.left >= left + w - 0.5 || q.right <= left + 0.5) continue;
+      // The pill lies over the sound's drawing, and so does the tag in its place.
+      if (line.contains(el) || (line.id === "guide" && el.closest(".pf-faces")) || q.left >= left + w - 0.5 || q.right <= left + 0.5) continue;
       if ((q.top + q.bottom) / 2 < mid) above = Math.max(above, q.bottom);
       else below = Math.min(below, q.top);
     }

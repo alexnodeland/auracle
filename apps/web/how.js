@@ -174,10 +174,11 @@ export function createHow(host) {
   }
   // Nothing being read moves as what is over it changes, or under the finger
   // as Show less puts its text away: the pane is scrolled to where that leaves
-  // it, with room at its foot where it holds too little for that.
+  // it, with room at its foot where it holds too little for that: enough that it
+  // is as tall as it can be, and is then scrolled that far.
   const foot = el("div");
   function scrollTo(top) {
-    foot.style.height = "";
+    foot.style.height = top > 0 ? "100vh" : "";
     if (top > 0) foot.style.height = `${Math.max(0, top + whyBody.clientHeight - foot.offsetTop - parseFloat(getComputedStyle(whyBody).paddingBottom))}px`;
     whyBody.scrollTop = top;
   }
@@ -204,9 +205,7 @@ export function createHow(host) {
         row.append(el("span", "", rowName(name)), " ", what);
         list.append(row);
       }
-      offered.append(el("div", "pf-how-head", "On offer"));
-      if (o.aim) offered.append(el("p", "pf-how-aim", o.aim)); // seen where the line over the dials is not
-      offered.append(list);
+      offered.append(el("div", "pf-how-head", "On offer"), list);
     }
     // One that lands or goes while the rest is read moves none of it.
     scrollTo(whyBody.scrollTop + rest.offsetTop - under);

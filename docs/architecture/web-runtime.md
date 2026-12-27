@@ -245,7 +245,8 @@ and the tag is unseen until it goes (`.in-bar`).
 The tag stands over no control, word or picture: `tagOnLine` stands it in the
 room between what is above the line and below it, and refuses the line where
 that is too small (`underTheTag` measures every control, picture and word of
-the level but the line's own). With no place, or no line wide enough, it
+the level but the line's own; in the pill's place the drawing it lies over is
+not in the way). With no place, or no line wide enough, it
 stands aside (`.aside`), unseen and still a status: over PATCH wherever the
 belief line shows, which only this view shows and which says what the model
 makes of the sound; over PERFORM, where no line is left, once the pill has
@@ -1239,16 +1240,22 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   middles lie past the view, and the rack is cut short of a count that shows
   (`EDGE_CUT`, `.cut-l`, `.cut-r`), so no name runs under it.
 - **First steps** are per level (guide.js `levels`, `setLevel` from
-  `levelChanged`), and so is ×: `auracle-guide` keeps `closed` as the levels
-  closed (an old `closed: true` reads as PERFORM's). A level's closing line
-  is said once: `ended` keeps the levels that said it, beside `closed`, from
-  when it is on the screen. `done` looks at every level the step belongs to,
-  whichever is up: a level whose last step it is has its line `owed`, kept in
-  the same record, and the pill says it once it is on the screen at that
-  level. It is not with another level up, on a short phone on its side with
-  the keys up (the pill is clipped to a pixel there and only read), or behind
-  the boot veil (`up`), where a reload puts it. × drops what is owed with the steps, and the line goes with its level
-  when that is left.
+  `levelChanged`): PERFORM's stand at the top left of its drawing, over it, and
+  take no room, PATCH's at the bottom left in a row it leaves for them. So is
+  ×: `auracle-guide` keeps `closed` as the levels closed (an old `closed: true`
+  reads as PERFORM's). A level's closing line is said once: `ended` keeps the
+  levels that said it, beside `closed`, from when it is on the screen. `done`
+  looks at every level the step belongs to, whichever is up: a level whose last
+  step it is has its line `owed`, kept in the same record, and the pill says it
+  once it is on the screen at that level. It is not with another level up, where
+  PERFORM has no drawing for it to stand on (the XY pad or How it works open,
+  `#view-perform[data-well]`; a phone on its side with the keys up) or hardly
+  any (one under 600 px tall held upright with them up), or, on such phones,
+  while Arrange is open (`[data-arrange]`: its sheet comes up over it), clipped
+  to a pixel there and only read, or behind the boot veil (`up`), where a reload
+  puts it. On a phone on its side it is unseen under a toast
+  (`#guide[data-said="under"]`, toast-view.js). × drops what is owed with the steps, and the line goes
+  with its level when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
   (`auracle-bench-tour`) counts the last three done and a sound already
@@ -1377,16 +1384,16 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   A slot given a face not here yet is empty.
 - **Large faces** (Plan-008 C1): PERFORM's sound in hand and B, and each
   EVOLVE card, are slots too (`FACE_SIZE` `well`, `wellb`, `evolve`), drawn
-  once per bank at a fixed size with the glow and the floor's reflection
+  once per bank at a fixed size with the glow
   (`FACE_OPTS`, through `drawVessel`) and scaled by the well that holds them
   (`FACE_FLUID`: no fixed size on the slot, the image contained in it), at
   2× at most and in a cache of their own (`faceWellCache`, 24), apart from the
   bank's 400 thumbnails. B's
-  is drawn in the model's amber, smaller, on the same floor line as the held
+  is drawn in the model's amber, smaller, on the same line as the held
   face's, so the two stand side by side.
 - **Stage mode** (`stageDraw` in `perform.js`) draws the sound in hand's
   face (`host.faceOf(tree)`: the face and the bank) with `drawVessel` at full
-  height, with its glow and reflection, on a still layer drawn again only
+  height, with its glow, on a still layer drawn again only
   when the face, the bank or the size changes; what sounds is drawn over it
   on a second canvas (`st-trail`), measured as a face is (`createLiveMeter`:
   the output's time-domain samples through the face's Hann frame and band
@@ -1410,7 +1417,12 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   levels (`drawFlyingFace`, `liveFaces.flight`), which takes up what the face
   it left was showing, so it never stops answering. Lines and glow scale with
   the face's box (`traceScale`: stage mode's at 600 px tall, a tenth at
-  least), and a face under 40 px tall only brightens its outline. Each face
+  least), and a face under 40 px tall only brightens its outline. A frame costs
+  what its glow covers, so a vessel is drawn in `LIVE_PIXELS` at the most
+  (PERFORM's at 479 px tall on a ×2 screen): a larger one's layer has fewer
+  pixels to the CSS px (`layerRatio`) and is shown at the face's size, its glow
+  as wide. PERFORM's at 636 px took the painter 24 ms a frame in Firefox on an M3
+  Max without that, and takes 14 with it, as it did at 479. Each face
   hears its own sound's signal (ADR-012): the sound in hand's faces the
   voices' share (`shareA`, [Audio](#audio)) and Space's phrase (`playingKey`
   `"inhand"`); B's face B's share; an EVOLVE card its own ▶ (`"duel:<id>"`),
@@ -1441,7 +1453,7 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   calls and draws them after the frame's script. The first measurement is
   made before any face is painted: the idle probe (`warm`, called once the
   voices are up, while the page is idle) paints one frame of the largest
-  face (PERFORM's well at the size it is drawn, 240 × 480 CSS px, which its
+  face (PERFORM's well at the size it is drawn, 300 × 500 CSS px, which its
   well scales; its two outlines at their loudest glow) on a canvas of its
   own that is never shown, by the calls a frame makes, first untimed with no
   glow and then timed. A reading inside budget decides alone; one over it
@@ -1451,7 +1463,7 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   a sound played meanwhile is painted on the main thread until they
   decide, and the window still times it. In Firefox at the Air's Retina scale (×2) on an M3
   Max one timing measured 6 to 12 ms (26 once, on a boot still busy),
-  against 7 ms a frame for the real well (458 × 499 at a 1440 × 900
+  against 7 ms a frame for the real well (458 × 499 then, at a 1440 × 900
   window); in Chromium on the reference profile, 0.1 to 1 ms.
   - Over budget, the probe starts the painter then, and every face's layer
     is born a `bitmaprenderer` canvas that shows its pictures (a layer
@@ -2167,10 +2179,16 @@ three layouts, each said once in style.css: one column under 1000 px wide; two
 over that and on a phone on its side; and one row of dials there with the keys
 up or under 660 px wide. Two numbers do the fitting: `--dial`, the dials' size,
 and `--tall`, the faces' pictures, both from the room the container has once the
-header, the keys and the pill have theirs. The picture is larger than what is
-drawn in it (its glow, its reflection), so it runs past `.pf-faces`' box while the
-drawing stays inside: the sum is over the rule, and `perform_drawing.spec.js`
-measures the drawing's own pixels.
+header and the keys have theirs. The drawing fills what is between `--head`, a
+little room over it, and `--band`, the switch's under it, which is there whether
+an offer is or not, or as much of its width as leaves an offer's room beside it.
+So nothing is under it but the switch and the line, about 67 px to the dials,
+and its foot is on the band's top at every size, with an offer's on the same
+line. On a desk `--head` is as large as `--band`, which leaves the first steps'
+pill clear of it; the buttons stand on the drawing's foot, and the level's edges
+are the header's (`--edge`) at every size. The picture is larger than what is
+drawn in it (its glow, main.js `wellBox`): the sum is over the rule, and
+`perform_drawing.spec.js` measures the drawing's own pixels and what is under it.
 
 **What it is doing with the sound** is worked out in one place (`renderStatus`)
 and said twice. All of it goes to `.pf-said`, a visually hidden polite live
@@ -2191,11 +2209,13 @@ frame (`paintHoodSoon`), and its rows stay where they are as another control's
 words come up: every placed control's are there, all but one's unseen, so the
 room is the longest's (`.pf-how-stack`). What an offer brings over them, or takes
 away, the scroll moves by, with room at the pane's foot where it holds too
-little to scroll (`scrollTo`). It stands in the drawing's place, which is unseen
-meanwhile (`opacity: 0`, so a screen reader still has the offer there). The first
-row, *On offer* or the controls' names, is on a line with the × and stays at the
-top while the rest scrolls under it (`.pf-how-head`, sticky, one for each half);
-names past its room scroll sideways, the chosen one brought whole into it. A hood row's
+little to scroll (`scrollTo`). The pane ends where its words do, or fills the
+well (`max-height`), over the switch's band while an offer has it. It stands in
+the drawing's place, which is unseen meanwhile (`opacity: 0`, so a screen reader
+still has the offer there). The first row, *On offer* or the controls' names, is
+on a line with the × and stays at the top while the rest scrolls under it
+(`.pf-how-head`, sticky, one for each half); names past its room scroll
+sideways, the chosen one brought whole into it. A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning
@@ -3320,7 +3340,7 @@ model view's tag (`data-said`), and the stylesheet draws the line for it (on
 | `name` | 600 px and wider | The sound's face and name. As wide as its words, from the capsule's width up to 560 px or Find |
 | `job` | While something runs, and first on a phone held upright | The words of what runs too, to Stop; on a phone held upright with nothing running, the sound's name alone |
 | `line` | A phone held upright | To the line's end, over the switch and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
-| `under` | A phone on its side (the stylesheet's `--stands` on `#toasts`) | Nothing of the line's, which isn't marked: the top of the level, from the capsule's left edge, as wide as its words up to 560 px. While the alarm's strip is up, which stands there, or a sheet is over the line, it is on the line as on a phone held upright |
+| `under` | A phone on its side (the stylesheet's `--stands` on `#toasts`) | Nothing of the line's, which isn't marked: the top of the level, from the capsule's left edge, as wide as its words up to 560 px (PERFORM's first steps, which stand there, are unseen meanwhile). While the alarm's strip is up, which stands there, or a sheet is over the line, it is on the line as on a phone held upright |
 | `under` | A header of two rows, under 350 px wide (`--stands: second`) | The switch, whose row it takes from end to end. Beside ▶ there is no room there for both Stop and an action. The rest of the line isn't covered or marked, and with a sheet over the line it is on the first row, to its end |
 
 - **▶ and Stop are never under it.** Each is a button of its own while the

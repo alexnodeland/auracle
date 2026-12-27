@@ -18,8 +18,7 @@
 // PERFORM held upright stands still: nothing in it scrolls, the keys up or
 // down, the pill up or gone.
 // How it works, on every phone held upright, is read to its last line in the
-// well, a row under the hood whole in it, and once the pill has gone nothing
-// else in PERFORM scrolls.
+// well, a row under the hood whole in it, and nothing else in PERFORM scrolls.
 // On its side with a notch (844 × 390 with 47 px of it a side, 852 × 393 with
 // 59, 874 × 330 with 62: Chromium's, by CDP) the same again, though the notch
 // leaves PERFORM's columns as narrow as a window 750 px wide does: the
@@ -154,12 +153,12 @@ async function open(page, app) {
 }
 
 for (const { width, height, minWell, minFace } of [
-  { width: 402, height: 725, minWell: 140, minFace: 95 },
-  { width: 375, height: 547, minWell: 80, minFace: 45 },
-  { width: 360, height: 612, minWell: 60, minFace: 25 },
-  { width: 375, height: 629, minWell: 60, minFace: 25 },
-  { width: 874, height: 330, minWell: 140, minFace: 95 },
-  { width: 667, height: 331, minWell: 140, minFace: 95 },
+  { width: 402, height: 725, minWell: 330, minFace: 300 },
+  { width: 375, height: 547, minWell: 165, minFace: 130 },
+  { width: 360, height: 612, minWell: 220, minFace: 190 },
+  { width: 375, height: 629, minWell: 235, minFace: 205 },
+  { width: 874, height: 330, minWell: 255, minFace: 230 },
+  { width: 667, height: 331, minWell: 255, minFace: 230 },
 ]) {
   test.describe(`${width} × ${height}, what a browser's bars leave`, () => {
     test.use({ viewport: { width, height } });
@@ -231,16 +230,14 @@ test.describe("360 × 640", () => {
 test.describe("How it works in what a browser's bars leave", () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  test("on a short phone held upright How it works is read to its end in the well, a row under the hood whole in it, and with the pill gone nothing else scrolls", async ({ page, app }) => {
+  test("on a short phone held upright How it works is read to its end in the well, a row under the hood whole in it, and nothing else scrolls", async ({ page, app }) => {
     await open(page, app);
     await more(page, "How it works");
     const row = page.locator(".pf-hood-row").last(), button = page.locator(".pf-how-more"), rest = page.locator(".pf-how-all p").last();
-    // With the pill up the well is given a height to read in, and PERFORM
-    // scrolls by what that takes.
-    const holds = async (pill, most, end) => {
+    const holds = async (as, end) => {
       for (const [width, height] of [[375, 547], [360, 600], [360, 612], [375, 629], [360, 640], [402, 725]]) {
         await page.setViewportSize({ width, height });
-        const at = `at ${width} × ${height}, the pill ${pill}`;
+        const at = `at ${width} × ${height}, ${as}`;
         await row.scrollIntoViewIfNeeded();
         await expect(row, `the last row ${at}`).toBeInViewport({ ratio: 1 });
         const past = await page.locator(".pf-why-body").evaluate((b) => {
@@ -248,17 +245,12 @@ test.describe("How it works in what a browser's bars leave", () => {
           return ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).map((e) => e.scrollHeight - e.clientHeight);
         });
         await expect(end, `its last words ${at}`).toBeInViewport();
-        expect(Math.max(...past), `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(most);
+        expect(Math.max(...past), `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(1);
       }
     };
-    await holds("up", 24, button);
+    await holds("as it opens", button);
     await button.tap();
-    await holds("up, Show more pressed", 24, rest);
-    await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
-    await expect(page.locator("#guide")).toBeHidden();
-    await holds("gone, Show more pressed", 1, rest);
-    await button.tap();
-    await holds("gone", 1, button);
+    await holds("Show more pressed", rest);
   });
 });
 

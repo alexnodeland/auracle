@@ -1,6 +1,6 @@
 // The guide pill (Plan-008 §1, "First-visit guide"; ADR-009's one onboarding
-// surface): bottom left of the stage, one step at a time, with pips for how
-// far along the steps are and × to stop showing them. A step ticks off when
+// surface): one step at a time, with pips for how far along the steps are and ×
+// to stop showing them; where it stands is style.css's. A step ticks off when
 // it happens, not when it is read. Each level shows its own steps: PERFORM's
 // five (play, turn a control, ask for an offer; then the levels' two, zoom
 // out to TASTE and hold ⌥ for the model view, Plan-008 C3), and PATCH's
@@ -11,8 +11,8 @@
 // has one. A level's closing line is said once: when the steps it shows are
 // done, whichever level the last was done on, and not again when a step left
 // out comes back and is done. It counts as said from when it is on the
-// screen: while the pill is off it (another level up, the keys up on a short
-// phone on its side, the page reloaded), the line waits for the pill to be
+// screen: while the pill is off it (another level up, PERFORM's drawing away
+// or too small for it, the page reloaded), the line waits for the pill to be
 // back. × ends the wait with the steps.
 //
 // What has been done is the player's, kept in localStorage as
@@ -126,7 +126,7 @@ export function createGuide({ el, ends = {}, up = () => true }) {
     return here.length > 0 && !now;
   };
   // On the screen: drawn, not clipped to a pixel (style.css, the pill waiting
-  // for the keys to go down).
+  // for PERFORM's drawing).
   const inSight = () => el.getBoundingClientRect().width > 1;
   // This level's closing line is to be said now.
   const due = () => owed.has(level) && up() && allDoneOn(level);

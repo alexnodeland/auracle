@@ -121,6 +121,19 @@ export function loudness(rmsDb) {
   return l > 0 ? (l < 1 ? l : 1) : 0;
 }
 
+/** The most pixels an inline face's vessel is drawn in: a frame costs what its
+ *  glow covers. A larger face's layer has fewer to the CSS px, and is shown at
+ *  the face's size, so a larger drawing is not a slower one. (It is PERFORM's
+ *  479 px tall at the Air's Retina scale: 12 ms a frame in the painter in
+ *  Firefox on an M3 Max, and 24 at 636 px with no such limit.) */
+export const LIVE_PIXELS = 550_000;
+
+/** The pixels to the CSS px of the layer of a vessel `box`, on a screen of `k`. */
+export function layerRatio(box, k) {
+  const most = Math.sqrt(LIVE_PIXELS / (box.w * box.h));
+  return k > most ? most : k;
+}
+
 /** The scale of an inline face's lines and glow, for a box `h` px tall. */
 export function traceScale(h) {
   const k = h / LIVE_FULL_H;
@@ -238,22 +251,24 @@ export function traceDraw(ctx, tr, opts) {
 }
 
 /** What `traceDraw` paints, decided into `tr.strokes` (live-paint.js
- *  `paintStrokes` paints them): how many, 1 or 2. */
-export function traceStrokes(tr, { face, stats, box, color, silk, scale = 1, dim = 1, trace = true }) {
+ *  `paintStrokes` paints them): how many, 1 or 2. `soft`: the part of the
+ *  screen's pixels its layer has (`layerRatio`), for a glow is measured in the
+ *  layer's own, and is as wide on the page whatever they are. */
+export function traceStrokes(tr, { face, stats, box, color, silk, scale = 1, soft = 1, dim = 1, trace = true }) {
   const loud = tr.loud;
   const lit = tr.strokes[0];
   pointsInto(lit.pts, litOf(tr, face, stats), box);
   lit.style = tint(color, (0.12 + 0.55 * loud) * dim);
   lit.width = Math.max(1, 2 * scale);
   lit.shadow = tint(color, 0.9 * dim);
-  lit.blur = (18 + loud * 56) * scale;
+  lit.blur = (18 + loud * 56) * scale * soft;
   if (!trace) return 1;
   const now = tr.strokes[1];
   pointsInto(now.pts, smooth(tr.live, 1, tr.sm), box);
   now.style = tint(silk, 0.95 * dim);
   now.width = Math.max(1, (1.6 + loud * 1.6) * scale);
   now.shadow = tint(color, 0.95 * dim);
-  now.blur = (10 + loud * 30) * scale;
+  now.blur = (10 + loud * 30) * scale * soft;
   return 2;
 }
 
@@ -510,14 +525,14 @@ export function createLiveFaces({
     const cv = doc.createElement("canvas");
     const g = cv.getContext("2d");
     if (!g) return;
-    const k = dpr();
+    const screen = dpr(), k = layerRatio(box, screen);
     const scale = traceScale(box.h);
     const m = traceReach(scale);
     const ink = silk();
     const tr = createTrace();
     tr.live.set(PROBE_DEV);
     tr.loud = PROBE_LOUD;
-    const opts = { face: { ltas: PROBE_DEV }, stats: PROBE_STATS, box, color: ink, silk: ink, scale, trace: box.h >= LIVE_TRACE_MIN_H };
+    const opts = { face: { ltas: PROBE_DEV }, stats: PROBE_STATS, box, color: ink, silk: ink, scale, soft: k / screen, trace: box.h >= LIVE_TRACE_MIN_H };
     const op = {
       id: -1,
       size: [Math.round(w * k), Math.round(h * k)],
@@ -873,8 +888,9 @@ export function createLiveFaces({
   // A face's frame: its layer's size, the trail's fade, and what it heard
   // (`traceFade`'s and `traceDraw`'s, decided here and painted at the
   // frame's end, `flush`).
-  function draw(f, r, t, k, ink) {
+  function draw(f, r, t, screen, ink) {
     const p = f.p;
+    const k = layerRatio(p.box, screen);
     layer(f);
     // The slot's own drawing may have been put back since (a face slot is
     // filled anew when its face or the bank changes): the layer goes back
@@ -904,7 +920,7 @@ export function createLiveFaces({
     if (p.face && traceHear(f.tr, r, p.stats, t)) {
       if (p.inHand) lastHand = f.tr;
       f.tr.cleared = false;
-      op.n = traceStrokes(f.tr, { face: p.face, stats: p.stats, box: b, color: p.color, silk: ink, scale, trace: b.h >= LIVE_TRACE_MIN_H });
+      op.n = traceStrokes(f.tr, { face: p.face, stats: p.stats, box: b, color: p.color, silk: ink, scale, soft: k / screen, trace: b.h >= LIVE_TRACE_MIN_H });
     }
     op.strokes = op.n ? f.tr.strokes : null;
     paint(f);

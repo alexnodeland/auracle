@@ -399,8 +399,7 @@ const REACHED = (off) => {
   return [[r.left + 8, y], [r.left + r.width / 2, y - off], [r.left + r.width / 2, y], [r.left + r.width / 2, y + off], [r.right - 8, y]].map(([x, y]) => +e.contains(document.elementFromPoint(x, y)));
 };
 /** How many px of the shorter face stand over the switch, where the well holds
- *  the two; with the switch at the pads, all of them. A face's foot is its
- *  floor and what the floor reflects, which the switch may stand on. */
+ *  the two; with the switch at the pads, all of them. */
 const SEEN = () => {
   const well = document.querySelector(".pf-well"), blend = document.querySelector("#view-perform .blend");
   if (!well.contains(blend)) return Infinity;
