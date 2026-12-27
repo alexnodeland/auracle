@@ -597,22 +597,27 @@ control you last touched, with every control on the panel a tap away; the
 controls stay in reach beside it, and turning one brings its words up.
 **×** or <kbd>Esc</kbd> puts the face back.
 
-While there is an offer, it starts with **ON OFFER**: what the walk changed,
-every change of it (*decay 40 ms → 17 ms, release 398 ms → 5.75 s*), how far an
-[aimed one](#amber-dashed-search-controls) went, and where it grew from and how
-to hear it (*grown toward your taste · switch over or hold B to play it*, or on
-a touch screen *switch over to play it*). An offer that lands while you read
-moves nothing: scroll up to it.
+While there is an offer, it starts with **On offer**: what the walk changed, a
+row for every change of it. A knob has its value before and after (*Decay* 40 ms
+→ 17 ms), and a module that came or went says *added* or *removed*. An offer that
+lands while you read moves nothing: scroll up to it. How far an
+[aimed one](#amber-dashed-search-controls) went is on the line over the dials.
+Where an offer grew from (*grown toward your taste*) is in its tooltip, with how
+to hear it, and a screen reader reads both with the offer.
 
 For each control, it says what you hear it do
-(*A soft attack and few harmonics.*), what it listens to, and what it does on
-this sound, from its measurement: the knobs it turns (*On this sound it turns
-amp attack and filter cutoff.*), that nothing here turns it, or that it hasn’t
-been measured yet.
+(*A soft attack and few harmonics.*), and what it does on this sound, from its
+measurement: the knobs it turns (*On this sound it turns amp attack and filter
+cutoff.*), that nothing here turns it, or that it hasn’t been measured yet.
+
+**Show more**, at the end, opens what the control listens to, and under that the
+rest of this page in short: the amber dot, controls that turn one way, search
+controls, and Wander. **Show less**, in the same place, puts it away. It opens
+short each time.
 
 ### Under the hood
 
-Below those words, **UNDER THE HOOD** lists the patch’s own knobs the controls
+Below those words, **Under the hood** lists the patch’s own knobs the controls
 and Wander are turning right now, each a bar with its value, whole, in its own
 units, moving as you turn a control. Each value has the room of the longest its
 knob can show, so no bar shifts as it changes. Each knob is named with its
@@ -621,11 +626,8 @@ Click one to open its module in [Patch](./play.md), pulsing where it is. On a
 sound whose controls turn none of its knobs, it says so: *None of the controls
 turns a knob on this sound.*
 
-It all scrolls as one. Once you have scrolled down to the knobs, they stay where
-they are as you go from control to control, however long the words above them.
-
-Last, the rest of this page in short: the amber dot, half-closed controls,
-search controls, and Wander.
+It all scrolls as one, and the knobs stay where they are as you go from control
+to control, however long the words above them.
 
 ## Opening the circuit
 
@@ -670,9 +672,9 @@ between the two, by a crossfade, never by a jump.
 An offer stands beside your sound, its face in amber on the same floor. While
 it grows, the main button says *Growing…* and your sound stays where it is; as
 the offer lands, your sound makes room for it, once, as tall as it was, and
-nothing else moves. There are no words beside the two. What the offer changed,
-and where it grew from, are under [How it works](#how-it-works), in **⋯**; with a
-mouse they are the offer’s tooltip too, and a screen reader reads them with it.
+nothing else moves. There are no words beside the two. What the offer changed is
+under [How it works](#how-it-works), in **⋯**. With a mouse, the offer’s tooltip
+says that and where it grew from, and a screen reader reads both with it.
 
 **The switch** is under the two faces, or among the buttons on a phone on its
 side with its keys up or under 660 pixels wide, and is there only while there

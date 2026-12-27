@@ -372,7 +372,7 @@ meaning it, opens the menu or locks the module, as a tap on it does. A tap
 anywhere else on a module's panel, or on its name, opens its settings, and
 one on a knob or a socket is that one's. An input that is not lit keeps its drawn size:
 a tap there does nothing, and a drag from it pulls its cable out. The rows
-of UNDER THE HOOD, in Perform's **How it works**, are 44 px too, and scroll
+of Under the hood, in Perform's **How it works**, are 44 px too, and scroll
 with the rest of it; a row under your finger shows it.
 
 ## Color and contrast

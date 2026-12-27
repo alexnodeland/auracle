@@ -39,7 +39,7 @@
   sound.*), where the pane was blank.
 - **Two modules of a kind are numbered wherever a knob is named.** On a
   sound with two LFOs, a control's line and tooltip, the offer's line, a toast,
-  **UNDER THE HOOD** and Patch's knobs said *LFO rate* for either. Now each
+  **Under the hood** and Patch's knobs said *LFO rate* for either. Now each
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
   2 rate*), and has the same number in every place. The line above the dials
   leaves the module out where the knob's own name is enough (*rate*).

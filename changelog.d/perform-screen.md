@@ -16,7 +16,7 @@
   screen reader; you can see which are amber.
 - **An offer is its drawing, with no words round it.** *Offer*, what it changed
   and where it grew from stood over and under it, in small type that ran across
-  both drawings. What it changed is now at the top of **How it works**, whole;
+  both drawings. What it changed is now at the top of **How it works**, a row for each change;
   if you asked a dial for the offer, the line over the dials says whether it got
   there.
 - **Nothing moves until there is something to see.** While an offer grows, the

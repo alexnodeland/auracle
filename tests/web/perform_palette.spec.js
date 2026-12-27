@@ -332,14 +332,19 @@ test("How it works lists every placed control, and explains the one last touched
   await expect(tabs).toHaveText(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Round", "Lo-fi"]);
   // Each says what it does and what it turns here.
   await tabs.filter({ hasText: "Round" }).click();
-  await expect(page.locator(".pf-how-name")).toHaveText("Round");
-  await expect(page.locator(".pf-how-ends")).toHaveText("hard · round");
+  const open = page.locator('.pf-how-tab[aria-pressed="true"]'), listens = page.locator(".pf-how-how");
+  await expect(open).toHaveText("Round");
   await expect(page.locator(".pf-how-hear")).toHaveText("A soft attack and few harmonics.");
   await expect(page.locator(".pf-how-here")).toContainText("Round");
+  await expect(listens).toBeHidden();
+  await page.getByRole("button", { name: "Show more" }).click();
+  await expect(listens).toBeVisible();
+  const round = await listens.textContent();
   // Touching a control opens it there.
   await page.locator('.pf-knob[data-index="1"]').focus();
   await page.keyboard.press("ArrowUp");
-  await expect(page.locator(".pf-how-name")).toHaveText("Snap");
+  await expect(open).toHaveText("Snap");
+  await expect(listens, "what Snap listens to").not.toHaveText(round);
   await expect(tabs.filter({ hasText: "Snap" })).toHaveAttribute("aria-pressed", "true");
 });
 

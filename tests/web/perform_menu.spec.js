@@ -19,17 +19,17 @@
 //   that was under it, turns that dial.
 // - Share gives the keyboard to the picture panel's first list with a mouse, and
 //   to the panel by touch, where iOS opens a list that is given it.
-// - How it works opens at its top, however far it was read last time, and leaves
-//   ↵ to Keep. ⇧F puts … away as stage mode comes up.
+// - How it works opens short and at its top, however it was left last time, and
+//   leaves ↵ to Keep; Show more and Show less are one button that keeps its place. ⇧F puts … away as stage mode comes up.
 // - A press leaves the keyboard on no button, so Space plays after each of
 //   them; from the keyboard, Esc gives it back to … (the picture panel's to
 //   Find, as from ⌘K's list).
 // - On the smallest phones, whose keys leave neither the room to be used, XY pad
 //   and How it works put the keys down and come into sight.
 // - Under the hood, in How it works: turning a dial moves its bars and values in
-//   the next frames, with the dial still held; what is read past the control's
-//   own words stays where it is when another control is touched; and a row
-//   opens its knob in PATCH.
+//   the next frames, with the dial still held; the rows stay where they are
+//   when another control's words come up over them; and a row opens its knob in
+//   PATCH.
 // - A dial held as … opens by its key is still held, and turns on.
 // - Booth mode takes over with none of it up.
 //
@@ -149,15 +149,42 @@ test.describe("on a phone, with a hasty finger", () => {
     await expect(page.locator("#image-panel")).toBeFocused();
   });
 
-  test("How it works opens at its top each time", async ({ page, app }) => {
+  test("How it works opens short and at its top each time", async ({ page, app }) => {
     await open(page, app);
     await more(page, "How it works");
     const body = page.locator(".pf-why-body");
+    await body.getByRole("button", { name: "Show more" }).tap();
+    await expect(page.locator(".pf-how-all")).toBeVisible();
     await body.evaluate((b) => { b.scrollTop = 200; });
     await expect.poll(() => body.evaluate((b) => b.scrollTop), "read some way down").toBeGreaterThan(100);
     await leaveWell(page);
     await more(page, "How it works");
     await expect.poll(() => body.evaluate((b) => b.scrollTop)).toBe(0);
+    await expect(page.locator(".pf-how-all")).toBeHidden();
+    await expect(page.locator(".pf-how-more")).toHaveText("Show more");
+  });
+
+  test("Show more opens the rest of How it works under itself, and Show less puts it away, the button in one place", async ({ page, app }) => {
+    await open(page, app);
+    await more(page, "How it works");
+    const button = page.locator(".pf-how-more"), rest = page.locator(".pf-how-all");
+    const top = () => button.evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    await button.scrollIntoViewIfNeeded();
+    const at = await top();
+    await button.tap();
+    await expect(button).toHaveText("Show less");
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(rest).toContainText("The amber dot on a control’s ring");
+    expect(await top(), "opened").toBe(at);
+    expect(await rest.evaluate((e) => e.getBoundingClientRect().top), "its text is under it").toBeGreaterThan(at + 20);
+    // Read on, and put away from there: less is left than it was scrolled by.
+    await page.locator(".pf-why-body").evaluate((b) => b.scrollBy(0, 60));
+    await expect.poll(top).toBe(at - 60);
+    await button.tap();
+    await expect(button).toHaveText("Show more");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(rest).toBeHidden();
+    expect(await top(), "put away").toBe(at - 60);
   });
 });
 
@@ -261,7 +288,7 @@ test.describe("on a desk", () => {
     await app.hold("perform_wired"); // Glass Pad on the wiring it ships with
     await open(page, app);
     await more(page, "How it works");
-    const cutoff = page.locator(".pf-hood-row", { hasText: /^filter cutoff/ });
+    const cutoff = page.locator(".pf-hood-row", { hasText: /^Filter cutoff/ });
     await expect(cutoff).toBeInViewport({ ratio: 1 });
     const reads = () => cutoff.evaluate((r) => [r.querySelector(".pf-hood-val").textContent, r.querySelector(".pf-hood-fill").style.width]);
     const [value, bar] = await reads();
@@ -284,18 +311,16 @@ test.describe("on a desk", () => {
     await page.keyboard.press("Escape");
     await page.mouse.up();
 
-    // Read past the control's own words, the rows stay put as they change
-    // (BRIGHT's are four lines here, GRIT's two more).
+    // Another control's words, longer or shorter, move no row.
     await page.setViewportSize({ width: 1180, height: 700 });
-    await page.locator(".pf-why-body").evaluate((b) => { b.scrollTop = b.querySelector(".pf-hood").offsetTop; });
     const top = () => page.locator(".pf-hood").evaluate((e) => Math.round(e.getBoundingClientRect().top));
-    const tall = () => page.locator(".pf-how-one").evaluate((e) => e.offsetHeight);
-    const [was, height] = [await top(), await tall()];
-    const heights = new Set([height]);
+    const tall = () => page.locator(".pf-how-hear").evaluate((e) => e.parentElement.lastChild.getBoundingClientRect().bottom - e.getBoundingClientRect().top);
+    const was = await top();
+    const heights = new Set([await tall()]);
     for (const name of ["Grit", "Space", "Motion"]) {
       await dial(name).focus();
       await page.keyboard.press("ArrowUp");
-      await expect(page.locator(".pf-how-name")).toHaveText(name);
+      await expect(page.locator('.pf-how-tab[aria-pressed="true"]')).toHaveText(name);
       heights.add(await tall());
       expect(await top(), `where the rows stand, ${name} touched`).toBe(was);
     }

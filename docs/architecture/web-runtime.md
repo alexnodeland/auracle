@@ -1999,7 +1999,7 @@ source above: the worker numbers the `names` it sends (`rackKnobNames`,
 imported at `init` beside the engine), PERFORM reads a preset's shipped rack
 through the same function, and main's `knobInfo` numbers the bench's. So a
 module has one number above the dials, in its control's tooltip, a toast, HOW
-IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
+IT WORKS, the hood, an offer's changes (`describeDiff`, from the bench's
 rack of the sound in hand) and PATCH's knobs (their names for a screen
 reader, a step's tooltip, the refusal of an edit to a knob the patch no
 longer has), from the click on; a plate's silkscreen is its title alone.
@@ -2184,10 +2184,15 @@ speaks over. How many controls reach the sound is `.pf-said`'s alone.
 
 What PERFORM does now and then is
 [in the header's …](#its-two-sheets). How it works is a part,
-`how.js` (`createHow`), and the hood is in it, between the words about one
-control and the page's own: its bars follow the voices in the next frame
-(`paintHoodSoon`), and what is read past those words keeps its place as another
-control's take theirs (the body's scroll moves by what the words grew). A hood row's
+`how.js` (`createHow`): what an offer changed (a row each, words.js
+`changeRows`), the controls' names, the words about one, the hood, and behind
+*Show more* (`showMore`, closed each time How it works opens) what that control
+listens to and the page's own. The hood's bars follow the voices in the next
+frame (`paintHoodSoon`), and its rows stay where they are as another control's
+words come up: every placed control's are there, all but one's unseen, so the
+room is the longest's (`.pf-how-stack`). What an offer brings over them, or takes
+away, the scroll moves by, with room at the pane's foot where it holds too
+little to scroll (`scrollTo`). A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning

@@ -234,10 +234,10 @@ test.describe("How it works in what a browser's bars leave", () => {
   test("on a short phone held upright How it works is read to its end in the well, a row under the hood whole in it, and with the pill gone nothing else scrolls", async ({ page, app }) => {
     await open(page, app);
     await more(page, "How it works");
-    const row = page.locator(".pf-hood-row").last(), end = page.locator(".pf-how-all p").last();
+    const row = page.locator(".pf-hood-row").last(), button = page.locator(".pf-how-more"), rest = page.locator(".pf-how-all p").last();
     // With the pill up the well is given a height to read in, and PERFORM
     // scrolls by what that takes.
-    const holds = async (pill, most) => {
+    const holds = async (pill, most, end) => {
       for (const [width, height] of [[375, 547], [360, 600], [360, 612], [375, 629], [360, 640], [402, 725]]) {
         await page.setViewportSize({ width, height });
         const at = `at ${width} × ${height}, the pill ${pill}`;
@@ -251,10 +251,14 @@ test.describe("How it works in what a browser's bars leave", () => {
         expect(Math.max(...past), `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(most);
       }
     };
-    await holds("up", 24);
+    await holds("up", 24, button);
+    await button.tap();
+    await holds("up, Show more pressed", 24, rest);
     await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
     await expect(page.locator("#guide")).toBeHidden();
-    await holds("gone", 1);
+    await holds("gone, Show more pressed", 1, rest);
+    await button.tap();
+    await holds("gone", 1, button);
   });
 });
 

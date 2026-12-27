@@ -352,7 +352,7 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
       await eachLevelFits(page, true);
-      // The keys down, and How it works, last. UNDER THE HOOD, in it, lists
+      // The keys down, and How it works, last. Under the hood, in it, lists
       // the knobs the sound's controls turn, so the session's own sound,
       // which may reach none, can leave it with no rows to judge. Glass Pad's
       // are drawn at once, from its shipped wiring, and judged then, whichever
@@ -672,7 +672,7 @@ for (const [width, height] of [[768, 1024], [1024, 768]]) {
   test.describe(`a touch tablet, ${width} × ${height}`, () => {
     test.use({ hasTouch: true, viewport: { width, height } });
 
-    test(`UNDER THE HOOD's rows are a finger's size at ${width} × ${height}, every one in reach`, async ({ page, app }) => {
+    test(`Under the hood's rows are a finger's size at ${width} × ${height}, every one in reach`, async ({ page, app }) => {
       await app.boot();
       // On a sound with rows: the session's own may reach no knob, and then
       // the hood has none. What is held here (each row's height and reach) is

@@ -172,7 +172,7 @@ const {
   count: plural, series, capital, guessLabel, forecastLine, taughtTitle, taughtSentence, kindsInLog, emptyGeneration, evolveRefusal, generationLanded, generationNoneRated, replacedClause, keptSaid,
   leanSentence, platformKeys, pairGuess,
   walkSaid, walkLabel, WALK_SAID_LONGEST, FORECAST_LONGEST, belowNote, fromLine, grownFrom, bredRatings, markWord,
-  changeParts, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
+  changeParts, changeRows, changeSaid, STRUCT_SITES, SKIP_SITES, cardLine, cardDims, cardNoFace, bredLine, turnedBy, turnsItsKnobs,
   dealRule, knobLabel, knobName, keepTogether, longestOf, placeTitle,
 } = words;
 const PATCH_WORDS = words;
@@ -5916,11 +5916,13 @@ async function bootPerform() {
     // …and, for a sound with an AUDIO IN, the clips its φ was measured with:
     // each input's it reads, named as the engine's render key names them.
     clipTag: (json) => audioIn.clipTag(json),
-    // The offer strip names what B changed, in the lineage's words.
-    // What an offer changed from the sound in hand, its knobs named from the
-    // bench's rack of it (not while the voices play a sound on its way there:
-    // `voicesAheadOfRack`, as `knobInfo` reads it).
-    describeDiff: (diff) => humanizeDiff(diff, voicesAheadOfRack() ? null : wb.rack?.modules, Infinity),
+    // What an offer changed from the sound in hand, a row each (`changeRows`),
+    // its knobs named from the bench's rack of it (not while the voices play a
+    // sound on its way there: `voicesAheadOfRack`, as `knobInfo` reads it).
+    describeDiff: (diff) => {
+      const rows = changeRows(diff, (d) => knobChange(d, voicesAheadOfRack() ? null : wb.rack?.modules));
+      return rows.length ? rows : [{ name: humanizeDiff(diff) }];
+    },
     engineer: () => engineerMode,
     // The model view is up (shell.js): PERFORM draws each control's lean.
     modelOn: () => modelOn,
@@ -22322,42 +22324,40 @@ const SITE_NAMES = {
 
 // STRUCT_SITES and SKIP_SITES come from words.js, with `changeParts`.
 
+// A knob's change as a row (words.js `changeRows`): its name, and its values
+// in its own units ("cutoff 1.2 kHz → 3.4 kHz", not "cut 0.41→0.62").
 // `modules`: the rack the diff's addresses are of, when it is on hand (B's
 // offer, a change to the sound in hand: the bench's rack of it). A knob of
 // one of two modules of a title is then named as everywhere else, with its
 // module's number ("lfo 2 rate", words.js `placeTitle`, #526), where its
-// site's name alone ("lfo rate") would say either. `most`: how many it names.
-function humanizeDiff(diff, modules = null, most = 3) {
+// site's name alone ("lfo rate") would say either.
+function knobChange(d, modules = null) {
+  const site = d.addr.split("#").pop();
+  const m = modules?.find((x) => x.knobs?.some((k) => k.addr === d.addr));
+  const title = m && placeTitle(m, modules);
+  const name = m && title !== m.title ? `${title} ${knobName(m.knobs.find((k) => k.addr === d.addr))}` : SITE_NAMES[site] || site;
+  // A continuous site's display value is its latent position, two decimals
+  // in [0, 1] (grammar `display_value`); anything else (an octave "+1", an
+  // enum name) is already in words.
+  const latent = (v) => /^-?\d+\.\d\d$/.test(v) && Number(v) >= 0 && Number(v) <= 1;
+  const at = (v) => (latent(d.before) && latent(d.after) ? knobUnit(d.addr, Number(v)) : v);
+  return { name, from: at(d.before), to: at(d.after) };
+}
+
+function humanizeDiff(diff) {
   if (!diff || diff.length === 0) return "no visible change";
-  const placed = (addr) => {
-    for (const m of modules || []) {
-      const k = (m.knobs || []).find((x) => x.addr === addr);
-      if (!k) continue;
-      const title = placeTitle(m, modules);
-      return title !== m.title ? `${title} ${knobName(k)}` : null;
-    }
-    return null;
-  };
+  const most = 3; // how many it names
   const parts = [];
   const added = diff.filter((d) => d.before == null);
   const removed = diff.filter((d) => d.after == null);
   const changed = diff.filter((d) => d.before != null && d.after != null);
-  // In a player's words: knob values in their own units ("cutoff 1.2 kHz →
-  // 3.4 kHz", not "cut 0.41→0.62"), a swapped module as the swap ("filter →
-  // distortion", not "op filter→distortion"), and no grammar bookkeeping (a
-  // leaf's kind flips whenever a module is swapped, which says it better).
+  // In a player's words: a swapped module as the swap ("filter → distortion",
+  // not "op filter→distortion"), and no grammar bookkeeping (a leaf's kind
+  // flips whenever a module is swapped, which says it better).
   const shown = changed.filter((d) => !SKIP_SITES.has(d.addr.split("#").pop()));
   for (const d of shown.slice(0, most)) {
     const site = d.addr.split("#").pop();
-    if (STRUCT_SITES.has(site)) { parts.push(`${d.before} → ${d.after}`); continue; }
-    const name = placed(d.addr) || SITE_NAMES[site] || site;
-    // A continuous site's display value is its latent position, two decimals
-    // in [0, 1] (grammar `display_value`); anything else (an octave "+1", an
-    // enum name) is already in words.
-    const latent = (v) => /^-?\d+\.\d\d$/.test(v) && Number(v) >= 0 && Number(v) <= 1;
-    parts.push(latent(d.before) && latent(d.after)
-      ? `${name} ${knobUnit(d.addr, Number(d.before))} → ${knobUnit(d.addr, Number(d.after))}`
-      : `${name} ${d.before} → ${d.after}`);
+    parts.push(STRUCT_SITES.has(site) ? `${d.before} → ${d.after}` : changeSaid(knobChange(d)));
   }
   if (shown.length > most) parts.push(`+${shown.length - most} more`);
   const struct = (list, sign) => {
@@ -22389,15 +22389,7 @@ function lineageOf(id) {
 // What changed from a seed to its child, each change in `humanizeDiff`'s
 // words: the modules counted, not read entry by entry (words.js
 // `changeParts`, which says why), then the knobs in their own units.
-function diffParts(diff) {
-  return changeParts(diff, (d, site) => {
-    const name = SITE_NAMES[site] || site;
-    const latent = (v) => /^-?\d+\.\d\d$/.test(v) && Number(v) >= 0 && Number(v) <= 1;
-    return latent(d.before) && latent(d.after)
-      ? `${name} ${knobUnit(d.addr, Number(d.before))} → ${knobUnit(d.addr, Number(d.after))}`
-      : `${name} ${d.before} → ${d.after}`;
-  });
-}
+function diffParts(diff) { return changeParts(diff, (d) => knobChange(d)); }
 
 /** The lineage line's "what changed": the first three changes, and a count. */
 function lineageChanges(diff) {

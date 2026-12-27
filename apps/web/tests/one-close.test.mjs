@@ -14,7 +14,7 @@ const OLD = /\b(pt-act|pt-cam|pt-ed-btn|pf-disclose|ev-lineage-btn|md-disclose|c
 // how its words wrap, when it is there. Never how it is painted.
 const PAINT = /(?:^|[;{\s])(background|border|border-radius|box-shadow|height|min-height|font|font-family|font-size|text-transform|opacity)\s*:/;
 const CLOSES = /(#(fc-close|nb-collapse|pd-fold|lineage-x|compare-x|scope-close|image-close)|\.(fc-close|pick-chip-x|t-x|xp-x|ms-x|pf-leave|pp-x|st-leave|gr-back)|\.guide \.x)\b/;
-const TEXTS = /(#(pt-add|pt-how|patch-new-btn|patch-clear|patch-back|pt-fit|pt-zoom-in|pt-zoom-out|rack-map-btn|rack-layout|tray-chip|pt-teach|rack-commit|pt-revert|lineage-btn|md-more|md-math-btn)|\.(pt-foot|pt-headacts) \.btn)$/;
+const TEXTS = /(#(pt-add|pt-how|patch-new-btn|patch-clear|patch-back|pt-fit|pt-zoom-in|pt-zoom-out|rack-map-btn|rack-layout|tray-chip|pt-teach|rack-commit|pt-revert|lineage-btn|md-more|md-math-btn)|\.pf-how-(tab|more)|\.(pt-foot|pt-headacts) \.btn)$/;
 
 test("no old text button's or Close's class is named anywhere", () => {
   for (const f of ["style.css", ...FILES]) {

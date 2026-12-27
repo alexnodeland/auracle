@@ -190,7 +190,7 @@ for (const { width, height, touch, phone } of SIZES) {
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column with B full, against before the press").toEqual(before);
       expect(await shiftIn(page, browserName, t0, { butDrawings: true }), "PERFORM's layout shift on an offer, less the drawings making room").toBeLessThan(0.01);
-      await expect(page.locator(".pf-offer")).toMatchAriaSnapshot("- text: /Offer .*(→|\\+|−|no visible change).* grown (toward|before) .* on offer · switch over/");
+      await expect(page.locator(".pf-offer")).toMatchAriaSnapshot("- text: /Offer .*(→|added|removed|no visible change).* grown (toward|before) .*, on offer: switch over/");
     });
   });
 }
@@ -357,7 +357,7 @@ test.describe("a phone, 390 × 844, its hood", () => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
     await app.engine((timeout) => expect(page.locator(".pf-said")).toContainText("0 of 6 controls reach", { timeout }), { ms: 60_000 });
     await more(page, "How it works");
-    await expect(page.locator(".pf-hood-h")).toContainText("under the hood");
+    await expect(page.locator(".pf-hood-h")).toHaveText("Under the hood");
     await expect(page.locator(".pf-hood-none")).toHaveText("None of the controls turns a knob on this sound.");
     await expect(page.locator(".pf-hood-row")).toHaveCount(0);
   });

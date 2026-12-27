@@ -62,11 +62,14 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await page.addStyleTag({ content: "#toasts { display: none !important; } * { scrollbar-width: none !important; }" });
 
       await look("PERFORM", "x");
-      for (const row of ["How it works", "XY pad"]) {
-        await more(page, row);
-        await look(row, "pf-leave");
-        await leaveWell(page);
-      }
+      await more(page, "How it works");
+      await look("How it works", "pf-leave", "pf-how-tab");
+      await page.locator(".pf-how-more").scrollIntoViewIfNeeded();
+      await look("the end of How it works", "pf-leave", "pf-how-more");
+      await leaveWell(page);
+      await more(page, "XY pad");
+      await look("XY pad", "pf-leave");
+      await leaveWell(page);
       await more(page, "Arrange your controls");
       await look("ARRANGE", "pp-x");
       await press(".pp-x");

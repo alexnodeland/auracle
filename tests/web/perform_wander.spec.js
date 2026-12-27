@@ -109,7 +109,8 @@ test("Wander's tooltip and how it works say a tap freezes it", async ({ page, ap
   await expect(wander).not.toHaveAttribute("title", /hold it/);
   await more(page, "How it works");
   const body = page.locator(".pf-why-body");
-  await expect(body).toContainText("Tap Wander to freeze it;");
+  await body.getByRole("button", { name: "Show more" }).click();
+  await expect(body.getByText("Tap Wander to freeze it;")).toBeVisible();
   await expect(body).not.toContainText("to hold it");
 });
 

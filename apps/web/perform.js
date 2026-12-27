@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, panelCount, platformKeys, leanWord, LEANS, knobLabel, knobName, knobNames, knobLine, capital, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, panelCount, platformKeys, leanWord, LEANS, knobLabel, knobName, knobNames, knobLine, changeSaid, capital, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -528,7 +528,7 @@ export function createPerform(host) {
     growing: () => !!growingOffer(state.pending, state.gen),
     requestOffer: () => requestOffer(),
   });
-  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered } = createHow({
+  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered, showMore } = createHow({
     state, row, offered: () => offerWords(), turns, rangeOf, knobOf, knobWord, liveValue,
     knobRoom: host.knobRoom, knobInfo: host.knobInfo, showKnob: host.showKnob,
   });
@@ -2168,7 +2168,7 @@ export function createPerform(host) {
       json: JSON.stringify(offer.tree),
       makeup: offer.makeup,
       taste: !!offer.taste,
-      changes: host.describeDiff && offer.diff ? host.describeDiff(offer.diff) : "",
+      changes: host.describeDiff && offer.diff ? host.describeDiff(offer.diff) : [],
       src: offer,
       at: at || knobsNow(),
       why: state.offerWhy || "",
@@ -3358,8 +3358,8 @@ export function createPerform(host) {
     const lab = el("div", "pf-offer-label sr-only", words ? words.name : "");
     const body = el("div", "pf-offer-body sr-only");
     if (words) {
-      for (const [cls, text] of [["what", words.what], ["aim", words.aim], ["how", `${words.from} · on offer · ${words.hear}`]]) if (text) body.append(el("span", `pf-offer-${cls}`, text), " ");
-      offerCard.title = [words.what, words.aim, `${words.from} · ${words.hear}`].filter(Boolean).join(" · ");
+      for (const [cls, text] of [["what", words.what], ["aim", words.aim], ["how", `${words.from}, on offer: ${words.hear}`]]) if (text) body.append(el("span", `pf-offer-${cls}`, text), " ");
+      offerCard.title = [words.what, words.came].filter(Boolean).join("\n");
     } else offerCard.removeAttribute("title");
     const aside = !!words || state.roomFor === "asked" || (state.roomFor === "growing" && !!growingOffer(state.pending, state.gen));
     if (words || !aside) state.roomFor = "";
@@ -3382,18 +3382,20 @@ export function createPerform(host) {
     dropGrowingNotes();
   }
   /** The offer in B, in words: its name (and the way an aimed one was asked
-   *  for), what changed, how far an aimed one went, where it grew from and how
-   *  to hear it. Null with none. */
+   *  for), what changed (a row each, and as one phrase), how far an aimed one
+   *  went, where it grew from and how to hear it (`came`: these three, a line
+   *  each). Null with none. */
   function offerWords() {
     const o = state.offer;
     if (!o) return null;
     const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
+    const aim = o.aim ? aimSaid(o.aim) : "";
+    const from = `${o.taste ? "grown toward your taste" : "grown before it has learned your taste"}${state.offerWhy && !o.aim ? ` (${state.offerWhy})` : ""}`;
+    const hear = touchOnly ? "switch over to play it" : "switch over or hold B to play it";
     return {
-      name: o.aim ? `Offer · ${o.aim.word}` : "Offer",
-      what: o.changes,
-      aim: o.aim ? aimSaid(o.aim) : "",
-      from: `${o.taste ? "grown toward your taste" : "grown before it has learned your taste"}${state.offerWhy && !o.aim ? ` (${state.offerWhy})` : ""}`,
-      hear: touchOnly ? "switch over to play it" : "switch over or hold B to play it",
+      name: o.aim ? `Offer, ${o.aim.word}` : "Offer",
+      changes: o.changes, what: o.changes.map(changeSaid).join(", "),
+      aim, from, hear, came: [aim, from, hear].filter(Boolean).join("\n"),
     };
   }
 
@@ -3435,7 +3437,7 @@ export function createPerform(host) {
     setWellMode(mode);
     const shown = mode === "xy" ? xyField : whyBody;
     if (shown.clientHeight < WELL_LEAST) host.keysDown?.();
-    if (!again) whyBody.scrollTop = 0; // from the top, however far it was read last time
+    if (!again) { whyBody.scrollTop = 0; showMore(false); } // from the top, and short, however it was left
     giveKeys(shown, wellFrom);
   }
   /** The keyboard, on what has come up; with no ring if a press brought it. */

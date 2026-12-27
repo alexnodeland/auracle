@@ -257,6 +257,7 @@ test.describe("an offer, and its words", () => {
   test.use({ viewport: { width: 1280, height: 789 }, hasTouch: false, isMobile: false });
 
   const AIMED = { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8, diff: ["rate", "att", "dec", "cut", "res"].map((knob) => ({ addr: `node/m/1#${knob}`, before: "0.58", after: "0.71" })) };
+  const REBUILT = [["r#op", "filter", "delay"], ["r/1#mod", "no mod", "lfo"], ["r/2#src", "pluck", null]].map(([addr, before, after]) => ({ addr, before, after }));
   const main = (page) => page.locator("#view-perform .pf-main");
   const face = (page) => page.locator(".pf-faces > .pf-face").boundingBox();
 
@@ -345,10 +346,16 @@ test.describe("an offer, and its words", () => {
       await page.setViewportSize({ width, height });
       await more(page, "How it works");
       const here = `${width} × ${height}`;
-      await expect(offer, here).toContainText("on offer · grittier");
-      await expect(offer.locator(".pf-how-what"), here).toHaveText(/rate .* → .*, .*attack .* → .*, .*decay .* → .*, .*cutoff .* → .*, .*resonance .* → [^,]*$/); // all five
-      await expect(offer.locator(".pf-how-aim"), here).toHaveText("grittier by 1.8σ");
-      await expect(offer.locator(".pf-how-from"), here).toHaveText("grown before it has learned your taste · switch over or hold B to play it");
+      await expect(offer.locator(".pf-hood-h"), here).toHaveText("On offer");
+      await expect(offer.locator("li"), here).toHaveText([/rate \S.* → \S/, /attack \S.* → \S/, /decay \S.* → \S/, /cutoff \S.* → \S/i, /resonance \S.* → \S/i]); // all five, a row each
+      await expect(offer.locator("li").first(), `${here}: a name starts its row`).toHaveText(/^[A-Z]/);
+      // How far it went is the line's over the dials; that and where it grew
+      // from are in the tooltip, and read with the offer.
+      await expect(offer, here).not.toContainText(/σ|grown/);
+      await expect(offer, here).toHaveAttribute("title", "grittier by 1.8σ\ngrown before it has learned your taste\nswitch over or hold B to play it");
+      await expect(page.locator(".pf-offer-label"), here).toHaveText("Offer, grittier");
+      await expect(page.locator(".pf-offer-aim"), here).toHaveText("grittier by 1.8σ");
+      await expect(page.locator(".pf-offer-how"), here).toHaveText("grown before it has learned your taste, on offer: switch over or hold B to play it");
       await expect(offer, `${here}: on the screen, whole`).toBeInViewport({ ratio: 1 });
       expect(await offer.evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
       await leaveWell(page);
@@ -359,8 +366,8 @@ test.describe("an offer, and its words", () => {
     await expect(offer).toBeEmpty();
     const stood = await tab.boundingBox();
     const moved = async () => Math.abs((await tab.boundingBox()).y - stood.y);
-    await landOffer(page, app, "Choirboy", AIMED);
-    await expect(offer).not.toBeEmpty();
+    await landOffer(page, app, "Choirboy", { diff: REBUILT });
+    await expect(offer.locator("li")).toHaveText(["Filter → Delay", "LFO added", "Pluck removed"]);
     expect(await moved(), "an offer landed over it, px").toBeLessThan(1);
     await page.keyboard.press("n"); // passed on, and the next one growing
     await expect(offer).toBeEmpty();

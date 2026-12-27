@@ -1,4 +1,4 @@
-// how.js: what UNDER THE HOOD says where it has no rows. What it draws, and that
+// how.js: what Under the hood says where it has no rows. What it draws, and that
 // it stays live, is tests/web/perform_menu.spec.js's.
 import test from "node:test";
 import assert from "node:assert/strict";

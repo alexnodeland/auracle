@@ -612,9 +612,11 @@ export const STRUCT_SITES = new Set(["op", "src", "mod"]);
  *  module is swapped, which says it better). */
 export const SKIP_SITES = new Set(["leaf", "uid"]);
 
-/** What changed from a seed to its child (a `LineageEvent`'s `diff`), each
- *  change a phrase, the modules first and then the knobs (`knob(d, site)`
- *  words one).
+/** What changed from a seed to its child (a `LineageEvent`'s `diff`, or an
+ *  offer's), each change a row, the modules first and then the knobs: a module
+ *  in another's place `{ name, to }`, one put in or taken out `{ name, does }`,
+ *  *added* or *removed*, and a knob's `{ name, from, to }`, as `knob(d, site)`
+ *  words it.
  *
  *  `tree_diff` is positional: a module inserted above others shifts their
  *  addresses, so one change to what the patch holds can show as several
@@ -623,10 +625,9 @@ export const SKIP_SITES = new Set(["leaf", "uid"]);
  *  entry by entry: every module site nets its old name −1 and its new name
  *  +1. A swap `X → Y` is said only where it accounts for a lost X and a
  *  gained Y (walked in the diff's order, one of each consumed per swap);
- *  what is left is said as `+name` (all the gains) then `−name` (all the
- *  losses), `×n` for more than one. A
- *  module that moved nets to nothing and is not said. */
-export function changeParts(diff, knob = (d, site) => `${site} ${d.before} → ${d.after}`) {
+ *  what is left is all the gains, then all the losses, `×n` for more than one.
+ *  A module that moved nets to nothing and is not said. */
+export function changeRows(diff, knob = (d, site) => ({ name: site, from: d.before, to: d.after })) {
   // "no mod" / "none" are the empty slot, not a module.
   const empty = (v) => v == null || /^(no\b|none$)/.test(v);
   const net = new Map(); // module name -> gained (+) or lost (−), first seen first
@@ -648,15 +649,23 @@ export function changeParts(diff, knob = (d, site) => `${site} ${d.before} → $
   const mods = [];
   for (const [x, y] of swaps) {
     if (net.get(x) < 0 && net.get(y) > 0) {
-      mods.push(`${x} → ${y}`);
+      mods.push({ name: x, to: y });
       bump(x, 1);
       bump(y, -1);
     }
   }
   // What it gained, then what it lost, each in the order first seen.
-  for (const [name, n] of net) if (n > 0) mods.push(`+${name}${n > 1 ? ` ×${n}` : ""}`);
-  for (const [name, n] of net) if (n < 0) mods.push(`−${name}${n < -1 ? ` ×${-n}` : ""}`);
+  const times = (name, n) => (n > 1 ? `${name} ×${n}` : name);
+  for (const [name, n] of net) if (n > 0) mods.push({ name: times(name, n), does: "added" });
+  for (const [name, n] of net) if (n < 0) mods.push({ name: times(name, -n), does: "removed" });
   return [...mods, ...knobs];
+}
+/** A change (`changeRows`) as a phrase: "cutoff 340 Hz → 1.45 kHz", "filter →
+ *  delay", "lfo added". */
+export const changeSaid = ({ name, from, to, does }) => [name, from, to != null && `→ ${to}`, does].filter(Boolean).join(" ");
+/** The same rows for a line with little room: a gain is `+name`, a loss `−name`. */
+export function changeParts(diff, knob) {
+  return changeRows(diff, knob).map((r) => (r.does ? `${r.does === "added" ? "+" : "−"}${r.name}` : changeSaid(r)));
 }
 
 /** "a", "a and b", "a, b, and c" (the serial comma, always). */
@@ -670,6 +679,9 @@ export function series(parts) {
 export function capital(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
+/** A knob's or a module's name at the head of a row: in sentence case, a short
+ *  form in capitals ("Filter cutoff", "LFO 2 rate"). */
+export const rowName = (s) => capital(s).replace(/^(lfo|vco|eq|s&h)(?= |$)/i, (x) => x.toUpperCase());
 
 /** A line of short phrases (`◇ random pair · a fair test`) that breaks
  *  between them, never inside a mark: a leading mark keeps to its word and

@@ -23,7 +23,7 @@
   socket goes into it when it plainly means that socket: within 22 px of
   its middle, and no other lit socket within one and a half times as far.
   A cable let go within 12 px of one, by the same rule, goes in too.
-- **UNDER THE HOOD's rows are a finger's size on a tablet.**
+- **Under the hood's rows are a finger's size on a tablet.**
 - **On the narrowest phones (312 px)** every name in the bar along
   the bottom is whole, and the sound in hand keeps its
   picture beside its ▶. Short captions that take two lines take two of a

@@ -66,6 +66,9 @@ import {
   grownFrom,
   bredRatings,
   changeParts,
+  changeRows,
+  changeSaid,
+  rowName,
   markWord,
   hzWord,
   dbWord,
@@ -563,7 +566,27 @@ test("what changed: a moved module is not said, a swap is, and counts carry ×n"
     { addr: "r/1#op", before: null, after: "delay" },
     { addr: "r/1#time", before: null, after: "0.30" },
     { addr: "r/1#leaf", before: "a", after: "b" },
-  ], (d, site) => `${site}: ${d.before} → ${d.after}`), ["+delay", "cut: 0.41 → 0.62"]);
+  ], (d, site) => ({ name: site, from: d.before, to: d.after })), ["+delay", "cut 0.41 → 0.62"]);
+});
+
+test("each change is a row of its own: a swap, what was added and removed, and a knob's two values", () => {
+  const rows = changeRows([
+    { addr: "r/0#cut", before: "0.41", after: "0.62" },
+    { addr: "r/0#op", before: "filter", after: "delay" },
+    { addr: "r/1#op", before: null, after: "chorus" },
+    { addr: "r/2#op", before: null, after: "chorus" },
+    { addr: "r/3#mod", before: "no mod", after: "lfo" },
+    { addr: "r/4#src", before: "pluck", after: null },
+  ], (d) => ({ name: "cutoff", from: "340 Hz", to: "1.45 kHz" }));
+  assert.deepEqual(rows, [
+    { name: "filter", to: "delay" },
+    { name: "chorus ×2", does: "added" },
+    { name: "lfo", does: "added" },
+    { name: "pluck", does: "removed" },
+    { name: "cutoff", from: "340 Hz", to: "1.45 kHz" },
+  ]);
+  assert.deepEqual(rows.map(changeSaid), ["filter → delay", "chorus ×2 added", "lfo added", "pluck removed", "cutoff 340 Hz → 1.45 kHz"]);
+  assert.deepEqual(["filter cutoff", "lfo 2 rate", "s&h rand", "equal", "vco"].map(rowName), ["Filter cutoff", "LFO 2 rate", "S&H rand", "Equal", "VCO"]);
 });
 
 test("a bank row's mark says what pointing at EVOLVE POOL means for it", () => {
