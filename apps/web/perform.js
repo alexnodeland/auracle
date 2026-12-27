@@ -3322,7 +3322,8 @@ export function createPerform(host) {
       else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
       if (state.wire.some((w) => w && w.search)) parts.push("turn an amber one to ask for it");
     } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
-    state.saysOffer = !line && !!state.offerSays;
+    // The answer to a press goes before a measurement that failed on its own.
+    state.saysOffer = !!state.offerSays && (!line || line === state.wireError);
     if (state.saysOffer) parts.push(alone(state.offerSays));
     root.toggleAttribute("data-checking", !!(state.revalidating || state.measuring));
     // Written only when the words change.

@@ -5922,7 +5922,7 @@ async function bootPerform() {
     // What an offer changed from the sound in hand, its knobs named from the
     // bench's rack of it (not while the voices play a sound on its way there:
     // `voicesAheadOfRack`, as `knobInfo` reads it).
-    describeDiff: (diff) => humanizeDiff(diff, voicesAheadOfRack() ? null : wb.rack?.modules),
+    describeDiff: (diff) => humanizeDiff(diff, voicesAheadOfRack() ? null : wb.rack?.modules, Infinity),
     engineer: () => engineerMode,
     // The model view is up (shell.js): PERFORM draws each control's lean.
     modelOn: () => modelOn,
@@ -22328,8 +22328,8 @@ const SITE_NAMES = {
 // offer, a change to the sound in hand: the bench's rack of it). A knob of
 // one of two modules of a title is then named as everywhere else, with its
 // module's number ("lfo 2 rate", words.js `placeTitle`, #526), where its
-// site's name alone ("lfo rate") would say either.
-function humanizeDiff(diff, modules = null) {
+// site's name alone ("lfo rate") would say either. `most`: how many it names.
+function humanizeDiff(diff, modules = null, most = 3) {
   if (!diff || diff.length === 0) return "no visible change";
   const placed = (addr) => {
     for (const m of modules || []) {
@@ -22349,7 +22349,7 @@ function humanizeDiff(diff, modules = null) {
   // distortion", not "op filter→distortion"), and no grammar bookkeeping (a
   // leaf's kind flips whenever a module is swapped, which says it better).
   const shown = changed.filter((d) => !SKIP_SITES.has(d.addr.split("#").pop()));
-  for (const d of shown.slice(0, 3)) {
+  for (const d of shown.slice(0, most)) {
     const site = d.addr.split("#").pop();
     if (STRUCT_SITES.has(site)) { parts.push(`${d.before} → ${d.after}`); continue; }
     const name = placed(d.addr) || SITE_NAMES[site] || site;
@@ -22361,13 +22361,13 @@ function humanizeDiff(diff, modules = null) {
       ? `${name} ${knobUnit(d.addr, Number(d.before))} → ${knobUnit(d.addr, Number(d.after))}`
       : `${name} ${d.before} → ${d.after}`);
   }
-  if (shown.length > 3) parts.push(`+${shown.length - 3} more`);
+  if (shown.length > most) parts.push(`+${shown.length - most} more`);
   const struct = (list, sign) => {
     const ops = list.filter((d) => d.addr.endsWith("#op") || d.addr.endsWith("#src") || d.addr.endsWith("#mod"));
     // "no mod" / "none" are the empty slot, not a module: filling a slot
     // read as "+follower, −no mod".
     const named = ops.filter((d) => !/^(no\b|none$)/.test(sign === "+" ? d.after : d.before));
-    for (const d of named.slice(0, 2)) parts.push(`${sign}${sign === "+" ? d.after : d.before}`);
+    for (const d of named.slice(0, most - 1)) parts.push(`${sign}${sign === "+" ? d.after : d.before}`);
   };
   struct(added, "+");
   struct(removed, "−");

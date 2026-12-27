@@ -253,7 +253,7 @@ test.describe("what the line over the dials says", () => {
 test.describe("an offer, and its words", () => {
   test.use({ viewport: { width: 1280, height: 789 }, hasTouch: false, isMobile: false });
 
-  const AIMED = { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8, diff: [{ addr: "node/m/1#rate", before: "0.58", after: "0.71" }] };
+  const AIMED = { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8, diff: ["rate", "att", "dec", "cut", "res"].map((knob) => ({ addr: `node/m/1#${knob}`, before: "0.58", after: "0.71" })) };
   const main = (page) => page.locator("#view-perform .pf-main");
   const face = (page) => page.locator(".pf-faces > .pf-face").boundingBox();
 
@@ -319,7 +319,7 @@ test.describe("an offer, and its words", () => {
       await more(page, "How it works");
       const here = `${width} × ${height}`;
       await expect(offer, here).toContainText("on offer · grittier");
-      await expect(offer.locator(".pf-how-what"), here).toHaveText(/rate.* → /);
+      await expect(offer.locator(".pf-how-what"), here).toHaveText(/rate .* → .*, .*attack .* → .*, .*decay .* → .*, .*cutoff .* → .*, .*resonance .* → [^,]*$/); // all five
       await expect(offer.locator(".pf-how-aim"), here).toHaveText("grittier by 1.8σ");
       await expect(offer.locator(".pf-how-from"), here).toHaveText("grown before it has learned your taste · switch over or hold B to play it");
       await expect(offer, `${here}: on the screen, whole`).toBeInViewport({ ratio: 1 });
