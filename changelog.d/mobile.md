@@ -14,7 +14,7 @@
   to pull it down. A sound chosen in it opens and the sheet goes; a tap beside
   it or <kbd>Esc</kbd> puts it away too.
 - **Each place is one column on a phone, and scrolls.** Perform's sound and
-  well come first, then its controls, hood and pads; Evolve's cards keep
+  well come first, then its controls and pads; Evolve's cards keep
   **PLAY** and **PICK** under each name; Patch's head stacks over the well;
   nothing scrolls sideways. On a phone on its side the places and the keys'
   button are on the line at the top.

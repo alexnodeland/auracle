@@ -54,7 +54,8 @@ its description while the view is up, read with the control (*it leans
 brighter*, with a **?** while it is a guess).
 
 **The header’s sheets.** The sound’s name and **⋯** each open a modal dialog
-named by its title. The focus goes into it, the arrows walk **⋯**’s rows, and
+named by its title. The focus goes into it, the arrows walk **⋯**’s rows (each
+a button named by its words; the sheet closes, then the row does its thing), and
 <kbd>Esc</kbd>, its Close, or a press outside it puts it away with the focus
 back on its button (on none after a click, so <kbd>Space</kbd> still plays).
 In the sound’s, <kbd>1</kbd>–<kbd>5</kbd> and <kbd>M</kbd> rate and save the
@@ -95,9 +96,10 @@ offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear
 thumb’s place and its word say the same as its color, and where motion is
 reduced it is there at once. What an offer changed, where it grew from and
 how to hear it are read with its face at every size, though a phone shows only the
-first of them, and in a short well none. **XY** in the well’s corner is a toggle button
-(`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
-fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
+first of them, and in a short well none. **XY pad** and **How it works**, in **⋯**,
+each fill the well and take the focus; <kbd>Esc</kbd> or the **×** in its corner
+(*Close the XY pad*, *Close how it works*) hands it back to **⋯** where you came
+from it by a key.
 Back and Keep leave the tab order while the sound is home, and Pass while there
 is no offer; the keyboard, on one as it goes, is on the main pad then.
 The first-steps pill’s step is a status, read once as each new step comes up, and
@@ -263,10 +265,9 @@ On a phone held upright:
   (under 800), Evolve's map and the row under the pair, until the keys go
   down. Where one
   holds more than a screen, a row of tabs under its head shows one
-  part at a time: Perform's **controls** (with the pads) or **under the
-  hood**, and Learning's **where liking rises**, **what it weighs** or **its
+  part at a time: Learning's **where liking rises**, **what it weighs** or **its
   forecasts**. A list scrolls, as a phone's own lists do: the bank's, the
-  catalog's, the rows under the hood, and what Learning weighs, which fades
+  catalog's, Perform's How it works, and what Learning weighs, which fades
   at its foot while there is more below. On a phone smaller than 360 × 640,
   or with larger text, one that cannot fit scrolls rather than cutting
   anything off. None scrolls sideways; in Patch the line along the well's
@@ -332,8 +333,8 @@ undo. The name is back when it goes. It covers no other control, but on a
 phone, for its seconds: held upright it takes the rest of its line, the switch
 and **⋯** (on one under 350 px wide it takes the switch’s own line and nothing
 else), and on its side, where the line holds the places, it stands just
-under the line, over what comes first below it (the name, **share** and the
-tabs in Perform, never its pads), and never over Evolve’s **PLAY** and **PICK**. **▶**
+under the line, over what comes first below it (the name in Perform, never its
+dials or pads; **⚡** in Patch), and never over Evolve’s **PLAY** and **PICK**. **▶**
 stays in reach beside it, and so does **Stop** while something runs. A press
 on its way to that line as it comes still does what you meant. Its words are
 one or two lines, and a longer one grows down over what is under it for

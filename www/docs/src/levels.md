@@ -22,7 +22,8 @@ line under its word marks the place you’re at, and the half.
 | [Evolve](./views/evolve.md) | Beside Perform | What it could become |
 
 **⋯** at the end of the header names where you are, over its line from the
-table. The app opens at Perform, or where you were last time, and a link that
+table, and in Perform holds [what you do there now and
+then](./views/perform.md#more-in-perform). The app opens at Perform, or where you were last time, and a link that
 ends in a name (`…/play/#taste`) opens there.
 
 ## Move between them
@@ -87,7 +88,7 @@ where <kbd>?</kbd> shows what that control does instead.
 It lists, in three groups:
 
 - **THIS PLACE:** what you can do where you are, its pads and buttons: in
-  Perform, Offer, Take it, Pass, Keep, Back, ARRANGE, stage mode and *What does
+  Perform, Offer, Take it, Pass, Keep, Back, the rows of its **⋯**, and *What does
   BRIGHT do?*; in Patch, ADD MODULE, the camera, the layouts, the locks and
   NEW PATCH; in Evolve, PLAY and PICK for each card, and *Another pair*.
 - **ANYWHERE:** the places and their halves; play the sound you’re playing; save or cut the

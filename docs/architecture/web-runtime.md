@@ -229,7 +229,7 @@ wide enough (every level at 1440 × 900 and on a phone on its side at 874 ×
 330); else in the place of the level's own line, the first of `TAG_LINES`
 showing (EVOLVE's pips and question, TASTE's and LEARNING's count or, with a
 phone's keys up, their title, PERFORM's blurb, its status line or, on a narrow
-phone on its side at a sound with no blurb, its name and share button, PATCH's
+phone on its side at a sound with no blurb, its name, PATCH's
 name). The line takes `.under-tag` while the tag says its words there and
 gives it up once it has (the view down, or a tapped view's words settled away:
 shell.js's `host.modelTagSettled`). It is unseen by opacity, not `visibility`,
@@ -2166,15 +2166,24 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 **The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
 (the head, and the well with the held face, B, the switch between the two, XY
 and How it works)
-and `.pf-right` (CONTROLS, the line above the dials, the deck, the hood, the
-[row of buttons](#performs-row-of-buttons)). A hood row's
+and `.pf-right` (the status line, the line above the dials, the deck, the
+[row of buttons](#performs-row-of-buttons)). What it does now and then is
+[in the header's …](#its-two-sheets). How it works is a part,
+`how.js` (`createHow`), and the hood is in it, between the words about one
+control and the page's own: its bars follow the voices in the next frame
+(`paintHoodSoon`), and what is read past those words keeps its place as another
+control's take theirs (the body's scroll moves by what the words grew). A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning
 control moves no bar and lays out no row but its own. The rows stand in two
-columns from 400 px of hood and three from 720, and in one in a phone's pane
-(`pf-hood-pane`). The well has one
-mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
+columns from 400 px of hood and three from 720. The well has one
+mode at a time (`setWellMode`: face, xy, how), opened by `openWell`, which puts
+a phone's keys down first where they have taken the well, and left by Esc or the
+one × (`.pf-leave`). `wellFrom` is what had the keyboard as it opened, and gets
+it back (`giveBack`): … when a key opened it, nothing when a press did, so Space
+plays. Arrange does the same (`palFrom`), and goes as a sheet comes up
+(`onSheet`). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend is the switch under the faces
 ([below](#the-switch-between-your-sound-and-the-offer)), Wander the deck's
@@ -3200,9 +3209,14 @@ are still the instrument's; every other key of `main.js`'s stops at
   sound's too. With no sound in hand, or one a generation has replaced, they
   stay and say why (`refuse`).
 - **…** (`#more-sheet`): the level's name and line (`shell.where()`), Find,
-  the model view with a mouse, the level's film once `publish.py` has listed
+  the level's own rows, the model view with a mouse, the level's film once `publish.py` has listed
   it (`#film-row`'s `data-films`, `levelFilm`), and **Taught** split by kind
-  (`renderTaught`). `#where` is a visually hidden live region that says the
+  (`renderTaught`). The level's own rows are ⌘K's commands that carry a short
+  name (`more` on `shell.cmd`; `shell.rows()` lists those that can run now, in
+  the order they were registered), so a row and its command can't come to do
+  two things. They are drawn as the sheet opens. A row closes the sheet, then
+  runs, and only opens what it names: the way out of that is on the screen.
+  PERFORM has five; another level has as many as it names. `#where` is a visually hidden live region that says the
   level as you move.
 
 ### From the first frame

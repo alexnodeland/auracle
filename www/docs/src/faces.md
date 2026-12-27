@@ -127,9 +127,10 @@ stays still while you play.
 ## Share a sound as a card
 
 1. Open the sound.
-2. Choose *Download as a picture…* in [⌘K](./levels.md#k-find-anything).
-3. Set the first box to **the sound’s card**.
-4. Press **DOWNLOAD**.
+2. In Perform, choose **Share** in **⋯**. (From anywhere: *Download as a
+   picture…* in [⌘K](./levels.md#k-find-anything), its first box set to **the
+   sound’s card**.)
+3. Press **DOWNLOAD**.
 
 The card is the sound’s face, its name, and the line its bank row has: the
 seed it grew from and what changed, or where it came from (*a hand-made

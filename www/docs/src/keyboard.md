@@ -71,7 +71,7 @@ knob focused, which is why the save key is <kbd>m</kbd> rather than
 <kbd>s</kbd>. Two letters are the exception, where something focused uses
 them: <kbd>p</kbd> in the presets list plays the preset, and <kbd>L</kbd> on a
 module or a knob in Patch locks; neither plays its note then. Perform’s drop-downs (the XY
-pad’s axes, and **Velocity plays** in ARRANGE) hand the keys back as soon as
+pad’s axes, and **Velocity plays** in Arrange) hand the keys back as soon as
 you choose, unless you are stepping through them with the arrow keys.
 ```
 

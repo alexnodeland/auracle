@@ -3,14 +3,12 @@
 - **Each place is one screen on a phone.** With the keys up or down, none
   scrolls under your finger on a phone from 360 × 640 held upright, or from
   390 px tall on its side. Only a list scrolls, as a phone's own lists do: the
-  bank's, the catalog's, the rows under the hood, and what Learning weighs. On
+  bank's, the catalog's, Perform's How it works, and what Learning weighs. On
   a smaller screen (a small phone, or one on its side with the browser's bars
   showing) one that cannot fit scrolls rather than squeezing what it is
   for. A swipe up on an Evolve card picks it at any size.
-- **Perform and Learning show one part at a time on a phone.** Two tabs on
-  Perform, **controls** and **under the hood**, and three on Learning,
-  **where liking rises**, **what it weighs** and **its forecasts**, each
-  showing its part.
+- **Learning shows one part at a time on a phone.** Three tabs, **where liking
+  rises**, **what it weighs** and **its forecasts**, each show their part.
 - **The keys take less of the screen.** With them up, the octave, the
   volume, **REC** and **KEYS ⋯** sit on one row over the keybed on every
   phone (MIDI moves inside **KEYS ⋯** there), and
