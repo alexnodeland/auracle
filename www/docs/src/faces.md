@@ -58,7 +58,7 @@ the face.
   patch as it is, and the patch with that module, from the render the guess
   made of it.
 - **[Perform](./views/perform.md)**, large and with nothing round it, and
-  beside it, under **OFFER**, an offer's once one has grown. The offer’s face grows out of your
+  beside it an offer's, once one has grown. The offer’s face grows out of your
   sound’s, and goes back into it. In stage mode (<kbd>⇧F</kbd>) the face fills the screen.
 - **AUDIO IN**, in the square on the module in the rack: the face of your
   input as it plays, drawn from the last few hundredths of a second, before

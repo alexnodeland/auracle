@@ -605,8 +605,7 @@ like `measure` does, with these rules:
   did.
 
 What this does not do is shorten an offer: a pressed Offer still takes its
-renders, and on a slow machine that is a wait the player sees (B counts the
-seconds). It stops the wait being everyone's.
+renders, and on a slow machine that is a wait the player sees (*Growing…*). It stops the wait being everyone's.
 
 **Determinism** ([ADR-001](../decisions/001-one-random-stream-per-consumer.md)).
 A job takes one draw of the session's PERFORM stream when it begins and walks

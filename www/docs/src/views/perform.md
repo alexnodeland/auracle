@@ -872,7 +872,7 @@ plays it harder). F on its own is still a note, and everywhere else
 
 Nothing Perform does on its own opens a dialog. A player in the middle of a
 phrase can’t answer a question, so everything Perform needs to tell you arrives
-as a line: the one over the dials, the offer’s words under its face, or a toast. Everything it offers you
+as a line: the one over the dials, or a toast. Everything it offers you
 is a pad you can ignore. The dialogs you can open from it are your own
 choice: ⌘K’s list, [stage mode](#stage-mode) (<kbd>⇧F</kbd>) and the lesson
 on filters, and <kbd>Esc</kbd> closes each.
@@ -902,7 +902,8 @@ grown before it has learned your taste
 ```
 
 The first is in Wander’s tooltip, and in the line above the dials while you
-hold it; the second is the offer’s words, under its face. Once the model has
+hold it; the second is in [How it works](#how-it-works), under what an offer
+changed. Once the model has
 been fitted, the first loses *· no taste yet*, and the second reads *grown
 toward your taste*.
 
