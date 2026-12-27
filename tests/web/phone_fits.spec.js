@@ -45,7 +45,9 @@
 //   one row over the keybed at each size; the header's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
 //   match and each square button's glyph is in its middle (±1 px); and no level leaves a
-//   band over 48 px tall with nothing in it (the guide pill counts), and
+//   band over 48 px tall with nothing in it (the guide pill counts, and the
+//   places PERFORM keeps for the switch between your sound and an offer and
+//   for the line over the dials), and
 //   no text in a level is cut with an ellipsis; EVOLVE's card holds its
 //   corner's two buttons, neither past its edge.
 //
@@ -285,7 +287,9 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
   // No dead band: down the level, no stretch over 48 px holds nothing (a
   // leaf, anything drawn with a ground or a border, or a list's own box),
   // the guide pill counting as something. A list is as long as what it
-  // lists: below a short one's last row is its length, not the layout's.
+  // lists: below a short one's last row is its length, not the layout's. Two
+  // places PERFORM keeps count too, so that nothing moves when they fill: the
+  // switch's, between your sound and an offer, and the line's over the dials.
   if (fits) {
     const vr = view.getBoundingClientRect();
     const spans = [];
@@ -294,7 +298,7 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
       const cs = getComputedStyle(e);
       if (cs.visibility === "hidden" || cs.display === "contents") continue;
       const drawn = cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.backgroundImage !== "none" || parseFloat(cs.borderTopWidth) > 0;
-      if (e.children.length && !drawn && !lists.some((l) => e.matches(l))) continue;
+      if (e.children.length && !drawn && !lists.some((l) => e.matches(l)) && !e.matches(".pf-blend-slot, .pf-moves")) continue;
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height || r.bottom <= vr.top || r.top >= vr.bottom) continue;
       spans.push([Math.max(r.top, vr.top), Math.min(r.bottom, vr.bottom)]);
@@ -561,7 +565,7 @@ async function onPerform(page, app, name) {
   await presetByTouch(page, app, name);
   await goLevel(page, "perform");
   await landed(page);
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText(name, { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText(name, { timeout }), { ms: 30_000 });
 }
 
 /** PERFORM on Glass Pad: a sound with rows under the hood on every seed. */

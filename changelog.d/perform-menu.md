@@ -6,10 +6,7 @@
   They stood in four places: a button by the sound’s name, two over the sound’s
   face, two words over the dials, and, on a phone, a tab.
 - **The room goes to the sound.** The words and buttons over the dials are gone,
-  with a phone’s two tabs. Once the first steps are done, the sound’s face
-  on a phone held upright is almost half as tall again. With the keys up,
-  where a phone has no room for the face, the dials are larger instead: 80 pixels
-  across on an iPhone in Safari, from 61.
+  with a phone’s two tabs.
 - **How it works shows the knobs, too.** Open it to read what each control does
   to this sound, and scroll down for **under the hood**: every knob your
   controls are turning, moving as you turn them, on every screen. The list was
@@ -19,9 +16,9 @@
   each have **×** in the same corner, and <kbd>Esc</kbd> closes either. If you
   opened them with a click or a tap, <kbd>Space</kbd> plays the sound straight
   after; with a key, the keyboard is back on ⋯.
-- **On a small phone with the keys up**, where there is no room for the sound’s
-  face, **XY pad** and **How it works** put the keys down and open, from ⋯ and
-  from ⌘K’s list.
+- **On a small phone with the keys up**, where there is no room to use them,
+  **XY pad** and **How it works** put the keys down and open, from ⋯ and from
+  ⌘K’s list.
 
 ### Fixed: ⋯ and what its rows open
 

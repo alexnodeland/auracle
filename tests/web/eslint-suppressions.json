@@ -377,10 +377,10 @@
       "count": 2
     },
     "playwright/no-conditional-expect": {
-      "count": 4
+      "count": 3
     },
     "playwright/no-conditional-in-test": {
-      "count": 4
+      "count": 3
     },
     "playwright/no-wait-for-selector": {
       "count": 1

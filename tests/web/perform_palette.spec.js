@@ -104,7 +104,7 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   // reorder from asking. The panel's set is measured first, so nothing of
   // its own is still out when the order changes.
   await app.engine((timeout) => expect(page.locator(".pf-knob.waiting")).toHaveCount(0, { timeout }), { ms: 150_000 });
-  await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout }), { ms: 150_000 });
+  await app.measured({ ms: 150_000 });
   await app.level("patch");
   await app.engine((timeout) => expect(page.locator("#rack-svg .knob-hit").first()).toBeVisible({ timeout }), { ms: 30_000 });
   const hit = await page.evaluate(() => {
@@ -190,7 +190,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   // From a settled sound: the six's background re-check is done first.
-  await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout }), { ms: 120_000 });
+  await app.measured({ ms: 120_000 });
   const base = await app.now();
   await more(page, "Arrange your controls");
   const seen = await watch(page, () => {
@@ -200,7 +200,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
     return {
       waiting: k.classList.contains("waiting"),
       sign: k.querySelector(".pf-k-sub").textContent,
-      status: /listening to Bite…/.test(document.querySelector(".pf-status").textContent),
+      status: /listening to Bite…/.test(document.querySelector(".pf-said").textContent),
       row: r ? r.querySelector(".pp-wait").textContent : null,
       // The controls already measured still turn meanwhile.
       bright: !document.querySelector('.pf-knob[data-index="0"]').classList.contains("unwired"),
@@ -209,7 +209,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   await row(page, "Bite", false).locator(".pp-place").click();
 
   // While it was measured, the new control waited, and said so under its
-  // name, on its palette row and on the status line, with Bright playing on.
+  // name, on its palette row and to a screen reader, with Bright playing on.
   const bite = page.locator('.pf-knob[data-index="16"]');
   await app.engine(
     (timeout) =>
@@ -347,7 +347,7 @@ test("a row's mark never moves its name: every name starts at the same x", { tag
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   // From a settled sound: the six's background re-check is done first.
-  await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout }), { ms: 120_000 });
+  await app.measured({ ms: 120_000 });
   await more(page, "Arrange your controls");
   // While Haze is listened to, the palette holds every kind of row: a
   // control that turns, one that can't (a search control), one listening,

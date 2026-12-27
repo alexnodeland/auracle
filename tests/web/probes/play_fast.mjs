@@ -296,8 +296,8 @@ async function run(n) {
     await page.locator("#rack-subject", { hasText: PRESET }).waitFor({ state: "attached", timeout: 90_000 });
     await pressTo(page, VIEW);
     if (VIEW === "perform") {
-      await page.locator(".pf-name", { hasText: PRESET }).waitFor({ timeout: 60_000 });
-      await page.waitForFunction(() => /controls reach/.test(document.querySelector(".pf-status")?.textContent || ""), null, { timeout: 120_000 });
+      await page.locator("#live-label", { hasText: PRESET }).waitFor({ timeout: 60_000 });
+      await page.waitForFunction(() => /controls reach/.test(document.querySelector(".pf-said")?.textContent || ""), null, { timeout: 120_000 });
     }
     if (THROTTLE > 1 && BROWSER === "chromium") {
       const cdp = await ctx.newCDPSession(page);

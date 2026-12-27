@@ -21,14 +21,15 @@ async function holdOffers(page, app) {
   await app.holdRequests("perform_offer");
 }
 
-/** Every offer asked for and not answered yet lands, as `name`'s own tree. */
+/** Every offer asked for and not answered yet lands, as `name`'s own tree; or,
+ *  `more` null, comes to nothing. */
 async function answerOffers(app, name = "Glass Pad", more = {}) {
   const preset = WIRINGS.presets.find((p) => p.name === name);
   app.__answered ||= new Set();
   const out = (await app.sent({ type: "perform_offer" })).filter((m) => !app.__answered.has(m.rid));
   for (const m of out) {
     app.__answered.add(m.rid);
-    await app.inject({ type: "perform_offered", req: m.req, re: m.rid, offer: { tree: JSON.parse(preset.tree), makeup: preset.makeup, taste: false, diff: [], ...more } });
+    await app.inject({ type: "perform_offered", req: m.req, re: m.rid, offer: more && { tree: JSON.parse(preset.tree), makeup: preset.makeup, taste: false, diff: [], ...more } });
   }
   return out.length;
 }
@@ -90,4 +91,24 @@ async function hearOffer(page, app, ms = HEARD_MS) {
 // Over the second the rule asks for, which is counted four times a second.
 const HEARD_MS = 1_800;
 
-module.exports = { HEARD_MS, hearOffer, holdOffers, answerOffers, landOffer, mainOf, pressMain, takeIt, lastMix, blendOf, saysOf, goTo };
+/** Every box on PERFORM but the two faces, their words and the switch, and but
+ *  Pass, which comes with the offer, in room kept for it. */
+const BOXES = () => {
+  const out = {};
+  for (const e of document.querySelectorAll("#view-perform *")) {
+    if (e.closest(".blend, .pf-blend-slot, .pf-faces, svg") || !e.checkVisibility()) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width) out[`${e.tagName} ${e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
+  }
+  return out;
+};
+/** …once they have stood still for five frames. */
+async function atRest(page) {
+  await page.evaluate(`(async () => {
+    const boxes = ${BOXES}, frame = () => new Promise((ok) => requestAnimationFrame(ok));
+    for (let was = "", same = 0; same < 5; await frame()) { const now = JSON.stringify(boxes()); same = now === was ? same + 1 : 0; was = now; }
+  })()`);
+  return page.evaluate(BOXES);
+}
+
+module.exports = { BOXES, atRest, HEARD_MS, hearOffer, holdOffers, answerOffers, landOffer, mainOf, pressMain, takeIt, lastMix, blendOf, saysOf, goTo };

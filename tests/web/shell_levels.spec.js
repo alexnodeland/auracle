@@ -291,7 +291,7 @@ test("stage mode, which is modal, keeps the level keys", async ({ page, app }) =
   await boot(page, app);
   await bankTab(page, "presets");
   await page.locator(".bank-item", { hasText: "Glass Pad" }).first().click();
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad", { timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad", { timeout }), { ms: 60_000 });
   await page.locator("#view-perform").click({ position: { x: 4, y: 4 } });
   await page.keyboard.press("Shift+F");
   await expect(page.locator(".st-stage")).toBeVisible();

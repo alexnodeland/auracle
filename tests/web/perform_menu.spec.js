@@ -24,8 +24,8 @@
 // - A press leaves the keyboard on no button, so Space plays after each of
 //   them; from the keyboard, Esc gives it back to … (the picture panel's to
 //   Find, as from ⌘K's list).
-// - On a phone whose well isn't drawn while the keys are up, XY pad and How it
-//   works put the keys down and come into sight.
+// - On the smallest phones, whose keys leave neither the room to be used, XY pad
+//   and How it works put the keys down and come into sight.
 // - Under the hood, in How it works: turning a dial moves its bars and values in
 //   the next frames, with the dial still held; what is read past the control's
 //   own words stays where it is when another control is touched; and a row
@@ -178,7 +178,7 @@ for (const [width, height] of [[320, 568], [568, 320]]) {
       await open(page, app);
       for (const row of ["XY pad", "How it works"]) {
         await setKeys(page, "up");
-        await expect(well(page), "the well, the keys up").toBeHidden();
+        await expect(page.locator("#keys-toggle")).toHaveAttribute("aria-expanded", "true");
         await more(page, row);
         await expect(OPENS[row].up(page)).toBeInViewport();
         await expect(page.locator("#keys-toggle")).toHaveAttribute("aria-expanded", "false");

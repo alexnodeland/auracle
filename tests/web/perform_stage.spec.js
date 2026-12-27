@@ -106,7 +106,7 @@ async function boot(page, app) {
 }
 async function toPerform(page, app) {
   await app.level("perform");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
   await app.reached();
 }
 const peak = (page) => page.evaluate(() => window.__pwPeakDb());

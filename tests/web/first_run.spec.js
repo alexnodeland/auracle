@@ -81,11 +81,10 @@ test("warm start: a slow chooser keeps all 18 preferences", async ({ page, app }
   // in the tap's list.
   expect((await app.toasts()).filter((t) => /is gone/.test(t)), "a pick was refused as gone").toEqual([]);
 
-  // PERFORM names what is playing.
+  // PERFORM opens on it, and the header names it there.
   await goLevel(page, "perform");
-  await expect
-    .poll(async () => [await page.locator(".pf-name").textContent(), await page.locator("#live-label").textContent()], { timeout: 20_000 })
-    .toEqual([await page.locator("#live-label").textContent(), await page.locator("#live-label").textContent()]);
+  await expect(page.locator("#live-label")).toBeVisible();
+  await expect(page.locator("#live-label")).toHaveText(/\p{L}/u);
 });
 
 // Someone who walks up cold gets the whole loop in three moves, each ticked off

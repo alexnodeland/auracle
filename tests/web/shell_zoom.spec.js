@@ -31,8 +31,8 @@
 //   where that level draws it (PERFORM's well face, within 2 px).
 // - Opening a sound from the bank flies one face into the well (#522),
 //   watched frame by frame through the open: the face leaves its row in the
-//   click's own task, while PERFORM's title and the header's name already
-//   name the sound the keys play (#306); the well and the header's chip
+//   click's own task, while the header already names the sound the keys
+//   play (#306); the well and the header's chip
 //   keep the face they had until it lands, and show the new one, drawn
 //   whole, the frame it is gone. No frame shows the well or the chip empty,
 //   more than one face in the well, or the new face at rest in the hand
@@ -106,7 +106,6 @@ const WATCH_OPEN = `async (open, watch, headTo = null) => {
       out: state(out, before.out),
       head: head.textContent,
       flying: !!document.querySelector(".zoom-face.on"),
-      title: document.querySelector(".pf-name")?.textContent ?? null,
       name: document.getElementById("live-label").textContent,
     };
   };
@@ -365,7 +364,7 @@ test("ctrl and the wheel over the rack zoom its camera; ⌥ and the wheel move a
 });
 
 test.describe("in a window where PERFORM scrolls", () => {
-  test.use({ viewport: { width: 1000, height: 520 } });
+  test.use({ viewport: { width: 1000, height: 360 } });
 
   test("⌥ and the wheel scroll what can scroll that way, under the model view, and move a level where nothing can", async ({ page, app }) => {
     await app.boot();
@@ -497,7 +496,7 @@ test("opening a sound from the bank flies one face into the well, and the well i
   // now play (#306).
   expect(seen.task.flying, "the face flies in the click's own task").toBe(true);
   expect([seen.task.well, seen.task.chip], "the hand keeps its face while the new one flies").toEqual(["old", "old"]);
-  expect([seen.task.title, seen.task.name], "PERFORM's title and the header's name, in the click's task").toEqual([name, name]);
+  expect(seen.task.name, "the header's name, in the click's task").toBe(name);
   // Frame by frame through the open.
   expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
   expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
@@ -528,7 +527,7 @@ test("a sound picked in ⌘K's list flies from its bank row into the well the sa
   const seen = await watchOpen(page, "#cmdk-list .cmdk-it");
   expect(seen.task.flying, "the face flies in the pick's own task").toBe(true);
   expect([seen.task.well, seen.task.chip], "the hand keeps its face while the new one flies").toEqual(["old", "old"]);
-  expect([seen.task.title, seen.task.name], "PERFORM's title and the header's name, in the pick's task").toEqual([name, name]);
+  expect(seen.task.name, "the header's name, in the pick's task").toBe(name);
   expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
   expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.manyInWell, "frames with more than one face in the well").toBe(0);
@@ -580,7 +579,7 @@ test("a preset not in the pool, opened from PRESETS, flies its face from its row
   const seen = await watchOpen(page, `#bank-list .preset-item[data-index="${index}"]`);
   expect(seen.task.flying, "the face flies in the click's own task").toBe(true);
   expect([seen.task.well, seen.task.chip], "the hand keeps its face while the new one flies").toEqual(["old", "old"]);
-  expect([seen.task.title, seen.task.name], "PERFORM's title and the header's name, in the click's task").toEqual([name, name]);
+  expect(seen.task.name, "the header's name, in the click's task").toBe(name);
   expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
   expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
   expect(seen.manyInWell, "frames with more than one face in the well").toBe(0);
@@ -693,7 +692,7 @@ test.describe("under reduced motion, an open", () => {
     // here (the row's); each shows the old one until the new picture is
     // decoded, then the new one, in one step.
     expect([seen.task.well, seen.task.chip], "a face in the well and the chip in the click's task").not.toContain("none");
-    expect([seen.task.title, seen.task.name]).toEqual([name, name]);
+    expect(seen.task.name, "the header's name, in the click's task").toBe(name);
     expect(seen.emptyWell, `frames with the well empty, of ${seen.frames}`).toBe(0);
     expect(seen.emptyChip, `frames with the header's chip empty, of ${seen.frames}`).toBe(0);
     expect(seen.manyInWell).toBe(0);

@@ -45,8 +45,8 @@ the face.
 
 - **The header**, beside the name of the sound you’re playing, wherever you
   are: the face of what the keys play. A sound you open flies into it, or
-  into Perform’s well, from its row or card, and it shows the new face as
-  that one lands.
+  into the large one on Perform, from its row or card, and it shows the new
+  face as that one lands.
 - **[The bank](./bank.md)**, on every row, in a column left of the row’s two
   lines. A preset’s face comes with the app, so a preset row never waits for
   a render of its own.
@@ -57,8 +57,8 @@ the face.
   on a touch screen, and beside the model’s guess for the next module: the
   patch as it is, and the patch with that module, from the render the guess
   made of it.
-- **[Perform](./views/perform.md)**, beside the sound in your hands, and
-  under **OFFER** once one has grown. The offer’s face grows out of your
+- **[Perform](./views/perform.md)**, large and with nothing round it, and
+  beside it an offer's, once one has grown. The offer’s face grows out of your
   sound’s, and goes back into it. In stage mode (<kbd>⇧F</kbd>) the face fills the screen.
 - **AUDIO IN**, in the square on the module in the rack: the face of your
   input as it plays, drawn from the last few hundredths of a second, before
@@ -71,8 +71,8 @@ the face.
 
 A face sits in space its place always keeps, so a name never moves when the
 face arrives. Where a name could be cut short (the bank, A and B in Patch's
-TEACH), the column is wider by the face; Evolve’s and
-Perform’s names wrap rather than cut.
+TEACH), the column is wider by the face; Evolve’s
+names wrap rather than cut.
 
 An empty space means one of three things:
 
@@ -110,7 +110,7 @@ this moment is drawn over it and fades like phosphor. When the sound stops,
 it fades and is gone, and the face is as it was.
 
 It happens wherever the face of what you’re playing is, at that face’s own
-size: Perform’s well, the face at **OUT** in Patch, the face flying from
+size: the large one on Perform, the face at **OUT** in Patch, the face flying from
 place to place, the Evolve card whose **PLAY** you pressed, the sound’s mark on
 Taste’s map and its ring on Learning’s, and the whole screen in stage mode.
 A small face, like a mark on the map, only brightens its outline.

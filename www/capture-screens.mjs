@@ -606,8 +606,8 @@ async function shotPerform(page, preset = "Ceiling") {
   await page.locator(".bank-item", { hasText: preset }).first().click();
   await closeBenchTour(page);
   await view(page, "perform");
-  await until(page, (n) => (document.querySelector(".pf-name")?.textContent || "").includes(n), preset, `PERFORM to name ${preset}`, 120_000);
-  await until(page, () => /controls reach/.test(document.querySelector(".pf-status")?.textContent || ""), null, `${preset} to be measured`, 300_000);
+  await until(page, (n) => (document.querySelector("#live-label")?.textContent || "").includes(n), preset, `PERFORM to name ${preset}`, 120_000);
+  await until(page, () => /controls reach/.test(document.querySelector(".pf-said")?.textContent || ""), null, `${preset} to be measured`, 300_000);
   // A chord held on the latch: C4, G4, C5.
   // HOLD lives in KEYS ⋯ and in ⌘K; ⌘K's row is the one a keyboard reaches.
   if ((await page.getAttribute("#hold-btn", "aria-pressed")) !== "true") {

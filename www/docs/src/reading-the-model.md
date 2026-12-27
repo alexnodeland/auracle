@@ -126,18 +126,19 @@ place of the line already there (Evolve’s *Play both. Pick the one you’d rea
 for.*, Taste’s *From 18 picks.*), and the line is back when the view goes, or,
 with the view tapped on, once the tag has said its words. Where a phone has no
 room for all of them it leaves out the stars and the cuts, which Taste’s line
-and **Taught** still count. On Perform, where none of its lines has the room
-(on a small phone, or scrolled past them in a low window), it takes the place
-of the first steps’ pill, unless the pill is saying its last line, or it
-already stands over a control. A toast that comes where it is stands over it
-for its seconds. Where the header has no room and nothing there can make way,
-the tag isn’t shown, as on Patch while the belief line is up, on Learning on
-the smallest phone on its side, and on Perform on a phone on its side with the
-keys up, when the pill can’t make way, or is gone. The light on **⋯** (or on
+and **Taught** still count. On Perform the line is the one over the dials.
+While that says what a dial in your hand moves, or has no room for the tag (on
+the smallest phone on its side, or scrolled out of sight in a low window), the
+tag takes the place of the first steps’ pill, unless the pill is saying its
+last line, or it already stands over a control. A toast that comes where it is
+stands over it for its seconds. Where the header has no room and nothing there
+can make way, the tag isn’t shown, as on Patch while the belief line is up, on
+Learning on the smallest phone on its side, and on Perform while you hold a
+dial, when the pill can’t make way, or is gone. The light on **⋯** (or on
 **MODEL**, where that is a button of its own) still says the view is up, and a
 screen reader still reads the tag. A key pressed while you hold <kbd>⌥</kbd>
-(<kbd>⌥↑</kbd>, say) is that key, and the view doesn’t come up;
-in a text field or under a dialog <kbd>⌥</kbd> is left alone.
+(<kbd>⌥↑</kbd>, say) is that key, and the view doesn’t come up; in a text field
+or under a dialog <kbd>⌥</kbd> is left alone.
 
 It shows only what the engine has:
 

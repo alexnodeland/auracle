@@ -150,7 +150,7 @@ export const reachesNone = (wire) => Array.isArray(wire) && wire.length > 0 && w
 // itself, through a control's sweep by ear or the 1.5 s after a touch ("in a
 // moment"). A sweep is no hand to let go of. Pure, for the unit tests.
 export const waitWords = (held) => (held ? "after you let go" : "in a moment");
-// The offer B shows growing (`renderOffer`'s *growing an offer…*), among the
+// The offer that is growing for B (the main button's *Growing…*), among the
 // requests out (`pending`, req -> entry): a `perform_offer` for the sound in
 // hand (`gen`) that no other turn has withdrawn (`superseded`), and not a
 // spare nobody has claimed yet (`spare` without `promote`: grown ahead, out
@@ -421,7 +421,7 @@ export function createPerform(host) {
     keeping: null,
     measuring: false,
     // The words for the last measurement of this patch that failed ("couldn’t
-    // measure this patch"), said on the status line until another lands or
+    // measure this patch"), said on the line over the dials until another lands or
     // the patch changes; null when none has.
     wireError: null,
     // The engine crashed (main's `engineCrashed`, or a fatal `engine_error`):
@@ -429,9 +429,14 @@ export function createPerform(host) {
     // nothing asks by itself (a spare, Wander), until the page is reloaded.
     engineDown: null,
     // The last walk whose failure is on screen ({req, where, said}: B, or
-    // the status line, and the words), so a crash that turns out to have
+    // the line over the dials, and the words), so a crash that turns out to have
     // caused it can be said there instead (see `requestFailed`).
     failedWalk: null,
+    // What the line over the dials says while none is in the hand
+    // (`renderStatus`).
+    says: "",
+    roomFor: "", // B's room, kept for the next offer: "asked", then "growing"
+    offerSays: "", // what came of an offer asked for (`renderOffer`)
     // A measurement not started because another patch is on its way to the
     // bench (see `heldForOpen`): "measure" or "revalidate", or null.
     heldWire: null,
@@ -446,7 +451,7 @@ export function createPerform(host) {
     // control's arrow keys: the hand that holds a wiring back (`handsBusy`).
     // Never the pads or their keys, and never touched at all until one is.
     controlTouch: -Infinity,
-    // Whether a hand held the controls when the status line was last drawn:
+    // Whether a hand held the controls when its waiting was last said:
     // the quarter-second tick says a wait again when that changes
     // (`waitWords`).
     waitHeld: false,
@@ -523,43 +528,22 @@ export function createPerform(host) {
     growing: () => !!growingOffer(state.pending, state.gen),
     requestOffer: () => requestOffer(),
   });
-  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow } = createHow({
-    state, row, turns, rangeOf, knobOf, knobWord, liveValue,
+  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered } = createHow({
+    state, row, offered: () => offerWords(), turns, rangeOf, knobOf, knobWord, liveValue,
     knobRoom: host.knobRoom, knobInfo: host.knobInfo, showKnob: host.showKnob,
   });
-  // To the specimen (Plan-008 PR C1, `a-perform-doors.png`): on the left the
-  // sound itself (its family, its name at the display size, its blurb, and
-  // the well holding its face); on the right what the player turns (the
-  // controls and the pad row). The well has three
-  // modes (`wellMode`): the face, the XY pad (`pf-xy`) and How it works
-  // (`pf-why-body`), one at a time.
+  // The sound's drawing, free on the page, and what you turn: the line, the
+  // dials and the row of buttons, under it or beside it (style.css). The
+  // well has three modes (`wellMode`): the face, the XY pad (`pf-xy`) and How
+  // it works (`pf-why-body`), one at a time. Which sound it is the header says.
   const grid = el("div", "pf-grid");
-  const left = el("div", "pf-left");
   const right = el("div", "pf-right");
-  const head = el("div", "pf-head");
-  // The cap: the sound's family where the engine has one (a preset's
-  // category; a bred or edited sound has none) and "in hand".
-  const capEl = el("span", "pf-cap", "in hand");
-  const titleRow = el("div", "pf-title");
-  const nameEl = el("div", "pf-name", "·");
-  titleRow.append(nameEl);
-  const blurbEl = el("div", "pf-blurb", "");
-  const statusEl = el("div", "pf-status mono", "");
-  // What PERFORM is doing with the sound is announced politely, by a quiet
-  // twin of the status line (`statusSaid`): the one live region for a
-  // measurement (the controls' own waiting signs are silent), and it leaves
-  // out "re-checking", which comes and goes in the background and is not
-  // news.
-  const statusSaid = el("div", "sr-only", "");
-  statusSaid.setAttribute("role", "status");
-  // The visible line is for the eye; its twin is what is read, once.
-  statusEl.setAttribute("aria-hidden", "true");
-  head.append(capEl, titleRow, blurbEl, statusSaid);
-  // The live output's trace, small at the well's top left: what sounds now, while the face is the render.
-  const scope = el("canvas", "pf-scope");
-  scope.width = 160;
-  scope.height = 40;
-  scope.setAttribute("aria-hidden", "true");
+  // What PERFORM is doing with the sound, said politely (`renderStatus`): the
+  // one live region for a measurement (the controls' own waiting signs are
+  // silent). It is a child of the level itself, never of a part a small
+  // screen puts away, so it speaks at every size (#852).
+  const saidEl = el("div", "pf-said sr-only", "");
+  saidEl.setAttribute("role", "status");
   // The faces of the sound in hand and of B (Plan-005 task 3): the engine's
   // picture of each one's render, drawn by main.js (`host.face`) into a slot
   // that is always there. In the well, large, with its glow and the floor's
@@ -573,7 +557,7 @@ export function createPerform(host) {
   const faces = el("div", "pf-faces");
 
   const { deck, line: movesLine, knobs, makeKnob, sayWord, sayLine } = createDeck({
-    state, turns, spanOf, moves, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
+    state, turns, spanOf, moves, says: () => state.says, saysOffer: () => state.saysOffer, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
     touchControl, wanderGrab, wanderLetGo, toggleHold, panelLater,
     askHold: (wrap) => host.askHold?.(wrap),
   });
@@ -600,21 +584,19 @@ export function createPerform(host) {
   });
   const blendSlot = el("div", "pf-blend-slot");
   blendSlot.append(blend.el);
-  // Under the two faces; and in the row of buttons where the well is not drawn
-  // (a phone's keys up) or the stylesheet says so (`--switch`: a small phone on
-  // its side).
+  // Under the two faces; and in the row of buttons where the stylesheet says
+  // so (`--switch`): a phone on its side with its keys up, or a small one.
   const standSwitch = () => {
-    const inRow = !well.offsetParent || !!getComputedStyle(row.pads).getPropertyValue("--switch");
+    const inRow = !!getComputedStyle(row.pads).getPropertyValue("--switch");
     if (inRow !== (blendSlot.parentElement === row.pads)) (inRow ? row.pads.firstChild.after(blendSlot) : well.append(blendSlot));
   };
   // The marquee: in booth mode the attract band is laid over the top of the
   // well (main.js moves it in), so attract hides nothing it is showing off.
   const marquee = el("div", "pf-marquee");
-  well.append(faces, xy, blendSlot, scope, marquee);
-  left.append(head, well);
-  right.append(statusEl, movesLine, deck, row.pads);
-  grid.append(left, right);
-  root.append(grid);
+  well.append(faces, xy, blendSlot, marquee);
+  right.append(movesLine, deck, row.pads);
+  grid.append(well, right);
+  root.append(saidEl, grid);
   // First steps live in the guide pill (guide.js): the whole loop in three
   // moves, ticked off as they happen.
 
@@ -622,6 +604,7 @@ export function createPerform(host) {
   const growingNotes = new Map();
 
   // ---------- knobs ----------
+  const VEL_SAID = "Your velocity plays this control (Arrange › Velocity plays)";
   function paintKnob(k) {
     if (k.spec.kind === "blend" || k.spec.kind === "off") return; // it draws itself, or isn't drawn
     if (k.spec.kind === "named" && typeof paintXY === "function" && (k.i === XY.x || k.i === XY.y)) queueMicrotask(paintXY);
@@ -644,8 +627,8 @@ export function createPerform(host) {
       const pending = !w || !!w.pending;
       const listening = w ? !!w.pending : state.measuring;
       // Listened to now: a measurement that will wire this control is being
-      // made. One that waits (for the hand, or its turn) is the status line's
-      // and the title's to say.
+      // made. One that waits (for the hand, or its turn) is the line's over
+      // the dials and the title's to say.
       const waiting = pending && listensTo(k.spec.index);
       k.wrap.classList.toggle("waiting", waiting);
       k.wrap.classList.toggle("search", search);
@@ -712,9 +695,14 @@ export function createPerform(host) {
           : k.spec.name;
       }
       k.wrap.setAttribute("aria-valuetext", Math.abs(v) < DIAL_TURNED ? "center" : `${v > 0 ? k.spec.high : k.spec.low} ${Math.round(Math.abs(v) * 100)}%`);
-      // What velocity plays (Arrange's "Velocity plays"): a small "vel" tick
-      // in the control's cell, over the ring's corner, so no word moves.
-      k.wrap.classList.toggle("vel", playedByVelocity(k));
+      // What velocity plays (Arrange's "Velocity plays"): in its tooltip and,
+      // to a screen reader, on the control.
+      const vel = playedByVelocity(k) ? VEL_SAID : null;
+      if (vel) k.wrap.title += `\n\n${vel}.`;
+      if (vel !== k.velSaid) {
+        k.velSaid = vel;
+        describeKnob(k);
+      }
       paintLean(k);
     } else if (k.spec.kind === "wander") {
       where.style.display = "none";
@@ -780,10 +768,10 @@ export function createPerform(host) {
     }
   }
   // A control's aria-description: *not measured yet* while it plays on a
-  // wiring borrowed or predicted (#290, `paintKnob`), then the model view's
-  // lean, each said when it holds.
+  // wiring borrowed or predicted (#290, `paintKnob`), that velocity plays it,
+  // then the model view's lean, each said when it holds.
   function describeKnob(k) {
-    const said = [k.guessSaid, k.leanSaid].filter(Boolean).join(" · ");
+    const said = [k.guessSaid, k.velSaid, k.leanSaid].filter(Boolean).join(" · ");
     if (said) k.wrap.setAttribute("aria-description", said);
     else k.wrap.removeAttribute("aria-description");
   }
@@ -861,7 +849,7 @@ export function createPerform(host) {
   // Wander waits HANDS_OFF_MS after any touch, and says so for that long
   // ("paused 3 s"). That is Wander's own state, and it is said on Wander, in
   // its title and its value's words, with a thin arc counting down to the next
-  // move (see `wanderState`). The status line keeps to the patch: it used to carry
+  // move (see `wanderState`). The line over the dials keeps to the sound: it used to carry
   // "wander: drift" and "paused — your hands are on it" beside the
   // measurement, in the least-read place on the screen.
   function touch() {
@@ -1929,7 +1917,7 @@ export function createPerform(host) {
   // The sound has moved a long way from where its wiring was measured (a
   // glide past TRUST, or a Keep of controls turned far), but the wiring in
   // hand still works: re-measure around where the knobs are now, in the
-  // background, and keep playing on the old wiring meanwhile ("re-checking").
+  // background, and keep playing on the old wiring meanwhile.
   // This used to be a full `wire()` in the engine's `soon` lane, which held
   // the floor for 10-16 s: a pressed Offer with no spare waited behind a
   // measurement nobody had asked for, and in roam the engine re-measured
@@ -2220,12 +2208,27 @@ export function createPerform(host) {
     // A taken B shows its fill for a moment, then is the empty B it now is.
     if (name === "taken") momentTimer = setTimeout(() => offerCard.dataset.moment === "taken" && (offerCard.dataset.moment = ""), 1200);
   }
+  // The sound's face makes room for B beside it, or takes the middle back: it
+  // is where it goes at once, and its picture glides there from `was`, where it
+  // was seen.
+  let slide = null;
+  function slideFace(was) {
+    slide?.cancel();
+    slide = null;
+    const ms = motionMs("--d-move"), dx = was.left - heldFace.getBoundingClientRect().left;
+    if (ms && Math.abs(dx) > 1) slide = heldFace.animate([{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "none" }], { duration: ms, easing: easeOf("--e-settle") });
+  }
+  /** Where the sound's face stands, however far its picture has glided. */
+  function faceRest() {
+    const r = heldFace.getBoundingClientRect(), gone = new DOMMatrix(getComputedStyle(heldFace).transform).m41;
+    return new DOMRect(r.left - gone, r.top, r.width, r.height);
+  }
   function growOffer() {
     moment("grown");
     offerCard.getAnimations().forEach((a) => a.cancel());
     const ms = motionMs("--d-move");
     if (!ms || !state.visible) return;
-    const from = heldFace.getBoundingClientRect();
+    const from = faceRest();
     const to = offerCard.getBoundingClientRect();
     if (!from.width || !to.width) return;
     // While it grows it passes over the switch and the pads below it, and a
@@ -2255,27 +2258,17 @@ export function createPerform(host) {
     const r = offerCard.getBoundingClientRect();
     if (!ms || !state.visible || !r.width) return null;
     const g = offerCard.cloneNode(true);
-    // Its own classes, never B's, inside as well: it is a picture of B, not
-    // B, and nothing that reads B may find it.
+    // Its own class, never B's, and none of B's words: it is a picture of B,
+    // not B, and nothing that reads B may find it.
     g.className = "pf-offer-ghost";
-    for (const e of g.querySelectorAll("[class]")) e.className = e.className.replace(/\bpf-offer-/g, "pf-ghost-");
+    g.removeAttribute("title");
+    for (const e of g.querySelectorAll(".pf-offer-label, .pf-offer-body")) e.remove();
     g.dataset.moment = name;
     g.setAttribute("aria-hidden", "true");
     g.style.left = `${r.left}px`;
     g.style.top = `${r.top}px`;
     g.style.width = `${r.width}px`;
     g.style.height = `${r.height}px`;
-    // B's words where B shows them, or not at all: the well's own rules (a
-    // short well leaves them out, a narrow one lowers them under B's box, a
-    // phone's runs them past its sides) do not reach a copy on the page's
-    // body (#520).
-    const words = offerCard.querySelector(".pf-offer-body");
-    const copy = g.querySelector(".pf-ghost-body");
-    if (words && copy) {
-      const w = words.getBoundingClientRect();
-      if (!w.height) copy.style.display = "none";
-      else Object.assign(copy.style, { left: `${w.left - r.left}px`, right: "auto", width: `${w.width}px`, top: `${w.top - r.top}px`, bottom: "auto", minHeight: `${w.height}px` });
-    }
     return { g, r, ms, gone: () => g.remove() };
   }
   // Played when the bench has taken the offer's tree (`patchChanged` sees
@@ -2296,7 +2289,7 @@ export function createPerform(host) {
       [
         { transform: "none", opacity: 1, offset: 0 },
         { transform: "none", opacity: 1, offset: 0.5 },
-        { transform: onto(heldFace.getBoundingClientRect(), gh.r), opacity: 0 },
+        { transform: onto(faceRest(), gh.r), opacity: 0 },
       ],
       { duration: gh.ms * 2, easing: easeOf("--e-swap"), fill: "forwards" },
     );
@@ -2306,13 +2299,13 @@ export function createPerform(host) {
     moment("folded");
     const gh = ghost("folded");
     if (!gh) return;
-    // B leaving reflows the well (one column for Pass, two again while the
-    // next one grows), so where the face stands is read a frame later, once
-    // that is done: the copy folds into the face as it is drawn then.
+    // B leaving gives the face the middle of the well, unless the next one is on
+    // its way, so where that stands is read a frame later, once it is done: the
+    // copy folds into the face there.
     requestAnimationFrame(() => {
       if (!gh.g.isConnected) return;
       const back = gh.g.animate(
-        [{ transform: "none", opacity: 1 }, { transform: onto(heldFace.getBoundingClientRect(), gh.r), opacity: 0 }],
+        [{ transform: "none", opacity: 1 }, { transform: onto(faceRest(), gh.r), opacity: 0 }],
         { duration: gh.ms, easing: easeOf("--e-swap"), fill: "forwards" },
       );
       back.onfinish = gh.gone;
@@ -2408,7 +2401,13 @@ export function createPerform(host) {
 
   function requestOffer(why, aim) {
     if (!state.cur) return;
-    if (state.offer) passOffer();
+    if (state.offer) {
+      // Passed on for the next one, which is about to be asked for: B keeps its
+      // room, and the sound in hand stays put, until that lands or doesn't.
+      state.roomFor = "asked";
+      passOffer();
+      state.roomFor = "growing";
+    }
     if (aim) return requestAimed(why, aim);
     // One growing under other locks is no answer to this press.
     for (const [req, q] of state.pending) {
@@ -2427,7 +2426,7 @@ export function createPerform(host) {
       growing.again = true;
       state.offerWhy = why || state.offerWhy;
       if (why !== "wander" && why !== "attract") stepDone("offer");
-      renderOffer("growing an offer…");
+      renderOffer();
       return;
     }
     state.lastMove = performance.now();
@@ -2445,7 +2444,7 @@ export function createPerform(host) {
     state.spare = null;
     if (growing) {
       growing.promote = true;
-      renderOffer("growing an offer…");
+      renderOffer();
       return;
     }
     // Twenty steps is ~10 s of renders: long enough to find a real variant,
@@ -2456,7 +2455,7 @@ export function createPerform(host) {
     // Offer is the player's, and goes ahead of background work.
     const bg = why === "wander" || why === "attract";
     askOffer({ steps, bg }).q.from = knobsNow();
-    renderOffer("growing an offer…");
+    renderOffer();
   }
 
   // A search control's offer, aimed the way it was turned (ADR-008). A spare,
@@ -2468,12 +2467,11 @@ export function createPerform(host) {
     state.lastMove = performance.now();
     state.offerWhy = why || "";
     stepDone("offer");
-    const growing = `growing a ${aim.word} offer…`;
     for (const [req, q] of state.pending) {
       if (q.kind !== "perform_offer" || q.gen !== state.gen || q.superseded) continue;
       if (q.aim && q.aim.k === aim.k && q.aim.sign === aim.sign && q.locks === locksNow()) {
         q.promote = true;
-        renderOffer(growing);
+        renderOffer();
         return;
       }
       if (q.aim) withdrawOffer(req, q);
@@ -2484,35 +2482,20 @@ export function createPerform(host) {
       }
     }
     const steps = wanderZone(state.wander) === "roam" ? 40 : 20;
-    const { req, q: asked } = askOffer({ steps, control: aim.k, sign: aim.sign });
-    asked.aim = aim;
-    renderOffer(growing);
-    // Progress past the first second: B counts while the walk runs, so a
-    // turn that springs back is not followed by a strip that looks stuck.
-    const t0 = performance.now();
-    const tick = () => {
-      const q = state.pending.get(req);
-      if (!q || q.superseded || q.gen !== state.gen || state.offer || !state.visible) return;
-      renderOffer(`${growing} ${Math.round((performance.now() - t0) / 1000)} s`);
-      setTimeout(tick, 1000);
-    };
-    setTimeout(tick, 1000);
+    askOffer({ steps, control: aim.k, sign: aim.sign }).q.aim = aim;
+    renderOffer();
   }
 
-  // What an aimed offer did the way it was asked, in the model's colour:
-  // "grittier by 0.8σ", or plainly that it did not go that way. σ is the
-  // spread of the patches in this session, the unit a control's reach is
-  // measured in. Below AIM_SAID (half of `REACH_FLOOR`, the line a control's
-  // half must clear to be said to turn that way) it did not move that way.
+  // What an aimed offer did the way it was asked: "grittier by 0.8σ", or
+  // plainly that it did not go that way. σ is the spread of the patches in this
+  // session, the unit a control's reach is measured in. Below AIM_SAID (half of
+  // `REACH_FLOOR`, the line a control's half must clear to be said to turn that
+  // way) it did not move that way.
   const AIM_SAID = 0.075;
-  function aimNote(aim) {
-    const span = el("span", "pf-offer-aim");
-    span.title = "How far this offer moved the way you turned, in σ: the spread of the sounds in this session. Offers from the Offer button and Wander are not aimed.";
+  function aimSaid(aim) {
     const by = aim.sign * Number(aim.moved);
-    if (aim.moved == null || !Number.isFinite(by)) span.textContent = `aimed ${aim.word}, not measured`;
-    else if (by >= AIM_SAID) span.textContent = `${aim.word} by ${by.toFixed(1)}σ`;
-    else span.textContent = `not ${aim.word}: this walk found no way there. Turn it again to try another`;
-    return span;
+    if (aim.moved == null || !Number.isFinite(by)) return `aimed ${aim.word}, not measured`;
+    return by >= AIM_SAID ? `${aim.word} by ${by.toFixed(1)}σ` : `not ${aim.word}: this walk found no way there. Turn it again to try another`;
   }
 
   // A measurement arrived (or came out of the cache): wire the controls.
@@ -2695,8 +2678,8 @@ export function createPerform(host) {
       if (fatal && f && f.req === req) {
         state.failedWalk = null;
         const said = whyNot({ error: true }, null, "");
-        if (f.where === "offer" && !state.offer && offerCard.textContent.includes(f.said)) renderOffer(said);
-        if (f.where === "status" && statusEl.textContent.includes(f.said)) renderStatus(said);
+        if (f.where === "offer" && !state.offer && state.offerSays === f.said) renderOffer(said);
+        if (f.where === "status" && state.says === f.said) renderStatus(said);
       }
       return false;
     }
@@ -2824,7 +2807,7 @@ export function createPerform(host) {
       }
       if (!m.drift || !m.drift.tree) {
         // Staying is Wander's news, said on Wander; a walk that cannot start
-        // from this patch at all is the patch's, and goes on the status line.
+        // from this patch at all is the sound's, and goes on the line over the dials.
         if (m.error || (m.drift && m.drift.reason === "outside_support")) {
           const said = whyNot(m, m.drift, "");
           renderStatus(said);
@@ -2913,7 +2896,6 @@ export function createPerform(host) {
   // A new tree reached the voices from anywhere in the app. It becomes home,
   // and the controls are re-measured around it.
   function patchChanged(json, makeup, liveKnobs) {
-    nameEl.textContent = host.label();
     if (!json) return;
     // The same text is the same sound — unless a hand has turned knobs in
     // PATCH since it arrived, in which case this tree (an undo of that turn,
@@ -2995,8 +2977,8 @@ export function createPerform(host) {
     state.guess = null;
     state.wireError = null;
     // An offer still growing for the old patch is consumed when it lands (its
-    // generation is stale), so B must say so now: it used to keep "growing an
-    // offer…" for ever when the patch changed under a growing offer.
+    // generation is stale), so the main button must say so now: B used to keep
+    // "growing an offer…" for ever when the patch changed under a growing offer.
     if (state.offer) clearOffer();
     else renderOffer();
     if (carried) {
@@ -3274,21 +3256,6 @@ export function createPerform(host) {
     knobs.forEach(paintKnob);
   }
 
-  // The head's words: the family where the engine has one (`host.family`, a
-  // preset's category, none for a bred or edited sound), the name, and the
-  // blurb where there is one. The blurb's line is kept either way, so the
-  // well does not move from one sound to the next.
-  function renderHeadWords() {
-    const fam = host.family?.() || "";
-    const cap = fam ? `${fam} · in hand` : "in hand";
-    if (capEl.textContent !== cap) capEl.textContent = cap;
-    const blurb = host.blurb?.() || "";
-    if (blurbEl.textContent !== blurb) blurbEl.textContent = blurb;
-    const name = host.label();
-    if (nameEl.textContent !== name) nameEl.textContent = name;
-    nameEl.title = name;
-  }
-
   // ---------- moved ----------
   // Has the sound left home (the last sound kept, loaded or taken)? A
   // control turned, an expression on one, a glide under way, a drift not
@@ -3309,38 +3276,47 @@ export function createPerform(host) {
   }
 
   // ---------- panels ----------
-  // What PERFORM is doing with the patch: opening it, listening to it, how
-  // many controls reach it, re-checking it. Wander's own state is said on
-  // Wander (`wanderState`).
+  // What PERFORM is doing with the sound: opening it, listening to it, how
+  // many controls reach it, what came of an offer asked for (`renderOffer`), or
+  // `msg`, why it did nothing. All of it is said to a screen reader. On screen
+  // each is said once: under each dial that it is listening, or is there to ask
+  // for; and what no dial says on the line over them (`state.says`), while
+  // nothing is in the hand. That a wiring is measured again while the dials
+  // play on it is said to nobody: it changes nothing they do. (The level's
+  // `data-checking` has it, for the specs.)
+  // Wander's own state is said on Wander (`wanderState`).
   function renderStatus(msg) {
     state.waitHeld = waitsForHand() && handHolding();
     host.face?.(heldFace, "well", state.cur ? state.cur.json : null);
-    renderHeadWords();
     row.paintMoved();
-    const parts = [];
-    // Another patch is on its way to the player's hands. The title still
-    // names what the keys play — that is true until it lands — dimmed, and
-    // this line names what is coming, so the patch being left can never read
-    // as the one that was picked.
+    // Another patch is on its way to the player's hands: the header still
+    // names what the keys play, which is true until it lands, and the line
+    // names what is coming.
     const incoming = host.opening?.() ? host.openingName?.() : null;
     state.incoming = incoming || null;
-    nameEl.classList.toggle("pending", !!incoming);
-    if (msg) parts.push(msg);
-    else if (incoming) parts.push(`opening ${incoming}…`);
-    else if (state.heldWire === "measure") parts.push("opening the sound you picked…");
+    const parts = [];
+    let line = "";
+    // Said by no dial, so on the line too.
+    const alone = (text) => {
+      line = text;
+      return text;
+    };
+    if (msg) parts.push(alone(msg));
+    else if (incoming) parts.push(alone(`opening ${incoming}…`));
+    else if (state.heldWire === "measure") parts.push(alone("opening the sound you picked…"));
     // A re-measure with a wiring in hand (after a glide past TRUST, say)
     // keeps the dials working on the old one, so it reads as a re-check, as
     // after a Take. "listening to this patch…" is for a patch with no wiring
     // yet, whose dials really are waiting.
-    else if (waitsForHand()) parts.push(`heard: the controls turn ${waitWords(handHolding())}`);
+    else if (waitsForHand()) parts.push(alone(`heard: the controls turn ${waitWords(handHolding())}`));
     else if (state.measuring && !state.wire) parts.push("listening to this sound…");
     else if (state.wire && state.guess) {
       // Playing on a wiring nobody measured on this sound (#290): a count of
       // the controls that reach it would read as a measurement's, so it waits
-      // for the measurement. The line says it is listening, naming the
-      // controls still waiting for it, or that the measurement failed.
+      // for the measurement. It is listening, naming the controls still
+      // waiting for it, or the measurement failed.
       const unheard = state.wire.filter((w) => w && w.pending && w.knobs && !w.knobs.length).map((w) => w.name);
-      if (state.wireError && !state.revalidating && !state.measuring) parts.push(state.wireError);
+      if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
       else parts.push(unheard.length ? `listening to ${unheard.join(", ")}…` : "listening…");
     } else if (state.wire) {
       const n = state.wire.filter(turns).length;
@@ -3349,65 +3325,71 @@ export function createPerform(host) {
       // named while its measurement is out: the controls beside it play on.
       const unheard = state.wire.filter((w) => w && w.pending && w.knobs && !w.knobs.length && !state.carried).map((w) => w.name);
       if ((state.revalidating || state.measuring) && unheard.length) parts.push(`listening to ${unheard.join(", ")}…`);
-      else if (state.revalidating || state.measuring) parts.push("re-checking");
       // The last measurement asked of it failed (the engine's own words are
       // its toast), and none is out now.
-      else if (state.wireError) parts.push(state.wireError);
-      // What a turn of a search control does, said once for the deck rather
-      // than under each one (#134), and steadily while one is on it: last,
-      // so a re-check's word comes and goes without moving it.
+      else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
       if (state.wire.some((w) => w && w.search)) parts.push("turn an amber one to ask for it");
-    } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(state.wireError);
+    } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
+    // The answer to a press goes before a measurement that failed on its own.
+    state.saysOffer = !!state.offerSays && (!line || line === state.wireError);
+    if (state.saysOffer) parts.push(alone(state.offerSays));
+    root.toggleAttribute("data-checking", !!(state.revalidating || state.measuring));
     // Written only when the words change.
     const text = parts.join(" · ");
-    if (statusEl.textContent !== text) {
-      // A hyphenated word is one word: a line breaks around it, never at its
-      // hyphen ("re-" at a line's end and "checking" on the next, #520).
-      statusEl.replaceChildren(...text.split(/(\S+-\S+)/).map((w, i) => (i % 2 ? el("span", "nobr", w) : document.createTextNode(w))));
-    }
-    const said = parts.filter((x) => x !== "re-checking").join(" · ");
-    if (statusSaid.textContent !== said) statusSaid.textContent = said;
+    if (saidEl.textContent !== text) saidEl.textContent = text;
+    state.says = line;
+    sayLine();
   }
 
-  // B, in the well beside the sound in hand (the specimen's `offer-grid`):
-  // its label (Offer, and the way an aimed one was asked for), its face in the
-  // model's amber, and under it what changed, the move along an aimed
-  // control, where it grew from and how to hear it. With nothing in B and
-  // nothing growing, B takes no room and the sound stands alone.
-  function renderOffer(msg, how) {
-    offerCard.innerHTML = "";
-    const aim = state.offer && state.offer.aim;
-    const lab = el("div", "pf-offer-label mono", aim ? `Offer · ${aim.word}` : "Offer");
-    const body = el("div", "pf-offer-body");
-    const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
-    if (msg) body.textContent = msg;
-    else if (state.offer) {
-      const src = state.offer.taste ? "grown toward your taste" : "grown before it has learned your taste";
-      // What changed first — it is the thing a player decides on — then
-      // the move along an aimed control, where it came from, and how to
-      // hear it.
-      // Two lines: what changed and the aimed move (cut at two lines, the
-      // whole in B's title), then where it grew from and how to hear it,
-      // which is never cut.
-      body.innerHTML = "";
-      const what = el("span", "pf-offer-line");
-      if (state.offer.changes) what.append(el("b", "pf-offer-what", state.offer.changes));
-      if (aim) what.append(document.createTextNode(state.offer.changes ? " · " : ""), aimNote(aim));
-      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · ${touchOnly ? "on offer · switch over to play it" : "on offer · switch over or hold B to play it"}`);
-      if (what.childNodes.length) body.append(what);
-      body.append(how);
-      offerCard.title = [what.textContent, how.textContent].filter(Boolean).join(" · ");
+  // B, in the well beside the sound in hand: its face, in the model's amber.
+  // With nothing in it, one growing or not, it takes no room and the sound
+  // stands alone; the sound makes room once, as an offer lands, and keeps it
+  // from one passed on for the next to that one (`roomFor`). What B is in
+  // words (`offerWords`) is read under How it works and is B's title, and is in
+  // the page beside its face for a screen reader. `msg`: why no offer came,
+  // for the line over the dials, which also says how far an aimed one went.
+  function renderOffer(msg = "", how) {
+    const words = offerWords();
+    const lab = el("div", "pf-offer-label sr-only", words ? words.name : "");
+    const body = el("div", "pf-offer-body sr-only");
+    if (words) {
+      for (const [cls, text] of [["what", words.what], ["aim", words.aim], ["how", `${words.from} · on offer · ${words.hear}`]]) if (text) body.append(el("span", `pf-offer-${cls}`, text), " ");
+      offerCard.title = [words.what, words.aim, `${words.from} · ${words.hear}`].filter(Boolean).join(" · ");
+    } else offerCard.removeAttribute("title");
+    const aside = !!words || state.roomFor === "asked" || (state.roomFor === "growing" && !!growingOffer(state.pending, state.gen));
+    if (words || !aside) state.roomFor = "";
+    const room = well.classList.contains("aside") !== aside && state.visible ? heldFace.getBoundingClientRect() : null;
+    offerCard.classList.toggle("ready", !!words);
+    offerCard.classList.toggle("empty", !words);
+    well.classList.toggle("offered", !!words);
+    well.classList.toggle("aside", aside);
+    host.face?.(offerFace, "wellb", words ? state.offer.json : null);
+    offerCard.replaceChildren(lab, offerFace, body);
+    if (room) slideFace(room);
+    renderOffered();
+    const says = msg || (words && words.aim) || "";
+    if (says !== state.offerSays) {
+      state.offerSays = says;
+      renderStatus();
     }
-    const shown = !!(msg || state.offer);
-    if (!state.offer) offerCard.removeAttribute("title");
-    offerCard.classList.toggle("ready", !!state.offer);
-    offerCard.classList.toggle("empty", !shown);
-    well.classList.toggle("offered", shown);
-    host.face?.(offerFace, "wellb", state.offer ? state.offer.json : null);
-    offerCard.append(lab, offerFace, body);
     row.paint(how);
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
+  }
+  /** The offer in B, in words: its name (and the way an aimed one was asked
+   *  for), what changed, how far an aimed one went, where it grew from and how
+   *  to hear it. Null with none. */
+  function offerWords() {
+    const o = state.offer;
+    if (!o) return null;
+    const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
+    return {
+      name: o.aim ? `Offer · ${o.aim.word}` : "Offer",
+      what: o.changes,
+      aim: o.aim ? aimSaid(o.aim) : "",
+      from: `${o.taste ? "grown toward your taste" : "grown before it has learned your taste"}${state.offerWhy && !o.aim ? ` (${state.offerWhy})` : ""}`,
+      hear: touchOnly ? "switch over to play it" : "switch over or hold B to play it",
+    };
   }
 
   // ---------- the well's modes ----------
@@ -3438,16 +3420,18 @@ export function createPerform(host) {
     if (mode === "how") renderHow();
     if (mode === "xy") paintXY();
   }
+  const WELL_LEAST = 150; // px
   /** The XY pad or How it works, with the keyboard on it: its arrows turn the
-   *  one and scroll the other. Where the well isn't drawn (a small phone's
-   *  keys up) the keys go down first. */
+   *  one and scroll the other. Where a phone's keys leave it less height than
+   *  `WELL_LEAST` (on its side, none) they go down first. */
   function openWell(mode) {
-    if (!well.offsetParent) host.keysDown?.();
     if (!well.contains(document.activeElement)) wellFrom = document.activeElement;
     const again = wellMode === mode;
     setWellMode(mode);
+    const shown = mode === "xy" ? xyField : whyBody;
+    if (shown.clientHeight < WELL_LEAST) host.keysDown?.();
     if (!again) whyBody.scrollTop = 0; // from the top, however far it was read last time
-    giveKeys(mode === "xy" ? xyField : whyBody, wellFrom);
+    giveKeys(shown, wellFrom);
   }
   /** The keyboard, on what has come up; with no ring if a press brought it. */
   function giveKeys(node, from) {
@@ -4413,59 +4397,6 @@ export function createPerform(host) {
     wanderTick();
   }, 1000);
 
-  // ---------- scope ----------
-  // Under −60 dBFS is silence, for the trace; it stays up for half a second
-  // after the last sound it heard.
-  const SCOPE_QUIET = 1e-3;
-  const SCOPE_HOLD_MS = 500;
-  let scopeHeard = -Infinity;
-  function showScope(on) {
-    if (scope.classList.contains("on") !== on) scope.classList.toggle("on", on);
-    return on;
-  }
-  function drawScope() {
-    requestAnimationFrame(drawScope);
-    if (!state.visible) return;
-    // The bitmap follows the box it is shown in, at the screen's pixel
-    // density, as every canvas in main.js does. The fixed 360×72 was
-    // stretched 2× on a retina screen: the trace smeared across four device
-    // pixels and peaked at three-quarters of the phosphor.
-    const dpr = window.devicePixelRatio || 1;
-    const bw = Math.round(scope.clientWidth * dpr);
-    const bh = Math.round(scope.clientHeight * dpr);
-    if (bw > 0 && bh > 0 && (scope.width !== bw || scope.height !== bh)) {
-      scope.width = bw;
-      scope.height = bh;
-    }
-    const live = host.live();
-    const an = live && live.analyser;
-    const g = scope.getContext("2d");
-    g.clearRect(0, 0, scope.width, scope.height);
-    if (!an) return showScope(false);
-    const buf = new Float32Array(an.fftSize);
-    an.getFloatTimeDomainData(buf);
-    // At rest the trace is a flat line with nothing to say, which read as a
-    // stray rule or a progress bar (#520): it shows while something sounds,
-    // and for a moment after, so a phrase's gaps don't blink it.
-    let peak = 0;
-    for (let i = 0; i < buf.length; i += 4) peak = Math.max(peak, Math.abs(buf[i]));
-    const now = performance.now();
-    if (peak > SCOPE_QUIET) scopeHeard = now;
-    if (!showScope(now - scopeHeard < SCOPE_HOLD_MS)) return;
-    g.strokeStyle = host.ink.green;
-    g.lineWidth = 1.4 * dpr;
-    g.beginPath();
-    const n = buf.length;
-    for (let i = 0; i < n; i += 4) {
-      const x = (i / n) * scope.width;
-      const y = scope.height / 2 - buf[i] * scope.height * 0.9;
-      if (i === 0) g.moveTo(x, y);
-      else g.lineTo(x, y);
-    }
-    g.stroke();
-  }
-  requestAnimationFrame(drawScope);
-
   // `wiredTo`'s last structure check: PERFORM's tree, PATCH's, and whether
   // they differ.
   const wiredMemo = { a: null, b: null, differs: true };
@@ -4705,7 +4636,6 @@ export function createPerform(host) {
           host.send({ type: "promote", kind: "perform_wire", req });
         }
       }
-      nameEl.textContent = host.label();
       const t = host.liveTree();
       if (t && t.json && (!state.cur || state.cur.json !== t.json)) patchChanged(t.json, t.makeup);
       // The panel as saved, if it arrived after PERFORM was built (the
@@ -4758,10 +4688,6 @@ export function createPerform(host) {
     // a graft that committed it is not pending any more (`graftIntent`).
     commitRefused(json) {
       state.intent = graftIntent.refused(state.intent, treeShape(json));
-    },
-    // The live patch was renamed (auto-names follow the pool).
-    relabel() {
-      renderHeadWords();
     },
     onWorker,
     requestFailed,
