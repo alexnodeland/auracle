@@ -112,6 +112,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - unkept.js: the bench's edit not kept yet, as it is saved (#693).
 //  - taps.js: a finger's tap and its click: sent where another finger is down
 //    and the browser sends none (#726), and taken where the tap was answered.
+//  - wake.js: the audio context, awake whenever something is to be heard.
 // index.html has asked for each of them already, beside this file (its
 // `files`, held to what is imported here by tests/start-files.test.mjs): these
 // find them there, and ask again for one that was lost.
@@ -148,7 +149,7 @@ const [
   bootParams, { warmSample }, strainRule, { findQuery, bankMatches },
   { evolveMarks, bankMarks, retiringAfter, NO_MARKS }, { createHand, handsOf, holdRegion, keepUnder, keptInHand }, { landRefit },
   { socketMeant, edgePull, REACH_PRESS_PX, REACH_DROP_PX }, { KEY_SPANS, SHIFT_MIN, shiftMax, lowestKey, shownSpan, spanLabel },
-  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn },
+  { editOf, readEdit, sameEdit, crashedWith, crashesStarts }, { eatTapClick, pressBesideFingers, pressedOn }, { createWake },
 ] = await Promise.all([
   import(`./dom.js?v=${BUILD}`), import(`./ink.js?v=${BUILD}`), import(`./num.js?v=${BUILD}`),
   import(`./modules.js?v=${BUILD}`), import(`./knobs.js?v=${BUILD}`), import(`./cables.js?v=${BUILD}`), import(`./layout.js?v=${BUILD}`), import(`./tree.js?v=${BUILD}`),
@@ -163,7 +164,7 @@ const [
   import(`./bank-find.js?v=${BUILD}`), import(`./marks.js?v=${BUILD}`),
   import(`./hand.js?v=${BUILD}`), import(`./refit.js?v=${BUILD}`),
   import(`./reach.js?v=${BUILD}`), import(`./keybed.js?v=${BUILD}`),
-  import(`./unkept.js?v=${BUILD}`), import(`./taps.js?v=${BUILD}`),
+  import(`./unkept.js?v=${BUILD}`), import(`./taps.js?v=${BUILD}`), import(`./wake.js?v=${BUILD}`),
 ]);
 pressBesideFingers();
 const { directionsScale, pullMark } = geom;
@@ -340,7 +341,8 @@ for (const level of ["perform", "patch", "evolve", "taste", "learning"]) {
   shell.register(level, { el: $(`view-${level}`), anchor: () => levelAnchor(level) });
 }
 const worker = new Worker(`./worker.js?v=${BUILD}`, { type: "module" });
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const wake = createWake({ make: () => new (window.AudioContext || window.webkitAudioContext)() });
+const audioCtx = wake.ctx;
 // ONE master gain. Every audible path — live keys AND every ▶ phrase
 // audition — routes through it, so the volume fader governs freshly evolved
 // patches whose levels vary by tens of dB, which is exactly the path that
@@ -512,6 +514,7 @@ const audioIn = createAudioIn({
   note: (text, opts) => note(text, opts),
   send: (msg, transfer) => send(msg, transfer),
   ensureAudio: () => ensureAudio(),
+  listening: (on) => wake.listening(on),
   showMenu: (x, y, head, rows) => showMenu(x, y, head, rows),
   setKnob: (addr, value) => setRackKnob(addr, value),
   // The input's live face is drawn against the bank's faces, in the faces'
@@ -5497,31 +5500,8 @@ function wireArrowNav(container, itemSel, { activate = false, vertical = false }
 }
 
 // ---------- audio helpers ----------
-// A context that is not running is woken by anything about to sound, and by
-// the next gesture the browser counts as one. Not only "suspended": iOS
-// Safari leaves it "interrupted" after a call, the lock screen, another app's
-// audio or Control Centre, and a key pressed then was silent and moved no
-// face (#134). And a touch's pointerdown is not a gesture that may start
-// audio there (the HTML spec's activation events are a touch's pointerup and
-// touchend), so a resume asked for on it alone can be refused: the lift,
-// a click and a key ask again.
-function audioAsleep() {
-  return audioCtx.state !== "running" && audioCtx.state !== "closed";
-}
-function wakeAudio() {
-  if (!audioAsleep()) return;
-  try {
-    audioCtx.resume()?.catch?.(() => {});
-  } catch (_) {
-    /* refused outside a gesture: the next one asks again */
-  }
-}
-for (const type of ["pointerup", "touchend", "click", "keydown"]) document.addEventListener(type, wakeAudio, { capture: true, passive: true });
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") wakeAudio();
-});
 function ensureAudio() {
-  wakeAudio();
+  wake.wake();
   // Something is about to sound (a key, a phrase, a monitored input): the
   // faces on screen listen for it.
   liveFaces?.wake();
@@ -6347,7 +6327,7 @@ async function bootBooth() {
 // ---------- live instrument ----------
 async function bootLiveAudio() {
   const { initLiveAudio } = await needed(import(`./live-audio.js?v=${BUILD}`));
-  live = await needed(initLiveAudio(audioCtx, BUILD, master, window.__aurWasmBytes), (err) => err.lost);
+  live = wake.firstTap(await needed(initLiveAudio(audioCtx, BUILD, master, window.__aurWasmBytes), (err) => err.lost));
   // The faces hear the voices from now on.
   bootLiveFaces();
   // An input opened before the voices existed is connected to them now.

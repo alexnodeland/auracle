@@ -1258,6 +1258,64 @@ class App {
     }, reset);
   }
 
+  /** The page is told that it is in an iPhone's Safari: by name, and with an
+   *  audio session where the browser has none. Before `boot`. */
+  asIphone() {
+    return this.page.addInitScript(() => {
+      Object.defineProperty(navigator, "platform", { get: () => "iPhone", configurable: true });
+      Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15", configurable: true });
+      if (!navigator.audioSession) Object.defineProperty(navigator, "audioSession", { value: { type: "auto" }, configurable: true });
+    });
+  }
+
+  /** The audio context's own state. */
+  audioIs() {
+    return this.page.evaluate(() => window.__aur.audioCtx.state);
+  }
+
+  /** Put the audio to sleep, as a page's is before its first gesture, and
+   *  listen to the voices from here on (`audioPeak`: the loudest since, 0 to
+   *  1). */
+  async audioSleeps() {
+    await this.page.evaluate(async () => {
+      const { audioCtx: ctx, getLive } = window.__aur;
+      const a = ctx.createAnalyser(), b = new Float32Array((a.fftSize = 2048));
+      getLive().node.connect(a);
+      window.__peak = 0;
+      setInterval(() => (a.getFloatTimeDomainData(b), (window.__peak = Math.max(window.__peak, ...b.map(Math.abs)))), 20);
+      await ctx.suspend();
+    });
+    await expect.poll(() => this.audioIs()).toBe("suspended");
+  }
+  audioPeak() {
+    return this.page.evaluate(() => window.__peak);
+  }
+
+  /** The audio stopped as a phone stops it, which Playwright cannot make: the
+   *  context still says "running", and its clock stands still until it is
+   *  suspended and then resumed. `audioStarts` says whether it still stands,
+   *  and how often it was suspended and resumed since, stopped or not. Asked
+   *  for again, it stops again. */
+  audioStops() {
+    return this.page.evaluate(() => {
+      const ctx = window.__aur.audioCtx;
+      const phone = (window.__phone ??= { starts: 0 });
+      Object.assign(phone, { at: ctx.currentTime, stopped: true, suspended: false });
+      const own = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, "currentTime").get;
+      Object.defineProperty(ctx, "currentTime", { get: () => (phone.stopped ? phone.at : own.call(ctx)), configurable: true });
+      Object.defineProperty(ctx, "state", { get: () => (phone.suspended ? "suspended" : "running"), configurable: true });
+      ctx.suspend = async () => { phone.suspended = true; };
+      ctx.resume = async () => {
+        if (!phone.suspended) return;
+        phone.starts++;
+        phone.stopped = phone.suspended = false;
+      };
+    });
+  }
+  audioStarts() {
+    return this.page.evaluate(() => ({ stopped: window.__phone.stopped, starts: window.__phone.starts }));
+  }
+
   /** Go to a level by its own control (shell.js `goLevel`). */
   level(name) {
     return shell.goLevel(this.page, name);
