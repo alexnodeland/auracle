@@ -3006,12 +3006,10 @@ worker.onmessage = (e) => {
         setTimeout(openWarmStart, 500);
       } else if (m.restored > 0) {
         note(`Welcome back: ${plural(m.restored, "sound")} restored.`);
-      } else if (fillTarget > fillPool) {
-        // What is true at the level it is said at (#531): on EVOLVE there is
-        // a pair to pick; anywhere else (PERFORM, where the app opens) only
-        // that the pool is still filling.
-        const arriving = `${plural(fillTarget - fillPool, "more sound")} ${fillTarget - fillPool === 1 ? "is" : "are"} still arriving.`;
-        note(currentView === "evolve" ? `Start picking. ${arriving}` : arriving);
+      } else if (fillTarget > fillPool && currentView === "evolve") {
+        // Only where there is a pair to pick (#531): elsewhere there is
+        // nothing to do about it, and the bank counts what is still coming.
+        note("Start picking.");
       }
       break;
     }

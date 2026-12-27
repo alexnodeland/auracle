@@ -12,10 +12,9 @@
 // pointer (a card lifted over it turned "hear this" into "pick this"), and
 // PERFORM has to name the patch that is playing, not the one before it.
 //
-// And the toast a session opens with while its pool fills says what is true
-// at the level it opens on (#531): on PERFORM, where the app opens, that
-// the rest of the sounds are still arriving; on EVOLVE, to start picking
-// too. It said *Start picking.* on PERFORM, where there is nothing to pick.
+// And a new session opens with a toast only where there is something to do
+// (#531): *Start picking.* on EVOLVE. On PERFORM, where the app opens, none:
+// it said there how many sounds were still arriving, which the bank counts.
 const { test, expect, goLevel, runCommand } = require("./fixtures");
 
 /** A warm-start card heard before choosing, between its ▶ and its stop: a
@@ -183,18 +182,17 @@ test("the warm start measures its cards in the background while it is open", asy
   expect(loads, "measuring a card inserted it into the pool").toBe(0);
 });
 
-test("the toast a session opens with while its pool fills says on PERFORM only that the rest are arriving", async ({ page, app }) => {
+test("a session that opens on PERFORM while its pool fills says nothing about it", async ({ page, app }) => {
   await app.boot();
   await expect(page.locator("body")).toHaveAttribute("data-level", "perform");
-  const said = await app.toast(/still arriving/);
-  expect(said).toMatch(/^\d+ more sounds? (is|are) still arriving\.$/);
+  await app.quiet();
+  expect(await app.toasts()).toEqual([]);
 });
 
-test("the toast a session opens with while its pool fills says on EVOLVE to start picking", async ({ page, app }) => {
+test("a session that opens on EVOLVE while its pool fills says to start picking", async ({ page, app }) => {
   // The level a session opens on when it was last left there.
   await page.addInitScript(() => localStorage.setItem("auracle-view", "evolve"));
   await app.boot();
   await expect(page.locator("body")).toHaveAttribute("data-level", "evolve");
-  const said = await app.toast(/still arriving/);
-  expect(said).toMatch(/^Start picking\. \d+ more sounds? (is|are) still arriving\.$/);
+  expect(await app.toast(/Start picking/)).toBe("Start picking.");
 });

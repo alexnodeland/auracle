@@ -67,8 +67,7 @@ const actionsOf = (i) => (BRED.includes(i) ? FIVE : FOUR);
 async function setUp(page, app, { sheet }) {
   await app.boot({ random: 20260928, reuseRenders: true });
   await app.poolRows(40);
-  // A toast stands over what is open (the boot's "32 more sounds are still
-  // arriving" can come after the rows do). What this holds is what the row draws
+  // A toast stands over what is open. What this holds is what the row draws
   // over its name.
   await page.addStyleTag({ content: "#toasts { display: none !important; }" });
   if (sheet) {
