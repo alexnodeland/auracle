@@ -219,8 +219,8 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   await expect(page.locator(".pf-moves-w")).not.toHaveText(/\blfo (?!\d)/);
   await page.mouse.up();
   // The hood's rows, as before.
-  await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
-  await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
+  await expect(page.locator(".pf-hood-name", { hasText: /^LFO 1 rate$/ })).toHaveCount(1);
+  await expect(page.locator(".pf-hood-name", { hasText: /^LFO 2 rate$/ })).toHaveCount(1);
   // B says what an offer changed in the same words: an offer that
   // moved the second LFO's rate (its diff rewritten to say so, as the engine
   // grows what it grows) reads *lfo 2 rate …*, where it read *lfo rate …*.

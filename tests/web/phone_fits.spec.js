@@ -329,8 +329,9 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
 
     test(`each level is one screen at ${width} × ${height} that nothing scrolls, keys up or down, its primary controls in sight and a finger's size`, async ({ page, app }) => {
       await app.boot();
-      // The boot's toast (the pool still filling) is up over PERFORM, the
-      // level the app opens at, when the first check runs.
+      // A toast is up over PERFORM, the level the app opens at, when the first
+      // check runs: Back's, that this sound is home.
+      await page.keyboard.press("Shift+Backspace");
       await expect(page.locator("#toasts .toast").first()).toBeVisible();
       await eachLevelFits(page, false);
       // PERFORM's XY pad.
