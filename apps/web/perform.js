@@ -1359,10 +1359,7 @@ export function createPerform(host) {
     if (k.spec.kind === "named") {
       state.c[k.i] = k.value;
       // How it works opens on the control last touched.
-      if (howAt !== state.panel[k.i]) {
-        howAt = state.panel[k.i];
-        renderHow();
-      }
+      howTouched(state.panel[k.i]);
       const w = state.wire && state.wire[k.i];
       if (turns(w)) {
         push();
@@ -3633,6 +3630,11 @@ export function createPerform(host) {
   // Which control How it works opens on: the one last touched (a palette
   // index), else the panel's first.
   let howAt = null;
+  function howTouched(k) {
+    if (howAt === k) return;
+    howAt = k;
+    renderHow();
+  }
   function howFocus() {
     return howAt != null && state.panel.includes(howAt) ? howAt : state.panel[0];
   }
