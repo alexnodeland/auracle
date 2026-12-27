@@ -20,7 +20,7 @@
 // under a mouse too, where a part answers only where it is painted.
 const { test, expect, goLevel } = require("./fixtures");
 const { openPreset, rackAtRest, settled } = require("./patch_page");
-const { runCommand } = require("./shell");
+const { runCommand, more, leaveWell } = require("./shell");
 const { SCREENS, TOUCH } = require("./screens");
 const { SMALL } = require("./button_sizes");
 
@@ -61,12 +61,13 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       // takes none.
       await page.addStyleTag({ content: "#toasts { display: none !important; } * { scrollbar-width: none !important; }" });
 
-      await look("PERFORM", "pf-why-btn", "pf-arrange", "x");
-      await press(".pf-why-btn");
-      await look("how it works", "pf-why-x");
-      await press(".pf-why-x");
-      await expect(page.locator("#pf-why-body")).toBeHidden();
-      await press(".pf-arrange");
+      await look("PERFORM", "x");
+      for (const row of ["How it works", "XY pad"]) {
+        await more(page, row);
+        await look(row, "pf-leave");
+        await leaveWell(page);
+      }
+      await more(page, "Arrange your controls");
       await look("ARRANGE", "pp-x");
       await press(".pp-x");
       await expect(page.locator(".pp-x")).toBeHidden();
@@ -80,7 +81,7 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await look("a lesson", "xp-x");
       await press(".xl .xp-x");
       await expect(page.locator(".xl")).toBeHidden();
-      await press(".pf-stage-btn");
+      await more(page, "Stage mode");
       await look("stage mode", "st-leave");
       await press(".st-leave");
       await expect(page.locator("html")).not.toHaveClass(/\bst-on\b/);

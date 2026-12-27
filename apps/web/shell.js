@@ -329,9 +329,8 @@ export function createShell(host = {}) {
     });
   }
   // A level's panes on a phone (#134): where a level holds more than one
-  // screen (PERFORM's controls and what is under the hood; LEARNING's map,
-  // what it weighs and its forecasts), a row of tabs (`.lv-panes`, shown by
-  // the stylesheet only on a phone) says which is on the screen, as the
+  // screen (LEARNING's map, what it weighs and its forecasts), a row of tabs
+  // (`.lv-panes`, shown by the stylesheet only on a phone) says which is on the screen, as the
   // level's `data-pane`; the stylesheet shows that one. Elsewhere every
   // pane is on the screen and the tabs are not drawn.
   document.addEventListener("click", (e) => {
@@ -1029,8 +1028,9 @@ export function createShell(host = {}) {
    *  `key` is the key that does the same (a string, or several), printed
    *  for this platform; `hint` is said where a command has no key. `title`
    *  is the row's tooltip, for a command whose label can't say what it does
-   *  (Show measurements: which numbers). Registering an `id` again replaces
-   *  it. */
+   *  (Show measurements: which numbers). `more` is its short name in the …
+   *  of its level (`rows`), for one that has a row there. Registering an `id`
+   *  again replaces it. */
   function cmd(c) {
     if (!c || !c.id || typeof c.run !== "function") return;
     const i = cmdList.findIndex((x) => x.id === c.id);
@@ -1476,6 +1476,10 @@ export function createShell(host = {}) {
      *  the ones there are now (`cmds`). */
     cmd,
     cmds,
+    /** The rows … has for the level you are at (header.js): its commands that
+     *  have a name there, in the order they were registered, with the key that
+     *  does the same. */
+    rows: () => cmdList.filter((c) => c.more && c.level === cur && (!c.when || c.when())).map((c) => ({ name: c.more, key: keyText(c.key), run: c.run })),
     /** ⌘K's list: open it, close it, and is it open? */
     openCommands: (how) => kShow(how),
     closeCommands: () => kHide(),

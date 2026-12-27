@@ -31,7 +31,7 @@
 //
 // The offers are put in at the tap (offer_page.js): what the engine grows is
 // other specs'.
-const { test, expect, PERFORM_SEED, atLevel, goLevel, landed, setKeys } = require("./fixtures");
+const { test, expect, PERFORM_SEED, atLevel, goLevel, landed, setKeys, more, leaveWell } = require("./fixtures");
 const { HEARD_MS, holdOffers, landOffer, lastMix, blendOf, saysOf, goTo } = require("./offer_page");
 const { SCREENS, TOUCH } = require("./screens");
 
@@ -190,17 +190,17 @@ test.describe("turning your own sound at Offer", () => {
     await drag(page, dial(page, "Bright"), 20);
     await expect(saysOf(page)).toHaveText("40%");
     // The XY pad, which leaves it up, as How it works does.
-    await page.locator(".pf-xy-btn").click();
+    await more(page, "XY pad");
     await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "xy");
     await goTo(page, "offer");
     const pad = await page.locator(".pf-xy-field").boundingBox();
     await page.mouse.click(pad.x + pad.width * 0.7, pad.y + pad.height * 0.3);
     await expect(saysOf(page)).toHaveText("Yours");
-    await page.locator(".pf-xy-btn").click();
-    await page.getByRole("button", { name: /how it works/i }).first().click();
+    await leaveWell(page);
+    await more(page, "How it works");
     await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "how");
     await goTo(page, "offer");
-    await page.getByRole("button", { name: /how it works/i }).first().click();
+    await leaveWell(page);
     // The sweep: a dial held still turns itself through its reach.
     await watchThumb(page);
     await dial(page, "Bright").focus();
@@ -397,12 +397,11 @@ const REACHED = (off) => {
   return [[r.left + 8, y], [r.left + r.width / 2, y - off], [r.left + r.width / 2, y], [r.left + r.width / 2, y + off], [r.right - 8, y]].map(([x, y]) => +e.contains(document.elementFromPoint(x, y)));
 };
 /** Every box on PERFORM but the two faces, their words and the switch, and but
- *  what changes inside the hood by itself. Pass comes with the offer, in room
- *  kept for it. */
+ *  Pass, which comes with the offer, in room kept for it. */
 const BOXES = () => {
   const out = {};
   for (const e of document.querySelectorAll("#view-perform *")) {
-    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || e.parentElement.closest(".pf-hood") || !e.checkVisibility()) continue;
+    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || !e.checkVisibility()) continue;
     const r = e.getBoundingClientRect();
     if (r.width) out[`${e.tagName} ${e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
   }
@@ -503,7 +502,7 @@ test.describe("a tall phone, opened from its Home Screen", () => {
     await boot(page, app);
     await page.setViewportSize({ width: 430, height: 873 });
     await setKeys(page, "up");
-    await page.locator(".pf-xy-btn").tap();
+    await more(page, "XY pad");
     const pad = page.locator(".pf-xy-field"), moved = page.locator(".pf-moved");
     for (const [width, height] of [[430, 873], [402, 815]]) {
       await page.setViewportSize({ width, height });

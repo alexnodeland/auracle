@@ -21,7 +21,7 @@
 // What an iPhone does with them was looked at in Apple's simulator, an iPhone
 // 14 Pro Max on iOS 27.2. A zoomed page and one under a keyboard, which stay
 // where they are too, are `apps/web/tests/hold-page.test.mjs`'s.
-const { test, expect, goLevel } = require("./fixtures");
+const { test, expect, goLevel, more } = require("./fixtures");
 const { TOUCH } = require("./screens");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
@@ -60,7 +60,7 @@ for (const [width, height] of [[430, 873], [402, 725], [375, 547]]) {
       await page.locator("#choose-a").tap();
       await expect.poll(() => page.evaluate(PINNED), "under a message").toEqual({ pinned: true, top: 0, wide: 1, tall: true, ground, filter: "none", said: true });
       await goLevel(page, "perform");
-      await page.locator(".pf-stage-btn").tap();
+      await more(page, "Stage mode");
       await expect(page.locator(".st-stage")).toBeVisible();
       await expect.poll(() => page.evaluate(PINNED), "stage mode").toMatchObject({ pinned: true, top: 0, wide: 1, tall: true, ground: expect.stringMatching(/^rgb\(/), filter: "none" });
     });

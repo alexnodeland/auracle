@@ -2,14 +2,14 @@
 // every function it had keeps a place in it.
 //
 // - At 1000, 1280 and 1440 px the sound is on the left (the cap, the name,
-//   the well with its face) and what you turn is on the right (CONTROLS, the
-//   dials, WANDER the last of them, the hood, the row of buttons), with
-//   the pads above the keybed and no pad's words past its edge, and each
-//   value under the hood whole (at 1000 px a row has the column's width; at
+//   the well with its face) and what you turn is on the right (the
+//   dials, WANDER the last of them, the row of buttons), with the pads
+//   above the keybed and no pad's words past its edge, and each value under
+//   the hood, in How it works, whole (at 1000 px a row has the column's width; at
 //   1280 and 1440 the rows stand two or three across), on Glass Pad's
 //   values, none of them the balance's ten characters.
-// - XY is a mode of the well: its button swaps the face (dimmed behind) for
-//   the field, and the button or Esc puts the face back.
+// - XY and How it works are modes of the well, one at a time, over the face
+//   dimmed behind. (perform_menu.spec.js opens and leaves them.)
 // - The switch between your sound and the offer (blend.js) is under the two
 //   faces, shown only while there is an offer.
 // - Freeze is a tap on Wander (or Enter on it), and says so on Wander.
@@ -18,7 +18,7 @@
 // - Pass passes on the offer without growing another: heard, it is recorded as
 //   N's pass is (`perform_record`, took false) after its window, and its
 //   UNDO brings B back.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 const { hearOffer } = require("./offer_page");
 
 /** A control that turns up on this patch, focused. */
@@ -54,13 +54,10 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
         };
         // The dials, then the row's pads that show.
         const pads = [...document.querySelectorAll(".pf-deck > .pf-knob, .pf-pads [data-pad]")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getAttribute("aria-label") || e.textContent.trim());
-        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-ctlhead button, .pf-cap")]
+        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-cap")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
-        // A hood value is cut by a pixel too: 56 px in 55 read "1.78 k…".
-        const vals = [...document.querySelectorAll(".pf-hood-val")];
-        const valsCut = vals.filter((e) => e.scrollWidth > e.clientWidth).map((e) => `${e.textContent.trim()}: ${e.scrollWidth} in ${e.clientWidth}`);
-        return { left: r(".pf-left"), right: r(".pf-right"), well: r(".pf-well"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut, vals: vals.length, valsCut };
+        return { left: r(".pf-left"), right: r(".pf-right"), well: r(".pf-well"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut };
       });
       // Two columns: the sound on the left, what you turn on the right.
       expect(box.right.left, "the panel is right of the sound").toBeGreaterThanOrEqual(box.left.right - 1);
@@ -73,20 +70,21 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
       expect(box.pads.bottom, "the pads are above the keybed").toBeLessThanOrEqual(box.keybar.top + 1);
       expect(box.cut, "words past their edge").toEqual([]);
       // Under the hood, every value whole, in its own units.
-      expect(box.vals, "values under the hood").toBeGreaterThan(0);
-      expect(box.valsCut, "values under the hood cut").toEqual([]);
+      // (Cut by a pixel is cut: 56 px in 55 read "1.78 k…".)
+      await more(page, "How it works");
+      const vals = await page.locator(".pf-hood-val").evaluateAll((all) => all.filter((e) => e.clientWidth).map((e) => [e.textContent.trim(), e.scrollWidth - e.clientWidth]));
+      expect(vals.length, "values under the hood").toBeGreaterThan(0);
+      expect(vals.filter(([, past]) => past > 0), "values under the hood cut").toEqual([]);
     });
   });
 }
 
-test("XY is a mode of the well: the button swaps the face for the field, and the button or Esc puts it back", async ({ page, app }) => {
+test("XY is a mode of the well: the field over the dimmed face, moving two controls, and How it works takes its place", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const well = page.locator(".pf-well");
-  const btn = page.locator(".pf-xy-btn");
   await expect(page.locator(".pf-xy")).toBeHidden();
-  await btn.click();
-  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  await more(page, "XY pad");
   await expect(well).toHaveAttribute("data-mode", "xy");
   await expect(page.locator(".pf-xy-field")).toBeVisible();
   await expect(page.locator(".pf-xy select")).toHaveCount(2);
@@ -95,23 +93,12 @@ test("XY is a mode of the well: the button swaps the face for the field, and the
   // The field moves the knobs it is on.
   const f = await page.locator(".pf-xy-field").boundingBox();
   await page.mouse.click(f.x + f.width * 0.8, f.y + f.height * 0.2);
-  // Esc puts the face back, and focus on the button that opens it.
-  await page.locator(".pf-xy-field").focus();
-  await page.keyboard.press("Escape");
-  await expect(well).toHaveAttribute("data-mode", "face");
-  await expect(btn).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".pf-xy")).toBeHidden();
-  expect(await page.evaluate(() => document.activeElement?.classList.contains("pf-xy-btn"))).toBe(true);
-  // …and so does the button, pressed again.
-  await btn.click();
-  await expect(well).toHaveAttribute("data-mode", "xy");
-  await btn.click();
-  await expect(well).toHaveAttribute("data-mode", "face");
-  // How it works is the well's other mode, one at a time.
-  await page.locator(".pf-why-btn").click();
+  await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
+  await more(page, "How it works");
   await expect(well).toHaveAttribute("data-mode", "how");
   await expect(page.locator(".pf-why-body")).toBeVisible();
-  await btn.click();
+  await expect(page.locator(".pf-xy")).toBeHidden();
+  await more(page, "XY pad");
   await expect(well).toHaveAttribute("data-mode", "xy");
   await expect(page.locator(".pf-why-body")).toBeHidden();
 });

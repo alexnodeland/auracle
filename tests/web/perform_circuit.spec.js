@@ -23,7 +23,7 @@ test("a knob turned in PERFORM is drawn performed in PATCH", async ({ page, app 
   await expect(page.locator("#rack-svg g.performed[data-addr=\"node#cut\"] .knob-value")).toHaveText(/kHz|Hz/);
 });
 
-// Velocity plays a control (ARRANGE's "Velocity plays", Bright by default,
+// Velocity plays a control (Arrange's "Velocity plays", Bright by default,
 // which reaches First Bass's cutoff): each note writes its own offset on the
 // knobs at note-on, and PATCH draws the last struck held note's. A soft note
 // and a hard one read two values on the cutoff, and letting go folds it back.

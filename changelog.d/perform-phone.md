@@ -2,22 +2,21 @@
 
 - **On a small phone the sound's face is back, and what to do stays.** At
   375 × 667 (an iPhone SE) the well holding the sound's face shrank to a
-  strip two pixels tall once a preset opened, its **XY** and stage buttons
-  cut off by its edge. A phone held upright shorter than 760 pixels now
+  strip two pixels tall once a preset opened. A phone held upright shorter than 760 pixels now
   gives the well the room of the sound's blurb (not shown on that phone),
   and sets the dials a little smaller. From 600 pixels tall it keeps the line over the controls
-  (*turn an amber one to ask for it*). The well keeps what is left: at 375 × 667, 100 pixels with the
-  first steps' pill up, a face 66 pixels tall, and 156 once the pill has
-  gone, a face of 106.
+  (*turn an amber one to ask for it*). The well keeps what is left: at 375 × 667, 188 pixels with the
+  first steps' pill up, a face 118 pixels tall, and 244 once the pill has
+  gone, a face of 162.
 - **Perform holds together inside a browser's bars.** Safari leaves an
   iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
   SE the well was a strip 12 pixels tall and the first steps' pill stood over
   **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
   were under the keys. Held upright under 640 pixels tall, what doesn't fit
   now scrolls, and the pads stay at the foot of the screen; under 600 the
-  well keeps 80 pixels (a face 46 tall), and the line over the controls
+  well keeps 80 pixels or more, and the line over the controls
   gives it its room. On its side the sound's face is more than
-  twice as tall (106 pixels at 874 × 330, from 42), because **Keep** and
+  twice as tall at 874 × 330, because **Keep** and
   **Back** left an empty row over the name.
   With the keys up there, under 390 pixels tall the pill waits until the keys are down. In the model view
   *it leans more restless?* no longer runs into the control beside it. And
@@ -27,16 +26,11 @@
   two to four lines, so it stood twice the height of the others; at 1440 pixels
   **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
   line, its name and its key, the same height.
-- **An offer's label is never under XY, and an offer doesn't shrink your sound's
-  face.** In a short well its label rose under the corner's buttons,
-  and its words ran down under the slider at the well's foot. On a phone the two faces now
-  stand beside the corner's buttons (under them where the well is tall
-  enough), with what moves you between the two in a row of its own at the well's foot: when an
+- **An offer's words are never under a control, and an offer doesn't shrink your
+  sound's face.** In a short well its label rose under two buttons,
+  and its words ran down under the slider at the well's foot. On a phone what moves
+  you between the two now has a row of its own at the well's foot: when an
   offer lands, your sound's face makes room beside it and keeps its height.
-  For that it is drawn smaller while there is no offer: with the first
-  steps' pill up, 111 pixels tall at 390 × 844 where it was 147, and 151 at
-  430 × 932 where it was 235. On a tablet the two stand under the
-  corner's row while there is an offer.
   Its words end above it. On a laptop or a tablet, where its column
   is narrow, what changed is one line and where it grew from and how to
   hear it are a size smaller, the two faces standing a little higher to
@@ -51,9 +45,8 @@
   +2*). It is now one line above the dials, with as many whole names as fit
   and how many more.
 - **The controls hold still.** They moved by themselves a few seconds
-  after a sound opened, when its measurement filled **UNDER THE HOOD** (the
-  hood grew, and the controls and pads around it moved by 15 pixels), and
-  again when an offer came (**OFFER**'s words changed length). The hood, the
+  after a sound opened, when its measurement came in (by 15 pixels), and
+  again when an offer came (**OFFER**'s words changed length). The
   line over the controls and each control's own line (two lines, on a
   phone on its side too, where a one-way control's arrow stands over its
   word) now keep their room whatever they say.
@@ -62,13 +55,8 @@
   unit, and in Chromium on Linux so did *1.78 kHz* and *−12.0 dB*), and
   names to *ENV / OU…*. Each value now has the room of the longest its knob
   can show, so it keeps its unit and no bar moves as you turn a control,
-  and a name too long for its room wraps. As many knobs are in sight as
-  before at every window size measured, or more: at 1280 × 800 all of Glass
-  Pad's, where six were. In a laptop window under 740 pixels tall and 1360
-  wide the dials are a little smaller (50 pixels across, from 56) to leave
-  them the room.
-  When the hood has more rows than it shows, its heading says how many are
-  in sight (*3 of 9*) and the edge that cuts them fades. A row you press
+  and a name too long for its room wraps. In a laptop window under 740 pixels tall and 1360
+  wide the dials are a little smaller (50 pixels across, from 56). A row you press
   shows it, and on a phone a sound whose controls turn none of its knobs
   says so under the hood (*None of the controls turns a knob on this
   sound.*), where the pane was blank.
@@ -80,10 +68,8 @@
   leaves the module out where the knob's own name is enough (*rate*).
 - **The small trace in the well's corner** shows only while something
   sounds: at rest its flat line read as a stray rule.
-- **Words on a narrow phone fit.** Perform's **under the hood** tab, cut by
-  two pixels at 375 wide, **HOW IT WORKS**, cut by the column's edge on a
-  phone on its side (with a notch or without), the controls' names and each one's *listening…* there,
-  which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ circuit**, a pixel past
+- **Words on a narrow phone fit.** Perform's names for the controls and each one's *listening…* on a
+  phone on its side (with a notch or without), which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ circuit**, a pixel past
   its box at 360, are whole (narrower still, its arrow and **↓ patch**'s
   stand over their words); *re-checking* no longer breaks at its hyphen; on a
   phone held upright, a tablet or a desk the *vel* tick stands clear of

@@ -5,7 +5,7 @@
 // PERFORM, holds a chord and moves two named controls; one key press stops it
 // on the spot (banner gone, Wander and Blend home) — and nothing it did was
 // counted as a pick. Attract runs quiet: its offers are never answered.
-const { test, expect, atLevel, goLevel } = require("./fixtures");
+const { test, expect, atLevel, goLevel, more } = require("./fixtures");
 
 test("attract plays in PERFORM, hands over on a key, and teaches nothing", async ({ page, app }) => {
   // A first visit (the warm start and the tours not yet seen), seeded.
@@ -43,7 +43,7 @@ test("with seven controls on the panel, a key puts Wander home and leaves the se
   // a visitor's first key threw it to its low end.
   await app.boot();
   await goLevel(page, "perform");
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await page.locator(".pp-row", { has: page.locator(".pp-name", { hasText: /^Bite$/ }) }).locator(".pp-place").click();
   await expect.poll(async () => (await app.savedUi())?.perf?.panel?.length, { timeout: 30_000 }).toBe(7);
   await app.visit("/?booth=3");

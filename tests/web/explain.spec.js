@@ -11,7 +11,7 @@
 // a figure says can be held against what the worker posted; a lesson reply
 // is rewritten there when a test asks (`app.amend`), so a render that fails
 // can be met on any sound.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 
 const INIT = `(() => {
   // The output level, read through an analyser on everything the app
@@ -205,7 +205,7 @@ test("every control in the palette opens its figure", { tag: "@slow" }, async ({
   await openOnPerform(app, "Glass Pad");
   const row = (name, placed) => page.locator(`.pp-row${placed ? ".on" : ":not(.on)"}`, { has: page.locator(".pp-name", { hasText: new RegExp(`^${name}$`) }) });
   const arrange = async (hide, place) => {
-    await page.locator(".pf-arrange").click();
+    await more(page, "Arrange your controls");
     await expect(page.locator(".pp")).toBeVisible();
     for (const n of hide) await row(n, true).locator(".pp-hide").click();
     for (const n of place) await row(n, false).locator(".pp-place").click();
@@ -236,7 +236,7 @@ test("a control asked about before it is measured answers once it is, a search c
   // On Glass Pad, with these five beside BRIGHT, nothing turns SWAY: a
   // measurement that changes no knob still changes what is said.
   const row = (name, placed) => page.locator(`.pp-row${placed ? ".on" : ":not(.on)"}`, { has: page.locator(".pp-name", { hasText: new RegExp(`^${name}$`) }) });
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   for (const n of ["Snap", "Motion", "Body", "Grit", "Space"]) await row(n, true).locator(".pp-hide").click();
   for (const n of ["Sway", "Distance", "Haze", "Bite", "Lo-fi"]) await row(n, false).locator(".pp-place").click();
   await page.keyboard.press("Escape");
@@ -487,7 +487,8 @@ test("the lesson's cutoff is heard as it moves: the live filter is set in the mo
     .poll(() => page.evaluate(() => window.__xlLive.level), { message: "the measured render in, the live filter out" })
     .toEqual({ live: 0, measured: 1 });
   await expect.poll(() => inked(page, filter, "--phos-b"), { message: "the guess gone" }).toBe(0);
-  expect(await inked(page, filter, "--phos-a")).toBeGreaterThan(20);
+  // It fades in as the guess fades out, so it is whole a moment later.
+  await expect.poll(() => inked(page, filter, "--phos-a"), { message: "the measured curve drawn" }).toBeGreaterThan(20);
   await sounds(page, "the measured render plays in the live filter's place");
 });
 

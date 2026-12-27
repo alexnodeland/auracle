@@ -11,7 +11,7 @@
 // that reads the view never presses in a drop-down: the shell leaves the
 // view up for a press there (`typing`), so the view would stay whatever the
 // closer did.
-const { test, expect, modelView, openKeys, bankTab, runCommand } = require("./fixtures");
+const { test, expect, modelView, openKeys, bankTab, runCommand, more } = require("./fixtures");
 
 test("Esc closes what is nearer before it ends a tapped model view, at every level", async ({ page, app }) => {
   await app.boot();
@@ -25,10 +25,10 @@ test("Esc closes what is nearer before it ends a tapped model view, at every lev
   };
 
   // PERFORM's well: XY, then How it works, each put away by Esc while PERFORM
-  // shows (a press on HOW IT WORKS leaves the focus nowhere).
+  // shows.
   await app.level("perform");
   const well = page.locator(".pf-well");
-  await page.locator(".pf-xy-btn").click();
+  await more(page, "XY pad");
   await expect(well).toHaveAttribute("data-mode", "xy");
   // KEYS ⋯ open over it is nearer: that press closes it and only it.
   await openKeys(page);
@@ -39,7 +39,7 @@ test("Esc closes what is nearer before it ends a tapped model view, at every lev
   // with the arrow keys), Esc puts the face back all the same: a closed
   // drop-down has no Esc of its own. (The view stays up for this press
   // whatever the well does: the face is what this step reads.)
-  await page.locator(".pf-xy-btn").click();
+  await more(page, "XY pad");
   await expect(well).toHaveAttribute("data-mode", "xy");
   const axis = page.locator(".pf-xy-head select").first();
   await axis.focus();
@@ -48,7 +48,7 @@ test("Esc closes what is nearer before it ends a tapped model view, at every lev
   // A bank row's ★ folded out over XY is nearer: that press folds it, and XY
   // stays for the next.
   await bankTab(page, "pool");
-  await page.locator(".pf-xy-btn").click();
+  await more(page, "XY pad");
   await expect(well).toHaveAttribute("data-mode", "xy");
   const row = page.locator("#bank-list .bank-item[data-id]").first();
   await row.hover();
@@ -57,7 +57,7 @@ test("Esc closes what is nearer before it ends a tapped model view, at every lev
   await escCloses(() => expect(row).not.toHaveClass(/\brating\b/), "a bank row's ★");
   await expect(well, "the press that folded the ★ left XY up").toHaveAttribute("data-mode", "xy");
   await escCloses(() => expect(well).toHaveAttribute("data-mode", "face"), "PERFORM's XY, after the ★");
-  await page.locator(".pf-why-btn").click();
+  await more(page, "How it works");
   await expect(well).toHaveAttribute("data-mode", "how");
   await escCloses(() => expect(well).toHaveAttribute("data-mode", "face"), "How it works");
 

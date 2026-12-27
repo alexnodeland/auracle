@@ -55,11 +55,10 @@ down.
 ## What you see
 
 On a phone Perform is one screen that stands still (but on the smallest,
-below): the sound's name and its well on top, then two tabs, **controls** and
-**under the hood**, beside **ARRANGE** and **HOW IT WORKS**. Under **controls** are the dials, four
-across with Wander the last of them, and the pads; under **under the hood**
-the hood's rows, a list that scrolls. With eight controls on the panel the
-dials stand five across, a little smaller.
+below): the sound's name and its well on top, then the dials, four across with
+Wander the last of them, and the pads. With eight controls on the panel the
+dials stand five across, a little smaller. What you reach for less often is in
+[**⋯**](#more-in-perform), as on every screen.
 
 Each dial has one plain word or two under its name (see [the named
 controls](#the-named-controls)), and while you hold one, the line above them
@@ -67,25 +66,25 @@ names the knobs it moves, or says what Wander is doing. Both keep their room
 whether they say anything or not, so nothing moves as you turn a dial or a
 measurement lands. The smallest screens have no room for the line above: a
 phone held upright under 540 pixels tall, or under 600 with the keys up, and
-one on its side under 660 pixels wide. There the knobs are under **under the
-hood**, and a finger held on a dial opens [its figure](#ask-what-it-does),
-which says what it turns.
+one on its side under 660 pixels wide. There the knobs are in [How it
+works](#how-it-works), and a finger held on a dial opens [its
+figure](#ask-what-it-does), which says what it turns.
 
 On a phone held upright with the keys down, the line over the controls
 says how many reach the patch, what it is listening to, and to turn an
 amber one to ask for it. On one from 600 to 759 pixels tall (an iPhone
 SE's 667, or a larger phone with Safari's bars) it stays, and the sound's
 blurb gives the well its room; the dials are a little smaller,
-and the well keeps what is left: at 375 × 667, 100 pixels with the first
-steps' pill up (a face 66 pixels tall) and 156 once it has gone (106).
+and the well keeps what is left: at 375 × 667, 188 pixels with the first
+steps' pill up (a face 118 pixels tall) and 244 once it has gone (162).
 
 A browser's own bars can leave less: Safari's leave an iPhone SE 547 pixels.
-On a phone held upright under 600 pixels tall the well keeps 80, and the line
-over the controls is for a screen reader only. With the keys down all of
-Perform is on the screen once the first steps' pill has gone, and from 620
-pixels tall before it has. What doesn't fit while the pill is up, or with the
-keys up, scrolls, and the pads stay at the foot of what is shown. A phone 320
-pixels wide and 568 tall scrolls with the pill gone and the keys down too.
+On a phone held upright under 600 pixels tall the well keeps 80 or more, and the
+line over the controls is for a screen reader only. With the keys down all of
+Perform is on the screen from 320 × 568. What doesn't fit on a smaller one, or
+with the keys up on the smallest, scrolls, and the pads stay at the foot of what
+is shown; so it does while the XY pad or How it works is open under 600 pixels
+tall with the first steps' pill up, for they are given room to use.
 
 With the keys up, and on a phone on its side, the line that counts the
 controls goes: a control being measured says *listening…* under its own name,
@@ -93,11 +92,11 @@ and an amber one reads *ask for it*.
 
 On a phone on its side the well is on the left and the dials four across on
 the right; with the keys up the well gives its room to them, and they stand
-in one row. Under 660 pixels wide they stand in one row across the screen with
-the keys down too: the well is beside the tabs, in the name's place, and the
-switch to the offer among the pads. The keys come up with the round button that has a keybed on
+in one row, larger. Under 660 pixels wide they stand in one row across the screen with
+the keys down too: the well is over them, as wide as the screen, in the name's
+place, and the switch to the offer among the pads. The keys come up with the round button that has a keybed on
 it; held upright, while they are up, a phone shorter than 800 px gives the
-name and the well's room to the controls (a taller one keeps the well, which
+name and the well's room to the controls, whose dials are larger from 600 px (a taller one keeps the well, which
 under 900 px has the name's room too), and they come back when the keys go.
 With **⇕ TALL** keys the well goes on every phone held upright, and the keys are
 as tall as leaves the pads in reach, with the dials smaller; under 640 px tall
@@ -109,10 +108,8 @@ On the left, the sound:
 
 - **The head.** Its family and *in hand* (*BASS · IN HAND*; the family only
   for a sound opened from the library and not edited since: a bred or edited
-  sound has none, so it reads *IN HAND*), its name, large, with **share**
-  beside it, and its blurb where it has one. Share opens **Download a
-  picture** on *the sound’s card*: its face, its name and its patch in one
-  picture.
+  sound has none, so it reads *IN HAND*), its name, large, and its blurb where
+  it has one.
 - **The well.** The sound’s [face](../faces.md), large, standing on a floor
   that reflects it, as stage mode draws it. The face is the sound as it was
   last rendered, so turning a control doesn’t change it; keeping or taking
@@ -123,16 +120,14 @@ On the left, the sound:
   in amber, with the switch from **Yours** to **Offer** under the two (see
   [your sound and the offer](#your-sound-and-the-offer)), and each face answers
   what you hear of its own sound; a click on the offer’s face plays nothing, since
-  an offer is heard with the switch or by holding <kbd>B</kbd>. In its corner: **XY** (see
-  [the XY pad](#the-xy-pad)) and **⇧F** for [stage mode](#stage-mode); in
-  the top left (on a phone, under those two buttons where the well is short),
-  while something sounds, a small trace of it.
+  an offer is heard with the switch or by holding <kbd>B</kbd>. In the top left,
+  while something sounds, a small trace of it. [The XY pad](#the-xy-pad) and
+  [How it works](#how-it-works) open in the well too, each with **×** in that
+  corner.
 
 On the right, what you turn:
 
-- **CONTROLS**, with **ARRANGE** (see [the palette](#the-palette)) and
-  **HOW IT WORKS** (see [How it works](#how-it-works)), then a status line
-  saying what Perform is doing with the sound: *4 of 6 controls reach this
+- **A status line**, saying what Perform is doing with the sound: *4 of 6 controls reach this
   patch* once it is measured; *listening…* while a sound you haven't played
   is measured behind controls that already turn, naming the ones still
   waiting for it (*listening to Motion, Body…*), with the count once the
@@ -161,15 +156,6 @@ On the right, what you turn:
   (*cutoff · resonance +2*), with *vel* after them where velocity plays that
   dial. While you hold Wander it says [what Wander is doing](#wander). With
   two dials held it is about the last one you took, until you let that one go.
-- **UNDER THE HOOD.** The patch’s own knobs the controls and Wander are
-  turning right now, each a bar with its value, whole, in its own units. Each
-  value has the room of the longest its knob can show, so no bar moves as
-  you turn a control. Each knob is named with its module, numbered where the
-  patch has two of a kind (*LFO 1 rate*, *LFO 2 rate*). When there are more rows than its room shows, its heading
-  says how many are in sight (*3 of 9*) and the edge that cuts them fades;
-  scroll it for the rest. Its room stays the same whatever it lists, so the
-  pads never move when it fills. On a sound whose controls turn none of its
-  knobs, it says so: *None of the controls turns a knob on this sound.*
 - **[The pads](#the-pads):** one row. At its right the main button, which
   says what it does now (**Offer**, **Growing…** or **Take it**), with **Pass**
   beside it while there is an offer; at its left **Back** and **Keep**, once
@@ -179,9 +165,26 @@ On the right, what you turn:
 numbers behind each control to its tooltip: purity, reach in σ, the measured
 halves, and the knob gains.
 
+### More in Perform
+
+**⋯**, at the end of the header, holds what you do now and then. In Perform it
+has five more rows, between **Find or do anything** and **The model view**:
+
+| Row | What it does |
+|---|---|
+| **Share** | Opens **Download a picture** on *the sound’s card*: its face, its name and its patch in one picture |
+| **XY pad** | Puts [two controls under one finger](#the-xy-pad), in the well |
+| **Arrange your controls** | Opens [the palette](#the-palette), and [what velocity plays](#what-velocity-plays) |
+| **How it works** | Says what each control does to this sound, with [the knobs under the hood](#under-the-hood), in the well |
+| **Stage mode** | Puts the sound on [the whole screen](#stage-mode) (<kbd>⇧F</kbd>) |
+
+Each opens what it names and never closes it: **×** or <kbd>Esc</kbd> does.
+Where a phone's keys have taken the well's room, **XY pad** and **How it works**
+put the keys down first. The five are in [⌘K’s list](#in-k) as well.
+
 ### What velocity plays
 
-**ARRANGE** has a row, **Velocity plays**: what your playing velocity drives,
+**Arrange your controls**, in **⋯**, has a row, **Velocity plays**: what your playing velocity drives,
 *loudness only* or one of the named controls that turns both ways on this
 sound (*bright: soft dark, hard bright*), with **depth**, a slider for how far
 it reaches, and a note naming the knobs velocity moves. The control it plays
@@ -262,7 +265,7 @@ turns the right way once it settles.
 
 ### The palette
 
-The six are a start. **ARRANGE** opens the palette: all eighteen controls the
+The six are a start. **Arrange your controls**, in **⋯**, opens the palette: all eighteen controls the
 instrument can measure, in six families, with the ones on your panel at the
 top.
 
@@ -634,15 +637,31 @@ turning a control doesn’t redraw it.
 ## How it works
 
 To see what one control does to this sound, [ask it](#ask-what-it-does).
-**HOW IT WORKS**, in CONTROLS’ head, opens in the well over the dimmed face,
-on the control you last touched, with every control on the panel a tap away;
-the controls stay in reach beside it. **×**, <kbd>Esc</kbd> or HOW IT WORKS
-again puts the face back. For each, it says what you hear it do
+**How it works**, in **⋯**, opens in the well over the dimmed face, on the
+control you last touched, with every control on the panel a tap away; the
+controls stay in reach beside it, and turning one brings its words up.
+**×** or <kbd>Esc</kbd> puts the face back. For each, it says what you hear it do
 (*A soft attack and few harmonics.*), what it listens to, and what it does on
 this sound, from its measurement: the knobs it turns (*On this sound it turns
 amp attack and filter cutoff.*), that nothing here turns it, or that it hasn’t
-been measured yet. Under that, the rest of this page in short: the amber dot,
-half-closed controls, search controls, and WANDER.
+been measured yet.
+
+### Under the hood
+
+Below those words, **UNDER THE HOOD** lists the patch’s own knobs the controls
+and Wander are turning right now, each a bar with its value, whole, in its own
+units, moving as you turn a control. Each value has the room of the longest its
+knob can show, so no bar shifts as it changes. Each knob is named with its
+module, numbered where the patch has two of a kind (*LFO 1 rate*, *LFO 2 rate*).
+Click one to open its module in [Patch](./play.md), pulsing where it is. On a
+sound whose controls turn none of its knobs, it says so: *None of the controls
+turns a knob on this sound.*
+
+It all scrolls as one. Once you have scrolled down to the knobs, they stay where
+they are as you go from control to control, however long the words above them.
+
+Last, the rest of this page in short: the amber dot, half-closed controls,
+search controls, and WANDER.
 
 ## Opening the circuit
 
@@ -658,14 +677,11 @@ Velocity's part belongs to the note, so Keep leaves it out.
 It works the other way too: a knob you turn in Patch is the kept value from
 that moment, Perform plays from it, and Back glides home to it.
 
-Click a knob under **UNDER THE HOOD** to open its module in [Patch](./play.md),
-pulsing where it is.
-
 ## The XY pad
 
-**XY**, in the well’s corner, puts two named controls under one finger: the
+**XY pad**, in **⋯**, puts two named controls under one finger: the
 well becomes the pad, with the face dimmed behind it, the axis drop-downs
-along its top and each control’s end words at its edges. **XY** again, or
+along its top and each control’s end words at its edges. **×**, or
 <kbd>Esc</kbd>, puts the face back. It starts as BRIGHT across and
 MOTION up, and either axis can be any control on the panel.
 
@@ -701,21 +717,15 @@ On a touch tablet where it is narrower than 130 (one held upright, or a small
 one on its side), they run to the left, under your sound's floor. On a phone it
 shows only what changed, on one line: where it grew from and how to hear it
 are in its tooltip, with a mouse, and are read by a screen reader. Its words
-end above the switch. On a phone narrower than about 370 pixels, or 740 on
-its side, an aimed offer's label is the aim alone (**GRITTIER**).
+end above the switch.
 
 On a phone your sound's face keeps its height and its floor when an offer
 lands: it is drawn no larger alone than it can be beside one, and makes room
-for it. The two stand left of the well's
-corner, or under it where the well is 240 pixels tall or more, so the offer's
-label is never under **XY**, and the switch has the well's foot to itself. In a
-well under 120 pixels tall (a phone held upright shorter than 760 pixels,
-with the first steps' pill up) the offer's face and its label stand alone, the switch
-stands beside the corner's buttons, and what
+for it, and the switch has the well's foot to itself. In a
+well under 120 pixels tall the offer's face and its label stand alone, and what
 changed is read by a screen reader only. With a phone's keys up and no well to
 stand in, the switch is among the pads: on the line above them, or between
-**Keep** and **Pass** on a phone on its side. On a tablet the two faces stand under the corner
-while there is an offer.
+**Keep** and **Pass** on a phone on its side.
 
 **The switch** is under the two faces, and is there only while there is an
 offer. **Yours** is at its left, **Offer** at its right, and a thumb between
@@ -882,7 +892,7 @@ sound your keys still play, dimmed, until the new one lands.
 
 ## Stage mode
 
-In Perform, <kbd>⇧F</kbd>, or **⇧F** in the well’s corner, puts the sound
+In Perform, <kbd>⇧F</kbd>, or **Stage mode** in **⋯**, puts the sound
 you’re playing on the whole screen, for a gig or a stream: the wordmark and
 the model’s lamp at the top left, × at the top right, its name and *family ·
 in hand* at the bottom left (the family only where it has one), the keys along
@@ -920,10 +930,10 @@ PLACE: the pads and the buttons, each with its key. *Offer: grow a variant
 of this sound* (<kbd>N</kbd>), *Take the offer* (<kbd>⇧↵</kbd>), *Pass on the
 offer*, and once the sound has moved *Keep: make the sound home*
 (<kbd>↵</kbd>) and *Back: glide back to the last sound you kept*
-(<kbd>⇧⌫</kbd>); *Freeze Wander*, *Arrange your controls*, *How it works*,
-*XY pad: two controls under one finger*, *Stage mode* (<kbd>⇧F</kbd>),
-*Share this sound as a picture*, and *What does BRIGHT do?* while BRIGHT is
-on the panel.
+(<kbd>⇧⌫</kbd>); *Freeze Wander*, the five rows of [**⋯**](#more-in-perform)
+in its order (*Share this sound as a picture*, *XY pad: two controls under one
+finger*, *Arrange your controls*, *How it works*, *Stage mode*, <kbd>⇧F</kbd>),
+and *What does BRIGHT do?* while BRIGHT is on the panel.
 
 ## Before you have taught it anything
 

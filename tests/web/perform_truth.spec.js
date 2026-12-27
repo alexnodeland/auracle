@@ -42,7 +42,7 @@
 // What PERFORM asks the engine for is read through the tap too.
 const fs = require("fs");
 const path = require("path");
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 const { blendOf, saysOf } = require("./offer_page");
 
 // PERFORM's requests to the engine (worker.js's perform_* types): what a
@@ -215,7 +215,7 @@ test("a control says listening… only while its sound is being measured, and it
   // A measurement asked for that the engine has not begun: a control placed
   // while another job has it.
   await app.stall({ type: "perform_wire" });
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await page.locator('.pp-row:not(.on)[data-index="16"] .pp-place').click();
   const bite = page.locator('.pf-knob[data-index="16"]');
   await expect(bite).toHaveClass(/\bpending\b/);
@@ -253,7 +253,7 @@ test("first steps name a control that turns on this patch, and speak alone", asy
 test("choosing an XY axis gives the note keys back", async ({ page, app }) => {
   await boot(page, app);
   await app.openOnPerform("Glass Pad", { reach: false });
-  await page.locator(".pf-xy-btn").click();
+  await more(page, "XY pad");
   const ysel = page.locator(".pf-xy-head select").nth(1);
   // As a click does: the select has focus when the choice is made.
   await ysel.focus();

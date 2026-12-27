@@ -41,6 +41,8 @@ export const MODULES = {
   "apps/web/deck.js": ["perform_", "text_fits", "phone_fits", "shell_phone"],
   // PERFORM's row of buttons.
   "apps/web/row.js": ["perform_", "pad_keys", "phone_fits", "raised_buttons", "toasts_keep_clear"],
+  // PERFORM's How it works, and the live list under the hood.
+  "apps/web/how.js": ["perform_", "phone_fits", "model_view_esc"],
   "apps/web/patch.js": ["patch_"],
   // Where a cable runs as a plate moves and as the patch changes, and what a
   // modulation cable says.
