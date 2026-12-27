@@ -687,8 +687,8 @@ export function createPerform(host) {
         const dotSays = `The amber dot is where this sound measures on ${w.name}, compared with the sounds in your session.`;
         where.querySelector("title").textContent = dotSays;
         // A sentence a player can read, not the measurement: addresses,
-        // purity and σ are the engineer's, and live in the docs and the
-        // under-the-hood strip, not on the knob.
+        // purity and σ are the engineer's, and live in the docs and in the
+        // list under the hood, not on the knob.
         const toward = halfLo ? ` It only turns toward ${w.high} on this patch.` : halfHi ? ` It only turns toward ${w.low} on this patch.` : "";
         k.wrap.title = search
           ? `${w.name}: nothing in this patch makes it ${w.high} without changing something else. Turn it and it grows a variant that can.`
@@ -3376,10 +3376,7 @@ export function createPerform(host) {
   function renderOffer(msg, how) {
     offerCard.innerHTML = "";
     const aim = state.offer && state.offer.aim;
-    // Where its column is narrow an aimed offer's is the aim word alone on the
-    // screen (style.css), whole to a screen reader.
-    const lab = el("div", "pf-offer-label mono", aim ? "" : "Offer");
-    if (aim) lab.append(el("span", "pf-offer-lead", "Offer · "), aim.word);
+    const lab = el("div", "pf-offer-label mono", aim ? `Offer · ${aim.word}` : "Offer");
     const body = el("div", "pf-offer-body");
     const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
     if (msg) body.textContent = msg;
@@ -3505,15 +3502,16 @@ export function createPerform(host) {
   }
   // One sheet at a time: on a phone it stands where the header's do.
   onSheet((sheet) => sheet && closePalette(false));
-  // Over the deck it arranges, as wide as it needs, and no further to the right
-  // than the deck goes, so its Close is clear of the screen's edge; on a narrow
-  // screen, a sheet along the bottom (style.css).
+  // Over the deck it arranges, as wide as it needs, no further to the right than
+  // the deck goes, so its Close is clear of the screen's edge, and whole in the
+  // window however low the deck stands; on a narrow screen, a sheet along the
+  // bottom (style.css).
   function placePalette() {
     if (!palOpen()) return;
     const r = deck.getBoundingClientRect();
     if (!r.width) return;
     pal.style.left = `${Math.round(Math.max(0, Math.min(r.left, r.right - pal.offsetWidth)))}px`;
-    pal.style.top = `${Math.round(r.top)}px`;
+    pal.style.top = `${Math.round(Math.max(0, Math.min(r.top, innerHeight - pal.offsetHeight - 8)))}px`;
   }
   window.addEventListener("resize", placePalette);
   // PERFORM's view scrolls on a short screen: the palette stays over the deck.

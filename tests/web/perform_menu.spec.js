@@ -77,7 +77,7 @@ for (const { size, use, tall, keys } of [
       for (const row of ROWS) {
         const { up, leave } = OPENS[row];
         await more(page, row);
-        await expect(up(page), `${row}: up`).toBeVisible();
+        await expect(up(page), `${row}: up, and all of it in the window`).toBeInViewport({ ratio: 0.99 });
         await leave(page);
         await expect(up(page), `${row}: gone`).toBeHidden();
         await expect(well(page)).toHaveAttribute("data-mode", "face");

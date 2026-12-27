@@ -75,10 +75,12 @@ const GROUPS = Object.entries(SCREENS).map(([what, { use, sizes }]) => {
   return { what, use, phone, all, places: all.flatMap((size) => (phone ? ["down", "up"] : ["there"]).map((keys) => [...size, keys])) };
 });
 
-/** The window this size, its keys so, with the row where it will stand. */
+/** The window this size, its keys so, with the row where it will stand: drawn
+ *  once, since the switch goes to its place in the frame (`standSwitch`). */
 async function stand(page, [width, height, keys]) {
   await page.setViewportSize({ width, height });
   if (keys !== "there") await setKeys(page, keys);
+  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
 }
 /** Whether ⇕ TALL has room there: not on a phone's side, nor under 640 px; and
  *  what it says of it. */
@@ -227,7 +229,7 @@ test("a button that goes from under the keyboard leaves it on the row, where Ent
   const main = page.locator(".pf-main");
   await turn(page);
   // On a short phone with the pill up, whose screen scrolls: it stays put.
-  await stand(page, [375, 547, "down"]);
+  await stand(page, [320, 501, "down"]);
   const scrolled = () => page.evaluate(() => { const v = document.querySelector("#view-perform"); return [v.scrollTop, v.scrollHeight > v.clientHeight]; });
   const on = (q) => page.locator(q).evaluate((b) => b.focus({ preventScroll: true }));
   await on(".pf-back");

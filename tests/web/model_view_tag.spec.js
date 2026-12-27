@@ -424,8 +424,8 @@ test.describe("a phone, 402 × 725, the view held up as the page moves", () => {
   });
 });
 
-test.describe("a low window, 1000 × 440", () => {
-  test.use(screen({ width: 1000, height: 440 }));
+test.describe("a low window, 1000 × 400", () => {
+  test.use(screen({ width: 1000, height: 400 }));
 
   /** PERFORM, the first steps as `guide` has them, with ⚡ running
    *  (held from the engine): its words and its Stop fill the header, where the

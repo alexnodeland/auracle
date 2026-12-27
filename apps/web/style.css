@@ -5515,8 +5515,8 @@ input[type="range"]::-moz-range-thumb {
 /* ===================== PERFORM ===================== */
 /* To the specimen (Plan-008 C1, `a-perform-doors.png`): the sound on the
    left (its family, its name, its blurb, and the well holding its face),
-   what you turn on the right (CONTROLS, the dials and the line over them,
-   the hood strip and the pad row). Built by perform.js; nothing here opens a modal. */
+   what you turn on the right (the dials and the line over them, and the pad
+   row). Built by perform.js; nothing here opens a modal. */
 .view.perform {
   overflow-y: auto;
   padding: var(--s5) var(--s5) var(--s4);
@@ -5547,12 +5547,12 @@ input[type="range"]::-moz-range-thumb {
   min-height: 0;
 }
 /* On a tablet held upright, and in a window as narrow, the column's parts
-   stand closer: the hood has 14 to 16 px more (701 x 900). */
+   stand closer. */
 @media (min-width: 701px) and (max-width: 1180px) {
   .pf-right { gap: var(--s3); }
 }
-/* The head: the family and "in hand", the name at the display size with share,
-   and the blurb. Each line keeps its height, so the well under it never moves
+/* The head: the family and "in hand", the name at the display size, and the
+   blurb. Each line keeps its height, so the well under it never moves
    from one sound to the next. */
 .pf-head { display: grid; gap: var(--s2); min-width: 0; }
 .pf-cap {
@@ -5732,30 +5732,29 @@ input[type="range"]::-moz-range-thumb {
   .pf-deck { --dial: clamp(40px, 7dvh, 58px); row-gap: var(--s2); }
   body.keys-open .view.perform .pf-deck { --dial: clamp(44px, 8dvh, 58px); }
 }
-@media (max-width: 700px) and (min-height: 680px) and (max-height: 799px) { body.keys-open .view.perform .pf-deck { --dial: clamp(54px, 8.4dvh, 66px); } } /* no well there */
+@media (max-width: 700px) and (min-height: 680px) and (max-height: 799px) { body.keys-open .view.perform .pf-deck { --dial: clamp(54px, 11.2dvh, min(20vw, 80px)); } } /* no well there */
 /* The last word clear of the pads (with a phone's keys up the switch's room is
    between them), and the model's two lines on a phone's side. */
 @media (max-width: 700px) and (min-height: 600px), (max-height: 500px) and (max-width: 999px) { body:not(.keys-open) .pf-deck { margin-bottom: var(--s1); } }
 @media (max-width: 700px) and (min-height: 501px) and (max-height: 679px) {
   .pf-deck { row-gap: var(--s1); }
-  body.keys-open .view.perform .pf-deck { --dial: clamp(32px, calc(40dvh - 216px), 54px); row-gap: 2px; }
+  body.keys-open .view.perform .pf-deck { --dial: clamp(32px, calc(40dvh - 196px), 66px); row-gap: 2px; }
 }
 /* On its side, and there one row of them all with the keys up. */
 @media (max-height: 500px) and (max-width: 999px) {
   .pf-deck { --dial: clamp(34px, calc(50dvh - 131px), 52px); row-gap: var(--s1); }
-  body.keys-open .pf-deck { --dial: clamp(40px, calc(50dvh - 126px), 46px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); }
+  body.keys-open .pf-deck { --dial: clamp(40px, calc(50dvh - 112px), 60px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); }
 }
-/* With a phone's keys up they take the column's height. What is over goes
-   above them, the line keeping close to the dials it names, and between their
-   rows: none under them, where the switch's room is already empty. */
+/* With a phone's keys up they take the column's height. A third of what is over
+   goes above them, the line keeping close to the dials it names, and the rest
+   between their rows: none under them, where the switch's room is already empty. */
 @media (max-width: 700px) and (min-height: 501px), (max-height: 500px) and (max-width: 999px) {
   body.keys-open .pf-moves { flex: 1 0 16px; }
-  body.keys-open .pf-deck { flex: 1 0 auto; align-content: space-between; }
+  body.keys-open .pf-deck { flex: 2 0 auto; align-content: space-between; }
 }
 /* Two lines of a word in each of five columns, out of the dials' own height
-   where a small phone's keys leave no more: most with the keys TALL. */
-@media (max-width: 700px) and (min-height: 501px) and (max-height: 679px) { body.keys-open .many { --less: 9px; } }
-@media (max-width: 700px) and (min-height: 501px) and (max-height: 799px) { body.keys-open .bigkeys .many { --less: 12px; } }
+   where a phone's keys leave no more. */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 799px) { body.keys-open .many { --less: 12px; } }
 .pf-knob {
   position: relative;
   display: flex;
@@ -7873,8 +7872,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    One column, read from the top, and the level scrolls where it runs past
    the screen; nothing is cut and nothing scrolls sideways. */
 @media (max-width: 700px) and (min-height: 501px) {
-  /* PERFORM: the sound (its name and its well), then what you turn, the
-     hood and the pads, clear of the guide pill at the bottom. */
+  /* PERFORM: the sound (its name and its well), then what you turn and the
+     pads, clear of the guide pill at the bottom. */
   .view.perform { padding: var(--s3) var(--s3) calc(var(--s7) + var(--s5)); }
   .pf-grid { flex: none; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
   .pf-left { grid-template-rows: auto auto; }
@@ -8169,7 +8168,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 
 /* EVOLVE's rule for the pair: on one line where it fits, else two lines of a
    length, never a word or two stood alone (#134). */
-.duel-rule { text-wrap: balance; }
+.duel-rule, .pf-how-hear { text-wrap: balance; }
 /* On a phone, a line of status or guidance that takes two lines takes two
    of a length too. */
 @media (max-width: 999px) {
@@ -8201,9 +8200,9 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
 /* ---- a phone, stationary (#134, the second pass) ----
    As a native app's screens are: the page never moves under a finger. No
    level scrolls (each lays out to its screen, with the keys' drawer open or
-   closed, and folds what does not fit behind a pane's tab: PERFORM's and
-   LEARNING's `.lv-panes`); a list in a sheet scrolls as every list does
-   (the bank's, the catalog's, the hood's rows). Nothing a finger holds
+   closed, and folds what does not fit behind a pane's tab: LEARNING's
+   `.lv-panes`); a list in a sheet scrolls as every list does
+   (the bank's, the catalog's, How it works). Nothing a finger holds
    selects text or raises the page's callout and loupe: on iOS a selection
    is UIKit's own gesture, not a DOM event, so only the stylesheet stops it,
    and stopping it on the whole page is what lets a long press reach its
@@ -8257,7 +8256,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    the page out 312 px wide), keeps the level's own scroll rather than
    cutting off what does not fit. PERFORM held upright is from 640 px: with
    the first steps' pill up its parts are taller than a screen under that
-   (at 360 x 612 the well stood over the tabs under it, and with the keys up
+   (at 360 x 612 the well stood over what is under it, and with the keys up
    the pads were cut by the pill's room). */
 @media (max-width: 700px) and (min-width: 340px) and (min-height: 600px), (max-height: 500px) and (min-height: 380px) and (max-width: 999px) {
   .view.on:not(.perform) { overflow: hidden !important; }
@@ -8406,7 +8405,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
    level's cap) goes; with the drawer up, what is for looking at (a well, a
    map, a headline) gives its room to what is for the hands. */
 @media (max-width: 700px) and (min-height: 501px) {
-  /* PERFORM: the name, the well, the tabs, then the controls and pads. */
+  /* PERFORM: the name, the well, then the controls and pads. */
   .view.perform { padding: var(--s2) var(--s3) var(--s2); }
   .pf-grid { gap: var(--s2); }
   .pf-cap { display: none; }
@@ -8607,7 +8606,7 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .app.bigkeys .piano { height: clamp(160px, 32vh, 260px); }
 }
 /* On a phone held upright TALL is as tall as PERFORM leaves over it, its dials
-   drawn smaller: its tabs, the dials, the switch and the buttons, `--pf-over`.
+   drawn smaller: the line over them, the dials, the switch and the buttons, `--pf-over`.
    Under 640 px that is no taller than the keys are, and TALL says so (main.js
    `NO_TALL`). */
 @media (max-width: 700px) and (min-height: 640px) {
@@ -9214,12 +9213,6 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .pf-well .pf-faces, .pf-well.offered .pf-faces { bottom: calc(var(--s7) + var(--s2)); }
   /* Set closer, so an aimed offer's (OFFER · BRIGHTER) keeps to B's column. */
   .pf-offer-label, .pf-ghost-label { letter-spacing: 0.02em; }
-  /* In a column too narrow for that it ran over the sound's own face, amber on
-     green (by 25 px at 320 x 568, by 53 at 568 x 320): the aim's word stands alone
-     there, over the face it is of. */
-  @container pf-offer (max-width: 89px) {
-    .pf-offer-lead, .pf-ghost-lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  }
   @container pf-well (max-height: 239px) {
     .pf-well .pf-faces, .pf-well.offered .pf-faces { top: var(--s3); }
   }

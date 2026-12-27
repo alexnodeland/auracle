@@ -33,8 +33,7 @@
 //   B's label is one line, clear of the switch, inside the well and off
 //   the sound's own face, in every word an offer can be aimed by (*B · more
 //   restless* took two, over B's face; *Offer · more restless* ran 25 px over
-//   the sound's at 320 × 568), and in a narrow column the aim's word stands
-//   alone, the whole for a screen reader. *Offer* stands over the face it
+//   the sound's at 320 × 568). *Offer* stands over the face it
 //   names, its middle within 2 px of the face's and clear above it, at every
 //   size, the pill up and gone (at 320 × 568 it stood 20 px to the left,
 //   between the two faces). On a tablet and a desk B says all its words, what
@@ -69,8 +68,7 @@
 // What it does not claim: that the sound's face holds still sideways when
 // B fills (it makes room), or, on a tablet or a desk, up and down (in a well
 // under 486 px wide the two stand two lines higher); B's second line on a
-// phone's screen (a screen reader reads it); at 568 × 320 the two longest aims,
-// which reach the sound's face by up to 13 px; or the synced
+// phone's screen (a screen reader reads it); or the synced
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed, more } = require("./fixtures");
@@ -79,9 +77,9 @@ const { SCREENS } = require("./screens");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
-  { width: 375, height: 547, touch: PHONE, phone: true, says: [] },
-  { width: 375, height: 667, touch: PHONE, phone: true, says: [] },
-  { width: 390, height: 664, touch: PHONE, phone: true, says: [] },
+  { width: 375, height: 547, touch: PHONE, phone: true, says: ["what"] },
+  { width: 375, height: 667, touch: PHONE, phone: true, says: ["what"] },
+  { width: 390, height: 664, touch: PHONE, phone: true, says: ["what"] },
   { width: 402, height: 725, touch: PHONE, phone: true, says: ["what"] },
   { width: 390, height: 844, touch: PHONE, phone: true, says: ["what"] },
   { width: 667, height: 375, touch: PHONE, phone: true, side: true, says: ["what"] },
@@ -212,7 +210,6 @@ const AIMED_LABELS = async () => {
   const { PALETTE } = await import("/words.js");
   const label = document.querySelector(".pf-offer-label");
   const said = [...label.childNodes];
-  const lead = Object.assign(document.createElement("span"), { className: "pf-offer-lead", textContent: "Offer · " });
   const face = document.querySelector(".pf-faces > .pf-face :is(canvas, img)");
   // As `object-fit: contain` shows it: whole, and in the middle of its box.
   const box = face.getBoundingClientRect(), [w, h] = [face.naturalWidth || face.width, face.naturalHeight || face.height];
@@ -232,10 +229,9 @@ const AIMED_LABELS = async () => {
   const well = document.querySelector(".pf-well").getBoundingClientRect();
   const ctls = [...document.querySelectorAll(".pf-blend-slot")].map((e) => e.getBoundingClientRect());
   const out = PALETTE.flatMap((c) => c.aim).flatMap((word) => {
-    label.replaceChildren(lead, word);
+    label.textContent = `Offer · ${word}`;
     const words = document.createRange();
     words.selectNodeContents(label);
-    if (getComputedStyle(lead).position === "absolute") words.selectNodeContents(label.lastChild);
     const r = words.getBoundingClientRect();
     return [
       ...(new Set([...words.getClientRects()].map((l) => Math.round(l.top))).size > 1 ? [`${word}: two lines`] : []),
@@ -378,7 +374,7 @@ for (const { of, touch, sizes } of [
         await page.setViewportSize({ width, height });
         for (const row of await rows.all()) {
           await row.scrollIntoViewIfNeeded();
-          await expect(row, `at ${width} × ${height}`).toBeInViewport({ ratio: 1 });
+          await expect(row, `at ${width} × ${height}`).toBeInViewport({ ratio: 0.98 }); // half a pixel over the scroll's edge is whole
         }
         expect(await page.evaluate(WHOLE), `what is cut under the hood at ${width} × ${height}`).toEqual([]);
       }
@@ -480,15 +476,14 @@ for (const [what, use, sizes] of LABELLED) {
 test.describe("an aimed offer's label on a phone", () => {
   test.use({ viewport: { width: 1280, height: 800 }, ...PHONE });
 
-  test("an aimed offer's label is one line, clear of your sound's face, and read whole where a narrow column shows the aim alone", async ({ page, app }) => {
+  test("an aimed offer's label is one line, whole, and clear of your sound's face", async ({ page, app }) => {
     await holdOffers(page, app);
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
     await app.openOnPerform("Glass Pad");
     await landOffer(page, app, "Choirboy", { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8 });
     await expect(page.locator(".pf-offer-label")).toHaveText("Offer · grittier");
-    for (const [width, height, lead] of [[402, 725, "static"], [375, 547, "static"], [360, 640, "absolute"], [320, 568, "absolute"], [874, 330, "static"], [667, 331, "absolute"]]) {
+    for (const [width, height] of [[402, 725], [375, 547], [360, 640], [320, 568], [874, 330], [667, 331], [568, 320]]) {
       await page.setViewportSize({ width, height });
-      await expect(page.locator(".pf-offer-lead"), `its first word at ${width} × ${height}`).toHaveCSS("position", lead);
       await expect.poll(() => page.evaluate(AIMED_LABELS), `an aimed offer's label at ${width} × ${height}`).toEqual([]);
     }
   });
