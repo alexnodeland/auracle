@@ -204,7 +204,7 @@ for (const [width, height] of [[320, 568], [568, 320]]) {
       }
     });
 
-    test(`with the keys up at ${width} × ${height} XY pad and How it works put them down and come into sight`, async ({ page, app }) => {
+    test(`with the keys up at ${width} × ${height} XY pad and How it works put them down and come into sight, a dial still in reach`, async ({ page, app }) => {
       await open(page, app);
       for (const row of ["XY pad", "How it works"]) {
         await setKeys(page, "up");
@@ -212,6 +212,8 @@ for (const [width, height] of [[320, 568], [568, 320]]) {
         await more(page, row);
         await expect(OPENS[row].up(page)).toBeInViewport();
         await expect(page.locator("#keys-toggle")).toHaveAttribute("aria-expanded", "false");
+        // On its side the dials are under the buttons then: PERFORM scrolls them up.
+        await page.getByRole("slider", { name: "Bright", exact: true }).tap({ trial: true });
         await leaveWell(page);
       }
     });

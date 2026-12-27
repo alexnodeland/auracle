@@ -16,9 +16,11 @@ const SMALL = () => {
   const panel = (e) => { let p = e.parentElement; while (p && !["fixed", "absolute"].includes(getComputedStyle(p).position)) p = p.parentElement; return p; };
   /** Whether what it stands in is scrolled past part of it, or, in How it works,
    *  part of it is under the head that stays at the top there (as tall as its
-   *  `scroll-padding`): it is to be scrolled to first, and looked at there. */
+   *  `scroll-padding`), or past the edge of its row of names, which slides: it
+   *  is to be scrolled to first, and looked at there. */
   const scrolledPast = (e) => {
-    const r = e.getBoundingClientRect();
+    const r = e.getBoundingClientRect(), row = e.closest(".pf-how-list")?.getBoundingClientRect();
+    if (row && (r.left < row.left - 0.5 || r.right > row.right + 0.5)) return true;
     for (let p = e.parentElement; p; p = p.parentElement) {
       if (p.scrollHeight <= p.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
       const q = p.getBoundingClientRect();

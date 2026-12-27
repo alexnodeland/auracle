@@ -903,7 +903,7 @@ grown before it has learned your taste
 
 The first is in Wander’s tooltip, and in the line above the dials while you
 hold it; the second is in [How it works](#how-it-works), in the tooltip of what
-an offer changed. Once the model has
+an offer changed, and a screen reader reads it with the offer. Once the model has
 been fitted, the first loses *, no taste yet*, and the second reads *grown
 toward your taste*.
 

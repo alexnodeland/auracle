@@ -5541,6 +5541,7 @@ input[type="range"]::-moz-range-thumb {
   .pf-grid, .pf-right { gap: var(--s1); }
   .pf-grid > .pf-well { --band: 0px; flex-basis: 48px; }
   .pf-grid > .pf-well:not([data-mode="face"]) { flex-basis: min(220px, 100cqh - 52px); }
+  .pf-well:not([data-mode="face"]) + .pf-right > .pf-pads { box-shadow: 0 0 0 var(--s2) var(--rack); } /* up to it: the dials are scrolled to there */
   .pf-pads { --switch: here; }
 }
 @media (max-height: 500px) and (max-width: 999px) {
@@ -6039,8 +6040,7 @@ body.model-view .pf-knob.leaning .pf-k-leanw { display: block; }
   /* Closer on a narrow phone: six names are whole at 375 px, clear of the ×'s
      own finger room, with their letters up to 5 % wider, as Linux sets them. */
   @container pf-well (max-width: 370px) {
-    .pf-how-list { gap: 2px; margin-left: calc(-1 * var(--s1) - 3px); }
-    .pf-how-list > .btn.text { padding: 0 3px; }
+    .pf-how-list { gap: 0; }
   }
 }
 .pf-how-one { color: var(--silk); margin-bottom: var(--s4); }
