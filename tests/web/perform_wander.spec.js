@@ -117,7 +117,8 @@ test("Wander's tooltip and how it works say a tap freezes it", async ({ page, ap
  *  it with every knob it was sent moved. */
 async function walking(page, app) {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-  await app.openOnPerform("Glass Pad");
+  await app.level("perform");
+  await app.reached();
   await app.liveUp();
   await app.stall({ type: "perform_drift" });
   const wander = page.locator(".pf-deck .pf-wander");

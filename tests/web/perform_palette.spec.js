@@ -150,7 +150,7 @@ test("the palette places, hides and orders up to eight controls, and the panel c
 
 test("Wander comes off the panel in Arrange, still, stays off through a reload, and goes back on", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-  await app.openOnPerform("Glass Pad");
+  await app.level("perform");
   const wander = page.locator(".pf-deck .pf-wander"), dials = page.locator(".pf-deck .pf-knob");
   await wander.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
