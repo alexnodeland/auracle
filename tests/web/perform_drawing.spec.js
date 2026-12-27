@@ -31,7 +31,7 @@
 // being checked again is said to nobody: the dials play meanwhile.
 //
 // The drawing is measured by its pixels, not by its box: the picture is larger
-// than what is drawn in it, with room for its glow and its reflection.
+// than what is drawn in it, with room for its glow.
 const { test, expect, PERFORM_SEED, bankTab, setKeys, more, leaveWell } = require("./fixtures");
 const { holdOffers, answerOffers, landOffer, BOXES, atRest } = require("./offer_page");
 const { SCREENS } = require("./screens");

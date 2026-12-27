@@ -111,9 +111,7 @@ $\ell = \operatorname{clamp}(1 + \text{loudness}/30\ \text{dB}, 0, 1)$, and a
 slice with $\ell < 0.25$ draws none (`FACE_LAYER_RANGE_DB`).
 
 Large faces (the share card, a full screen) add the specimen’s glow, a blur
-of 14 to 30 px on the outline, and the floor’s reflection: a line of light
-under the vessel and its outline mirrored in it, faint and fading over a
-third of its height. A slot shows its face drawn once per bank, at the
+of 14 to 30 px on the outline. A slot shows its face drawn once per bank, at the
 screen’s density, as an image.
 
 ## Keys and caching

@@ -63,8 +63,8 @@ panel. What you reach for less often is in [**⋯**](#more-in-perform), as on
 every screen.
 
 Nothing moves as you hold a dial, as **Back** and **Keep** appear, as an offer
-comes or goes, or as a measurement lands: the drawing keeps its size and its
-floor, and every word keeps its room whether it is said or not.
+comes or goes, or as a measurement lands: the drawing keeps its size and stands
+where it stood, and every word keeps its room whether it is said or not.
 
 The drawing takes the room the rest leaves, so it is smaller over a phone's
 keys, and on a small phone the dials are too. A phone on its side has no room
@@ -83,8 +83,7 @@ it, for the pad is given room to play in.
 
 <img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
-- **Your sound.** Its [face](../faces.md), standing on a floor that reflects
-  it, as stage mode draws it. The face is the sound as it was last rendered, so
+- **Your sound.** Its [face](../faces.md), large, as stage mode draws it. The face is the sound as it was last rendered, so
   turning a control doesn’t change it; keeping or taking does. While you play,
   what you hear is drawn over it, and fades when the sound stops ([while you
   play it](../faces.md#while-you-play-it)). Click it to play the phrase, as
@@ -671,7 +670,7 @@ An offer is a second sound in a second set of voices that follows the same
 hands: every note you play is played on both. One switch moves what you hear
 between the two, by a crossfade, never by a jump.
 
-An offer stands beside your sound, its face in amber on the same floor. While
+An offer stands beside your sound, its face in amber on the same line. While
 it grows, the main button says *Growing…* and your sound stays where it is; as
 the offer lands, your sound makes room for it, once, as tall as it was, and
 nothing else moves. There are no words beside the two. What the offer changed is
@@ -850,7 +849,7 @@ In Perform, <kbd>⇧F</kbd>, or **Stage mode** in **⋯**, puts the sound
 you’re playing on the whole screen, for a gig or a stream: the wordmark and
 the model’s lamp at the top left, × at the top right, its name and *family ·
 in hand* at the bottom left (the family only where it has one), the keys along
-the foot, and its [face](../faces.md), large, standing on a floor that reflects it, and over the
+the foot, and its [face](../faces.md), large, and over the
 face what you hear, drawn in the face’s own bands against the same bank, with
 100 Hz, 1 kHz and 10 kHz marked beside it. The face stands whether or not
 anything sounds; what you play lights the face’s outline and draws its own

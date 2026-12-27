@@ -546,8 +546,8 @@ export function createPerform(host) {
   saidEl.setAttribute("role", "status");
   // The faces of the sound in hand and of B (Plan-005 task 3): the engine's
   // picture of each one's render, drawn by main.js (`host.face`) into a slot
-  // that is always there. In the well, large, with its glow and the floor's
-  // reflection; B's in amber beside it (the model's offer).
+  // that is always there. In the well, large, with its glow; B's in amber
+  // beside it (the model's offer).
   const well = el("div", "pf-well");
   well.setAttribute("role", "group");
   well.setAttribute("aria-label", "The sound in hand");
@@ -3932,7 +3932,7 @@ export function createPerform(host) {
   // As the mock's stage draws it (docs/notes/vision-2026-09/prototype/
   // stage.js, `drawBase` and `frame`), two layers in one box (`stageBox`):
   // - still: the sound in hand's face (`auracle_features::face`, by vessel.js
-  //   `drawVessel`), large, with its glow and the floor's reflection. It is a
+  //   `drawVessel`), large, with its glow. It is a
   //   picture of the sound's render, so it stands whether or not anything
   //   sounds, and is drawn again only when the face, the bank or the size
   //   changes;
@@ -3975,7 +3975,7 @@ export function createPerform(host) {
       pool.addColorStop(1, tint(green, 0));
       g.fillStyle = pool;
       g.fillRect(0, 0, W, H);
-      if (f) drawVessel(g, f.face, f.stats, { box, color: f.color, glow: 30, line: 2.2, reflection: true, dim: 0.92 });
+      if (f) drawVessel(g, f.face, f.stats, { box, color: f.color, glow: 30, line: 2.2, dim: 0.92 });
     }
     // The frequency axis, beside the vessel: where 100 Hz, 1 kHz and 10 kHz
     // sit in the face's bands, so a lit band can be read. Words on the page,

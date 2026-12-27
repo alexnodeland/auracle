@@ -1377,16 +1377,16 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   A slot given a face not here yet is empty.
 - **Large faces** (Plan-008 C1): PERFORM's sound in hand and B, and each
   EVOLVE card, are slots too (`FACE_SIZE` `well`, `wellb`, `evolve`), drawn
-  once per bank at a fixed size with the glow and the floor's reflection
+  once per bank at a fixed size with the glow
   (`FACE_OPTS`, through `drawVessel`) and scaled by the well that holds them
   (`FACE_FLUID`: no fixed size on the slot, the image contained in it), at
   2× at most and in a cache of their own (`faceWellCache`, 24), apart from the
   bank's 400 thumbnails. B's
-  is drawn in the model's amber, smaller, on the same floor line as the held
+  is drawn in the model's amber, smaller, on the same line as the held
   face's, so the two stand side by side.
 - **Stage mode** (`stageDraw` in `perform.js`) draws the sound in hand's
   face (`host.faceOf(tree)`: the face and the bank) with `drawVessel` at full
-  height, with its glow and reflection, on a still layer drawn again only
+  height, with its glow, on a still layer drawn again only
   when the face, the bank or the size changes; what sounds is drawn over it
   on a second canvas (`st-trail`), measured as a face is (`createLiveMeter`:
   the output's time-domain samples through the face's Hann frame and band
@@ -2168,7 +2168,7 @@ over that and on a phone on its side; and one row of dials there with the keys
 up or under 660 px wide. Two numbers do the fitting: `--dial`, the dials' size,
 and `--tall`, the faces' pictures, both from the room the container has once the
 header, the keys and the pill have theirs. The picture is larger than what is
-drawn in it (its glow, its reflection), so it runs past `.pf-faces`' box while the
+drawn in it (its glow), so it runs past `.pf-faces`' box while the
 drawing stays inside: the sum is over the rule, and `perform_drawing.spec.js`
 measures the drawing's own pixels.
 
