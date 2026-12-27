@@ -27,9 +27,9 @@
 
 - **Share, on an iPhone, shows the whole picture panel.** The panel’s first list
   opened by itself, over the rest of it.
-- **A double tap on a row of ⋯, or of any sheet, does what one tap does.** The
-  second tap landed on what had just opened: on a phone it could move or remove
-  one of your controls.
+- **A double tap on a row of ⋯ does what one tap does.** The second tap landed
+  on what had just opened: on a phone it could move or remove one of your
+  controls, or put a dial you had turned back to its middle.
 - **<kbd>⇧F</kbd> puts ⋯ away before it opens stage mode,** which came up behind
   it.
 

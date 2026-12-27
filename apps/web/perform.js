@@ -39,6 +39,7 @@ const { createBlend, hearsOffer } = await import(`./blend.js${new URL(import.met
 const { ASK_AT, LEAN_R, WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM, angleOf, arcAt, arcPath, createDeck, polar, radial, wanderZone } = await import(`./deck.js${new URL(import.meta.url).search}`);
 const { el, pointerFocus } = await import(`./dom.js${new URL(import.meta.url).search}`);
 const { createRow } = await import(`./row.js${new URL(import.meta.url).search}`);
+const { onDoublePress } = await import(`./taps.js${new URL(import.meta.url).search}`);
 const { createHow } = await import(`./how.js${new URL(import.meta.url).search}`);
 const { closeSheet, onSheet } = await import(`./parts.js${new URL(import.meta.url).search}`);
 
@@ -4199,7 +4200,7 @@ export function createPerform(host) {
   xyField.addEventListener("pointerup", xyEnd);
   xyField.addEventListener("pointercancel", xyEnd);
   // Home is a double-tap away.
-  xyField.addEventListener("dblclick", () => setXY(0.5, 0.5));
+  onDoublePress(xyField, () => setXY(0.5, 0.5));
   xyField.addEventListener("keydown", (e) => {
     const step = e.shiftKey ? 0.01 : 0.05;
     const cx = (knobs[XY.x].value + 1) / 2, cy = (knobs[XY.y].value + 1) / 2;

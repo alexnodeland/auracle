@@ -208,13 +208,14 @@ export function eatTapClick(x, y, win = window) {
 /** How soon a second tap is still the first one's, and how near. */
 const AGAIN_MS = 500;
 const AGAIN_PX = 24;
-const TAP = ["pointerdown", "mousedown", "pointerup", "mouseup", "click"];
+const TAP = ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblclick"];
 
 /** The second tap of a double tap at (x, y), when the first has put something
- *  else there: taken whole, from its press to its click, so it presses nothing.
+ *  else there: taken whole, from its press to its double click, so it presses
+ *  nothing.
  *  Its touch events go by, for who counts the fingers down (above), and for a
- *  scroll begun there. A press elsewhere first ends it, and a key's click is its
- *  own. */
+ *  scroll begun there. The next press ends it, wherever it is, and so does one
+ *  elsewhere first; a key's click is its own. */
 export function eatSecondTap(x, y, win = window) {
   const over = new AbortController();
   let down = false; // it has come down
@@ -228,9 +229,20 @@ export function eatSecondTap(x, y, win = window) {
     if (!near) return; // with no press heard, it came down before the first was answered (a slow page)
     e.stopPropagation();
     e.preventDefault();
-    if (e.type === "click" && down) over.abort();
   };
   for (const t of TAP) win.addEventListener(t, eat, { capture: true, signal: over.signal });
   win.setTimeout(() => { if (!down) over.abort(); }, AGAIN_MS);
   win.setTimeout(() => over.abort(), AGAIN_MS + LONGEST_MS);
+}
+
+/** `act` on a double click whose two presses were both on `el`. The browser
+ *  sends one to what the second press was on, though the first was on something
+ *  over it, gone since. */
+export function onDoublePress(el, act) {
+  let last = -Infinity, both = false;
+  el.addEventListener("pointerdown", (e) => {
+    both = e.timeStamp - last < LONGEST_MS;
+    last = e.timeStamp;
+  });
+  el.addEventListener("dblclick", (e) => { if (both) act(e); });
 }

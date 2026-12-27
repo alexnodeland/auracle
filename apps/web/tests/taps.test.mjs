@@ -3,7 +3,7 @@
 // That a browser really sends none there is second_finger.spec.js's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eatSecondTap, eatTapClick, pressBesideFingers, pressedOn, presses } from "../taps.js";
+import { eatSecondTap, eatTapClick, onDoublePress, pressBesideFingers, pressedOn, presses } from "../taps.js";
 
 const finger = (over = {}) => ({ beside: new Set(), control: "a button", pinched: false, moved: false, answered: false, ms: 60, taken: () => false, ...over });
 const taken = () => true;
@@ -192,7 +192,7 @@ test("a click the browser sends for that tap after all is stopped, once, there, 
 });
 
 test("the second tap of a double tap is taken whole, there and in time, and nothing else is", () => {
-  const TAP = ["pointerdown", "pointerup", "click"], s = screen();
+  const TAP = ["pointerdown", "pointerup", "click", "dblclick"], s = screen();
   /** What of a press at `x` gets past the window, to what is under it. */
   const past = (x, detail = 1, types = TAP) => types.map((t) => s.send(t, { clientX: x, clientY: 50, detail })).filter((e) => !e.cancelBubble).map((e) => e.type);
   const again = (then) => { eatSecondTap(200, 50, s.win); then?.(); return past(210); };
@@ -215,4 +215,14 @@ test("the second tap of a double tap is taken whole, there and in time, and noth
   eatSecondTap(200, 50, s.win);
   assert.deepEqual(past(200, 1, ["pointerdown", "pointerup"]), []);
   assert.deepEqual(past(200), TAP);
+});
+
+test("a double click counts only where both of its presses were", () => {
+  const dial = new EventTarget(), did = [];
+  const hear = (type, at) => { const e = new Event(type); Object.defineProperty(e, "timeStamp", { value: at }); dial.dispatchEvent(e); };
+  onDoublePress(dial, () => did.push("reset"));
+  hear("pointerdown", 0); hear("dblclick", 20);
+  assert.deepEqual(did, [], "the first was on what stood over it");
+  hear("pointerdown", 5000); hear("pointerdown", 5200); hear("dblclick", 5220);
+  assert.deepEqual(did, ["reset"]);
 });

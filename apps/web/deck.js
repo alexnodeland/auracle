@@ -4,6 +4,7 @@
 // dials and the element they stand in, and tells its host what a hand did.
 // What a dial turns, what it moves and when it sweeps are PERFORM's.
 const { el, pointerFocus, svgEl: svg } = await import(`./dom.js${new URL(import.meta.url).search}`);
+const { onDoublePress } = await import(`./taps.js${new URL(import.meta.url).search}`);
 const { clamp } = await import(`./num.js${new URL(import.meta.url).search}`);
 const { dialWord } = await import(`./words.js${new URL(import.meta.url).search}`);
 
@@ -319,7 +320,7 @@ export function createDeck(host) {
     };
     k.wrap.addEventListener("pointerup", end);
     k.wrap.addEventListener("pointercancel", end);
-    k.wrap.addEventListener("dblclick", () => {
+    onDoublePress(k.wrap, () => {
       set(k.spec.kind === "named" ? 0 : k.value);
       host.onRelease(k);
     });
