@@ -14,7 +14,9 @@
 //   mode by its. Pressed again while it is up, the XY pad and How it works stay
 //   up. One sheet at a time: … puts Arrange away.
 // - A double tap on a row is one tap: its second half presses nothing of what
-//   the first brought up, wherever along the row it lands.
+//   the first brought up, wherever along the row it lands, and resets no turned
+//   dial under it. A press outside … is no such tap: the next one, on the dial
+//   that was under it, turns that dial.
 // - Share gives the keyboard to the picture panel's first list with a mouse, and
 //   to the panel by touch, where iOS opens a list that is given it.
 // - How it works opens at its top, however far it was read last time, and leaves
@@ -67,7 +69,7 @@ for (const { size, use, tall, keys } of [
       await openMore(page);
       expect((await rowsOf(page)).slice(0, 7)).toEqual(["Find or do anything", ...ROWS, "The model view"]);
       await expect(page.locator("#more-rows kbd:visible")).toHaveText(keys);
-      expect(Math.min(...(await page.locator("#more-rows .row").evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height))))).toBeGreaterThanOrEqual(tall);
+      expect(Math.min(...(await page.locator("#more-rows .row").evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height))))).toBeGreaterThanOrEqual(tall - 0.01); // WebKit adds up to a hair less
       await page.keyboard.press("Escape");
       for (const level of ["patch", "evolve", "taste", "learning"]) {
         await goLevel(page, level);
@@ -111,8 +113,15 @@ test.describe("on a phone, with a hasty finger", () => {
   test.use({ ...TOUCH, viewport: { width: 402, height: 725 } });
 
   test("a double tap on a row of … does what one tap does", async ({ page, app }) => {
+    await app.hold("perform_wired"); // a new wiring puts turned dials back by itself
     await open(page, app);
-    const panel = () => page.locator(".pf-deck [role=slider]").evaluateAll((all) => all.map((d) => d.getAttribute("aria-label")));
+    const panel = () => page.locator(".pf-deck [role=slider]").evaluateAll((all) => all.map((d) => [d.getAttribute("aria-label"), d.getAttribute("aria-valuenow")]));
+    for (const name of ["Bright", "Snap", "Motion"]) {
+      const dial = page.getByRole("slider", { name, exact: true }), was = await dial.getAttribute("aria-valuenow");
+      for (const key of ["ArrowDown", "ArrowDown", "ArrowDown"]) await dial.press(key);
+      await expect(dial, `${name}, turned`).not.toHaveAttribute("aria-valuenow", was);
+    }
+    await page.evaluate(() => document.activeElement.blur());
     const before = await panel();
     const frozen = page.locator('.pf-wander[data-frozen="true"]');
     for (const row of ROWS) {
@@ -123,8 +132,7 @@ test.describe("on a phone, with a hasty finger", () => {
         await it.tap({ trial: true }); // once the sheet has risen
         const r = await it.boundingBox();
         const at = [r.x + r.width * along, r.y + r.height / 2];
-        await page.touchscreen.tap(...at);
-        await page.touchscreen.tap(...at);
+        await Promise.all([page.touchscreen.tap(...at), page.touchscreen.tap(...at)]); // sent together: no slow runner parts them
         await expect(up(page), `${row}, tapped twice ${along} along: up`).toBeInViewport({ ratio: 0.99 });
         expect(await panel(), `${row}, tapped twice ${along} along: the controls`).toEqual(before);
         await expect(frozen).toHaveCount(0);
@@ -196,6 +204,36 @@ test.describe("on a desk", () => {
       await page.keyboard.press("Escape");
       await expect(OPENS[row].up(page), `${row}: gone`).toBeHidden();
       await expect(page.locator("#more-btn"), `the keyboard, after ${row}`).toBeFocused();
+    }
+  });
+
+  test("a press on a dial right after one outside … turns it, and a double click on a row resets none", async ({ page, app }) => {
+    await app.hold("perform_wired"); // a new wiring puts turned dials back by itself
+    await open(page, app);
+    const bright = page.getByRole("slider", { name: "Bright", exact: true });
+    const at = await bright.locator("svg").boundingBox();
+    const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+    await page.locator("#more-btn").click();
+    await expect(page.locator("#more-sheet")).toBeVisible();
+    expect(x, "the dial is beside the sheet").toBeLessThan((await page.locator("#more-sheet").boundingBox()).x);
+    const was = await bright.getAttribute("aria-valuenow");
+    await page.mouse.click(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 30, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator("#more-sheet")).toBeHidden();
+    await expect(bright, "turned at once").not.toHaveAttribute("aria-valuenow", was);
+    // In a narrower window the sheet lies over the dials.
+    await page.setViewportSize({ width: 900, height: 700 });
+    const values = () => page.locator(".pf-deck [role=slider]").evaluateAll((all) => all.map((d) => d.getAttribute("aria-valuenow")));
+    for (const name of ["Snap", "Motion", "Body", "Space"]) await page.getByRole("slider", { name, exact: true }).press("ArrowUp");
+    const turned = await values();
+    for (const row of ["Share", "How it works", "Arrange your controls"]) {
+      await openMore(page);
+      await page.locator("#more-rows .row", { hasText: new RegExp(`^${row}\\b`) }).dblclick();
+      await expect(OPENS[row].up(page)).toBeVisible();
+      expect(await values(), `the dials, ${row} double clicked`).toEqual(turned);
+      await OPENS[row].leave(page);
     }
   });
 
