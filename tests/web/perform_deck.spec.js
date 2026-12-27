@@ -31,9 +31,9 @@ const dial = (page, name) => deck(page).locator(`.pf-knob[aria-label="${name}"]`
 const said = (page, name) => dial(page, name).locator(".pf-k-sub");
 const line = (page) => page.locator("#view-perform .pf-moves-w");
 
-/** What it says with no dial in the hand: the preset plays on the wiring it
- *  ships with, and its own measurement is held, so it says that one is on. */
-const REST = "re-checking";
+/** What it says with no dial in the hand: nothing, though the preset plays on
+ *  the wiring it ships with and is being measured again behind it. */
+const REST = "";
 
 async function boot(page, app, { offers = false } = {}) {
   if (offers) await holdOffers(page, app);

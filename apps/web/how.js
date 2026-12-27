@@ -1,5 +1,6 @@
-// How it works: what each control on Perform's panel does on this sound, and
-// under the hood, the patch's own knobs they are turning now. A part (ADR-030)
+// How it works: the offer in words while there is one, what each control on
+// Perform's panel does on this sound, and under the hood, the patch's own knobs
+// they are turning now. A part (ADR-030)
 // that `createPerform` makes: it owns the element, which control is
 // explained, and the rows. What a control turns and what a knob is at are
 // PERFORM's.
@@ -18,7 +19,7 @@ export function hoodNone({ rows, cur, wire, measuring, wireError }) {
   return wire ? "None of the controls turns a knob on this sound." : wireError || null;
 }
 
-/** `host`: what plays (`state`), what a control turns (`turns`, `rangeOf`), a
+/** `host`: what plays (`state`), the offer in words (`offered`), what a control turns (`turns`, `rangeOf`), a
  *  knob's names and value (`knobOf`, `knobWord`, `liveValue`, `knobRoom`,
  *  `knobInfo`), and where a press goes (`showKnob`). Returns the element the
  *  well holds and what draws it again. */
@@ -153,7 +154,21 @@ export function createHow(host) {
     "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound says so under its name (<i>toward far</i>): its ring is solid on that side, and it stops at the center on the other. One that reads <i>listening…</i> hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
     "<p>A control drawn in amber can’t be reached by this patch’s knobs (a patch with no drive can’t get grittier by turning a filter). Turn it past the notch and let go, and it adds what is missing or asks for a variant that can, aimed the way you turned it, which arrives on offer, saying how far it went (<i>grittier by 1.8σ</i>, σ being the spread of your session’s sounds) or that it didn’t get there. Short of the notch it springs back and asks nothing.</p>" +
     "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear on offer), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the thin arc inside its ring fills toward its next move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
-  whyBody.append(howList, howOne, hood, howAll);
+  // The offer, first while there is one: what changed, how far one asked of a
+  // control went, and where it grew from.
+  const offered = el("div", "pf-how-offer");
+  whyBody.append(offered, howList, howOne, hood, howAll);
+  function renderOffered() {
+    const o = host.offered();
+    const under = howList.offsetTop;
+    offered.replaceChildren();
+    if (o) {
+      offered.append(el("div", "pf-hood-h", ["on offer", ...o.name.split(" · ").slice(1)].join(" · ")));
+      for (const [cls, text] of [["what", o.what], ["aim", o.aim], ["from", `${o.from} · ${o.hear}`]]) if (text) offered.append(el("p", `pf-how-${cls} mono`, text));
+    }
+    // One that lands or goes while the rest is read moves none of it.
+    whyBody.scrollTop += howList.offsetTop - under;
+  }
   // Which control How it works opens on: the one last touched (a palette
   // index), else the panel's first.
   let howAt = null;
@@ -202,5 +217,5 @@ export function createHow(host) {
     if (whyBody.scrollTop > howOne.offsetTop) whyBody.scrollTop += hood.offsetTop - under;
   }
 
-  return { whyBody, renderHood, paintHoodSoon, howTouched, renderHow };
+  return { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered };
 }

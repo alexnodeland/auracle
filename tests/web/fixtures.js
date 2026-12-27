@@ -1433,10 +1433,10 @@ class App {
   }
 
   /** PERFORM's measurement of the sound is in: nothing is listening, nor being
-   *  checked again (what it says to a screen reader, and on the line over the
-   *  dials): an engine wait. */
+   *  checked again behind the dials (which nothing on the screen says: the
+   *  level's `data-checking`): an engine wait. */
   measured({ ms = 30_000 } = {}) {
-    const still = () => !/listening|re-checking/.test([".pf-said", ".pf-moves-w"].map((q) => document.querySelector(`#view-perform ${q}`)?.textContent ?? "re-checking").join(" "));
+    const still = () => !document.querySelector("#view-perform[data-checking]") && !/listening/.test(document.querySelector("#view-perform .pf-said")?.textContent ?? "listening");
     return this.engine((timeout) => this.page.waitForFunction(still, null, { timeout }), { ms });
   }
 }

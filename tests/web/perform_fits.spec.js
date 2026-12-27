@@ -18,24 +18,10 @@
 //   PERFORM's column and well is under 0.01 (Firefox records no layout shift,
 //   and the test says so in its annotations).
 // - With B holding an offer (a test of its own, @slow: it waits on the
-//   engine growing one): B's label and its words stand clear of the switch, and
-//   the line over the dials, the dials and the pads keep their boxes
-//   from before the press, with the layout shift under 0.01 in Chromium.
-//   B's label is one line, clear of the switch, inside the well and off
-//   the sound's own face, in every word an offer can be aimed by (*B · more
-//   restless* took two, over B's face; *Offer · more restless* ran 25 px over
-//   the sound's at 320 × 568). *Offer* stands over the face it
-//   names, its middle within 2 px of the face's and clear above it, at every
-//   size, the pill up and gone (at 320 × 568 it stood 20 px to the left,
-//   between the two faces). On a tablet and a desk B says all its words, what
-//   changed and then where it grew from and how to hear it, starting under its
-//   floor (4 px over it at most): at 1280 × 800 and 1024 × 768 the second line
-//   was left out, B's column being under 200 px. A phone shows what changed
-//   alone, or with the guide pill up in a short well neither, and at every
-//   size a screen reader reads both.
-// - On a phone on its side with the guide pill gone (@slow) B's line holds a module and what it became
-//   (*chorus → wavefolder*), inside the well and clear of the switch: it was cut
-//   at its first word.
+//   engine growing one), the line over the dials, the dials and the pads keep
+//   their boxes from before the press, with the layout shift under 0.01 in
+//   Chromium, and a screen reader reads what changed, where it grew from and how
+//   to hear it, none of which is on the screen (perform_drawing.spec.js).
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
 //   its top and its height from before OFFER is pressed, as the offer
 //   lands, as N passes on it and the next grows and lands, and as Take it
@@ -58,26 +44,24 @@
 // perform_drawing.spec.js's.
 //
 // What it does not claim: that the sound's face holds still sideways when
-// B fills (it makes room); B's second line on a
-// phone's screen (a screen reader reads it); or the synced
+// B fills (it makes room); or the synced
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed, more } = require("./fixtures");
-const { holdOffers, landOffer, pressMain, takeIt } = require("./offer_page");
-const { SCREENS } = require("./screens");
+const { pressMain, takeIt } = require("./offer_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
 const SIZES = [
-  { width: 375, height: 547, touch: PHONE, phone: true, says: ["what"] },
-  { width: 375, height: 667, touch: PHONE, phone: true, says: ["what"] },
-  { width: 390, height: 664, touch: PHONE, phone: true, says: ["what"] },
-  { width: 402, height: 725, touch: PHONE, phone: true, says: ["what"] },
-  { width: 390, height: 844, touch: PHONE, phone: true, says: ["what"] },
-  { width: 667, height: 375, touch: PHONE, phone: true, side: true, says: ["what"] },
-  { width: 844, height: 390, touch: PHONE, phone: true, side: true, says: ["what"] },
-  { width: 1024, height: 768, touch: { hasTouch: true }, phone: false, says: ["what", "how"] },
-  { width: 1280, height: 800, touch: {}, phone: false, says: ["what", "how"] },
-  { width: 1440, height: 900, touch: {}, phone: false, says: ["what", "how"] },
+  { width: 375, height: 547, touch: PHONE, phone: true },
+  { width: 375, height: 667, touch: PHONE, phone: true },
+  { width: 390, height: 664, touch: PHONE, phone: true },
+  { width: 402, height: 725, touch: PHONE, phone: true },
+  { width: 390, height: 844, touch: PHONE, phone: true },
+  { width: 667, height: 375, touch: PHONE, phone: true, side: true },
+  { width: 844, height: 390, touch: PHONE, phone: true, side: true },
+  { width: 1024, height: 768, touch: { hasTouch: true }, phone: false },
+  { width: 1280, height: 800, touch: {}, phone: false },
+  { width: 1440, height: 900, touch: {}, phone: false },
 ];
 
 // The layout shift of PERFORM's column and well: an entry one of whose
@@ -153,65 +137,6 @@ const NAMES_MEET = () => {
   return names.length < 7 ? [`${names.length} dials`] : out;
 };
 
-/** B's label in each word an offer can be aimed by (*Offer · more restless*, or
- *  in a narrow column the aim alone; the page's own list): those that take two
- *  lines, or stand under the switch, past the well's edge, or on the
- *  sound in hand's own face as it is drawn. */
-const AIMED_LABELS = async () => {
-  const { PALETTE } = await import("/words.js");
-  const label = document.querySelector(".pf-offer-label");
-  const said = [...label.childNodes];
-  const face = document.querySelector(".pf-faces > .pf-face :is(canvas, img)");
-  // As `object-fit: contain` shows it: whole, and in the middle of its box.
-  const box = face.getBoundingClientRect(), [w, h] = [face.naturalWidth || face.width, face.naturalHeight || face.height];
-  const k = Math.min(box.width / w, box.height / h);
-  const pen = Object.assign(document.createElement("canvas"), { width: Math.round(w * k), height: Math.round(h * k) }).getContext("2d");
-  pen.drawImage(face, 0, 0, pen.canvas.width, pen.canvas.height);
-  const at = { left: box.left + (box.width - pen.canvas.width) / 2, top: box.top + (box.height - pen.canvas.height) / 2 };
-  /** Where the face is drawn as far as, right, between two heights. */
-  const faceTo = (top, bottom) => {
-    const from = Math.max(0, Math.round(top - at.top)), rows = Math.min(pen.canvas.height, Math.round(bottom - at.top)) - from;
-    if (rows <= 0) return -Infinity;
-    const { data, width } = pen.getImageData(0, from, pen.canvas.width, rows);
-    let far = -Infinity;
-    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60 && data[i + 1] > 60) far = Math.max(far, (i / 4) % width);
-    return at.left + far;
-  };
-  const well = document.querySelector(".pf-well").getBoundingClientRect();
-  const ctls = [...document.querySelectorAll(".pf-blend-slot")].map((e) => e.getBoundingClientRect());
-  const out = PALETTE.flatMap((c) => c.aim).flatMap((word) => {
-    label.textContent = `Offer · ${word}`;
-    const words = document.createRange();
-    words.selectNodeContents(label);
-    const r = words.getBoundingClientRect();
-    return [
-      ...(new Set([...words.getClientRects()].map((l) => Math.round(l.top))).size > 1 ? [`${word}: two lines`] : []),
-      ...(ctls.some((c) => r.left < c.right && c.left < r.right && r.top < c.bottom && c.top < r.bottom) ? [`${word}: under a control`] : []),
-      ...(r.left < well.left || r.right > well.right ? [`${word}: past the well's edge`] : []),
-      ...(r.left < faceTo(r.top, r.bottom) ? [`${word}: on the sound's face`] : []),
-    ];
-  });
-  label.replaceChildren(...said);
-  return out;
-};
-/** B's words on the screen, in order: `what` changed, and `how` (where it
- *  grew from, how to hear it); and, where they start more than 4 px over B's
- *  floor (79% of its box), by how many. A line kept for a screen reader
- *  alone is clipped to nothing, and is not on the screen. */
-const B_WORDS = () => {
-  const b = document.querySelector(".pf-offer").getBoundingClientRect();
-  const body = document.querySelector(".pf-offer-body");
-  const shown = (e) => {
-    if (!e || !e.getClientRects().length) return false;
-    const r = e.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && getComputedStyle(e).clipPath === "none";
-  };
-  if (!shown(body)) return [];
-  const out = ["what", "how"].filter((k) => shown(body.querySelector(k === "what" ? ".pf-offer-line" : ".pf-offer-how")));
-  const over = Math.round(b.top + 0.79 * b.height - body.getBoundingClientRect().top);
-  return over > 4 ? [...out, `${over} px over its floor`] : out;
-};
-
 /** The wiring a preset ships with (perform-wirings.json) stands, whatever
  *  pool the seed deals: its own measurement, asked for behind it, is kept
  *  from landing. A control's reach is measured against the pool, so which of
@@ -234,7 +159,7 @@ async function openOnPerform(page, app, name, phone) {
   return app.reached();
 }
 
-for (const { width, height, touch, phone, says } of SIZES) {
+for (const { width, height, touch, phone } of SIZES) {
   test.describe(`${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...touch });
 
@@ -250,7 +175,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
       await expect.poll(() => page.evaluate(PADS), "what is wrong with the pad row").toEqual([]);
     });
 
-    test(`B's label stands clear of the switch, B says all its words on a desk, and nothing moves when B fills, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app, browserName }) => {
+    test(`nothing in the column moves when B fills, and a screen reader has all it is, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app, browserName }) => {
       await page.addInitScript(SHIFTS);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", phone);
@@ -261,31 +186,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column with B full, against before the press").toEqual(before);
       expect(await shiftIn(page, browserName, t0), "PERFORM's layout shift on an offer").toBeLessThan(0.01);
-      const over = await page.evaluate(() => {
-        const r = (e) => e.getBoundingClientRect();
-        const meets = (a, b) => a.width && b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        const label = r(document.querySelector(".pf-offer-label"));
-        const words = document.querySelector(".pf-offer-body");
-        const ctls = [...document.querySelectorAll(".pf-blend-slot")];
-        return [
-          ...ctls.filter((c) => meets(label, r(c))).map((c) => `B's label under ${c.className}`),
-          ...(words.getClientRects().length ? ctls.filter((c) => meets(r(words), r(c))).map((c) => `B's words under ${c.className}`) : []),
-        ];
-      });
-      expect(over, "what B's label or words stand under").toEqual([]);
-      // (Asked again until B has come to rest: it slides from the sound's
-      // face into its place, its label with it.)
-      await expect.poll(() => page.evaluate(AIMED_LABELS), "an aimed offer's label").toEqual([]);
-      // On a tablet and a desk B says all of it, under its floor; on a phone
-      // what changed alone, the guide pill up or gone (a small phone's keys
-      // up leave no room for that either). Whatever the screen leaves out, a
-      // screen reader still reads.
-      expect(await page.evaluate(B_WORDS), "B's words on the screen").toEqual(says);
-      const read = await page.locator(".pf-offer").ariaSnapshot();
-      const { what, how } = await page.evaluate(() => ({ what: document.querySelector(".pf-offer-line").textContent, how: document.querySelector(".pf-offer-how").textContent }));
-      expect(what.length * how.length, "B has words to say").toBeGreaterThan(0);
-      expect(read, "what changed, for a screen reader").toContain(what);
-      expect(read, "where B grew from and how to hear it, for a screen reader").toContain(how);
+      await expect(page.locator(".pf-offer")).toMatchAriaSnapshot("- text: /Offer .*(→|\\+|−|no visible change).* grown (toward|before) .* on offer · switch over/");
     });
   });
 }
@@ -328,27 +229,6 @@ const FACES = () => {
   };
   return { a: at(".pf-faces > .pf-face"), b: at(".pf-offer") };
 };
-/** What is wrong with B's line when a module, the one it became and the next
- *  change's first word are in it (173 px: B's column is 100 to 140): cut, or
- *  past the well or over the switch. */
-const CHANGE_CUT = () => {
-  const line = document.querySelector(".pf-offer-line");
-  const was = line.textContent;
-  line.textContent = "chorus → wavefolder, mod";
-  const range = document.createRange();
-  range.selectNodeContents(line);
-  const t = range.getBoundingClientRect();
-  const well = document.querySelector(".pf-well").getBoundingClientRect();
-  const blend = document.querySelector(".pf-blend-slot").getBoundingClientRect();
-  const out = [
-    ...(line.scrollHeight > line.clientHeight + 1 || line.scrollWidth > line.clientWidth + 1 ? ["cut"] : []),
-    ...(t.left < well.left || t.right > well.right ? ["past the well"] : []),
-    ...(t.bottom > blend.top + 1 ? ["over the switch"] : []),
-  ];
-  line.textContent = was;
-  return out;
-};
-
 /** N, on an offer not heard: B passed on, and its toast (*Passed on
  *  the offer. Not counted: …*) on screen. */
 async function passOn(page, app) {
@@ -356,75 +236,6 @@ async function passOn(page, app) {
   await page.keyboard.press("n");
   await app.toast("Passed on the offer.", { since });
 }
-
-
-/** Where an offer's label stands from the face it names, as that is drawn: how
- *  far its middle is to one side of the face's (px), and how far the foot of its
- *  capitals is over the face's top. */
-const LABEL_FROM_FACE = () => {
-  const face = document.querySelector(".pf-offer > .pf-face :is(canvas, img)");
-  const at = face.getBoundingClientRect();
-  // As `object-fit: contain` shows it: whole, and in the middle of its box.
-  const [w, h] = [face.naturalWidth || face.width, face.naturalHeight || face.height];
-  const k = Math.min(at.width / w, at.height / h);
-  const pen = Object.assign(document.createElement("canvas"), { width: Math.round(w * k), height: Math.round(h * k) }).getContext("2d");
-  const { width, height } = pen.canvas;
-  pen.drawImage(face, 0, 0, width, height);
-  const { data } = pen.getImageData(0, 0, width, height);
-  const drawn = [];
-  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60 && data[i] > 60) drawn.push(i / 4);
-  const xs = drawn.map((i) => i % width);
-  const words = document.createRange();
-  words.selectNodeContents(document.querySelector(".pf-offer-label"));
-  const said = words.getBoundingClientRect();
-  const middle = at.left + (at.width - width) / 2 + (xs.reduce((a, b) => Math.min(a, b), Infinity) + xs.reduce((a, b) => Math.max(a, b), -Infinity)) / 2;
-  const top = at.top + (at.height - height) / 2 + Math.floor(drawn[0] / width);
-  // Capitals 11 px high to the line: a third of the type's size is under them.
-  const foot = (said.top + said.bottom) / 2 + 4;
-  return { aside: Math.round(Math.abs((said.left + said.right) / 2 - middle)), over: Math.round(top - foot) };
-};
-/** Every size a browser leaves (screens.js), and the smallest phone's. */
-const LABELLED = Object.entries(SCREENS).map(([what, { use, sizes }]) => [what, use, sizes.concat({ "a phone held upright": [[320, 568]], "a phone on its side": [[568, 320]] }[what] || [])]);
-for (const [what, use, sizes] of LABELLED) {
-  test.describe(`${what}, an offer's label`, () => {
-    test.use({ viewport: { width: 1280, height: 789 }, ...use });
-
-    test(`Offer stands over the face it names on ${what}, with the first steps' pill up and gone`, async ({ page, app }) => {
-      await holdOffers(page, app);
-      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await app.openOnPerform("Glass Pad");
-      await landOffer(page, app, "Choirboy");
-      await app.engine((timeout) => expect(page.locator(".pf-offer > .pf-face :is(canvas, img)").first(), "the offer's face").toBeVisible({ timeout }), { ms: 60_000 });
-      for (const [pill, away] of [["up", async () => {}], ["gone", () => page.getByRole("button", { name: "Stop showing these" }).click()]]) {
-        await away();
-        for (const [width, height] of sizes) {
-          await page.setViewportSize({ width, height });
-          await expect(async () => {
-            const { aside, over } = await page.evaluate(LABEL_FROM_FACE);
-            expect(aside, "to one side of its face").toBeLessThanOrEqual(2);
-            expect(over, "clear over its face").toBeGreaterThanOrEqual(3);
-          }, `${width} × ${height}, the pill ${pill}`).toPass({ timeout: 10_000 });
-        }
-      }
-    });
-  });
-}
-
-test.describe("an aimed offer's label on a phone", () => {
-  test.use({ viewport: { width: 1280, height: 800 }, ...PHONE });
-
-  test("an aimed offer's label is one line, whole, and clear of your sound's face", async ({ page, app }) => {
-    await holdOffers(page, app);
-    await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-    await app.openOnPerform("Glass Pad");
-    await landOffer(page, app, "Choirboy", { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8 });
-    await expect(page.locator(".pf-offer-label")).toHaveText("Offer · grittier");
-    for (const [width, height] of [[402, 725], [375, 547], [360, 640], [320, 568], [874, 330], [667, 331], [568, 320]]) {
-      await page.setViewportSize({ width, height });
-      await expect.poll(() => page.evaluate(AIMED_LABELS), `an aimed offer's label at ${width} × ${height}`).toEqual([]);
-    }
-  });
-});
 
 // On a phone the sound in hand's face keeps its height and its floor from
 // before Offer is pressed, through the offer landing, N passing on it
@@ -457,17 +268,6 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
 for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, height: 360 }, { width: 844, height: 390 }]) {
   test.describe(`a phone on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
-
-    test(`B says what a module became, not its first word alone, once the guide pill has gone, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app }) => {
-      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await openOnPerform(page, app, "Glass Pad", true);
-      const OFFER_MS = await app.offerBudget({ waits: 1 });
-      await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
-      await expect(page.locator("#guide")).toBeHidden();
-      await pressMain(page);
-      await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-      await expect.poll(() => page.evaluate(CHANGE_CUT), "what is wrong with B's line").toEqual([]);
-    });
 
     test(`the controls' names are whole and apart, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });

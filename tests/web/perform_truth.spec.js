@@ -360,7 +360,6 @@ test("a drift is not a new patch: the status never says listening, and its re-ch
   expect(await page.locator("#live-label").textContent(), "the drift did not arrive as a new patch").toBe("Glass Pad");
   const wires = (await app.sent({ type: "perform_wire" }, { after: from })).map((m) => ({ bg: !!m.bg }));
   for (const w of wires) expect(w.bg, "a re-check after a drift is background work").toBe(true);
-  if (wires.length) expect(seen.some((t) => /re-checking/.test(t)), "a re-check says so").toBe(true);
   // Keep: the sound did not move, so there is nothing to measure in front of
   // the player's next request.
   const k0 = await app.now();
@@ -397,17 +396,19 @@ const lastWire = async (app, bg) => {
   return w.length ? w[w.length - 1].req : null;
 };
 
-test("a re-check the engine never answers is let go: the status leaves re-checking and says it couldn't", async ({ page, app }) => {
+test("a re-check the engine never answers is let go, and the line over the dials says it couldn't", async ({ page, app }) => {
   // Slowed, so Glass Pad's re-check of its shipped wiring is still out.
   await boot(page, app, { slow: 4 });
   await app.openOnPerform("Glass Pad", { reach: false });
   const line = page.locator("#view-perform .pf-moves-w");
-  await app.engine((timeout) => expect(line).toHaveText("re-checking", { timeout }), { ms: 30_000 });
+  const checking = page.locator("#view-perform[data-checking]");
+  await app.engine((timeout) => expect(checking).toHaveCount(1, { timeout }), { ms: 30_000 });
   const req = await lastWire(app, true);
   expect(req, "the re-check was asked for").not.toBeNull();
   await failMeasurement(app, req);
   await sawToast(app, "The engine couldn’t finish");
   await expect(line).toHaveText("couldn’t re-check this patch", { timeout: 5_000 });
+  await expect(checking).toHaveCount(0);
   // The shipped wiring still plays; it just wasn't re-checked.
   await expect(page.locator(".pf-said")).toContainText("controls reach this patch · couldn’t re-check this patch");
 });
@@ -487,9 +488,9 @@ test("after the engine crashes, PERFORM asks it nothing more: no spare grows, an
   const quietUntil = Math.max(openedAt + 9_000, crashAt + 3_000);
   await app.quiet(Math.max(0, quietUntil - (await app.now())));
   expect(await walks(), "a spare asked of the crashed engine").toBe(0);
-  // Asked for, an offer is not sent either, and B says why.
+  // Asked for, an offer is not sent either, and the line over the dials says why.
   await page.locator("[data-pad]", { hasText: "Offer" }).click();
-  await expect(page.locator(".pf-offer")).toContainText("the engine crashed: reload to continue", { timeout: 5_000 });
+  await expect(page.locator("#view-perform .pf-moves-w")).toHaveText("the engine crashed: reload to continue", { timeout: 5_000 });
   expect(await walks(), "an offer sent to the crashed engine").toBe(0);
 });
 
@@ -523,7 +524,7 @@ test("a module the engine fails to add is said to have failed, and no offer grow
 // A walk that traps answers with the crash alone now (worker.js, unit-tested
 // in apps/web/tests/worker-perform-replies.test.mjs). A worker from before
 // answered the walk first, empty with the error, and the crash second, by
-// then about a request no longer pending: B said "try again" under the
+// then about a request no longer pending: it said "try again" under the
 // alarm. Both replies are dispatched here, in that order.
 test("an offer whose walk crashed the engine says the engine crashed, even answered before the crash", async ({ page, app }) => {
   // Slowed, so the offer is still growing when its replies are dispatched.
@@ -541,7 +542,5 @@ test("an offer whose walk crashed the engine says the engine crashed, even answe
     window.__tap.inject({ type: "engine_error", request: "perform_offer", id: null, req: r, message: "RuntimeError: unreachable", fatal: true });
   }, req);
   await expect(page.locator("#alarm")).toContainText(/engine crashed/i, { timeout: 5_000 });
-  const b = page.locator(".pf-offer");
-  await expect(b).toContainText("the engine crashed: reload to continue", { timeout: 5_000 });
-  await expect(b).not.toContainText("try again");
+  await expect(page.locator("#view-perform .pf-moves-w")).toHaveText("the engine crashed: reload to continue", { timeout: 5_000 });
 });

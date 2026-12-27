@@ -5588,61 +5588,11 @@ input[type="range"]::-moz-range-thumb {
 .face-slot.face-evolve .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .pf-well[data-mode="xy"] .pf-faces,
 .pf-well[data-mode="how"] .pf-faces { opacity: 0.22; pointer-events: none; }
-/* The offer's words don't show through what is read or played over them. */
-.pf-well:is([data-mode="xy"], [data-mode="how"]) :is(.pf-offer-label, .pf-offer-body) { opacity: 0; }
-/* B: its label over its face, and under its floor what changed, on one line
-   that runs to the left past its column where it is long (the whole is in
-   B's title), then where it grew from and how to hear it. The vessel is 0.46
-   of its picture tall, on the floor at 79 % of it. */
+/* B, beside it. What it is in words is under How it works, and on it for a
+   screen reader alone. */
 .pf-offer { position: relative; min-width: 0; transform-origin: 0 0; }
 .pf-offer.empty { display: none; }
 .pf-offer.moving { pointer-events: none; }
-/* Its label keeps one line. An aimed offer's (OFFER · MORE RESTLESS) can be
-   wider than B's column, where it took two, the second over B's face: over
-   B's middle where it fits, a longer one runs to the left, over the sound's
-   side, never to the right, past the well's edge. */
-.pf-offer-label,
-.pf-ghost-label {
-  position: absolute;
-  right: 0;
-  min-width: 100%;
-  white-space: nowrap;
-  top: max(calc(33% - var(--s5)), 0px);
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--phos-b);
-}
-.pf-offer-body,
-.pf-ghost-body {
-  position: absolute;
-  left: calc(-1 * (100% / 0.84 + var(--s4)));
-  right: 0;
-  top: 81%;
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--t-value);
-  line-height: 1.35;
-  text-align: center;
-  color: var(--phos-b-dim);
-}
-.pf-offer-line, .pf-ghost-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; min-width: calc((100% - var(--s4)) * 0.84 / 1.84); max-width: 100%; }
-.pf-offer-how, .pf-ghost-how { width: calc((100% - var(--s4)) * 0.84 / 1.84); color: var(--silk-dim); }
-/* Where there is no room for a line under the floor it is off the screen, still
-   in the page: a screen reader reads it with B. */
-@container pf-well (max-height: 480px) { .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-@media (max-width: 999px) { @container pf-well (max-width: 439px) { .pf-offer-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } } }
-@container pf-well (max-width: 439px) or (max-height: 434px) { .pf-offer-label { letter-spacing: 0.02em; } }
-@container pf-well (max-height: 99px) { .pf-offer.ready .pf-offer-line { position: absolute; width: 1px; height: 1px; min-width: 0; clip-path: inset(50%); white-space: nowrap; } }
-/* Growing, or a word with no offer: said where B's face will be. */
-.pf-offer:not(.ready) .pf-offer-body { left: 0; top: 56%; transform: translateY(-50%); justify-items: center; color: var(--phos-b); }
-.pf-offer[data-moment="taken"] .pf-offer-label { color: var(--phos-a); }
 @media (prefers-reduced-motion: reduce) {
   .pf-offer[data-moment="taken"] { background: var(--phos-a-24); }
 }
@@ -5783,6 +5733,9 @@ input[type="range"]::-moz-range-thumb {
 /* An edge, for it is no knob's name. */
 .pf-k-vel { display: none; padding: 0 3px 1px; border: 1px solid var(--phos-a-deep); border-radius: 3px; font-size: var(--t-label); line-height: 1; color: var(--phos-a-dim); } /* token-exempt: a tag's inset under the 4px step */
 .pf-moves.vel .pf-k-vel { display: block; }
+/* What came of an offer asked of a control: the model's measurement, so amber;
+   a miss says so in words, not in another color. */
+.pf-moves.of-offer { color: var(--phos-b-dim); }
 /* The smallest screens have no room to keep for it: one held upright with its
    keys up, and one on its side with one row of dials. There it speaks in the
    well's foot, which is empty until there is an offer. */
@@ -6103,6 +6056,10 @@ body.model-view .pf-knob.leaning .pf-k-sub { visibility: hidden; }
 .pf-how-ends { font-size: var(--t-value); color: var(--silk-dim); }
 .pf-how-how { color: var(--silk-dim); }
 .pf-how-here { color: var(--phos-a-dim); }
+.pf-how-offer:not(:empty) { max-width: 72ch; font-size: var(--t-value); line-height: 1.5; color: var(--silk-dim); margin-bottom: var(--s3); }
+.pf-how-offer p { margin: var(--s1) 0 0; }
+.pf-how-what { color: var(--phos-b); }
+.pf-how-aim { color: var(--phos-b-dim); }
 
 /* The offer's moments (perform.js growOffer, takeMotion, foldMotion). B
    grows from the sound's face in the well; a copy of it fills green and goes
@@ -6118,8 +6075,6 @@ body.model-view .pf-knob.leaning .pf-k-sub { visibility: hidden; }
   border-radius: var(--r2);
 }
 .pf-offer-ghost > .pf-face { position: absolute; inset: 0; }
-/* Its fill keeps to its rounded box; B's words may stand under the box, as
-   B's do in a narrow well (perform.js `snapshot`), and are not cut. */
 .pf-ghost-fill {
   position: absolute;
   inset: 0;
@@ -6246,10 +6201,6 @@ html.st-on .alarm { z-index: 97; }
 
 /* A bred child that landed below its parent: the sampler exploring, said so. */
 .lin-explore { color: var(--silk-dim); font-style: italic; border-bottom: 1px dotted var(--silk-mute); cursor: help; }
-.pf-offer-what, .pf-ghost-what { color: var(--phos-b); font-style: normal; font-weight: 600; }
-/* How far an aimed offer went the way its control was turned: the model's
-   measurement, so amber; a miss says so in words, not in another colour. */
-.pf-offer-aim, .pf-ghost-aim { color: var(--phos-b-dim); font-style: normal; }
 
 /* ---------- PERFORM: the XY pad, a mode of the well ---------- */
 /* Its axis pickers along the well's top edge (beside the ×), the field filling the rest, the end words at its edges. */

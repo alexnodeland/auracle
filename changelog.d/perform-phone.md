@@ -17,16 +17,8 @@
   two to four lines, so it stood twice the height of the others; at 1440 pixels
   **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
   line, its name and its key, the same height.
-- **An offer's words are never under a control, and an offer doesn't shrink your
-  sound's face.** In a short well its label rose under two buttons,
-  and its words ran down under the slider under it. When an
-  offer lands, your sound's face makes room beside it and keeps its height, and
-  the offer's words end above what moves you between the two. In a small window
-  and on a phone they are what changed, on one line, and not even that in the
-  shortest room; a screen reader still reads all of it, and with a mouse it is
-  in its tooltip. An aimed
-  offer's label (*Offer · more restless*) is one line, where on a phone it took
-  two, over its face.
+- **An offer doesn't shrink your sound's face.** When one lands, your sound's face
+  makes room beside it and keeps its height.
 - **No knob's name is split.** On a phone, the line naming the knobs a control
   turns could break one across its two lines (*decay · chorus* over *rate
   +2*). It is now one line above the dials, with as many whole names as fit

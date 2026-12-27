@@ -150,7 +150,7 @@ export const reachesNone = (wire) => Array.isArray(wire) && wire.length > 0 && w
 // itself, through a control's sweep by ear or the 1.5 s after a touch ("in a
 // moment"). A sweep is no hand to let go of. Pure, for the unit tests.
 export const waitWords = (held) => (held ? "after you let go" : "in a moment");
-// The offer B shows growing (`renderOffer`'s *growing an offer…*), among the
+// The offer that is growing for B (the main button's *Growing…*), among the
 // requests out (`pending`, req -> entry): a `perform_offer` for the sound in
 // hand (`gen`) that no other turn has withdrawn (`superseded`), and not a
 // spare nobody has claimed yet (`spare` without `promote`: grown ahead, out
@@ -435,6 +435,7 @@ export function createPerform(host) {
     // What the line over the dials says while none is in the hand
     // (`renderStatus`).
     says: "",
+    offerSays: "", // what came of an offer asked for (`renderOffer`)
     // A measurement not started because another patch is on its way to the
     // bench (see `heldForOpen`): "measure" or "revalidate", or null.
     heldWire: null,
@@ -526,8 +527,8 @@ export function createPerform(host) {
     growing: () => !!growingOffer(state.pending, state.gen),
     requestOffer: () => requestOffer(),
   });
-  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow } = createHow({
-    state, row, turns, rangeOf, knobOf, knobWord, liveValue,
+  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered } = createHow({
+    state, row, offered: () => offerWords(), turns, rangeOf, knobOf, knobWord, liveValue,
     knobRoom: host.knobRoom, knobInfo: host.knobInfo, showKnob: host.showKnob,
   });
   // The sound's drawing, free on the page, and what you turn: the line, the
@@ -555,7 +556,7 @@ export function createPerform(host) {
   const faces = el("div", "pf-faces");
 
   const { deck, line: movesLine, knobs, makeKnob, sayWord, sayLine } = createDeck({
-    state, turns, spanOf, moves, says: () => state.says, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
+    state, turns, spanOf, moves, says: () => state.says, saysOffer: () => state.saysOffer, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
     touchControl, wanderGrab, wanderLetGo, toggleHold, panelLater,
     askHold: (wrap) => host.askHold?.(wrap),
   });
@@ -1915,7 +1916,7 @@ export function createPerform(host) {
   // The sound has moved a long way from where its wiring was measured (a
   // glide past TRUST, or a Keep of controls turned far), but the wiring in
   // hand still works: re-measure around where the knobs are now, in the
-  // background, and keep playing on the old wiring meanwhile ("re-checking").
+  // background, and keep playing on the old wiring meanwhile.
   // This used to be a full `wire()` in the engine's `soon` lane, which held
   // the floor for 10-16 s: a pressed Offer with no spare waited behind a
   // measurement nobody had asked for, and in roam the engine re-measured
@@ -2206,12 +2207,27 @@ export function createPerform(host) {
     // A taken B shows its fill for a moment, then is the empty B it now is.
     if (name === "taken") momentTimer = setTimeout(() => offerCard.dataset.moment === "taken" && (offerCard.dataset.moment = ""), 1200);
   }
+  // The sound's face makes room for B beside it, or takes the middle back: it
+  // is where it goes at once, and its picture glides there from `was`, where it
+  // was seen.
+  let slide = null;
+  function slideFace(was) {
+    slide?.cancel();
+    slide = null;
+    const ms = motionMs("--d-move"), dx = was.left - heldFace.getBoundingClientRect().left;
+    if (ms && Math.abs(dx) > 1) slide = heldFace.animate([{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "none" }], { duration: ms, easing: easeOf("--e-settle") });
+  }
+  /** Where the sound's face stands, however far its picture has glided. */
+  function faceRest() {
+    const r = heldFace.getBoundingClientRect(), gone = new DOMMatrix(getComputedStyle(heldFace).transform).m41;
+    return new DOMRect(r.left - gone, r.top, r.width, r.height);
+  }
   function growOffer() {
     moment("grown");
     offerCard.getAnimations().forEach((a) => a.cancel());
     const ms = motionMs("--d-move");
     if (!ms || !state.visible) return;
-    const from = heldFace.getBoundingClientRect();
+    const from = faceRest();
     const to = offerCard.getBoundingClientRect();
     if (!from.width || !to.width) return;
     // While it grows it passes over the switch and the pads below it, and a
@@ -2241,27 +2257,17 @@ export function createPerform(host) {
     const r = offerCard.getBoundingClientRect();
     if (!ms || !state.visible || !r.width) return null;
     const g = offerCard.cloneNode(true);
-    // Its own classes, never B's, inside as well: it is a picture of B, not
-    // B, and nothing that reads B may find it.
+    // Its own class, never B's, and none of B's words: it is a picture of B,
+    // not B, and nothing that reads B may find it.
     g.className = "pf-offer-ghost";
-    for (const e of g.querySelectorAll("[class]")) e.className = e.className.replace(/\bpf-offer-/g, "pf-ghost-");
+    g.removeAttribute("title");
+    for (const e of g.querySelectorAll(".pf-offer-label, .pf-offer-body")) e.remove();
     g.dataset.moment = name;
     g.setAttribute("aria-hidden", "true");
     g.style.left = `${r.left}px`;
     g.style.top = `${r.top}px`;
     g.style.width = `${r.width}px`;
     g.style.height = `${r.height}px`;
-    // B's words where B shows them, or not at all: the well's own rules (a
-    // short well leaves them out, a narrow one lowers them under B's box, a
-    // phone's runs them past its sides) do not reach a copy on the page's
-    // body (#520).
-    const words = offerCard.querySelector(".pf-offer-body");
-    const copy = g.querySelector(".pf-ghost-body");
-    if (words && copy) {
-      const w = words.getBoundingClientRect();
-      if (!w.height) copy.style.display = "none";
-      else Object.assign(copy.style, { left: `${w.left - r.left}px`, right: "auto", width: `${w.width}px`, top: `${w.top - r.top}px`, bottom: "auto", minHeight: `${w.height}px` });
-    }
     return { g, r, ms, gone: () => g.remove() };
   }
   // Played when the bench has taken the offer's tree (`patchChanged` sees
@@ -2282,7 +2288,7 @@ export function createPerform(host) {
       [
         { transform: "none", opacity: 1, offset: 0 },
         { transform: "none", opacity: 1, offset: 0.5 },
-        { transform: onto(heldFace.getBoundingClientRect(), gh.r), opacity: 0 },
+        { transform: onto(faceRest(), gh.r), opacity: 0 },
       ],
       { duration: gh.ms * 2, easing: easeOf("--e-swap"), fill: "forwards" },
     );
@@ -2292,13 +2298,12 @@ export function createPerform(host) {
     moment("folded");
     const gh = ghost("folded");
     if (!gh) return;
-    // B leaving reflows the well (one column for Pass, two again while the
-    // next one grows), so where the face stands is read a frame later, once
-    // that is done: the copy folds into the face as it is drawn then.
+    // B leaving gives the face the middle of the well, so where that stands is
+    // read a frame later, once it is done: the copy folds into the face there.
     requestAnimationFrame(() => {
       if (!gh.g.isConnected) return;
       const back = gh.g.animate(
-        [{ transform: "none", opacity: 1 }, { transform: onto(heldFace.getBoundingClientRect(), gh.r), opacity: 0 }],
+        [{ transform: "none", opacity: 1 }, { transform: onto(faceRest(), gh.r), opacity: 0 }],
         { duration: gh.ms, easing: easeOf("--e-swap"), fill: "forwards" },
       );
       back.onfinish = gh.gone;
@@ -2413,7 +2418,7 @@ export function createPerform(host) {
       growing.again = true;
       state.offerWhy = why || state.offerWhy;
       if (why !== "wander" && why !== "attract") stepDone("offer");
-      renderOffer("growing an offer…");
+      renderOffer();
       return;
     }
     state.lastMove = performance.now();
@@ -2431,7 +2436,7 @@ export function createPerform(host) {
     state.spare = null;
     if (growing) {
       growing.promote = true;
-      renderOffer("growing an offer…");
+      renderOffer();
       return;
     }
     // Twenty steps is ~10 s of renders: long enough to find a real variant,
@@ -2442,7 +2447,7 @@ export function createPerform(host) {
     // Offer is the player's, and goes ahead of background work.
     const bg = why === "wander" || why === "attract";
     askOffer({ steps, bg }).q.from = knobsNow();
-    renderOffer("growing an offer…");
+    renderOffer();
   }
 
   // A search control's offer, aimed the way it was turned (ADR-008). A spare,
@@ -2454,12 +2459,11 @@ export function createPerform(host) {
     state.lastMove = performance.now();
     state.offerWhy = why || "";
     stepDone("offer");
-    const growing = `growing a ${aim.word} offer…`;
     for (const [req, q] of state.pending) {
       if (q.kind !== "perform_offer" || q.gen !== state.gen || q.superseded) continue;
       if (q.aim && q.aim.k === aim.k && q.aim.sign === aim.sign && q.locks === locksNow()) {
         q.promote = true;
-        renderOffer(growing);
+        renderOffer();
         return;
       }
       if (q.aim) withdrawOffer(req, q);
@@ -2470,35 +2474,20 @@ export function createPerform(host) {
       }
     }
     const steps = wanderZone(state.wander) === "roam" ? 40 : 20;
-    const { req, q: asked } = askOffer({ steps, control: aim.k, sign: aim.sign });
-    asked.aim = aim;
-    renderOffer(growing);
-    // Progress past the first second: B counts while the walk runs, so a
-    // turn that springs back is not followed by a strip that looks stuck.
-    const t0 = performance.now();
-    const tick = () => {
-      const q = state.pending.get(req);
-      if (!q || q.superseded || q.gen !== state.gen || state.offer || !state.visible) return;
-      renderOffer(`${growing} ${Math.round((performance.now() - t0) / 1000)} s`);
-      setTimeout(tick, 1000);
-    };
-    setTimeout(tick, 1000);
+    askOffer({ steps, control: aim.k, sign: aim.sign }).q.aim = aim;
+    renderOffer();
   }
 
-  // What an aimed offer did the way it was asked, in the model's colour:
-  // "grittier by 0.8σ", or plainly that it did not go that way. σ is the
-  // spread of the patches in this session, the unit a control's reach is
-  // measured in. Below AIM_SAID (half of `REACH_FLOOR`, the line a control's
-  // half must clear to be said to turn that way) it did not move that way.
+  // What an aimed offer did the way it was asked: "grittier by 0.8σ", or
+  // plainly that it did not go that way. σ is the spread of the patches in this
+  // session, the unit a control's reach is measured in. Below AIM_SAID (half of
+  // `REACH_FLOOR`, the line a control's half must clear to be said to turn that
+  // way) it did not move that way.
   const AIM_SAID = 0.075;
-  function aimNote(aim) {
-    const span = el("span", "pf-offer-aim");
-    span.title = "How far this offer moved the way you turned, in σ: the spread of the sounds in this session. Offers from the Offer button and Wander are not aimed.";
+  function aimSaid(aim) {
     const by = aim.sign * Number(aim.moved);
-    if (aim.moved == null || !Number.isFinite(by)) span.textContent = `aimed ${aim.word}, not measured`;
-    else if (by >= AIM_SAID) span.textContent = `${aim.word} by ${by.toFixed(1)}σ`;
-    else span.textContent = `not ${aim.word}: this walk found no way there. Turn it again to try another`;
-    return span;
+    if (aim.moved == null || !Number.isFinite(by)) return `aimed ${aim.word}, not measured`;
+    return by >= AIM_SAID ? `${aim.word} by ${by.toFixed(1)}σ` : `not ${aim.word}: this walk found no way there. Turn it again to try another`;
   }
 
   // A measurement arrived (or came out of the cache): wire the controls.
@@ -2681,7 +2670,7 @@ export function createPerform(host) {
       if (fatal && f && f.req === req) {
         state.failedWalk = null;
         const said = whyNot({ error: true }, null, "");
-        if (f.where === "offer" && !state.offer && offerCard.textContent.includes(f.said)) renderOffer(said);
+        if (f.where === "offer" && !state.offer && state.offerSays === f.said) renderOffer(said);
         if (f.where === "status" && state.says === f.said) renderStatus(said);
       }
       return false;
@@ -2980,8 +2969,8 @@ export function createPerform(host) {
     state.guess = null;
     state.wireError = null;
     // An offer still growing for the old patch is consumed when it lands (its
-    // generation is stale), so B must say so now: it used to keep "growing an
-    // offer…" for ever when the patch changed under a growing offer.
+    // generation is stale), so the main button must say so now: B used to keep
+    // "growing an offer…" for ever when the patch changed under a growing offer.
     if (state.offer) clearOffer();
     else renderOffer();
     if (carried) {
@@ -3280,11 +3269,13 @@ export function createPerform(host) {
 
   // ---------- panels ----------
   // What PERFORM is doing with the sound: opening it, listening to it, how
-  // many controls reach it, re-checking it, or `msg`, why it did nothing. All
-  // of it is said to a screen reader but "re-checking", which comes and goes in
-  // the background and is not news. On screen each is said once: under each
-  // dial that it is listening, or is there to ask for; and what no dial says
-  // on the line over them (`state.says`), while nothing is in the hand.
+  // many controls reach it, what came of an offer asked for (`renderOffer`), or
+  // `msg`, why it did nothing. All of it is said to a screen reader. On screen
+  // each is said once: under each dial that it is listening, or is there to ask
+  // for; and what no dial says on the line over them (`state.says`), while
+  // nothing is in the hand. That a wiring is measured again while the dials
+  // play on it is said to nobody: it changes nothing they do. (The level's
+  // `data-checking` has it, for the specs.)
   // Wander's own state is said on Wander (`wanderState`).
   function renderStatus(msg) {
     state.waitHeld = waitsForHand() && handHolding();
@@ -3326,12 +3317,14 @@ export function createPerform(host) {
       // named while its measurement is out: the controls beside it play on.
       const unheard = state.wire.filter((w) => w && w.pending && w.knobs && !w.knobs.length && !state.carried).map((w) => w.name);
       if ((state.revalidating || state.measuring) && unheard.length) parts.push(`listening to ${unheard.join(", ")}…`);
-      else if (state.revalidating || state.measuring) alone("re-checking");
       // The last measurement asked of it failed (the engine's own words are
       // its toast), and none is out now.
-      else if (state.wireError) parts.push(alone(state.wireError));
+      else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
       if (state.wire.some((w) => w && w.search)) parts.push("turn an amber one to ask for it");
     } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
+    state.saysOffer = !line && !!state.offerSays;
+    if (state.saysOffer) parts.push(alone(state.offerSays));
+    root.toggleAttribute("data-checking", !!(state.revalidating || state.measuring));
     // Written only when the words change.
     const text = parts.join(" · ");
     if (saidEl.textContent !== text) saidEl.textContent = text;
@@ -3339,45 +3332,51 @@ export function createPerform(host) {
     sayLine();
   }
 
-  // B, in the well beside the sound in hand (the specimen's `offer-grid`):
-  // its label (Offer, and the way an aimed one was asked for), its face in the
-  // model's amber, and under it what changed, the move along an aimed
-  // control, where it grew from and how to hear it. With nothing in B and
-  // nothing growing, B takes no room and the sound stands alone.
-  function renderOffer(msg, how) {
-    offerCard.innerHTML = "";
-    const aim = state.offer && state.offer.aim;
-    const lab = el("div", "pf-offer-label mono", aim ? `Offer · ${aim.word}` : "Offer");
-    const body = el("div", "pf-offer-body");
-    const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
-    if (msg) body.textContent = msg;
-    else if (state.offer) {
-      const src = state.offer.taste ? "grown toward your taste" : "grown before it has learned your taste";
-      // What changed first — it is the thing a player decides on — then
-      // the move along an aimed control, where it came from, and how to
-      // hear it.
-      // Two lines: what changed and the aimed move (cut at two lines, the
-      // whole in B's title), then where it grew from and how to hear it,
-      // which is never cut.
-      body.innerHTML = "";
-      const what = el("span", "pf-offer-line");
-      if (state.offer.changes) what.append(el("b", "pf-offer-what", state.offer.changes));
-      if (aim) what.append(document.createTextNode(state.offer.changes ? " · " : ""), aimNote(aim));
-      const how = el("span", "pf-offer-how", `${src}${state.offerWhy && !aim ? ` (${state.offerWhy})` : ""} · ${touchOnly ? "on offer · switch over to play it" : "on offer · switch over or hold B to play it"}`);
-      if (what.childNodes.length) body.append(what);
-      body.append(how);
-      offerCard.title = [what.textContent, how.textContent].filter(Boolean).join(" · ");
+  // B, in the well beside the sound in hand: its face, in the model's amber.
+  // With nothing in it, one growing or not, it takes no room and the sound
+  // stands alone; the sound makes room once, as an offer lands. What B is in
+  // words (`offerWords`) is read under How it works and is B's title, and is in
+  // the page beside its face for a screen reader. `msg`: why no offer came,
+  // for the line over the dials, which also says how far an aimed one went.
+  function renderOffer(msg = "", how) {
+    const words = offerWords();
+    const lab = el("div", "pf-offer-label sr-only", words ? words.name : "");
+    const body = el("div", "pf-offer-body sr-only");
+    if (words) {
+      for (const [cls, text] of [["what", words.what], ["aim", words.aim], ["how", `${words.from} · on offer · ${words.hear}`]]) if (text) body.append(el("span", `pf-offer-${cls}`, text), " ");
+      offerCard.title = [words.what, words.aim, `${words.from} · ${words.hear}`].filter(Boolean).join(" · ");
+    } else offerCard.removeAttribute("title");
+    const room = well.classList.contains("offered") !== !!words && state.visible ? heldFace.getBoundingClientRect() : null;
+    offerCard.classList.toggle("ready", !!words);
+    offerCard.classList.toggle("empty", !words);
+    well.classList.toggle("offered", !!words);
+    host.face?.(offerFace, "wellb", words ? state.offer.json : null);
+    offerCard.replaceChildren(lab, offerFace, body);
+    if (room) slideFace(room);
+    renderOffered();
+    const says = msg || (words && words.aim) || "";
+    if (says !== state.offerSays) {
+      state.offerSays = says;
+      renderStatus();
     }
-    const shown = !!(msg || state.offer);
-    if (!state.offer) offerCard.removeAttribute("title");
-    offerCard.classList.toggle("ready", !!state.offer);
-    offerCard.classList.toggle("empty", !shown);
-    well.classList.toggle("offered", shown);
-    host.face?.(offerFace, "wellb", state.offer ? state.offer.json : null);
-    offerCard.append(lab, offerFace, body);
     row.paint(how);
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
+  }
+  /** The offer in B, in words: its name (and the way an aimed one was asked
+   *  for), what changed, how far an aimed one went, where it grew from and how
+   *  to hear it. Null with none. */
+  function offerWords() {
+    const o = state.offer;
+    if (!o) return null;
+    const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
+    return {
+      name: o.aim ? `Offer · ${o.aim.word}` : "Offer",
+      what: o.changes,
+      aim: o.aim ? aimSaid(o.aim) : "",
+      from: `${o.taste ? "grown toward your taste" : "grown before it has learned your taste"}${state.offerWhy && !o.aim ? ` (${state.offerWhy})` : ""}`,
+      hear: touchOnly ? "switch over to play it" : "switch over or hold B to play it",
+    };
   }
 
   // ---------- the well's modes ----------

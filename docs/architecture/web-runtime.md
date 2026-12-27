@@ -806,7 +806,7 @@ number:
   (`notReady` in `main.js`): the preset list is asked again, a face when a
   slot next wants it, and a PERFORM question is answered as one the engine
   could not run (`perform.requestFailed`, through `releaseRequest`), so a
-  measurement's "listening…" or "re-checking" and an offer growing are let
+  measurement's "listening…" or re-check and an offer growing are let
   go. Nothing failed, so no toast says so.
 
 Never answered, by design: `log_edit`, `log_event`, `duel_shown`,
@@ -1910,7 +1910,7 @@ muted if the bench's last vet failed.
 
 `perform.js` asks the worker to measure the patch (`perform_wire`), caches
 wirings by tree text (`wireKey`), keeps the old wiring working while a new one
-is measured ("re-checking"), and compares trees by text to tell a new
+is measured (which nothing on the screen says: the level's `data-checking`), and compares trees by text to tell a new
 structure from new knob values. That comparison is why trees must serialize in
 one key order ([ADR-002](../decisions/002-trees-serialize-in-declaration-order.md)).
 A kept wiring is stamped with the standardizer the session's φ lives under

@@ -103,9 +103,11 @@ it, for the pad is given room to play in.
   While you hold Wander it says [what Wander is doing](#wander). With two dials
   held it is about the last one you took, until you let that one go. With none
   held, it says what is happening to the sound that no dial says: *opening Acid
-  Line…*, *re-checking* while the sound is measured again in the background,
-  *heard: the controls turn in a moment*, or *couldn’t measure this patch* and
-  *couldn’t re-check this patch* when the engine failed partway. On the smallest
+  Line…*, *heard: the controls turn in a moment*, or *couldn’t measure this
+  patch* and *couldn’t re-check this patch* when the engine failed partway. It
+  also says what came of an offer you asked for: how far one [aimed from a
+  dial](#amber-dashed-search-controls) went, in amber, or why none grew (*the
+  walk came back unchanged: try again, or loosen a lock*). On the smallest
   screens (a small phone held upright with its keys up, or one on its side under
   660 pixels wide) it stands at the drawing’s foot, and waits while there is an
   offer.
@@ -140,7 +142,7 @@ has five more rows, between **Find or do anything** and **The model view**:
 | **Share** | Opens **Download a picture** on *the sound’s card*: its face, its name and its patch in one picture |
 | **XY pad** | Puts [two controls under one finger](#the-xy-pad), over the drawing |
 | **Arrange your controls** | Opens [the palette](#the-palette), and [what velocity plays](#what-velocity-plays) |
-| **How it works** | Says what each control does to this sound, with [the knobs under the hood](#under-the-hood), over the drawing |
+| **How it works** | Says what an offer changed, while there is one, and what each control does to this sound, with [the knobs under the hood](#under-the-hood), over the drawing |
 | **Stage mode** | Puts the sound on [the whole screen](#stage-mode) (<kbd>⇧F</kbd>) |
 
 Each opens what it names and never closes it: **×** or <kbd>Esc</kbd> does.
@@ -295,9 +297,9 @@ it would turn with fewer controls beside it.
 
 The presets don’t wait: each was measured when the app was built, so its six
 controls work the moment it opens. That measurement used a standard pool
-rather than yours, so Perform measures the preset again in the background,
-with *re-checking* on the line over the dials meanwhile. A sound you have played
-before is as quick, from its last measurement, even after a reload.
+rather than yours, so Perform measures the preset again in the background, for
+2 to 15 seconds, while the controls play. A sound you have played before is as
+quick, from its last measurement, even after a reload.
 
 MOTION listens to the [motion bands](../../reference/features/audio.html#motion-bands).
 The rest are [perceptual descriptors](../../reference/features/audio.html) of
@@ -523,14 +525,13 @@ Each control gets this once per sound, never twice.
 **Otherwise** (SNAP, MOTION, GRIT, SPACE turned down, or a change that still
 didn’t reach it), no knob moves. An **offer** is grown from the sound,
 **aimed the way you turned**, and arrives beside it. The toast says so (*No knobs here make it
-rough, so a grittier offer is growing.*), and the seconds are counted where its
-face will be.
+rough, so a grittier offer is growing.*), and the main button says *Growing…*.
 
-When it arrives, the words under it say how far it went, in amber: *grittier by 1.8σ*. σ is
-the spread of the sounds in your session, so *by 1σ* is about as far as a
-working control moves the sound at a full turn. When the walk didn’t get
-there, they say so: *not grittier: this walk found no way there. Turn it again
-to try another*.
+When it arrives, the line over the dials says how far it went, in amber:
+*grittier by 1.8σ*. σ is the spread of the sounds in your session, so *by 1σ* is
+about as far as a working control moves the sound at a full turn. When the walk
+didn’t get there, it says so: *not grittier: this walk found no way there. Turn
+it again to try another*. [How it works](#how-it-works) says it too.
 
 ```admonish info collapsible=true title="How it works: an aimed offer"
 The offer is a variant grown from where you are, on the same walk breeding
@@ -603,7 +604,16 @@ To see what one control does to this sound, [ask it](#ask-what-it-does).
 **How it works**, in **⋯**, opens over the dimmed face, on the
 control you last touched, with every control on the panel a tap away; the
 controls stay in reach beside it, and turning one brings its words up.
-**×** or <kbd>Esc</kbd> puts the face back. For each, it says what you hear it do
+**×** or <kbd>Esc</kbd> puts the face back.
+
+While there is an offer, it starts with **ON OFFER**: what the walk changed,
+every change of it (*decay 40 ms → 17 ms, release 398 ms → 5.75 s*), how far an
+[aimed one](#amber-dashed-search-controls) went, and where it grew from and how
+to hear it (*grown toward your taste · switch over or hold B to play it*, or on
+a touch screen *switch over to play it*). An offer that lands while you read
+moves nothing: scroll up to it.
+
+For each control, it says what you hear it do
 (*A soft attack and few harmonics.*), what it listens to, and what it does on
 this sound, from its measurement: the knobs it turns (*On this sound it turns
 amp attack and filter cutoff.*), that nothing here turns it, or that it hasn’t
@@ -666,20 +676,12 @@ An offer is a second sound in a second set of voices that follows the same
 hands: every note you play is played on both. One switch moves what you hear
 between the two, by a crossfade, never by a jump.
 
-An offer stands beside your sound: its label (**OFFER**, or
-**OFFER · GRITTIER** for an [aimed one](#amber-dashed-search-controls)), its
-face in amber, and under its floor what changed, then where it grew from and
-how to hear it (*grown toward your taste · on offer · switch over or hold B to
-play it*, or on a touch screen *on offer · switch over to play it*). While it
-grows, a line says so where its face will be (*growing an offer…*). With no
-offer, your sound stands alone, as tall as it is beside one, on the same floor:
-it makes room, and nothing else moves. Under the floor what changed is one
-line, with … where it is cut. On a phone, and in a window too small for more,
-that line is all: where the offer grew from and how to hear it are in its
-tooltip, with a mouse, and are read by a screen reader. In the shortest room
-(a small phone with its keys up, or one on its side under 660 pixels wide) its
-face and its label stand alone, and what changed is read by a screen reader
-too.
+An offer stands beside your sound, its face in amber on the same floor. While
+it grows, the main button says *Growing…* and your sound stays where it is; as
+the offer lands, your sound makes room for it, once, as tall as it was, and
+nothing else moves. There are no words beside the two. What the offer changed,
+and where it grew from, are under [How it works](#how-it-works), in **⋯**; with a
+mouse they are the offer’s tooltip too, and a screen reader reads them with it.
 
 **The switch** is under the two faces, or among the buttons on a phone on its
 side with its keys up or under 660 pixels wide, and is there only while there

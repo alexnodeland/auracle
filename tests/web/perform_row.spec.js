@@ -38,12 +38,6 @@ const ROW = () => Object.fromEntries([...document.querySelectorAll("#view-perfor
   b.style.width = set;
   return [b.textContent, over.length ? `under ${over[0]?.className || over[0]?.id || "the screen's edge"}` : asks > right - left ? `${asks} px of words and key in ${right - left}` : "whole"];
 }));
-/** How far the well's words run past its foot, in px. */
-const PAST = () => {
-  const words = document.createRange(), well = document.querySelector(".pf-well");
-  words.selectNodeContents(document.querySelector(".pf-offer-body"));
-  return well.checkVisibility() ? Math.max(0, Math.round(words.getBoundingClientRect().bottom - well.getBoundingClientRect().bottom)) : 0;
-};
 /** Where the main button stands. */
 const mainAt = (page) => page.locator(".pf-main").boundingBox();
 const whole = (...names) => Object.fromEntries(names.map((n) => [n, "whole"]));
@@ -122,9 +116,7 @@ for (const { what, use, phone, all, places } of GROUPS) {
         await stand(page, [1280, 789, "there"]);
         await turn(page);
         await page.locator("[data-pad=offer]").click();
-        await holds(page, places, at, "an offer growing", ["Back", "Keep", "Growing…"], async () => {
-          await expect.poll(() => page.evaluate(PAST), "the well's words, past its foot").toBe(0);
-        });
+        await holds(page, places, at, "an offer growing", ["Back", "Keep", "Growing…"]);
         await answerOffers(app);
         await expect(page.locator(".pf-main")).toHaveText("Take it");
         // ⇧⌘Z has nothing to redo here, and says so over whatever is up.

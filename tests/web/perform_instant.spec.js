@@ -271,7 +271,7 @@ test("an offer grown ahead lands the moment Offer is pressed", { tag: "@slow" },
 // A kept wiring holds φ (`z`), and a new DSP or featurizer measures the same
 // patch differently: after an update that moved the render namespace (quiver
 // 0.4.0 did), a wiring from the player's cache is still played at once, but
-// the line over the dials says *re-checking* until it is measured again and replaced,
+// it is measured again behind the dials (`data-checking`) and replaced,
 // never trusted as current. The entry seeded here is stamped the way builds
 // before the namespace joined the tag stamped one: a bare observation count,
 // which no stamp today matches.
@@ -309,11 +309,11 @@ test("a kept wiring from another build's DSP plays at once and is re-measured", 
   // The re-measurement is engine work (about thirty renders, in the
   // background): two waits on it below, bounded by the budget.
   const RECHECK_MS = await app.offerBudget({ waits: 2 });
-  // …and the player is told it is being measured again, under this build,
-  // until the new measurement lands.
-  const line = page.locator("#view-perform .pf-moves-w");
-  await app.engine((timeout) => expect(line, "the line over the dials says the wiring is re-checked").toHaveText("re-checking", { timeout }), { ms: 60_000 });
-  await expect(line, "the re-check lands").toHaveText("", { timeout: RECHECK_MS });
+  // …and it is being measured again, under this build, until the new
+  // measurement lands.
+  const checking = page.locator("#view-perform[data-checking]");
+  await app.engine((timeout) => expect(checking, "the wiring is re-checked").toHaveCount(1, { timeout }), { ms: 60_000 });
+  await expect(checking, "the re-check lands").toHaveCount(0, { timeout: RECHECK_MS });
   await expect(page.locator(".pf-said")).toHaveText(/controls reach/);
   // Secondary, internal: the measurement was asked of the engine, and the
   // re-measured wiring replaced the old one, stamped with a standardizer's

@@ -10,14 +10,22 @@
   it away for the keys. Only a phone on its side has no room for it over them.
 - **The line of small type over the dials is gone, and what it said is where you
   look.** A dial says *listening…* or *ask for it* itself. What no dial
-  says, *opening Acid Line…*, *re-checking*, or *couldn’t measure this patch*,
-  is on the one line over the dials while it is true, and that line still names
-  the knobs of a dial you hold. How many controls reach the sound is told to a
+  says, *opening Acid Line…* or *couldn’t measure this patch*, is on the one
+  line over the dials while it is true, and that line still names the knobs of a
+  dial you hold. How many controls reach the sound is told to a
   screen reader; you can see which are amber.
-- **Nothing moves when something happens.** Your sound’s drawing is as tall alone
-  as beside an offer, on the same floor, and the dials and the buttons stay where
-  they are as an offer lands, as you hold a dial, and as **Back** and **Keep**
-  appear.
+- **An offer is its drawing, with no words round it.** *Offer*, what it changed
+  and where it grew from stood over and under it, in small type that ran across
+  both drawings. What it changed is now at the top of **How it works**, whole;
+  if you asked a dial for the offer, the line over the dials says whether it got
+  there.
+- **Nothing moves until there is something to see.** While an offer grows, the
+  button says *Growing…* and your sound stays in the middle; it makes room once,
+  as the offer lands. It is as tall alone as beside an offer, and the dials and the
+  buttons stay where they are, as you hold a dial and as **Back** and **Keep**
+  appear too.
+- **A sound you open no longer says *re-checking*.** Its dials work at once while
+  Auracle measures them again, so there was nothing for you to wait for.
 - **The XY pad and How it works stand in a frame of their own**, over the dimmed
   drawing. On a phone whose keys leave one of them too little room, opening it
   puts the keys down.

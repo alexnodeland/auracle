@@ -98,6 +98,7 @@ export function createDeck(host) {
     const [text, vel] = last ? host.moves(last, room) : [host.says(), false];
     if (words.textContent !== text) words.textContent = text;
     line.classList.toggle("vel", vel);
+    line.classList.toggle("of-offer", !last && host.saysOffer());
     line.classList.toggle("in-hand", !!last); // the model view's tag leaves it alone (model-tag.js)
   }
   // The word under a dial (words.js `dialWord`).

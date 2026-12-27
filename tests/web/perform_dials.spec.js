@@ -221,7 +221,7 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   // The hood's rows, as before.
   await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
   await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
-  // B's line says what an offer changed in the same words: an offer that
+  // B says what an offer changed in the same words: an offer that
   // moved the second LFO's rate (its diff rewritten to say so, as the engine
   // grows what it grows) reads *lfo 2 rate …*, where it read *lfo rate …*.
   await app.amend({ type: "perform_offered" }, { "offer.diff": [{ addr: "node/m/1#rate", before: "0.58", after: "0.71" }] });
@@ -309,7 +309,7 @@ test("B held and TAKE pressed while an offer grows say it is growing until it la
   await app.openOnPerform("Glass Pad");
   await page.keyboard.press("n");
   const b = page.locator(".pf-offer");
-  await expect(b).toContainText("growing an offer…");
+  await expect(page.locator(".pf-main")).toHaveText("Growing…");
   const t0 = await app.toastMark();
   // B held, then TAKE (by its key: there is no button for it yet).
   await page.keyboard.down("b");

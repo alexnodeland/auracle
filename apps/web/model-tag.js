@@ -54,7 +54,7 @@ const TAG_PICTURES = [".pf-faces", ".pf-xy", ".pf-why-body", ".duel-well", "#rac
 const TAG_PANELS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
 // What can grow, come or go near its lines with the view up.
 const TAG_WATCH = [
-  ".pf-moves-w", ".pf-offer", ".pf-offer-body", ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-pads", ".pf-deck", ".guide",
+  ".pf-moves-w", ".pf-offer", ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-pads", ".pf-deck", ".guide",
   ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#play-duel", "#duel-mid", ".duel-controls", ".lineage-strip",
   "#pt-foot", ".pt-edge", "#tray", ".md-foot", "#taste-foot", "#taste-time",
   ...TAG_PANELS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", "#header > *", "#model-tag",

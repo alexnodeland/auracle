@@ -1,5 +1,8 @@
 // PERFORM's drawing stands free on the page (#806), and what it does not say
-// is said once.
+// is said once. An offer's drawing has no words beside it: your sound keeps the
+// middle while one grows and makes room as it lands, what came of one asked of
+// a control is on the line over the dials, and what it changed is under How it
+// works.
 //
 // What it claims, at every size a browser leaves (screens.js) and the rest of
 // the sizes PERFORM was drawn at, the keys up and down, the first steps' pill
@@ -21,11 +24,11 @@
 //   whose longest words stand on nothing.
 //
 // Of the words that stood in a line of their own over the dials: which sound
-// is opening, that one is being checked again, that it couldn't be, and that a
-// measurement waits for the hand, are said on the line above the dials while
-// they are true, and a control in the hand says its knobs there instead. How
-// many controls reach the sound is said to a screen reader alone: the dials
-// show it.
+// is opening, that one couldn't be checked again, and that a measurement waits
+// for the hand, are said on the line above the dials while they are true, and a
+// control in the hand says its knobs there instead. How many controls reach the
+// sound is said to a screen reader alone: the dials show it. That a sound is
+// being checked again is said to nobody: the dials play meanwhile.
 //
 // The drawing is measured by its pixels, not by its box: the picture is larger
 // than what is drawn in it, with room for its glow and its reflection.
@@ -102,6 +105,7 @@ const WRONG = ({ drawing, whole, least }) => {
       if (offer.top < bar.bottom) out.push("the offer's drawing is on the header");
     }
   }
+  for (const e of q(".pf-faces").querySelectorAll("*")) if (box(e).width > 1 && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) out.push(`"${e.textContent}" beside the drawings`);
   const mine = (what, e, x, y) => !e.contains(document.elementFromPoint(x, y)) && out.push(`a press on ${what} is not its own`);
   const main = q(".pf-main"), m = box(main), first = q(".pf-deck .pf-knob"), ring = box(first.querySelector("svg"));
   mine("the main button", main, m.left + m.width / 2, m.top + m.height / 2);
@@ -162,7 +166,7 @@ for (const { what, use, at } of PLACES) {
       for (const place of at) {
         await page.setViewportSize(place);
         await put(page, place.keys);
-        await expect(line(page)).toHaveText("re-checking");
+        await expect(line(page)).toHaveText("");
         const before = await atRest(page);
         const face = page.locator(".pf-faces > .pf-face"), stood = await face.boundingBox();
         // BRIGHT, held and turned: its knobs on the line, Back and Keep up.
@@ -212,18 +216,20 @@ test.describe("what the line over the dials says", () => {
 
   test("what no dial says is on the line over them while it is true, and gives way to a dial in the hand", async ({ page, app }) => {
     await boot(page, app);
-    // Checked again, in the background: seen, and no news to a screen reader.
-    await expect(line(page)).toHaveText("re-checking");
+    // Checked again behind the dials, which play meanwhile: nobody is told.
+    await expect(page.locator("#view-perform[data-checking]")).toHaveCount(1);
+    await expect(line(page)).toHaveText("");
     await expect(said(page)).toHaveText(/^\d of 6 controls reach this patch/);
     const ring = await page.locator('.pf-knob[data-index="0"] svg').boundingBox();
     await page.mouse.move(ring.x + ring.width / 2, ring.y + ring.height / 2);
     await page.mouse.down();
     await expect(line(page), "a dial in the hand").toHaveText(/cutoff/);
     await page.mouse.up();
-    await expect(line(page), "let go").toHaveText("re-checking");
-    // Measured, there is nothing more to say.
+    await expect(line(page), "let go").toHaveText("");
+    // Measured, there is still nothing to say.
     await app.release();
-    await app.engine((timeout) => expect(line(page)).toHaveText("", { timeout }), { ms: 60_000 });
+    await app.engine((timeout) => expect(page.locator("#view-perform[data-checking]")).toHaveCount(0, { timeout }), { ms: 60_000 });
+    await expect(line(page)).toHaveText("");
   });
 
   test("a sound that has to be waited for is named on the line and to a screen reader until it is here", async ({ page, app }) => {
@@ -240,6 +246,96 @@ test.describe("what the line over the dials says", () => {
     await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Acid Line", { timeout }), { ms: 60_000 });
     await expect(line(page), "it is here").not.toHaveText(/opening/);
     await expect(said(page), "it is here").not.toHaveText(/opening/);
+  });
+});
+
+test.describe("an offer, and its words", () => {
+  test.use({ viewport: { width: 1280, height: 789 }, hasTouch: false, isMobile: false });
+
+  const AIMED = { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8, diff: [{ addr: "node/m/1#rate", before: "0.58", after: "0.71" }] };
+  const main = (page) => page.locator("#view-perform .pf-main");
+  const face = (page) => page.locator(".pf-faces > .pf-face").boundingBox();
+
+  test("your sound stays where it is while an offer grows, makes room once as it lands, and takes the middle back", async ({ page, app }) => {
+    await boot(page, app);
+    for (const [width, height] of [[1280, 789], [1440, 900], [1000, 800]]) {
+      await page.setViewportSize({ width, height });
+      const here = `${width} × ${height}`;
+      await atRest(page);
+      const alone = await face(page);
+      await page.keyboard.press("n");
+      await expect(main(page), here).toHaveText("Growing…");
+      expect(await face(page), `${here}: an offer growing`).toEqual(alone);
+      await expect(page.locator(".pf-offer"), here).toBeHidden();
+      await landOffer(page, app, "Choirboy");
+      await expect.poll(async () => alone.x - (await face(page)).x, `${here}: room made, in px`).toBeGreaterThan(40);
+      const { y, height: tall } = await face(page);
+      expect([y, tall], `${here}: its floor and its height`).toEqual([alone.y, alone.height]);
+      // Passed on, with its Undo; the next one, asked for in the same press,
+      // finds nothing: it says why, and the sound is where it was.
+      await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
+      await expect.poll(() => face(page), `${here}: passed on`).toEqual(alone);
+    }
+  });
+
+  test("a walk that finds no offer moves nothing, and says why on the line over the dials", async ({ page, app }) => {
+    await boot(page, app);
+    const alone = await face(page);
+    await page.keyboard.press("n");
+    await expect(main(page)).toHaveText("Growing…");
+    for (const m of await app.sent({ type: "perform_offer" })) await app.inject({ type: "perform_offered", req: m.req, re: m.rid, offer: null });
+    await expect(line(page)).toHaveText("the walk came back unchanged: try again, or loosen a lock");
+    await expect(said(page)).toContainText("the walk came back unchanged");
+    expect(await face(page)).toEqual(alone);
+    // Asked again, that is no longer so.
+    await page.keyboard.press("n");
+    await expect(line(page)).toHaveText("");
+  });
+
+  test("an offer asked of a control says how far it went on the line over the dials, in amber, until it goes", async ({ page, app }) => {
+    await boot(page, app);
+    await landOffer(page, app, "Choirboy", AIMED);
+    await expect(line(page)).toHaveText("grittier by 1.8σ");
+    await expect(page.locator("#view-perform .pf-moves")).toHaveCSS("color", "rgb(184, 130, 60)");
+    await expect(said(page)).toContainText("grittier by 1.8σ");
+    const ring = await page.locator('.pf-knob[data-index="0"] svg').boundingBox();
+    await page.mouse.move(ring.x + ring.width / 2, ring.y + ring.height / 2);
+    await page.mouse.down();
+    await expect(line(page), "a dial in the hand").toHaveText(/cutoff/);
+    await expect(page.locator("#view-perform .pf-moves"), "its knobs are not the model's").not.toHaveCSS("color", "rgb(184, 130, 60)");
+    await page.mouse.up();
+    await expect(line(page), "let go").toHaveText("grittier by 1.8σ");
+    await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
+    await expect(line(page)).toHaveText("");
+  });
+
+  test("How it works says first what an offer changed, and one that lands or goes while it is read moves none of it", async ({ page, app }) => {
+    await boot(page, app);
+    const how = page.locator(".pf-why-body"), offer = how.locator(".pf-how-offer"), tab = how.getByRole("button", { name: "Bright" });
+    await landOffer(page, app, "Choirboy", AIMED);
+    for (const [width, height] of [[1280, 789], [402, 725]]) {
+      await page.setViewportSize({ width, height });
+      await more(page, "How it works");
+      const here = `${width} × ${height}`;
+      await expect(offer, here).toContainText("on offer · grittier");
+      await expect(offer.locator(".pf-how-what"), here).toHaveText(/rate.* → /);
+      await expect(offer.locator(".pf-how-aim"), here).toHaveText("grittier by 1.8σ");
+      await expect(offer.locator(".pf-how-from"), here).toHaveText("grown before it has learned your taste · switch over or hold B to play it");
+      await expect(offer, `${here}: on the screen, whole`).toBeInViewport({ ratio: 1 });
+      expect(await offer.evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
+      await leaveWell(page);
+    }
+    await page.setViewportSize({ width: 1280, height: 789 });
+    await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
+    await more(page, "How it works");
+    await expect(offer).toBeEmpty();
+    const stood = await tab.boundingBox();
+    await landOffer(page, app, "Choirboy", AIMED);
+    await expect(offer).not.toBeEmpty();
+    expect(await tab.boundingBox(), "an offer landed over it").toEqual(stood);
+    await page.keyboard.press("n"); // passed on, and the next one growing
+    await expect(offer).toBeEmpty();
+    expect(await tab.boundingBox(), "it went").toEqual(stood);
   });
 });
 

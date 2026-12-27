@@ -137,14 +137,14 @@ test("Take keeps the controls live, names the taken offer, and puts the switch a
   expect(allListening, "every control read listening… after Take").toBe(false);
   // …and the taken offer's own measurement lands: first the engine's reply
   // to the measurement the Take asked for (its time is the engine's, so the
-  // budget's), then the status saying so straight after. Re-checking left
+  // budget's), then PERFORM taking it straight after. Re-checking left
   // on after that reply is PERFORM's bookkeeping, not the engine's pace.
   const req = await wireAfter(app, takenAt);
   expect(req, "the Take asked for the taken offer's measurement").not.toBeNull();
   await app.reply("perform_wired", { where: { req }, timeout: OFFER_MS });
   const status = page.locator(".pf-said");
   await expect(status, "the measurement landed: the controls say what they reach").toContainText("controls reach", { timeout: 10_000 });
-  await expect(page.locator("#view-perform .pf-moves-w"), "the measurement landed: nothing is left re-checking").toHaveText("", { timeout: 10_000 });
+  await expect(page.locator("#view-perform[data-checking]"), "the measurement landed: nothing is left re-checking").toHaveCount(0, { timeout: 10_000 });
 });
 
 // A Take's measurement is quiet (the controls play on the wiring carried over
