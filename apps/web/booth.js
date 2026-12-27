@@ -86,6 +86,9 @@ export function createBooth(host) {
   function setCaption(text) {
     if (caption) caption.textContent = text;
   }
+  // Where Blend and Wander are for `setControl`: after the panel's controls,
+  // however many the player has placed.
+  const slot = (name) => host.perform()?.controlNames().indexOf(name) ?? -1;
 
   function stop() {
     if (!run) return;
@@ -100,8 +103,8 @@ export function createBooth(host) {
     host.setArp(false);
     const p = host.perform();
     if (p) {
-      p.setControl(6, 0); // Blend home
-      p.setControl(7, 0); // Wander still
+      p.setControl(slot("Blend"), 0); // home
+      p.setControl(slot("Wander"), 0); // still
       p.setQuiet(false);
     }
     host.quiet(false);
@@ -330,13 +333,16 @@ export function createBooth(host) {
       for (const k of hs) perf.setControl(k, 0.5);
     }
 
-    // 2 — hands off: Wander lets the taste walk turn the knobs.
-    r.stage = "wander";
-    setCaption(`${item.name} · Wander: the knobs turn themselves`);
-    perf?.setControl(7, 0.8);
-    await sleep(15_000, r);
-    if (r.stop) return;
-    perf?.setControl(7, 0);
+    // 2 — hands off: Wander lets the taste walk turn the knobs. Not where
+    // it was taken off the panel.
+    if (!perf || perf.wanders()) {
+      r.stage = "wander";
+      setCaption(`${item.name} · Wander: the knobs turn themselves`);
+      perf?.setControl(slot("Wander"), 0.8);
+      await sleep(15_000, r);
+      if (r.stop) return;
+      perf?.setControl(slot("Wander"), 0);
+    }
 
     // 3 — an offer grows in B and is blended in. Never answered: attract
     // does not teach.
@@ -348,12 +354,12 @@ export function createBooth(host) {
     if (perf?.hasOffer()) {
       setCaption(`${item.name} · From this sound into the offer`);
       for (let i = 0; i <= 30 && !r.stop; i++) {
-        perf.setControl(6, i / 30);
+        perf.setControl(slot("Blend"), i / 30);
         await sleep(200, r);
       }
       await sleep(5000, r);
       for (let i = 30; i >= 0 && !r.stop; i--) {
-        perf.setControl(6, i / 30);
+        perf.setControl(slot("Blend"), i / 30);
         await sleep(80, r);
       }
     }

@@ -2179,7 +2179,9 @@ mode at a time (`setWellMode`: face, xy, how). Blend and Wander keep their
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend is the switch under the faces
 ([below](#the-switch-between-your-sound-and-the-offer)), Wander the deck's
-last dial; Freeze is a tap or Enter on Wander (`toggleHold`). PASS is
+last dial; Freeze is a tap or Enter on Wander (`toggleHold`). Arrange can take
+Wander off (`placeWander`, kept as `perf.wanderOff`): it is still then, and its
+slot stays, of kind `off`, which draws and takes nothing. PASS is
 `passOffer`, the pass Next makes before it grows another. The moved bar shows
 exactly when `movedFromHome()` (a `movedOn` reason for any knob, or a
 structure other than home's), checked where `renderHood` already runs each
