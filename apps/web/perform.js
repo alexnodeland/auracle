@@ -3478,6 +3478,12 @@ export function createPerform(host) {
       (was === "xy" ? xyBtn : whyBtn).focus({ preventScroll: true });
     }
   }
+  /** The XY pad or How it works, from … or ⌘K's list. Where the well isn't
+   *  drawn (a small phone's keys up) the keys go down first. */
+  function openWell(mode) {
+    if (!well.offsetParent) host.keysDown?.();
+    setWellMode(mode);
+  }
   // Esc puts the face back while PERFORM shows, wherever the focus is (a
   // press on HOW IT WORKS leaves none: Space plays everywhere, ADR-016; an
   // axis's drop-down keeps it after a choice), unless something nearer took
@@ -4665,6 +4671,7 @@ export function createPerform(host) {
     wanders: () => !state.wanderOff,
     setPanel,
     openPalette,
+    openWell,
     stage: () => !!stageOn,
     openStage,
     closeStage,

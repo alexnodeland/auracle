@@ -18,7 +18,7 @@ function header(t, { room = 400, letters = 100 } = {}) {
   const page = fakePage(t), $ = page.getElementById;
   // What a browser gives a page and taps.js asks for.
   Object.assign(page, { defaultView: page.window, elementFromPoint: () => null });
-  const at = { letters, job: null, hand: { ...PAD }, film: null, model: false, did: [] };
+  const at = { letters, job: null, hand: { ...PAD }, film: null, model: false, rows: [], did: [] };
   page.el("toasts");
   const line = page.el("header");
   page.el("wm-lamp", { cls: "lamp", in: line });
@@ -37,7 +37,7 @@ function header(t, { room = 400, letters = 100 } = {}) {
   const soundSheet = page.el("sound-sheet"), moreSheet = page.el("more-sheet");
   for (const id of ["sound-name", "sound-job", "sound-job-words", "sound-job-says", "sound-stars", "sound-save", "sound-save-w"]) page.el(id, { in: soundSheet });
   for (let n = 1; n <= 5; n++) page.el("", { tag: "button", in: $("sound-stars") }).dataset.stars = String(n);
-  for (const id of ["more-name", "more-line", "more-find", "more-model", "more-model-on", "film-row", "film-row-w", "film-row-len"]) page.el(id, { in: moreSheet });
+  for (const id of ["more-name", "more-line", "more-find", "more-rows", "more-model", "more-model-on", "film-row", "film-row-w", "film-row-len"]) page.el(id, { in: moreSheet });
   const part = createHeader({
     slotJob: () => at.job,
     stopSlotJob: () => at.did.push(`stop ${at.job.kind}`),
@@ -47,6 +47,7 @@ function header(t, { room = 400, letters = 100 } = {}) {
     say: (words) => at.did.push(words),
     place: () => ["Evolve", "two sounds, one question"],
     film: () => at.film,
+    rows: () => at.rows,
     find: (how) => at.did.push(`find ${how.pointer}`),
     modelView: () => at.model,
     setModelView: (on) => { at.model = on; },
@@ -205,6 +206,28 @@ test("… says where you are, and its rows open Find, keep the model view up, an
   h.at.film = { label: "Watch EVOLVE in depth", length: "4:40", href: "https://example.org/f" };
   h.press(h.$("more-btn"));
   assert.deepEqual([h.$("more-model").attributes["aria-pressed"], h.$("film-row").href, h.$("film-row-len").textContent], ["true", "https://example.org/f", "4:40"]);
+});
+
+test("…'s own rows are the place's commands, each with its key, and one puts the sheet away before it acts", async (t) => {
+  const h = header(t), rows = () => h.$("more-rows").children, more = h.$("more-btn");
+  const run = (name) => () => h.at.did.push([name, h.$("more-sheet").open, h.page.activeElement === more]);
+  h.at.rows = [{ name: "Share", run: run("share") }, { name: "Stage mode", key: "⇧F", run: run("stage") }];
+  for (const [detail, back] of [[1, false], [0, true]]) {
+    more.focus();
+    h.press(more, detail);
+    assert.deepEqual(rows().map((r) => [r.tag, r.type, r.textContent.trim(), r.querySelector("kbd")?.textContent]), [["button", "button", "Share", undefined], ["button", "button", "Stage mode", "⇧F"]]);
+    const up = rows()[1];
+    h.at.rows = [];
+    h.paintSheets();
+    assert.equal(rows()[1], up, "not made again while the sheet is up");
+    h.press(up, detail);
+    assert.deepEqual(h.at.did.pop(), ["stage", false, back], "by a key … has the keyboard as the row acts, by a press nothing");
+    await null;
+    h.at.rows = [{ name: "Share", run: run("share") }, { name: "Stage mode", key: "⇧F", run: run("stage") }];
+  }
+  h.at.rows = [];
+  h.press(more);
+  assert.deepEqual(rows(), []);
 });
 
 test("a sheet opened by a press leaves the keyboard on no button, one opened by a key gives it back, and Esc is the sheet's own", async (t) => {

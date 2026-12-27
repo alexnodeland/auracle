@@ -4998,6 +4998,7 @@ const header = createHeader({
   say: (words) => note(words, { urgent: true, replace: "hand-no" }),
   place: () => shell.where(),
   film: () => levelFilm(),
+  rows: () => shell.rows(),
   find: (how) => shell.openCommands(how),
   modelView: () => shell.modelView(),
   setModelView: (on) => shell.setModelView(on),
@@ -5884,8 +5885,9 @@ async function bootPerform() {
     // and the engine is not asked to guess one.
     family: () => presetOfId(livePatchId)?.category || "",
     blurb: () => presetOfId(livePatchId)?.blurb || "",
-    // Share: the sound's card, as a picture (the picture panel, on its card).
     share: () => openSoundCard(),
+    // On a phone the well isn't drawn while the keys are up.
+    keysDown: () => shell.setKeys(false),
     // The first steps, in the guide pill.
     guide,
     // A modal dialog showing keeps the pad keys, as it keeps the level keys.
@@ -24826,7 +24828,6 @@ shell.cmd({
 
 // PERFORM: its pads (ADR-018) and what its buttons open, through perform.js.
 const performHas = (sel) => usable(document.querySelector(`#view-perform ${sel}`));
-const performPress = (sel) => () => document.querySelector(`#view-perform ${sel}`)?.click();
 shell.cmd({ id: "pf-offer", level: "perform", label: "Offer: grow a variant of this sound", key: "N", when: () => !!perform, run: () => perform.pad("offer") });
 shell.cmd({ id: "pf-take", level: "perform", label: "Take the offer", key: "⇧↵", when: () => !!perform, run: () => perform.pad("take") });
 shell.cmd({ id: "pf-pass", level: "perform", label: "Pass on the offer", when: () => !!perform, run: () => perform.pad("pass") });
@@ -24834,11 +24835,12 @@ shell.cmd({ id: "pf-keep", level: "perform", label: "Keep: make the sound home",
 shell.cmd({ id: "pf-back", level: "perform", label: "Back: glide back to the last sound you kept", key: "⇧⌫", when: () => !!perform && perform.moved(), run: () => perform.pad("back") });
 // Wander freezes on a tap or Enter, not on a click (perform.js): its `hold`.
 shell.cmd({ id: "pf-wander", level: "perform", label: "Freeze Wander", hint: () => (document.querySelector("#view-perform .pf-wander")?.dataset.frozen === "true" ? "frozen" : ""), when: () => !!perform && performHas(".pf-wander"), run: () => perform.pad("hold") });
-shell.cmd({ id: "pf-arrange", level: "perform", label: "Arrange your controls", when: () => !!perform, run: () => perform.openPalette() });
-shell.cmd({ id: "pf-how", level: "perform", label: "How it works", when: () => performHas(".pf-why-btn"), run: performPress(".pf-why-btn") });
-shell.cmd({ id: "pf-xy", level: "perform", label: "XY pad: two controls under one finger", when: () => performHas(".pf-xy-btn"), run: performPress(".pf-xy-btn") });
-shell.cmd({ id: "pf-stage", level: "perform", label: "Stage mode", key: "⇧F", when: () => !!perform, run: () => perform.openStage() });
-shell.cmd({ id: "pf-share", level: "perform", label: "Share this sound as a picture", when: () => performHas(".pf-share"), run: performPress(".pf-share") });
+// What it does now and then: its rows in … (`more`), in this order.
+shell.cmd({ id: "pf-share", level: "perform", more: "Share", label: "Share this sound as a picture", when: () => !!perform, run: () => openSoundCard() });
+shell.cmd({ id: "pf-xy", level: "perform", more: "XY pad", label: "XY pad: two controls under one finger", when: () => !!perform, run: () => perform.openWell("xy") });
+shell.cmd({ id: "pf-arrange", level: "perform", more: "Arrange your controls", label: "Arrange your controls", when: () => !!perform, run: () => perform.openPalette() });
+shell.cmd({ id: "pf-how", level: "perform", more: "How it works", label: "How it works", when: () => !!perform, run: () => perform.openWell("how") });
+shell.cmd({ id: "pf-stage", level: "perform", more: "Stage mode", label: "Stage mode", key: "⇧F", when: () => !!perform, run: () => perform.openStage() });
 
 // PATCH: its head, its edit bar and its camera, each the button it names.
 const patchCmd = (id, label, el, more = {}) =>

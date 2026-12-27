@@ -33,7 +33,11 @@ class FakeElement extends EventTarget {
     el.parentElement = this;
     return el;
   }
-  append(...els) { for (const el of els) this.appendChild(el); }
+  append(...els) { for (const el of els) typeof el === "string" ? (this.textContent += el) : this.appendChild(el); }
+  replaceChildren(...els) {
+    for (const c of [...this.children]) c.remove();
+    this.append(...els);
+  }
   replaceWith(el) {
     this.before(el);
     this.remove();
