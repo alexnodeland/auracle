@@ -133,8 +133,8 @@ test("Take keeps the controls live, names the taken offer, and puts the switch a
   const reachAfter = await page.evaluate(() => [0, 1, 2, 3, 4, 5].filter((i) => !document.querySelector(`.pf-knob[data-i="${i}"]`).classList.contains("unwired")).length);
   expect(reachBefore).toBeGreaterThan(0);
   expect(reachAfter, "every control went dark after Take").toBeGreaterThan(0);
-  const allListening = await page.evaluate(() => [...document.querySelectorAll(".pf-knob .pf-k-sub")].slice(0, 6).every((s) => /listening/.test(s.textContent)));
-  expect(allListening, "every control read listening… after Take").toBe(false);
+  const allListening = await page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].every((k) => k.classList.contains("waiting")));
+  expect(allListening, "every control was listened to after Take").toBe(false);
   // …and the taken offer's own measurement lands: first the engine's reply
   // to the measurement the Take asked for (its time is the engine's, so the
   // budget's), then PERFORM taking it straight after. Re-checking left

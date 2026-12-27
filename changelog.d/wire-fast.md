@@ -8,7 +8,7 @@
   what each kind of knob usually does, learned from measuring the presets
   and pools of sounds. That second kind plays only the controls it gets
   right well more often than not (**Bright**, **Snap** and **Space** among
-  the six today); the rest say *listening…* while the sound is measured.
+  the six today); the rest are dim while the sound is measured.
   A screen reader is told which controls are still waiting, and, once the
   sound is measured, how many reach it; the controls that play are drawn with a thin, dim
   travel and say *not measured yet* until then. When the measurement lands,

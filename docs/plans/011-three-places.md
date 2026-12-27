@@ -41,9 +41,19 @@ alone until then.
 | 4 | The sounds: a sidebar when wide, a sheet when not | One list in both, and no button for it at a phone's foot |
 | 5 | Evolve | One question on screen; Pool uses step 4's list, and with the sidebar open isn't shown twice |
 | 6 | Taste, then Learning | Map and Learning behind a switch |
-| 7a | Patch's controls | |
+| 7a | Patch's controls, and adding a module on the cable | As drawn in `docs/notes/shell-2026-12/patch` |
 | 7b | Patch top to bottom on a phone | A layout of its own, measured like the others |
 | 8 | Answer, Song, Run, Between, one PR each | Each is off until asked for |
+
+**The clearing (2026-12-27).** The maintainer set a list of interface rules as the
+standard: delete all text a player can act without, no capitals, no words joined
+by dots, one fact once, explanations in a tooltip or behind *Show more*. The
+drawings of every screen under them are approved
+([`cleared/`](../notes/shell-2026-12/cleared/)), as are Patch and how a module is
+added to it ([`patch/`](../notes/shell-2026-12/patch/)). It lands in small
+branches: Perform's words and How it works; Patch's legend, which moves to the
+guide, and its heading; the sounds list and the keys bar; Evolve; Taste and
+Learning; then normal case everywhere. Steps 4 to 7b build on them.
 
 **What can start now:** 1a, the helper half of 0, the ADR amendments, and the
 drawings RFC-012 still owes. **What waits** for the open branches

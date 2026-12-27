@@ -103,22 +103,31 @@ test("XY is a mode of the well: the field over the dimmed face, moving two contr
   await expect(page.locator(".pf-why-body")).toBeHidden();
 });
 
-test("Freeze is a tap on Wander, or Enter on it, and Wander says so", async ({ page, app }) => {
+test("Freeze is a tap on Wander, or Enter on it: two bars stand where its pointer was, and it says so", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const wander = page.locator(".pf-deck .pf-wander");
+  const [bars, pointer] = [wander.locator(".pf-k-pause"), wander.locator(".pf-k-ptr")];
   await expect(wander).toHaveAttribute("data-frozen", "false");
+  await expect(bars).toBeHidden();
+  await expect(pointer).toBeVisible();
   await expect(page.locator("[data-pad]", { hasText: /^Freeze$/ })).toHaveCount(0);
   await wander.click();
   await expect(wander).toHaveAttribute("data-frozen", "true");
   await expect(wander).toHaveClass(/\bheld\b/);
-  await expect(wander.locator(".pf-k-sub")).toHaveText("frozen");
-  await expect(wander).toHaveAttribute("aria-valuetext", "frozen");
+  // By shape, not by its amber alone, and with no word under it.
+  await expect(bars).toBeVisible();
+  await expect(pointer).toBeHidden();
+  await expect(wander).toHaveText("Wander", { useInnerText: true });
+  await expect(wander).toHaveAttribute("aria-valuetext", "still, frozen");
+  await expect(wander).toHaveAttribute("title", /\nstill, frozen$/);
   // Enter on the focused dial: unfrozen, and the dial did not turn.
   const v = await wander.getAttribute("aria-valuenow");
   await wander.focus();
   await page.keyboard.press("Enter");
   await expect(wander).toHaveAttribute("data-frozen", "false");
+  await expect(bars).toBeHidden();
+  await expect(pointer).toBeVisible();
   await expect(wander).toHaveAttribute("aria-valuenow", v);
 });
 

@@ -1,13 +1,13 @@
-// How it works: the offer in words while there is one, what each control on
-// Perform's panel does on this sound, and under the hood, the patch's own knobs
-// they are turning now. A part (ADR-030)
+// How it works: what the offer changed while there is one, what each control on
+// Perform's panel does on this sound, under the hood, the patch's own knobs
+// they are turning now, and the rest behind Show more. A part (ADR-030)
 // that `createPerform` makes: it owns the element, which control is
 // explained, and the rows. What a control turns and what a knob is at are
 // PERFORM's.
 const { el } = await import(`./dom.js${new URL(import.meta.url).search}`);
-const { PALETTE, onThisSound } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, onThisSound, rowName } = await import(`./words.js${new URL(import.meta.url).search}`);
 
-// What UNDER THE HOOD says where it has no rows (#526: it was blank, without
+// What Under the hood says where it has no rows (#526: it was blank, without
 // even its heading): none of the controls turns any of the sound's knobs, or
 // they are still listening to it, or the engine couldn't measure it (the
 // words on the line over the dials). Null: nothing to say, not even the heading.
@@ -74,7 +74,7 @@ export function createHow(host) {
     hood.innerHTML = "";
     hoodRows = new Map();
     if (none === "-") return;
-    const h = el("div", "pf-hood-h", "under the hood");
+    const h = el("div", "pf-hood-h", "Under the hood");
     h.title =
       "The patch’s own knobs these controls are turning now. Click one to open it in Patch, which shows the kept sound until you press Keep.";
     hood.append(h);
@@ -89,7 +89,7 @@ export function createHow(host) {
       // as the longest value it can show, whatever it shows now.
       row.dataset.room = room(a);
       const name = el("span", "pf-hood-name");
-      name.append(el("span", "pf-hood-mod", module), document.createTextNode(` ${label}`));
+      name.append(el("span", "pf-hood-mod", rowName(module)), document.createTextNode(` ${label}`));
       const track = el("span", "pf-hood-track");
       const fill = el("span", "pf-hood-fill");
       const home = el("span", "pf-hood-home");
@@ -134,11 +134,11 @@ export function createHow(host) {
 
   // ---------- how it works ----------
   // Every control on the panel, a tap apart, opened on the one you last
-  // touched: what you hear it do, what it listens to, and what it turns on
-  // this sound, read from this sound's wiring (`perform_wire`'s entry for it,
-  // found by its palette index). Then how the deck works, for every control
-  // at once. Closed at rest. It is a mode of the well (`openWell`), so the
-  // controls it describes stay in reach.
+  // touched: what you hear it do, and what it turns on this sound, read from
+  // this sound's wiring (`perform_wire`'s entry for it, found by its palette
+  // index). At the end, behind Show more, what it listens to, and how the deck
+  // works, for every control at once. It is a mode of the well (`openWell`), so
+  // the controls it describes stay in reach.
   const whyBody = el("div", "pf-why-body hidden");
   whyBody.id = "pf-why-body";
   whyBody.setAttribute("role", "region");
@@ -147,27 +147,69 @@ export function createHow(host) {
   const howList = el("div", "pf-how-list");
   howList.setAttribute("role", "group");
   howList.setAttribute("aria-label", "Your controls");
-  const howOne = el("div", "pf-how-one");
+  const howHead = el("div", "pf-how-head");
+  howHead.append(howList);
+  const howOne = el("div", "pf-how-one pf-how-stack");
+  // What the control listens to, and then what is true of them all.
   const howAll = el("div", "pf-how-all");
-  howAll.innerHTML =
-    "<p>Each control is a direction in what the instrument can hear. When a sound opens, the instrument nudges every knob once and measures how the sound responds; each control is then wired to the few knobs that move the sound most purely in its direction, and each half is checked on real renders. Hover a control to see which knobs and how purely.</p>" +
-    "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound says so under its name (<i>toward far</i>): its ring is solid on that side, and it stops at the center on the other. One that reads <i>listening…</i> hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
+  howAll.id = "pf-how-all";
+  const listens = el("div", "pf-how-stack");
+  const deckWorks = el("div");
+  deckWorks.innerHTML =
+    "<p>Each control is a direction in what the instrument can hear. When a sound opens, the instrument nudges every knob once and measures how the sound responds; each control is then wired to the few knobs that move the sound most purely in its direction, and each half is checked on real renders. Hold a control to see which knobs, and with <b>Show measurements</b> on, hover it to see how purely.</p>" +
+    "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound has a ring that is solid on that side and dotted on the other, where it stops at the center. A dim one hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
     "<p>A control drawn in amber can’t be reached by this patch’s knobs (a patch with no drive can’t get grittier by turning a filter). Turn it past the notch and let go, and it adds what is missing or asks for a variant that can, aimed the way you turned it, which arrives on offer, saying how far it went (<i>grittier by 1.8σ</i>, σ being the spread of your session’s sounds) or that it didn’t get there. Short of the notch it springs back and asks nothing.</p>" +
     "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear on offer), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the thin arc inside its ring fills toward its next move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
-  // The offer, first while there is one: what changed, how far one asked of a
-  // control went, and where it grew from.
+  howAll.append(listens, deckWorks);
+  const moreBtn = el("button", "btn text fold pf-how-more");
+  moreBtn.type = "button";
+  moreBtn.setAttribute("aria-controls", howAll.id);
+  moreBtn.onclick = () => showMore(howAll.hidden);
+  function showMore(open) {
+    const at = whyBody.scrollTop;
+    howAll.hidden = !open;
+    moreBtn.textContent = open ? "Show less" : "Show more";
+    moreBtn.setAttribute("aria-expanded", String(open));
+    scrollTo(at);
+  }
+  // Nothing being read moves as what is over it changes, or under the finger
+  // as Show less puts its text away: the pane is scrolled to where that leaves
+  // it, with room at its foot where it holds too little for that.
+  const foot = el("div");
+  function scrollTo(top) {
+    foot.style.height = "";
+    if (top > 0) foot.style.height = `${Math.max(0, top + whyBody.clientHeight - foot.offsetTop - parseFloat(getComputedStyle(whyBody).paddingBottom))}px`;
+    whyBody.scrollTop = top;
+  }
+  // What the offer changed, first while there is one. How far one asked of a
+  // control went is on the line over the dials: that, where it grew from and
+  // how to hear it are the block's title.
   const offered = el("div", "pf-how-offer");
-  whyBody.append(offered, howList, howOne, hood, howAll);
+  const rest = el("div");
+  rest.append(howHead, howOne, hood, moreBtn, howAll, foot);
+  whyBody.append(offered, rest);
+  showMore(false);
   function renderOffered() {
     const o = host.offered();
-    const under = howList.offsetTop;
+    const under = rest.offsetTop;
     offered.replaceChildren();
+    offered.title = o ? o.came : "";
     if (o) {
-      offered.append(el("div", "pf-hood-h", ["on offer", ...o.name.split(" · ").slice(1)].join(" · ")));
-      for (const [cls, text] of [["what", o.what], ["aim", o.aim], ["from", `${o.from} · ${o.hear}`]]) if (text) offered.append(el("p", `pf-how-${cls} mono`, text));
+      const list = el("ul", "pf-how-changes");
+      for (const { name, from, to, does } of o.changes) {
+        const row = el("li");
+        const what = el("span", from == null ? "" : "mono");
+        if (from != null) what.append(`${from} `);
+        what.append(el("b", "", does || (to == null ? "" : `→ ${from == null ? rowName(to) : to}`)));
+        row.append(el("span", "", rowName(name)), " ", what);
+        list.append(row);
+      }
+      offered.append(el("div", "pf-how-head", "On offer"));
+      if (o.aim) offered.append(el("p", "pf-how-aim", o.aim)); // seen where the line over the dials is not
+      offered.append(list);
     }
     // One that lands or goes while the rest is read moves none of it.
-    whyBody.scrollTop += howList.offsetTop - under;
+    scrollTo(whyBody.scrollTop + rest.offsetTop - under);
   }
   // Which control How it works opens on: the one last touched (a palette
   // index), else the panel's first.
@@ -184,38 +226,54 @@ export function createHow(host) {
     if (whyBody.classList.contains("hidden")) return;
     const at = howFocus();
     const under = hood.offsetTop;
-    const keep = howList.contains(document.activeElement) ? document.activeElement.dataset.index : null;
-    howList.innerHTML = "";
-    host.state.panel.forEach((k) => {
+    const panel = host.state.panel.join();
+    if (howList.dataset.panel !== panel) {
+      howList.dataset.panel = panel;
+      howList.replaceChildren(...host.state.panel.map((k) => {
+        const b = el("button", "btn text pf-how-tab", PALETTE[k].name);
+        b.type = "button";
+        b.dataset.index = String(k);
+        b.onclick = () => {
+          howAt = k;
+          renderHow();
+        };
+        return b;
+      }));
+    }
+    // More names than fit scroll sideways: the one chosen is whole.
+    for (const b of howList.children) {
+      const on = b.dataset.index === String(at);
+      b.setAttribute("aria-pressed", String(on));
+      if (on) howList.scrollLeft = Math.max(Math.min(howList.scrollLeft, b.offsetLeft), b.offsetLeft + b.offsetWidth - howList.clientWidth);
+    }
+    // One control's words over the others', which are there unseen: the room is
+    // the longest's, so another control's words move nothing under them.
+    howOne.replaceChildren();
+    listens.replaceChildren();
+    host.state.panel.forEach((k, i) => {
       const c = PALETTE[k];
-      const b = el("button", "pf-how-tab", c.name);
-      b.type = "button";
-      b.dataset.index = String(k);
-      b.setAttribute("aria-pressed", String(k === at));
-      b.onclick = () => {
-        howAt = k;
-        renderHow();
-      };
-      howList.append(b);
-      if (keep === String(k)) queueMicrotask(() => b.focus({ preventScroll: true }));
+      const [says, how] = [el("div"), el("p", "", c.how)];
+      says.append(el("p", "", c.hear), el("p", "", onThis(c, host.state.wire && host.state.wire[i])));
+      if (k === at) {
+        says.firstChild.className = "pf-how-hear";
+        says.lastChild.className = "pf-how-here";
+        how.className = "pf-how-how";
+      } else for (const e of [says, how]) e.className = "pf-how-room";
+      howOne.append(says);
+      listens.append(how);
     });
-    const i = host.state.panel.indexOf(at);
-    const c = PALETTE[at];
-    const w = host.state.wire && host.state.wire[i];
+    if (whyBody.scrollTop > howOne.offsetTop) scrollTo(whyBody.scrollTop + hood.offsetTop - under);
+  }
+  /** What control `c` turns on this sound, by its entry `w` in the wiring. */
+  function onThis(c, w) {
     const [lo, hi] = host.rangeOf(w);
-    const on = onThisSound(c.name, {
+    return onThisSound(c.name, {
       pending: !w || !!w.pending,
       search: !!(w && w.search),
       knobs: host.turns(w) ? w.knobs.map(([a]) => host.knobWord(a, true)) : [],
       only: host.turns(w) && lo === 0 && hi > 0 ? c.high : host.turns(w) && hi === 0 && lo < 0 ? c.low : "",
     });
-    howOne.innerHTML = "";
-    const h = el("div", "pf-how-h");
-    h.append(el("span", "pf-how-name", c.name), el("span", "pf-how-ends mono", `${c.low} · ${c.high}`));
-    howOne.append(h, el("p", "pf-how-hear", c.hear), el("p", "pf-how-how", c.how), el("p", "pf-how-here", on));
-    // Read past them, what is under these words keeps its place as they change.
-    if (whyBody.scrollTop > howOne.offsetTop) whyBody.scrollTop += hood.offsetTop - under;
   }
 
-  return { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered };
+  return { whyBody, renderHood, paintHoodSoon, howTouched, renderHow, renderOffered, showMore };
 }

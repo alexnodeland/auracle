@@ -181,7 +181,7 @@ for (const { what, use, at } of PLACES) {
         await expect(page.locator(".pf-moved"), place.here).toHaveClass(/\bon\b/);
         await expect(line(page), place.here).toHaveText(/cutoff/);
         // (Only the line's own words come and go.)
-        const outside = (boxes) => Object.fromEntries(Object.entries(boxes).filter(([k]) => !/pf-moves-w|pf-k-vel|pf-k-sub|pf-moved|BUTTON/.test(k)));
+        const outside = (boxes) => Object.fromEntries(Object.entries(boxes).filter(([k]) => !/pf-moves-w|pf-k-vel|pf-moved|BUTTON/.test(k)));
         await expect.poll(async () => outside(await page.evaluate(BOXES)), `${place.here}: a dial held`).toEqual(outside(before));
         expect(await face.boundingBox(), `${place.here}: the face, a dial held`).toEqual(stood);
         await page.mouse.up();
@@ -257,6 +257,7 @@ test.describe("an offer, and its words", () => {
   test.use({ viewport: { width: 1280, height: 789 }, hasTouch: false, isMobile: false });
 
   const AIMED = { aim: { k: 4, sign: 1, word: "grittier" }, moved: 1.8, diff: ["rate", "att", "dec", "cut", "res"].map((knob) => ({ addr: `node/m/1#${knob}`, before: "0.58", after: "0.71" })) };
+  const REBUILT = [["r#op", "filter", "delay"], ["r/1#mod", "no mod", "lfo"], ["r/2#src", "pluck", null]].map(([addr, before, after]) => ({ addr, before, after }));
   const main = (page) => page.locator("#view-perform .pf-main");
   const face = (page) => page.locator(".pf-faces > .pf-face").boundingBox();
 
@@ -337,6 +338,25 @@ test.describe("an offer, and its words", () => {
     await expect(line(page)).toHaveText("");
   });
 
+  /** What is out of place in How it works: its first row and the × on one line,
+   *  everything in it from one left edge, the controls' names on one line clear
+   *  of the ×, no drawing behind it, and the switch under it, a gap away. */
+  const HOW_LAID = () => {
+    const q = (s) => document.querySelector(`#view-perform ${s}`), box = (e) => e.getBoundingClientRect(), wrong = [];
+    const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    const middle = (r) => (r.top + r.bottom) / 2;
+    const [pane, close, tabs] = [q(".pf-why-body"), q(".pf-leave"), [...document.querySelectorAll("#view-perform .pf-how-tab")]];
+    const firsts = [".pf-how-head", ".pf-how-changes span", ".pf-how-tab", ".pf-how-hear", ".pf-how-here", ".pf-hood-h", ".pf-hood-name"].map((s) => [s, words(q(s)).left]);
+    if (Math.abs(middle(words(q(".pf-how-head"))) - middle(box(close))) > 1.5) wrong.push("the first row and the × are on two lines");
+    for (const [s, left] of firsts) if (Math.abs(left - firsts[1][1]) > 1.5) wrong.push(`${s} starts ${(left - firsts[1][1]).toFixed(1)} px in`);
+    if (new Set(tabs.map((t) => Math.round(box(t).top))).size > 1) wrong.push("the names take two lines");
+    if (words(tabs.at(-1)).right > box(close).left) wrong.push("the last name is under the ×");
+    if (getComputedStyle(q(".pf-faces")).opacity !== "0") wrong.push("the drawing shows through");
+    const gap = box(q(".blend")).top - box(pane).bottom;
+    if (gap < 7 || gap > 9) wrong.push(`${gap.toFixed(1)} px over the switch`);
+    return wrong;
+  };
+
   test("How it works says first what an offer changed, and one that lands or goes while it is read moves none of it", async ({ page, app }) => {
     await boot(page, app);
     const how = page.locator(".pf-why-body"), offer = how.locator(".pf-how-offer"), tab = how.getByRole("button", { name: "Bright" });
@@ -345,22 +365,35 @@ test.describe("an offer, and its words", () => {
       await page.setViewportSize({ width, height });
       await more(page, "How it works");
       const here = `${width} × ${height}`;
-      await expect(offer, here).toContainText("on offer · grittier");
-      await expect(offer.locator(".pf-how-what"), here).toHaveText(/rate .* → .*, .*attack .* → .*, .*decay .* → .*, .*cutoff .* → .*, .*resonance .* → [^,]*$/); // all five
-      await expect(offer.locator(".pf-how-aim"), here).toHaveText("grittier by 1.8σ");
-      await expect(offer.locator(".pf-how-from"), here).toHaveText("grown before it has learned your taste · switch over or hold B to play it");
+      await expect(offer.locator(".pf-how-head"), here).toHaveText("On offer");
+      await expect(offer.locator("li"), here).toHaveText([/rate \S.* → \S/, /attack \S.* → \S/, /decay \S.* → \S/, /cutoff \S.* → \S/i, /resonance \S.* → \S/i]); // all five, a row each
+      await expect(offer.locator("li").first(), `${here}: a name starts its row`).toHaveText(/^[A-Z]/);
+      // How far it went is the line's over the dials; that and where it grew
+      // from are in the tooltip, and read with the offer.
+      await expect(offer, here).not.toContainText(/σ|grown/, { useInnerText: true });
+      await expect(offer, here).toHaveAttribute("title", "grittier by 1.8σ\ngrown before it has learned your taste\nswitch over or hold B to play it");
+      await expect(page.locator(".pf-offer-label"), here).toHaveText("Offer, grittier");
+      await expect(page.locator(".pf-offer-aim"), here).toHaveText("grittier by 1.8σ");
+      await expect(page.locator(".pf-offer-how"), here).toHaveText("grown before it has learned your taste, on offer: switch over or hold B to play it");
       await expect(offer, `${here}: on the screen, whole`).toBeInViewport({ ratio: 1 });
-      expect(await offer.evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
+      await expect.poll(() => page.evaluate(HOW_LAID), `${here}: how it is laid out`).toEqual([]);
+      expect(await offer.locator("ul").evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
       await leaveWell(page);
     }
+    // On its side under 660 px the line gives its place to the offer, so it is said here.
+    await page.setViewportSize({ width: 640, height: 360 });
+    await expect(page.locator("#view-perform .pf-moves"), "the line, at 640 × 360").toBeHidden();
+    await more(page, "How it works");
+    await expect(offer.getByText("grittier by 1.8σ"), "how far it went, at 640 × 360").toBeInViewport({ ratio: 1 });
+    await leaveWell(page);
     await page.setViewportSize({ width: 1280, height: 789 });
     await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
     await more(page, "How it works");
     await expect(offer).toBeEmpty();
     const stood = await tab.boundingBox();
     const moved = async () => Math.abs((await tab.boundingBox()).y - stood.y);
-    await landOffer(page, app, "Choirboy", AIMED);
-    await expect(offer).not.toBeEmpty();
+    await landOffer(page, app, "Choirboy", { diff: REBUILT });
+    await expect(offer.locator("li")).toHaveText(["Filter → Delay", "LFO added", "Pluck removed"]);
     expect(await moved(), "an offer landed over it, px").toBeLessThan(1);
     await page.keyboard.press("n"); // passed on, and the next one growing
     await expect(offer).toBeEmpty();

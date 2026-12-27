@@ -78,7 +78,7 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   expect(g.y + g.height).toBeLessThanOrEqual(stage.y + stage.height);
   // A note: step 2, which names a control that turns here.
   await page.keyboard.press("a");
-  await expect(page.locator("#guide .pf-step.now")).toContainText(/^Turn [A-Z]+: drag/);
+  await expect(page.locator("#guide .pf-step.now")).toContainText(/^Turn [A-Z][a-z-]+: drag/);
   await expect(page.locator("#guide .pips i.done")).toHaveCount(1);
   // A turn: step 3.
   const k = page.locator(".pf-deck .pf-knob:not(.search):not(.pending)").first();
@@ -206,7 +206,7 @@ test("on a sound none of the controls reach, the pill leaves the turn out, and o
   expect(await closings(), "the closing line, once").toBe(1);
   // A sound a control turns: the turn is back, its pip with it, and next.
   await app.openOnPerform("Glass Pad");
-  await expect(now).toContainText(/^Turn [A-Z]+: drag/);
+  await expect(now).toContainText(/^Turn [A-Z][a-z-]+: drag/);
   await expect(pips(page)).toHaveCount(5);
   await expect(done).toHaveCount(4);
   // A turn ticks it off, and the pill goes without saying the closing line

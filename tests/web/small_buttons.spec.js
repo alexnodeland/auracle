@@ -38,10 +38,10 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
     test(`at ${width} × ${height} every text button and every Close is small to look at and answers across 44 px, none over another`, async ({ page, app }) => {
       test.setTimeout(120_000);
       const wrong = {}, seen = new Set();
-      let end = false; // whether the level is looked at from its foot
+      let end = false; // whether the level, and How it works in it, is looked at from its foot
       const look = async (where, ...those) => {
         await expect.poll(async () => {
-          await page.locator(".view.on").evaluate((v, foot) => { v.scrollTop = foot ? v.scrollHeight : 0; }, end);
+          await page.locator(".view.on").evaluate((v, foot) => { for (const e of [v, ...v.querySelectorAll(".pf-why-body")]) e.scrollTop = foot ? e.scrollHeight : 0; }, end);
           const got = await page.evaluate(SMALL);
           got.seen.forEach((s) => seen.add(s));
           wrong[where] = [...got.wrong, ...those.filter((s) => !got.seen.includes(s)).map((s) => `${s} is not shown`)];
@@ -62,11 +62,15 @@ for (const [width, height] of [...SCREENS["a phone held upright"].sizes.slice(0,
       await page.addStyleTag({ content: "#toasts { display: none !important; } * { scrollbar-width: none !important; }" });
 
       await look("PERFORM", "x");
-      for (const row of ["How it works", "XY pad"]) {
-        await more(page, row);
-        await look(row, "pf-leave");
-        await leaveWell(page);
-      }
+      await more(page, "How it works");
+      await look("How it works", "pf-leave", "pf-how-tab");
+      end = true;
+      await look("the end of How it works", "pf-leave", "pf-how-more");
+      end = false;
+      await leaveWell(page);
+      await more(page, "XY pad");
+      await look("XY pad", "pf-leave");
+      await leaveWell(page);
       await more(page, "Arrange your controls");
       await look("ARRANGE", "pp-x");
       await press(".pp-x");

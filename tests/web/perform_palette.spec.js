@@ -154,9 +154,9 @@ test("Wander comes off the panel in Arrange, still, stays off through a reload, 
   const wander = page.locator(".pf-deck .pf-wander"), dials = page.locator(".pf-deck .pf-knob");
   await wander.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
-  await expect(wander.locator(".pf-k-sub")).toHaveText("drift");
+  await expect(wander).toHaveAttribute("aria-valuetext", /^drift/);
   await page.keyboard.press("Enter");
-  await expect(wander.locator(".pf-k-sub")).toHaveText("frozen");
+  await expect(wander).toHaveAttribute("data-frozen", "true");
 
   // The keyboard stays on Wander's button as its row moves.
   await more(page, "Arrange your controls");
@@ -181,7 +181,7 @@ test("Wander comes off the panel in Arrange, still, stays off through a reload, 
   await more(page, "Arrange your controls");
   await row(page, "Wander", false).getByRole("button", { name: "Place Wander" }).click();
   await expect(dials.last()).toHaveAttribute("aria-label", "Wander");
-  await expect(wander.locator(".pf-k-sub"), "back as it left: still, not frozen").toHaveText("still");
+  await expect(wander, "back as it left: still, not frozen").toHaveAttribute("aria-valuetext", "still");
   await expect.poll(async () => (await app.savedUi())?.perf?.wanderOff, { timeout: 30_000 }).toBe(false);
 });
 
@@ -199,7 +199,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
     if (!k) return null;
     return {
       waiting: k.classList.contains("waiting"),
-      sign: k.querySelector(".pf-k-sub").textContent,
+      sign: /listening to how this sound moves/.test(k.title),
       status: /listening to Bite…/.test(document.querySelector(".pf-said").textContent),
       row: r ? r.querySelector(".pp-wait").textContent : null,
       // The controls already measured still turn meanwhile.
@@ -208,13 +208,13 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   });
   await row(page, "Bite", false).locator(".pp-place").click();
 
-  // While it was measured, the new control waited, and said so under its
-  // name, on its palette row and to a screen reader, with Bright playing on.
+  // While it was measured, the new control waited, and said so in its
+  // tooltip, on its palette row and to a screen reader, with Bright playing on.
   const bite = page.locator('.pf-knob[data-index="16"]');
   await app.engine(
     (timeout) =>
       expect
-        .poll(async () => (await seen()).some((v) => v.waiting && v.sign === "listening…" && v.status && v.row === "listening…" && v.bright), { timeout })
+        .poll(async () => (await seen()).some((v) => v.waiting && v.sign && v.status && v.row === "listening…" && v.bright), { timeout })
         .toBe(true),
     { ms: 150_000 },
   );
@@ -227,7 +227,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   // Measured: the sign goes, and the control is wired (or a search control).
   await app.engine((timeout) => expect(bite).not.toHaveClass(/\bwaiting\b/, { timeout }), { ms: 150_000 });
   await expect(bite).not.toHaveClass(/\bpending\b/);
-  await expect(bite.locator(".pf-k-sub")).toHaveText(/^(mild\s· biting|toward \S+|ask for it)$/);
+  await expect(bite).not.toHaveAttribute("title", /listening/);
 
   // Hidden and placed again: the set was measured, so its row and its knob
   // say what it does at once, never "not measured".
@@ -332,15 +332,29 @@ test("How it works lists every placed control, and explains the one last touched
   await expect(tabs).toHaveText(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Round", "Lo-fi"]);
   // Each says what it does and what it turns here.
   await tabs.filter({ hasText: "Round" }).click();
-  await expect(page.locator(".pf-how-name")).toHaveText("Round");
-  await expect(page.locator(".pf-how-ends")).toHaveText("hard · round");
+  const open = page.locator('.pf-how-tab[aria-pressed="true"]'), listens = page.locator(".pf-how-how");
+  await expect(open).toHaveText("Round");
   await expect(page.locator(".pf-how-hear")).toHaveText("A soft attack and few harmonics.");
   await expect(page.locator(".pf-how-here")).toContainText("Round");
+  await expect(listens).toBeHidden();
+  await page.getByRole("button", { name: "Show more" }).click();
+  await expect(listens).toBeVisible();
+  const round = await listens.textContent();
   // Touching a control opens it there.
   await page.locator('.pf-knob[data-index="1"]').focus();
   await page.keyboard.press("ArrowUp");
-  await expect(page.locator(".pf-how-name")).toHaveText("Snap");
+  await expect(open).toHaveText("Snap");
+  await expect(listens, "what Snap listens to").not.toHaveText(round);
   await expect(tabs.filter({ hasText: "Snap" })).toHaveAttribute("aria-pressed", "true");
+  // On a phone eight names are more than its row holds: the one chosen is
+  // brought into it, whole.
+  await page.setViewportSize({ width: 375, height: 700 });
+  for (const name of ["Lo-fi", "Bright"]) {
+    await page.getByRole("slider", { name, exact: true }).focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(open).toHaveText(name);
+    await expect(open).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("a row's mark never moves its name: every name starts at the same x", { tag: "@slow" }, async ({ page, app }) => {

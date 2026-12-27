@@ -28,7 +28,7 @@
 - **The amber controls no longer each say *turn to ask for it*.** A search
   control (amber, a dashed ring: this patch’s knobs can’t make that change)
   carried the same line under it as every other one, and on a phone the deck
-  was mostly that line. Its ring marks it, and *ask for it* under it.
+  was mostly that line. Its ring marks it.
   Turned, it still says what letting go will ask for (*let go to ask for
   rough*) (`perform_truth.spec.js`).
 
