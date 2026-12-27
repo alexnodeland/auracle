@@ -90,7 +90,7 @@ const BUILD = window.__aurBuild || await (async () => {
 //  - shell.js: the levels and the ways between them (Plan-008). The shell does
 //    the DOM of a move; what a move does to the rest of the instrument is
 //    `levelChanged`, below.
-//  - guide.js: the first-visit steps, one at a time, bottom left of the stage.
+//  - guide.js: the first-visit steps, one at a time, in a pill on the stage.
 //  - toasts.js: the toast lane's queue; toast-view.js: a toast on the page
 //    (`note`), on the header's line; model-tag.js: the model view's tag, and
 //    where it stands.
@@ -297,7 +297,7 @@ let bankAfterPress = null;
   window.addEventListener("pointercancel", up, true);
   window.addEventListener("blur", up);
 }
-// The guide pill: the first-visit steps, one at a time, bottom left of the
+// The guide pill: the first-visit steps, one at a time, in a pill on the
 // stage. PERFORM adds its three when it is built.
 const guide = createGuide({
   el: $("guide"),

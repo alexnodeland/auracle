@@ -8,7 +8,7 @@
 // the sizes PERFORM was drawn at, the keys up and down, the first steps' pill
 // up and gone, and an offer up:
 // - the sound's drawing is there, whole, and as large as the room lets it be
-//   (`TALL`, with the first steps' pill gone; 30 px at the least): under the
+//   (`TALL`; 30 px at the least): under the
 //   header's line, over the line above the dials, the dials and the switch, and
 //   beside the offer's, never on it; a press on the switch, on the first dial
 //   and on the main button is theirs, not the picture's. Only a phone on its
@@ -19,7 +19,8 @@
 // - what PERFORM is doing with the sound is there for a screen reader, at each
 //   of them (it was silent on every phone held upright with its keys up, and
 //   on one on its side: #852);
-// - nothing but the hand's own dial changes its box as a dial is held and
+// - nothing but the hand's own dial changes its box as the first steps' pill
+//   goes, as a dial is held and
 //   turned, as Back and Keep come up, and as the line above the dials speaks,
 //   whose longest words stand on nothing.
 //
@@ -41,14 +42,14 @@ const ALSO = {
   "a phone on its side": [[568, 320], [844, 390]],
   "a laptop": [[1000, 800], [1440, 900]],
 };
-/** How tall the drawing is at the least with the pill gone, in px, the keys
+/** How tall the drawing is at the least, in px, the keys
  *  down or there. (Before it stood free: 152 at 402 × 725, 91 at 375 × 547,
  *  227 at 430 × 873, 121 at 874 × 330, 271 at 1180 × 746.) */
 const TALL = {
   "402 × 725": 205, "375 × 547": 88, "360 × 640": 145, "430 × 873": 295, "320 × 568": 68, "390 × 844": 265, "393 × 793": 250, "402 × 815": 270,
   "874 × 330": 160, "667 × 331": 160, "820 × 1106": 360, "1180 × 746": 330, "1000 × 800": 290, "1440 × 900": 440,
 };
-const leastAt = ({ width, height, keys }, tall) => (keys !== "up" && tall[`${width} × ${height}`]) || 30;
+const leastAt = ({ width, height, keys }) => (keys !== "up" && TALL[`${width} × ${height}`]) || 30;
 const PLACES = Object.entries(SCREENS).map(([what, { use, sizes }]) => {
   // A phone's keys come up over the level; a wider screen's are always there.
   const keys = /phone/.test(what) ? ["down", "up"] : ["there"];
@@ -145,11 +146,11 @@ for (const { what, use, at } of PLACES) {
 
     test(`the sound's drawing is whole, and clear of the header, the line, the dials and the switch, at every size of ${what}`, async ({ page, app }) => {
       await boot(page, app);
-      const stands = async (more, tall = {}) => {
+      const stands = async (more) => {
         for (const place of at) {
           await page.setViewportSize(place);
           await put(page, place.keys);
-          await expect.poll(() => page.evaluate(WRONG, { drawing: drawn(place), whole: oneScreen(place), least: leastAt(place, tall) }), `${place.here}, ${more}`).toEqual([]);
+          await expect.poll(() => page.evaluate(WRONG, { drawing: drawn(place), whole: oneScreen(place), least: leastAt(place) }), `${place.here}, ${more}`).toEqual([]);
           // What PERFORM is doing with the sound, for a screen reader.
           await expect(said(page), `${place.here}, ${more}: read to a screen reader`).toContainText("controls reach this patch");
         }
@@ -157,21 +158,29 @@ for (const { what, use, at } of PLACES) {
       await stands("the first steps' pill up");
       await put(page, "down"); // with some phones' keys up the pill waits
       await pillAway(page);
-      await stands("the pill gone", TALL);
+      await stands("the pill gone");
       await landOffer(page, app, "Choirboy");
       // Its picture is drawn after it lands; until then there is none to check.
       await app.engine((timeout) => expect(page.locator(".pf-offer > .pf-face :is(canvas, img)").first()).toBeAttached({ timeout }), { ms: 60_000 });
-      await stands("an offer up", TALL);
+      await stands("an offer up");
     });
 
-    test(`nothing moves as a dial is held, as Back and Keep come up and as the line above the dials speaks, at every size of ${what}`, async ({ page, app }) => {
+    test(`nothing moves as the first steps' pill goes, as a dial is held, as Back and Keep come up and as the line above the dials speaks, at every size of ${what}`, async ({ page, app }) => {
       await boot(page, app);
+      const beside = {}; // where all of it stands with the pill up
+      for (const place of at) {
+        await page.setViewportSize(place);
+        await put(page, place.keys);
+        beside[place.here] = await atRest(page);
+      }
+      await put(page, "down");
       await pillAway(page);
       for (const place of at) {
         await page.setViewportSize(place);
         await put(page, place.keys);
         await expect(line(page)).toHaveText("");
         const before = await atRest(page);
+        expect(before, `${place.here}: the pill gone`).toEqual(beside[place.here]);
         const face = page.locator(".pf-faces > .pf-face"), stood = await face.boundingBox();
         // BRIGHT, held and turned: its knobs on the line, Back and Keep up.
         const ring = await page.locator('.pf-knob[data-index="0"] svg').boundingBox();

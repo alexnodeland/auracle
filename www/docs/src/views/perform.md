@@ -31,8 +31,8 @@ along the bar (<kbd>⌥→</kbd>) to Evolve.
 5. Turn **Wander**, the last of the dials, up, and let the sound move on
    its own.
 
-Until you have done five first steps once, a pill at the bottom left shows
-them one at a time, with a pip for each, and ticks each off as you do it: the
+Until you have done five first steps once, a pill at the top left, over the
+sound’s drawing, shows them one at a time, with a pip for each, and ticks each off as you do it: the
 first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
 pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen,
 or on a phone held upright **The model view** in **⋯**) to see what the model
@@ -47,10 +47,10 @@ once, so a turn it comes back for later just ticks off. Its **×** stops it
 showing. The pill steps aside for the model view’s tag, while the tag says
 what the model believes and the line over the dials says what a dial in your
 hand moves (or has no room for it, or is scrolled out of sight in a low
-window), unless the pill is saying its last line, or it stands over a control. With the keys up there is
-no room for it on a phone held upright under 600 pixels tall, or on its side
-under 390 (a browser's bars leave about 330): it waits until the keys are
-down.
+window), unless the pill is saying its last line. It waits, out of sight, while
+there is no drawing for it to stand on or hardly any: with [the XY
+pad](#the-xy-pad) or [How it works](#how-it-works) open, and with the keys up on
+a phone on its side, or on one held upright under 600 pixels tall.
 
 ## What you see
 

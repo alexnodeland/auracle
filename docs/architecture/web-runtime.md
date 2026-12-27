@@ -245,7 +245,8 @@ and the tag is unseen until it goes (`.in-bar`).
 The tag stands over no control, word or picture: `tagOnLine` stands it in the
 room between what is above the line and below it, and refuses the line where
 that is too small (`underTheTag` measures every control, picture and word of
-the level but the line's own). With no place, or no line wide enough, it
+the level but the line's own; in the pill's place the drawing it lies over is
+not in the way). With no place, or no line wide enough, it
 stands aside (`.aside`), unseen and still a status: over PATCH wherever the
 belief line shows, which only this view shows and which says what the model
 makes of the sound; over PERFORM, where no line is left, once the pill has
@@ -1239,14 +1240,17 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   middles lie past the view, and the rack is cut short of a count that shows
   (`EDGE_CUT`, `.cut-l`, `.cut-r`), so no name runs under it.
 - **First steps** are per level (guide.js `levels`, `setLevel` from
-  `levelChanged`), and so is ×: `auracle-guide` keeps `closed` as the levels
+  `levelChanged`): PERFORM's stand at the top left of its drawing, over it, and
+  take no room, PATCH's at the bottom left in a row it leaves for them. So is ×: `auracle-guide` keeps `closed` as the levels
   closed (an old `closed: true` reads as PERFORM's). A level's closing line
   is said once: `ended` keeps the levels that said it, beside `closed`, from
   when it is on the screen. `done` looks at every level the step belongs to,
   whichever is up: a level whose last step it is has its line `owed`, kept in
   the same record, and the pill says it once it is on the screen at that
-  level. It is not with another level up, on a short phone on its side with
-  the keys up (the pill is clipped to a pixel there and only read), or behind
+  level. It is not with another level up, where PERFORM has no drawing for it
+  to stand on (the XY pad or How it works open, `#view-perform[data-well]`; a
+  phone on its side with the keys up) or hardly any (one under 600 px tall
+  held upright with them up), clipped to a pixel there and only read, or behind
   the boot veil (`up`), where a reload puts it. × drops what is owed with the steps, and the line goes with its level
   when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
@@ -2167,7 +2171,7 @@ three layouts, each said once in style.css: one column under 1000 px wide; two
 over that and on a phone on its side; and one row of dials there with the keys
 up or under 660 px wide. Two numbers do the fitting: `--dial`, the dials' size,
 and `--tall`, the faces' pictures, both from the room the container has once the
-header, the keys and the pill have theirs. The picture is larger than what is
+header and the keys have theirs. The picture is larger than what is
 drawn in it (its glow), so it runs past `.pf-faces`' box while the
 drawing stays inside: the sum is over the rule, and `perform_drawing.spec.js`
 measures the drawing's own pixels.

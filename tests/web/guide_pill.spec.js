@@ -1,13 +1,15 @@
 // The guide pill (Plan-008 PR C1, ADR-009's one onboarding surface): the
-// first-visit steps, one at a time, bottom left of the stage, with pips and
+// first-visit steps, one at a time, with pips and
 // ×. PERFORM's five first steps are its steps: its three (C1) and the
 // levels' two (C3).
 //
 // - It shows the step that is next, ticks it off when it happens (a note
 //   played, a control turned, an offer asked for, TASTE reached, the model
 //   view up), and after the last says what the loop was, then goes.
-// - It sits bottom left of the stage, under PERFORM's well, and shows each
-//   level's own steps: PERFORM's on PERFORM, PATCH's on PATCH (Plan-008 C2a).
+// - It shows each level's own steps (Plan-008 C2a): PERFORM's at the top of the
+//   sound's drawing, at its left, over no control, and out of sight, still a
+//   status, while the XY pad or How it works has the drawing's place; PATCH's
+//   bottom left, under the well.
 // - × stops it, and a reload keeps it stopped (`auracle-guide`).
 // - The first steps' ticks kept before the pill (`auracle-perform-steps`)
 //   carry over: the pill opens at the next step, and the old key is gone.
@@ -22,7 +24,7 @@
 //   window turns or the keys come up: the keys' button by its sign until the
 //   keys are up, and for the model view … and its row held upright, MODEL's dot
 //   on its side.
-const { test, expect, goLevel, setKeys, modelView, SEED } = require("./fixtures");
+const { test, expect, goLevel, setKeys, modelView, more, leaveWell, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
 // reach ("0 of 6 controls reach this patch"). They are rare: since the draws
@@ -69,13 +71,20 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   await expect(page.locator("#guide .pf-step.now")).toContainText("Play a key");
   await expect(pips(page)).toHaveCount(5);
   await expect(page.locator("#guide .pips i.done")).toHaveCount(0);
-  // Bottom left of the stage, under the well.
-  const g = await pill(page).boundingBox();
-  const well = await page.locator(".pf-well").boundingBox();
-  const stage = await page.locator(".stage").boundingBox();
-  expect(g.x).toBeLessThan(well.x + well.width);
-  expect(g.y).toBeGreaterThanOrEqual(well.y + well.height - 1);
-  expect(g.y + g.height).toBeLessThanOrEqual(stage.y + stage.height);
+  // At the top of the stage, at its left, and out of sight while the drawing is.
+  const stands = () => page.evaluate(() => {
+    const [g, s] = ["#guide", ".stage"].map((q) => document.querySelector(q).getBoundingClientRect());
+    return { seen: g.width > 1, top: g.top - s.top < 20, left: g.left - s.left < 40, foot: s.bottom - g.bottom < 20 };
+  });
+  expect(await stands(), "on PERFORM").toEqual({ seen: true, top: true, left: true, foot: false });
+  for (const mode of ["XY pad", "How it works"]) {
+    await more(page, mode);
+    expect(await stands(), `under ${mode}`).toMatchObject({ seen: false });
+    await expect(pill(page).getByRole("status"), `under ${mode}`).toContainText("Play a key");
+    await expect(pill(page).getByRole("button"), `under ${mode}`).toHaveCount(0);
+    await leaveWell(page);
+    expect(await stands(), `${mode} closed`).toMatchObject({ seen: true });
+  }
   // A note: step 2, which names a control that turns here.
   await page.keyboard.press("a");
   await expect(page.locator("#guide .pf-step.now")).toContainText(/^Turn [A-Z][a-z-]+: drag/);
@@ -91,6 +100,7 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   await expect(page.locator("#guide .pf-step.now")).toContainText(/^(Drag a knob|Tap a module)/);
   await expect(pips(page)).toHaveCount(4);
   await expect(page.locator("#guide .pips i.done")).toHaveCount(1);
+  expect(await stands(), "on PATCH").toEqual({ seen: true, top: false, left: true, foot: true });
   await goLevel(page, "perform");
   await expect(pill(page)).toBeVisible();
   await expect(page.locator("#guide .pf-step.now")).toContainText("Press Offer");

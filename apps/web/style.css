@@ -6310,32 +6310,29 @@ g.performed .knob-value { fill: var(--phos-b); }
 #rack-svg[data-illegible~="label"] g.performed .knob-body { stroke: var(--phos-b); stroke-width: 2.5; }
 
 /* ---------- the guide pill (guide.js) ----------
-   The first-visit steps, one at a time, bottom left of the stage (the
-   specimen's `.guide`): pips, the step, ×. */
+   The first-visit steps, one at a time: pips, the step, ×. Bottom left of the
+   stage on PATCH; on PERFORM at the top of the sound's drawing, at its left,
+   where it lies over nothing you press and takes room from nothing. */
 .guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc(50% - var(--s5)); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
-/* PATCH leaves the pill a row under its well, as PERFORM does: the level
-   ends above it, so where the level scrolls (a small screen) nothing in it
-   passes under the pill. */
-/* Each room for the pill is asked of the stage, whose child the pill is,
-   and of its children only: asked of body, it was asked again across the
-   whole page at every element added or taken away anywhere in it, so each
-   of ⌘K's letters restyled more of the page, and slower (#513). :where()
-   keeps each rule's specificity. */
+body[data-level="perform"] .guide { top: var(--s2); bottom: auto; }
+/* PATCH leaves the pill a row under its well: the level ends above it, so
+   where the level scrolls (a small screen) nothing in it passes under the pill.
+   That room is asked of the stage, whose child the pill is, and of its
+   children only: asked of body, it was asked again across the whole page at
+   every element added or taken away anywhere in it, so each of ⌘K's letters
+   restyled more of the page, and slower (#513). */
 body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { bottom: calc(var(--s7) + var(--s2)); padding-bottom: 0; }
-/* PERFORM's room for it: under the well where the controls are beside it, else
-   under all of it. */
-@media (min-width: 1000px), (max-height: 500px) and (min-width: 660px) { body :where(.stage):has(> #guide:not(.hidden)) .pf-well { margin-bottom: calc(var(--s7) + var(--s2)); } }
-@media (max-width: 999px) and (min-height: 501px), (max-height: 500px) and (max-width: 659px) { body :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); } }
-@media (max-height: 500px) and (max-width: 999px) { body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: calc(var(--s7) + var(--s2)); } }
-/* With the keys up a small phone has room for the sound and its controls or
-   for the pill, not both: the pill waits until they are down. Off the screen,
-   not out of the page: its step is still a status, so a screen reader hears
-   one that comes up then. */
-@media (max-width: 999px) and (min-height: 501px) and (max-height: 599px), (max-height: 389px) and (max-width: 999px) {
-  body.keys-open[data-level="perform"] .guide { left: 0; right: auto; bottom: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+/* The pill waits, the drawing away: with the keys up on a phone on its side, and
+   where the XY pad or How it works has its place; and with them up on a small
+   phone held upright, whose drawing is hardly taller than the pill. Off the
+   screen, not out of the page: its step is still a status, so a screen reader
+   hears one that comes up then. */
+#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide button { visibility: hidden; }
+@media (max-width: 999px) and (min-height: 501px) and (max-height: 599px), (max-height: 500px) and (max-width: 999px) {
+  body.keys-open[data-level="perform"] .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
   body.keys-open[data-level="perform"] .guide button { visibility: hidden; }
-  body.keys-open :where(.stage):has(> #guide:not(.hidden)) > .view.perform { bottom: 0; }
 }
 .guide .next {
   display: inline-flex;

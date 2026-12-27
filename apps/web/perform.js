@@ -3419,7 +3419,7 @@ export function createPerform(host) {
     // Whoever had the keyboard as the mode came up has it back.
     if (mode === "face" && well.contains(document.activeElement)) giveBack(wellFrom);
     wellMode = mode;
-    well.dataset.mode = mode;
+    well.dataset.mode = root.dataset.well = mode; // the view's is the first steps' pill's to ask (style.css)
     xy.classList.toggle("hidden", mode !== "xy");
     whyBody.classList.toggle("hidden", mode !== "how");
     leaveBtn.classList.toggle("hidden", mode === "face");
