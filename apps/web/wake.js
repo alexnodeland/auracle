@@ -64,15 +64,21 @@ export function createWake({ make, nav = navigator, doc = document, win = window
   const ctx = make();
 
   let left = false; // the app went out of sight, and the context was stopped for it
-  let start = null; // a start on its way: when it was asked for, and whether by a press
+  let start = null; // a start on its way: when it was asked for, what the clock said, and whether a press asked
   let ranFrom = null; // when the clock began to move; null while it doesn't run
   let checking = false;
   let restarting = false;
 
   const asleep = () => ctx.state !== "running" && ctx.state !== "closed";
-  const runs = () => !asleep() && ranFrom != null;
+  /** The clock moves: the start has come, however late, and whoever looks. */
+  function came() {
+    if (!start || ctx.currentTime === start.was) return;
+    start = null;
+    ranFrom = now();
+  }
+  const runs = () => (came(), !asleep() && ranFrom != null);
   /** Nothing on its way: none was asked for, or it should have come by now. */
-  const idle = () => !start || now() - start.at >= START_MS;
+  const idle = () => (came(), !start || now() - start.at >= START_MS);
   /** Refused outside a gesture: the next one asks again. */
   const ask = (what) => {
     try {
@@ -83,14 +89,10 @@ export function createWake({ make, nav = navigator, doc = document, win = window
   };
   /** A start is on its way: look until the clock moves. */
   function starting(byPress) {
-    const mine = (start = { at: now(), byPress });
-    const was = ctx.currentTime;
+    const mine = (start = { at: now(), was: ctx.currentTime, byPress });
+    ranFrom = null;
     (function look() {
-      if (start !== mine) return;
-      if (ctx.currentTime !== was) {
-        start = null;
-        ranFrom = now();
-      } else if (now() - mine.at < START_MS) later(look, LOOK_MS);
+      if (start === mine && !idle()) later(look, LOOK_MS);
     })();
   }
   ctx.addEventListener?.("statechange", () => {
@@ -98,10 +100,11 @@ export function createWake({ make, nav = navigator, doc = document, win = window
     else if (idle() && !restarting && ranFrom == null) starting(false); // the browser's own doing
   });
 
-  /** Something is about to sound. */
+  /** Something is about to sound. A start that a press asked for and that is
+   *  overdue is left to the next press, which is this one's lift. */
   function wake() {
     if (left || !asleep()) return;
-    if (idle()) starting(false);
+    if (idle() && !start?.byPress) starting(false);
     ask("resume");
   }
   async function restart() {
@@ -128,7 +131,7 @@ export function createWake({ make, nav = navigator, doc = document, win = window
     if (doc.visibilityState !== "visible") return; // the lift of the swipe that left the app
     left = false;
     if (restarting) return;
-    if (session && start?.byPress && idle()) return void restart();
+    if (session && idle() && start?.byPress) return void restart();
     if (asleep()) {
       if (!start?.byPress || idle()) starting(true);
       ask("resume");

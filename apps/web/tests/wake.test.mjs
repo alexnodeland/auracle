@@ -43,9 +43,11 @@ function rig({ nav = IPHONE, safari = true, state = "suspended", resumes = true,
       await settle();
     }
   };
+  /** The page too busy to look, while the audio goes on. */
+  const busy = (ms) => { t += ms; if (ctx.state === "running" && !ctx.stopped) ctx.currentTime += ms / 1000; };
   const see = async (on) => { doc.visibilityState = on ? "visible" : "hidden"; doc.dispatchEvent(new Event("visibilitychange")); await settle(); };
   const press = async (type = "pointerup") => { doc.dispatchEvent(new Event(type)); await settle(); };
-  return { wake, ctx, doc, session, sessionAtMake, pass, see, press, turn, now: () => t };
+  return { wake, ctx, doc, session, sessionAtMake, pass, busy, see, press, turn, now: () => t };
 }
 /** The voices, as what reached them and when. */
 const voices = (r) => {
@@ -112,6 +114,44 @@ test("a resume that never answers is given up after a while, and asked for anew 
   await r.pass(50);
   assert.deepEqual(r.ctx.asked, ["resume", "suspend", "resume"]);
   assert.equal(r.ctx.state, "running");
+});
+
+test("keys alone bring back audio whose resume never answers: a key's own press leaves the overdue start to its lift", async () => {
+  const r = rig({ state: "interrupted", resumes: false });
+  const { live, got } = voices(r);
+  const stop = r.ctx.suspend;
+  r.ctx.suspend = () => { r.ctx.resumes = true; return stop(); }; // only a stop cures it
+  const key = async (n) => {
+    r.wake.wake(); // as main.js asks when a key goes down
+    live.noteOn(n, 0.8);
+    await r.pass(60);
+    await r.press();
+    live.noteOff(n);
+    await r.pass(1800);
+  };
+  await key(60);
+  assert.equal(r.ctx.state, "interrupted");
+  await key(62);
+  assert.equal(r.ctx.state, "running");
+  assert.deepEqual(got.map((g) => g.slice(0, 2)), [["on", 60], ["off", 60], ["on", 62], ["off", 62]]);
+  assert.ok(got[3][2] - got[2][2] >= TAP_MS.least, "the second key is heard");
+});
+
+test("a start that comes after it was given up for lost is noticed by the next key or press, and not cut off", async () => {
+  const late = rig({ more: START_MS + 200 });
+  await late.press();
+  await late.pass(START_MS + 400);
+  const { live, got } = voices(late);
+  live.noteOn(60, 0.8);
+  await late.pass(30);
+  live.noteOff(60);
+  assert.deepEqual(got.map((g) => g[0]), ["on", "off"], "let go as the finger lifts");
+  const busy = rig();
+  await busy.press();
+  busy.busy(START_MS + 100);
+  await busy.press();
+  await busy.pass(CLOCK_MS + STOP_MS);
+  assert.deepEqual(busy.ctx.asked, ["resume"], "it was playing");
 });
 
 test("a slow start is waited for, however much is tapped meanwhile", async () => {
