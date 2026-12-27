@@ -662,28 +662,27 @@ const FACE_SIZE = {
   // Large, in a well (Plan-008 C1): PERFORM's sound in hand and its B, and
   // an EVOLVE card's sound. Drawn at this size and scaled by the well that
   // holds it (`FACE_FLUID`), with the glow stage mode draws (`FACE_OPTS`).
-  well: [240, 480],
-  wellb: [200, 480],
+  well: [300, 500],
+  wellb: [200, 500],
   evolve: [240, 480],
   // PATCH's face at OUT (Plan-008 C2a): the bench's, scaled with the camera.
   out: [150, 250],
 };
 const FACE_FLUID = new Set(["well", "wellb", "evolve", "out"]);
-// A large face's vessel stands on a line at 79% of its picture, 0.6 as wide
-// as it is tall. B's is the model's, in amber, and
-// smaller, on the same line: the two pictures share a height in the well,
-// so the lines meet (style.css places B's label and words by these
-// numbers).
-const wellBox = (w, h, scale = 1) => {
-  const bh = h * 0.74 * scale;
+// A large face's vessel is `tall` of its picture, 0.6 as wide as that, and
+// stands `foot` down it. PERFORM's fill theirs, to the glow, and style.css
+// sizes them by these numbers (`.pf-faces`). B's is the model's, in amber, and
+// smaller, on the same line: the two pictures share a height in the well.
+const wellBox = ([w, h], tall = 0.74, foot = 0.79) => {
+  const bh = h * tall;
   const bw = Math.min(w * 0.9, bh * 0.6);
-  return { x: (w - bw) / 2, y: h * 0.79 - bh, w: bw, h: bh };
+  return { x: (w - bw) / 2, y: h * foot - bh, w: bw, h: bh };
 };
 const FACE_OPTS = {
-  well: () => ({ box: wellBox(...FACE_SIZE.well), glow: 18, line: 2, dprMax: 2 }),
-  wellb: () => ({ box: wellBox(...FACE_SIZE.wellb, 0.62), glow: 12, line: 1.6, color: tok("--phos-b"), dprMax: 2 }),
-  evolve: () => ({ box: wellBox(...FACE_SIZE.evolve), glow: 18, line: 2, dprMax: 2 }),
-  out: () => ({ box: wellBox(...FACE_SIZE.out), glow: 14, line: 1.8, dprMax: 2 }),
+  well: () => ({ box: wellBox(FACE_SIZE.well, 0.9, 0.97), glow: 18, line: 2, dprMax: 2 }),
+  wellb: () => ({ box: wellBox(FACE_SIZE.wellb, 0.9 * 0.62, 0.97), glow: 12, line: 1.6, color: tok("--phos-b"), dprMax: 2 }),
+  evolve: () => ({ box: wellBox(FACE_SIZE.evolve), glow: 18, line: 2, dprMax: 2 }),
+  out: () => ({ box: wellBox(FACE_SIZE.out), glow: 14, line: 1.8, dprMax: 2 }),
 };
 // Bounded: a bench edit is a new tree, so a new ref, key and drawing each
 // time. The least recently used go past FACE_KEEP (the bank's faces are used

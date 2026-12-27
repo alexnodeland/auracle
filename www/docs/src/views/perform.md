@@ -57,7 +57,8 @@ a phone on its side, or on one held upright under 600 pixels tall.
 Your sound's drawing, a line, the dials, and one row of buttons. The header
 names the sound. On a phone held upright and on a tablet they stand one under
 the other; in a wide window, and on a phone on its side, the drawing is on the
-left and what you turn on the right. The dials are four across, with Wander the
+left and what you turn on the right. The drawing is as large as there is room
+for, and in a larger window the dials grow with it. The dials are four across, with Wander the
 last of them, or five across, a little smaller, with eight controls on the
 panel. What you reach for less often is in [**⋯**](#more-in-perform), as on
 every screen.
@@ -106,10 +107,9 @@ it, for the pad is given room to play in.
   patch* and *couldn’t re-check this patch* when the engine failed partway. It
   also says what came of an offer you asked for: how far one [aimed from a
   dial](#amber-dashed-search-controls) went, in amber, or why none grew (*the
-  walk came back unchanged: try again, or loosen a lock*). On the smallest
-  screens (a small phone held upright with its keys up, or one on its side under
-  660 pixels wide) it stands at the drawing’s foot, and waits while there is an
-  offer.
+  walk came back unchanged: try again, or loosen a lock*). On a small phone held
+  upright with its keys up it stands at the drawing’s foot, and waits while there
+  is an offer.
 - **Your controls**, four to a row: to start, **Bright**, **Snap**,
   **Motion**, **Body**, **Grit**, and **Space**, then **Wander**, in amber
   (see [Wander](#wander)). With eight controls they stand five to a row. A

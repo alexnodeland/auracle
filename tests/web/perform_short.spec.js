@@ -153,12 +153,12 @@ async function open(page, app) {
 }
 
 for (const { width, height, minWell, minFace } of [
-  { width: 402, height: 725, minWell: 140, minFace: 95 },
-  { width: 375, height: 547, minWell: 80, minFace: 45 },
-  { width: 360, height: 612, minWell: 60, minFace: 25 },
-  { width: 375, height: 629, minWell: 60, minFace: 25 },
-  { width: 874, height: 330, minWell: 140, minFace: 95 },
-  { width: 667, height: 331, minWell: 140, minFace: 95 },
+  { width: 402, height: 725, minWell: 330, minFace: 300 },
+  { width: 375, height: 547, minWell: 165, minFace: 130 },
+  { width: 360, height: 612, minWell: 220, minFace: 190 },
+  { width: 375, height: 629, minWell: 235, minFace: 205 },
+  { width: 874, height: 330, minWell: 255, minFace: 230 },
+  { width: 667, height: 331, minWell: 255, minFace: 230 },
 ]) {
   test.describe(`${width} × ${height}, what a browser's bars leave`, () => {
     test.use({ viewport: { width, height } });

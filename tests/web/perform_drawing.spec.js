@@ -10,7 +10,9 @@
 // - the sound's drawing is there, whole, and as large as the room lets it be
 //   (`TALL`; 30 px at the least): under the
 //   header's line, over the line above the dials, the dials and the switch, and
-//   beside the offer's, never on it; a press on the switch, on the first dial
+//   beside the offer's, never on it, on one line with it; and no further over
+//   the dials, or the well's foot beside them, than the switch and the line
+//   need. The main button ends where the header does. A press on the switch, on the first dial
 //   and on the main button is theirs, not the picture's. Only a phone on its
 //   side with its keys up has none;
 // - every dial and the row of buttons are whole on the screen, and nothing
@@ -42,13 +44,17 @@ const ALSO = {
   "a phone on its side": [[568, 320], [844, 390]],
   "a laptop": [[1000, 800], [1440, 900]],
 };
-/** How tall the drawing is at the least, in px, the keys
- *  down or there. (Before it stood free: 152 at 402 × 725, 91 at 375 × 547,
- *  227 at 430 × 873, 121 at 874 × 330, 271 at 1180 × 746.) */
+/** How tall the drawing is at the least, in px, the keys down or there. (With
+ *  room under it nobody used: 226 at 402 × 725, 96 at 375 × 547, 345 at 430 ×
+ *  873, 174 at 874 × 330, 360 at 1180 × 746, 479 at 1440 × 900.) */
 const TALL = {
-  "402 × 725": 205, "375 × 547": 88, "360 × 640": 145, "430 × 873": 295, "320 × 568": 68, "390 × 844": 265, "393 × 793": 250, "402 × 815": 270,
-  "874 × 330": 160, "667 × 331": 160, "820 × 1106": 360, "1180 × 746": 330, "1000 × 800": 290, "1440 × 900": 440,
+  "402 × 725": 290, "375 × 547": 122, "360 × 640": 208, "320 × 501": 65, "430 × 873": 410, "320 × 568": 110, "390 × 844": 370, "393 × 793": 355, "402 × 815": 375,
+  "874 × 330": 212, "667 × 331": 212, "568 × 320": 60, "844 × 390": 270, "820 × 1106": 430, "1180 × 746": 420, "1000 × 800": 390, "1280 × 720": 455, "1440 × 789": 520, "1440 × 900": 610,
 };
+/** The most there is from the drawing's foot to the dials under it: the switch
+ *  (36 px) and the line (16) with a gap round each; and to its well's foot
+ *  where they are beside it: the switch, with its gap and the view's. */
+const UNDER = { dials: 70, well: 50 };
 const leastAt = ({ width, height, keys }) => (keys !== "up" && TALL[`${width} × ${height}`]) || 30;
 const PLACES = Object.entries(SCREENS).map(([what, { use, sizes }]) => {
   // A phone's keys come up over the level; a wider screen's are always there.
@@ -64,7 +70,7 @@ const drawn = ({ width, height, keys }) => !(keys === "up" && width > height);
 /** What is wrong with where the drawing stands, or with its height, `least` px.
  *  `whole`: the dials and the buttons have to be on the screen too, and nothing
  *  to scroll. */
-const WRONG = ({ drawing, whole, least }) => {
+const WRONG = ({ drawing, whole, least, under }) => {
   const q = (s) => document.querySelector(`#view-perform ${s}`), box = (e) => e.getBoundingClientRect(), out = [];
   /** A face's own pixels, on the page: the line and the fill, not the glow. */
   const inked = (s, is) => {
@@ -99,10 +105,12 @@ const WRONG = ({ drawing, whole, least }) => {
     // Beside what you turn, or over it.
     if (deck.left < yours.right) for (const [what, r] of [["the dials", deck], ...(getComputedStyle(q(".pf-moves")).position === "absolute" ? [] : [["the line", line]])]) over(what, r.top);
     if (sw && sw.height && q(".pf-well").contains(blend)) over("the switch", sw.top);
+    const [to, most, foot] = deck.left < yours.right ? ["the dials", under.dials, deck.top] : ["its well's foot", under.well, box(q(".pf-well")).bottom];
+    if (foot - yours.bottom > most) out.push(`${Math.round(foot - yours.bottom)} px from the drawing's foot to ${to}`);
     if (q(".pf-offer.ready") && !offer) out.push("no drawing of the offer");
     if (offer) {
       if (offer.left < yours.right + 4) out.push(`the offer's drawing is ${Math.round(offer.left - yours.right)} px from yours`);
-      if (Math.abs(offer.bottom - yours.bottom) > 3) out.push(`their floors are ${Math.round(offer.bottom - yours.bottom)} px apart`);
+      if (Math.abs(offer.bottom - yours.bottom) > 1) out.push(`their feet are ${Math.round(offer.bottom - yours.bottom)} px apart`);
       if (offer.right > innerWidth) out.push("the offer's drawing is past the screen's edge");
       if (offer.top < bar.bottom) out.push("the offer's drawing is on the header");
     }
@@ -115,6 +123,8 @@ const WRONG = ({ drawing, whole, least }) => {
   if (whole) mine("the first dial", first, ring.left + ring.width / 2, ring.top + 3);
   if (sw && sw.height) for (const [end, at] of [["Yours", 0.06], ["the middle of the switch", 0.5], ["Offer", 0.94]]) mine(end, blend, sw.left + sw.width * at, sw.top + 4);
   if (m.bottom > v.bottom + 0.5 || m.top < v.top) out.push("the main button is not whole on the screen");
+  const end = box(document.querySelector("#more-btn")).right;
+  if (Math.abs(m.right - end) > 0.5) out.push(`the main button ends ${(end - m.right).toFixed(1)} px from the header's edge`);
   if (!whole) return out;
   if (view.scrollHeight > view.clientHeight + 1) out.push(`it scrolls by ${view.scrollHeight - view.clientHeight} px`);
   for (const k of view.querySelectorAll(".pf-deck .pf-knob")) {
@@ -150,7 +160,7 @@ for (const { what, use, at } of PLACES) {
         for (const place of at) {
           await page.setViewportSize(place);
           await put(page, place.keys);
-          await expect.poll(() => page.evaluate(WRONG, { drawing: drawn(place), whole: oneScreen(place), least: leastAt(place) }), `${place.here}, ${more}`).toEqual([]);
+          await expect.poll(() => page.evaluate(WRONG, { drawing: drawn(place), whole: oneScreen(place), least: leastAt(place), under: UNDER }), `${place.here}, ${more}`).toEqual([]);
           // What PERFORM is doing with the sound, for a screen reader.
           await expect(said(page), `${place.here}, ${more}: read to a screen reader`).toContainText("controls reach this patch");
         }
@@ -284,7 +294,7 @@ test.describe("an offer, and its words", () => {
       await landOffer(page, app, "Choirboy");
       await expect.poll(async () => alone.x - (await face(page)).x, `${here}: room made, in px`).toBeGreaterThan(40);
       const { y, height: tall } = await face(page);
-      expect([y, tall], `${here}: its floor and its height`).toEqual([alone.y, alone.height]);
+      expect([y, tall], `${here}: where it stands and its height`).toEqual([alone.y, alone.height]);
       // Passed on, with its Undo; the next one, asked for in the same press,
       // finds nothing: it says why, and the sound is where it was.
       await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();

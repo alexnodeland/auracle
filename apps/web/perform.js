@@ -3932,10 +3932,9 @@ export function createPerform(host) {
   // As the mock's stage draws it (docs/notes/vision-2026-09/prototype/
   // stage.js, `drawBase` and `frame`), two layers in one box (`stageBox`):
   // - still: the sound in hand's face (`auracle_features::face`, by vessel.js
-  //   `drawVessel`), large, with its glow. It is a
-  //   picture of the sound's render, so it stands whether or not anything
-  //   sounds, and is drawn again only when the face, the bank or the size
-  //   changes;
+  //   `drawVessel`), large, with its glow. It is a picture of the sound's
+  //   render, so it stands whether or not anything sounds, and is drawn again
+  //   only when the face, the bank or the size changes;
   // - moving: what sounds now (the output's analyser), in the face's own
   //   bands and against the same bank, so it is drawn in the vessel's
   //   coordinates, over it: the vessel's outline lit by how loud it is, and

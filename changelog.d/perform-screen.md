@@ -3,8 +3,8 @@
 - **The sound’s drawing stands free on the page.** It was in a box, under the
   sound’s name in big letters, its family, and a sentence about it. The box
   and those words are gone: the header names the sound, and the drawing has
-  their room. On an iPhone in Safari it is 220 pixels tall, from 152; on its
-  side 172, from 121; in a 1280 × 720 window 399, from 287.
+  their room. On an iPhone in Safari it is 301 pixels tall, from 152; on its
+  side 222, from 121; in a 1280 × 720 window 476, from 287.
 - **It is there with a phone’s keys up, too.** On every phone held upright you
   see your sound, and what you play lighting it, while you play; most phones put
   it away for the keys. Only a phone on its side has no room for it over them.

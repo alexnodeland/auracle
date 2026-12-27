@@ -1445,7 +1445,7 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   calls and draws them after the frame's script. The first measurement is
   made before any face is painted: the idle probe (`warm`, called once the
   voices are up, while the page is idle) paints one frame of the largest
-  face (PERFORM's well at the size it is drawn, 240 × 480 CSS px, which its
+  face (PERFORM's well at the size it is drawn, 300 × 500 CSS px, which its
   well scales; its two outlines at their loudest glow) on a canvas of its
   own that is never shown, by the calls a frame makes, first untimed with no
   glow and then timed. A reading inside budget decides alone; one over it
@@ -2171,10 +2171,16 @@ three layouts, each said once in style.css: one column under 1000 px wide; two
 over that and on a phone on its side; and one row of dials there with the keys
 up or under 660 px wide. Two numbers do the fitting: `--dial`, the dials' size,
 and `--tall`, the faces' pictures, both from the room the container has once the
-header and the keys have theirs. The picture is larger than what is
-drawn in it (its glow), so it runs past `.pf-faces`' box while the
-drawing stays inside: the sum is over the rule, and `perform_drawing.spec.js`
-measures the drawing's own pixels.
+header and the keys have theirs. The drawing fills what is between `--head`, a
+little room over it, and `--band`, the switch's under it, which is there whether
+an offer is or not, or as much of its width as leaves an offer's room beside it.
+So nothing is under it but the switch and the line, about 67 px to the dials,
+and its foot is on the band's top at every size, with an offer's on the same
+line. On a desk `--head` is as large as `--band`, which leaves the first steps'
+pill clear of it; the buttons stand on the drawing's foot, and the level's edges
+are the header's (`--edge`) at every size. The picture is larger than what is
+drawn in it (its glow, main.js `wellBox`): the sum is over the rule, and
+`perform_drawing.spec.js` measures the drawing's own pixels and what is under it.
 
 **What it is doing with the sound** is worked out in one place (`renderStatus`)
 and said twice. All of it goes to `.pf-said`, a visually hidden polite live

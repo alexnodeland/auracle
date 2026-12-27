@@ -16,8 +16,8 @@
 - **A frozen Wander shows two bars** where its pointer was. Tap it again to let
   it go.
 - **On a small phone with eight controls placed, the dials are larger, or the
-  drawing is.** Held upright at 320 × 568 the drawing is 77 pixels tall, from 48; on
-  its side at 568 × 320 the dials are 34 pixels across, from 28, and nothing
+  drawing is.** Held upright at 320 × 568 the drawing is 118 pixels tall, from 48; on
+  its side at 568 × 320 the dials are 46 pixels across, from 28, and nothing
   scrolls any more.
 - **In the model view, the word for a lean is no longer cut off by the buttons**
   or run into the dial under it, on the smallest phones with eight controls placed.
