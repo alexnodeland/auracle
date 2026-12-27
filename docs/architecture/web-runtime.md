@@ -1417,7 +1417,12 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   levels (`drawFlyingFace`, `liveFaces.flight`), which takes up what the face
   it left was showing, so it never stops answering. Lines and glow scale with
   the face's box (`traceScale`: stage mode's at 600 px tall, a tenth at
-  least), and a face under 40 px tall only brightens its outline. Each face
+  least), and a face under 40 px tall only brightens its outline. A frame costs
+  what its glow covers, so a vessel is drawn in `LIVE_PIXELS` at the most
+  (PERFORM's at 479 px tall on a ×2 screen): a larger one's layer has fewer
+  pixels to the CSS px (`layerRatio`) and is shown at the face's size, its glow
+  as wide. PERFORM's at 636 px took the painter 24 ms a frame in Firefox on an M3
+  Max without that, and takes 14 with it, as it did at 479. Each face
   hears its own sound's signal (ADR-012): the sound in hand's faces the
   voices' share (`shareA`, [Audio](#audio)) and Space's phrase (`playingKey`
   `"inhand"`); B's face B's share; an EVOLVE card its own ▶ (`"duel:<id>"`),
@@ -1458,7 +1463,7 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   a sound played meanwhile is painted on the main thread until they
   decide, and the window still times it. In Firefox at the Air's Retina scale (×2) on an M3
   Max one timing measured 6 to 12 ms (26 once, on a boot still busy),
-  against 7 ms a frame for the real well (458 × 499 at a 1440 × 900
+  against 7 ms a frame for the real well (458 × 499 then, at a 1440 × 900
   window); in Chromium on the reference profile, 0.1 to 1 ms.
   - Over budget, the probe starts the painter then, and every face's layer
     is born a `bitmaprenderer` canvas that shows its pictures (a layer
