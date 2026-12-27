@@ -110,3 +110,45 @@ test("Wander's tooltip and how it works say a tap freezes it", async ({ page, ap
   await expect(body).toContainText("Tap Wander to freeze it;");
   await expect(body).not.toContainText("to hold it");
 });
+
+// Told to rest, it went on: a glide played out after the tap that froze it, up
+// to six seconds, and a walk still out moved the sound when it landed.
+/** Wander in drift, its first walk asked for and unanswered; `land()` answers
+ *  it with every knob it was sent moved. */
+async function walking(page, app) {
+  await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
+  await app.level("perform");
+  await app.reached();
+  await app.liveUp();
+  await app.stall({ type: "perform_drift" });
+  const wander = page.locator(".pf-deck .pf-wander");
+  await wander.focus();
+  for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp"); // 0.45: drift
+  const walk = await app.stalled();
+  const knobs = walk.overrides.map(([a, v]) => [a, v > 0.5 ? v - 0.3 : v + 0.3]);
+  expect(knobs.length, "knobs for the walk to move").toBeGreaterThan(0);
+  await app.countLiveWrites();
+  return { wander, land: () => app.inject({ type: "perform_drifted", req: walk.req, re: walk.rid, drift: { tree: JSON.parse(walk.tree), knobs, taste: true } }) };
+}
+
+test("a tap on Wander stops its glide where it is", async ({ page, app }) => {
+  const { wander, land } = await walking(page, app);
+  await land();
+  await expect.poll(async () => (await app.liveWrites()).length, "it glides").toBeGreaterThan(5);
+  await wander.click();
+  await expect(wander.locator(".pf-k-sub")).toHaveText("frozen");
+  await app.countLiveWrites();
+  await app.quiet();
+  expect(await app.liveWrites(), "frozen, nothing moves").toEqual([]);
+});
+
+test("a walk still out when Wander comes off the panel moves nothing", async ({ page, app }) => {
+  const { wander, land } = await walking(page, app);
+  await page.locator(".pf-arrange").click();
+  await page.getByRole("button", { name: "Hide Wander" }).click();
+  await expect(wander).toHaveCount(0);
+  await app.countLiveWrites();
+  await land();
+  await app.quiet();
+  expect(await app.liveWrites(), "off the panel, nothing moves").toEqual([]);
+});
