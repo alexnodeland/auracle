@@ -73,10 +73,10 @@ test("a search control's offer is aimed the way it was turned, and B says how fa
   const said = await aim.textContent();
   if (said.startsWith("grittier by")) expect(Number(said.match(/by (\d+\.\d)σ/)[1])).toBeGreaterThan(0);
 
-  // The Offer button passes on it and asks undirected: no control on the
+  // N passes on it and asks undirected: no control on the
   // request, no direction in B.
   const pressed = await app.now();
-  await page.locator("[data-pad]", { hasText: /^(Offer|Next)/ }).first().click();
+  await page.keyboard.press("n");
   await expect(strip).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await expect(strip.locator(".pf-offer-aim")).toHaveCount(0);
   const plain = await offers(pressed);

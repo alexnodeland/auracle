@@ -95,7 +95,7 @@ is on, and its tooltip names which:
 | **ARP** | The arpeggiator, below |
 | **SYNC** | Puts the patch’s step sequencers on the tempo, below |
 | **GLIDE** | How long a note takes to slide into the next when you play a line. Chords stay clean |
-| **⇕ TALL** | A taller keybed, for fingers. The rack zooms to fit what is left |
+| **⇕ TALL** | A taller keybed, for fingers. The rack zooms to fit what is left, and Perform's pads stay in reach |
 | **SPAN** | How many octaves the keybed shows, one to four: fewer octaves, wider keys. On a touch screen it offers only those that fit with each white key a finger wide, and on a phone too narrow for one octave it names the notes shown (*C–B*) |
 | **◼ SILENCE** | Silences every voice at once |
 
@@ -128,7 +128,8 @@ with the keybed the width of the screen under them. On a phone the keys are a
 drawer (the round button with a keybed on it), and **KEYS ⋯** rises from it, as
 wide as the screen. On a phone on its side the drawer is one row, and **⇕ TALL**
 leaves it so, which keeps Perform's pads above it in reach. It says *Taller keys
-need a taller screen*, and keeps your choice for when you turn the phone. What
+need a taller screen*, and keeps your choice for when you turn the phone. Held
+upright, a phone under 640 px tall says the same. What
 the controls beside the keys say never changes the keys’ width there: **KEYS ⋯**
 says what **ARP** or **SYNC** is set to under its own name (*arp 1/8*, *120*),
 in the room it has.

@@ -4,7 +4,7 @@
   stood three to a row, with **WANDER**'s dial apart, at the start of the
   pads. They now stand four across with **WANDER** the last of them, five
   across when you have placed eight controls, and all in one row on a phone
-  on its side with the keys up. **OFFER**, **TAKE** and **PASS** have the row
+  on its side with the keys up. The buttons have the row
   under them to themselves. On a tablet on its side every dial is in sight
   at once, where reaching **WANDER** took a scroll, and the sound's face has
   more room on a phone from 780 pixels tall. On most phones
@@ -45,11 +45,11 @@
   shows the ring, and its arrows and Enter work as before
   (`perform_dials.spec.js`, #532).
 
-### Fixed: B held and TAKE say an offer is on its way while it grows
+### Fixed: B held and ⇧↵ say an offer is on its way while it grows
 
-- **Holding B or pressing ⇧↵ (TAKE) while an offer is growing now
+- **Holding B or pressing ⇧↵ (Take it) while an offer is growing now
   says so.** It said *Nothing offered yet. Press Offer first.*, though you
   had just pressed Offer. Now it says *Still growing an offer.*, and what to
   do: keep holding B and you hear the offer as it lands, all of it at
-  once; press TAKE once it's here. The message goes as the offer lands
+  once; press it again once it's here. The message goes as the offer lands
   (`perform_dials.spec.js`, #523).

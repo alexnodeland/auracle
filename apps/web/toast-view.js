@@ -312,5 +312,8 @@ export function createToastView(host) {
     toastLane.retire(el);
   }
 
-  return { note, dropToast, retireToast, retireToastUndo };
+  /** Whether `el` is still to be said: not said yet, or covered by a refusal
+   *  that took the floor, and coming back with its window begun again. */
+  const noteWaits = (el) => toastLane.peek().queued.includes(el);
+  return { note, noteWaits, dropToast, retireToast, retireToastUndo };
 }

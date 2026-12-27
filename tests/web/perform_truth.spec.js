@@ -315,10 +315,9 @@ test("after a pass, the next offer comes at Yours", async ({ page, app }) => {
   await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("End");
   await expect(saysOf(page)).toHaveText("Offer");
-  // NEXT (Offer, while B holds one) is a pass: B empties, and the switch goes
-  // with it, until the next one lands.
-  await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
-  await page.locator("[data-pad]", { hasText: "Next" }).click();
+  // N, while B holds one, is a pass: B empties, and the switch goes with it,
+  // until the next one lands.
+  await page.keyboard.press("n");
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await expect(saysOf(page)).toHaveText("Yours");
 });

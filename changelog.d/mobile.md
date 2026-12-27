@@ -32,9 +32,6 @@
   says *turn an amber one to ask for it* once, while one is on the panel.
   Turned, it still says what letting go will ask for (*let go to ask for
   rough*) (`perform_truth.spec.js`).
-- **TAKE and PASS no longer each say *needs an offer*.** They wait,
-  dashed, and **OFFER** says once under its name what comes after it:
-  *then take or pass*.
 
 ### Fixed: a tapped module's sheet presses nothing under the finger
 

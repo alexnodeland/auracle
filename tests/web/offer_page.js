@@ -45,6 +45,26 @@ async function landOffer(page, app, name, more) {
   await ready.waitFor({ state: "attached" });
 }
 
+/** PERFORM's main button, once it says `says` and takes a press: for a third of
+ *  a second after an offer lands it takes none (parts.js `createSlot`). */
+async function mainOf(page, says) {
+  const main = page.locator("#view-perform .pf-main");
+  await expect(main).toHaveText(says);
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 350)));
+  return main;
+}
+/** PERFORM's main button pressed where it stands, as a finger does. (`click()`
+ *  scrolls a short screen's PERFORM first, to where the docked row would be.) */
+async function pressMain(page) {
+  const b = await page.locator("#view-perform .pf-main").boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+}
+/** Take the offer, by its button. */
+async function takeIt(page) {
+  await mainOf(page, "Take it");
+  await pressMain(page);
+}
+
 /** What the audio was last told to play of the offer, 0 to 1. */
 const lastMix = (page) => page.evaluate(() => window.__mixes.at(-1));
 
@@ -70,4 +90,4 @@ async function hearOffer(page, app, ms = HEARD_MS) {
 // Over the second the rule asks for, which is counted four times a second.
 const HEARD_MS = 1_800;
 
-module.exports = { HEARD_MS, hearOffer, holdOffers, answerOffers, landOffer, lastMix, blendOf, saysOf, goTo };
+module.exports = { HEARD_MS, hearOffer, holdOffers, answerOffers, landOffer, mainOf, pressMain, takeIt, lastMix, blendOf, saysOf, goTo };

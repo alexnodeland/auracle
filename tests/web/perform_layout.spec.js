@@ -3,8 +3,7 @@
 //
 // - At 1000, 1280 and 1440 px the sound is on the left (the cap, the name,
 //   the well with its face) and what you turn is on the right (CONTROLS, the
-//   dials, WANDER the last of them, the hood, the pad row OFFER · TAKE ·
-//   PASS), with
+//   dials, WANDER the last of them, the hood, the row of buttons), with
 //   the pads above the keybed and no pad's words past its edge, and each
 //   value under the hood whole (at 1000 px a row has the column's width; at
 //   1280 and 1440 the rows stand two or three across), on Glass Pad's
@@ -14,10 +13,10 @@
 // - The switch between your sound and the offer (blend.js) is under the two
 //   faces, shown only while there is an offer.
 // - Freeze is a tap on Wander (or Enter on it), and says so on Wander.
-// - The moved bar shows exactly when the sound has left home; BACK glides it
-//   home and KEEP makes it home, and either way the bar goes.
-// - PASS passes on the offer without growing another: heard, it is recorded as
-//   Next's pass is (`perform_record`, took false) after its window, and its
+// - Back and Keep show exactly when the sound has left home; Back glides it
+//   home and Keep makes it home, and either way they go.
+// - Pass passes on the offer without growing another: heard, it is recorded as
+//   N's pass is (`perform_record`, took false) after its window, and its
 //   UNDO brings B back.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
 const { hearOffer } = require("./offer_page");
@@ -31,7 +30,7 @@ async function turnUp(page, presses = 8) {
 }
 
 async function grow(page, ms) {
-  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad=offer]").click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
 }
 
@@ -53,9 +52,8 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
           const b = document.querySelector(sel).getBoundingClientRect();
           return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height };
         };
-        // The dials, then the row's pads (the line under them is OFFER's
-        // description).
-        const pads = [...document.querySelectorAll(".pf-deck > .pf-knob, .pf-pads > :is(.pf-knob, [data-pad])")].map((e) => e.getAttribute("aria-label") || e.textContent.trim());
+        // The dials, then the row's pads that show.
+        const pads = [...document.querySelectorAll(".pf-deck > .pf-knob, .pf-pads [data-pad]")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getAttribute("aria-label") || e.textContent.trim());
         const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-ctlhead button, .pf-cap")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
@@ -71,7 +69,7 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
       expect(box.deck.left).toBeGreaterThanOrEqual(box.right.left - 1);
       // The dials and the pad row, in their order, the row above the keybed,
       // and nothing in it cut.
-      expect(box.order).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Wander", "Offer", "Take", "Pass"]);
+      expect(box.order).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Wander", "Offer"]);
       expect(box.pads.bottom, "the pads are above the keybed").toBeLessThanOrEqual(box.keybar.top + 1);
       expect(box.cut, "words past their edge").toEqual([]);
       // Under the hood, every value whole, in its own units.
@@ -137,23 +135,22 @@ test("Freeze is a tap on Wander, or Enter on it, and Wander says so", async ({ p
   await expect(wander).toHaveAttribute("aria-valuenow", v);
 });
 
-test("the moved bar shows only when the sound has left home, and KEEP and BACK settle it", async ({ page, app }) => {
+test("Back and Keep show only when the sound has left home, and settle it", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const bar = page.locator(".pf-moved");
   await expect(bar).not.toHaveClass(/\bon\b/);
   await expect(bar).toBeHidden();
-  // Its slot is kept: nothing in the head moves when it comes.
-  const nameAt = await page.locator(".pf-name").boundingBox();
+  // Its slot is kept: nothing in the row moves when it comes.
+  const mainAt = await page.locator(".pf-main").boundingBox();
   const k = await turnUp(page);
   await expect(bar).toHaveClass(/\bon\b/);
   await expect(bar).toBeVisible();
-  await expect(bar).toContainText("moved");
-  expect(await page.locator(".pf-name").boundingBox()).toEqual(nameAt);
-  // BACK glides home: the bar goes once the glide has landed.
+  expect(await page.locator(".pf-main").boundingBox()).toEqual(mainAt);
+  // Back glides home: the bar goes once the glide has landed.
   await page.locator(".pf-moved .pf-back").click();
   await expect(bar).not.toHaveClass(/\bon\b/, { timeout: 10_000 });
-  // Moved again, KEEP makes it home.
+  // Moved again, Keep makes it home.
   await turnUp(page);
   await expect(bar).toHaveClass(/\bon\b/);
   await page.locator(".pf-moved .pf-keep").click();
@@ -162,7 +159,7 @@ test("the moved bar shows only when the sound has left home, and KEEP and BACK s
   await expect(k).toHaveAttribute("aria-valuenow", "0.00");
 });
 
-test("the switch shows only while there is an offer, and PASS passes on it without growing another", { tag: "@slow" }, async ({ page, app }) => {
+test("the switch shows only while there is an offer, and Pass passes on it without growing another", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 2 });
@@ -170,7 +167,7 @@ test("the switch shows only while there is an offer, and PASS passes on it witho
   const pass = page.locator("[data-pad=pass]");
   await expect(slot).toBeHidden();
   await expect(pass).toBeDisabled();
-  // An offer: the switch under the two faces, and PASS ready.
+  // An offer: the switch under the two faces, and Pass there.
   await grow(page, OFFER_MS);
   await expect(slot).toBeVisible();
   await expect(page.locator(".pf-well")).toHaveClass(/\boffered\b/);
@@ -184,15 +181,15 @@ test("the switch shows only while there is an offer, and PASS passes on it witho
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
   await expect(slot).toBeHidden();
   await expect(page.locator("#toasts")).toContainText("Passed on the offer. That counts as a pick.");
-  // No offer was asked for: a pass, not a Next (an offer is asked in the
+  // No offer was asked for: a pass, not another offer (one is asked in the
   // press itself, so none by now is none).
-  expect(await asked(app), "PASS grows nothing").toBe(before);
+  expect(await asked(app), "Pass grows nothing").toBe(before);
   await expect(page.locator("[data-pad=offer]")).toHaveText("Offer");
   // UNDO brings B back, heard as it was, and nothing is recorded.
   await page.locator("#toasts .toast-undo", { hasText: "undo" }).last().click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/);
   await expect(slot).toBeVisible();
-  // Passed again, and left: after its window it is recorded as Next's pass
+  // Passed again, and left: after its window it is recorded as N's pass
   // is, a pick for what you had.
   await pass.click();
   await expect.poll(() => records(app), { timeout: 30_000 }).toEqual([expect.objectContaining({ took: false })]);

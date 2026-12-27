@@ -18,7 +18,7 @@
 // A MIDI device is stood in for by replacing navigator.requestMIDIAccess
 // before the app runs, with one input the spec sends control changes from.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
-const { holdOffers, landOffer, saysOf } = require("./offer_page");
+const { holdOffers, landOffer, saysOf, takeIt } = require("./offer_page");
 
 const FAKE_MIDI = `(() => {
   const input = { id: "pw", name: "Test pot", manufacturer: "", state: "connected", onmidimessage: null };
@@ -284,7 +284,7 @@ for (const [name, hand] of Object.entries(HANDS)) {
     // The taken sound's measurement is held from main; it plays meanwhile
     // on the wiring carried over.
     const takenAt = await app.now();
-    await page.locator("[data-pad]", { hasText: "Take" }).click();
+    await takeIt(page);
     await holdReply(app, takenAt, OFFER_MS);
     const i = await grab(page, hand);
     await holdThrough(page, app, hand, i);
