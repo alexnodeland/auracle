@@ -5555,8 +5555,9 @@ input[type="range"]::-moz-range-thumb {
    the layout alone and is their container. (Its least height is a basis:
    Chromium's container queries read a `min-height` as 0.) */
 .pf-well { position: relative; container: pf-well / size; flex: 1 0 84px; min-width: 0; --band: calc(var(--ctl) + var(--s2)); }
-/* The pad takes room enough to play in, and the dials under it are scrolled to. */
-.pf-well[data-mode="xy"] { flex-basis: min(220px, 100cqh - 52px); }
+/* The pad takes room enough to play in, and the dials under it are scrolled to
+   on a screen under 640 px tall. */
+.pf-well[data-mode="xy"] { flex-basis: min(196px, 100cqh - 52px); }
 /* The faces' pictures, half as wide as they are tall, as tall as what stands in
    them can be (`--tall`). A vessel is 0.74 of its picture, from 5 % down it to
    its floor at 79 %, and 0.6 as wide as that (main.js `wellBox`): so a picture
@@ -5644,7 +5645,8 @@ input[type="range"]::-moz-range-thumb {
    the faces'. Its room is there whether it is or not, so nothing moves as an
    offer comes or goes. */
 .pf-blend-slot { display: grid; justify-items: center; pointer-events: none; }
-.pf-well > .pf-blend-slot { position: absolute; inset: auto var(--s2) var(--s2); z-index: 3; }
+.pf-well > .pf-blend-slot { position: absolute; inset: auto var(--s2) var(--s2); min-height: var(--ctl); z-index: 3; }
+@media (max-height: 500px) { .pf-well > .pf-blend-slot { bottom: var(--s1); } } /* level with the row of buttons beside it */
 .pf-pads > .pf-blend-slot { grid-area: 1 / 2; }
 .pf-pads > .pf-blend-slot > .blend { max-width: 300px; }
 .pf-blend-slot > .blend { pointer-events: auto; }
