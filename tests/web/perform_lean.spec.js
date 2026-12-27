@@ -48,9 +48,7 @@ test("before the first fit, the model view over PERFORM asks for each control's 
   expect(reply.lean, "the engine has no lean before it has fitted").toBeNull();
   await expect(page.locator(".pf-knob.leaning")).toHaveCount(0);
   await expect(page.locator(".pf-k-lean").first()).toBeHidden();
-  // The captions stay where they are.
   await expect(knob(page, 0).locator(".pf-k-leanw")).toBeHidden();
-  await expect(knob(page, 0).locator(".pf-k-line")).toBeVisible();
 });
 
 test("under the model view each of PERFORM's controls carries its lean, a guess drawn as one, asked again when a pick moves the posterior, and gone at rest", async ({ page, app }) => {
@@ -79,9 +77,8 @@ test("under the model view each of PERFORM's controls carries its lean, a guess 
   await expect(bright.locator(".pf-k-lean")).toBeVisible();
   await expect(bright.locator(".pf-k-leanw")).toHaveText("it leans brighter");
   await expect(bright.locator(".pf-k-leanw")).toBeVisible();
-  await expect(bright.locator(".pf-k-sub")).toBeHidden();
   await expect(bright.locator(".pf-k-lean-bar")).toHaveCSS("stroke-dasharray", "none");
-  await expect(bright).toHaveAttribute("aria-description", /(^| · )it leans brighter$/); // after its velocity's
+  await expect(bright).toHaveAttribute("aria-description", /(^|\. )it leans brighter$/); // after its velocity's
   const dot = (k) => knob(page, k).locator(".pf-k-lean-at").evaluate((c) => Number(c.getAttribute("cx")));
   expect(await dot(0), "toward bright, the dial's right").toBeGreaterThan(0);
   // Body leans down, settled: counter-clockwise, toward thin.
@@ -104,6 +101,12 @@ test("under the model view each of PERFORM's controls carries its lean, a guess 
     await expect.poll(() => k.evaluate((e) => e.classList.contains("lean-guess")), { message: `${l.name} ${l.mean} ± ${l.std}` }).toBe(crosses(l));
   }
 
+  // The description stands in for the tooltip, so it still says what this
+  // sound lets a control do: turn one way, or grow what it has nothing for.
+  const kept = await page.locator(".pf-knob.leaning:is(.half-lo, .half-hi, .search)").evaluateAll((ks) => ks.map((k) => k.getAttribute("aria-description")));
+  expect(kept.length, "a control that turns one way, or is amber").toBeGreaterThan(0);
+  for (const said of kept) expect(said).toMatch(/(it only turns toward \S+ on this patch|nothing in this patch makes it \S+ without changing something else\. Turn it and it grows a variant that can)\. (.+\. )?it leans /);
+
   // Up and still: nothing more is asked of the engine.
   const asked = await app.sentCount("perform_lean");
   await app.quiet();
@@ -124,11 +127,10 @@ test("under the model view each of PERFORM's controls carries its lean, a guess 
   await expect(bright.locator(".pf-k-leanw")).toHaveText("it leans darker");
   expect(await dot(0), "toward dark, the dial's left").toBeLessThan(0);
 
-  // At rest, none of it: the arcs and words go, the captions come back.
+  // At rest, none of it: the arcs and words go.
   await modelView(page, false);
   await expect(bright.locator(".pf-k-lean")).toBeHidden();
   await expect(bright.locator(".pf-k-leanw")).toBeHidden();
-  await expect(bright.locator(".pf-k-sub")).toBeVisible();
   await expect(bright).not.toHaveAttribute("aria-description", /leans/);
 });
 
@@ -221,7 +223,7 @@ test("the sound in hand changing under the view asks its lean again: a drift's g
   const wander = page.locator('.pf-knob[data-i="7"]');
   await wander.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp"); // 0.45: drift
-  await expect(wander.locator(".pf-k-sub")).toHaveText(/^drift/);
+  await expect(wander).toHaveAttribute("aria-valuetext", /^drift/);
   const walk = await app.stalled();
   const tree = JSON.parse(walk.tree);
   tree.amp.release = (tree.amp.release + 0.37) % 1;
@@ -235,7 +237,7 @@ test("the sound in hand changing under the view asks its lean again: a drift's g
   // Still again, so no other walk starts.
   await wander.focus();
   await page.keyboard.press("Home");
-  await expect(wander.locator(".pf-k-sub")).toHaveText("still");
+  await expect(wander).toHaveAttribute("aria-valuetext", "still");
 
   // A knob turned in PATCH whose write lands after PERFORM is back in sight:
   // PERFORM follows the tree as edited, and asks its lean.

@@ -612,9 +612,11 @@ export const STRUCT_SITES = new Set(["op", "src", "mod"]);
  *  module is swapped, which says it better). */
 export const SKIP_SITES = new Set(["leaf", "uid"]);
 
-/** What changed from a seed to its child (a `LineageEvent`'s `diff`), each
- *  change a phrase, the modules first and then the knobs (`knob(d, site)`
- *  words one).
+/** What changed from a seed to its child (a `LineageEvent`'s `diff`, or an
+ *  offer's), each change a row, the modules first and then the knobs: a module
+ *  in another's place `{ name, to }`, one put in or taken out `{ name, does }`,
+ *  *added* or *removed*, and a knob's `{ name, from, to }`, as `knob(d, site)`
+ *  words it.
  *
  *  `tree_diff` is positional: a module inserted above others shifts their
  *  addresses, so one change to what the patch holds can show as several
@@ -623,10 +625,9 @@ export const SKIP_SITES = new Set(["leaf", "uid"]);
  *  entry by entry: every module site nets its old name −1 and its new name
  *  +1. A swap `X → Y` is said only where it accounts for a lost X and a
  *  gained Y (walked in the diff's order, one of each consumed per swap);
- *  what is left is said as `+name` (all the gains) then `−name` (all the
- *  losses), `×n` for more than one. A
- *  module that moved nets to nothing and is not said. */
-export function changeParts(diff, knob = (d, site) => `${site} ${d.before} → ${d.after}`) {
+ *  what is left is all the gains, then all the losses, `×n` for more than one.
+ *  A module that moved nets to nothing and is not said. */
+export function changeRows(diff, knob = (d, site) => ({ name: site, from: d.before, to: d.after })) {
   // "no mod" / "none" are the empty slot, not a module.
   const empty = (v) => v == null || /^(no\b|none$)/.test(v);
   const net = new Map(); // module name -> gained (+) or lost (−), first seen first
@@ -648,15 +649,23 @@ export function changeParts(diff, knob = (d, site) => `${site} ${d.before} → $
   const mods = [];
   for (const [x, y] of swaps) {
     if (net.get(x) < 0 && net.get(y) > 0) {
-      mods.push(`${x} → ${y}`);
+      mods.push({ name: x, to: y });
       bump(x, 1);
       bump(y, -1);
     }
   }
   // What it gained, then what it lost, each in the order first seen.
-  for (const [name, n] of net) if (n > 0) mods.push(`+${name}${n > 1 ? ` ×${n}` : ""}`);
-  for (const [name, n] of net) if (n < 0) mods.push(`−${name}${n < -1 ? ` ×${-n}` : ""}`);
+  const times = (name, n) => (n > 1 ? `${name} ×${n}` : name);
+  for (const [name, n] of net) if (n > 0) mods.push({ name: times(name, n), does: "added" });
+  for (const [name, n] of net) if (n < 0) mods.push({ name: times(name, -n), does: "removed" });
   return [...mods, ...knobs];
+}
+/** A change (`changeRows`) as a phrase: "cutoff 340 Hz → 1.45 kHz", "filter →
+ *  delay", "lfo added". */
+export const changeSaid = ({ name, from, to, does }) => [name, from, to != null && `→ ${to}`, does].filter(Boolean).join(" ");
+/** The same rows for a line with little room: a gain is `+name`, a loss `−name`. */
+export function changeParts(diff, knob) {
+  return changeRows(diff, knob).map((r) => (r.does ? `${r.does === "added" ? "+" : "−"}${r.name}` : changeSaid(r)));
 }
 
 /** "a", "a and b", "a, b, and c" (the serial comma, always). */
@@ -670,6 +679,9 @@ export function series(parts) {
 export function capital(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
+/** A knob's or a module's name at the head of a row: in sentence case, a short
+ *  form in capitals ("Filter cutoff", "LFO 2 rate"). */
+export const rowName = (s) => capital(s).replace(/^(lfo|vco|eq|s&h)(?= |$)/i, (x) => x.toUpperCase());
 
 /** A line of short phrases (`◇ random pair · a fair test`) that breaks
  *  between them, never inside a mark: a leading mark keeps to its word and
@@ -778,6 +790,9 @@ export function refitSaid() {
   return "It fitted your taste again. Every rating settled.";
 }
 
+/** How a control's lean begins (`leanWord`): left out under a dial where the
+ *  columns are the narrowest there are (deck.js). */
+export const LEANS = "it leans ";
 /** A PERFORM control's lean under the model view, in the model's voice: the
  *  way your taste leans at the sound in hand, in the palette's comparative
  *  for that side (`aim`, [lower, higher]: "it leans brighter"; the side by
@@ -785,7 +800,7 @@ export function refitSaid() {
  *  crosses zero) the same with the "?" a guess carries in LEARNING's
  *  weights. */
 export function leanWord(aim, mean, guess) {
-  return `it leans ${mean >= 0 ? aim[1] : aim[0]}${guess ? "?" : ""}`;
+  return `${LEANS}${mean >= 0 ? aim[1] : aim[0]}${guess ? "?" : ""}`;
 }
 
 /** What the rack calls each knob, by its site (the part of its address after
@@ -847,21 +862,8 @@ export function knobNames(knobs) {
   return knobs.map((k, i) => (bare.indexOf(bare[i]) !== bare.lastIndexOf(bare[i]) ? knobName(k, true) : bare[i]));
 }
 
-/** The one word (or pair of them) under a PERFORM dial, and what kind it is,
- *  which its color follows: `rest`, `turned` or `ask`. `low` and `high` are
- *  its two ends, `only` the end it turns toward where the sound has just the
- *  one, `turn` where it is (-1 to 1). A dial being measured says so whatever
- *  it is set to, and one no knob here reaches says what to do about it.
- *  Where a word takes two lines it breaks after the dot, never before it: the
- *  space there is a no-break one. */
-export function dialWord({ low, high, only = "", turn = 0, listening = false, ask = false }) {
-  if (listening) return ["listening…", "rest"];
-  if (ask) return ["ask for it", "ask"];
-  if (Math.abs(turn) >= DIAL_TURNED) return [turn > 0 ? high : low, "turned"];
-  return [only ? `toward ${only}` : `${low}\u00a0· ${high}`, "rest"];
-}
 /** How far from its middle a dial counts as turned: under it, its value reads
- *  *center* to a screen reader too. */
+ *  *center* to a screen reader. */
 export const DIAL_TURNED = 0.005;
 
 /** The knobs a dial moves, by name, in a line of `room` characters: all of

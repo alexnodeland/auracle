@@ -107,7 +107,7 @@ test("the switch is there while an offer is, from Yours, and each face is as bri
   await expect(blendOf(page)).toBeVisible();
   await expect(saysOf(page)).toHaveText("Yours");
   await expect(page.locator(".pf-offer-label")).toHaveText("Offer");
-  await expect(page.locator(".pf-offer-how")).toContainText("on offer · switch over or hold B to play it");
+  await expect(page.locator(".pf-offer-how")).toContainText(", on offer: switch over or hold B to play it");
   await expect(blendOf(page)).toHaveAttribute("title", "Your sound or the offer. Click an end, or drag to stop between. Hold B for the offer.");
   await expect.poll(() => page.evaluate(CALLED_B), "what calls the offer B").toEqual([]);
   await expect.poll(() => lastMix(page)).toBe(0);

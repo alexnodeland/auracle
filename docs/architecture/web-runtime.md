@@ -303,8 +303,8 @@ and TASTE's selected point among them). Main does the rest in
   taste file is opened until its refit lands). `paintLean` draws it on the
   dial (`.pf-k-lean`, an arc from 12 o'clock toward the end it leans to with
   its ±σ interval, on one scale for the panel: taste-geom's `leanMarks`) and
-  the model's words in place of the dial's own (`.pf-k-leanw`, `words.leanWord`: *it
-  leans brighter*), and a lean whose interval crosses zero as the guess
+  the model's words in the gap under its name (`.pf-k-leanw`, `words.leanWord`: *it
+  leans brighter*, without `LEANS` where a column is 76 px or less), and a lean whose interval crosses zero as the guess
   `pullMark` makes it (dashed, faint, its words ending in "?"). CSS shows it
   only under the view. It is asked when the view comes up over PERFORM,
   when PERFORM comes into sight with the view up, when the sound or the
@@ -1937,8 +1937,8 @@ without changing its structure), centred on this tree's knob values, and the
 predicted one. The predicted one holds only the controls the table's gate
 passes (`KnobTable::passes`: how often the prediction turned the control the
 named way on held-out pool sounds, its Wilson lower bound at `PREDICT_GATE`)
-and that it can reach; the rest are left out, and read *listening…* while the
-measurement runs. A borrowed wiring is not gated: it was measured. A
+and that it can reach; the rest are left out, and wait for the measurement,
+dim. A borrowed wiring is not gated: it was measured. A
 borrowed or predicted wiring is a guess (`state.guess`): its controls turn,
 their travel wears the not-measured look (thin and dim, never the dashed
 amber of a search control: ADR-012's dashed amber for a guess is, in PERFORM,
@@ -1975,22 +1975,20 @@ to it (`voicesAheadOfRack`), when it is still the last sound's, and
 knob's label alone (words.js `knobLabel`, the rack's labels by site, held
 to describe.rs by its unit test). They used to read the last sound's rack
 in that gap, and printed a knob's site where it had none ("cut · cut +1").
-Under a dial, at rest, stands one plain word or two and never a knob's name
-(`dialWord`, #806): the two ends of a control that turns both ways (*dark ·
-bright*), the end of one that turns one way (*toward bloom*), the end a
-turned one has been turned to (green), *listening…*, or *ask for it* (amber).
-*Listening…* is said only while the engine makes a measurement of this sound
-that wires the control (`listensTo`): the worker says when one starts and when
-it gives way (`perform_measuring`), since only it knows whose turn it is. A
-control whose measurement waits, for the hand or its turn, says its two ends.
-The words come from the palette, so their longest is known, and each dial
-keeps the room of its own longest unseen (`data-ends`, `data-toward`): no
-measurement and no turn moves one. The knobs' names are the rack's and as
+Under a dial stands its name alone, in one row's gap from the next. What this
+sound lets a control do is its look: a ring solid both ways, solid on one side
+and dotted on the other, dashed and amber, or dim while it is not measured.
+Its tooltip says the same in words, with its two ends (`paintKnob`), and so
+does its description where an `aria-description` stands in for the tooltip
+(`describeKnob`). A control is `waiting` only while the engine makes a
+measurement of this sound that wires it (`listensTo`): the worker says when
+one starts and when it gives way (`perform_measuring`), since only it knows
+whose turn it is. The knobs' names are the rack's and as
 long as they like, so they have one line above all the dials (`.pf-moves`,
 `sayLine` in `deck.js`), written only while a dial is held (a pointer down,
 or a dial being turned by its arrow keys, MIDI or its own sweep) and with its
 room always kept. Of two held at once it is about the last one taken
-(`took`), however the other turns; of Wander it says what Wander is doing
+(`took`), however the other turns; of Wander it says its zone and what it is doing there
 (`wanderState`), which a finger has no tooltip to read. `knobLine` gives it as
 many whole names as fit the width a `ResizeObserver` last read, then how many more; it is `aria-hidden`, since the
 dial's `title`, its description for a screen reader, names them all. Where a rack has
@@ -2000,7 +1998,7 @@ source above: the worker numbers the `names` it sends (`rackKnobNames`,
 imported at `init` beside the engine), PERFORM reads a preset's shipped rack
 through the same function, and main's `knobInfo` numbers the bench's. So a
 module has one number above the dials, in its control's tooltip, a toast, HOW
-IT WORKS, the hood, B's line for an offer (`describeDiff`, from the bench's
+IT WORKS, the hood, an offer's changes (`describeDiff`, from the bench's
 rack of the sound in hand) and PATCH's knobs (their names for a screen
 reader, a step's tooltip, the refusal of an edit to a knob the patch no
 longer has), from the click on; a plate's silkscreen is its title alone.
@@ -2177,18 +2175,27 @@ measures the drawing's own pixels.
 **What it is doing with the sound** is worked out in one place (`renderStatus`)
 and said twice. All of it goes to `.pf-said`, a visually hidden polite live
 region that is the level's own child, so no part a small screen puts away takes
-it along (#852). On screen each thing is said once: under the dials, that they
-are listening or there to ask for; and what no dial says (a sound opening, a
+it along (#852). On screen each thing is said once: the dials' look, that they
+wait to be measured or are there to ask for; and what no dial shows (a sound opening, a
 measurement waiting for the hand, one run again, one that failed, why a walk
 found nothing) on the line over them (`state.says`), which a dial in the hand
 speaks over. How many controls reach the sound is `.pf-said`'s alone.
 
 What PERFORM does now and then is
 [in the header's …](#its-two-sheets). How it works is a part,
-`how.js` (`createHow`), and the hood is in it, between the words about one
-control and the page's own: its bars follow the voices in the next frame
-(`paintHoodSoon`), and what is read past those words keeps its place as another
-control's take theirs (the body's scroll moves by what the words grew). A hood row's
+`how.js` (`createHow`): what an offer changed (a row each, words.js
+`changeRows`), the controls' names, the words about one, the hood, and behind
+*Show more* (`showMore`, closed each time How it works opens) what that control
+listens to and the page's own. The hood's bars follow the voices in the next
+frame (`paintHoodSoon`), and its rows stay where they are as another control's
+words come up: every placed control's are there, all but one's unseen, so the
+room is the longest's (`.pf-how-stack`). What an offer brings over them, or takes
+away, the scroll moves by, with room at the pane's foot where it holds too
+little to scroll (`scrollTo`). It stands in the drawing's place, which is unseen
+meanwhile (`opacity: 0`, so a screen reader still has the offer there). The first
+row, *On offer* or the controls' names, is on a line with the × and stays at the
+top while the rest scrolls under it (`.pf-how-head`, sticky, one for each half);
+names past its room scroll sideways, the chosen one brought whole into it. A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning
@@ -2203,7 +2210,7 @@ plays. Arrange does the same (`palFrom`), and goes as a sheet comes up
 slots in `knobs` after the panel's controls (MIDI's and the keys'
 `setControl`), wherever they are drawn: Blend is the switch under the faces
 ([below](#the-switch-between-your-sound-and-the-offer)), Wander the deck's
-last dial; Freeze is a tap or Enter on Wander (`toggleHold`). Arrange can take
+last dial; Freeze is a tap or Enter on Wander (`toggleHold`): two bars stand where its pointer was. Arrange can take
 Wander off (`placeWander`, kept as `perf.wanderOff`): it is still then, and its
 slot stays, of kind `off`, which draws and takes nothing. Touch (what velocity plays) is a row of the Arrange panel. The pad keys
 (ADR-018) are a `keydown` listener in `perform.js`: only while PERFORM shows,

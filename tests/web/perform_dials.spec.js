@@ -142,9 +142,9 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     expect(Object.keys(byDial).length, `${name}: some control names its knobs`).toBeGreaterThan(0);
     for (const [i, said] of Object.entries(byDial)) expect([...said], `${name}: control ${i}'s knobs`).toHaveLength(1);
   };
-  // What the controls say, words and tooltips (*raises filter cutoff*).
+  // What the controls' tooltips say (*raises filter cutoff*).
   const said = () =>
-    page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => `${k.querySelector(".pf-k-sub").textContent} | ${k.title}`));
+    page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => k.title));
   for (const name of PRESETS) {
     // Its shipped wiring stays the one in hand: the re-check it is owed
     // never reaches the engine, so a tooltip changes only with the words.
@@ -210,8 +210,8 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   // Its tooltip names each LFO's rate by its number, and no knob of an LFO
   // unnumbered.
   await expect(motion).toHaveAttribute("title", /lfo 2 rate.*lfo 1 rate|lfo 1 rate.*lfo 2 rate/s);
-  const said = () => page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => `${k.querySelector(".pf-k-sub").textContent} | ${k.title}`).join("\n"));
-  expect(await said(), "a control's word or tooltip naming an LFO unnumbered").not.toMatch(/\blfo (?!\d)/);
+  const said = () => page.evaluate(() => [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => k.title).join("\n"));
+  expect(await said(), "a control's tooltip naming an LFO unnumbered").not.toMatch(/\blfo (?!\d)/);
   // The line over the dials, while it is held: *lfo 2 rate · … · lfo 1 rate*.
   await motion.locator("svg").hover();
   await page.mouse.down();
@@ -219,8 +219,8 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   await expect(page.locator(".pf-moves-w")).not.toHaveText(/\blfo (?!\d)/);
   await page.mouse.up();
   // The hood's rows, as before.
-  await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
-  await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
+  await expect(page.locator(".pf-hood-name", { hasText: /^LFO 1 rate$/ })).toHaveCount(1);
+  await expect(page.locator(".pf-hood-name", { hasText: /^LFO 2 rate$/ })).toHaveCount(1);
   // B says what an offer changed in the same words: an offer that
   // moved the second LFO's rate (its diff rewritten to say so, as the engine
   // grows what it grows) reads *lfo 2 rate …*, where it read *lfo rate …*.

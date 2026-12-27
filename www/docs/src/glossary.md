@@ -58,7 +58,7 @@ from and what changed; click that line to compare the two.
 ### Control
 
 One of Perform’s round controls: the named controls on your panel (the six
-to start, up to eight), and **WANDER**, the last of them. While there is
+to start, up to eight), and **Wander**, the last of them. While there is
 an offer, the [switch](#the-switch-yours-and-offer) under the two faces is one
 too.
 
@@ -218,13 +218,12 @@ catalog](./wiring.md).
 
 ### Named control
 
-One of Perform’s controls named for what you hear: **BRIGHT**, **SNAP**,
-**MOTION**, **BODY**, **GRIT**, and **SPACE** to start, and any of the twelve
+One of Perform’s controls named for what you hear: **Bright**, **Snap**,
+**Motion**, **Body**, **Grit**, and **Space** to start, and any of the twelve
 more in [the palette](./views/perform.md#the-palette). Each has the same name
 and the same two end words on every sound. What it turns is measured for each sound: up
 to four of that patch’s knobs, the ones that move the sound most purely that
-way. Until it’s measured it does nothing, and it reads *listening…* while
-Perform measures it.
+way. Until it’s measured it is dim, and does nothing.
 
 See [the named controls](./views/perform.md#the-named-controls).
 
@@ -322,8 +321,8 @@ generation replaced. Only their names are kept.
 
 A named control drawn in amber with a dashed ring: this patch’s knobs can’t
 make the change it names. Turn it past the notch and let go. Either the patch
-gets something to turn (a tone EQ for BRIGHT and BODY, a longer release for
-SPACE turned up), or an offer grows, aimed the way you turned it. See
+gets something to turn (a tone EQ for Bright and Body, a longer release for
+Space turned up), or an offer grows, aimed the way you turned it. See
 [search controls](./views/perform.md#amber-dashed-search-controls).
 
 ### Seed

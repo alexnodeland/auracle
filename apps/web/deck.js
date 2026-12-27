@@ -6,7 +6,7 @@
 const { el, pointerFocus, svgEl: svg } = await import(`./dom.js${new URL(import.meta.url).search}`);
 const { onDoublePress } = await import(`./taps.js${new URL(import.meta.url).search}`);
 const { clamp } = await import(`./num.js${new URL(import.meta.url).search}`);
-const { dialWord } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { LEANS } = await import(`./words.js${new URL(import.meta.url).search}`);
 
 // Wander landmarks on the dial's 0..1 travel: still, then ideas (variants
 // appear on offer), drift and roam. The middle zone was called "offer", the Offer
@@ -69,7 +69,7 @@ const LINE_CH = 7.2;
  *  (`paintKnob`), what each thing a hand does comes to, and what the line over
  *  them says of the one in the hand (`moves`: its words in the characters
  *  there are, and whether velocity plays it). Returns the two elements, the
- *  dials, what makes one, what says its word and what says the line. */
+ *  dials, what makes one and what says the line. */
 export function createDeck(host) {
   const deck = el("div", "pf-deck");
   deck.setAttribute("role", "group");
@@ -100,11 +100,6 @@ export function createDeck(host) {
     line.classList.toggle("vel", vel);
     line.classList.toggle("of-offer", !last && host.saysOffer());
     line.classList.toggle("in-hand", !!last); // the model view's tag leaves it alone (model-tag.js)
-  }
-  // The word under a dial (words.js `dialWord`).
-  function sayWord(k, [text, kind]) {
-    if (k.sub.textContent !== text) k.sub.textContent = text;
-    k.sub.classList.toggle("on", kind === "turned");
   }
 
   const knobs = [];
@@ -160,31 +155,24 @@ export function createDeck(host) {
       const ticks = [WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM].map((v) => radial(at(v), 45, 49)).join(" ");
       s.insertBefore(svg("path", { d: ticks }, "pf-k-zone"), s.querySelector(".pf-k-body"));
       s.insertBefore(svg("path", { d: "" }, "pf-k-count"), s.querySelector(".pf-k-body"));
+      // Frozen, two bars stand in the pointer's place: seen by their shape,
+      // with no word for it.
+      pointer.after(svg("path", { d: "M -9 -14 V 14 M 9 -14 V 14" }, "pf-k-pause"));
     }
     const name = el("div", "pf-k-name", spec.name);
-    const sub = el("div", "pf-k-sub", "");
-    // The model's words for the lean, over the word's box under the view (the
-    // word returns when the view goes): `paintLean`.
-    const leanW = el("div", "pf-k-leanw", "");
+    // The model's words for its lean, under the view alone: `paintLean`. They
+    // stand in the gap under the name, so nothing moves as they come.
+    const leanW = el("div", "pf-k-leanw");
+    leanW.append(el("span", "pf-k-leans", LEANS), "");
     leanW.setAttribute("aria-hidden", "true");
-    const under = el("div", "pf-k-line");
-    under.append(sub, leanW);
-    // The word's box is as tall as the longest it can say takes there, which
-    // is laid out with it, unseen (style.css): one that comes to need a second
-    // line moves nothing.
-    if (spec.kind === "named") {
-      const { low, high } = spec;
-      const toward = low.length > high.length ? low : high;
-      [under.dataset.ends, under.dataset.toward] = [dialWord({ low, high })[0], dialWord({ low, high, only: toward })[0]];
-    }
-    wrap.append(s, name, under);
+    wrap.append(s, name, leanW);
     if (spec.kind === "named") wrap.dataset.index = String(spec.index);
     wrap.tabIndex = 0;
     wrap.setAttribute("role", "slider");
     wrap.setAttribute("aria-label", spec.name);
     wrap.setAttribute("aria-valuemin", "-1");
     wrap.setAttribute("aria-valuemax", "1");
-    const k = { i, spec, wrap, svg: s, sub, lean, leanAt: null, leanSaid: null, leanW, value: spec.initial || 0 };
+    const k = { i, spec, wrap, svg: s, lean, leanAt: null, leanSaid: null, leanW, value: spec.initial || 0 };
     bindDrag(k);
     // Ringed in amber: the model's walk.
     if (spec.kind === "wander") {
@@ -363,5 +351,5 @@ export function createDeck(host) {
     });
   }
 
-  return { deck, line, knobs, makeKnob, sayWord, sayLine };
+  return { deck, line, knobs, makeKnob, sayLine };
 }

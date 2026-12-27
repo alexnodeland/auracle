@@ -31,6 +31,7 @@ import {
   refitSaid,
   weightSaid,
   leanWord,
+  LEANS,
   weightsMore,
   directionLegend,
   forecastNote,
@@ -65,6 +66,9 @@ import {
   grownFrom,
   bredRatings,
   changeParts,
+  changeRows,
+  changeSaid,
+  rowName,
   markWord,
   hzWord,
   dbWord,
@@ -115,8 +119,6 @@ import {
   knobName,
   knobNames,
   knobLine,
-  dialWord,
-  DIAL_TURNED,
   keepTogether,
   placeTitle,
   longestOf,
@@ -441,6 +443,7 @@ test("a PERFORM control's lean says it in the palette's comparative, and a guess
     for (const mean of [1, -1]) {
       for (const guess of [false, true]) {
         const s = leanWord(c.aim, mean, guess);
+        assert.ok(s.startsWith(LEANS) && s.length > LEANS.length, s); // what the narrowest columns leave out
         assert.equal(s, `it leans ${c.aim[mean >= 0 ? 1 : 0]}${guess ? "?" : ""}`, c.name);
         voiced(s);
         assert.ok(!/\b(lens|posterior|slope|vote|duel)\b/i.test(s), `the word table: ${s}`);
@@ -563,7 +566,27 @@ test("what changed: a moved module is not said, a swap is, and counts carry ×n"
     { addr: "r/1#op", before: null, after: "delay" },
     { addr: "r/1#time", before: null, after: "0.30" },
     { addr: "r/1#leaf", before: "a", after: "b" },
-  ], (d, site) => `${site}: ${d.before} → ${d.after}`), ["+delay", "cut: 0.41 → 0.62"]);
+  ], (d, site) => ({ name: site, from: d.before, to: d.after })), ["+delay", "cut 0.41 → 0.62"]);
+});
+
+test("each change is a row of its own: a swap, what was added and removed, and a knob's two values", () => {
+  const rows = changeRows([
+    { addr: "r/0#cut", before: "0.41", after: "0.62" },
+    { addr: "r/0#op", before: "filter", after: "delay" },
+    { addr: "r/1#op", before: null, after: "chorus" },
+    { addr: "r/2#op", before: null, after: "chorus" },
+    { addr: "r/3#mod", before: "no mod", after: "lfo" },
+    { addr: "r/4#src", before: "pluck", after: null },
+  ], (d) => ({ name: "cutoff", from: "340 Hz", to: "1.45 kHz" }));
+  assert.deepEqual(rows, [
+    { name: "filter", to: "delay" },
+    { name: "chorus ×2", does: "added" },
+    { name: "lfo", does: "added" },
+    { name: "pluck", does: "removed" },
+    { name: "cutoff", from: "340 Hz", to: "1.45 kHz" },
+  ]);
+  assert.deepEqual(rows.map(changeSaid), ["filter → delay", "chorus ×2 added", "lfo added", "pluck removed", "cutoff 340 Hz → 1.45 kHz"]);
+  assert.deepEqual(["filter cutoff", "lfo 2 rate", "s&h rand", "equal", "vco"].map(rowName), ["Filter cutoff", "LFO 2 rate", "S&H rand", "Equal", "VCO"]);
 });
 
 test("a bank row's mark says what pointing at EVOLVE POOL means for it", () => {
@@ -1025,35 +1048,6 @@ test("a control's knobs are named bare, with the module only where two share a n
   assert.deepEqual(knobNames([k("env / out", "attack"), k("mod env", "attack"), k("mod env", "decay")]), ["env / out attack", "mod env attack", "decay"]);
   // Before the rack of the sound is known (no module): bare, both.
   assert.deepEqual(knobNames([k("", "cutoff"), k("", "cutoff")]), ["cutoff", "cutoff"]);
-});
-
-test("under a dial: its two ends at rest, the end it is turned to, or what it is waiting for", () => {
-  const bright = { low: "dark", high: "bright" };
-  const said = (at) => dialWord({ ...bright, ...at });
-  assert.deepEqual(said({}), ["dark\u00a0· bright", "rest"]);
-  assert.deepEqual(said({ turn: 0.6 }), ["bright", "turned"]);
-  assert.deepEqual(said({ turn: -0.01 }), ["dark", "turned"]);
-  // Center to a screen reader is rest on screen.
-  assert.deepEqual(said({ turn: DIAL_TURNED - 0.001 }), said({}));
-  // One way only: which way, until it is turned that way.
-  assert.deepEqual(said({ only: "dark" }), ["toward dark", "rest"]);
-  assert.deepEqual(said({ only: "dark", turn: -0.4 }), ["dark", "turned"]);
-  // No knob here reaches it, and a hand turning it to ask doesn't change what
-  // it is for; not measured yet, it says so and nothing else.
-  assert.deepEqual(said({ ask: true }), ["ask for it", "ask"]);
-  assert.deepEqual(said({ ask: true, turn: 0.8 }), ["ask for it", "ask"]);
-  assert.deepEqual(said({ listening: true, turn: 0.8 }), ["listening…", "rest"]);
-});
-
-test("a word that takes two lines under its dial breaks after the dot, or after toward", () => {
-  for (const { low, high } of PALETTE) {
-    for (const at of [{}, { only: low }, { only: high }, { turn: 1 }, { turn: -1 }]) {
-      const [word] = dialWord({ low, high, ...at });
-      const parts = word.split(" ");
-      assert.ok(parts.length <= 2, `${word}: more than one place to break`);
-      if (parts.length === 2) assert.match(parts[0], /\u00a0·$|^toward$/, word);
-    }
-  }
 });
 
 test("a dial's knobs are named in full where the line has room, else as many as fit and how many more", () => {

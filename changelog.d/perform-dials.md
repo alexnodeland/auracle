@@ -1,25 +1,18 @@
-### Changed: Perform's dials stand four across, with one plain word under each
+### Changed: Perform's dials stand four across, each with its name alone
 
 - **Every dial is in one place, and Wander is one of them.** The controls
-  stood three to a row, with **WANDER**'s dial apart, at the start of the
-  pads. They now stand four across with **WANDER** the last of them, five
+  stood three to a row, with **Wander**'s dial apart, at the start of the
+  pads. They now stand four across with **Wander** the last of them, five
   across when you have placed eight controls, and all in one row on a phone
   on its side with the keys up. The buttons have the row
   under them to themselves. On a tablet on its side every dial is in sight
-  at once, where reaching **WANDER** took a scroll. They are a little smaller on
+  at once, where reaching **Wander** took a scroll. They are a little smaller on
   a desk (76 pixels across, from 84) (`perform_deck.spec.js`, #806).
-- **Under each dial is one plain word or two.** There were up to three lines:
-  a control's two ends, the knobs it turns, and what state it was in. Now it
-  says what turning it does: *dark · bright*, or *toward bloom* when it turns
-  only one way on this sound. Turn it, and the word is the end you have
-  turned it to, in green. A dial says *listening…* only while the sound is
-  being measured, and one this sound has no knob for says *ask for it*.
-  **WANDER** says how far it is turned: *still*, *ideas*, *drift* or *roam*.
 - **Hold a dial to see which knobs it moves.** While you hold one, with a
   finger, the mouse, the arrow keys or a MIDI knob, a line above the dials
   names them (*mod depth · lfo rate*), with *vel* after them when how hard
-  you play moves them too. Hold **WANDER** and it says what Wander is doing
-  (*drift · next in 9 s*). With two dials held, it is about the last one you
+  you play moves them too. Hold **Wander** and it says how far it is turned and
+  what it is doing (*drift, next in 9 s*). With two dials held, it is about the last one you
   took. Its room is always there, so nothing moves under your hand.
 
 ### Fixed: Perform's controls name their knobs in words, and a drag draws no focus ring

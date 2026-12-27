@@ -86,17 +86,19 @@ the focus; one reached with <kbd>Tab</kbd> keeps it, and its Enter) and
 <kbd>⇧⌫</kbd> or <kbd>⌘Z</kbd> Back. They yield to a text field and a
 modal dialog. The main pad is one button whose name says what it does now:
 *Offer*, *Growing…* (`aria-disabled`, and outlined where the others are
-filled) or *Take it*. A key held on it asks once, and takes nothing. Each named control and WANDER is a slider (arrows turn it,
+filled) or *Take it*. A key held on it asks once, and takes nothing. Each named control and Wander is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
-sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
+sweep and on Wander freezes it). What this sound lets a control do, which its ring
+shows, is in its description: that it turns one way only, that nothing here
+turns it, or that it is still being measured. Wander’s value reads *drift, frozen* while it is frozen,
 since a slider cannot also be a toggle. The switch between your sound and the
 offer, there while there is one, is a native slider named *Your sound or the
 offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear
 (*40% offer*). Its
 thumb’s place and its word say the same as its color, and where motion is
 reduced it is there at once. What an offer changed, where it grew from and
-how to hear it are read with its face at every size; to the eye they are in
-**How it works**. What Perform is doing with the
+how to hear it are read with its face at every size; to the eye what it changed
+is in **How it works**, and the rest in its tooltip there. What Perform is doing with the
 sound is a status, read once as it changes, at every size and with a phone's
 keys up: that it is opening, that it is listened to and which controls still
 are, how many of the controls reach it, that it couldn't be measured, or what came of
@@ -371,7 +373,7 @@ meaning it, opens the menu or locks the module, as a tap on it does. A tap
 anywhere else on a module's panel, or on its name, opens its settings, and
 one on a knob or a socket is that one's. An input that is not lit keeps its drawn size:
 a tap there does nothing, and a drag from it pulls its cable out. The rows
-of UNDER THE HOOD, in Perform's **How it works**, are 44 px too, and scroll
+of Under the hood, in Perform's **How it works**, are 44 px too, and scroll
 with the rest of it; a row under your finger shows it.
 
 ## Color and contrast

@@ -327,7 +327,7 @@ test.describe("a phone, 402 × 725", () => {
 });
 
 /** What of the level shown is under the bar: each of its places, halves and
- *  Keys, against each thing in the level (a control, a heading, a dial's words,
+ *  Keys, against each thing in the level (a control, a heading,
  *  a card or a panel) whose boxes meet. A thing's box is what is seen of it: a
  *  patch wider than its frame runs on past the frame's edge, which clips it,
  *  and a ▶ out there is under nothing. */
@@ -347,7 +347,7 @@ const UNDER_THE_BAR = () => {
     }
     return { left, top, right, bottom };
   };
-  for (const el of view.querySelectorAll("button, h1, h2, .pf-knob, .pf-k-sub, .duel-card, .md-panel, .ts-well")) {
+  for (const el of view.querySelectorAll("button, h1, h2, .pf-knob, .duel-card, .md-panel, .ts-well")) {
     const b = seen(el);
     if (b.right <= b.left || b.bottom <= b.top) continue;
     for (const [level, s] of stops) {
@@ -355,26 +355,6 @@ const UNDER_THE_BAR = () => {
     }
   }
   return under;
-};
-
-/** How many lines the word under each of PERFORM's dials takes ("dark ·
- *  bright"), and how many the palette's longest (steady · throbbing, THROB's)
- *  would take in the same dial: written into a copy of its word, measured, and
- *  taken out. */
-const ENDS_LINES = () => {
-  const lines = (el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
-  };
-  const ends = [...document.querySelectorAll("#view-perform .pf-deck .pf-k-sub")].filter((e) => e.offsetParent);
-  const out = Object.fromEntries(ends.map((e) => [`${e.closest(".pf-knob").getAttribute("aria-label")}: ${e.textContent}`, lines(e)]));
-  const copy = ends[0].cloneNode(false);
-  copy.textContent = "steady\u00a0· throbbing";
-  ends[0].after(copy);
-  out[copy.textContent] = lines(copy);
-  copy.remove();
-  return out;
 };
 
 test.describe("a touch tablet in Safari, 820 × 1106", () => {
@@ -422,20 +402,13 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1180, 820]]) {
   test.describe(`a touch tablet, ${width} × ${height}`, () => {
     test.use({ ...PHONE, viewport: { width, height } });
 
-    test(`at ${width} × ${height} nothing of a level is under the bar, and the word under each dial reads on one line`, async ({ page, app }) => {
+    test(`at ${width} × ${height} nothing of a level is under the bar`, async ({ page, app }) => {
       await app.boot();
       // EVOLVE's stop once stood over SPACE's dial and EVOLVE's B card (#529).
       for (const level of LEVELS) {
         await goLevel(page, level);
         await expect.poll(() => page.evaluate(UNDER_THE_BAR), `${level}, under the bar`).toEqual([]);
       }
-      // The word under each dial on one line, and the palette's longest too:
-      // at 820 px still · restless wrapped to "still ·" and "restless".
-      await goLevel(page, "perform");
-      await expect(page.locator("#view-perform .pf-deck .pf-k-sub").first()).toBeVisible();
-      const ends = await page.evaluate(ENDS_LINES);
-      expect(Object.keys(ends).length, "the seven dials and the longest").toBeGreaterThanOrEqual(8);
-      expect(Object.entries(ends).filter(([, n]) => n !== 1), "words on more than one line").toEqual([]);
     });
   });
 }

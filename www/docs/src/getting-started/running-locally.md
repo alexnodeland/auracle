@@ -101,7 +101,7 @@ What happens:
 A MIDI controller with eight knobs is picked up with nothing to set: the first
 eight knobs you turn take the first eight controls on Perform’s deck: with
 the six named controls on the panel, those six, Blend (the switch to an offer),
-and WANDER.
+and Wander.
 
 ## Browser support
 

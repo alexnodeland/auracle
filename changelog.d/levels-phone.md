@@ -97,6 +97,6 @@
   held upright the map fills the room under them. **REPLAY** shows once
   there is something to replay (`taste_marks.spec.js`,
   `taste_phone.spec.js`, #531).
-- **The toast a new session opens with fits where you are.** On Perform it
-  says only how many sounds are still arriving; *Start picking.* is said
-  only on Evolve, where there is a pair to pick (`first_run.spec.js`, #531).
+- **A new session opens with a toast only where there is something to do.**
+  *Start picking.* is said on Evolve, where there is a pair to pick, and
+  nowhere else (`first_run.spec.js`, #531).

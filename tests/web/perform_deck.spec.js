@@ -1,15 +1,13 @@
-// PERFORM's dials: four across, Wander the last of them, one word under each,
+// PERFORM's dials: four across, Wander the last of them, each its name alone,
 // and one line over them that names the knobs of the one in the hand (#806).
 //
-// - The words. Every dial is given the longest the palette can say, of each
-//   kind (its two ends, the one way it turns, the end it is turned to,
-//   *listening…*, *ask for it*, Wander's zones), at every size screens.js
-//   has and four more, with the keys down and up, on a panel of six controls
-//   and on one of eight (five across). Each stands whole, in its own column,
-//   clear of the next one's, of the name over it and of what is under it, and
-//   none of them moves a dial: the room a second line takes is there before
-//   it is needed. The same of the model view's words over them. Nor does any
-//   word of a dial's own, in the room the app itself keeps for it.
+// - A dial says nothing under its name at rest. The model view's words for the
+//   leans come there while it is on: every dial is given the longest lean the
+//   palette can say of it, each way, at every size screens.js has and four
+//   more, with the keys down and up, on a panel of six controls and on one of
+//   eight (five across). Each stands whole in the gap under its name, clear of
+//   the next one's, of the name over it and of what is under it, and none of
+//   them moves a dial.
 // - Nothing moves: not as a dial is held, turned and let go, nor as an offer
 //   lands, at a phone's sizes with the keys down, up and TALL.
 // - The line names a held dial's knobs as its tooltip does, in its order, all
@@ -28,7 +26,8 @@ const { holdOffers, landOffer } = require("./offer_page");
 
 const deck = (page) => page.locator("#view-perform .pf-deck");
 const dial = (page, name) => deck(page).locator(`.pf-knob[aria-label="${name}"]`);
-const said = (page, name) => dial(page, name).locator(".pf-k-sub");
+/** What a dial's value says: "center", "bright 40%", or what Wander is doing. */
+const says = (page, name, what) => expect(dial(page, name)).toHaveAttribute("aria-valuetext", what);
 const line = (page) => page.locator("#view-perform .pf-moves-w");
 
 /** What it says with no dial in the hand: nothing, though the preset plays on
@@ -55,7 +54,8 @@ async function sized(page, width, height, keys) {
   });
 }
 
-/** The palette's two longest words, put on the panel after the six. */
+/** The palette's longest name and its longest lean, put on the panel after the
+ *  six. */
 async function eight(page) {
   await more(page, "Arrange your controls");
   for (const name of ["Throb", "Distance"]) {
@@ -65,84 +65,54 @@ async function eight(page) {
   await expect(deck(page).locator(".pf-knob")).toHaveCount(9);
 }
 
-/** Every dial given each word of its own in turn (its ends, the one way it
- *  turns, the end it is turned to, *listening…*, *ask for it*), in the room the
- *  app keeps for it: which of them move a ring. */
-const OWN_WORDS_MOVE = async () => {
-  const { PALETTE, dialWord } = await import("/words.js");
-  const tiles = [...document.querySelectorAll("#view-perform .pf-deck > .pf-knob[data-index]")];
-  const subs = tiles.map((t) => t.querySelector(".pf-k-sub"));
-  const at = () => tiles.map((t) => { const r = t.querySelector("svg").getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)}`; }).join(" ");
-  const KINDS = {
-    ends: () => ({}), "toward its low end": (c) => ({ only: c.low }), "toward its high end": (c) => ({ only: c.high }),
-    low: () => ({ turn: -1 }), high: () => ({ turn: 1 }), listening: () => ({ listening: true }), ask: () => ({ ask: true }),
-  };
-  const was = subs.map((e) => e.textContent), base = at();
-  const moved = Object.entries(KINDS).filter(([, state]) => {
-    subs.forEach((e, i) => { const c = PALETTE[tiles[i].dataset.index]; [e.textContent] = dialWord({ low: c.low, high: c.high, ...state(c) }); });
-    return at() !== base;
-  });
-  subs.forEach((e, i) => { e.textContent = was[i]; });
-  return moved.map(([kind]) => `the dials' own words, ${kind}, move a ring`);
-};
-
-/** Every dial given the longest word of each kind in turn, and what is wrong
- *  with how it stands. In one task, so nothing repaints between. */
+/** Every control's lean, each way in turn, as the model view says it, and what
+ *  is wrong with how it stands; and what is under a dial's name without it. In
+ *  one task, so nothing repaints between. */
 const WORDS_WRONG = async () => {
-  const { PALETTE, dialWord, leanWord } = await import("/words.js");
+  const { PALETTE, leanWord, LEANS } = await import("/words.js");
   const root = document.querySelector("#view-perform");
   const tiles = [...root.querySelectorAll(".pf-deck > .pf-knob")];
-  const longest = (list) => list.reduce((a, b) => (b.length > a.length ? b : a));
-  const word = (at) => longest(PALETTE.flatMap((c) => at.map((x) => dialWord({ low: c.low, high: c.high, ...x(c) })[0])));
-  const ends = word([() => ({})]);
-  const toward = word([(c) => ({ only: c.low }), (c) => ({ only: c.high })]);
-  const states = { ends, toward, turned: word([() => ({ turn: 1 }), () => ({ turn: -1 })]), listening: dialWord({ listening: true })[0], ask: dialWord({ ask: true })[0], frozen: "frozen" };
-  const lean = longest(PALETTE.flatMap((c) => [leanWord(c.aim, 1, true), leanWord(c.aim, -1, true)]));
-  const was = tiles.map((t) => [t.querySelector(".pf-k-sub").textContent, t.querySelector(".pf-k-leanw").textContent, t.className]);
+  const named = tiles.filter((t) => t.dataset.index);
+  const words = named.map((t) => t.querySelector(".pf-k-leanw"));
+  const was = named.map((t, i) => [words[i].lastChild.data, t.className]);
   const bad = [];
+  const rows = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((q) => q.width > 1); };
   const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
-  const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((q) => q.width > 1); };
-  const at = () => tiles.map((t) => { const r = t.querySelector("svg").getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)}`; }).join(" ");
-  // The pads are over them where the screen scrolls to what is under, as it may
-  // once the words are these.
-  const below = () => ([root, root.querySelector(".pf-right")].some((e) => e.scrollHeight > e.clientHeight + 1) ? [] : [...root.querySelectorAll(".pf-pads .btn")]);
-  // The room for them, as the app keeps it for its own (OWN_WORDS_MOVE holds
-  // it to that), put back after.
-  const kept = tiles.map((t) => { const l = t.querySelector(".pf-k-line"), { ends: e, toward: w } = l.dataset; Object.assign(l.dataset, { ends, toward }); return () => { for (const [k, v] of [["ends", e], ["toward", w]]) { if (v == null) delete l.dataset[k]; else l.dataset[k] = v; } }; });
-  const base = at();
-  const check = (kind, text, sel, near = 3) => {
-    const words = tiles.map((t) => t.querySelector(sel));
-    for (const w of words) w.textContent = text;
-    if (at() !== base) bad.push(`${kind} "${text}" moves a dial`);
-    words.forEach((w, i) => {
-      const t = tiles[i].getBoundingClientRect(), r = box(w), name = box(tiles[i].querySelector(".pf-k-name"));
-      if (r.left < t.left - (4 - near) || r.right > t.right + (4 - near)) bad.push(`${kind} "${text}" is ${r.width.toFixed(0)} px in a column of ${t.width.toFixed(0)}`);
-      if (r.top < name.bottom - 3) bad.push(`${kind} "${text}" stands on its dial's name`);
-      const next = words[i + 1], q = next && box(next);
-      if (q && Math.abs(q.top - r.top) < 4 && q.left - r.right < near) bad.push(`${kind} "${text}" is ${(q.left - r.right).toFixed(1)} px from the next dial's`);
-      for (const l of lines(w)) {
-        // The next row's rings, and the pads.
-        for (const o of [...tiles.map((x) => x.querySelector(".pf-k-half")), ...below()]) {
-          const b = o.getBoundingClientRect();
-          if (l.bottom - 3 > b.top && l.top + 3 < b.bottom && l.right > b.left && l.left < b.right && b.top > t.top + 8) bad.push(`${kind} "${text}" runs ${(l.bottom - b.top).toFixed(0)} px into what is under it`);
-        }
-      }
-    });
-  };
-  for (const [kind, text] of Object.entries(states)) check(kind, text, ".pf-k-sub");
-  document.body.classList.add("model-view");
-  for (const t of tiles) t.classList.add("leaning");
-  // (One dial at a time can say it: in ninths of a 568 px screen's half its
-  // last word is 2 px past the column at each side, and clear of the next.)
-  check("the model's", lean, ".pf-k-leanw", 0.5);
-  document.body.classList.remove("model-view");
-  // The names, as they are.
+  const at = () => tiles.map((t) => { const r = t.querySelector("svg").getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)}`; }).join(" ") + root.querySelector(".pf-main").getBoundingClientRect().top.toFixed(1);
   const names = tiles.map((t) => box(t.querySelector(".pf-k-name")));
   names.forEach((r, i) => {
     const q = names[i + 1];
     if (q && Math.abs(q.top - r.top) < 4 && q.left - r.right < 2) bad.push(`names ${i} and ${i + 1} are ${(q.left - r.right).toFixed(1)} px apart`);
+    // At rest a dial ends with its name: no room is kept for a word.
+    const t = tiles[i], room = t.getBoundingClientRect().bottom - r.bottom;
+    if (room > 3 || t.innerText.trim() !== t.getAttribute("aria-label")) bad.push(`"${t.innerText}", with ${room.toFixed(0)} px under the name`);
   });
-  tiles.forEach((t, i) => { t.querySelector(".pf-k-sub").textContent = was[i][0]; t.querySelector(".pf-k-leanw").textContent = was[i][1]; t.className = was[i][2]; kept[i](); });
+  const base = at();
+  // The buttons are over the dials where the screen scrolls to them.
+  const scrolls = [root, root.querySelector(".pf-right")].some((e) => e.scrollHeight > e.clientHeight + 1);
+  const under = [...tiles.map((t) => t.querySelector(".pf-k-half")), ...(scrolls ? [] : root.querySelectorAll(".pf-pads .btn"))];
+  document.body.classList.add("model-view");
+  for (const t of named) t.classList.add("leaning");
+  for (const side of [-1, 1]) {
+    named.forEach((t, i) => { words[i].lastChild.data = leanWord(PALETTE[t.dataset.index].aim, side, true).slice(LEANS.length); });
+    if (at() !== base) bad.push(`the leans, ${side}, move a dial`);
+    words.forEach((w, i) => {
+      const t = named[i].getBoundingClientRect(), r = box(w), text = w.textContent;
+      if (r.left < 0 || r.right > innerWidth) bad.push(`"${text}" is past the screen's edge`);
+      if (w.getBoundingClientRect().top < named[i].querySelector(".pf-k-name").getBoundingClientRect().bottom + 2) bad.push(`"${text}" stands on its dial's name`);
+      const q = words[i + 1] && box(words[i + 1]);
+      if (q && Math.abs(q.top - r.top) < 4 && q.left - r.right < 1) bad.push(`"${text}" is ${(q.left - r.right).toFixed(1)} px from the next dial's`);
+      for (const l of rows(w)) {
+        // The next row's rings, and the buttons.
+        for (const o of under) {
+          const b = o.getBoundingClientRect();
+          if (l.bottom - 3 > b.top && l.top + 3 < b.bottom && l.right > b.left && l.left < b.right && b.top > t.top + 8) bad.push(`"${text}" runs ${(l.bottom - b.top).toFixed(0)} px into what is under it`);
+        }
+      }
+    });
+  }
+  document.body.classList.remove("model-view");
+  named.forEach((t, i) => { [words[i].lastChild.data, t.className] = was[i]; });
   return [...new Set(bad)];
 };
 
@@ -151,12 +121,12 @@ const WORDS_WRONG = async () => {
 const MORE = { "a phone held upright": [[320, 568], [390, 844], [402, 815]], "a phone on its side": [[568, 320], [667, 375], [800, 360], [844, 390]], "a laptop": [[1000, 800], [1280, 800]] };
 const statesOf = (name, sizes) => [...sizes, ...(MORE[name] || [])].flatMap((size) => (name.includes("phone") ? ["down", "up"] : [undefined]).map((keys) => [...size, keys]));
 
-/** What is wrong with the words under `n` dials, by the state it is wrong in. */
+/** What is wrong with what is under `n` dials, by the state it is wrong in. */
 async function wordsWrong(page, states, n) {
   const wrong = {};
   for (const [width, height, keys] of states) {
     await sized(page, width, height, keys);
-    const bad = [...(await page.evaluate(OWN_WORDS_MOVE)), ...(await page.evaluate(WORDS_WRONG))];
+    const bad = await page.evaluate(WORDS_WRONG);
     if (bad.length) wrong[`${width}x${height}, keys ${keys || "there"}, ${n} dials`] = bad;
   }
   return wrong;
@@ -166,7 +136,7 @@ for (const [name, { use, sizes }] of Object.entries(SCREENS)) {
   test.describe(name, () => {
     test.use({ ...use, viewport: { width: 1180, height: 746 } });
 
-    test(`on ${name} the longest word under each dial is whole, clear of the next, and moves nothing`, async ({ page, app }) => {
+    test(`on ${name} a dial has its name alone under it, and the model's word for its lean is whole, clear of the next, and moves nothing`, async ({ page, app }) => {
       await boot(page, app);
       const states = statesOf(name, sizes);
       expect(await wordsWrong(page, states, 7)).toEqual({});
@@ -266,7 +236,7 @@ test.describe("a phone", () => {
       await expect(line(page)).toHaveText("cutoff");
       expect(await page.evaluate(PLACES), `${say}, held`).toEqual(from);
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 30, { steps: 4 });
-      await expect(said(page, "Bright")).toHaveText("bright");
+      await says(page, "Bright", /^bright \d+%$/);
       expect(await page.evaluate(PLACES), `${say}, turned`).toEqual(from);
       await page.mouse.up();
       await expect(line(page)).toHaveText(REST);
@@ -299,7 +269,7 @@ test.describe("a phone", () => {
     await touch("touchStart", bx, by);
     await expect(line(page)).toHaveText("cutoff");
     await touch("touchMove", bx, by - 40);
-    await expect(said(page, "Bright")).toHaveText("bright");
+    await says(page, "Bright", /^bright \d+%$/);
     await touch("touchEnd");
     await expect(line(page)).toHaveText(REST);
     // Two at once, both turned: the line names the last one taken, whichever
@@ -330,30 +300,30 @@ test.describe("a phone", () => {
     await expect(line(page)).toHaveText(REST);
     // Wander: 60 px up is a third of the way, into *ideas*.
     const [wx, wy] = await mid("Wander");
-    await expect(said(page, "Wander")).toHaveText("still");
+    await says(page, "Wander", "still");
     await touch("touchStart", wx, wy);
     for (let i = 1; i <= 6; i++) await touch("touchMove", wx, wy - 10 * i);
-    await expect(said(page, "Wander")).toHaveText("ideas");
+    await says(page, "Wander", "ideas");
     await expect(line(page), "turned to another zone, its first move comes after it is let go").toHaveText("ideas");
     await touch("touchEnd");
     await expect(line(page)).toHaveText(REST);
     // Held again, settled there, an arrow key still settling as the finger
     // comes (the line stayed after it lifted): what it is doing, as its tooltip
-    // says it, which is its zone or that it waits for the hands.
+    // says it: its zone, and that it waits for the hands.
     await dial(page, "Wander").focus();
     await page.keyboard.press("ArrowDown");
     await touch("touchStart", wx, wy);
     await touch("touchMove", wx, wy - 4);
-    await expect(line(page)).toHaveText(/^(ideas|paused \d+ s$)/);
+    await expect(line(page)).toHaveText(/^ideas(, paused \d+ s)?$/);
     await expect.poll(() => page.evaluate(() => document.querySelector("#view-perform .pf-wander").title.split("\n").includes(document.querySelector("#view-perform .pf-moves-w").textContent)), "the tooltip says the same").toBe(true);
     const whole = () => page.locator(".pf-moves").evaluate((e) => e.scrollWidth <= e.clientWidth);
     expect(await whole()).toBe(true);
     await touch("touchEnd");
     await expect(line(page)).toHaveText(REST);
     await page.touchscreen.tap(wx, wy);
-    await expect(said(page, "Wander")).toHaveText("frozen");
+    await says(page, "Wander", "ideas, frozen");
     await page.touchscreen.tap(wx, wy);
-    await expect(said(page, "Wander")).toHaveText("ideas");
+    await says(page, "Wander", /^ideas(?!, frozen)/);
     const was = await dial(page, "Wander").getAttribute("aria-valuenow");
     await page.mouse.move(wx, wy);
     await page.mouse.wheel(0, 120);
@@ -432,12 +402,12 @@ test.describe("a desk", () => {
     await bright.focus();
     await page.keyboard.press("ArrowUp");
     await expect(line(page)).toHaveText("cutoff");
-    await expect(said(page, "Bright")).toHaveText("bright");
+    await says(page, "Bright", /^bright \d+%$/);
     await expect(line(page)).toHaveText(REST, { timeout: 2_000 });
     await page.keyboard.press("Home");
-    await expect(said(page, "Bright")).toHaveText("dark · bright");
+    await says(page, "Bright", "center");
     await expect(line(page)).toHaveText(REST, { timeout: 2_000 });
-    // An amber dial: what letting go would do, and the word under it stands.
+    // An amber dial: what letting go would do.
     const amber = deck(page).locator(".pf-knob.search").first();
     const g = await amber.locator("svg").boundingBox();
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
@@ -447,7 +417,6 @@ test.describe("a desk", () => {
     await expect(line(page)).toHaveText("turn further to ask");
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 - 60, { steps: 3 });
     await expect(line(page)).toHaveText(/^let go to (ask for|add a) /);
-    await expect(amber.locator(".pf-k-sub")).toHaveText("ask for it");
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2, { steps: 3 });
     await page.mouse.up();
     await expect(line(page)).toHaveText(REST);
@@ -464,7 +433,7 @@ test.describe("a desk", () => {
     await page.locator("#midi-ind").click();
     // The first knob turned takes the first dial, once it passes where it stands.
     for (const v of [40, 70, 90]) await page.evaluate((x) => window.__cc(20, x), v);
-    await expect(said(page, "Bright")).toHaveText("bright");
+    await says(page, "Bright", /^bright \d+%$/);
     await expect(line(page)).toHaveText("cutoff");
     await expect(line(page)).toHaveText(REST, { timeout: 2_000 });
   });

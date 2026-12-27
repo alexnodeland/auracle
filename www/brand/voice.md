@@ -104,7 +104,7 @@ write, ask which belief it serves.
    If a sentence would need "can", "may" or "helps you" to stay true, it is
    describing a hope.
 2. **Exact, plain words.** Use the app's own names, from the word table below.
-   Call a control by its name on the panel (BRIGHT, not "the tone knob"), and
+   Call a control by its name on the panel (Bright, not "the tone knob"), and
    say "breeds", not "creates".
 3. **Quiet confidence.** No superlatives, no exclamation marks, no adjectives
    that sell. The sound is the drama; the words get out of its way.
@@ -242,7 +242,7 @@ still opens with the sound.
 
 Labels and the things you press. A noun or a verb, never a sentence.
 
-- **One to three words.** EVOLVE POOL, BRIGHT, TAUGHT.
+- **One to three words.** EVOLVE POOL, Bright, TAUGHT.
 - **Capitals with tracking**, set by CSS: the source is lowercase and the
   display is uppercase. In prose, write a silk label as it is displayed:
   "press EVOLVE POOL".
@@ -485,25 +485,26 @@ banned-words check in `make dev-check` reads the list after it.
 | *Took the offer. Not counted: you hadn’t heard it.* | Perform's toast for a TAKE on an offer not yet heard: it is your sound, and nothing is recorded; the twin of *Passed on the offer. Not counted: …* | counted as a pick, ignored, discarded |
 | *Still growing an offer. Keep holding B to hear it as it lands.* / *Still growing an offer. Take it once it’s here.* | Perform's toast from B held / TAKE (⇧↵) pressed while an offer is growing; it goes as the offer lands. With no offer on its way, *Nothing offered yet. Press Offer first.* stands | Loading, Please wait, Generating |
 | *restoring your bank & taste…* (a return) / *listening to 40 sounds: you start as soon as the first 8 land* (a first visit) | The boot veil's line under the tagline: what the wait is, first visit or return | loading, please wait, welcome back |
-| *N more sounds are still arriving.* / *Start picking. N more sounds are still arriving.* | The toast a new session opens with while its pool fills (no warm start owed, nothing restored): on Evolve it asks for picks; elsewhere it says how many sounds are still on their way | loading, rendering, please wait |
+| *Start picking.* | The toast a new session opens with on Evolve while its pool fills (no warm start owed, nothing restored): there is a pair to pick. On the other places there is none | loading, rendering, please wait |
 | **velocity** (a performed knob's reason) | Patch's amber pointer for a knob the last struck held note's velocity plays; it goes when the note ends, and KEEP leaves it out | touch, vel offset |
 | **share** | Perform's button by the name: the sound's card as a picture | export, send |
 | **what each generation did** | Evolve's disclosure under EVOLVE POOL, opening the lineage's spark and log | history, log (as a label) |
-| **frozen** | Wander's state while a tap (or Enter) holds it still: its ring lit, this word under it and as its value | paused (that is hands on), held, stopped |
+| **frozen** | Wander's state while a tap (or Enter) holds it still: two bars where its pointer was, its ring lit, and this word after its zone in its value, its tooltip and, while it is held, the line over the dials (*drift, frozen*) | paused (that is hands on), held, stopped |
 | **Nothing to keep: this sound is home.** / **Nothing to go back to: this sound is home.** | ↵ or ⇧⌫ pressed with the sound at home: the refusal, said at once | No changes, Already saved |
 | **Nothing to pair. Fewer than two sounds are left to deal.** | Evolve's cards when the engine has no pair to deal, every other sound in the pool cut: the refusal, said at once on both cards, with their buttons off | |
 | **Couldn’t deal a pair. ANOTHER PAIR tries again.** | Evolve's cards when the engine could not deal the pair the table waits on: said at once on both cards, with the pair's buttons off and **another pair** (N) live, which deals again | |
 | **Replaced in the pool.** | Evolve's card for a side of the pair on the table that a generation replaced: said on that card, dimmed, with its ▶, ⇄ and ↓ patch off; the pair stays until a pick or **another pair** deals the next one | gone, removed, deleted |
 | *‹name› was replaced, so that pick taught nothing. Here is the next pair.* | The toast for a pick on a pair one of whose sounds a generation replaced: the engine can't take it, said at once, and the next pair goes up | vote ignored, invalid pick |
 | **dealing: the engine is filling the pool (16/40)** | Evolve's cards while a deal in a session opened with a seed in the address (`?seed=`) waits for the sounds its schedule reaches as the pool fills: said once the deal is slow (`DEAL_SAY_MS`), on both cards, with how many sounds have arrived of the pool's size, the count moving as they arrive; never in a session with no seed, nor once the pool has filled | loading, buffering, waiting for sounds |
-| **Offer · ‹aim›** (OFFER · GRITTIER) | The label of an offer a control asked for: *Offer* and the aim word of the way it was turned; the aim word alone on a phone too narrow for both | Offer (grittier), target |
-| **on offer · switch over or hold B to play it** / **on offer · switch over to play it** (touch) | Perform's How it works while there is an offer (*on offer* its heading, the rest after where it grew from), and read with the offer's face by a screen reader: it is an offer, and how to hear it | press and hold, preview |
+| **Offer, ‹aim›** (*Offer, grittier*) | What a screen reader is told an offer is when a control asked for it: *Offer* and the aim word of the way it was turned | Offer (grittier), target |
+| **On offer** | The heading of what an offer changed, first in Perform's How it works while there is one: a row each, a knob's value before and after (*Cutoff* 340 Hz → 1.45 kHz), a module *added* or *removed* | Changes, diff |
+| *switch over or hold B to play it* / *switch over to play it* (touch) | How to hear an offer, after where it grew from: in its tooltip, and read with its face by a screen reader (*grown toward your taste, on offer: switch over to play it*) | press and hold, preview |
+| **Show more** / **Show less** | The one button at the end of Perform's How it works, for what the control listens to and how every control works; it says *Show less* while that shows (approved by the maintainer, 2026-12-27) | more…, read more, details, learn more |
 | **runs short**, **falls behind** (the sound) | On a slower computer, the sound under your hands not keeping up (heard as a crackle), and what Auracle then does about it for as long as it lasts: B silent while its switch is at Yours, its own work waiting while you play | overloaded, lagging, struggling (outside the reference and the architecture notes), CPU |
 | **depth** | ARRANGE's slider beside Velocity plays: how far velocity reaches | amount, intensity, sensitivity |
-| **CONTROLS** | Perform's cap over the controls, with ARRANGE and HOW IT WORKS | knobs, macros, deck |
 | **Share this sound as a picture** | The share button's accessible name | export image, save image |
 | **or** | The word between Evolve's two cards, a silk label | vs, versus |
-| **listening…** | Perform measuring a sound's controls | measuring… (that is a figure's) |
+| **listening…** | Perform measuring a sound's controls: in Arrange, on the XY pad's note and to a screen reader; a dial is dim meanwhile | measuring… (that is a figure's) |
 | **not measured yet** | A Perform control playing on a wiring borrowed from a measured relative or predicted from the knob table, until the sound's measurement lands | a guess, estimate, provisional |
 | *after you let go* / *in a moment* | Perform's wait for a measurement held back from the controls: *after you let go* while a hand is on a control or the XY pad, *in a moment* when nothing is held and only a control's sweep or the second and a half after a touch is left; in the line over the dials while a waiting one is held, on its tooltip (*It turns after you let go of the controls.* / *It turns in a moment.*), the XY pad's note and, with none held, the line over the dials (*heard: the controls turn after you let go* / *… in a moment*) | wait, soon, release, when you're done |
 | **measuring…** | Renders on their way for an answer or the lesson: a figure, or the lesson's shape, while the engine renders and measures the sound in hand | listening… (that is Perform's), loading… |
@@ -542,20 +543,19 @@ banned-words check in `make dev-check` reads the list after it.
 | **leans** | The lean edges: amber or red plate edges by family under the model view (⌥ / MODEL); stronger when surer; in Perform, a control's lean: an amber arc from 12 o'clock toward the end your taste leans to, its interval behind it, dashed while it is a guess | belief, belief tint |
 | *it leans brighter* / *it leans brighter?* | Under the model view, the line under a Perform control in place of its word, and its aria-description: it names the way your taste leans with the palette's comparative (*softer*, *more restless*), and a **?** while it is a guess | it leans bright (the control's end word) |
 | **knob** | One setting of one module | parameter (outside the reference), dial |
-| **control** | A named control on Perform (BRIGHT, MOTION), or the WANDER control | dial, macro |
-| **LFO 1 rate**, **LFO 2 rate** | A knob of one of two modules of one kind, the two numbered left to right as the rack lays them out, everywhere a knob is named: Perform's captions, tooltips, toasts, HOW IT WORKS and UNDER THE HOOD, and Patch's knobs (a plate's silkscreen is its title alone) (approved by the maintainer, 2026-11-01) | LFO rate (for either of two), LFO A, the second LFO |
-| **3 of 9** | UNDER THE HOOD's heading when its rows don't all fit: how many are in sight, of how many, the edge that cuts the rest faded (approved by the maintainer, 2026-11-01) | 3/9, more…, scroll for more |
-| *None of the controls turns a knob on this sound.* | UNDER THE HOOD with no rows, once every control is measured and none turns any of the sound's knobs, where the pane was blank (approved by the maintainer, 2026-11-01) | Nothing to show, no knobs mapped, empty |
+| **control** | A named control on Perform, or Wander. A dial has its name alone under it, in sentence case (*Bright*, *Motion*, *Wander*); what it can do on this sound is its ring's to show and its tooltip's to say | dial, macro |
+| **LFO 1 rate**, **LFO 2 rate** | A knob of one of two modules of one kind, the two numbered left to right as the rack lays them out, everywhere a knob is named: Perform's captions, tooltips, toasts, How it works and Under the hood, and Patch's knobs (a plate's silkscreen is its title alone) (approved by the maintainer, 2026-11-01) | LFO rate (for either of two), LFO A, the second LFO |
+| *None of the controls turns a knob on this sound.* | Under the hood with no rows, once every control is measured and none turns any of the sound's knobs, where the pane was blank (approved by the maintainer, 2026-11-01) | Nothing to show, no knobs mapped, empty |
 | **figure**, **answer** | What ? on a control opens: its **answer** (BRIGHT · WHAT IT DOES), a **figure** of what the engine measured and a sentence; the guide's words, the app shows the title | tooltip, popover, explanation, help |
 | **lesson** | A short walk through one idea on the sound in hand, opened from an answer: **LEARN: WHAT A FILTER DOES** | tutorial, course, guide (that is the site) |
 | **cutoff** | Where a filter starts cutting, in the knob's own unit: *cutoff 3.7 kHz* | corner frequency, fc, passband edge |
 | **lowpass** | A filter that keeps the lows and cuts the highs; one word | low-pass, LPF |
 | **the palette** | The set of controls you place on Perform | "module palette" (say "the 45 modules") |
 | **place**, **hide** | Put a control from the palette on Perform's panel; take it off (it stays in the palette) | add, remove, delete |
-| **ROUND** | The palette's control from hard to round: a soft attack and few harmonics | Softness, soft (the low end is *hard*) |
-| **THROB** | The palette's control from steady to throbbing: pulsing and tremolo | Wobble (a preset's name), Pulse (a wave shape) |
-| **SWAY** | The palette's control from fixed to swaying: slow sweeps and breathing | Drift (WANDER's zone and walk), Breath (reads as AIR) |
-| **HEFT** | The palette's control from slight to heavy: dense, held weight | weight (the family's name) |
+| **Round** | The palette's control from hard to round: a soft attack and few harmonics | Softness, soft (the low end is *hard*) |
+| **Throb** | The palette's control from steady to throbbing: pulsing and tremolo | Wobble (a preset's name), Pulse (a wave shape) |
+| **Sway** | The palette's control from fixed to swaying: slow sweeps and breathing | Drift (Wander's zone and walk), Breath (reads as Air) |
+| **Heft** | The palette's control from slight to heavy: dense, held weight | weight (the family's name) |
 | **stage mode** | ⇧F in Perform: the sound you're playing on the whole screen | fullscreen, performance mode |
 | **set aside** | Modules unplugged or deleted, waiting to go back | HELD |
 | **59% · leaning** | A prediction: a percentage and a word | MODEL'S GUESS 0.59 |

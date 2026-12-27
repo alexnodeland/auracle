@@ -101,7 +101,7 @@ const OUT_OF_REACH = () => {
 /** The model view's words under each control, every control leaning the way
  *  `side` says, a guess: what each stands over. */
 const LEANS_MEET = async (side) => {
-  const { PALETTE, leanWord } = await import("/words.js");
+  const { PALETTE, leanWord, LEANS } = await import("/words.js");
   const { __meets: meets } = window;
   const text = (e) => {
     const range = document.createRange();
@@ -111,14 +111,14 @@ const LEANS_MEET = async (side) => {
     return { left, right, top, bottom };
   };
   const knobs = [...document.querySelectorAll(".pf-deck .pf-knob[data-index]")];
-  const was = knobs.map((k) => [k.className, k.querySelector(".pf-k-leanw").textContent]);
+  const was = knobs.map((k) => [k.className, k.querySelector(".pf-k-leanw").lastChild.data]);
   document.body.classList.add("model-view");
   for (const k of knobs) {
     k.classList.add("leaning", "lean-guess");
-    k.querySelector(".pf-k-leanw").textContent = leanWord(PALETTE[Number(k.dataset.index)].aim, side, true);
+    k.querySelector(".pf-k-leanw").lastChild.data = leanWord(PALETTE[Number(k.dataset.index)].aim, side, true).slice(LEANS.length);
   }
   const words = knobs.map((k) => ({ says: k.querySelector(".pf-k-leanw").textContent, box: text(k.querySelector(".pf-k-leanw")) }));
-  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, .pf-wander .pf-k-sub, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
+  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
   const col = document.querySelector(".pf-right").getBoundingClientRect();
   const out = words.flatMap((w, i) => [
     ...(w.box.left < col.left - 0.5 || w.box.right > col.right + 0.5 ? [`"${w.says}" past the column's edge`] : []),
@@ -127,7 +127,7 @@ const LEANS_MEET = async (side) => {
   document.body.classList.remove("model-view");
   knobs.forEach((k, i) => {
     k.className = was[i][0];
-    k.querySelector(".pf-k-leanw").textContent = was[i][1];
+    k.querySelector(".pf-k-leanw").lastChild.data = was[i][1];
   });
   return knobs.length < 6 ? [`${knobs.length} controls`] : out;
 };
@@ -234,10 +234,10 @@ test.describe("How it works in what a browser's bars leave", () => {
   test("on a short phone held upright How it works is read to its end in the well, a row under the hood whole in it, and with the pill gone nothing else scrolls", async ({ page, app }) => {
     await open(page, app);
     await more(page, "How it works");
-    const row = page.locator(".pf-hood-row").last(), end = page.locator(".pf-how-all p").last();
+    const row = page.locator(".pf-hood-row").last(), button = page.locator(".pf-how-more"), rest = page.locator(".pf-how-all p").last();
     // With the pill up the well is given a height to read in, and PERFORM
     // scrolls by what that takes.
-    const holds = async (pill, most) => {
+    const holds = async (pill, most, end) => {
       for (const [width, height] of [[375, 547], [360, 600], [360, 612], [375, 629], [360, 640], [402, 725]]) {
         await page.setViewportSize({ width, height });
         const at = `at ${width} × ${height}, the pill ${pill}`;
@@ -251,10 +251,14 @@ test.describe("How it works in what a browser's bars leave", () => {
         expect(Math.max(...past), `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(most);
       }
     };
-    await holds("up", 24);
+    await holds("up", 24, button);
+    await button.tap();
+    await holds("up, Show more pressed", 24, rest);
     await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
     await expect(page.locator("#guide")).toBeHidden();
-    await holds("gone", 1);
+    await holds("gone, Show more pressed", 1, rest);
+    await button.tap();
+    await holds("gone", 1, button);
   });
 });
 
