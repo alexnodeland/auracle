@@ -190,7 +190,7 @@ test("a new audition clip asks again for the lean of a sound in hand that listen
   await page.locator("#patch-import-input").setInputFiles(file);
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("One Ear", { timeout }), { ms: 60_000 });
   await app.level("perform");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("One Ear", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("One Ear", { timeout }), { ms: 30_000 });
   const t0 = await app.now();
   await modelView(page, true);
   const first = await leanAfter(app, t0);

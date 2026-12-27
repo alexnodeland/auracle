@@ -15,7 +15,7 @@
 // from home, so KEEP and BACK are up:
 //
 //  - no word on the page, no control and no picture (EVOLVE's cards and
-//    small map, TASTE's map, LEARNING's panels, PERFORM's well, PATCH's
+//    small map, TASTE's map, LEARNING's panels, PERFORM's faces, PATCH's
 //    rack) is under the tag. Every word and control the page shows is
 //    measured, not a list of those the app keeps clear of;
 //  - where the tag stands (`PLACES`), and that a line it takes keeps its box
@@ -31,21 +31,20 @@
 //  - with the view held up, a rail stop gives the level left its line back in
 //    the click's own task, and the tag takes the line of the level reached
 //    in the task the move lands in;
-//    PERFORM scrolled until its lines are out of sight puts the tag in the
+//    PERFORM scrolled until its line is out of sight puts the tag in the
 //    first steps' pill's place, or aside once they are done, and scrolled
 //    back, on its line;
-//  - the first steps' pill makes way on PERFORM with a small phone's keys up
-//    (the maintainer's call of 2026-11-01), and the pill's closing line,
-//    said once ever, is never unseen;
+//  - PERFORM's line is the hand's while a dial is held: the first steps' pill
+//    makes way instead (the maintainer's call of 2026-11-01), and the pill's
+//    closing line, said once ever, is never unseen;
 //  - a toast on the header's line hides the tag there until it goes, its
 //    words still a status.
 //
 // Where it stands aside its words are still a status. It does so over PATCH
 // wherever the belief line shows, which says what the model makes of the
-// sound, over PERFORM with the keys up once the first steps are done or
-// where their pill stands over a control, and over LEARNING on a small phone
-// on its side.
-const { test, expect, goLevel, stopOf, modelView } = require("./fixtures");
+// sound, over PERFORM while a dial is held once the first steps are done, and
+// over LEARNING on a small phone on its side.
+const { test, expect, goLevel, setKeys, stopOf, modelView } = require("./fixtures");
 
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 // PERFORM's first steps (perform.js, main.js), as `auracle-guide` keeps them.
@@ -97,13 +96,13 @@ const TAG = () => {
     }
   }
   const controls = "button, a[href], input:not([type=hidden]), select, textarea, [role=slider], [role=tab], [role=link], [role=application], [tabindex='0']";
-  const pictures = ".duel-card, #ev-map, .ts-well, .md-panel, .pf-well, #rack-scroll, .inhand-face";
+  const pictures = ".duel-card, #ev-map, .ts-well, .md-panel, .pf-faces, .pf-xy, .pf-why-body, #rack-scroll, .inhand-face";
   const name = (e) => `${e.id ? `#${e.id}` : `.${[...e.classList].join(".")}`} "${(e.getAttribute("aria-label") || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 28)}"`;
   for (const e of document.querySelectorAll(controls)) if (visible(e)) under(`the control ${name(e)}`, e, e.getBoundingClientRect());
   for (const e of document.querySelectorAll(pictures)) if (visible(e)) under(`the picture ${name(e)}`, e, e.getBoundingClientRect());
   if (t.left < 0 || t.right > innerWidth) covers.push("the window's edge");
   const bar = document.getElementById("header").getBoundingClientRect();
-  const lines = { "EVOLVE's line": "#duel-mid .teach", "TASTE's line": "#taste-sub", "TASTE's title": "#view-taste .lv-title", "LEARNING's line": "#md-sub", "LEARNING's title": "#view-learning .lv-title", "PERFORM's blurb": ".pf-blurb", "PERFORM's status": ".pf-status", "PERFORM's name": ".pf-title", "the pill": "#guide", "PATCH's name": "#rack-subject" };
+  const lines = { "EVOLVE's line": "#duel-mid .teach", "TASTE's line": "#taste-sub", "TASTE's title": "#view-taste .lv-title", "LEARNING's line": "#md-sub", "LEARNING's title": "#view-learning .lv-title", "PERFORM's line": ".pf-moves", "the pill": "#guide", "PATCH's name": "#rack-subject" };
   const on = Object.keys(lines).filter((k) => document.querySelector(lines[k]).classList.contains("under-tag"));
   const unseen = taken.length === 1 && getComputedStyle(taken[0]).opacity === "0" && meets(taken[0].getBoundingClientRect());
   const place = t.top >= bar.top && t.bottom <= bar.bottom && !taken.length ? "header" : on.length === 1 && unseen ? on[0] : `on ${taken.length} lines, or one it can be seen over`;
@@ -111,9 +110,12 @@ const TAG = () => {
 };
 const place = (page) => page.evaluate(TAG).then((t) => t.place);
 
+/** The first steps' pill, unseen or not. */
+const PILL = () => (getComputedStyle(document.getElementById("guide")).opacity === "0" ? "makes way" : "seen");
+
 /** Each line's box, and whether it is seen. */
 const LINES = () =>
-  Object.fromEntries(["#duel-mid .teach", "#taste-sub", "#view-taste .lv-title", "#md-sub", "#view-learning .lv-title", ".pf-blurb", ".pf-status", ".pf-title", "#guide", "#rack-subject"].map((s) => {
+  Object.fromEntries(["#duel-mid .teach", "#taste-sub", "#view-taste .lv-title", "#md-sub", "#view-learning .lv-title", ".pf-moves", "#guide", "#rack-subject"].map((s) => {
     const e = document.querySelector(s);
     if (!e.checkVisibility()) return [s, null];
     const r = e.getBoundingClientRect();
@@ -158,17 +160,13 @@ async function moveFromHome(page, app) {
 
 // Where the tag may stand, a pattern for each level. The header has the
 // room on a wide desk. Elsewhere one of the
-// level's own lines makes way (which one is the sound's: a preset has a blurb,
-// a bred sound none), or the bar where a level's short name leaves it the
+// level's own lines makes way (PERFORM's is the one over its dials), or the bar where a level's short name leaves it the
 // room; and over PATCH the belief line, which only this view shows, says it.
-const LEVELS_LINE = { perform: "PERFORM's (blurb|status|name)", patch: "aside", evolve: "EVOLVE's line", taste: "TASTE's line", learning: "LEARNING's line" };
+const LEVELS_LINE = { perform: "PERFORM's line", patch: "aside", evolve: "EVOLVE's line", taste: "TASTE's line", learning: "LEARNING's line" };
 const orTheBar = (places) => Object.fromEntries(LEVELS.map((l) => [l, `header|${places[l]}`]));
 const BAR = Object.fromEntries(LEVELS.map((l) => [l, "header"]));
 const LINE = orTheBar(LEVELS_LINE);
-// Where the status line is not drawn, KEEP and BACK up leave the name's row
-// too little: the first steps' pill makes way with the keys down too.
-const SMALL = { ...LINE, perform: `${LINE.perform}|the pill` };
-const KEYS = orTheBar({ ...LEVELS_LINE, perform: `${LEVELS_LINE.perform}|the pill|aside`, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
+const KEYS = orTheBar({ ...LEVELS_LINE, patch: "PATCH's name", taste: "TASTE's title", learning: "LEARNING's title" });
 const PLACES = {
   "1440 × 900": { width: 1440, height: 900, at: BAR, led: true },
   "1280 × 720": { width: 1280, height: 720, at: LINE },
@@ -176,12 +174,11 @@ const PLACES = {
   "402 × 725": { width: 402, height: 725, phone: true, at: LINE, keys: KEYS },
   "390 × 844": { width: 390, height: 844, phone: true, at: LINE, keys: KEYS },
   "375 × 667": { width: 375, height: 667, phone: true, at: LINE, keys: KEYS },
-  "320 × 568": { width: 320, height: 568, phone: true, at: SMALL, keys: KEYS },
+  "320 × 568": { width: 320, height: 568, phone: true, at: LINE, keys: KEYS },
   "874 × 330": { width: 874, height: 330, phone: true, at: LINE, keys: KEYS },
   "844 × 390": { width: 844, height: 390, phone: true, at: LINE, keys: KEYS },
-  // Its words 6 px wider here, as another platform's text is (CI's Linux: 5):
-  // the line's room beside the deck is 1.4 px more than a Mac's need.
-  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: SMALL, keys: KEYS },
+  // Its words 6 px wider here, as another platform's text is (CI's Linux: 5).
+  "667 × 331": { width: 667, height: 331, phone: true, wider: "0.15px", at: LINE, keys: KEYS },
 };
 const oneOf = (pattern) => expect.stringMatching(new RegExp(`^(${pattern})$`));
 
@@ -223,12 +220,11 @@ async function expectTagAtEachLevel(page, places, when = "", led = null) {
  *  keys up. */
 async function walkTheLevels(page, app, { wider, led, at, keys }) {
   const passes = [{ places: at }, ...(keys ? [{ places: keys, press: "#keys-toggle", when: ", the keys up" }] : [])];
-  // Every sound's measurement held, so PERFORM's status line says the
-  // same words all through.
+  // Every sound's measurement held, so PERFORM's line says the same words
+  // all through.
   await app.hold("perform_wired");
   await app.boot();
   await page.addStyleTag({ content: `#model-tag .mt-voice { letter-spacing: ${wider || "normal"}; }` });
-  // The sound boot deals, a bred one, has no blurb; the preset has one.
   await noToasts(page);
   await expectTagAtEachLevel(page, { perform: at.perform }, ", the sound boot dealt", led);
   await moveFromHome(page, app);
@@ -424,8 +420,8 @@ test.describe("a phone, 402 × 725, the view held up as the page moves", () => {
   });
 });
 
-test.describe("a low window, 1000 × 400", () => {
-  test.use(screen({ width: 1000, height: 400 }));
+test.describe("a low window, 1000 × 360", () => {
+  test.use(screen({ width: 1000, height: 360 }));
 
   /** PERFORM, the first steps as `guide` has them, with ⚡ running
    *  (held from the engine): its words and its Stop fill the header, where the
@@ -457,6 +453,13 @@ test.describe("a low window, 1000 × 400", () => {
     await expect.poll(() => page.evaluate(TAG), "the tag, PERFORM scrolled back").toEqual(onItsLine);
     await page.keyboard.up("Alt");
     await expect(page.locator(".under-tag")).toHaveCount(0);
+
+    // Tapped on: in the pill's place, and the pill back once it has settled.
+    await scrollTo(page, "the end");
+    await modelView(page);
+    await expect.poll(() => page.evaluate(TAG), "the tag, the view tapped on").toEqual({ place: "the pill", covers: [] });
+    await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/);
+    await expect.poll(() => page.evaluate(PILL), "the pill back, the tag settled").toBe("seen");
   });
 
   test("in a low window, the first steps done, the tag stands aside once PERFORM is scrolled past its lines, and takes one again scrolled back", async ({ page, app }) => {
@@ -517,33 +520,33 @@ test.describe("1440 × 900, a toast", () => {
   });
 });
 
-// PERFORM with a small phone's keys up has no line: the band under its pads
-// is the first steps' pill's.
+// While a dial is held PERFORM's line says its knobs, so it is not the tag's.
 test.describe("375 × 667, PERFORM with the keys up", () => {
   test.use(screen({ width: 375, height: 667, phone: true }));
 
-  /** The first steps' pill, unseen or not. */
-  const PILL = () => {
-    return getComputedStyle(document.getElementById("guide")).opacity === "0" ? "makes way" : "seen";
-  };
+  /** A dial taken and held, by its middle. */
+  async function holdADial(page) {
+    const ring = await page.locator(".pf-deck .pf-knob svg").first().boundingBox();
+    await page.mouse.move(ring.x + ring.width / 2, ring.y + ring.height / 2);
+    await page.mouse.down();
+  }
 
-  test("with a small phone's keys up on PERFORM the first steps' pill makes way for the model view's tag", async ({ page, app }) => {
+  test("a dial taken with the model view held up has PERFORM's line, and the first steps' pill makes way for the tag", async ({ page, app }) => {
     await app.boot();
-    await goLevel(page, "perform");
-    await page.locator("#keys-toggle").click();
-    await expect.poll(() => page.evaluate(PILL), "before the view").toBe("seen");
-
-    // Tapped on: in the pill's place, and the pill back once it has settled.
-    await modelView(page);
-    await expect.poll(() => page.evaluate(TAG), "the tag, the view tapped on").toEqual({ place: "the pill", covers: [] });
-    await expect(page.locator("body")).toHaveClass(/\bmodel-quiet\b/);
-    await expect.poll(() => page.evaluate(PILL), "the pill back, the tag settled").toBe("seen");
-    await modelView(page, false);
-
+    await page.locator("#bank-btn").click();
+    await app.openOnPerform("Glass Pad", { wired: true });
+    await setKeys(page, "up");
+    await noToasts(page);
     await page.keyboard.down("Alt");
-    await expect.poll(() => place(page), "the tag, the view held").toBe("the pill");
+    await expect.poll(() => page.evaluate(TAG), "the tag, the view held").toEqual({ place: "PERFORM's line", covers: [] });
+    await holdADial(page);
+    await expect.poll(() => page.evaluate(TAG), "the tag, a dial held").toEqual({ place: "the pill", covers: [] });
+    await expect(page.locator(".pf-moves"), "its knobs, seen").toHaveCSS("opacity", "1");
+    await expect(page.locator(".pf-moves-w")).toHaveText(/cutoff/);
+    await page.mouse.up();
+    await expect.poll(() => page.evaluate(TAG), "the tag, the dial let go").toEqual({ place: "PERFORM's line", covers: [] });
+    await expect.poll(() => page.evaluate(PILL), "the pill back").toBe("seen");
     await page.keyboard.up("Alt");
-    await expect.poll(() => page.evaluate(PILL), "the pill back, the view down").toBe("seen");
   });
 
   // The closing line is up seven seconds, once ever. Held, not tapped: a
@@ -554,7 +557,7 @@ test.describe("375 × 667, PERFORM with the keys up", () => {
     await page.addInitScript((done) => localStorage.setItem("auracle-guide", JSON.stringify({ done, closed: [], ended: [] })), STEPS.filter((s) => s !== last));
     await app.boot();
     await goLevel(page, "perform");
-    await page.locator("#keys-toggle").click();
+    await setKeys(page, "up");
     await app.filled();
     await noToasts(page);
     await expect(page.locator("#guide .pf-step.now"), "the step left").toHaveAttribute("data-step", last);
@@ -564,21 +567,23 @@ test.describe("375 × 667, PERFORM with the keys up", () => {
     const pill = document.getElementById("guide");
     return { says: pill.querySelector(".pf-step.all")?.textContent.slice(0, 16) ?? "", seen: getComputedStyle(pill).opacity };
   })), tag: await place(page) });
-  const CLOSING = { says: "That is the loop", seen: "1", tag: "aside" };
+  const CLOSING = { says: "That is the loop", seen: "1" };
 
   test("the first steps' closing line is seen as the model view, their last step, comes up", async ({ page, app }) => {
     await oneStepLeft(page, app, "model");
     await page.keyboard.down("Alt");
-    await expect.poll(() => closing(page), "the closing line, the view held up").toEqual(CLOSING);
+    await expect.poll(() => closing(page), "the closing line, the view held up").toEqual({ ...CLOSING, tag: "PERFORM's line" });
     await page.keyboard.up("Alt");
   });
 
   test("the first steps' closing line is seen as a note, their last step, is played with the tag in the pill's place", async ({ page, app }) => {
     await oneStepLeft(page, app, "play");
     await page.keyboard.down("Alt");
+    await holdADial(page);
     await expect.poll(() => place(page), "the tag, a step left").toBe("the pill");
     await page.locator("#piano .pkey").first().tap();
-    await expect.poll(() => closing(page), "the closing line, the view still held up").toEqual(CLOSING);
+    await expect.poll(() => closing(page), "the closing line, the view still held up").toEqual({ ...CLOSING, tag: "aside" });
+    await page.mouse.up();
     await page.keyboard.up("Alt");
   });
 });

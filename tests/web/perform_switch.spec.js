@@ -32,7 +32,7 @@
 // The offers are put in at the tap (offer_page.js): what the engine grows is
 // other specs'.
 const { test, expect, PERFORM_SEED, atLevel, goLevel, landed, setKeys, more, leaveWell } = require("./fixtures");
-const { HEARD_MS, holdOffers, landOffer, lastMix, blendOf, saysOf, goTo } = require("./offer_page");
+const { HEARD_MS, holdOffers, landOffer, lastMix, blendOf, saysOf, goTo, BOXES, atRest } = require("./offer_page");
 const { SCREENS, TOUCH } = require("./screens");
 
 // A window with room for the bank beside it, whatever browser runs this: each
@@ -362,8 +362,9 @@ test.describe("with two real fingers", () => {
     // takes the thumb the whole way along.
     await finger.down(1, await at(held, 0.5, 0.25));
     await finger.move(1, 0, -12, 3);
+    const along = 0.8 * (await blendOf(page).boundingBox()).width;
     await finger.down(2, await at(blendOf(page), 0.1));
-    await finger.move(2, 280, 0);
+    await finger.move(2, along, 0);
     await expect(saysOf(page)).toHaveText("Offer");
     await finger.up(2);
     await finger.up(1);
@@ -372,12 +373,12 @@ test.describe("with two real fingers", () => {
     await finger.down(1, await at(held, 0.5, 0.25));
     await finger.move(1, 0, -12, 3);
     await finger.down(2, await at(blendOf(page), 0.9));
-    await finger.move(2, -280, 0);
+    await finger.move(2, -along, 0);
     await expect(saysOf(page)).toHaveText("Yours");
     await finger.up(2);
     await finger.up(1);
     await still("a dial held, back");
-    // A key held: the switch is with the pads, the well under the keys.
+    // A key held.
     await setKeys(page, "up");
     await expect(blendOf(page)).toBeVisible();
     await finger.down(1, await at(page.locator("#piano .pkey").nth(1), 0.5, 0.85));
@@ -396,17 +397,6 @@ const REACHED = (off) => {
   const e = document.querySelector("#view-perform .blend"), r = e.getBoundingClientRect(), y = r.top + r.height / 2;
   return [[r.left + 8, y], [r.left + r.width / 2, y - off], [r.left + r.width / 2, y], [r.left + r.width / 2, y + off], [r.right - 8, y]].map(([x, y]) => +e.contains(document.elementFromPoint(x, y)));
 };
-/** Every box on PERFORM but the two faces, their words and the switch, and but
- *  Pass, which comes with the offer, in room kept for it. */
-const BOXES = () => {
-  const out = {};
-  for (const e of document.querySelectorAll("#view-perform *")) {
-    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || !e.checkVisibility()) continue;
-    const r = e.getBoundingClientRect();
-    if (r.width) out[`${e.tagName} ${e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
-  }
-  return out;
-};
 /** How many px of the shorter face stand over the switch, where the well holds
  *  the two; with the switch at the pads, all of them. A face's foot is its
  *  floor and what the floor reflects, which the switch may stand on. */
@@ -416,14 +406,6 @@ const SEEN = () => {
   const top = blend.getBoundingClientRect().top;
   return Math.min(...[...well.querySelectorAll(".pf-faces > .pf-face, .pf-offer > .pf-face")].map((f) => Math.round(top - f.getBoundingClientRect().top)));
 };
-/** …once they have stood still for five frames. */
-async function atRest(page) {
-  await page.evaluate(`(async () => {
-    const boxes = ${BOXES}, frame = () => new Promise((ok) => requestAnimationFrame(ok));
-    for (let was = "", same = 0; same < 5; await frame()) { const now = JSON.stringify(boxes()); same = now === was ? same + 1 : 0; was = now; }
-  })()`);
-  return page.evaluate(BOXES);
-}
 const MORE = { "a phone held upright": [[320, 568], [390, 844], [402, 815]], "a phone on its side": [[568, 320]] };
 
 for (const [what, { use, sizes }] of Object.entries(SCREENS)) {

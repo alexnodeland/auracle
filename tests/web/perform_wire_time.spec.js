@@ -76,7 +76,7 @@ async function take(page, app, at) {
     const t0 = performance.now();
     const wired = () => performance.getEntriesByName("auracle:perform-wired").find((e) => e.startTime >= t0 && e.detail?.name === name);
     document.querySelector(go).click();
-    const said = document.querySelector(".pf-status")?.textContent || "";
+    const said = document.querySelector(".pf-said")?.textContent || "";
     while (!wired() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 5));
     const mark = wired();
     return {
@@ -170,11 +170,12 @@ test("a sound playing on a guess whose measurement fails keeps playing, says it 
     return since;
   };
   const since = await open(5, () => app.fail("perform_wire", { once: true }));
-  const status = page.locator(".pf-status");
+  const status = page.locator(".pf-said");
   // The measurement was asked for, and failed: no count, as a measured
   // wiring's would be, and nothing still listening.
   await expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: since })).length, { message: "the measurement was asked for" }).toBeGreaterThan(0);
   await expect(status).toHaveText("couldn’t measure this patch");
+  await expect(page.locator("#view-perform .pf-moves-w"), "seen on the line over the dials").toHaveText("couldn’t measure this patch");
   await expect(page.locator(".pf-knob.waiting"), "no control still says listening…").toHaveCount(0);
   await expect(page.locator(".pf-knob.guess").first(), "still playing on its guess").toBeAttached();
   // Another sound, measured: its measurement is kept (written 1.5 s after it
@@ -281,7 +282,7 @@ async function turnPast(page, app, preset, index) {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform(preset);
   // Its shipped wiring re-checked: the panel is the preset's own measurement.
-  await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout }));
+  await app.measured({ ms: 150_000 });
   const control = page.locator(`.pf-knob[data-index="${index}"]`);
   await expect(control, "a search control here").toHaveClass(/\bsearch\b/);
   const mark = await app.toastMark();
@@ -386,7 +387,7 @@ test("a control held still while its sound's measurement lands is not moved, and
 // A Take of an offer grown from a sound playing on a guess carries the guess
 // over as a guess (#290's review): the controls keep turning the knobs the
 // taken sound still has, and they say they are not measured yet, with no
-// count on the status line, until the taken sound's own measurement lands.
+// count said, until the taken sound's own measurement lands.
 // Both measurements are kept from the engine (the tap's `stall`), so the
 // carried state stands while it is read.
 test("a Take from a sound on a guess carries the guess over as a guess", { tag: "@slow" }, async ({ page, app }) => {
@@ -417,7 +418,7 @@ test("a Take from a sound on a guess carries the guess over as a guess", { tag: 
   await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: takenAt })).length, { timeout, message: "the taken sound's measurement was asked for" }).toBeGreaterThan(0));
   await expect(page.locator(".pf-knob.guess").first(), "carried over as a guess").toBeAttached();
   await expect(page.locator(".pf-knob.guess").first()).toHaveAttribute("aria-description", "not measured yet");
-  await expect(page.locator(".pf-status"), "no count before the measurement").toHaveText(/^listening( to [^·]+)?…$/);
+  await expect(page.locator(".pf-said"), "no count before the measurement").toHaveText(/^listening( to [^·]+)?…$/);
 });
 
 // A graft is bound to its own tree (#366): another sound opened while a graft
@@ -532,8 +533,8 @@ test("a pool sound opened after a panel change plays the guess for that panel, n
 // the opening) plays the shipped or cached wiring's guess on the controls it
 // covers and waits on the rest; one that waits is turned and held still,
 // or the XY pad is, while the measurement lands. It stays unwired, drawn where
-// the hand holds it, and writes nothing to the voices, and the status line
-// says the controls turn after you let go; let go, the control springs back,
+// the hand holds it, and writes nothing to the voices, and a screen reader is
+// told the controls turn after you let go; let go, the control springs back,
 // the line says they turn in a moment (no hand is left to let go of), and the
 // measurement wires the controls 1.5 s after the release.
 const FIRST_HANDS = {
@@ -573,7 +574,7 @@ for (const [name, hand] of Object.entries(FIRST_HANDS)) {
     await app.hold("perform_wired");
     const since = await app.now();
     await app.level("perform");
-    await expect(page.locator(".pf-status")).toContainText("listening to");
+    await expect(page.locator(".pf-said")).toContainText("listening to");
     expect(await page.locator(".pf-knob.unwired").count(), "a control the guess could not cover").toBeGreaterThan(0);
     const i = await page.locator(".pf-knob.unwired").first().getAttribute("data-i");
     const asked = (await app.sent({ type: "perform_wire" }, { after: since })).pop();
@@ -594,7 +595,7 @@ for (const [name, hand] of Object.entries(FIRST_HANDS)) {
     expect(await hand.shown(page, i), "nothing moved under the hand").toBe(shown);
     expect(await app.liveWrites(), "and nothing was written to the voices").toEqual([]);
     expect((await app.marks("perform-wired", { after: held })).map((m) => m.detail?.how), "not wired yet").toEqual([]);
-    await expect(page.locator(".pf-status"), "it says the controls wait for the hand, not that it listens").toContainText("the controls turn after you let go");
+    await expect(page.locator(".pf-said"), "it says the controls wait for the hand, not that it listens").toContainText("the controls turn after you let go");
     // The guess is rebased onto its measurement (`applyRechecked`), which
     // marks nothing: when the measurement wired the controls is when the
     // last one stopped listening.
@@ -602,9 +603,9 @@ for (const [name, hand] of Object.entries(FIRST_HANDS)) {
       window.__released = null;
       window.__wiredAt = null;
       window.addEventListener("pointerup", () => (window.__released = performance.now()), { capture: true, once: true });
-      // What the status line says from the release on, and when.
+      // What PERFORM says from the release on, and when.
       window.__said = [];
-      const status = document.querySelector(".pf-status");
+      const status = document.querySelector(".pf-said");
       new MutationObserver(() => window.__said.push([performance.now(), status.textContent])).observe(status, { subtree: true, childList: true, characterData: true });
       const seen = new MutationObserver(() => {
         if (window.__wiredAt == null && !document.querySelector(".pf-knob.unwired")) {

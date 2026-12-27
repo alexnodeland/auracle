@@ -9,26 +9,17 @@
 // - The pads (the row's four buttons) share one height, their names stand on
 //   one baseline (±1 px) and each pad's words are whole in it. (At 375 × 547
 //   perform_short.spec.js holds the well, the pads and their reach.)
-// - On a phone held upright shorter than 760 px (375 × 667, 390 × 664), with
-//   the guide pill up, what to do stays on screen: the line over the
-//   controls (*… controls reach this patch · turn an amber one to ask for
-//   it*, on two lines at most), whole; the well keeps what is left, 80 px or more with a
-//   face 48 px or more tall (it was a 2 px strip before #520). At
-//   390 × 844, 100 px of well or more and a face 64 px or more.
 // - On a phone on its side the controls' names stand 4 px or more apart,
 //   inside the column (*SNAP* and *MOTION* overlapped at 667 × 375). (The word under each control, the longest it can say of every
 //   kind, is held at these sizes by perform_deck.spec.js.)
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
-//   frame to the measurement landed, the status line, the controls and the
+//   frame to the measurement landed, the line over the dials, the dials and the
 //   pads keep their boxes (±0.5 px), and in Chromium the layout shift of
 //   PERFORM's column and well is under 0.01 (Firefox records no layout shift,
 //   and the test says so in its annotations).
-// - The tick saying velocity plays
-//   BRIGHT stands clear of its dial's ring (2 px or more), on Glass Pad,
-//   where it plays it: on a sound where BRIGHT turns one way there is none.
 // - With B holding an offer (a test of its own, @slow: it waits on the
 //   engine growing one): B's label and its words stand clear of the switch, and
-//   the status line, the controls and the pads keep their boxes
+//   the line over the dials, the dials and the pads keep their boxes
 //   from before the press, with the layout shift under 0.01 in Chromium.
 //   B's label is one line, clear of the switch, inside the well and off
 //   the sound's own face, in every word an offer can be aimed by (*B · more
@@ -56,8 +47,6 @@
 //   scrolled to, whole, its name and its value whole. On Two Minds no bar
 //   moves while BRIGHT turns, though the cutoff's reading changes length
 //   (893 Hz, 1.06 kHz: nine bars moved 6.6 px).
-// - The scope's trace is hidden at rest, shows while a note sounds, and
-//   goes again when the sound has stopped.
 // - Under the hood, on Two Minds (two LFOs) and on Long Way Down with BODY
 //   turned down until its balance reads ten characters: every value is whole
 //   with its unit and every name is whole (wrapped where it must), the two
@@ -65,9 +54,11 @@
 // - On a phone, a sound none of whose controls turns a knob shows under the
 //   hood its heading and says so, where the pane was blank.
 //
+// How large the sound's drawing is, and what it stands clear of, is
+// perform_drawing.spec.js's.
+//
 // What it does not claim: that the sound's face holds still sideways when
-// B fills (it makes room), or, on a tablet or a desk, up and down (in a well
-// under 486 px wide the two stand two lines higher); B's second line on a
+// B fills (it makes room); B's second line on a
 // phone's screen (a screen reader reads it); or the synced
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
@@ -124,7 +115,7 @@ const COLUMN = () => {
     const r = e && e.getBoundingClientRect();
     return r && r.height ? [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2) : null;
   };
-  return { status: box(".pf-status"), deck: box(".pf-deck"), pads: box(".pf-pads") };
+  return { line: box(".pf-moves"), deck: box(".pf-deck"), pads: box(".pf-pads") };
 };
 
 /** What is wrong with the pad row: an empty list when nothing. */
@@ -145,46 +136,6 @@ const PADS = () => {
   if (Math.max(...bs) - Math.min(...bs) > 1) out.push(`pads' baselines ${bs.map(Math.round).join(", ")}`);
   for (const p of pads) if (p.scrollWidth > p.clientWidth) out.push(`${p.textContent} is ${p.scrollWidth} in ${p.clientWidth}`);
   return out;
-};
-
-/** What is wrong with a phone's well at rest, and, on a short phone, with
- *  the words that say what to do. */
-const WELL = ({ minWell, minFace, short }) => {
-  const out = [];
-  if (short) {
-    const said = (q, words) => {
-      const e = document.querySelector(q);
-      if (!e || !e.getClientRects().length || !e.getBoundingClientRect().height) return out.push(`${q} is not shown`);
-      if (!words.test(e.textContent)) out.push(`${q} says "${e.textContent}"`);
-      if (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1) out.push(`${q} is cut: ${e.scrollWidth} × ${e.scrollHeight} in ${e.clientWidth} × ${e.clientHeight}`);
-      const lines = Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
-      if (lines > 2 && e.textContent.trim()) out.push(`${q} takes ${lines} lines`);
-    };
-    said(".pf-status", /controls reach this patch/);
-  }
-  const well = document.querySelector(".pf-well").getBoundingClientRect();
-  const face = document.querySelector(".pf-faces > .pf-face img.face, .pf-faces > .pf-face canvas");
-  const f = face ? face.getBoundingClientRect() : { height: 0 };
-  if (well.height < minWell) out.push(`the well is ${Math.round(well.height)} px`);
-  if (f.height < minFace) out.push(`the face is ${Math.round(f.height)} px`);
-  if (!document.querySelector("#guide:not(.hidden)")) out.push("the guide pill is not up");
-  return out;
-};
-
-/** The velocity tick against its dial's ring: px clear (negative: over), or
- *  what is missing: the tick is there only where velocity turns something
- *  (BRIGHT both ways on Glass Pad). */
-const VEL_CLEAR = () => {
-  const vel = document.querySelector(".pf-knob.vel .pf-k-vel");
-  if (!vel || !vel.getClientRects().length) return "no velocity tick";
-  const s = vel.closest(".pf-knob").querySelector("svg").getBoundingClientRect();
-  const v = vel.getBoundingClientRect();
-  // The ring's outer edge: the travel's radius and half its stroke, of the
-  // dial's 50 (perform.js ARC_R).
-  const [cx, cy, r] = [s.left + s.width / 2, s.top + s.height / 2, (s.width / 2) * (45.5 / 50)];
-  const nx = Math.min(Math.max(cx, v.left), v.right);
-  const ny = Math.min(Math.max(cy, v.top), v.bottom);
-  return Math.round((Math.hypot(nx - cx, ny - cy) - r) * 10) / 10;
 };
 
 /** The controls' names in their rows: two side by side with under 4 px
@@ -279,7 +230,7 @@ async function openOnPerform(page, app, name, phone) {
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 60_000 });
   await goLevel(page, "perform");
   await landed(page);
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText(name, { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText(name, { timeout }), { ms: 30_000 });
   return app.reached();
 }
 
@@ -335,20 +286,6 @@ for (const { width, height, touch, phone, says } of SIZES) {
       expect(what.length * how.length, "B has words to say").toBeGreaterThan(0);
       expect(read, "what changed, for a screen reader").toContain(what);
       expect(read, "where B grew from and how to hear it, for a screen reader").toContain(how);
-    });
-  });
-}
-
-for (const { width, height, touch, phone } of SIZES) {
-  test.describe(`${width} × ${height}, the velocity tick`, () => {
-    test.use({ viewport: { width, height }, ...touch });
-
-    test(`the tick saying velocity plays BRIGHT stands clear of its dial's ring at ${width} × ${height}`, async ({ page, app }) => {
-      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await asShipped(app);
-      await openOnPerform(page, app, "Glass Pad", phone);
-      await app.engine((timeout) => expect(page.locator(".pf-knob.vel .pf-k-vel"), "velocity plays BRIGHT on Glass Pad").toBeVisible({ timeout }), { ms: 60_000 });
-      expect(await page.evaluate(VEL_CLEAR), "px between the velocity tick and BRIGHT's ring").toBeGreaterThanOrEqual(2);
     });
   });
 }
@@ -541,36 +478,8 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, heig
   });
 }
 
-// A short phone's well keeps what the words leave it; a tall one's keeps a
-// face to read.
-const SHORT_WELL = { minWell: 80, minFace: 48, short: true };
-const TALL_WELL = { minWell: 100, minFace: 64, short: false };
-for (const { width, height, at } of [{ width: 375, height: 667, at: SHORT_WELL }, { width: 390, height: 664, at: SHORT_WELL }, { width: 390, height: 844, at: TALL_WELL }]) {
-  test.describe(`a phone, ${width} × ${height}`, () => {
-    test.use({ viewport: { width, height }, ...PHONE });
-
-    test(`the well keeps a face to read, and a short phone keeps what to do on screen, at ${width} × ${height}`, async ({ page, app }) => {
-      await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await openOnPerform(page, app, "Glass Pad", true);
-      await expect.poll(() => page.evaluate(WELL, at), "what is wrong with the well or the words").toEqual([]);
-    });
-  });
-}
-
 test.describe("a laptop, 1280 × 800", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-
-  test("the scope's trace shows only while something sounds", async ({ page, app }) => {
-    await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-    await app.openOnPerform("Glass Pad");
-    const scope = page.locator(".pf-scope");
-    await expect(scope).not.toHaveClass(/\bon\b/);
-    await expect(scope).toHaveCSS("opacity", "0");
-    await page.keyboard.down("a");
-    await expect(scope).toHaveClass(/\bon\b/);
-    await page.keyboard.up("a");
-    await expect(scope).not.toHaveClass(/\bon\b/);
-  });
 
   test("under the hood no bar moves while a control turns, whatever its values say", async ({ page, app }) => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
@@ -642,7 +551,7 @@ test.describe("a phone, 390 × 844, its hood", () => {
     // Every control measured as one that can't turn this sound.
     await app.amend({ type: "perform_wired" }, Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`data.wiring.${i}.search`, true])));
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-    await app.engine((timeout) => expect(page.locator(".pf-status")).toContainText("0 of 6 controls reach", { timeout }), { ms: 60_000 });
+    await app.engine((timeout) => expect(page.locator(".pf-said")).toContainText("0 of 6 controls reach", { timeout }), { ms: 60_000 });
     await more(page, "How it works");
     await expect(page.locator(".pf-hood-h")).toContainText("under the hood");
     await expect(page.locator(".pf-hood-none")).toHaveText("None of the controls turns a knob on this sound.");

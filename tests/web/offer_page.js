@@ -90,4 +90,24 @@ async function hearOffer(page, app, ms = HEARD_MS) {
 // Over the second the rule asks for, which is counted four times a second.
 const HEARD_MS = 1_800;
 
-module.exports = { HEARD_MS, hearOffer, holdOffers, answerOffers, landOffer, mainOf, pressMain, takeIt, lastMix, blendOf, saysOf, goTo };
+/** Every box on PERFORM but the two faces, their words and the switch, and but
+ *  Pass, which comes with the offer, in room kept for it. */
+const BOXES = () => {
+  const out = {};
+  for (const e of document.querySelectorAll("#view-perform *")) {
+    if (e.closest(".blend, .pf-blend-slot, .pf-faces, svg") || !e.checkVisibility()) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width) out[`${e.tagName} ${e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
+  }
+  return out;
+};
+/** …once they have stood still for five frames. */
+async function atRest(page) {
+  await page.evaluate(`(async () => {
+    const boxes = ${BOXES}, frame = () => new Promise((ok) => requestAnimationFrame(ok));
+    for (let was = "", same = 0; same < 5; await frame()) { const now = JSON.stringify(boxes()); same = now === was ? same + 1 : 0; was = now; }
+  })()`);
+  return page.evaluate(BOXES);
+}
+
+module.exports = { BOXES, atRest, HEARD_MS, hearOffer, holdOffers, answerOffers, landOffer, mainOf, pressMain, takeIt, lastMix, blendOf, saysOf, goTo };

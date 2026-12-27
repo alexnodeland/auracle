@@ -128,7 +128,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await grow(page, OFFER_MS);
   await hearOffer(page, app);
   n0 = (await anims(page)).length;
-  const before = await page.locator(".pf-name").textContent();
+  const before = await page.locator("#live-label").textContent();
   await takeIt(page);
   await expect(page.locator(".pf-offer")).toHaveAttribute("data-moment", "taken");
   // Taken, B leaves the well and the face stands alone again: B goes into
@@ -140,7 +140,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   expect(fill.frames.map((f) => f.transform)).toEqual(["scaleY(0)", "scaleY(1)"]);
   const taken = after.find((a) => /ghost/.test(a.cls) && a.moment === "taken");
   expect(near(boxOf(taken.frames[taken.frames.length - 1].transform, taken.at), nameAtTake), "into the sound's face").toBe(true);
-  await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(before, { timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).not.toHaveText(before, { timeout }), { ms: 60_000 });
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
   await page.keyboard.up("a");
 });
@@ -154,9 +154,9 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
   const p0 = await picks();
   // Unheard (no note sounding, never gone to): Take it is there, and takes it.
   await grow(page, OFFER_MS);
-  const name = await page.locator(".pf-name").textContent();
+  const name = await page.locator("#live-label").textContent();
   await takeIt(page);
-  await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(name, { timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).not.toHaveText(name, { timeout }), { ms: 60_000 });
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
   // Past a take's eight-second window: nothing was sent to be recorded
   // (`perform_record`, the engine's `record_tree_duel`), and no pick counted.
@@ -184,13 +184,13 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
 test("a sound kept as new while a Take waits out its window is not judged by that Take", { tag: "@slow" }, async ({ page, app }) => {
   await boot(page, app);
   const OFFER_MS = await openOnPerform(app, "Glass Pad", 1);
-  const name = await page.locator(".pf-name").textContent();
+  const name = await page.locator("#live-label").textContent();
   await page.keyboard.down("a");
   await grow(page, OFFER_MS);
   await hearOffer(page, app);
   await takeIt(page);
   await page.keyboard.up("a");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(name, { timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).not.toHaveText(name, { timeout }), { ms: 60_000 });
   // Inside the window: PATCH, KEEP AS NEW, and the comparison skipped.
   await app.level("patch");
   await app.engine((timeout) => expect(page.locator("#rack-commit")).toBeEnabled({ timeout }), { ms: 30_000 });

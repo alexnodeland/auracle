@@ -88,13 +88,13 @@ test("teach it opens PERFORM on the first pick, named at once", async ({ page, a
   await atLevel(page, "perform", { timeout: 2_000 });
   await expect
     .poll(async () => {
-      const name = (await page.locator(".pf-name").textContent()).trim();
-      const status = (await page.locator(".pf-status").textContent()).trim();
+      const name = (await page.locator("#live-label").textContent()).trim();
+      const status = (await page.locator(".pf-said").textContent()).trim();
       return name === pick || status.includes(`opening ${pick}`);
     }, { timeout: 3_000 })
     .toBe(true);
-  await expect(page.locator(".pf-status")).not.toContainText("opening the sound you picked");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText(pick, { timeout }), { ms: 60_000 });
+  await expect(page.locator(".pf-said")).not.toContainText("opening the sound you picked");
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText(pick, { timeout }), { ms: 60_000 });
   await app.reached();
 });
 
@@ -126,7 +126,7 @@ test("Take keeps the controls live, names the taken offer, and puts the switch a
   // The switch is gone at once: B is empty.
   await expect(blendOf(page)).toBeHidden();
   // The taken patch is named for what it is.
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });
   // The controls did not all go dark while the offer is re-measured: some
   // control that reached before still reaches, straight after the swap.
   await page.waitForTimeout(AFTER_SWAP_MS);
@@ -142,9 +142,9 @@ test("Take keeps the controls live, names the taken offer, and puts the switch a
   const req = await wireAfter(app, takenAt);
   expect(req, "the Take asked for the taken offer's measurement").not.toBeNull();
   await app.reply("perform_wired", { where: { req }, timeout: OFFER_MS });
-  const status = page.locator(".pf-status");
+  const status = page.locator(".pf-said");
   await expect(status, "the measurement landed: the controls say what they reach").toContainText("controls reach", { timeout: 10_000 });
-  await expect(status, "the measurement landed: nothing is left re-checking").not.toContainText("re-checking", { timeout: 10_000 });
+  await expect(page.locator("#view-perform .pf-moves-w"), "the measurement landed: nothing is left re-checking").toHaveText("", { timeout: 10_000 });
 });
 
 // A Take's measurement is quiet (the controls play on the wiring carried over
@@ -171,7 +171,7 @@ test("a Take's measurement is the player's again when PERFORM comes back into si
   await takeIt(page);
   const { req } = await app.stalled();
   expect(await wireAfter(app, takenAt), "the measurement kept back was the Take's").toBe(req);
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });
   // To PATCH: out of sight, it goes to the engine's background lane.
   const leftAt = await app.now();
   await app.level("patch");

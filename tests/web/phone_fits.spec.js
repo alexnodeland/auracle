@@ -561,7 +561,7 @@ async function onPerform(page, app, name) {
   await presetByTouch(page, app, name);
   await goLevel(page, "perform");
   await landed(page);
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText(name, { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText(name, { timeout }), { ms: 30_000 });
 }
 
 /** PERFORM on Glass Pad: a sound with rows under the hood on every seed. */

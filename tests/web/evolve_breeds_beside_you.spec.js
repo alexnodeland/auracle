@@ -458,9 +458,9 @@ test("during a generation PERFORM is answered: a new patch is measured and a pre
   // The open begun (the patch on its way to the bench) before PERFORM shows.
   await expect.poll(async () => (await app.sent("edit_begin", { after: opened })).length + (await app.sent("load_preset", { after: opened })).length).toBeGreaterThan(0);
   await goLevel(page, "perform");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
   await app.reply("perform_wired", { after: opened, timeout: 300_000 });
-  await app.engine((timeout) => expect(page.locator(".pf-status")).toContainText("controls reach", { timeout }), { ms: 300_000 });
+  await app.engine((timeout) => expect(page.locator(".pf-said")).toContainText("controls reach", { timeout }), { ms: 300_000 });
   const wiredAt = await app.now();
   const breedingStill = await page.locator("#evolve-btn").evaluate((b) => b.classList.contains("breeding"));
   console.log(`PERFORM wired ${Math.round((wiredAt - opened) / 100) / 10} s after the open; generation still running: ${breedingStill}`);

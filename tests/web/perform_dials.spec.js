@@ -117,7 +117,7 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     window.__named = [];
     const was = new Map();
     const read = () => {
-      const name = document.querySelector(".pf-name")?.textContent || "";
+      const name = document.querySelector("#live-label")?.textContent || "";
       for (const k of document.querySelectorAll(".pf-knob[data-index]")) {
         const i = k.dataset.i;
         const t = [...k.title.split("\n")[0].matchAll(/(?:raises|lowers) (.+?)(?=, (?:raises|lowers) | as you turn)/g)].map((m) => m[1]);
@@ -152,7 +152,7 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     await bankTab(page, "presets");
     await page.locator(".bank-item", { hasText: name }).first().click();
     await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 90_000 });
-    await expect(page.locator(".pf-name")).toHaveText(name);
+    await expect(page.locator("#live-label")).toHaveText(name);
     // The bench's rack has landed, and the frame after it painted.
     await frames();
     await oneEach(name);
@@ -173,7 +173,7 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     await app.stall("perform_wire");
     await page.locator(`#bank-list .bank-item[data-id="${id}"]`).click();
     await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 90_000 });
-    await expect(page.locator(".pf-name")).toHaveText(name);
+    await expect(page.locator("#live-label")).toHaveText(name);
     await frames();
     await oneEach(name);
     // The control chosen for it named its first knob's module from the
@@ -338,6 +338,6 @@ test("B held and TAKE pressed while an offer grows say it is growing until it la
   await page.keyboard.up("b");
   await expect.poll(lastMix, { message: "let go, it is back at Yours" }).toBe(0);
   // TAKE pressed while it grew took nothing: B is still in B.
-  await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
+  await expect(page.locator("#live-label")).toHaveText("Glass Pad");
   await expect(b).toHaveClass(/\bready\b/);
 });

@@ -71,7 +71,7 @@ test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ t
   expect(await page.evaluate(() => document.activeElement === document.body), "a slide leaves no focus").toBe(true);
   await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("Shift+Enter");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 60_000 });
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
 });
 
@@ -85,7 +85,7 @@ test("↵ keeps after a mouse turn, a dial reached with the keyboard keeps its o
   // sweep to return to where it was. It lands first, before any hand.
   await expect.poll(async () => (await app.sent({ type: "perform_wire" })).length, { timeout: 30_000 }).toBeGreaterThan(0);
   await app.answered({ types: ["perform_wire"] });
-  await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText(/re-checking|listening/, { timeout }), { ms: 30_000 });
+  await app.measured();
   const bar = page.locator(".pf-moved");
   // At home: nothing to keep, nothing to go back to. (The level's stop the
   // spec clicked to get here is a button, whose Enter is its own.)

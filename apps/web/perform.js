@@ -431,6 +431,9 @@ export function createPerform(host) {
     // the status line, and the words), so a crash that turns out to have
     // caused it can be said there instead (see `requestFailed`).
     failedWalk: null,
+    // What the line over the dials says while none is in the hand
+    // (`renderStatus`).
+    says: "",
     // A measurement not started because another patch is on its way to the
     // bench (see `heldForOpen`): "measure" or "revalidate", or null.
     heldWire: null,
@@ -526,39 +529,18 @@ export function createPerform(host) {
     state, row, turns, rangeOf, knobOf, knobWord, liveValue,
     knobRoom: host.knobRoom, knobInfo: host.knobInfo, showKnob: host.showKnob,
   });
-  // To the specimen (Plan-008 PR C1, `a-perform-doors.png`): on the left the
-  // sound itself (its family, its name at the display size, its blurb, and
-  // the well holding its face); on the right what the player turns (the
-  // controls and the pad row). The well has three
-  // modes (`wellMode`): the face, the XY pad (`pf-xy`) and How it works
-  // (`pf-why-body`), one at a time.
+  // The sound's drawing, free on the page, and what you turn: the line, the
+  // dials and the row of buttons, under it or beside it (style.css). The
+  // well has three modes (`wellMode`): the face, the XY pad (`pf-xy`) and How
+  // it works (`pf-why-body`), one at a time. Which sound it is the header says.
   const grid = el("div", "pf-grid");
-  const left = el("div", "pf-left");
   const right = el("div", "pf-right");
-  const head = el("div", "pf-head");
-  // The cap: the sound's family where the engine has one (a preset's
-  // category; a bred or edited sound has none) and "in hand".
-  const capEl = el("span", "pf-cap", "in hand");
-  const titleRow = el("div", "pf-title");
-  const nameEl = el("div", "pf-name", "·");
-  titleRow.append(nameEl);
-  const blurbEl = el("div", "pf-blurb", "");
-  const statusEl = el("div", "pf-status mono", "");
-  // What PERFORM is doing with the sound is announced politely, by a quiet
-  // twin of the status line (`statusSaid`): the one live region for a
-  // measurement (the controls' own waiting signs are silent), and it leaves
-  // out "re-checking", which comes and goes in the background and is not
-  // news.
-  const statusSaid = el("div", "sr-only", "");
-  statusSaid.setAttribute("role", "status");
-  // The visible line is for the eye; its twin is what is read, once.
-  statusEl.setAttribute("aria-hidden", "true");
-  head.append(capEl, titleRow, blurbEl, statusSaid);
-  // The live output's trace, small at the well's top left: what sounds now, while the face is the render.
-  const scope = el("canvas", "pf-scope");
-  scope.width = 160;
-  scope.height = 40;
-  scope.setAttribute("aria-hidden", "true");
+  // What PERFORM is doing with the sound, said politely (`renderStatus`): the
+  // one live region for a measurement (the controls' own waiting signs are
+  // silent). It is a child of the level itself, never of a part a small
+  // screen puts away, so it speaks at every size (#852).
+  const saidEl = el("div", "pf-said sr-only", "");
+  saidEl.setAttribute("role", "status");
   // The faces of the sound in hand and of B (Plan-005 task 3): the engine's
   // picture of each one's render, drawn by main.js (`host.face`) into a slot
   // that is always there. In the well, large, with its glow and the floor's
@@ -572,7 +554,7 @@ export function createPerform(host) {
   const faces = el("div", "pf-faces");
 
   const { deck, line: movesLine, knobs, makeKnob, sayWord, sayLine } = createDeck({
-    state, turns, spanOf, moves, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
+    state, turns, spanOf, moves, says: () => state.says, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
     touchControl, wanderGrab, wanderLetGo, toggleHold, panelLater,
     askHold: (wrap) => host.askHold?.(wrap),
   });
@@ -599,21 +581,19 @@ export function createPerform(host) {
   });
   const blendSlot = el("div", "pf-blend-slot");
   blendSlot.append(blend.el);
-  // Under the two faces; and in the row of buttons where the well is not drawn
-  // (a phone's keys up) or the stylesheet says so (`--switch`: a small phone on
-  // its side).
+  // Under the two faces; and in the row of buttons where the stylesheet says
+  // so (`--switch`): a phone on its side with its keys up, or a small one.
   const standSwitch = () => {
-    const inRow = !well.offsetParent || !!getComputedStyle(row.pads).getPropertyValue("--switch");
+    const inRow = !!getComputedStyle(row.pads).getPropertyValue("--switch");
     if (inRow !== (blendSlot.parentElement === row.pads)) (inRow ? row.pads.firstChild.after(blendSlot) : well.append(blendSlot));
   };
   // The marquee: in booth mode the attract band is laid over the top of the
   // well (main.js moves it in), so attract hides nothing it is showing off.
   const marquee = el("div", "pf-marquee");
-  well.append(faces, xy, blendSlot, scope, marquee);
-  left.append(head, well);
-  right.append(statusEl, movesLine, deck, row.pads);
-  grid.append(left, right);
-  root.append(grid);
+  well.append(faces, xy, blendSlot, marquee);
+  right.append(movesLine, deck, row.pads);
+  grid.append(well, right);
+  root.append(saidEl, grid);
   // First steps live in the guide pill (guide.js): the whole loop in three
   // moves, ticked off as they happen.
 
@@ -621,6 +601,7 @@ export function createPerform(host) {
   const growingNotes = new Map();
 
   // ---------- knobs ----------
+  const VEL_SAID = "Your velocity plays this control (Arrange › Velocity plays)";
   function paintKnob(k) {
     if (k.spec.kind === "blend" || k.spec.kind === "off") return; // it draws itself, or isn't drawn
     if (k.spec.kind === "named" && typeof paintXY === "function" && (k.i === XY.x || k.i === XY.y)) queueMicrotask(paintXY);
@@ -711,9 +692,14 @@ export function createPerform(host) {
           : k.spec.name;
       }
       k.wrap.setAttribute("aria-valuetext", Math.abs(v) < DIAL_TURNED ? "center" : `${v > 0 ? k.spec.high : k.spec.low} ${Math.round(Math.abs(v) * 100)}%`);
-      // What velocity plays (Arrange's "Velocity plays"): a small "vel" tick
-      // in the control's cell, over the ring's corner, so no word moves.
-      k.wrap.classList.toggle("vel", playedByVelocity(k));
+      // What velocity plays (Arrange's "Velocity plays"): in its tooltip and,
+      // to a screen reader, on the control.
+      const vel = playedByVelocity(k) ? VEL_SAID : null;
+      if (vel) k.wrap.title += `\n\n${vel}.`;
+      if (vel !== k.velSaid) {
+        k.velSaid = vel;
+        describeKnob(k);
+      }
       paintLean(k);
     } else if (k.spec.kind === "wander") {
       where.style.display = "none";
@@ -779,10 +765,10 @@ export function createPerform(host) {
     }
   }
   // A control's aria-description: *not measured yet* while it plays on a
-  // wiring borrowed or predicted (#290, `paintKnob`), then the model view's
-  // lean, each said when it holds.
+  // wiring borrowed or predicted (#290, `paintKnob`), that velocity plays it,
+  // then the model view's lean, each said when it holds.
   function describeKnob(k) {
-    const said = [k.guessSaid, k.leanSaid].filter(Boolean).join(" · ");
+    const said = [k.guessSaid, k.velSaid, k.leanSaid].filter(Boolean).join(" · ");
     if (said) k.wrap.setAttribute("aria-description", said);
     else k.wrap.removeAttribute("aria-description");
   }
@@ -2695,7 +2681,7 @@ export function createPerform(host) {
         state.failedWalk = null;
         const said = whyNot({ error: true }, null, "");
         if (f.where === "offer" && !state.offer && offerCard.textContent.includes(f.said)) renderOffer(said);
-        if (f.where === "status" && statusEl.textContent.includes(f.said)) renderStatus(said);
+        if (f.where === "status" && state.says === f.said) renderStatus(said);
       }
       return false;
     }
@@ -2912,7 +2898,6 @@ export function createPerform(host) {
   // A new tree reached the voices from anywhere in the app. It becomes home,
   // and the controls are re-measured around it.
   function patchChanged(json, makeup, liveKnobs) {
-    nameEl.textContent = host.label();
     if (!json) return;
     // The same text is the same sound — unless a hand has turned knobs in
     // PATCH since it arrived, in which case this tree (an undo of that turn,
@@ -3273,21 +3258,6 @@ export function createPerform(host) {
     knobs.forEach(paintKnob);
   }
 
-  // The head's words: the family where the engine has one (`host.family`, a
-  // preset's category, none for a bred or edited sound), the name, and the
-  // blurb where there is one. The blurb's line is kept either way, so the
-  // well does not move from one sound to the next.
-  function renderHeadWords() {
-    const fam = host.family?.() || "";
-    const cap = fam ? `${fam} · in hand` : "in hand";
-    if (capEl.textContent !== cap) capEl.textContent = cap;
-    const blurb = host.blurb?.() || "";
-    if (blurbEl.textContent !== blurb) blurbEl.textContent = blurb;
-    const name = host.label();
-    if (nameEl.textContent !== name) nameEl.textContent = name;
-    nameEl.title = name;
-  }
-
   // ---------- moved ----------
   // Has the sound left home (the last sound kept, loaded or taken)? A
   // control turned, an expression on one, a glide under way, a drift not
@@ -3308,38 +3278,45 @@ export function createPerform(host) {
   }
 
   // ---------- panels ----------
-  // What PERFORM is doing with the patch: opening it, listening to it, how
-  // many controls reach it, re-checking it. Wander's own state is said on
-  // Wander (`wanderState`).
+  // What PERFORM is doing with the sound: opening it, listening to it, how
+  // many controls reach it, re-checking it, or `msg`, why it did nothing. All
+  // of it is said to a screen reader but "re-checking", which comes and goes in
+  // the background and is not news. On screen each is said once: under each
+  // dial that it is listening, or is there to ask for; and what no dial says
+  // on the line over them (`state.says`), while nothing is in the hand.
+  // Wander's own state is said on Wander (`wanderState`).
   function renderStatus(msg) {
     state.waitHeld = waitsForHand() && handHolding();
     host.face?.(heldFace, "well", state.cur ? state.cur.json : null);
-    renderHeadWords();
     row.paintMoved();
-    const parts = [];
-    // Another patch is on its way to the player's hands. The title still
-    // names what the keys play — that is true until it lands — dimmed, and
-    // this line names what is coming, so the patch being left can never read
-    // as the one that was picked.
+    // Another patch is on its way to the player's hands: the header still
+    // names what the keys play, which is true until it lands, and the line
+    // names what is coming.
     const incoming = host.opening?.() ? host.openingName?.() : null;
     state.incoming = incoming || null;
-    nameEl.classList.toggle("pending", !!incoming);
-    if (msg) parts.push(msg);
-    else if (incoming) parts.push(`opening ${incoming}…`);
-    else if (state.heldWire === "measure") parts.push("opening the sound you picked…");
+    const parts = [];
+    let line = "";
+    // Said by no dial, so on the line too.
+    const alone = (text) => {
+      line = text;
+      return text;
+    };
+    if (msg) parts.push(alone(msg));
+    else if (incoming) parts.push(alone(`opening ${incoming}…`));
+    else if (state.heldWire === "measure") parts.push(alone("opening the sound you picked…"));
     // A re-measure with a wiring in hand (after a glide past TRUST, say)
     // keeps the dials working on the old one, so it reads as a re-check, as
     // after a Take. "listening to this patch…" is for a patch with no wiring
     // yet, whose dials really are waiting.
-    else if (waitsForHand()) parts.push(`heard: the controls turn ${waitWords(handHolding())}`);
+    else if (waitsForHand()) parts.push(alone(`heard: the controls turn ${waitWords(handHolding())}`));
     else if (state.measuring && !state.wire) parts.push("listening to this sound…");
     else if (state.wire && state.guess) {
       // Playing on a wiring nobody measured on this sound (#290): a count of
       // the controls that reach it would read as a measurement's, so it waits
-      // for the measurement. The line says it is listening, naming the
-      // controls still waiting for it, or that the measurement failed.
+      // for the measurement. It is listening, naming the controls still
+      // waiting for it, or the measurement failed.
       const unheard = state.wire.filter((w) => w && w.pending && w.knobs && !w.knobs.length).map((w) => w.name);
-      if (state.wireError && !state.revalidating && !state.measuring) parts.push(state.wireError);
+      if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
       else parts.push(unheard.length ? `listening to ${unheard.join(", ")}…` : "listening…");
     } else if (state.wire) {
       const n = state.wire.filter(turns).length;
@@ -3348,24 +3325,17 @@ export function createPerform(host) {
       // named while its measurement is out: the controls beside it play on.
       const unheard = state.wire.filter((w) => w && w.pending && w.knobs && !w.knobs.length && !state.carried).map((w) => w.name);
       if ((state.revalidating || state.measuring) && unheard.length) parts.push(`listening to ${unheard.join(", ")}…`);
-      else if (state.revalidating || state.measuring) parts.push("re-checking");
+      else if (state.revalidating || state.measuring) alone("re-checking");
       // The last measurement asked of it failed (the engine's own words are
       // its toast), and none is out now.
-      else if (state.wireError) parts.push(state.wireError);
-      // What a turn of a search control does, said once for the deck rather
-      // than under each one (#134), and steadily while one is on it: last,
-      // so a re-check's word comes and goes without moving it.
+      else if (state.wireError) parts.push(alone(state.wireError));
       if (state.wire.some((w) => w && w.search)) parts.push("turn an amber one to ask for it");
-    } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(state.wireError);
+    } else if (state.wireError && !state.revalidating && !state.measuring) parts.push(alone(state.wireError));
     // Written only when the words change.
     const text = parts.join(" · ");
-    if (statusEl.textContent !== text) {
-      // A hyphenated word is one word: a line breaks around it, never at its
-      // hyphen ("re-" at a line's end and "checking" on the next, #520).
-      statusEl.replaceChildren(...text.split(/(\S+-\S+)/).map((w, i) => (i % 2 ? el("span", "nobr", w) : document.createTextNode(w))));
-    }
-    const said = parts.filter((x) => x !== "re-checking").join(" · ");
-    if (statusSaid.textContent !== said) statusSaid.textContent = said;
+    if (saidEl.textContent !== text) saidEl.textContent = text;
+    state.says = line;
+    sayLine();
   }
 
   // B, in the well beside the sound in hand (the specimen's `offer-grid`):
@@ -3438,13 +3408,15 @@ export function createPerform(host) {
     if (mode === "xy") paintXY();
   }
   /** The XY pad or How it works, with the keyboard on it: its arrows turn the
-   *  one and scroll the other. Where the well isn't drawn (a small phone's
-   *  keys up) the keys go down first. */
+   *  one and scroll the other. Where a phone's keys leave it too little height
+   *  to use (or, on its side, none) they go down first. */
+  const WELL_LEAST = 150; // px
   function openWell(mode) {
-    if (!well.offsetParent) host.keysDown?.();
     if (!well.contains(document.activeElement)) wellFrom = document.activeElement;
     setWellMode(mode);
-    (mode === "xy" ? xyField : whyBody).focus({ preventScroll: true });
+    const shown = mode === "xy" ? xyField : whyBody;
+    if (shown.clientHeight < WELL_LEAST) host.keysDown?.();
+    shown.focus({ preventScroll: true });
   }
   /** The keyboard, back to what had it: … for what a key opened there, and
    *  nothing for what a press did, so that Space plays (ADR-016). */
@@ -4403,59 +4375,6 @@ export function createPerform(host) {
     wanderTick();
   }, 1000);
 
-  // ---------- scope ----------
-  // Under −60 dBFS is silence, for the trace; it stays up for half a second
-  // after the last sound it heard.
-  const SCOPE_QUIET = 1e-3;
-  const SCOPE_HOLD_MS = 500;
-  let scopeHeard = -Infinity;
-  function showScope(on) {
-    if (scope.classList.contains("on") !== on) scope.classList.toggle("on", on);
-    return on;
-  }
-  function drawScope() {
-    requestAnimationFrame(drawScope);
-    if (!state.visible) return;
-    // The bitmap follows the box it is shown in, at the screen's pixel
-    // density, as every canvas in main.js does. The fixed 360×72 was
-    // stretched 2× on a retina screen: the trace smeared across four device
-    // pixels and peaked at three-quarters of the phosphor.
-    const dpr = window.devicePixelRatio || 1;
-    const bw = Math.round(scope.clientWidth * dpr);
-    const bh = Math.round(scope.clientHeight * dpr);
-    if (bw > 0 && bh > 0 && (scope.width !== bw || scope.height !== bh)) {
-      scope.width = bw;
-      scope.height = bh;
-    }
-    const live = host.live();
-    const an = live && live.analyser;
-    const g = scope.getContext("2d");
-    g.clearRect(0, 0, scope.width, scope.height);
-    if (!an) return showScope(false);
-    const buf = new Float32Array(an.fftSize);
-    an.getFloatTimeDomainData(buf);
-    // At rest the trace is a flat line with nothing to say, which read as a
-    // stray rule or a progress bar (#520): it shows while something sounds,
-    // and for a moment after, so a phrase's gaps don't blink it.
-    let peak = 0;
-    for (let i = 0; i < buf.length; i += 4) peak = Math.max(peak, Math.abs(buf[i]));
-    const now = performance.now();
-    if (peak > SCOPE_QUIET) scopeHeard = now;
-    if (!showScope(now - scopeHeard < SCOPE_HOLD_MS)) return;
-    g.strokeStyle = host.ink.green;
-    g.lineWidth = 1.4 * dpr;
-    g.beginPath();
-    const n = buf.length;
-    for (let i = 0; i < n; i += 4) {
-      const x = (i / n) * scope.width;
-      const y = scope.height / 2 - buf[i] * scope.height * 0.9;
-      if (i === 0) g.moveTo(x, y);
-      else g.lineTo(x, y);
-    }
-    g.stroke();
-  }
-  requestAnimationFrame(drawScope);
-
   // `wiredTo`'s last structure check: PERFORM's tree, PATCH's, and whether
   // they differ.
   const wiredMemo = { a: null, b: null, differs: true };
@@ -4695,7 +4614,6 @@ export function createPerform(host) {
           host.send({ type: "promote", kind: "perform_wire", req });
         }
       }
-      nameEl.textContent = host.label();
       const t = host.liveTree();
       if (t && t.json && (!state.cur || state.cur.json !== t.json)) patchChanged(t.json, t.makeup);
       // The panel as saved, if it arrived after PERFORM was built (the
@@ -4748,10 +4666,6 @@ export function createPerform(host) {
     // a graft that committed it is not pending any more (`graftIntent`).
     commitRefused(json) {
       state.intent = graftIntent.refused(state.intent, treeShape(json));
-    },
-    // The live patch was renamed (auto-names follow the pool).
-    relabel() {
-      renderHeadWords();
     },
     onWorker,
     requestFailed,

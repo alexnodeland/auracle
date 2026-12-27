@@ -54,13 +54,13 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
         };
         // The dials, then the row's pads that show.
         const pads = [...document.querySelectorAll(".pf-deck > .pf-knob, .pf-pads [data-pad]")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getAttribute("aria-label") || e.textContent.trim());
-        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-cap")]
+        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
-        return { left: r(".pf-left"), right: r(".pf-right"), well: r(".pf-well"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut };
+        return { well: r(".pf-well"), right: r(".pf-right"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut };
       });
       // Two columns: the sound on the left, what you turn on the right.
-      expect(box.right.left, "the panel is right of the sound").toBeGreaterThanOrEqual(box.left.right - 1);
+      expect(box.right.left, "the panel is right of the sound").toBeGreaterThanOrEqual(box.well.right - 1);
       expect(box.well.width).toBeGreaterThan(200);
       expect(box.well.height).toBeGreaterThan(200);
       expect(box.deck.left).toBeGreaterThanOrEqual(box.right.left - 1);

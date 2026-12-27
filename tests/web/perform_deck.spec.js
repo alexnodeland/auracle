@@ -35,6 +35,7 @@ async function boot(page, app, { offers = false } = {}) {
   if (offers) await holdOffers(page, app);
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
+  await app.measured(); // until then the line over the dials says "re-checking"
 }
 
 /** The window at this size, and everything where it will stand. */
@@ -399,7 +400,7 @@ test.describe("a desk", () => {
         const fits = await page.locator(".pf-moves").evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 2);
         expect(fits, `"${text}" at ${width} px`).toBe(true);
         // …with the vel tag where velocity plays it.
-        const vel = await dial(page, name).evaluate((e) => e.classList.contains("vel"));
+        const vel = await dial(page, name).evaluate((e) => /Your velocity plays this control/.test(e.title) && /Your velocity plays this control/.test(e.getAttribute("aria-description")));
         await expect(page.locator(".pf-moves .pf-k-vel")).toBeVisible({ visible: vel });
         await page.mouse.up();
         await expect(line(page)).toHaveText("");

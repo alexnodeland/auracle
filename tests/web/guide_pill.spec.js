@@ -63,7 +63,7 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   // controls reach ("0 of 6 controls reach this patch": 2 of 30 unseeded
   // boots, #443), where step 2 has no control to name and no turn ticks it.
   await boot(app, { seed: SEED });
-  await expect(page.locator(".pf-status")).toContainText("controls reach", { timeout: 120_000 });
+  await expect(page.locator(".pf-said")).toContainText("controls reach", { timeout: 120_000 });
   await expect(pill(page)).toBeVisible();
   await expect(page.locator("#guide .pf-step")).toHaveCount(1);
   await expect(page.locator("#guide .pf-step.now")).toContainText("Play a key");
@@ -124,7 +124,7 @@ test("× stops the pill, and a reload keeps it stopped", async ({ page, app }) =
   await page.reload();
   await expect(page.locator("#boot")).toHaveClass(/\bdone\b/, { timeout: 120_000 });
   await goLevel(page, "perform");
-  await expect(page.locator(".pf-name")).not.toHaveText("·", { timeout: 60_000 });
+  await expect(page.locator("#live-label")).not.toHaveText("·", { timeout: 60_000 });
   await expect(pill(page)).toBeHidden();
 });
 
@@ -183,7 +183,7 @@ test("on a sound none of the controls reach, the pill leaves the turn out, and o
   const closings = () => page.evaluate(() => window.__closings);
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("auracle-guide")));
   // Measured: every control amber, none turns.
-  await app.engine((timeout) => expect(page.locator(".pf-status")).toContainText("0 of 6 controls reach", { timeout }));
+  await app.engine((timeout) => expect(page.locator(".pf-said")).toContainText("0 of 6 controls reach", { timeout }));
   await expect(page.locator(".pf-deck .pf-knob.search"), "every control amber").toHaveCount(6);
   // Four steps, the turn not among them.
   await expect(now).toContainText("Play a key");

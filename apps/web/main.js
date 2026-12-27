@@ -5355,7 +5355,6 @@ function refreshNames() {
   if (text === liveLabelText) return;
   liveLabelText = text;
   paintLiveLabel();
-  if (perform) perform.relabel();
 }
 
 // The header's chip names the sound in hand, what the keys play. Outside
@@ -5391,10 +5390,6 @@ function paintLiveLabel() {
 function setLiveLabel(text) {
   liveLabelText = text;
   paintLiveLabel();
-  // The tree reaches PERFORM first (`setLivePatchJson`) and its name second,
-  // so PERFORM read the label while it still named the previous patch: a
-  // sweep of twelve presets was off by one every time.
-  if (perform) perform.relabel();
   markBenchRows();
 }
 
@@ -5879,13 +5874,12 @@ async function bootPerform() {
     live: () => live,
     liveTree: () => ({ json: liveTreeJson, makeup: liveMakeup }),
     label: () => liveLabelText,
-    // The cap's family and the line under the name: a preset's category and
-    // blurb, for a sound opened from the library and not edited since
-    // (`livePatchId` is null once it is). A bred or edited sound has none,
-    // and the engine is not asked to guess one.
+    // Stage mode's line under the name: a preset's category, for a sound
+    // opened from the library and not edited since (`livePatchId` is null
+    // once it is). A bred or edited sound has none, and the engine is not
+    // asked to guess one.
     family: () => presetOfId(livePatchId)?.category || "",
-    blurb: () => presetOfId(livePatchId)?.blurb || "",
-    // On a phone the well isn't drawn while the keys are up.
+    // A phone's keys leave the XY pad and How it works little room or none.
     keysDown: () => shell.setKeys(false),
     // The first steps, in the guide pill.
     guide,

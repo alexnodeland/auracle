@@ -218,7 +218,7 @@ test("Enter held down on the main button asks for one offer and takes none", asy
   await page.keyboard.up("Enter");
   await app.quiet();
   await expect(main, "nothing taken").toHaveText("Take it");
-  await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
+  await expect(page.locator("#live-label")).toHaveText("Glass Pad");
   // A press of its own takes it.
   await (await mainOf(page, "Take it")).press("Enter");
   await expect(main).toHaveText("Offer");
@@ -321,7 +321,7 @@ test("⌘Z takes back a pass or a counted take before it goes back", async ({ pa
   await undo();
   await expect(toasts).not.toContainText("That counts as a pick");
   await expect(toasts).not.toContainText("Nothing to go back to");
-  await expect(page.locator(".pf-name"), "the taken sound in hand").toContainText("taken offer");
+  await expect(page.locator("#live-label"), "the taken sound in hand").toContainText("taken offer");
   await undo();
   await app.toast("Nothing to go back to: this sound is home.");
 });

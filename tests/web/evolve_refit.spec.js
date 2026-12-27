@@ -155,8 +155,7 @@ test("a mature session restored on the reference profile fits nothing at boot: i
   const name = (await row.locator(".bi-name").textContent()).trim();
   const open = await page.evaluate(async ([want, js]) => {
     window.__cond = () => {
-      const n = document.querySelector(".pf-name");
-      return !!n && n.textContent === want && !n.classList.contains("pending");
+      return document.querySelector("#live-label").textContent === want && !/^opening/.test(document.querySelector(".pf-said").textContent);
     };
     document.querySelectorAll("#bank-list .bank-item[data-id]")[3].click();
     return await eval(js);
