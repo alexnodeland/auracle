@@ -579,8 +579,14 @@ test.describe("375 × 667, PERFORM with the keys up", () => {
   test("the first steps' closing line is seen as a note, their last step, is played with the tag in the pill's place", async ({ page, app }) => {
     await oneStepLeft(page, app, "play");
     await page.keyboard.down("Alt");
+    // The pill makes way as the dial is taken, for as long as the step is left:
+    // a dial held plays what it does to the sound, a moment later.
+    const madeWay = page.evaluate(() => new Promise((yes) => {
+      const pill = document.getElementById("guide");
+      new MutationObserver(() => { if (pill.matches(".under-tag")) yes(!pill.querySelector(".pf-step.all")); }).observe(pill, { attributes: true });
+    }));
     await holdADial(page);
-    await expect.poll(() => place(page), "the tag, a step left").toBe("the pill");
+    expect(await madeWay, "the tag in the pill's place, a step left").toBe(true);
     await page.locator("#piano .pkey").first().tap();
     await expect.poll(() => closing(page), "the closing line, the view still held up").toEqual({ ...CLOSING, tag: "aside" });
     await page.mouse.up();

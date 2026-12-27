@@ -5521,6 +5521,9 @@ input[type="range"]::-moz-range-thumb {
   overscroll-behavior: contain;
   padding: var(--s1) var(--s2);
 }
+/* A finger's scroll bar takes no room: 9 px of it at 320 × 568 put the dials'
+   words on two lines, which scrolled the level, which kept the bar. */
+@media (pointer: coarse) { .view.perform::-webkit-scrollbar { width: 0; } }
 .pf-grid { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--s2); }
 .pf-right { position: relative; flex: none; display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 @media (min-width: 1000px), (max-height: 500px) {
@@ -5555,9 +5558,10 @@ input[type="range"]::-moz-range-thumb {
    the layout alone and is their container. (Its least height is a basis:
    Chromium's container queries read a `min-height` as 0.) */
 .pf-well { position: relative; container: pf-well / size; flex: 1 0 84px; min-width: 0; --band: calc(var(--ctl) + var(--s2)); }
-/* The pad takes room enough to play in, and the dials under it are scrolled to
-   on a screen under 640 px tall. */
-.pf-well[data-mode="xy"] { flex-basis: min(196px, 100cqh - 52px); }
+/* The pad takes room enough to play in, and the dials under it are scrolled to;
+   on a screen 640 px tall it takes what there is, so nothing scrolls. */
+.pf-well[data-mode="xy"] { flex-basis: min(220px, 100cqh - 52px); }
+@container perform (min-height: 460px) { .pf-well[data-mode="xy"] { flex-basis: 196px; } }
 /* The faces' pictures, half as wide as they are tall, as tall as what stands in
    them can be (`--tall`). A vessel is 0.74 of its picture, from 5 % down it to
    its floor at 79 %, and 0.6 as wide as that (main.js `wellBox`): so a picture
@@ -5784,6 +5788,7 @@ input[type="range"]::-moz-range-thumb {
   @container perform (max-height: 340px) {
     .pf-grid, .pf-right { gap: 2px; }
     .pf-well { --band: calc(var(--ctl) + var(--s1)); }
+    .pf-grid:has(> .pf-right > .many) > .pf-well[data-mode="face"] { flex-basis: 72px; } /* what eight controls leave it at 320 × 568 */
     .pf-well > .pf-blend-slot { bottom: 0; }
     .pf-deck { --dial: clamp(28px, (100cqh - 198px) / 2, 42px); row-gap: 2px; }
     .pf-deck.many { --dial: clamp(28px, (100cqh - 224px) / 2, 42px); }

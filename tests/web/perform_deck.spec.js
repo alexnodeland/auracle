@@ -236,11 +236,15 @@ async function scrolledAt(page, sizes) {
 test.describe("a phone", () => {
   test.use({ ...TOUCH, viewport: { width: 1180, height: 746 } });
 
-  test("with eight controls on the panel every dial and pad is still whole on a phone's screen, the guide's pill up", async ({ page, app }) => {
+  test("with eight controls on the panel every dial and pad is still whole on a phone's screen, the guide's pill up, and on the smallest once it has gone", async ({ page, app }) => {
     await boot(page, app);
     await eight(page);
     await expect(page.locator("#guide .next")).toBeVisible();
     expect(await scrolledAt(page, [[360, 640], [375, 667], [390, 664], [402, 725], [393, 793], [402, 815], [430, 873], [874, 330], [852, 373]])).toEqual({});
+    await sized(page, 402, 725, "down"); // where the pill can be put away
+    await page.getByRole("button", { name: "Stop showing these" }).click();
+    await expect(page.locator("#guide")).toBeHidden();
+    expect(await scrolledAt(page, [[320, 568], [375, 547]]), "the pill gone").toEqual({});
   });
 
   test("nothing moves as a dial is held, turned and let go, or as an offer lands", { tag: "@slow" }, async ({ page, app }) => {
