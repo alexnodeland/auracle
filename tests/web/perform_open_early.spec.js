@@ -84,7 +84,7 @@ test("a Keep while a patch is still opening is refused and says why, and the pre
   await page.evaluate(clickRow, "Acid Line");
   await app.level("perform");
   await expect(page.locator(".pf-name")).toHaveText("Acid Line");
-  // Keep is in the moved bar, there once the sound has left home: a control
+  // Keep is there once the sound has left home: a control
   // turned on the patch PERFORM already plays (its shipped wiring) moves it.
   const turned = page.locator('.pf-deck .pf-knob:not(.search):not(.pending):not(.half-hi)').first();
   await turned.focus();
@@ -112,7 +112,7 @@ test("a Keep while a patch is still opening is refused and says why, and the pre
   await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
   // Now it has landed, Keep is Keep: the pad lights when it is made. (Its
   // toast can queue behind the open's own news, so the pad is what is read.)
-  // A control turned on Glass Pad moves it, and the bar offers Keep again.
+  // A control turned on Glass Pad moves it, and Keep is there again.
   await app.reached();
   const turnedHere = page.locator('.pf-deck .pf-knob:not(.search):not(.pending):not(.half-hi)').first();
   await turnedHere.focus();

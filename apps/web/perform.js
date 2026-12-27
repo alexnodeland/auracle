@@ -38,6 +38,7 @@ const { heldOrTouched } = await import(`./hand.js${new URL(import.meta.url).sear
 const { createBlend, hearsOffer } = await import(`./blend.js${new URL(import.meta.url).search}`);
 const { ASK_AT, LEAN_R, WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM, angleOf, arcAt, arcPath, createDeck, polar, radial, wanderZone } = await import(`./deck.js${new URL(import.meta.url).search}`);
 const { el, pointerFocus } = await import(`./dom.js${new URL(import.meta.url).search}`);
+const { createRow } = await import(`./row.js${new URL(import.meta.url).search}`);
 
 const KNOB_MAX = 1 - 1e-6;
 // The panel: which of the palette's eighteen controls sit on PERFORM, in the
@@ -533,6 +534,11 @@ export function createPerform(host) {
   const onPanel = (ks) => ks.map((k) => state.panel.indexOf(k)).filter((i) => i >= 0);
 
   // ---------- layout ----------
+  const row = createRow({
+    state, movedFromHome, touch, take, keep, back, passOffer,
+    growing: () => !!growingOffer(state.pending, state.gen),
+    requestOffer: () => requestOffer(),
+  });
   // To the specimen (Plan-008 PR C1, `a-perform-doors.png`): on the left the
   // sound itself (its family, its name at the display size, its blurb, and
   // the well holding its face); on the right what the player turns (the
@@ -545,15 +551,7 @@ export function createPerform(host) {
   const head = el("div", "pf-head");
   // The cap: the sound's family where the engine has one (a preset's
   // category; a bred or edited sound has none) and "in hand".
-  const capRow = el("div", "pf-cap-row");
   const capEl = el("span", "pf-cap", "in hand");
-  // Moved: the sound has left home (`movedFromHome`), and Keep or Back can
-  // settle it. Shown exactly then, in a slot the head always keeps, so
-  // nothing moves when it comes and goes (PATCH's edit bar, the specimen's).
-  const movedBar = el("div", "pf-moved");
-  movedBar.setAttribute("role", "group");
-  movedBar.setAttribute("aria-label", "The sound has moved from home");
-  capRow.append(capEl, movedBar);
   const titleRow = el("div", "pf-title");
   const nameEl = el("div", "pf-name", "·");
   // Share: the sound's card as a picture (⋯ › Download as a picture, the
@@ -576,7 +574,7 @@ export function createPerform(host) {
   statusSaid.setAttribute("role", "status");
   // The visible line is for the eye; its twin is what is read, once.
   statusEl.setAttribute("aria-hidden", "true");
-  head.append(capRow, titleRow, blurbEl, statusSaid);
+  head.append(capEl, titleRow, blurbEl, statusSaid);
   // The live output's trace, small in the well's corner (it was beside the
   // name): what sounds now, while the face is the render.
   const scope = el("canvas", "pf-scope");
@@ -595,16 +593,11 @@ export function createPerform(host) {
   const offerFace = el("span", "pf-face");
   const faces = el("div", "pf-faces");
 
-  const pads = el("div", "pf-pads");
-  pads.setAttribute("role", "group");
-  pads.setAttribute("aria-label", "Performance pads");
   const { deck, line: movesLine, knobs, makeKnob, sayWord, sayLine } = createDeck({
     state, turns, spanOf, moves, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
     touchControl, wanderGrab, wanderLetGo, toggleHold, panelLater,
     askHold: (wrap) => host.askHold?.(wrap),
   });
-  // The line under the pads: what OFFER's press does beyond its name.
-  const padHint = el("div", "pf-pad-hint mono", "");
   // What velocity plays: a row of the Arrange panel (`renderPalette`).
   const touchRow = el("div", "pf-touch mono");
   const offerCard = el("div", "pf-offer");
@@ -633,11 +626,12 @@ export function createPerform(host) {
   });
   const blendSlot = el("div", "pf-blend-slot");
   blendSlot.append(blend.el);
-  // Under the two faces; and where a phone's keys are up and the well is not
-  // drawn, with the pads, after OFFER.
+  // Under the two faces; and in the row of buttons where the well is not drawn
+  // (a phone's keys up) or the stylesheet says so (`--switch`: a small phone on
+  // its side).
   const standSwitch = () => {
-    if (well.offsetParent) return blendSlot.parentElement !== well && well.append(blendSlot);
-    if (blendSlot.parentElement !== pads) padEls.offer.after(blendSlot);
+    const inRow = !well.offsetParent || !!getComputedStyle(row.pads).getPropertyValue("--switch");
+    if (inRow !== (blendSlot.parentElement === row.pads)) (inRow ? row.pads.firstChild.after(blendSlot) : well.append(blendSlot));
   };
   // The well's corner: stage mode and the XY pad.
   const corner = el("div", "pf-corner");
@@ -665,7 +659,7 @@ export function createPerform(host) {
   }
   root.dataset.pane = "controls";
   ctlHead.append(ctlCap, panes, ctlActs);
-  right.append(ctlHead, statusEl, movesLine, deck, hood, pads);
+  right.append(ctlHead, statusEl, movesLine, deck, hood, row.pads);
   grid.append(left, right);
   root.append(grid);
   // First steps live in the guide pill (guide.js): the whole loop in three
@@ -1141,8 +1135,8 @@ export function createPerform(host) {
   // from home (a finished drift, or controls folded into the centre by a
   // re-measurement) and has not kept. A base that merely disagrees with the
   // bench is none of these, and is not a performance.
-  // `velocity`: name velocity's part too, for PATCH's drawing. The moved bar
-  // asks without it: a held note is not the sound leaving home.
+  // `velocity`: name velocity's part too, for PATCH's drawing. Back and Keep
+  // ask without it: a held note is not the sound leaving home.
   function movedOn(addr, velocity = false) {
     if (!state.cur) return null;
     const base = state.cur.knobs.get(addr);
@@ -2083,35 +2077,52 @@ export function createPerform(host) {
     state.answerWait = pt;
     watchAnswer();
   }
+  // What has just been done with an offer, said with its Undo, which ⌘Z presses
+  // too (main's `takeBacks`, the newest pick, cut or this first) while `open`.
+  // One stands at a time, as its message does.
+  function noteUndo(words, open, run, undoLabel = "undo") {
+    host.releaseTakeBack?.(state.offerBack);
+    const undo = () => { host.releaseTakeBack?.(state.offerBack); run(); };
+    const toast = host.note(words, { undo, undoLabel, replace: "pf-offer" });
+    state.offerBack = host.holdTakeBack?.(() => {
+      if (!open()) return false;
+      host.dropNote(toast);
+      run();
+    });
+    return toast;
+  }
+  const stillOpen = (pt) => () => !pt.sent && !pt.dropped;
   function answerOffer(took) {
     const pt = holdAnswer(took);
     if (!pt) {
       // Unheard: B is your sound now, but nothing is recorded, and the take
       // says so as an unheard pass does.
-      if (!state.quiet && state.offer) host.note("Took the offer. Not counted: you hadn’t heard it.", { replace: "pf-offer" });
+      if (!state.quiet && state.offer) {
+        host.releaseTakeBack?.(state.offerBack); // the pass before it, whose message this replaces
+        host.note("Took the offer. Not counted: you hadn’t heard it.", { replace: "pf-offer" });
+      }
       return;
     }
-    pt.toast = host.note("Took the offer. That counts as a pick over what you had.", {
-      undo: () => {
-        if (pt.sent) {
-          host.note("Already counted: that Take’s window had closed.", { urgent: true });
-          return;
-        }
-        pt.dropped = true;
-        clearTimeout(pt.timer);
-        if (state.answerWait === pt) state.answerWait = null;
-      },
-      undoLabel: "don’t count it",
-      replace: "pf-offer",
-    });
+    pt.toast = noteUndo("Took the offer. That counts as a pick over what you had.", stillOpen(pt), () => {
+      if (pt.sent) {
+        host.note("Already counted: that Take’s window had closed.", { urgent: true });
+        return;
+      }
+      pt.dropped = true;
+      clearTimeout(pt.timer);
+      if (state.answerWait === pt) state.answerWait = null;
+    }, "don’t count it");
     waitAnswer(pt);
   }
 
   // The answer waiting out its window (see holdAnswer): its clock starts when
   // its toast reaches the screen, and it is counted when the window ends or
   // when the toast leaves the screen early (a later word on the offer took
-  // its place, so its undo is gone). A toast that never gets on screen at all
-  // is counted after a generous wait rather than held for ever.
+  // its place, so its undo is gone). One a refusal only covers (B held with
+  // nothing on offer) comes back with its undo and a fresh window, and so does
+  // the answer's: counted under it, it had an undo that did nothing. A toast
+  // that never gets on screen at all is counted after a generous wait rather
+  // than held for ever.
   function watchAnswer() {
     const pt = state.answerWait;
     if (!pt || pt.sent || pt.dropped) return;
@@ -2123,7 +2134,11 @@ export function createPerform(host) {
       } else if (performance.now() - pt.at > 30_000) commitAnswer();
       return;
     }
-    if (!onScreen) commitAnswer();
+    if (onScreen) return;
+    if (!host.noteWaits?.(pt.toast)) return commitAnswer();
+    clearTimeout(pt.timer);
+    pt.shownAt = 0;
+    pt.at = performance.now();
   }
   function commitAnswer() {
     const pt = state.answerWait;
@@ -2315,7 +2330,7 @@ export function createPerform(host) {
   }
   // Played when the bench has taken the offer's tree (`patchChanged` sees
   // the taken tree arrive, after the engine adopted it), with the copy of B
-  // taken when TAKE was pressed. A Take the bench refuses never arrives, so
+  // taken when Take it was pressed. A Take the bench refuses never arrives, so
   // it never fills.
   function takeMotion(gh) {
     moment("taken");
@@ -2341,8 +2356,8 @@ export function createPerform(host) {
     moment("folded");
     const gh = ghost("folded");
     if (!gh) return;
-    // B leaving reflows the well (one column for PASS, two again while NEXT
-    // grows the next), so where the face stands is read a frame later, once
+    // B leaving reflows the well (one column for Pass, two again while the
+    // next one grows), so where the face stands is read a frame later, once
     // that is done: the copy folds into the face as it is drawn then.
     requestAnimationFrame(() => {
       if (!gh.g.isConnected) return;
@@ -2390,30 +2405,25 @@ export function createPerform(host) {
     const live = host.live();
     if (live) live.bClear();
     blend.gone();
-    renderOffer();
+    renderOffer("", { byPlayer: true });
     knobs.forEach(paintKnob);
     if (!o || state.quiet) return;
     if (!pt) {
-      host.note("Passed on the offer. Not counted: you hadn’t heard it.", {
-        undo: () => restoreOffer(o, gen),
-        undoLabel: "undo",
-        replace: "pf-offer",
-      });
+      // No pick, so ⌘Z brings it back only here, where the offer is.
+      const until = performance.now() + PASS_WINDOW_MS;
+      const toast = noteUndo("Passed on the offer. Not counted: you hadn’t heard it.",
+        () => state.visible && (toast.isConnected || performance.now() < until), () => restoreOffer(o, gen));
       return;
     }
-    pt.toast = host.note("Passed on the offer. That counts as a pick.", {
-      undo: () => {
-        if (pt.sent) {
-          host.note("Already counted: that pass’s window had closed.", { urgent: true });
-          return;
-        }
-        pt.dropped = true;
-        clearTimeout(pt.timer);
-        if (state.answerWait === pt) state.answerWait = null;
-        restoreOffer(o, gen);
-      },
-      undoLabel: "undo",
-      replace: "pf-offer",
+    pt.toast = noteUndo("Passed on the offer. That counts as a pick.", stillOpen(pt), () => {
+      if (pt.sent) {
+        host.note("Already counted: that pass’s window had closed.", { urgent: true });
+        return;
+      }
+      pt.dropped = true;
+      clearTimeout(pt.timer);
+      if (state.answerWait === pt) state.answerWait = null;
+      restoreOffer(o, gen);
     });
     waitAnswer(pt);
   }
@@ -3201,7 +3211,7 @@ export function createPerform(host) {
     return out;
   }
   function renderHood() {
-    paintMoved();
+    row.paintMoved();
     const addrs = hoodAddrs();
     // The names are part of the key: a sound with no names sent with its
     // tree reaches PERFORM before the bench's rack names its modules, so rows
@@ -3358,8 +3368,8 @@ export function createPerform(host) {
       state.keeping = json;
       host.commitTree(json);
       host.note("Kept: this is home now. Back returns here.", { replace: "pf-keep" });
-      flash("keep");
-      paintMoved();
+      row.flash("keep");
+      row.paintMoved();
     });
   }
 
@@ -3373,7 +3383,7 @@ export function createPerform(host) {
       return;
     }
     startGlide(new Map(state.home.knobs), state.home.json, 1.2, "Back");
-    flash("back");
+    row.flash("back");
   }
 
   // Two trees share a structure when they carry the same knob addresses; a
@@ -3439,7 +3449,7 @@ export function createPerform(host) {
     renderOffer();
     knobs.forEach(paintKnob);
     host.commitTree(json, "taken offer", makeup);
-    flash("take");
+    row.flash("take");
   }
 
   function clearOffer() {
@@ -3470,75 +3480,19 @@ export function createPerform(host) {
   // Has the sound left home (the last sound kept, loaded or taken)? A
   // control turned, an expression on one, a glide under way, a drift not
   // kept (each `movedOn`), or a structure other than home's (a graft Back
-  // can undo). What the moved bar shows, and what ↵ Keep and ⇧⌫ Back act on.
+  // can undo). What Back and Keep, and their keys, act on.
   function movedFromHome() {
     if (!state.cur || !state.home || !state.home.knobs) return false;
     if (state.home.json && state.cur.json && state.home.json !== state.cur.json && structureDiffers(state.home.json, state.cur.json)) return true;
     for (const a of state.cur.knobs.keys()) if (movedOn(a)) return true;
     return false;
   }
-  // Shown and hidden in place (its slot is kept), so nothing in the head
-  // moves when it comes or goes: a jump, not a glide.
-  function paintMoved() {
-    const on = movedFromHome();
-    if (movedBar.dataset.state === String(on)) return;
-    movedBar.dataset.state = String(on);
-    movedBar.classList.toggle("on", on);
-    movedBar.setAttribute("aria-hidden", String(!on));
-    for (const b of movedBar.querySelectorAll("button")) {
-      b.disabled = !on;
-      b.tabIndex = on ? 0 : -1;
-    }
-  }
-
   // Freeze: Wander stops moving the sound until it is tapped again. Its
   // state is shown on Wander, the thing tapped (`paintKnob`).
   function toggleHold() {
     state.hold = !state.hold;
     restWander();
     knobs.forEach(paintKnob);
-  }
-
-  const padEls = {};
-  // A pad: pressed on pointerdown (a performer's press, not a click), and
-  // from the keyboard as a click. `kbd` is its printed key, drawn from
-  // `data-key` (style.css) so its words stay its name; `keys` says the same
-  // to assistive tech.
-  function pad(key, label, hint, onDown, onUp, { parent = pads, cls = "btn flat caps", kbd = "", keys = "" } = {}) {
-    const b = el("button", cls, label);
-    b.type = "button";
-    b.title = hint;
-    b.dataset.pad = key;
-    if (kbd) b.dataset.key = kbd;
-    if (keys) b.setAttribute("aria-keyshortcuts", keys);
-    b.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      touch();
-      onDown();
-    });
-    if (onUp) {
-      b.addEventListener("pointerup", onUp);
-      b.addEventListener("pointerleave", (e) => {
-        if (e.buttons) onUp();
-      });
-    }
-    // Keyboard and assistive tech arrive as a click with no pointer behind
-    // it (detail 0); a pointer press was already handled on pointerdown.
-    b.addEventListener("click", (e) => {
-      if (e.detail !== 0) return;
-      touch();
-      onDown();
-      if (onUp) setTimeout(onUp, 600);
-    });
-    padEls[key] = b;
-    parent.append(b);
-  }
-  function flash(key) {
-    const b = padEls[key];
-    if (!b) return;
-    b.classList.remove("flash");
-    void b.offsetWidth;
-    b.classList.add("flash");
   }
 
   // ---------- panels ----------
@@ -3549,7 +3503,7 @@ export function createPerform(host) {
     state.waitHeld = waitsForHand() && handHolding();
     host.face?.(heldFace, "well", state.cur ? state.cur.json : null);
     renderHeadWords();
-    paintMoved();
+    row.paintMoved();
     const parts = [];
     // Another patch is on its way to the player's hands. The title still
     // names what the keys play — that is true until it lands — dimmed, and
@@ -3607,7 +3561,7 @@ export function createPerform(host) {
   // model's amber, and under it what changed, the move along an aimed
   // control, where it grew from and how to hear it. With nothing in B and
   // nothing growing, B takes no room and the sound stands alone.
-  function renderOffer(msg) {
+  function renderOffer(msg, how) {
     offerCard.innerHTML = "";
     const aim = state.offer && state.offer.aim;
     // Where its column is narrow an aimed offer's is the aim word alone on the
@@ -3641,32 +3595,10 @@ export function createPerform(host) {
     well.classList.toggle("offered", shown);
     host.face?.(offerFace, "wellb", state.offer ? state.offer.json : null);
     offerCard.append(lab, offerFace, body);
-    paintPads();
+    row.paint(how);
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
   }
-  // Take and Pass act on an offer; until there is one they look it.
-  // Waiting, not broken: a disabled pad is dashed, and what they wait for is
-  // said once, under OFFER (below), where the same words under each of
-  // them crowded the row (#134). An offer not heard yet can still be taken
-  // (the heard rule decides only whether the answer counts, `holdAnswer`).
-  function paintPads() {
-    for (const k of ["take", "pass"]) {
-      if (!padEls[k]) continue;
-      padEls[k].disabled = !state.offer;
-    }
-    // While B holds an offer, pressing Offer passes on it: the line under
-    // it says so before it is pressed, not a toast after. Until then it says
-    // what the dashed pads beside it wait for. It is OFFER's description
-    // (`aria-describedby`), so a screen reader hears it with the pad.
-    const op = padEls.offer;
-    if (op) {
-      op.textContent = state.offer ? "Next" : "Offer";
-      padHint.textContent = state.offer ? "passes on the offer" : "then take or pass";
-      op.title = state.offer ? "Pass on the offer and bring the next one" : "Grow a variant of this sound";
-    }
-  }
-
   // ---------- how it works ----------
   // Every control on the panel, a tap apart, opened on the one you last
   // touched: what you hear it do, what it listens to, and what it turns on
@@ -4168,7 +4100,14 @@ export function createPerform(host) {
   // drop-down, where Enter is theirs. Freeze has no key: a tap on Wander.
   // Matched by character, as the keymap is (N and B are no note's key).
   const ENTER_OWNERS = "button, a[href], select, textarea, input:not([type=range]), [contenteditable], [role=button], [role=tab], [role=menuitem], [role=option], [role=listbox]";
-  const padKeysOff = (e) => !state.visible || !!stageOn || typing(e.target) || !!host.blocked?.() || e.metaKey || e.ctrlKey || e.altKey;
+  const padsAway = (e) => !state.visible || !!stageOn || typing(e.target) || !!host.blocked?.();
+  const padKeysOff = (e) => padsAway(e) || e.metaKey || e.ctrlKey || e.altKey;
+  // Back by its key, ⇧⌫ or ⌘Z.
+  function goBack() {
+    if (!movedFromHome()) return void host.note("Nothing to go back to: this sound is home.", { replace: "pf-keep", urgent: true });
+    touch();
+    back();
+  }
   const nothingFocused = () => {
     const a = document.activeElement;
     return !a || a === document.body || a === document.documentElement || a === root;
@@ -4182,7 +4121,7 @@ export function createPerform(host) {
       if (e.repeat) return;
       touch();
       requestOffer();
-      flash("offer");
+      row.flash("offer");
     } else if ((k === "b" || k === "B") && !e.shiftKey) {
       e.preventDefault();
       if (e.repeat || peekKey) return;
@@ -4206,9 +4145,7 @@ export function createPerform(host) {
     } else if (k === "Backspace" && e.shiftKey) {
       e.preventDefault();
       if (e.repeat) return;
-      if (!movedFromHome()) return void host.note("Nothing to go back to: this sound is home.", { replace: "pf-keep", urgent: true });
-      touch();
-      back();
+      goBack();
     }
   });
   const endPeekKey = () => {
@@ -4358,7 +4295,7 @@ export function createPerform(host) {
     // with a sound a control turns (done after the closing line was said,
     // it ticks off without a second: guide.js says it once).
     { id: "turn", text: turnStep, skip: () => reachesNone(state.wire) },
-    { id: "offer", text: () => (coarse() ? "Press OFFER, then switch over to play it" : "Press OFFER or N, then switch over or hold B to play it") },
+    { id: "offer", text: () => (coarse() ? "Press Offer, then switch over to play it" : "Press Offer or N, then switch over or hold B to play it") },
   ];
   // Step 2 names a control that turns on *this* patch. It used to say "Turn a
   // lit control: BRIGHT is a good start" on every patch, when the only
@@ -4715,25 +4652,6 @@ export function createPerform(host) {
     renderPalette();
   }
 
-  // Keep and Back settle a sound that has moved from home: they sit in the
-  // head's moved bar (`paintMoved`), shown exactly when there is something
-  // to keep or to go back from. ↵ and ⇧⌫ (ADR-018).
-  movedBar.append(el("span", "pf-moved-w mono", "moved"));
-  pad("keep", "Keep", "Make this sound home: Back returns here · ↵", keep, null, { parent: movedBar, cls: "btn flat caps small pf-keep", kbd: "↵", keys: "Enter" });
-  pad("back", "Back", "Glide back to the last sound you kept · ⇧⌫", back, null, { parent: movedBar, cls: "btn flat caps small pf-back", kbd: "⇧⌫", keys: "Shift+Backspace" });
-  // The pad row: the model's two acts on B and a pass. The printed keys are ADR-018's.
-  pad("offer", "Offer", "Grow a variant of this sound · N", () => requestOffer(), null, { cls: "btn go caps", kbd: "N", keys: "N" });
-  pad("take", "Take", "Make the offer your sound · ⇧↵", take, null, { kbd: "⇧↵", keys: "Shift+Enter" });
-  // A pass on B without growing another (Next is a pass and an Offer):
-  // recorded as Next's pass is, once B has been heard, with its UNDO.
-  pad("pass", "Pass", "Pass on the offer without growing another", () => passOffer());
-  // What OFFER's press does beyond its name, on a line of its own under the
-  // pads (`paintPads`): in the pad it took two to four lines, and OFFER stood
-  // twice the height of the others (#520). The line keeps its height
-  // whatever it says, so the row never moves when B fills or empties (#526).
-  padHint.id = "pf-pad-hint";
-  pads.append(padHint);
-  padEls.offer.setAttribute("aria-describedby", padHint.id);
   knobs.forEach(paintKnob);
   renderOffer();
   renderStatus();
@@ -5150,7 +5068,14 @@ export function createPerform(host) {
     pad(key) {
       ({ keep, back, offer: () => requestOffer(), take, pass: () => state.offer && passOffer(), hold: toggleHold })[key]?.();
     },
-    // Has the sound left home (the moved bar)?
+    // ⌘Z on PERFORM, with no pick or cut left to take back (main's
+    // `undoKey`), is Back wherever ⇧⌫ is; false where that is off.
+    undo(e) {
+      if (padsAway(e)) return false;
+      if (!e.repeat) goBack();
+      return true;
+    },
+    // Has the sound left home (Back and Keep are there)?
     moved: () => movedFromHome(),
     // The model view came up or went (main's `modelViewChanged`): each
     // control's lean is drawn under it, asked for as it comes up.

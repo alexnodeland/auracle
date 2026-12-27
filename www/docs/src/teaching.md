@@ -23,7 +23,7 @@ in what they say about that.
 | You | Where | What it says |
 |---|---|---|
 | **Pick** between two sounds | Evolve, or **TEACH** at the foot of Patch's well | You’d reach for A over B |
-| **Take** or **pass** (NEXT or PASS) on an offer you heard | Perform | The same, between the sound you were playing and the offer |
+| **Take it** or **Pass** (or <kbd>N</kbd>), on an offer you heard | Perform | The same, between the sound you were playing and the offer |
 | **★** a sound | Any bank row: its **★** opens five stars, or <kbd>1</kbd>–<kbd>5</kbd> on the row under the cursor | Where it sits on your scale, one to five |
 | **×** cut a sound | Any bank row | Not this one |
 | **Keep as new** an edit | Patch's edit bar: the **WHICH WOULD YOU REACH FOR?** card, or **PICK THE EDIT** to skip it | Your edit over the original, or the original over your edit |
@@ -61,7 +61,7 @@ it or that you’re puzzled by it.
 **Saving a sound teaches nothing.** See [stars are not
 saves](./bank.md#stars-are-not-saves).
 
-**In Perform, only an answered offer teaches.** KEEP, BACK, and control turns
+**In Perform, only an answered offer teaches.** Keep, Back, and control turns
 are logged with your session, and the model doesn’t learn from them. See
 [what Perform teaches the model](./views/perform.md#what-perform-teaches-the-model).
 

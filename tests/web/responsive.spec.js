@@ -23,7 +23,7 @@
 // a fix. The engine worker is reached through the fixture's tap: what was
 // asked and answered, and when, in the page's clock.
 const { test, expect, PERFORM_SEED, atLevel } = require("./fixtures");
-const { blendOf, saysOf } = require("./offer_page");
+const { blendOf, saysOf, takeIt } = require("./offer_page");
 
 // The controls as the player first sees them after a Take: a beat after the
 // swap, inside the taken offer's own measurement (seconds of renders).
@@ -122,7 +122,7 @@ test("Take keeps the controls live, names the taken offer, and puts the switch a
   await page.mouse.up();
   await expect(saysOf(page)).toHaveText(/^[5-9]\d%$/);
   const takenAt = await app.now();
-  await page.locator("[data-pad]", { hasText: "Take" }).click();
+  await takeIt(page);
   // The switch is gone at once: B is empty.
   await expect(blendOf(page)).toBeHidden();
   // The taken patch is named for what it is.
@@ -168,7 +168,7 @@ test("a Take's measurement is the player's again when PERFORM comes back into si
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await app.stall({ type: "perform_wire" });
   const takenAt = await app.now();
-  await page.locator("[data-pad]", { hasText: "Take" }).click();
+  await takeIt(page);
   const { req } = await app.stalled();
   expect(await wireAfter(app, takenAt), "the measurement kept back was the Take's").toBe(req);
   await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad (taken offer)", { timeout }), { ms: 30_000 });

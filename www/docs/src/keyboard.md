@@ -83,7 +83,7 @@ you choose, unless you are stepping through them with the arrow keys.
 | <kbd>[</kbd> / <kbd>]</kbd> | Step through the bank |
 | <kbd>1</kbd>–<kbd>5</kbd> | Rate the sound you’re on |
 | <kbd>m</kbd> | Save the sound you’re on |
-| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, wherever you are. Otherwise, in Patch, undo an edit; elsewhere it changes nothing and says *Nothing to undo here. Edits undo in Patch.* |
+| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, wherever you are; an offer you heard and then took or passed on is a pick. Otherwise, in Patch, undo an edit, and in Perform go **Back** to the last sound you kept; elsewhere it changes nothing and says *Nothing to undo here. Edits undo in Patch.* |
 | <kbd>⇧⌘Z</kbd> | In Patch, redo an edit |
 | <kbd>⌘K</kbd> | [The one list](./levels.md#k-find-anything): every command, with its key, and every sound, found by typing. <kbd>⌘K</kbd> again or <kbd>Esc</kbd> closes it |
 | <kbd>?</kbd> | What the Perform control under the pointer, or in focus, does (its figure); anywhere else, ⌘K’s list |
@@ -218,19 +218,19 @@ The pads’ keys, printed on each pad:
 
 | | |
 |---|---|
-| <kbd>n</kbd> | **OFFER**: grow a variant of this sound. While there is an offer, **NEXT**: pass on it and bring the next |
+| <kbd>n</kbd> | **Offer**: grow a variant of this sound. While there is an offer, pass on it and bring the next |
 | Hold <kbd>b</kbd> | Hear all of the offer while the key is down; let go, and you hear what the switch under the two faces is at |
-| <kbd>⇧↵</kbd> | **TAKE** the offer. Not from a focused button, link or drop-down, where Enter is theirs |
-| <kbd>↵</kbd> | **KEEP**: make the sound home, once it has moved. Only with nothing focused: a control you reached with <kbd>Tab</kbd> keeps its own Enter. A turn with the mouse or a finger leaves nothing focused, so ↵ keeps straight after it |
-| <kbd>⇧⌫</kbd> | **BACK**: glide back to the last sound you kept, once it has moved |
+| <kbd>⇧↵</kbd> | **Take it**: make the offer your sound. Not from a focused button, link or drop-down, where Enter is theirs |
+| <kbd>↵</kbd> | **Keep**: make the sound home, once it has moved. Only with nothing focused: a control you reached with <kbd>Tab</kbd> keeps its own Enter. A turn with the mouse or a finger leaves nothing focused, so ↵ keeps straight after it |
+| <kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd> | **Back**: glide back to the last sound you kept, once it has moved (<kbd>⌘Z</kbd> takes back a pick, a cut or a **Pass** first, while there is one to take back) |
 | <kbd>⇧F</kbd> | Stage mode: the sound you’re playing on the whole screen. <kbd>⇧F</kbd> again or <kbd>Esc</kbd> leaves. It takes the place of F’s accent here; <kbd>F</kbd> on its own is still a note, and everywhere else <kbd>⇧F</kbd> is the accented F |
 
 None of them acts while you type in a field, while a dialog is open (the
-warm start, ⌘K’s list, stage mode, a lesson), or with <kbd>⌘</kbd>,
-<kbd>Ctrl</kbd> or <kbd>⌥</kbd> held. With the sound at home, <kbd>↵</kbd>
-and <kbd>⇧⌫</kbd> say there is nothing to keep or go back to. **PASS** and
-freezing WANDER have no key: PASS is a pass without another, and a tap on
-WANDER freezes it.
+warm start, ⌘K’s list, stage mode, a lesson), or, but for <kbd>⌘Z</kbd>, with
+<kbd>⌘</kbd>, <kbd>Ctrl</kbd> or <kbd>⌥</kbd> held. With the sound at home,
+<kbd>↵</kbd>, <kbd>⇧⌫</kbd> and <kbd>⌘Z</kbd> say there is nothing to keep or
+go back to. **Pass** and freezing WANDER have no key: Pass is a pass without
+another, and a tap on WANDER freezes it.
 
 A focused control (reach it with <kbd>Tab</kbd>):
 
@@ -348,7 +348,7 @@ pad. Without pickup, the first nudge of a knob left at three o’clock would
 jump a control that is now at nine. So whenever a control is set some other
 way, the knobs bound to it have to pick it up again.
 
-Perform also re-centers its controls, after a KEEP, a TAKE, a fresh
+Perform also re-centers its controls, after a Keep, a Take it, a fresh
 measurement, or a Wander glide, without moving the sound. A knob you’re using
 isn’t let go then: the control’s new center is where the knob is now. The
 knob’s next movement moves the control from there, scaled so each end of the
@@ -417,7 +417,7 @@ In **KEYS ⋯**:
 | **ARP** | Pattern, rate, tempo, range, gate, and swing, shown while it runs. The chip at the head of the bar’s cluster says what it is set to (*arp 1/8 · 120*) and opens them; on a phone on its side **KEYS ⋯** says it, under its own name |
 | **SYNC** | Step sequencers play the nearest division of the tempo |
 | **GLIDE** | Glide between single notes; chords stay clean |
-| **⇕ TALL** | A taller keybed (on a phone on its side it says *Taller keys need a taller screen*, and keeps the choice for one) |
+| **⇕ TALL** | A taller keybed (on a phone on its side, or held upright under 640 px tall, it says *Taller keys need a taller screen*, and keeps the choice for one) |
 | **SPAN** | Keybed width, one to four octaves (on a touch screen, those whose white keys are 44 px or wider; where not even one fits, the notes shown, *C–B*, narrower than 44 px only on the smallest phones on their side) |
 | **◼ SILENCE** | Silence every voice |
 
@@ -441,7 +441,7 @@ them (beside **⇕ TALL**).
 ## On a touch screen
 
 Hold a chord with one hand and press buttons with the other: the octave, a
-place, **OFFER**, a **PICK**. The notes go on.
+place, **Offer**, a **PICK**. The notes go on.
 
 What a key does, a finger does like this:
 

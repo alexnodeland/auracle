@@ -37,6 +37,7 @@
 const { test, expect, atLevel, stopOf } = require("./fixtures");
 const { recordNotes, notesPlayed } = require("./keys_page");
 const { votes } = require("./evolve_page");
+const { mainOf } = require("./offer_page");
 
 /** The output's level, in dBFS, every 20 ms: [when, level]. */
 const LEVELS = `(() => {
@@ -156,13 +157,13 @@ for (const [size, viewport] of SIZES) {
       });
     }
 
-    test(`with a key held on ${size}, Offer grows one and Take takes it, and the note is heard throughout`, async ({ page, app }) => {
+    test(`with a key held on ${size}, Offer grows one and Take it takes it, and the note is heard throughout`, async ({ page, app }) => {
       const s = await open(page, app, "perform"), pad = (name) => page.locator("[data-pad]", { hasText: name });
       await s.hold();
       await s.finger.tap(2, pad("Offer"));
-      await app.engine((timeout) => expect(pad("Take")).toBeEnabled({ timeout }));
-      await s.finger.tap(2, pad("Take"));
-      await expect(pad("Take")).toBeDisabled();
+      await app.engine((timeout) => expect(pad("Take it")).toBeEnabled({ timeout }));
+      await s.finger.tap(2, await mainOf(page, "Take it"));
+      await expect(pad("Take it")).toHaveCount(0);
       expect(await s.quietest(1000)).toBeGreaterThan(HEARD);
       await s.finger.up(1);
       await s.silent();

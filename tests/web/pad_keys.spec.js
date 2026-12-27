@@ -1,4 +1,4 @@
-// PERFORM's pad keys (ADR-018): N offers (Next while B holds one), B held
+// PERFORM's pad keys (ADR-018): N offers (the next while B holds one), B held
 // peeks, ⇧↵ takes, ↵ keeps with no control focused, ⇧⌫ goes back. N is
 // ANOTHER PAIR in EVOLVE.
 //
@@ -48,7 +48,7 @@ test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ t
   await page.keyboard.press("n");
   await expect.poll(() => offersAsked(app)).toBe(n0 + 1);
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
+  await expect(page.locator(".pf-main")).toHaveText("Take it");
   // The switch slid with the mouse, then B held is all of the offer; let go,
   // it is where the slide left it.
   await slideBlend(page);
@@ -58,7 +58,7 @@ test("N offers and, with B full, passes and offers again; B held peeks; ⇧↵ t
   await page.keyboard.up("b");
   await expect(saysOf(page)).toHaveText(slid);
   // With the switch focused from the keyboard (a range is a control, not a text
-  // field), N is still Next: a pass on B (unheard, so not counted) and
+  // field), N still brings the next: a pass on B (unheard, so not counted) and
   // another offer.
   await blendOf(page).getByRole("slider").focus();
   await page.keyboard.press("n");
@@ -107,7 +107,7 @@ test("↵ keeps after a mouse turn, a dial reached with the keyboard keeps its o
   await expect(k).toHaveAttribute("aria-valuenow", at, { timeout: 10_000 });
   await expect(bar).toHaveClass(/\bon\b/);
   await expect(page.locator("#toasts")).not.toContainText("Kept: this is home now.");
-  // A dial turned with the mouse leaves no focus: ↵ is KEEP.
+  // A dial turned with the mouse leaves no focus: ↵ is Keep.
   await drag(page, k, -60);
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
   await page.keyboard.press("Enter");

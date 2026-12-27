@@ -237,8 +237,7 @@ so nothing moves and it stays in the accessibility tree; a link or a button in
 it is hidden, so nothing unseen can be tabbed to. It returns only as the tag's
 fade ends (`.tag-line`), so the two are never read through each other. On
 PERFORM no line is left with a small phone's keys up, at 320 × 568, 375 × 547
-and 667 × 331 with KEEP and BACK up (its status line is not drawn there, and
-they stand on the name's row), or scrolled in a low window until its lines are
+and 667 × 331 (its status line is not drawn there), or scrolled in a low window until its lines are
 out of sight, and the guide pill makes way instead; not while the pill says its
 closing line, which it says once ever: holding MODEL is its last step, so the
 two come up together. A toast on the header's line stands over the tag there,
@@ -2168,7 +2167,7 @@ Traced over 8 more runs after, the first pick was a memo hit in each, and
 (the head, and the well with the held face, B, the switch between the two, XY
 and How it works)
 and `.pf-right` (CONTROLS, the line above the dials, the deck, the hood, the
-pad row). A hood row's
+[row of buttons](#performs-row-of-buttons)). A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning
@@ -2181,12 +2180,7 @@ slots in `knobs` after the panel's controls (MIDI's and the keys'
 ([below](#the-switch-between-your-sound-and-the-offer)), Wander the deck's
 last dial; Freeze is a tap or Enter on Wander (`toggleHold`). Arrange can take
 Wander off (`placeWander`, kept as `perf.wanderOff`): it is still then, and its
-slot stays, of kind `off`, which draws and takes nothing. PASS is
-`passOffer`, the pass Next makes before it grows another. The moved bar shows
-exactly when `movedFromHome()` (a `movedOn` reason for any knob, or a
-structure other than home's), checked where `renderHood` already runs each
-frame a knob moves, in a slot the head keeps, so nothing moves when it does.
-Touch (what velocity plays) is a row of the Arrange panel. The pad keys
+slot stays, of kind `off`, which draws and takes nothing. Touch (what velocity plays) is a row of the Arrange panel. The pad keys
 (ADR-018) are a `keydown` listener in `perform.js`: only while PERFORM shows,
 never while typing, under a modal dialog (`host.blocked`, main's `modalUp`,
 the same rule as the level keys) or with ⌘, Ctrl or ⌥; ↵ only with nothing
@@ -2209,7 +2203,32 @@ control or expression offset, a Wander or Back glide, a drift not yet kept,
 or velocity: the offset the last struck held note's velocity wrote on a knob
 at note-on (`noteStruck`, `velocityOffset`), dropped when the note is let go
 or a write to that knob reaches every voice. Velocity is not a move from
-home: the moved bar asks `movedOn` without it.
+home: Back and Keep ask `movedOn` without it.
+
+### PERFORM's row of buttons
+
+`row.js` (`createRow`, a part, ADR-030) makes it and owns what each button says;
+what a press does is PERFORM's, handed to it. At the right is one button, a slot
+(parts.js `createSlot`): *Offer*, *Growing…* or *Take it*, by whether an offer
+is up or growing, `data-pad` `offer` for the first two and `take` for the third.
+It is as wide whatever it says. It acts on release (`wireSlot`), on what it said
+when the press began, and *Take it* only takes the offer it was said of. For
+`HOLD_MS` after it changed it takes no press, unless Pass emptied it: an offer
+that lands is never said to be the player's change, however fast it came (a
+spare lands in the press's own task), so a double tap or a held Enter on *Offer*
+takes nothing unheard (`apps/web/tests/row.test.mjs`). The keys N and ⇧↵, ⌘K and
+the booth go to PERFORM's own functions, not through the slot.
+
+Pass (`passOffer`, the pass N makes before it grows another) is there while an
+offer is up. Back and Keep are there exactly when `movedFromHome()` (a `movedOn`
+reason for any knob, or a structure other than home's), checked where
+`renderHood` already runs each frame a knob moves. Each keeps its room while it
+is away, so nothing moves, and hands the keyboard's focus to the main button.
+
+The row is `position: sticky` at the foot of whatever scrolls: where PERFORM's
+parts don't all fit, they go under it. ⇕ TALL on a phone held upright is the
+height PERFORM leaves over the keys (`--pf-over` in style.css), and under 640 px
+there is none (`NO_TALL` in main.js).
 
 ### The switch between your sound and the offer
 
@@ -2234,9 +2253,11 @@ from end to end is about 10 ms of crossfade and no click, with a key held too;
 and leaving an offer (a pass, another sound opened) clears B through the same
 fade. `perform_switch.spec.js` reads the page's own output for both.
 
-It stands at the well's foot. While a phone's keys are up and there is no well,
-it stands among the pads (`standSwitch`, a `ResizeObserver` on the well), in room
-the stylesheet keeps whether an offer is up or not, so an offer moves nothing.
+It stands at the well's foot. Where there is no well (a phone's keys up) or the
+stylesheet says so (`--switch` on the row: a phone on its side under 660 px
+wide), it stands in the row of buttons (`standSwitch`, a `ResizeObserver` on the
+well), in room the stylesheet keeps whether an offer is up or not, so an offer
+moves nothing.
 
 ## What a start asks for, and when
 
@@ -2908,8 +2929,8 @@ What the worklet renders each quantum (`process` in `live-audio.js`):
   upstream issue for quiver; accepting the blip meanwhile is the operator's
   call.
 - **A retiring B** renders until it is silent, then is freed between
-  quanta: after PASS or NEXT (or a new patch under it) it fades out, and
-  after TAKE it sounds on at its mix until A has rebuilt as the offer, then
+  quanta: after a pass (or a new patch under it) it fades out, and
+  after Take it it sounds on at its mix until A has rebuilt as the offer, then
   fades. Silent already (its mix at 0, the audio struggling), it rests until
   it is freed.
 - **Each one's share, apart.** A and B are mixed inside the worklet, so no
@@ -3322,10 +3343,14 @@ toast's element, its undo's button and its place on the line are
 ## ⌘Z
 
 A teaching act with an undo window (a pick from EVOLVE or PATCH's TEACH, a
-cut) registers how to take itself back (`holdTakeBack` in `main.js`) and
-leaves when its window closes. ⌘Z takes back the newest one at any level; only
-with none left does it reach the bench's edit undo, and only in PATCH.
-Elsewhere it changes nothing and says so. The sixth pick's refit is sent when
+cut, a heard offer taken or passed on in PERFORM) registers how to take itself
+back (`holdTakeBack` in `main.js`; PERFORM's through `noteUndo`) and
+leaves when its window closes (PERFORM's is passed over then). A pass on an offer not heard teaches nothing,
+and registers for PERFORM only. ⌘Z takes back the newest one at any level; only
+with none left does it reach the bench's edit undo, and only in PATCH, or what
+PERFORM's Back does, and only there (`perform.undo`, for the key and not for
+⌘K's *Take back your last pick or cut*). Elsewhere it changes nothing and says
+so, as ⇧⌘Z does everywhere but in PATCH. The sixth pick's refit is sent when
 that pick commits (`settleFit`), so it keeps its window too, and never ahead of
 the next pair: `placePair` asks for the table's sounds and deals the pair
 after before it sends the refit.

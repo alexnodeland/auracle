@@ -77,12 +77,15 @@ key that does the same, so the list reads the keys aloud as you walk it.
 While it is open the keys are its field’s: nothing behind it hears them.
 
 **Perform.** Its pads have keys, printed on each and given in
-`aria-keyshortcuts`: <kbd>n</kbd> OFFER (NEXT), hold <kbd>b</kbd> to
-hear the offer, <kbd>⇧↵</kbd> TAKE, and, once the sound has moved, <kbd>↵</kbd> KEEP with
+`aria-keyshortcuts`: <kbd>n</kbd> Offer (with an offer up, pass and bring the
+next), hold <kbd>b</kbd> to
+hear the offer, <kbd>⇧↵</kbd> Take it, and, once the sound has moved, <kbd>↵</kbd> Keep with
 nothing focused (a dial, or the switch to the offer, turned with the mouse or a finger lets go of
 the focus; one reached with <kbd>Tab</kbd> keeps it, and its Enter) and
-<kbd>⇧⌫</kbd> BACK. They yield to a text field and a
-modal dialog. Each named control and WANDER is a slider (arrows turn it,
+<kbd>⇧⌫</kbd> or <kbd>⌘Z</kbd> Back. They yield to a text field and a
+modal dialog. The main pad is one button whose name says what it does now:
+*Offer*, *Growing…* (`aria-disabled`, and outlined where the others are
+filled) or *Take it*. A key held on it asks once, and takes nothing. Each named control and WANDER is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
 sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
 since a slider cannot also be a toggle. The switch between your sound and the
@@ -95,7 +98,8 @@ how to hear it are read with its face at every size, though a phone shows only t
 first of them, and in a short well none. **XY** in the well’s corner is a toggle button
 (`aria-pressed`), and **HOW IT WORKS** a disclosure (`aria-expanded`); each
 fills the well, and <kbd>Esc</kbd> inside it hands focus back to the button.
-The moved bar’s KEEP and BACK leave the tab order while the sound is home.
+Back and Keep leave the tab order while the sound is home, and Pass while there
+is no offer; the keyboard, on one as it goes, is on the main pad then.
 The first-steps pill’s step is a status, read once as each new step comes up, and
 its **×** is a button named *Stop showing these* (Perform's steps, or Patch's). In Patch,
 <kbd>Home</kbd> and <kbd>End</kbd> walk to the first and last module only from
@@ -304,7 +308,9 @@ gives each at least 44 px. Switching **ARP** or **SYNC** on takes none of that
 width: **KEYS ⋯** lights and says what it is set to under its own name (*arp
 1/8*, *120*). **KEYS ⋯** rises from the keys with its rows two to a line. **⇕
 TALL** leaves them one row there, so Perform's pads above them stay in reach:
-it says *Taller keys need a taller screen*, and keeps the choice for one. Each
+it says *Taller keys need a taller screen*, and keeps the choice for one. A phone
+held upright under 640 px tall says the same, and on a taller one TALL keys are
+as tall as leaves those pads in reach. Each
 place and half is one screen there too, Perform and Learning with the same tabs
 (Learning's beside its title, on all but the smallest). Evolve's cards,
 Taste's map and Learning's panel are never squeezed too short to read or
@@ -326,8 +332,8 @@ undo. The name is back when it goes. It covers no other control, but on a
 phone, for its seconds: held upright it takes the rest of its line, the switch
 and **⋯** (on one under 350 px wide it takes the switch’s own line and nothing
 else), and on its side, where the line holds the places, it stands just
-under the line, over what comes first below it (**SHARE**, **KEEP** and
-**BACK** in Perform), and never over Evolve’s **PLAY** and **PICK**. **▶**
+under the line, over what comes first below it (the name, **share** and the
+tabs in Perform, never its pads), and never over Evolve’s **PLAY** and **PICK**. **▶**
 stays in reach beside it, and so does **Stop** while something runs. A press
 on its way to that line as it comes still does what you meant. Its words are
 one or two lines, and a longer one grows down over what is under it for

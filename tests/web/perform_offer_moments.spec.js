@@ -7,7 +7,7 @@
 //   place.
 // - Taken, B fills with green and goes into the face: the bench takes its
 //   tree, and it is the sound you play.
-// - Passed (NEXT, or PASS), B folds back into the face it grew from, where
+// - Passed (N, or Pass), B folds back into the face it grew from, where
 //   the face stands once the well has reflowed: it is dropped, and the sound
 //   you had is the sound you play.
 // - The heard rule, unchanged: an offer can be taken heard or not, and only a
@@ -31,7 +31,7 @@
 // `perform_record`) and each sound kept as new (`committed`) are read through
 // the fixture's tap.
 const { test, expect, PERFORM_SEED } = require("./fixtures");
-const { hearOffer } = require("./offer_page");
+const { hearOffer, takeIt } = require("./offer_page");
 
 const INIT = `(() => {
   const animate = Element.prototype.animate;
@@ -62,7 +62,7 @@ async function openOnPerform(app, name, waits) {
 const records = async (app) => (await app.sent({ type: "perform_record" })).map((m) => ({ took: !!m.took, asOf: m.asOf, at: m._at }));
 
 async function grow(page, ms) {
-  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad=offer]").click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
 }
 
@@ -101,17 +101,17 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   // Passed (heard): a copy of B folds back into the face; B empties.
   await hearOffer(page, app);
   n0 = (await anims(page)).length;
-  await page.locator("[data-pad]", { hasText: "Next" }).click();
+  await page.keyboard.press("n");
   await expect(page.locator("#toasts")).toContainText("Passed on the offer.", { timeout: 10_000 });
   // The copy folds a frame after the press, into the face as it stands once
-  // the well has reflowed (NEXT keeps B's room while the next grows).
+  // the well has reflowed (N keeps B's room while the next grows).
   const foldOf = (from) => expect.poll(async () => (await anims(page)).slice(from).find((a) => /ghost/.test(a.cls) && a.moment === "folded") || null, { timeout: 5_000 }).not.toBeNull();
   await foldOf(n0);
   const folded = (await anims(page)).slice(n0).find((a) => /ghost/.test(a.cls) && a.moment === "folded");
   expect(folded.frames[0].transform).toBe("none");
   expect(near(boxOf(folded.frames[folded.frames.length - 1].transform, folded.at), await faceBox(page)), "into the sound's face").toBe(true);
 
-  // Passed with PASS (heard): no next offer, so B's room goes and the face
+  // Passed with Pass (heard): no next offer, so B's room goes and the face
   // stands alone; the copy folds into the face where it stands then.
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
   await hearOffer(page, app);
@@ -121,7 +121,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await foldOf(n0);
   const passed = (await anims(page)).slice(n0).find((a) => /ghost/.test(a.cls) && a.moment === "folded");
   await expect(page.locator(".pf-well")).not.toHaveClass(/\boffered\b/);
-  expect(near(boxOf(passed.frames[passed.frames.length - 1].transform, passed.at), await faceBox(page)), "PASS folds into the sound's face where it stands").toBe(true);
+  expect(near(boxOf(passed.frames[passed.frames.length - 1].transform, passed.at), await faceBox(page)), "Pass folds into the sound's face where it stands").toBe(true);
 
   // Taken (heard): a copy of B fills green from its base, then goes into the
   // face, and the name is the offer's.
@@ -129,7 +129,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await hearOffer(page, app);
   n0 = (await anims(page)).length;
   const before = await page.locator(".pf-name").textContent();
-  await page.locator("[data-pad]", { hasText: "Take" }).click();
+  await takeIt(page);
   await expect(page.locator(".pf-offer")).toHaveAttribute("data-moment", "taken");
   // Taken, B leaves the well and the face stands alone again: B goes into
   // the face where it stands then.
@@ -152,12 +152,10 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
   const recorded = async () => (await records(app)).length;
   const picks = async () => Number(await page.locator("#duel-count").textContent());
   const p0 = await picks();
-  // Unheard (no note sounding, never gone to): TAKE is there, and takes it.
+  // Unheard (no note sounding, never gone to): Take it is there, and takes it.
   await grow(page, OFFER_MS);
-  const take = page.locator("[data-pad]", { hasText: "Take" });
-  await expect(take).toBeEnabled();
   const name = await page.locator(".pf-name").textContent();
-  await take.click();
+  await takeIt(page);
   await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(name, { timeout }), { ms: 60_000 });
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
   // Past a take's eight-second window: nothing was sent to be recorded
@@ -165,11 +163,11 @@ test("an offer taken unheard becomes the sound but records no pick; heard, it re
   await app.quiet(10_000);
   expect(await recorded(), "an unheard take records no pick").toBe(0);
   expect(await picks()).toBe(p0);
-  // Heard (a second at Offer with a note sounding): the same TAKE records one.
+  // Heard (a second at Offer with a note sounding): the same button records one.
   await page.keyboard.down("a");
   await grow(page, OFFER_MS);
   await hearOffer(page, app);
-  await take.click();
+  await takeIt(page);
   await expect.poll(recorded, { timeout: 30_000 }).toBe(1);
   await app.engine((timeout) => expect.poll(picks, { timeout }).toBe(p0 + 1), { ms: 30_000 });
   await page.keyboard.up("a");
@@ -190,7 +188,7 @@ test("a sound kept as new while a Take waits out its window is not judged by tha
   await page.keyboard.down("a");
   await grow(page, OFFER_MS);
   await hearOffer(page, app);
-  await page.locator("[data-pad]", { hasText: "Take" }).click();
+  await takeIt(page);
   await page.keyboard.up("a");
   await app.engine((timeout) => expect(page.locator(".pf-name")).not.toHaveText(name, { timeout }), { ms: 60_000 });
   // Inside the window: PATCH, KEEP AS NEW, and the comparison skipped.

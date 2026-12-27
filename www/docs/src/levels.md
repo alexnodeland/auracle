@@ -87,7 +87,7 @@ where <kbd>?</kbd> shows what that control does instead.
 It lists, in three groups:
 
 - **THIS PLACE:** what you can do where you are, its pads and buttons: in
-  Perform, OFFER, TAKE, PASS, KEEP, BACK, ARRANGE, stage mode and *What does
+  Perform, Offer, Take it, Pass, Keep, Back, ARRANGE, stage mode and *What does
   BRIGHT do?*; in Patch, ADD MODULE, the camera, the layouts, the locks and
   NEW PATCH; in Evolve, PLAY and PICK for each card, and *Another pair*.
 - **ANYWHERE:** the places and their halves; play the sound you’re playing; save or cut the

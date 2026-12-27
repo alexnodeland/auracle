@@ -72,7 +72,7 @@ your 10 save slots; release any of them from its row if you want the room.
 At the bottom left, a pill shows the first things to try in Perform,
 one step at a time: *Play a key*, then a control to turn on this sound (on a
 sound none of them reach, the pill leaves this step out, pip and all, and
-asks for it again on a sound one of them turns), then *Press OFFER*, then
+asks for it again on a sound one of them turns), then *Press Offer*, then
 *Press ⌥↑ to zoom out to Taste*, and last *Hold ⌥ to see what the model
 believes*. Each ticks off (a pip fills) when you do it, not
 when you read it. When they are done, the pill says what the loop was and
