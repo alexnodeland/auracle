@@ -16,7 +16,7 @@
   now scrolls, and the pads stay at the foot of the screen; under 600 the
   well keeps 80 pixels or more, and the line over the controls
   gives it its room. On its side the sound's face is more than
-  twice as tall (163 pixels at 874 × 330, from 42), because **Keep** and
+  twice as tall at 874 × 330, because **Keep** and
   **Back** left an empty row over the name.
   With the keys up there, under 390 pixels tall the pill waits until the keys are down. In the model view
   *it leans more restless?* no longer runs into the control beside it. And
