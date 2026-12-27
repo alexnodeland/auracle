@@ -509,6 +509,15 @@ same PR and the image's browser is always the one that Playwright looks for.
 Its `npm ci`, the one network step left in the setup, is cut at three
 minutes with a message naming the registry; the image's pull, which
 happens before any step, is bounded by the job's limit.
+
+**A stalled checkout starts again.** Git waits forever on a connection gone
+quiet: on 2026-12-26 one fetch took nine minutes in place of about five
+seconds, its job ran out of time with no test failed, and the merge queue put
+the PR out. Every workflow that checks out the code sets
+`GIT_HTTP_LOW_SPEED_LIMIT` and `GIT_HTTP_LOW_SPEED_TIME`, so git gives up
+after 30 seconds under 1,000 bytes a second and `actions/checkout`, which tries
+a fetch three times, runs it again (`scripts/test_ci_fetch.py`, in
+`make dev-check`).
 `.github/actions/playwright` says why the image and why those options.
 
 **On main, what the queue already passed is not run again.** A push to main
