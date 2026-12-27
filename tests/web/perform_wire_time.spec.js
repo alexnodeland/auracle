@@ -176,7 +176,7 @@ test("a sound playing on a guess whose measurement fails keeps playing, says it 
   await expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: since })).length, { message: "the measurement was asked for" }).toBeGreaterThan(0);
   await expect(status).toHaveText("couldn’t measure this patch");
   await expect(page.locator("#view-perform .pf-moves-w"), "seen on the line over the dials").toHaveText("couldn’t measure this patch");
-  await expect(page.locator(".pf-knob.waiting"), "no control still says listening…").toHaveCount(0);
+  await expect(page.locator(".pf-knob.waiting"), "no control is still listened to").toHaveCount(0);
   await expect(page.locator(".pf-knob.guess").first(), "still playing on its guess").toBeAttached();
   // Another sound, measured: its measurement is kept (written 1.5 s after it
   // lands), and the guess that was never measured is not.
@@ -224,16 +224,15 @@ test("a predicted panel plays the controls the gate passes and listens on the re
     while (!wired() && performance.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 2));
     // …and which of them say they are listened to from here on.
     const heard = (window.__heard = new Set());
-    const note = () => { for (const k of document.querySelectorAll(".pf-knob[data-index]")) if (k.querySelector(".pf-k-sub").textContent === "listening…") heard.add(Number(k.dataset.index)); };
+    const note = () => { for (const k of document.querySelectorAll(".pf-knob[data-index]")) if (k.classList.contains("waiting")) heard.add(Number(k.dataset.index)); };
     note();
-    new MutationObserver(note).observe(document.querySelector(".pf-deck"), { subtree: true, childList: true, characterData: true });
+    new MutationObserver(note).observe(document.querySelector(".pf-deck"), { subtree: true, childList: true, attributeFilter: ["class"] });
     return {
       how: wired()?.detail.how ?? "never wired",
       knobs: [...document.querySelectorAll(".pf-knob[data-index]")].map((k) => ({
         index: Number(k.dataset.index),
         guess: k.classList.contains("guess"),
         unwired: k.classList.contains("unwired"),
-        waiting: k.querySelector(".pf-k-sub").textContent,
         title: k.title,
         said: k.getAttribute("aria-description"),
       })),
@@ -252,7 +251,7 @@ test("a predicted panel plays the controls the gate passes and listens on the re
   }
   for (const k of listening) {
     expect(k.unwired, `${k.index} turns nothing`).toBe(true);
-    expect(k.waiting, `${k.index} says its two ends, or that it is listened to`).toMatch(/^(\S+\s· \S+|listening…)$/);
+    expect(k.title, `${k.index} says it waits, or that it is listened to`).toMatch(/: (this sound is heard|listening to how this sound moves)\. It turns /);
   }
   // The measurement lands: nothing is a guess, and nothing says so.
   const asked = (await app.sent({ type: "perform_wire" }, { after: since })).pop();

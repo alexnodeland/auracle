@@ -102,8 +102,8 @@ test("PERFORM's first steps tick off as they happen; measurements are one comman
   // eslint-disable-next-line playwright/no-wait-for-timeout -- a key held to be played
   await page.waitForTimeout(KEY_HELD_MS);
   await page.keyboard.up("a");
-  // Step 2 names a control that turns on this patch ("Turn BRIGHT: drag up or down").
-  await expect(page.locator(".pf-step.now")).toContainText(/Turn [A-Z]+: drag up or down/);
+  // Step 2 names a control that turns on this patch ("Turn Bright: drag up or down").
+  await expect(page.locator(".pf-step.now")).toContainText(/Turn [A-Z][a-z-]+: drag up or down/);
   const box = await page.locator(".pf-knob").nth(0).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();

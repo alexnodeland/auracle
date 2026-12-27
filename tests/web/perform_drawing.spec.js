@@ -181,7 +181,7 @@ for (const { what, use, at } of PLACES) {
         await expect(page.locator(".pf-moved"), place.here).toHaveClass(/\bon\b/);
         await expect(line(page), place.here).toHaveText(/cutoff/);
         // (Only the line's own words come and go.)
-        const outside = (boxes) => Object.fromEntries(Object.entries(boxes).filter(([k]) => !/pf-moves-w|pf-k-vel|pf-k-sub|pf-moved|BUTTON/.test(k)));
+        const outside = (boxes) => Object.fromEntries(Object.entries(boxes).filter(([k]) => !/pf-moves-w|pf-k-vel|pf-moved|BUTTON/.test(k)));
         await expect.poll(async () => outside(await page.evaluate(BOXES)), `${place.here}: a dial held`).toEqual(outside(before));
         expect(await face.boundingBox(), `${place.here}: the face, a dial held`).toEqual(stood);
         await page.mouse.up();

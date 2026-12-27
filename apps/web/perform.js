@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobLine, dialWord, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, panelCount, platformKeys, leanWord, LEANS, knobLabel, knobName, knobNames, knobLine, capital, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -556,7 +556,7 @@ export function createPerform(host) {
   const offerFace = el("span", "pf-face");
   const faces = el("div", "pf-faces");
 
-  const { deck, line: movesLine, knobs, makeKnob, sayWord, sayLine } = createDeck({
+  const { deck, line: movesLine, knobs, makeKnob, sayLine } = createDeck({
     state, turns, spanOf, moves, says: () => state.says, saysOffer: () => state.saysOffer, paintKnob, onKnob, onRelease, springBack, hearIt, endSweep,
     touchControl, wanderGrab, wanderLetGo, toggleHold, panelLater,
     askHold: (wrap) => host.askHold?.(wrap),
@@ -627,8 +627,7 @@ export function createPerform(host) {
       const pending = !w || !!w.pending;
       const listening = w ? !!w.pending : state.measuring;
       // Listened to now: a measurement that will wire this control is being
-      // made. One that waits (for the hand, or its turn) is the line's over
-      // the dials and the title's to say.
+      // made. One can wait, for the hand or its turn.
       const waiting = pending && listensTo(k.spec.index);
       k.wrap.classList.toggle("waiting", waiting);
       k.wrap.classList.toggle("search", search);
@@ -652,11 +651,22 @@ export function createPerform(host) {
       hiHalf.classList.toggle("closed", halfHi);
       loHalf.classList.toggle("open", !halfLo);
       hiHalf.classList.toggle("open", !halfHi);
-      // What the player can do, not where the app infers the sound sits: a
-      // half closes because the renders did not confirm it, which is not the
-      // same as the sound being at that end, and the dot often said otherwise.
-      sayWord(k, dialWord({ low: k.spec.low, high: k.spec.high, only: halfLo ? k.spec.high : halfHi ? k.spec.low : "", turn: pending ? 0 : v, listening: waiting, ask: search }));
       sayLine();
+      // What this sound lets it do, where that is less than turn both ways:
+      // its ring draws it, and its tooltip and description say it. What the
+      // player can do, not where the app infers the sound sits: a half closes
+      // because the renders did not confirm it, which is not the same as the
+      // sound being at that end, and the dot often said otherwise.
+      const handWait = listening && waitsForHand();
+      const way = search ? `nothing in this patch makes it ${k.spec.high} without changing something else. Turn it and it grows a variant that can`
+        : handWait ? `this sound is heard. It turns ${handHolding() ? "after you let go of the controls" : "in a moment"}`
+        : listening || waiting ? "listening to how this sound moves. It turns once that is done"
+        : halfLo || halfHi ? `it only turns toward ${halfLo ? k.spec.high : k.spec.low} on this patch` : "";
+      if (way !== k.waySaid) {
+        k.waySaid = way;
+        describeKnob(k);
+      }
+      const named = `${k.spec.name}, from ${k.spec.low} to ${k.spec.high}`;
       if (w && !pending) {
         // Where the sound measures on this axis: z through a soft squash onto
         // the dial's travel, so "very bright for this bank" sits near the stop.
@@ -673,10 +683,9 @@ export function createPerform(host) {
         // A sentence a player can read, not the measurement: addresses,
         // purity and σ are the engineer's, and live in the docs and in the
         // list under the hood, not on the knob.
-        const toward = halfLo ? ` It only turns toward ${w.high} on this patch.` : halfHi ? ` It only turns toward ${w.low} on this patch.` : "";
         k.wrap.title = search
-          ? `${w.name}: nothing in this patch makes it ${w.high} without changing something else. Turn it and it grows a variant that can.`
-          : `${w.name}${guess ? ", not measured yet" : ""}: ${w.knobs.map(([a, g]) => `${g >= 0 ? "raises" : "lowers"} ${knobWord(a, true)}`).join(", ")} as you turn it toward ${w.high}.${toward} Long-press to hear it.`;
+          ? `${named}: ${way}.`
+          : `${named}${guess ? ", not measured yet" : ""}: ${w.knobs.map(([a, g]) => `${g >= 0 ? "raises" : "lowers"} ${knobWord(a, true)}`).join(", ")} as you turn it toward ${w.high}.${way ? ` ${capital(way)}.` : ""} Long-press to hear it.`;
         if (placed) k.wrap.title += `\n${dotSays}`;
         // The engineer's view, on request (⋯ → Show measurements): what the
         // measurement actually said, in its own units.
@@ -686,13 +695,7 @@ export function createPerform(host) {
         }
       } else {
         where.style.display = "none";
-        const handWait = listening && waitsForHand();
-        const held = handWait && handHolding();
-        k.wrap.title = handWait
-          ? `${k.spec.name}: this sound is heard. It turns ${held ? "after you let go of the controls" : "in a moment"}.`
-          : listening
-          ? `${k.spec.name}: listening to how this sound moves. It turns once that is done.`
-          : k.spec.name;
+        k.wrap.title = way ? `${named}: ${way}.` : named;
       }
       k.wrap.setAttribute("aria-valuetext", Math.abs(v) < DIAL_TURNED ? "center" : `${v > 0 ? k.spec.high : k.spec.low} ${Math.round(Math.abs(v) * 100)}%`);
       // What velocity plays (Arrange's "Velocity plays"): in its tooltip and,
@@ -707,11 +710,10 @@ export function createPerform(host) {
     } else if (k.spec.kind === "wander") {
       where.style.display = "none";
       const [words, left] = wanderState();
-      // Under it its zone, or that it is frozen (a tap on it, or Enter), its
-      // ring lit with it. A slider cannot also be a toggle button (aria-pressed
-      // is not allowed on role=slider), so what it is doing is in its value's
-      // words, and in its title.
-      sayWord(k, [state.hold ? "frozen" : wanderZone(v), "rest"]);
+      // Frozen (a tap on it, or Enter), its pointer gives way to two bars, its
+      // ring lit with them. A slider cannot also be a toggle button
+      // (aria-pressed is not allowed on role=slider), so what it is doing is in
+      // its value's words, and in its title.
       k.wrap.classList.toggle("held", state.hold);
       k.wrap.dataset.frozen = String(state.hold);
       // (While it is turned, the zone alone: the rest once it is let go.)
@@ -744,7 +746,7 @@ export function createPerform(host) {
       k.leanAt = at;
       k.wrap.classList.toggle("leaning", !!at);
       k.wrap.classList.toggle("lean-guess", !!(at && at.mark.guess));
-      k.leanW.textContent = at ? at.words : "";
+      k.leanW.lastChild.data = at ? at.words.slice(LEANS.length) : "";
       if (at) {
         const m = at.mark;
         const { iv, bar, cut, at: dot } = k.lean;
@@ -767,11 +769,13 @@ export function createPerform(host) {
       describeKnob(k);
     }
   }
-  // A control's aria-description: *not measured yet* while it plays on a
-  // wiring borrowed or predicted (#290, `paintKnob`), that velocity plays it,
-  // then the model view's lean, each said when it holds.
+  // A control's aria-description, which a screen reader reads in place of its
+  // title: *not measured yet* while it plays on a wiring borrowed or predicted
+  // (#290, `paintKnob`), that velocity plays it, the model view's lean, each
+  // said when it holds, and with them what this sound lets it do (`way`), which
+  // its title would have said.
   function describeKnob(k) {
-    const said = [k.guessSaid, k.velSaid, k.leanSaid].filter(Boolean).join(" · ");
+    const said = k.guessSaid || k.velSaid || k.leanSaid ? [k.guessSaid, k.waySaid, k.velSaid, k.leanSaid].filter(Boolean).join(". ") : "";
     if (said) k.wrap.setAttribute("aria-description", said);
     else k.wrap.removeAttribute("aria-description");
   }
@@ -929,31 +933,32 @@ export function createPerform(host) {
     return [from, Math.max(at, off)];
   }
 
-  // What Wander is doing, in a few words for its title and its value, and how much
-  // of the wait for its next move is left (0..1), or null when it is not
+  // What Wander is doing, its zone first, in a few words for its title, its
+  // value and the line over the dials while it is in the hand, and how much of
+  // the wait for its next move is left (0..1), or null when it is not
   // counting down to one.
   function wanderState() {
     const z = wanderZone(state.wander);
-    if (state.hold) return ["frozen", null];
-    if (z === "still") return ["still", null];
+    if (state.hold) return [`${z}, frozen`, null];
+    if (z === "still") return [z, null];
     // Turned to another zone and not let go: its first move comes after that.
     if (state.wanderGrab && z !== state.wanderSettled) return [z, null];
     const now = performance.now();
-    if (handsOn()) return [`paused ${Math.max(1, Math.ceil((state.lastTouch + HANDS_OFF_MS - now) / 1000))} s`, null];
-    if (state.glide && state.glide.why === "Wander") return [`${z} · gliding${state.wanderTaste === false ? " · no taste yet" : ""}`, null];
-    if (inFlight("perform_drift")) return [`${z} · walking…`, null];
+    if (handsOn()) return [`${z}, paused ${Math.max(1, Math.ceil((state.lastTouch + HANDS_OFF_MS - now) / 1000))} s`, null];
+    if (state.glide && state.glide.why === "Wander") return [`${z}, gliding${state.wanderTaste === false ? ", no taste yet" : ""}`, null];
+    if (inFlight("perform_drift")) return [`${z}, walking…`, null];
     if (z === "ideas") {
-      if (state.offer) return ["ideas · one on offer", null];
-      if (inFlight("perform_offer")) return ["ideas · growing…", null];
+      if (state.offer) return ["ideas, one on offer", null];
+      if (inFlight("perform_offer")) return ["ideas, growing…", null];
     }
     if (!state.cur || !state.wire) return [z, null];
-    if (state.wanderStay && now - state.wanderStay < 6000) return ["nothing better nearby", null];
+    if (state.wanderStay && now - state.wanderStay < 6000) return [`${z}, nothing better nearby`, null];
     const [from, at] = wanderDue();
     const left = Math.max(0, at - now);
     if (state.wanderGrab && !left) return [z, null]; // due, and it waits for the hand
     const span = Math.max(1, at - from);
     // (No arc under the hand that turns it.)
-    return [`${z} · next in ${Math.max(1, Math.ceil(left / 1000))} s`, state.wanderGrab ? null : Math.min(1, left / span)];
+    return [`${z}, next in ${Math.max(1, Math.ceil(left / 1000))} s`, state.wanderGrab ? null : Math.min(1, left / span)];
   }
   function wanderTitle(doing) {
     const base = "Wander: how alive the sound is. Still, ideas (variants appear on offer), drift (small steps toward your taste, glided), roam (bigger, faster). Tap to freeze it. Enter does the same when it has focus.";
@@ -4030,9 +4035,9 @@ export function createPerform(host) {
     const w = state.wire;
     if (!w) return "Turn a named control: drag up or down";
     const both = order.find((i) => turns(w[i]) && rangeOf(w[i])[0] < 0 && rangeOf(w[i])[1] > 0);
-    if (both != null) return `Turn ${controls()[both].name.toUpperCase()}: drag up or down`;
+    if (both != null) return `Turn ${controls()[both].name}: drag up or down`;
     const one = order.find((i) => turns(w[i]));
-    if (one != null) return `Turn ${controls()[one].name.toUpperCase()}: drag ${rangeOf(w[one])[1] > 0 ? "up" : "down"}`;
+    if (one != null) return `Turn ${controls()[one].name}: drag ${rangeOf(w[one])[1] > 0 ? "up" : "down"}`;
     return "Turn a named control: drag up or down";
   }
   for (const st of STEPS) host.guide?.add(st);

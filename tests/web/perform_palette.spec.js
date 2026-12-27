@@ -154,9 +154,9 @@ test("Wander comes off the panel in Arrange, still, stays off through a reload, 
   const wander = page.locator(".pf-deck .pf-wander"), dials = page.locator(".pf-deck .pf-knob");
   await wander.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
-  await expect(wander.locator(".pf-k-sub")).toHaveText("drift");
+  await expect(wander).toHaveAttribute("aria-valuetext", /^drift/);
   await page.keyboard.press("Enter");
-  await expect(wander.locator(".pf-k-sub")).toHaveText("frozen");
+  await expect(wander).toHaveAttribute("data-frozen", "true");
 
   // The keyboard stays on Wander's button as its row moves.
   await more(page, "Arrange your controls");
@@ -181,7 +181,7 @@ test("Wander comes off the panel in Arrange, still, stays off through a reload, 
   await more(page, "Arrange your controls");
   await row(page, "Wander", false).getByRole("button", { name: "Place Wander" }).click();
   await expect(dials.last()).toHaveAttribute("aria-label", "Wander");
-  await expect(wander.locator(".pf-k-sub"), "back as it left: still, not frozen").toHaveText("still");
+  await expect(wander, "back as it left: still, not frozen").toHaveAttribute("aria-valuetext", "still");
   await expect.poll(async () => (await app.savedUi())?.perf?.wanderOff, { timeout: 30_000 }).toBe(false);
 });
 
@@ -199,7 +199,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
     if (!k) return null;
     return {
       waiting: k.classList.contains("waiting"),
-      sign: k.querySelector(".pf-k-sub").textContent,
+      sign: /listening to how this sound moves/.test(k.title),
       status: /listening to Bite…/.test(document.querySelector(".pf-said").textContent),
       row: r ? r.querySelector(".pp-wait").textContent : null,
       // The controls already measured still turn meanwhile.
@@ -208,13 +208,13 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   });
   await row(page, "Bite", false).locator(".pp-place").click();
 
-  // While it was measured, the new control waited, and said so under its
-  // name, on its palette row and to a screen reader, with Bright playing on.
+  // While it was measured, the new control waited, and said so in its
+  // tooltip, on its palette row and to a screen reader, with Bright playing on.
   const bite = page.locator('.pf-knob[data-index="16"]');
   await app.engine(
     (timeout) =>
       expect
-        .poll(async () => (await seen()).some((v) => v.waiting && v.sign === "listening…" && v.status && v.row === "listening…" && v.bright), { timeout })
+        .poll(async () => (await seen()).some((v) => v.waiting && v.sign && v.status && v.row === "listening…" && v.bright), { timeout })
         .toBe(true),
     { ms: 150_000 },
   );
@@ -227,7 +227,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   // Measured: the sign goes, and the control is wired (or a search control).
   await app.engine((timeout) => expect(bite).not.toHaveClass(/\bwaiting\b/, { timeout }), { ms: 150_000 });
   await expect(bite).not.toHaveClass(/\bpending\b/);
-  await expect(bite.locator(".pf-k-sub")).toHaveText(/^(mild\s· biting|toward \S+|ask for it)$/);
+  await expect(bite).not.toHaveAttribute("title", /listening/);
 
   // Hidden and placed again: the set was measured, so its row and its knob
   // say what it does at once, never "not measured".

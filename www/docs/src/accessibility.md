@@ -86,9 +86,11 @@ the focus; one reached with <kbd>Tab</kbd> keeps it, and its Enter) and
 <kbd>⇧⌫</kbd> or <kbd>⌘Z</kbd> Back. They yield to a text field and a
 modal dialog. The main pad is one button whose name says what it does now:
 *Offer*, *Growing…* (`aria-disabled`, and outlined where the others are
-filled) or *Take it*. A key held on it asks once, and takes nothing. Each named control and WANDER is a slider (arrows turn it,
+filled) or *Take it*. A key held on it asks once, and takes nothing. Each named control and Wander is a slider (arrows turn it,
 <kbd>Home</kbd> centers it, <kbd>Enter</kbd> on a named control plays its
-sweep and on WANDER freezes it); WANDER’s value reads *frozen* while it is,
+sweep and on Wander freezes it). What this sound lets a control do, which its ring
+shows, is in its description: that it turns one way only, that nothing here
+turns it, or that it is still being measured. Wander’s value reads *drift, frozen* while it is frozen,
 since a slider cannot also be a toggle. The switch between your sound and the
 offer, there while there is one, is a native slider named *Your sound or the
 offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear

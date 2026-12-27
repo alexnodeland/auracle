@@ -101,7 +101,7 @@ const OUT_OF_REACH = () => {
 /** The model view's words under each control, every control leaning the way
  *  `side` says, a guess: what each stands over. */
 const LEANS_MEET = async (side) => {
-  const { PALETTE, leanWord } = await import("/words.js");
+  const { PALETTE, leanWord, LEANS } = await import("/words.js");
   const { __meets: meets } = window;
   const text = (e) => {
     const range = document.createRange();
@@ -111,14 +111,14 @@ const LEANS_MEET = async (side) => {
     return { left, right, top, bottom };
   };
   const knobs = [...document.querySelectorAll(".pf-deck .pf-knob[data-index]")];
-  const was = knobs.map((k) => [k.className, k.querySelector(".pf-k-leanw").textContent]);
+  const was = knobs.map((k) => [k.className, k.querySelector(".pf-k-leanw").lastChild.data]);
   document.body.classList.add("model-view");
   for (const k of knobs) {
     k.classList.add("leaning", "lean-guess");
-    k.querySelector(".pf-k-leanw").textContent = leanWord(PALETTE[Number(k.dataset.index)].aim, side, true);
+    k.querySelector(".pf-k-leanw").lastChild.data = leanWord(PALETTE[Number(k.dataset.index)].aim, side, true).slice(LEANS.length);
   }
   const words = knobs.map((k) => ({ says: k.querySelector(".pf-k-leanw").textContent, box: text(k.querySelector(".pf-k-leanw")) }));
-  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, .pf-wander .pf-k-sub, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
+  const others = [...document.querySelectorAll(".pf-deck .pf-k-name, [data-pad]")].map((e) => ({ says: e.textContent.trim(), box: e.matches("[data-pad]") ? e.getBoundingClientRect() : text(e) }));
   const col = document.querySelector(".pf-right").getBoundingClientRect();
   const out = words.flatMap((w, i) => [
     ...(w.box.left < col.left - 0.5 || w.box.right > col.right + 0.5 ? [`"${w.says}" past the column's edge`] : []),
@@ -127,7 +127,7 @@ const LEANS_MEET = async (side) => {
   document.body.classList.remove("model-view");
   knobs.forEach((k, i) => {
     k.className = was[i][0];
-    k.querySelector(".pf-k-leanw").textContent = was[i][1];
+    k.querySelector(".pf-k-leanw").lastChild.data = was[i][1];
   });
   return knobs.length < 6 ? [`${knobs.length} controls`] : out;
 };

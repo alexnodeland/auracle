@@ -419,7 +419,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    run a few pixels narrower. Only the tracked caps: on running text the same
    switch re-wraps paragraphs, and there is no gap there to close. */
 .panel-label, .tab, .counter-label, .btn.caps, .toggle,
-.pc-cap, .pf-k-name, .pf-xy-cap, .pf-hood-h,
+.pc-cap, .pf-xy-cap, .pf-hood-h,
 .sp-title, .midi-h, .tray-label, .ce-title {
   text-rendering: geometricPrecision;
 }
@@ -5612,19 +5612,20 @@ input[type="range"]::-moz-range-thumb {
 /* In booth mode the attract band lies over the top of the well. */
 .pf-marquee { position: absolute; left: var(--s3); right: var(--s3); top: var(--s3); display: grid; justify-items: center; pointer-events: none; z-index: 4; }
 
-/* The dials: four across, Wander the last of them, each its name and one word
-   under it. How large one is (`--dial`) is said here and nowhere else: what the
-   drawing asks, less where the room is short. Past eight they are five
-   across, so two rows whatever is on the panel (`many`: perform.js
-   `buildDeck`). */
-.pf-deck { --dial: clamp(38px, 17cqh - 20px, 58px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3) var(--s1); }
-.pf-deck.many { --two: 14px; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* its words may take two lines */
-@media (min-width: 1000px) { .pf-deck { --dial: clamp(44px, (100cqh - 204px) / 2, 76px); gap: clamp(var(--s1), 4cqh, var(--s5)) var(--s2); } }
+/* The dials: four across, Wander the last of them, each its name under it. How
+   large one is (`--dial`) is said here and nowhere else: what the drawing asks,
+   less where the room is short. Past eight they are five across, so two rows
+   whatever is on the panel (`many`: perform.js `buildDeck`). The gap under a
+   row (`--under`) is as much between two rows as under the last: the model's
+   words for the leans stand in it under the model view, two lines of them. */
+.pf-deck { --dial: clamp(38px, 17cqh - 20px, 58px); --under: var(--s5); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--under) var(--s1); margin-bottom: calc(var(--under) - var(--s2)); }
+.pf-deck.many { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 1000px) { .pf-deck { --dial: clamp(44px, (100cqh - 172px) / 2, 76px); --under: clamp(var(--s5), 6cqh, var(--s5) + var(--s4)); column-gap: var(--s2); margin-bottom: calc(var(--under) - var(--s4)); } }
 @media (max-height: 500px) and (max-width: 999px) {
-  .pf-deck { --dial: clamp(28px, (100cqh - 164px) / 2, 52px); row-gap: var(--s1); }
-  body.keys-open .pf-deck { --dial: clamp(28px, 100cqh - 100px - var(--two, 0px), 46px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); }
+  .pf-deck { --dial: clamp(28px, (100cqh - 146px) / 2, 52px); margin-bottom: 0; }
+  body.keys-open .pf-deck { --dial: clamp(28px, 100cqh - 100px, 46px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); }
 }
-@media (max-height: 500px) and (max-width: 659px) { .pf-deck, .pf-deck.many { --dial: clamp(28px, 100cqh - 132px - var(--two, 0px), 46px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); } }
+@media (max-height: 500px) and (max-width: 659px) { .pf-deck, .pf-deck.many { --dial: clamp(28px, 100cqh - 132px, 46px); --under: calc(var(--s4) + var(--s1)); margin-bottom: calc(var(--s4) - 2px); grid-template-columns: repeat(var(--pf-n, 7), minmax(0, 1fr)); } }
 .pf-knob {
   position: relative;
   display: flex;
@@ -5667,51 +5668,8 @@ input[type="range"]::-moz-range-thumb {
 .pf-k-body { fill: var(--knob-body); stroke: var(--black); stroke-width: 1; filter: drop-shadow(0 2px 3px var(--black-60)); }
 .pf-k-ptr { stroke: var(--silk); stroke-width: 3; stroke-linecap: round; }
 .pf-k-where { fill: var(--phos-b); }
-.pf-k-name {
-  margin: 3px 0 2px; /* token-exempt: its capitals' own box, so the word under it can stand close */
-  font-family: var(--font-silk);
-  font-size: var(--t-label);
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--silk);
-}
-/* The word under it (words.js `dialWord`): at rest its two ends or the one way
-   it turns, in the instrument's gray; turned, the end it is turned to, in the
-   sound's green; amber where no knob here reaches it. Its box is as tall as the
-   longest word the dial can say takes in this column, laid out unseen (`data-ends`,
-   `data-toward`): where that is two lines, one line keeps the room, so
-   nothing moves when it needs it. */
-.pf-k-line {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: 100%;
-  padding-inline: 2px; /* token-exempt: with the columns' gap, 8 px between two words */
-  font: 400 var(--t-value) / 1.25 var(--font-silk);
-  text-align: center;
-  text-wrap: balance;
-  color: var(--silk-dim);
-}
-.pf-k-line > .pf-k-sub, .pf-k-line::before, .pf-k-line::after { grid-area: 1 / 1; }
-.pf-k-line::before { content: attr(data-ends); visibility: hidden; }
-.pf-k-line::after { content: attr(data-toward); visibility: hidden; }
-.pf-k-sub.on { color: var(--phos-a); }
-/* In narrow columns (up to 375 px upright, 667 on its side, nine dials) the
-   words are a size smaller, only the columns' gap between two. Linux sets
-   them up to 5 % wider than a Mac: what fits here fits with room for that. */
-@container pf-dial (max-width: 88px) { .pf-k-line { font-size: var(--t-label); padding-inline: 0; } }
-@container pf-dial (max-width: 80px) { .pf-k-name { letter-spacing: 0.02em; } }
-/* On a tablet and a desk only the columns' gap is between two words, and the
-   smaller size comes sooner: THROB's two ends, the longest, are then one line
-   on a tablet held upright. */
-@media (min-width: 1000px), (min-width: 701px) and (min-height: 501px) {
-  .pf-k-line { padding-inline: 0; }
-  @container pf-dial (max-width: 100px) { .pf-k-line { font-size: var(--t-label); } }
-  @container pf-dial (min-width: 88px) and (max-width: 100px) { .pf-k-line { width: calc(100% + 4px); } } /* into half the gap at each side */
-}
-.many .pf-k-line { font-size: var(--t-label); }
+.pf-k-pause { fill: none; stroke: var(--phos-b); stroke-width: 6; display: none; }
+.pf-k-name { margin-top: 3px; font: 600 var(--t-value) / 1 var(--font-silk); color: var(--silk); } /* token-exempt: a dial's box ends 5 px under its body */
 /* The line over the dials, in the mono: the knobs that the one in the hand moves,
    and the vel tag where velocity plays it, or what is happening to the sound
    while something is (deck.js `sayLine`). Empty at rest, its room kept; what
@@ -5743,10 +5701,9 @@ input[type="range"]::-moz-range-thumb {
   @container perform (max-height: 340px) {
     .pf-grid, .pf-right { gap: 2px; }
     .pf-well { --band: calc(var(--ctl) + var(--s1)); }
-    .pf-grid:has(> .pf-right > .many) > .pf-well[data-mode="face"] { flex-basis: 72px; } /* what eight controls leave it at 320 × 568 */
     .pf-well > .pf-blend-slot { bottom: 0; }
-    .pf-deck { --dial: clamp(28px, (100cqh - 198px) / 2, 42px); row-gap: 2px; }
-    .pf-deck.many { --dial: clamp(28px, (100cqh - 224px) / 2, 42px); }
+    .pf-deck { --dial: clamp(28px, (100cqh - 198px) / 2, 42px); --under: calc(var(--s5) - 2px); margin-bottom: var(--s4); }
+    .pf-k-name { margin-top: -1px; }
     .pf-moves { position: absolute; inset: auto 0 calc(100% + var(--s2)); }
     .pf-well.offered ~ .pf-right .pf-moves { visibility: hidden; }
   }
@@ -5761,19 +5718,17 @@ input[type="range"]::-moz-range-thumb {
 .pf-knob.search .pf-k-arc { stroke: var(--phos-b); }
 .pf-knob.search .pf-k-half { stroke: var(--phos-b-deep); stroke-dasharray: 3 5; }
 .pf-knob.search .pf-k-name { color: var(--phos-b-dim); }
-.pf-knob.search .pf-k-sub { color: var(--phos-b); }
 
 .pf-knob.unwired .pf-k-ptr { stroke: var(--silk-mute); }
 .pf-knob.unwired .pf-k-arc { stroke: var(--silk-mute); }
 /* Listening: not measured yet (no wiring, or a control a Take carried over
-   with nothing to turn). The ring stays neutral and quiet, never the dashed
-   amber of "can't", and its word is "listening…". */
+   with nothing to turn). The ring and the name stay neutral and quiet, never
+   the dashed amber of "can't". */
 .pf-knob.pending .pf-k-half { stroke-width: 1; opacity: 0.6; }
 .pf-knob.pending .pf-k-name { color: var(--silk-dim); }
 /* A guess (#290, ADR-012): a control playing on a wiring borrowed from a
    measured relative or predicted from the knob table, until this sound's own
-   measurement lands. It turns, and its word says which way; only its
-   travel wears the not-measured look above, never the dashed amber of
+   measurement lands. It turns; only its travel wears the not-measured look above, never the dashed amber of
    "can't", and settles when the measurement lands. */
 .pf-knob.guess .pf-k-half { stroke-width: 1; opacity: 0.6; }
 
@@ -5819,10 +5774,11 @@ input[type="range"]::-moz-range-thumb {
 .pf-wander .pf-k-name { color: var(--phos-b); }
 .pf-wander .pf-k-half { stroke: var(--phos-b-deep); }
 .pf-wander .pf-k-arc { stroke: var(--phos-b); }
-/* Frozen (a tap): the ring lit and the word under it. */
+/* Frozen (a tap): two bars where its pointer was, and the ring lit. */
 .pf-wander.held .pf-k-half { stroke: var(--phos-b); }
 .pf-wander.held svg { filter: drop-shadow(0 0 6px var(--phos-b-45)); }
-.pf-wander.held .pf-k-sub { color: var(--phos-b); }
+.pf-wander.held .pf-k-ptr { display: none; }
+.pf-wander.held .pf-k-pause { display: inline; }
 
 /* Under the hood: the knobs the controls are turning now, among the words of
    How it works, whose scroll is theirs. What is true of a sound whose controls
@@ -5945,24 +5901,22 @@ body.model-view .pf-knob.leaning .pf-k-lean { display: inline; }
 .pf-k-lean-at { fill: var(--phos-b); }
 .pf-knob.lean-guess .pf-k-lean-bar { stroke-dasharray: 3 3; stroke-linecap: butt; }
 .pf-knob.lean-guess .pf-k-lean-at { fill: none; stroke: var(--phos-b); stroke-width: 1; }
+/* Its words, in the gap under the name (`--under`), in one line or two; in the
+   narrowest columns without the first of them, which are the same on every
+   dial. Then nothing but the buttons themselves covers the last row's. */
 .pf-k-leanw {
   position: absolute;
-  inset: 0 0 auto;
+  inset: calc(100% + 3px) 0 auto; /* clear of the name's descenders */
   display: none;
-  font: italic 400 var(--t-label) / 1.1 var(--font-voice);
+  font: italic 400 var(--t-label) / 0.9 var(--font-voice);
+  text-align: center;
+  text-wrap: balance;
   color: var(--phos-b);
 }
-/* Where it takes two lines, they stand in the word's one and the gap under it. */
-@container pf-dial (max-width: 120px) { .pf-k-leanw { top: -1px; line-height: 1; } }
-@container pf-dial (max-width: 92px) { .pf-k-leanw { top: -2px; } }
-/* Nine dials beside the well of a phone 568 px wide: 50 px each. */
-@container pf-dial (max-width: 52px) {
-  .pf-k-name { letter-spacing: 0; }
-  .pf-k-leanw { letter-spacing: -0.02em; }
-}
+@container pf-dial (max-width: 76px) { .pf-k-leans { display: none; } }
+body.model-view .pf-pads { box-shadow: none; background: linear-gradient(transparent var(--s1), var(--rack) 0); }
 .pf-knob.lean-guess .pf-k-leanw { color: var(--phos-b-dim); }
 body.model-view .pf-knob.leaning .pf-k-leanw { display: block; }
-body.model-view .pf-knob.leaning .pf-k-sub { visibility: hidden; }
 
 /* The palette: a panel over the deck, never a modal; a sheet on a narrow
    screen. Among the popovers on the ladder above (40–45). */

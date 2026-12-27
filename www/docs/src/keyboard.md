@@ -229,8 +229,8 @@ None of them acts while you type in a field, while a dialog is open (the
 warm start, ⌘K’s list, stage mode, a lesson), or, but for <kbd>⌘Z</kbd>, with
 <kbd>⌘</kbd>, <kbd>Ctrl</kbd> or <kbd>⌥</kbd> held. With the sound at home,
 <kbd>↵</kbd>, <kbd>⇧⌫</kbd> and <kbd>⌘Z</kbd> say there is nothing to keep or
-go back to. **Pass** and freezing WANDER have no key: Pass is a pass without
-another, and a tap on WANDER freezes it.
+go back to. **Pass** and freezing Wander have no key: Pass is a pass without
+another, and a tap on Wander freezes it.
 
 A focused control (reach it with <kbd>Tab</kbd>):
 
@@ -239,8 +239,8 @@ A focused control (reach it with <kbd>Tab</kbd>):
 | <kbd>↑</kbd> / <kbd>→</kbd> | Turn up |
 | <kbd>↓</kbd> / <kbd>←</kbd> | Turn down |
 | <kbd>Shift</kbd> and an arrow | Fine |
-| <kbd>Home</kbd> | Back to the center (WANDER: to *still*) |
-| <kbd>Enter</kbd> | Hear it: a sweep through both ends and back. On WANDER, freeze it or let it go |
+| <kbd>Home</kbd> | Back to the center (Wander: to *still*) |
+| <kbd>Enter</kbd> | Hear it: a sweep through both ends and back. On Wander, freeze it or let it go |
 
 On the switch between your sound and the offer, the arrows move 5% (1% with
 <kbd>Shift</kbd>), <kbd>Home</kbd> goes to **Yours** and <kbd>End</kbd> to
@@ -252,8 +252,8 @@ after the last press. A search control turned past its notch then asks, as
 letting go of a drag does.
 
 With the mouse: drag up or down, <kbd>Shift</kbd> for fine, double-click a
-named control to center it (WANDER ignores a double-click),
-long-press to hear it, and tap WANDER to freeze it. See
+named control to center it (Wander ignores a double-click),
+long-press to hear it, and tap Wander to freeze it. See
 [Perform](./views/perform.md).
 
 ## MIDI
@@ -266,9 +266,9 @@ with knobs, and they work too.
 | Note on and off | Plays, with velocity |
 | Pitch bend | Bends every voice. Two semitones each way by default; 7, 12, 24, or 48 in the MIDI panel |
 | Sustain pedal (CC 64) | Sustains. Notes you release while it’s down ring until it lifts |
-| Mod wheel (CC 1) | Adds MOTION on top of where the control sits, unless you learn CC 1 onto a control. With MOTION off Perform’s panel, it adds nothing |
-| Channel pressure | Adds BRIGHT on top of where the control sits: press harder, brighter. With BRIGHT off the panel, it adds nothing |
-| Any other CC | The first eight you move take Perform’s first eight controls, in order (the panel’s, then Blend and WANDER). Reserved CCs are never taken (below) |
+| Mod wheel (CC 1) | Adds Motion on top of where the control sits, unless you learn CC 1 onto a control. With Motion off Perform’s panel, it adds nothing |
+| Channel pressure | Adds Bright on top of where the control sits: press harder, brighter. With Bright off the panel, it adds nothing |
+| Any other CC | The first eight you move take Perform’s first eight controls, in order (the panel’s, then Blend and Wander). Reserved CCs are never taken (below) |
 | MIDI clock | Sets the tempo |
 | CC 120, CC 123 | All sound off, all notes off: the same as **◼ SILENCE** in **KEYS ⋯** |
 | CC 121 | Reset all controllers: the mod wheel and pressure add nothing until they move again |
@@ -294,16 +294,16 @@ then *Blend*, the switch between your sound and an offer, and *Wander*) and
 what drives each. A row is a place in that order:
 after you [arrange Perform’s
 panel](./views/perform.md#the-palette), a row names whatever sits there now. A row with no
-knob bound says what does drive it: *mod wheel* on MOTION, *pressure* on
-BRIGHT, and *·* elsewhere. Below the rows: a switch for *first knobs you turn
+knob bound says what does drive it: *mod wheel* on Motion, *pressure* on
+Bright, and *·* elsewhere. Below the rows: a switch for *first knobs you turn
 claim free controls*, the bend range, and the incoming clock’s tempo.
 
 ### Knobs you turn
 
 With that switch on, the first eight different knobs you move take Perform’s
 controls in the order you move them, in that order: with the six,
-BRIGHT, SNAP, MOTION, BODY, GRIT, SPACE, Blend, and WANDER. With seven on the
-panel, WANDER falls past the eighth, and with eight Blend does too: MIDI
+Bright, Snap, Motion, Body, Grit, Space, Blend, and Wander. With seven on the
+panel, Wander falls past the eighth, and with eight Blend does too: MIDI
 doesn’t reach what falls past. Each is announced (*CC 74 now moves Bright, the first free
 control.*). The mod wheel is left out, because it already means something.
 
@@ -365,8 +365,8 @@ can’t pour the next one over the sound you’re playing. Turned while you hold
 
 The mod wheel and channel pressure aren’t picked up, because they don’t set a
 control’s position. Unless you learn CC 1 onto a control, each adds to the
-control it drives, on top of wherever it sits. The wheel pushes MOTION toward
-*restless*, and pressure pushes BRIGHT toward *bright*.
+control it drives, on top of wherever it sits. The wheel pushes Motion toward
+*restless*, and pressure pushes Bright toward *bright*.
 
 At rest they add nothing, so letting go returns the sound to where the
 control is. They never count as touching the controls, so they don’t pause

@@ -31,6 +31,7 @@ import {
   refitSaid,
   weightSaid,
   leanWord,
+  LEANS,
   weightsMore,
   directionLegend,
   forecastNote,
@@ -115,8 +116,6 @@ import {
   knobName,
   knobNames,
   knobLine,
-  dialWord,
-  DIAL_TURNED,
   keepTogether,
   placeTitle,
   longestOf,
@@ -441,6 +440,7 @@ test("a PERFORM control's lean says it in the palette's comparative, and a guess
     for (const mean of [1, -1]) {
       for (const guess of [false, true]) {
         const s = leanWord(c.aim, mean, guess);
+        assert.ok(s.startsWith(LEANS) && s.length > LEANS.length, s); // what the narrowest columns leave out
         assert.equal(s, `it leans ${c.aim[mean >= 0 ? 1 : 0]}${guess ? "?" : ""}`, c.name);
         voiced(s);
         assert.ok(!/\b(lens|posterior|slope|vote|duel)\b/i.test(s), `the word table: ${s}`);
@@ -1025,35 +1025,6 @@ test("a control's knobs are named bare, with the module only where two share a n
   assert.deepEqual(knobNames([k("env / out", "attack"), k("mod env", "attack"), k("mod env", "decay")]), ["env / out attack", "mod env attack", "decay"]);
   // Before the rack of the sound is known (no module): bare, both.
   assert.deepEqual(knobNames([k("", "cutoff"), k("", "cutoff")]), ["cutoff", "cutoff"]);
-});
-
-test("under a dial: its two ends at rest, the end it is turned to, or what it is waiting for", () => {
-  const bright = { low: "dark", high: "bright" };
-  const said = (at) => dialWord({ ...bright, ...at });
-  assert.deepEqual(said({}), ["dark\u00a0· bright", "rest"]);
-  assert.deepEqual(said({ turn: 0.6 }), ["bright", "turned"]);
-  assert.deepEqual(said({ turn: -0.01 }), ["dark", "turned"]);
-  // Center to a screen reader is rest on screen.
-  assert.deepEqual(said({ turn: DIAL_TURNED - 0.001 }), said({}));
-  // One way only: which way, until it is turned that way.
-  assert.deepEqual(said({ only: "dark" }), ["toward dark", "rest"]);
-  assert.deepEqual(said({ only: "dark", turn: -0.4 }), ["dark", "turned"]);
-  // No knob here reaches it, and a hand turning it to ask doesn't change what
-  // it is for; not measured yet, it says so and nothing else.
-  assert.deepEqual(said({ ask: true }), ["ask for it", "ask"]);
-  assert.deepEqual(said({ ask: true, turn: 0.8 }), ["ask for it", "ask"]);
-  assert.deepEqual(said({ listening: true, turn: 0.8 }), ["listening…", "rest"]);
-});
-
-test("a word that takes two lines under its dial breaks after the dot, or after toward", () => {
-  for (const { low, high } of PALETTE) {
-    for (const at of [{}, { only: low }, { only: high }, { turn: 1 }, { turn: -1 }]) {
-      const [word] = dialWord({ low, high, ...at });
-      const parts = word.split(" ");
-      assert.ok(parts.length <= 2, `${word}: more than one place to break`);
-      if (parts.length === 2) assert.match(parts[0], /\u00a0·$|^toward$/, word);
-    }
-  }
 });
 
 test("a dial's knobs are named in full where the line has room, else as many as fit and how many more", () => {

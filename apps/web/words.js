@@ -778,6 +778,9 @@ export function refitSaid() {
   return "It fitted your taste again. Every rating settled.";
 }
 
+/** How a control's lean begins (`leanWord`): left out under a dial where the
+ *  columns are the narrowest there are (deck.js). */
+export const LEANS = "it leans ";
 /** A PERFORM control's lean under the model view, in the model's voice: the
  *  way your taste leans at the sound in hand, in the palette's comparative
  *  for that side (`aim`, [lower, higher]: "it leans brighter"; the side by
@@ -785,7 +788,7 @@ export function refitSaid() {
  *  crosses zero) the same with the "?" a guess carries in LEARNING's
  *  weights. */
 export function leanWord(aim, mean, guess) {
-  return `it leans ${mean >= 0 ? aim[1] : aim[0]}${guess ? "?" : ""}`;
+  return `${LEANS}${mean >= 0 ? aim[1] : aim[0]}${guess ? "?" : ""}`;
 }
 
 /** What the rack calls each knob, by its site (the part of its address after
@@ -847,21 +850,8 @@ export function knobNames(knobs) {
   return knobs.map((k, i) => (bare.indexOf(bare[i]) !== bare.lastIndexOf(bare[i]) ? knobName(k, true) : bare[i]));
 }
 
-/** The one word (or pair of them) under a PERFORM dial, and what kind it is,
- *  which its color follows: `rest`, `turned` or `ask`. `low` and `high` are
- *  its two ends, `only` the end it turns toward where the sound has just the
- *  one, `turn` where it is (-1 to 1). A dial being measured says so whatever
- *  it is set to, and one no knob here reaches says what to do about it.
- *  Where a word takes two lines it breaks after the dot, never before it: the
- *  space there is a no-break one. */
-export function dialWord({ low, high, only = "", turn = 0, listening = false, ask = false }) {
-  if (listening) return ["listening…", "rest"];
-  if (ask) return ["ask for it", "ask"];
-  if (Math.abs(turn) >= DIAL_TURNED) return [turn > 0 ? high : low, "turned"];
-  return [only ? `toward ${only}` : `${low}\u00a0· ${high}`, "rest"];
-}
 /** How far from its middle a dial counts as turned: under it, its value reads
- *  *center* to a screen reader too. */
+ *  *center* to a screen reader. */
 export const DIAL_TURNED = 0.005;
 
 /** The knobs a dial moves, by name, in a line of `room` characters: all of

@@ -9,8 +9,8 @@
   see your sound, and what you play lighting it, while you play; most phones put
   it away for the keys. Only a phone on its side has no room for it over them.
 - **The line of small type over the dials is gone, and what it said is where you
-  look.** A dial says *listening…* or *ask for it* itself. What no dial
-  says, *opening Acid Line…* or *couldn’t measure this patch*, is on the one
+  look.** A dial is dim until its sound is measured, and amber when nothing here
+  turns it. What no dial shows, *opening Acid Line…* or *couldn’t measure this patch*, is on the one
   line over the dials while it is true, and that line still names the knobs of a
   dial you hold. How many controls reach the sound is told to a
   screen reader; you can see which are amber.

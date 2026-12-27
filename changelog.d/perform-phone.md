@@ -6,7 +6,7 @@
 - **Perform holds together inside a browser's bars.** Safari leaves an
   iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
   SE the sound's face had 12 pixels and the first steps' pill stood over
-  **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
+  **Wander**, **Offer** and **Pass**; on its side, with the keys up, the pads
   were under the keys. All of it is on the screen now, and where a smaller one
   is too short for it, it scrolls, with the pads at the foot.
   With a small phone's keys up the pill waits until they are down. In the model view
@@ -26,9 +26,7 @@
 - **The controls hold still.** They moved by themselves a few seconds
   after a sound opened, when its measurement came in (by 15 pixels), and
   again when an offer came (**OFFER**'s words changed length). The
-  line over the controls and each control's own line (two lines, on a
-  phone on its side too, where a one-way control's arrow stands over its
-  word) now keep their room whatever they say.
+  line over the controls now keeps its room whatever it says.
 - **Under the hood, every value and name is whole.** Values were cut to
   *1.54 k…* or *a +12…* (a mix's balance such as *a +2.7 dB* lost its
   unit, and in Chromium on Linux so did *1.78 kHz* and *−12.0 dB*), and
@@ -45,8 +43,8 @@
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
   2 rate*), and has the same number in every place. The line above the dials
   leaves the module out where the knob's own name is enough (*rate*).
-- **Words on a narrow phone fit.** Perform's names for the controls and each one's *listening…* on a
-  phone on its side (with a notch or without), which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ circuit**, a pixel past
+- **Words on a narrow phone fit.** Perform's names for the controls on a
+  phone on its side (with a notch or without), which ran into the next one's, and Evolve's **⇄ circuit**, a pixel past
   its box at 360, are whole (narrower still, its arrow and **↓ patch**'s
   stand over their words); and Evolve's *◇ random pair · a fair test* breaks after
   its dot, never before it.

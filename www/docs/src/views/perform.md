@@ -2,7 +2,7 @@
 
 <p class="lede">Perform is for playing a sound. It draws the sound, large
 and with nothing round it, and gives you up to eight controls named for what
-you hear, chosen from a palette of eighteen, with WANDER beside them and one
+you hear, chosen from a palette of eighteen, with Wander beside them and one
 row of buttons under them, and nothing in it stops to ask you a question.</p>
 
 <!-- film:view-perform --><!-- /film:view-perform -->
@@ -28,7 +28,7 @@ along the bar (<kbd>⌥→</kbd>) to Evolve.
 4. Once the sound has moved, **Back** and **Keep** stand at the other end of
    that row. Press **Keep** (<kbd>↵</kbd>) when you like where you are;
    **Back** (<kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd>) returns there.
-5. Turn **WANDER**, the last of the dials, up, and let the sound move on
+5. Turn **Wander**, the last of the dials, up, and let the sound move on
    its own.
 
 Until you have done five first steps once, a pill at the bottom left shows
@@ -37,7 +37,7 @@ first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
 pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen,
 or on a phone held upright **The model view** in **⋯**) to see what the model
 believes. Its second step names a control that turns on this sound (*Turn
-BRIGHT: drag up or down*), never one it can’t reach. On a sound none of the
+Bright: drag up or down*), never one it can’t reach. On a sound none of the
 controls reach (every one amber), the pill leaves that step out, pip and all,
 and asks for it again on a sound one of them turns. When the steps it shows
 are done, it says what the loop was (*That is the loop. Every offer you hear,
@@ -111,12 +111,13 @@ it, for the pad is given room to play in.
   screens (a small phone held upright with its keys up, or one on its side under
   660 pixels wide) it stands at the drawing’s foot, and waits while there is an
   offer.
-- **Your controls**, four to a row: to start, **BRIGHT**, **SNAP**,
-  **MOTION**, **BODY**, **GRIT**, and **SPACE**, then **WANDER**, in amber
-  (see [Wander](#wander)). With eight controls they stand five to a row. The
-  word under each says which way it goes, or what state it’s in;
-  under the model view (hold <kbd>⌥</kbd>), which way your taste leans along
-  it (see [which way your taste leans](#which-way-your-taste-leans)).
+- **Your controls**, four to a row: to start, **Bright**, **Snap**,
+  **Motion**, **Body**, **Grit**, and **Space**, then **Wander**, in amber
+  (see [Wander](#wander)). With eight controls they stand five to a row. A
+  dial’s [ring](#the-named-controls) shows what it can do on this sound. Under
+  the model view (hold <kbd>⌥</kbd>), a line under each says which way your
+  taste leans along it (see [which way your taste
+  leans](#which-way-your-taste-leans)).
 - **[The pads](#the-pads):** one row. At its right the main button, which
   says what it does now (**Offer**, **Growing…** or **Take it**), with **Pass**
   beside it while there is an offer; at its left **Back** and **Keep**, once
@@ -124,7 +125,7 @@ it, for the pad is given room to play in.
 
 A screen reader also hears how many of the controls reach the sound (*4 of 6
 controls reach this patch*), which the dials show: one that doesn’t is amber,
-with *ask for it* under it. After the engine has crashed, Perform asks it for
+with a dashed ring. After the engine has crashed, Perform asks it for
 nothing more: an offer it would have to grow says *the engine crashed: reload to
 continue* (one grown ahead before the crash still comes).
 
@@ -169,17 +170,18 @@ The panel starts with six:
 
 | Control | Low · high | What moves in the sound |
 |---|---|---|
-| **BRIGHT** | dark · bright | Where the energy sits, low or high |
-| **SNAP** | bloom · snap | How fast the attack is, and how sharp its peak |
-| **MOTION** | still · restless | How much a held note moves: slow sweeps, pulsing, and flutter |
-| **BODY** | thin · full | How much weight sits below about 250 Hz |
-| **GRIT** | smooth · rough | How noisy the sound is, rather than tonal |
-| **SPACE** | close · far | How loud the tail is after the notes stop |
+| **Bright** | dark · bright | Where the energy sits, low or high |
+| **Snap** | bloom · snap | How fast the attack is, and how sharp its peak |
+| **Motion** | still · restless | How much a held note moves: slow sweeps, pulsing, and flutter |
+| **Body** | thin · full | How much weight sits below about 250 Hz |
+| **Grit** | smooth · rough | How noisy the sound is, rather than tonal |
+| **Space** | close · far | How loud the tail is after the notes stop |
 
 The name is fixed, and the knobs behind it are not. Each control is wired to
 at most four of this patch’s knobs: the ones that move the sound most purely
-in its direction. A full turn moves any one knob at most half its range. Hover
-a control to see which knobs it moves, how purely, and how far it measured.
+in its direction. A full turn moves any one knob at most half its range. Hold
+a control to see which knobs it moves, or hover it to read which way it moves
+each and what its two ends are.
 The knobs are named as Patch’s rack names them, from the moment a sound
 opens, with the module beside a name two of them share. Where the patch has
 two modules of a kind, they are numbered in the order the rack lays them
@@ -191,20 +193,19 @@ there is *LFO rate* in the tooltip and under the hood.
 
 A small amber dot on a control’s outer ring shows where the sound measures on
 that axis, compared with the sounds in your session. A sound that is already
-very bright has its BRIGHT dot near the right stop.
+very bright has its Bright dot near the right stop.
 
 A named control is in one of five states, each with its own look:
 
-| Look | Word under it | What it means |
-|---|---|---|
-| A solid ring both ways | its two ends (*dark · bright*) | It turns both ways on this sound |
-| Solid on one side, dotted on the other, a stop at the top | *toward restless* | It turns one way only (see [half-closed controls](#half-closed-controls)) |
-| Amber, a dashed ring | *ask for it* | This patch’s knobs can’t do it (see [search controls](#amber-dashed-search-controls)) |
-| Dim, a thin ring | *listening…* while the sound is being measured, its two ends while that waits | Not measured on this sound yet. It does nothing, and springs back |
-| A thin, dim travel, the pointer lit | as if it were measured; its tooltip says *not measured yet* | It turns, before this sound is measured (see [a sound you haven't played](#a-sound-you-havent-played)) |
+| Look | What it means |
+|---|---|
+| A solid ring both ways | It turns both ways on this sound |
+| Solid on one side, dotted on the other, a stop at the top | It turns one way only (see [half-closed controls](#half-closed-controls)) |
+| Amber, a dashed ring | This patch’s knobs can’t do it (see [search controls](#amber-dashed-search-controls)) |
+| Dim, a thin ring, the name dim too | Not measured on this sound yet. It does nothing, and springs back |
+| A thin, dim ring, the pointer and the name lit | It turns, before this sound is measured (see [a sound you haven't played](#a-sound-you-havent-played)) |
 
-Turn one away from the center and the word under it is the end you have
-turned it toward, in green (*bright*), until it is back at the center.
+Its tooltip says which of them it is in, in words, and so does a screen reader.
 
 #### A sound you haven't played
 
@@ -217,7 +218,7 @@ its knobs), lending how its controls turn the knobs, or else what each kind of
 knob usually does to the sound, learned from measuring the presets and sounds
 like the ones in your pool. That second kind plays only the controls it gets
 right well more often than not, **Bright**, **Snap** and **Space** among the
-six today; the others say *listening…* while the sound is measured.
+six today; the others are dim while the sound is measured.
 Some sounds still wait for their measurement with every control listening: one
 none of whose controls Perform can start this way; one changed in Patch by a
 selector, or by an undo whose render is still on its way; and the sound a
@@ -238,19 +239,19 @@ top.
 
 | Family | Controls (low · high) |
 |---|---|
-| Tone | **BRIGHT** (dark · bright), **WARMTH** (cold · warm), **AIR** (closed · airy) |
-| Weight | **BODY** (thin · full), **THUMP** (light · thumping), **HEFT** (slight · heavy) |
-| Dynamics | **SNAP** (bloom · snap), **PUNCH** (gentle · punchy), **ROUND** (hard · round) |
-| Movement | **MOTION** (still · restless), **THROB** (steady · throbbing), **SWAY** (fixed · swaying) |
-| Space | **SPACE** (close · far), **DISTANCE** (near · distant), **HAZE** (clear · hazy) |
-| Character | **GRIT** (smooth · rough), **BITE** (mild · biting), **LO-FI** (clean · worn) |
+| Tone | **Bright** (dark · bright), **Warmth** (cold · warm), **Air** (closed · airy) |
+| Weight | **Body** (thin · full), **Thump** (light · thumping), **Heft** (slight · heavy) |
+| Dynamics | **Snap** (bloom · snap), **Punch** (gentle · punchy), **Round** (hard · round) |
+| Movement | **Motion** (still · restless), **Throb** (steady · throbbing), **Sway** (fixed · swaying) |
+| Space | **Space** (close · far), **Distance** (near · distant), **Haze** (clear · hazy) |
+| Character | **Grit** (smooth · rough), **Bite** (mild · biting), **Lo-fi** (clean · worn) |
 
 1. Press **+** on a control to place it on the panel, at the end. Up to eight
    sit there at once; with eight placed, **+** waits until you hide one.
 2. Press **×** to hide one. One always stays.
 3. Press **↑** or **↓** to move one earlier or later.
 
-**WANDER** has a row there too, with **×** alone: it is always the last of
+**Wander** has a row there too, with **×** alone: it is always the last of
 the dials and none of the eight. Taken off, it is still, and a MIDI knob on it
 does nothing. **+** in the *Movement* family puts it back.
 
@@ -266,8 +267,7 @@ isn’t measured, and has no mark.
 
 **A placed control is measured on the sound you’re playing, and only then.**
 Each control on the panel costs about five renders a sound, so nothing off
-the panel is measured. While it is, the control reads *listening…* in gray
-under its name. The controls beside it keep playing. A set of controls measured on
+the panel is measured. While it is, the control is dim. The controls beside it keep playing. A set of controls measured on
 a sound before is kept, so on that sound it plays at once, after a reload too.
 
 Hiding a control you have turned leaves the sound where it is: what it was
@@ -286,8 +286,8 @@ move the sound that way and little else. Each half of the control is then
 checked on real renders.
 
 Measuring costs one render per knob, plus up to four more per control to check
-the result, so a large patch takes a moment. Meanwhile every control reads
-*listening…*, and the keys play throughout.
+the result, so a large patch takes a moment. Meanwhile every control is
+dim, and the keys play throughout.
 
 The controls are measured together, in the palette’s order rather than your
 panel’s. Two controls whose moves on a patch would be one gesture are one
@@ -301,7 +301,7 @@ rather than yours, so Perform measures the preset again in the background, for
 2 to 15 seconds, while the controls play. A sound you have played before is as
 quick, from its last measurement, even after a reload.
 
-MOTION listens to the [motion bands](../../reference/features/audio.html#motion-bands).
+Motion listens to the [motion bands](../../reference/features/audio.html#motion-bands).
 The rest are [perceptual descriptors](../../reference/features/audio.html) of
 the same render the taste model hears. [Performance: named controls and the
 drift walk](../../reference/search/perform.html) has the wiring in full.
@@ -332,9 +332,8 @@ A measurement never moves a control you are holding. While your hand is on a
 control or the XY pad, or a control plays its sweep
 ([below](#long-press-to-hear-it)), and for a second and a half after you let go
 or the sweep ends, a measurement that lands waits: the control stays where you
-put it, and nothing you hear jumps. Then the measurement takes over. A control
-says *listening…* only while the measurement runs. Once it is in and waits for
-you, the control says its two ends, as at rest, and the line over the dials says
+put it, and nothing you hear jumps. Then the measurement takes over. While it
+waits for you, the line over the dials says
 *heard: the controls turn after you let go* while your hand is on the XY pad,
 also on a sound that opened on a guess, whose guessed controls play on
 meanwhile. With nothing held (you have let go, or turned a control with the
@@ -366,7 +365,7 @@ same name moves different knobs on different patches.
 Point at a control and a small **?** appears beside it. Press it, or press
 <kbd>?</kbd> while the pointer is over the control or it has focus, or hold it
 on a touch screen (a ring fills under your finger, then it opens). An answer
-opens beside the control: **BRIGHT · WHAT IT DOES**, a figure, and a sentence.
+opens beside the control: **Bright · WHAT IT DOES**, a figure, and a sentence.
 
 The figure is the sound in your hands rendered twice, once with the control
 at its center and once turned, and each render measured the way the model
@@ -377,11 +376,11 @@ control listens to:
 
 | Control | The figure |
 |---|---|
-| **BRIGHT**, **BODY**, **WARMTH**, **AIR** | The sound's [face](../faces.md), low at the base (its spectrum stood up while your bank holds under four faces), beside how much each band rose or fell (±24 dB), with a dotted line at what the control listens to: the center for BRIGHT, where the top rolls off for AIR, 250 Hz for the weight |
-| **SNAP**, **ROUND** | The first note's first 400 ms, with a tick where each reaches 90% of its peak |
-| **SPACE**, **DISTANCE**, **HAZE**, **PUNCH**, **THUMP**, **HEFT** | The phrase's level over its five seconds, with the notes above it; for the space controls, the last 300 ms shaded |
-| **MOTION**, **THROB**, **SWAY** | The held note's brightness or its level over time, whichever the turn moved more, running at its own pace |
-| **GRIT**, **BITE**, **LO-FI** | The held note's harmonics, up to 4 kHz, and what lies between them |
+| **Bright**, **Body**, **Warmth**, **Air** | The sound's [face](../faces.md), low at the base (its spectrum stood up while your bank holds under four faces), beside how much each band rose or fell (±24 dB), with a dotted line at what the control listens to: the center for Bright, where the top rolls off for Air, 250 Hz for the weight |
+| **Snap**, **Round** | The first note's first 400 ms, with a tick where each reaches 90% of its peak |
+| **Space**, **Distance**, **Haze**, **Punch**, **Thump**, **Heft** | The phrase's level over its five seconds, with the notes above it; for the space controls, the last 300 ms shaded |
+| **Motion**, **Throb**, **Sway** | The held note's brightness or its level over time, whichever the turn moved more, running at its own pace |
+| **Grit**, **Bite**, **Lo-fi** | The held note's harmonics, up to 4 kHz, and what lies between them |
 
 The sentence says the measurement before and after, in its own unit, then
 what the control turns on this sound: *Turned to bright, its center moves
@@ -390,7 +389,7 @@ turns says so, and gives the measurement as it stands. While the two renders
 are made (about half a second), the figure reads *measuring…*; one you have
 asked about before opens at once.
 
-The figure draws itself in, band by band or along time, and holds; MOTION's
+The figure draws itself in, band by band or along time, and holds; Motion's
 keeps running while it is open. Click it to draw it again. Under reduced
 motion it is drawn whole at once.
 
@@ -406,13 +405,13 @@ is open, after a click on one of its buttons too, and <kbd>?</kbd>
 answers for the control under the pointer, or one you reached with the
 keyboard; a control you just turned with the mouse, once the pointer has
 left it, is not asked again, and <kbd>?</kbd> opens [⌘K’s
-list](../levels.md#k-find-anything) instead. In ⌘K, *What does BRIGHT do?*
-opens BRIGHT’s answer while BRIGHT is on the panel, and *Learn: what a filter
+list](../levels.md#k-find-anything) instead. In ⌘K, *What does Bright do?*
+opens Bright’s answer while Bright is on the panel, and *Learn: what a filter
 does* opens the lesson below from anywhere.
 
 ### Learn: what a filter does
 
-BRIGHT's answer has a **LEARN: WHAT A FILTER DOES** button, a lesson of about
+Bright's answer has a **LEARN: WHAT A FILTER DOES** button, a lesson of about
 a minute that uses the sound in your hands as its example. It has three steps;
 <kbd>Enter</kbd> or **NEXT** moves on, and <kbd>Space</kbd> plays the step's
 sound wherever focus is in the lesson (NEXT and DONE take <kbd>Enter</kbd>).
@@ -450,7 +449,7 @@ sound wherever focus is in the lesson (NEXT and DONE take <kbd>Enter</kbd>).
    lesson says that too, draws no curve for it, and plays nothing under
    **THROUGH IT**; another cutoff may. If the sound itself doesn't render,
    the lesson says why and has nothing to play.
-3. **What to remember.** What a lowpass does, and what BRIGHT turns on this
+3. **What to remember.** What a lowpass does, and what Bright turns on this
    sound: a filter's cutoff on some sounds, other knobs on others.
 
 The filter is only the lesson's. **DONE** (or <kbd>Esc</kbd>) leaves the
@@ -474,20 +473,14 @@ hear while dragging: a guess, dashed.
 
 Sometimes a control can only go one way. A sound with no movement at all
 can’t be made stiller, and the knobs that would try may do something else. On
-First Bass, turning MOTION down made the sound very slightly more restless:
+First Bass, turning Motion down made the sound very slightly more restless:
 the opposite of its name.
 
 So each half of each control is checked on real renders before it is offered,
 and a half that didn’t move the sound the way its word says is closed. The
 ring is solid on the side you can turn toward and dotted on the other, with a
-stop at the top. The control won’t go past the center on the closed side, and
-the word under it says which way it turns:
-
-```text
-toward restless
-```
-
-Its tooltip, which a screen reader reads too, says it in full (*It only turns
+stop at the top. The control won’t go past the center on the closed side. Its
+tooltip, which a screen reader reads too, says so in words (*It only turns
 toward restless on this patch*).
 
 That is a statement about the control, not about where the sound sits. The
@@ -498,9 +491,8 @@ amber dot can sit anywhere.
 A control drawn in amber with a dashed ring is a **search control**: this
 patch’s knobs can’t make that change. A patch with no drive can’t get rougher
 by turning a filter, and one with no delay or reverb can’t get much farther
-away. Over the preset library, GRIT and SPACE are search controls on most
-sounds for that reason. The word under a search control is *ask for it*, in
-amber.
+away. Over the preset library, Grit and Space are search controls on most
+sounds for that reason.
 
 1. Turn it past the amber notch, three tenths of the way to either end. The
    line above the dials reads *turn further to ask* short of the notch, then *let go
@@ -514,15 +506,15 @@ happens.
 
 | Control | What it gets |
 |---|---|
-| **BRIGHT**, **BODY** | A tone EQ at the end of the chain, before any reverb, chorus, phaser, or flanger. It starts flat, so the sound doesn’t change until you turn it |
-| **SPACE**, turned up | A longer amp release (about 250 ms), because every effect sits before the amp envelope, and a reverb’s tail is cut at note-off |
+| **Bright**, **Body** | A tone EQ at the end of the chain, before any reverb, chorus, phaser, or flanger. It starts flat, so the sound doesn’t change until you turn it |
+| **Space**, turned up | A longer amp release (about 250 ms), because every effect sits before the amp envelope, and a reverb’s tail is cut at note-off |
 
 The toast says *Bright: giving it a tone EQ to turn…*. The change goes onto
 the sound as one undo step, and the patch is measured again. The control is
 set to where your hand left it, and the toast then names the knobs it turns.
 Each control gets this once per sound, never twice.
 
-**Otherwise** (SNAP, MOTION, GRIT, SPACE turned down, or a change that still
+**Otherwise** (Snap, Motion, Grit, Space turned down, or a change that still
 didn’t reach it), no knob moves. An **offer** is grown from the sound,
 **aimed the way you turned**, and arrives beside it. The toast says so (*No knobs here make it
 rough, so a grittier offer is growing.*), and the main button says *Growing…*.
@@ -544,11 +536,11 @@ the patch lacked. If the first walk hasn’t moved that way, it keeps walking
 from where it stopped, up to three walks. That is why an aimed offer can take
 longer than one from the Offer pad.
 
-GRIT gets no added module because of what it measures: noisiness. A drive adds
+Grit gets no added module because of what it measures: noisiness. A drive adds
 harmonics, which read as brighter, and a bitcrusher is transparent only at 16
 bits, where turning it changes nothing measurable.
 
-Over sixteen presets, GRIT turned up came out grittier in about two offers of
+Over sixteen presets, Grit turned up came out grittier in about two offers of
 three before any picks, and in about half once the model had learned a taste
 that dislikes noise. An offer from the Offer pad did one time in seven or
 fewer. It can’t go where there is nowhere to go: a sound with no noise can’t
@@ -561,9 +553,9 @@ Hold <kbd>⌥</kbd> (Alt off Apple platforms), or on a touch screen press and
 hold **MODEL** in the header (on a phone held upright, or a small one on its side, tap **⋯**, then **The
 model view**), and each control shows which way your taste leans along it,
 from the sound in your hands. An amber arc runs from 12 o’clock toward the end
-it leans to, just outside the ring, and the line under the control says it in
-the model’s words (on two lines where one won’t hold them, so that none runs
-into the next):
+it leans to, just outside the ring, and a line under the name says it in the
+model’s words (without *it leans* where the dials stand closest, on a small
+phone):
 
 ```text
 it leans brighter
@@ -579,8 +571,7 @@ fitted anything there is no lean, and nothing is drawn.
 
 A lean is about your taste, not the knobs. An amber, dashed search control
 has one too: its knobs can’t move the sound that way, but your taste may
-still lean there. Let go of <kbd>⌥</kbd> and the lines under the controls are
-back. The lean is asked for as the view comes up, and again when the sound in
+still lean there. Let go of <kbd>⌥</kbd> and the arcs and the lines go. The lean is asked for as the view comes up, and again when the sound in
 your hands changes (for a sound with AUDIO IN, a new
 [clip](../playing-through.md#the-clip-what-the-model-hears) of an input it
 reads too) or the model learns from a pick or fits again. Open a taste file
@@ -634,7 +625,7 @@ It all scrolls as one. Once you have scrolled down to the knobs, they stay where
 they are as you go from control to control, however long the words above them.
 
 Last, the rest of this page in short: the amber dot, half-closed controls,
-search controls, and WANDER.
+search controls, and Wander.
 
 ## Opening the circuit
 
@@ -655,8 +646,8 @@ that moment, Perform plays from it, and Back glides home to it.
 **XY pad**, in **⋯**, puts two named controls under one finger: a pad
 in a frame of its own, with the face dimmed behind it, the axis drop-downs
 over its top and each control’s end words at its edges. **×**, or
-<kbd>Esc</kbd>, puts the face back. It starts as BRIGHT across and
-MOTION up, and either axis can be any control on the panel.
+<kbd>Esc</kbd>, puts the face back. It starts as Bright across and
+Motion up, and either axis can be any control on the panel.
 
 1. Choose an axis from its drop-down. The note keys play straight away after,
    so a note letter can’t change the axis.
@@ -664,7 +655,7 @@ MOTION up, and either axis can be any control on the panel.
 3. With the pad focused, use the arrow keys. Hold <kbd>Shift</kbd> for fine
    steps.
 
-The pad follows the controls, so turning BRIGHT on its dial moves the dot
+The pad follows the controls, so turning Bright on its dial moves the dot
 too. Only an axis whose control reaches the sound moves. A search control’s
 end words are struck through, and an axis not measured yet is dimmed, with
 *listening to this sound…*. The pad has no “turn to ask” gesture; use the dial
@@ -738,7 +729,7 @@ you play. Once the sound has kept up for a while, the offer plays along again.
 
 ## Wander
 
-WANDER sets how alive the sound is on its own. It is one dial with four
+Wander sets how alive the sound is on its own. It is one dial with four
 zones, left to right:
 
 | Zone | What happens |
@@ -749,21 +740,22 @@ zones, left to right:
 | **roam** | The same, with longer walks and so bigger moves: one every 12 to 7 seconds, gliding in three to two |
 
 Three short ticks outside the ring mark where *ideas*, *drift*, and *roam*
-begin. Let go of WANDER in a new zone, and it answers in a second and a half;
+begin. Let go of Wander in a new zone, and it answers in a second and a half;
 the zone’s pace sets the moves after that.
 
-The word under WANDER is the zone it is in: *still*, *ideas*, *drift* or
-*roam*, or *frozen* while it is frozen. A thin amber arc inside the ring fills
-toward the next move. Its tooltip, its value for a screen reader and, while you
-hold it, the line above the dials say what it is doing:
+While you hold Wander, the line above the dials says the zone it is in, and so
+do its tooltip and its value for a screen reader at any time. A thin amber arc
+inside the ring fills toward the next move. With the zone comes what it is
+doing:
 
-- *drift · next in 9 s* while it waits for its next move;
-- *drift · walking…* while the walk looks for the next setting;
-- *drift · gliding* while the knobs glide;
-- *ideas · one on offer* while there is one;
-- *paused 3 s* while your hands are on other controls;
-- *frozen* while it is frozen;
-- *nothing better nearby* when the walk finds nothing it prefers, and stays.
+- *drift, next in 9 s* while it waits for its next move;
+- *drift, walking…* while the walk looks for the next setting;
+- *drift, gliding* while the knobs glide;
+- *ideas, one on offer* while there is one;
+- *drift, paused 3 s* while your hands are on other controls;
+- *drift, frozen* while it is frozen;
+- *drift, nothing better nearby* when the walk finds nothing it prefers, and
+  stays.
 
 Wander runs only while Perform is on screen. While the sound is running
 short on a slower computer ([your sound and the offer](#your-sound-and-the-offer)), a walk
@@ -778,13 +770,13 @@ an offer, and becomes your sound only if you take it.
 **Hands on, it waits.** Touching any other control or pad, or moving one from
 MIDI, pauses Wander for three and a half seconds, and its tooltip counts them
 down. A touch mid-glide stops the glide where it is, and the sound stays
-there. Turning WANDER itself is not a touch: it waits while you turn it, and
+there. Turning Wander itself is not a touch: it waits while you turn it, and
 answers once you let go.
 
-**Tap to freeze.** A short tap on WANDER stops it where it is: its ring
-lights, and the word under it reads *frozen*. Tap again to release it. With WANDER
+**Tap to freeze.** A short tap on Wander stops it where it is: two bars take
+the place of its pointer, and its ring lights. Tap again to release it. With Wander
 focused, <kbd>Enter</kbd> does the same. Freeze has no key of its own.
-Turning WANDER down to *ideas* or *still* stops a glide where it is too.
+Turning Wander down to *ideas* or *still* stops a glide where it is too.
 
 ## The pads
 
@@ -891,7 +883,7 @@ offer*, and once the sound has moved *Keep: make the sound home*
 (<kbd>⇧⌫</kbd>); *Freeze Wander*, the five rows of [**⋯**](#more-in-perform)
 in its order (*Share this sound as a picture*, *XY pad: two controls under one
 finger*, *Arrange your controls*, *How it works*, *Stage mode*, <kbd>⇧F</kbd>),
-and *What does BRIGHT do?* while BRIGHT is on the panel.
+and *What does Bright do?* while Bright is on the panel.
 
 ## Before you have taught it anything
 
@@ -905,7 +897,7 @@ drift · gliding · no taste yet
 grown before it has learned your taste
 ```
 
-The first is in WANDER’s tooltip, and in the line above the dials while you
+The first is in Wander’s tooltip, and in the line above the dials while you
 hold it; the second is the offer’s words, under its face. Once the model has
 been fitted, the first loses *· no taste yet*, and the second reads *grown
 toward your taste*.
@@ -948,15 +940,15 @@ less reliable than dealt ones, that is where it will show.
 Plug in a controller and turn its first eight knobs: they take the first eight
 of Perform’s slots, in the order you turn them: the panel’s controls in its
 order, then the switch to the offer, which the MIDI panel calls *Blend*, and
-WANDER. A slot is a place in that order, so after you
-rearrange the panel the same knob turns whatever is in its place now. Channel pressure brightens, and the mod wheel drives MOTION,
+Wander. A slot is a place in that order, so after you
+rearrange the panel the same knob turns whatever is in its place now. Channel pressure brightens, and the mod wheel drives Motion,
 wherever they sit on the panel; while one is off it, its source adds
 nothing. [MIDI](../keyboard.md#midi) has the whole map, including
 learn, endless encoders, and soft takeover.
 
 ## What to try next
 
-- Turn WANDER into *ideas*, and let the offers come to you.
+- Turn Wander into *ideas*, and let the offers come to you.
 - Turn an amber control past its notch, and hear what is offered.
 - Hold <kbd>⌥</kbd>, and see which way your taste leans along each control.
 - Open the sound in [Patch](./play.md), and watch the amber pointers move as
