@@ -34,6 +34,12 @@ concurrency:
   group: ci-health
   cancel-in-progress: false
 
+env:
+  # A fetch that stalls gives up after 30 s, and the checkout tries again
+  # (scripts/test_ci_fetch.py).
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 30
+
 jobs:
   # Read-only: GETs from the Actions and pull request APIs, the PRs'
   # comments included (an issues endpoint, so `issues: read`).
