@@ -3,7 +3,7 @@
 - **A measurement Perform asks for before the engine has started is let
   go.** The engine answers anything that reaches it while it is still
   starting by saying it isn't ready, and Perform never heard that answer:
-  had it asked then, its status line would have said *listening to this
+  had it asked then, it would have said *listening to this
   sound…* (or *re-checking*) for good. Now it says *couldn’t measure this
   patch* (or *couldn’t re-check this patch*), as it does when the engine
   fails a measurement, and anything else Perform asked then is let go the

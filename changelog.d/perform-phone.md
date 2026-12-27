@@ -1,43 +1,30 @@
-### Fixed: Perform on a phone keeps its well, and its controls hold still
+### Fixed: Perform on a phone keeps the sound's face, and its controls hold still
 
-- **On a small phone the sound's face is back, and what to do stays.** At
-  375 × 667 (an iPhone SE) the well holding the sound's face shrank to a
-  strip two pixels tall once a preset opened. A phone held upright shorter than 760 pixels now
-  gives the well the room of the sound's blurb (not shown on that phone),
-  and sets the dials a little smaller. From 600 pixels tall it keeps the line over the controls
-  (*turn an amber one to ask for it*). The well keeps what is left: at 375 × 667, 188 pixels with the
-  first steps' pill up, a face 118 pixels tall, and 244 once the pill has
-  gone, a face of 162.
+- **On a small phone the sound's face is back.** At 375 × 667 (an iPhone SE)
+  the face shrank to a strip two pixels tall once a preset opened. It has the
+  room the rest leaves now, on every phone.
 - **Perform holds together inside a browser's bars.** Safari leaves an
   iPhone SE 547 of its 667 pixels, and a phone on its side about 330. On the
-  SE the well was a strip 12 pixels tall and the first steps' pill stood over
+  SE the sound's face had 12 pixels and the first steps' pill stood over
   **WANDER**, **OFFER** and **PASS**; on its side, with the keys up, the pads
-  were under the keys. Held upright under 640 pixels tall, what doesn't fit
-  now scrolls, and the pads stay at the foot of the screen; under 600 the
-  well keeps 80 pixels or more, and the line over the controls
-  gives it its room. On its side the sound's face is more than
-  twice as tall at 874 × 330, because **Keep** and
-  **Back** left an empty row over the name.
-  With the keys up there, under 390 pixels tall the pill waits until the keys are down. In the model view
+  were under the keys. All of it is on the screen now, and where a smaller one
+  is too short for it, it scrolls, with the pads at the foot.
+  With a small phone's keys up the pill waits until they are down. In the model view
   *it leans more restless?* no longer runs into the control beside it. And
   the receipt of a pick, which stood over the controls at most of these
-  sizes, stands clear of them all while the sound's face is in the well.
+  sizes, stands clear of them all.
 - **The pads are one height.** **OFFER** carried a hint inside it, on
   two to four lines, so it stood twice the height of the others; at 1440 pixels
   **TAKE**'s key sat under its name while **OFFER**'s sat beside it. Every pad is now one
   line, its name and its key, the same height.
 - **An offer's words are never under a control, and an offer doesn't shrink your
   sound's face.** In a short well its label rose under two buttons,
-  and its words ran down under the slider at the well's foot. On a phone what moves
-  you between the two now has a row of its own at the well's foot: when an
-  offer lands, your sound's face makes room beside it and keeps its height.
-  Its words end above it. On a laptop or a tablet, where its column
-  is narrow, what changed is one line and where it grew from and how to
-  hear it are a size smaller, the two faces standing a little higher to
-  leave them room; on a tablet held upright, or a small one on its side,
-  they run left under your sound's floor. On a phone it shows only what
-  changed, and not even that in a well under 110 pixels tall; a screen reader
-  still reads all of it, and with a mouse it is in its tooltip. An aimed
+  and its words ran down under the slider under it. When an
+  offer lands, your sound's face makes room beside it and keeps its height, and
+  the offer's words end above what moves you between the two. In a small window
+  and on a phone they are what changed, on one line, and not even that in the
+  shortest room; a screen reader still reads all of it, and with a mouse it is
+  in its tooltip. An aimed
   offer's label (*Offer · more restless*) is one line, where on a phone it took
   two, over its face.
 - **No knob's name is split.** On a phone, the line naming the knobs a control
@@ -66,14 +53,10 @@
   is numbered as the rack lays them out, left to right (*LFO 1 rate*, *LFO
   2 rate*), and has the same number in every place. The line above the dials
   leaves the module out where the knob's own name is enough (*rate*).
-- **The small trace in the well's corner** shows only while something
-  sounds: at rest its flat line read as a stray rule.
 - **Words on a narrow phone fit.** Perform's names for the controls and each one's *listening…* on a
   phone on its side (with a notch or without), which ran into the next one's (from 660 pixels wide), and Evolve's **⇄ circuit**, a pixel past
   its box at 360, are whole (narrower still, its arrow and **↓ patch**'s
-  stand over their words); *re-checking* no longer breaks at its hyphen; on a
-  phone held upright, a tablet or a desk the *vel* tick stands clear of
-  BRIGHT's dial; and Evolve's *◇ random pair · a fair test* breaks after
+  stand over their words); and Evolve's *◇ random pair · a fair test* breaks after
   its dot, never before it.
 - **The first steps' last line waits for you.** When the last of Perform's
   first steps was done somewhere else (going to **Taste**, or holding the
