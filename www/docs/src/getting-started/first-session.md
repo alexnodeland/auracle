@@ -69,8 +69,8 @@ picks. Glass Pad is in your hands.*
 Your three are **saved**, so no generation will replace them. They take 3 of
 your 10 save slots; release any of them from its row if you want the room.
 
-At the top left, over the drawing, a pill shows the first things to try in Perform,
-one step at a time: *Play a key*, then a control to turn on this sound (on a
+At the top left, over the drawing, a pill shows the first things to try in
+Perform, one step at a time: *Play a key*, then a control to turn on this sound (on a
 sound none of them reach, the pill leaves this step out, pip and all, and
 asks for it again on a sound one of them turns), then *Press Offer*, then
 *Press ⌥↑ to zoom out to Taste*, and last *Hold ⌥ to see what the model

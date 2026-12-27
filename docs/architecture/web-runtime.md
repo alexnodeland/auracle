@@ -1241,18 +1241,20 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   (`EDGE_CUT`, `.cut-l`, `.cut-r`), so no name runs under it.
 - **First steps** are per level (guide.js `levels`, `setLevel` from
   `levelChanged`): PERFORM's stand at the top left of its drawing, over it, and
-  take no room, PATCH's at the bottom left in a row it leaves for them. So is ×: `auracle-guide` keeps `closed` as the levels
-  closed (an old `closed: true` reads as PERFORM's). A level's closing line
-  is said once: `ended` keeps the levels that said it, beside `closed`, from
-  when it is on the screen. `done` looks at every level the step belongs to,
-  whichever is up: a level whose last step it is has its line `owed`, kept in
-  the same record, and the pill says it once it is on the screen at that
-  level. It is not with another level up, where PERFORM has no drawing for it
-  to stand on (the XY pad or How it works open, `#view-perform[data-well]`; a
-  phone on its side with the keys up) or hardly any (one under 600 px tall
-  held upright with them up), clipped to a pixel there and only read, or behind
-  the boot veil (`up`), where a reload puts it. × drops what is owed with the steps, and the line goes with its level
-  when that is left.
+  take no room, PATCH's at the bottom left in a row it leaves for them. So is
+  ×: `auracle-guide` keeps `closed` as the levels closed (an old `closed: true`
+  reads as PERFORM's). A level's closing line is said once: `ended` keeps the
+  levels that said it, beside `closed`, from when it is on the screen. `done`
+  looks at every level the step belongs to, whichever is up: a level whose last
+  step it is has its line `owed`, kept in the same record, and the pill says it
+  once it is on the screen at that level. It is not with another level up, where
+  PERFORM has no drawing for it to stand on (the XY pad or How it works open,
+  `#view-perform[data-well]`; a phone on its side with the keys up) or hardly
+  any (one under 600 px tall held upright with them up), or while Arrange is
+  open (`[data-arrange]`: its sheet comes up over it on a small phone on its
+  side), clipped to a pixel there and only read, or behind the boot veil (`up`),
+  where a reload puts it. × drops what is owed with the steps, and the line goes
+  with its level when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
   (`auracle-bench-tour`) counts the last three done and a sound already

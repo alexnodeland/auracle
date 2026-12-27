@@ -32,8 +32,8 @@ along the bar (<kbd>⌥→</kbd>) to Evolve.
    its own.
 
 Until you have done five first steps once, a pill at the top left, over the
-sound’s drawing, shows them one at a time, with a pip for each, and ticks each off as you do it: the
-first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
+sound’s drawing, shows them one at a time, with a pip for each, and ticks each
+off as you do it: the first three above, then zoom out to [Taste](./taste.md) (<kbd>⌥↑</kbd>, or a
 pinch on a touch screen), and hold <kbd>⌥</kbd> (**MODEL** on a touch screen,
 or on a phone held upright **The model view** in **⋯**) to see what the model
 believes. Its second step names a control that turns on this sound (*Turn
@@ -48,9 +48,10 @@ showing. The pill steps aside for the model view’s tag, while the tag says
 what the model believes and the line over the dials says what a dial in your
 hand moves (or has no room for it, or is scrolled out of sight in a low
 window), unless the pill is saying its last line. It waits, out of sight, while
-there is no drawing for it to stand on or hardly any: with [the XY
-pad](#the-xy-pad) or [How it works](#how-it-works) open, and with the keys up on
-a phone on its side, or on one held upright under 600 pixels tall.
+[the XY pad](#the-xy-pad), [How it works](#how-it-works) or *Arrange your
+controls* is open, and where the keys are up and leave the drawing no room or
+hardly any: on a phone on its side, or on one held upright under 600 pixels
+tall.
 
 ## What you see
 
@@ -58,9 +59,9 @@ Your sound's drawing, a line, the dials, and one row of buttons. The header
 names the sound. On a phone held upright and on a tablet they stand one under
 the other; in a wide window, and on a phone on its side, the drawing is on the
 left and what you turn on the right. The drawing is as large as there is room
-for, and in a larger window the dials grow with it. The dials are four across, with Wander the
-last of them, or five across, a little smaller, with eight controls on the
-panel. What you reach for less often is in [**⋯**](#more-in-perform), as on
+for, and in a larger window the dials grow with it. The dials are four across,
+with Wander the last of them, or five across, a little smaller, with eight
+controls on the panel. What you reach for less often is in [**⋯**](#more-in-perform), as on
 every screen.
 
 Nothing moves as you hold a dial, as **Back** and **Keep** appear, as an offer
@@ -84,8 +85,8 @@ it, for the pad is given room to play in.
 
 <img src="../img/perform.webp" alt="Perform: on the left the sound's family and name, large, and a well holding its face, with the offer's amber face beside it; on the right CONTROLS with six round controls in two rows, the knobs they turn, and the pads Wander, Next, Peek, Take and Pass." loading="eager" width="1440" height="900">
 
-- **Your sound.** Its [face](../faces.md), large, as stage mode draws it. The face is the sound as it was last rendered, so
-  turning a control doesn’t change it; keeping or taking does. While you play,
+- **Your sound.** Its [face](../faces.md), large, as stage mode draws it. The
+  face is the sound as it was last rendered, so turning a control doesn’t change it; keeping or taking does. While you play,
   what you hear is drawn over it, and fades when the sound stops ([while you
   play it](../faces.md#while-you-play-it)). Click it to play the phrase, as
   <kbd>Space</kbd> does. While there is an offer, its face stands beside it

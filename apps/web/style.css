@@ -6331,7 +6331,7 @@ g.performed .knob-value { fill: var(--phos-b); }
 /* ---------- the guide pill (guide.js) ----------
    The first-visit steps, one at a time: pips, the step, ×. Bottom left of the
    stage on PATCH; on PERFORM at the top of the sound's drawing, at its left,
-   where it lies over nothing you press and takes room from nothing. */
+   where it lies over no button and takes room from nothing. */
 .guide { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 6; max-width: calc(50% - var(--s5)); }
 .guide.hidden, body:not([data-level="perform"]):not([data-level="patch"]) .guide { display: none; }
 body[data-level="perform"] .guide { top: var(--s2); bottom: auto; left: var(--edge); }
@@ -6343,12 +6343,13 @@ body[data-level="perform"] .guide { top: var(--s2); bottom: auto; left: var(--ed
    restyled more of the page, and slower (#513). */
 body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { bottom: calc(var(--s7) + var(--s2)); padding-bottom: 0; }
 /* The pill waits, the drawing away: with the keys up on a phone on its side, and
-   where the XY pad or How it works has its place; and with them up on a small
-   phone held upright, whose drawing is hardly taller than the pill. Off the
+   where the XY pad or How it works has its place; with them up on a small phone
+   held upright, whose drawing is hardly taller than the pill; and while Arrange
+   is open, whose sheet comes up over it on a small phone on its side. Off the
    screen, not out of the page: its step is still a status, so a screen reader
    hears one that comes up then. */
-#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
-#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide button { visibility: hidden; }
+#view-perform:is([data-well="xy"], [data-well="how"], [data-arrange]) ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+#view-perform:is([data-well="xy"], [data-well="how"], [data-arrange]) ~ .guide button { visibility: hidden; }
 @media (max-width: 999px) and (min-height: 501px) and (max-height: 599px), (max-height: 500px) and (max-width: 999px) {
   body.keys-open[data-level="perform"] .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
   body.keys-open[data-level="perform"] .guide button { visibility: hidden; }

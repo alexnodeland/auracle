@@ -129,9 +129,9 @@ export function createModelTag(host) {
 
   /** The lines the tag may take now, the one the player needs least first:
    *  none where PATCH's belief line speaks, not PERFORM's while a dial is in
-   *  the hand, and not the first steps' pill
-   *  while it says its closing line, which is said once ever and is up seven
-   *  seconds: holding MODEL, the last step, brings it up with the view. */
+   *  the hand, and not the first steps' pill while it says its closing line,
+   *  which is said once ever and is up seven seconds: holding MODEL, the last
+   *  step, brings it up with the view. */
   function tagLines() {
     const shown = (el) => !!el && el.getClientRects().length > 0;
     if (host.level() === "patch" && shown($("belief")) && $("belief").textContent.trim()) return [];

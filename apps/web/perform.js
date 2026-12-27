@@ -3490,6 +3490,7 @@ export function createPerform(host) {
   function openPalette() {
     if (!pal.contains(document.activeElement)) palFrom = document.activeElement;
     pal.classList.remove("hidden");
+    root.dataset.arrange = ""; // the first steps' pill waits (style.css)
     renderPalette();
     placePalette();
     giveKeys(pal.querySelector(".pp-x"), palFrom);
@@ -3498,6 +3499,7 @@ export function createPerform(host) {
     if (!palOpen()) return;
     if (back && pal.contains(document.activeElement)) giveBack(palFrom);
     pal.classList.add("hidden");
+    delete root.dataset.arrange;
   }
   // One sheet at a time: on a phone it stands where the header's do.
   onSheet((sheet) => sheet && closePalette(false));
