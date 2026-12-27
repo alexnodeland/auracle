@@ -1287,8 +1287,13 @@ class App {
     });
     await expect.poll(() => this.audioIs()).toBe("suspended");
   }
-  audioPeak() {
-    return this.page.evaluate(() => window.__peak);
+  /** `again`: and listen anew from here. */
+  audioPeak({ again = false } = {}) {
+    return this.page.evaluate((anew) => {
+      const peak = window.__peak;
+      if (anew) window.__peak = 0;
+      return peak;
+    }, again);
   }
 
   /** The audio stopped as a phone stops it, which Playwright cannot make: the

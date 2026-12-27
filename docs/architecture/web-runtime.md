@@ -2892,8 +2892,10 @@ asks, 250 ms later, whether the clock of audio that ran has moved, and restarts
 it if not; a start on its way has 1.5 s, and is given up at the next press after
 that. The audio runs when its clock moves, which is a little after the state
 says "running". A key struck before then is let go only once it has sounded
-(`firstTap`), since its press and release would otherwise reach the voices
-before their first quantum. On a phone the page's audio session says "playback",
+(`heard`), since its press and release would otherwise reach the voices
+before their first quantum; and every key sounds for at least 60 ms, a quick
+tap's length, since a page that was busy gets a tap's press and lift together
+and a gate that closes in the quantum it opened in is silent (#863). On a phone the page's audio session says "playback",
 which the silent switch leaves alone, and "play-and-record" while AUDIO IN has an
 input open or asks for one (#860).
 

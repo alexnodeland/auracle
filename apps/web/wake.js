@@ -22,7 +22,12 @@
 // - **The first tap.** What wakes the audio is the finger's lift, and the audio
 //   takes about 90 ms more: the tapped key was already let go, and its press and
 //   its release reached the voices together. So a key struck before the audio
-//   runs is let go once it has been heard (`firstTap`).
+//   runs is let go once it has been heard (`heard`).
+//
+// And one that no browser is to blame for (#863): a page that was busy for a
+// moment gets a tap's press and its lift together, and a key let go in the block
+// of audio that it was struck in is silent. `heard` keeps each key down for as
+// long as a quick tap.
 //
 // The audio runs when its clock moves, not when its state says so: the state
 // comes first. tests/wake.test.mjs has the rules, on a context and a clock made
@@ -37,6 +42,10 @@ export const START_MS = 1500;
 export const LOOK_MS = 20;
 /** How long a stop may take before the start is asked for all the same. */
 export const STOP_MS = 120;
+/** The least that a key sounds: a quick tap's length. At 60 ms nearly every
+ *  sound is as loud as held for longer; let go in the same block, none is
+ *  heard. */
+export const QUICK_MS = 60;
 /** A key that woke the audio sounds for as long as it was held, between
  *  these. */
 export const TAP_MS = { least: 150, most: 600 };
@@ -157,31 +166,34 @@ export function createWake({ make, nav = navigator, doc = document, win = window
     if (left) seen();
   });
 
-  /** The live voices, with a key that woke the audio let go once heard. */
-  function firstTap(live) {
+  /** The live voices, with a key let go no sooner than it was heard. */
+  function heard(live) {
     const { noteOn, noteOff, allOff } = live;
-    const struck = new Map(); // note → when, for one struck before the audio ran
+    const struck = new Map(); // note → when, and whether the audio ran then
     const ringing = new Map(); // note → the mark of its late release
     live.noteOn = (note, vel) => {
-      ringing.delete(note);
+      if (ringing.delete(note)) noteOff(note);
       // A finger that slides along the keys before the audio runs plays the key
       // it is on, not all it went over.
       if (!runs()) for (const [n] of ringing) if (ringing.delete(n)) noteOff(n);
-      if (runs()) struck.delete(note);
-      else struck.set(note, now());
+      struck.set(note, { at: now(), ran: runs() });
       noteOn(note, vel);
     };
     live.noteOff = (note) => {
-      const at = struck.get(note);
+      const key = struck.get(note);
       struck.delete(note);
-      if (at == null) return noteOff(note);
+      if (!key) return noteOff(note);
       const up = now();
-      const length = Math.min(TAP_MS.most, Math.max(TAP_MS.least, up - at));
+      const length = Math.min(TAP_MS.most, Math.max(TAP_MS.least, up - key.at));
+      const left = () => {
+        if (key.ran) return key.at + QUICK_MS - now();
+        return runs() ? ranFrom + length - now() : now() - up < START_MS ? LOOK_MS : 0;
+      };
       const mine = {};
       ringing.set(note, mine);
       (function release() {
         if (ringing.get(note) !== mine) return; // struck again, or all let go
-        const wait = runs() ? ranFrom + length - now() : now() - up < START_MS ? LOOK_MS : 0;
+        const wait = left();
         if (wait > 0) return later(release, wait);
         ringing.delete(note);
         noteOff(note);
@@ -195,5 +207,5 @@ export function createWake({ make, nav = navigator, doc = document, win = window
     return live;
   }
 
-  return { ctx, wake, listening, firstTap };
+  return { ctx, wake, listening, heard };
 }
