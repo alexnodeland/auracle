@@ -10350,16 +10350,16 @@ function saveCursorRow() {
   return true;
 }
 
-// What a digit rates. The keyboard cursor if there is one; otherwise the
-// patch on the bench, which is the row the app is already drawing as `live`
-// and the only other row the user can be said to have chosen. Never an index
-// — the old fallback was `bankRows[0]`, so a second rating after the
-// highlight was lost silently landed on whatever happened to be at the top of
-// the list and taught the model a preference nobody expressed.
+// What a digit rates. The keyboard cursor if there is one; otherwise the sound
+// on its way to the bench (the one on screen, as `stepBank` has it) or the one
+// there, which is the only other row the user can be said to have chosen.
+// Never an index: the old fallback was `bankRows[0]`, so a second rating after
+// the highlight was lost silently landed on whatever happened to be at the top
+// of the list and taught the model a preference nobody expressed.
 function rateTargetId() {
   if (kbdRowId != null && bankRows.some((r) => r.id === kbdRowId)) return kbdRowId;
-  if (wb.subjectId != null && bankRows.some((r) => r.id === wb.subjectId)) return wb.subjectId;
-  return null;
+  const on = benchPending ?? wb.subjectId;
+  return bankRows.some((r) => r.id === on) ? on : null;
 }
 
 function rateRow(rating, explicitId) {

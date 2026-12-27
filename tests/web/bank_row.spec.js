@@ -4,8 +4,9 @@
 // rest, when they can't be pressed either. Cut can then be pressed. Its
 // reveal rules once lost to the rule that hides it (CSS specificity), so the
 // control could never appear. ★ folds the five stars out in the actions'
-// place, and a star rates. And m in the list saves the row under the cursor
-// once a press, held or not.
+// place, and a star rates. m in the list saves the row under the cursor once
+// a press, held or not; and with no cursor, m and a digit mean the sound on its
+// way to the bench, not nothing.
 const { test, expect, goLevel, bankTab } = require("./fixtures");
 
 test("a bank row's cut appears on hover and can be pressed", async ({ page, app }) => {
@@ -255,3 +256,19 @@ for (const [width, height] of [[1000, 800], [1440, 900]]) {
     });
   });
 }
+
+test("m saves and a digit rates the sound on its way to the bench", async ({ page, app }) => {
+  // The first sound is asked for as the pool lands, and stands on screen: here
+  // the engine never gets to open it.
+  await app.holdRequests("edit_begin");
+  await app.boot();
+  const row = page.locator("#bank-list .bank-item.opening");
+  await app.engine((timeout) => expect(row).toHaveCount(1, { timeout }));
+  const r = page.locator(`#bank-list .bank-item[data-id="${await row.getAttribute("data-id")}"]`);
+  await page.keyboard.press("m");
+  await expect(r).toHaveClass(/\bsaved\b/);
+  await expect(page.locator('.btab .bt-n[data-n="saved"]')).toHaveText("1");
+  await page.keyboard.press("3");
+  await expect(r.locator(".star.lit")).toHaveCount(3);
+  await expect(r).toHaveClass(/\bopening\b/);
+});
