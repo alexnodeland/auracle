@@ -363,7 +363,8 @@ test.describe("an offer, and its words", () => {
 
   /** What is out of place in How it works: its first row and the × on one line,
    *  everything in it from one left edge, the controls' names on one line clear
-   *  of the ×, no drawing behind it, and the switch under it, a gap away. */
+   *  of the ×, no drawing behind it, and its foot under its last words, or a gap
+   *  over the switch where they are longer. */
   const HOW_LAID = () => {
     const q = (s) => document.querySelector(`#view-perform ${s}`), box = (e) => e.getBoundingClientRect(), wrong = [];
     const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
@@ -375,8 +376,9 @@ test.describe("an offer, and its words", () => {
     if (new Set(tabs.map((t) => Math.round(box(t).top))).size > 1) wrong.push("the names take two lines");
     if (words(tabs.at(-1)).right > box(close).left) wrong.push("the last name is under the ×");
     if (getComputedStyle(q(".pf-faces")).opacity !== "0") wrong.push("the drawing shows through");
-    const gap = box(q(".blend")).top - box(pane).bottom;
-    if (gap < 7 || gap > 9) wrong.push(`${gap.toFixed(1)} px over the switch`);
+    const gap = box(q(".blend")).top - box(pane).bottom, under = box(pane).bottom - box(q(".pf-how-more")).bottom;
+    if (gap < 7) wrong.push(`${gap.toFixed(1)} px over the switch`);
+    if (gap > 9 && (under > 16 || under < 0)) wrong.push(`${under.toFixed(1)} px under its last words, ${gap.toFixed(1)} over the switch`);
     return wrong;
   };
 
@@ -415,6 +417,15 @@ test.describe("an offer, and its words", () => {
     await page.keyboard.press("n"); // passed on, and the next one growing
     await expect(offer).toBeEmpty();
     expect(await moved(), "it went, px").toBeLessThan(1);
+    // Its foot is where the words end, and goes as far as the well's as they grow.
+    const edges = () => page.evaluate(() => [".pf-why-body", ".pf-leave", ".pf-well"].map((q) => { const r = document.querySelector(`#view-perform ${q}`).getBoundingClientRect(); return [r.top, r.bottom].map(Math.round); }));
+    const [pane, close, well] = await edges();
+    expect(well[1] - pane[1], "px of the well under it").toBeGreaterThan(60);
+    await how.getByRole("button", { name: "Show more" }).click();
+    await expect.poll(edges, "Show more pressed: its top, the × and its foot").toEqual([[pane[0], well[1]], close, well]);
+    expect(await moved(), "Show more pressed, px").toBeLessThan(1);
+    await how.getByRole("button", { name: "Show less" }).click();
+    await expect.poll(edges, "Show less pressed").toEqual([pane, close, well]);
   });
 });
 

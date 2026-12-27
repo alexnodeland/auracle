@@ -5870,14 +5870,16 @@ input[type="range"]::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) { #rack-svg .hood-pulse { animation: none; outline: 2px solid var(--phos-a); } }
 
 /* How it works: a mode of the well, in the drawing's place, with an edge of its
-   own. The × that leaves it (and leaves the XY pad: one button in one place) is
+   own round what it says: it ends where its words do, or fills the well and
+   scrolls. The × that leaves it (and leaves the XY pad: one button in one place) is
    on a line with its first row, at the right, so that everything in it starts
    at one left edge. how.js keeps what is read in its place as the words over it
    change, so the browser doesn't too. */
 .pf-why-body {
   --head: calc(var(--ctl-s) + 2 * var(--s2)); /* a finger's 44 px, and the × in its corner's middle */
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  max-height: 100%;
   z-index: 2;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -5895,7 +5897,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .pf-why-body.hidden { display: none; }
 /* …over the switch while there is one there. */
-.pf-well.offered:has(> .pf-blend-slot) .pf-why-body { bottom: calc(var(--foot) + var(--ctl) + var(--s2)); }
+.pf-well.offered:has(> .pf-blend-slot) .pf-why-body { max-height: calc(100% - var(--foot) - var(--ctl) - var(--s2)); }
 .pf-why-body b { color: var(--silk); font-weight: 600; }
 .pf-leave { position: absolute; top: var(--s2); right: var(--s2); z-index: 3; }
 .pf-well[data-mode="xy"] > .pf-leave { top: var(--s1); right: 0; }

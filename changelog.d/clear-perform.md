@@ -10,9 +10,9 @@
   what the offer changed, a row for each change, then what the control you
   touched last does to this sound, then the knobs under the hood. The rest is
   behind **Show more**, at the end (`perform_menu.spec.js`). It takes the
-  drawing’s place, where the drawing showed through the words, and uses its whole
-  width. **×** is at the right, on a line with the controls’ names, and so is
-  the XY pad’s.
+  drawing’s place, where the drawing showed through the words, uses its whole
+  width, and ends where its words do. **×** is at the right, on a line with the
+  controls’ names, and so is the XY pad’s.
 - **A frozen Wander shows two bars** where its pointer was. Tap it again to let
   it go.
 - **On a small phone with eight controls placed, the dials are larger, or the
