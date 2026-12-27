@@ -95,11 +95,12 @@ offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear
 (*40% offer*). Its
 thumb’s place and its word say the same as its color, and where motion is
 reduced it is there at once. What an offer changed, where it grew from and
-how to hear it are read with its face at every size, though a phone shows only the
-first of them, and in the shortest room none. What Perform is doing with the
+how to hear it are read with its face at every size; to the eye they are in
+**How it works**. What Perform is doing with the
 sound is a status, read once as it changes, at every size and with a phone's
 keys up: that it is opening, that it is listened to and which controls still
-are, how many of the controls reach it, or that it couldn't be measured. **XY pad** and **How it works**, in **⋯**,
+are, how many of the controls reach it, that it couldn't be measured, or what came of
+an offer you asked a control for. **XY pad** and **How it works**, in **⋯**,
 each open over the sound's face and take the focus; <kbd>Esc</kbd> or the **×** in its corner
 (*Close the XY pad*, *Close how it works*) hands it back to **⋯** where you came
 from it by a key.
