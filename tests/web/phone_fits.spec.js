@@ -45,7 +45,8 @@
 //   one row over the keybed at each size; the header's controls share one
 //   centre line (±1 px) on a phone, none overlaps another, its two sides' margins
 //   match and each square button's glyph is in its middle (±1 px); and no level leaves a
-//   band over 48 px tall with nothing in it (the guide pill counts), and
+//   band over 48 px tall with nothing in it (the guide pill counts, and the
+//   place kept on PERFORM for the switch between your sound and an offer), and
 //   no text in a level is cut with an ellipsis; EVOLVE's card holds its
 //   corner's two buttons, neither past its edge.
 //
@@ -285,7 +286,9 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
   // No dead band: down the level, no stretch over 48 px holds nothing (a
   // leaf, anything drawn with a ground or a border, or a list's own box),
   // the guide pill counting as something. A list is as long as what it
-  // lists: below a short one's last row is its length, not the layout's.
+  // lists: below a short one's last row is its length, not the layout's. The
+  // place of the switch between your sound and an offer counts too: it is kept
+  // while there is none, so that nothing moves as one comes.
   if (fits) {
     const vr = view.getBoundingClientRect();
     const spans = [];
@@ -294,7 +297,7 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
       const cs = getComputedStyle(e);
       if (cs.visibility === "hidden" || cs.display === "contents") continue;
       const drawn = cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.backgroundImage !== "none" || parseFloat(cs.borderTopWidth) > 0;
-      if (e.children.length && !drawn && !lists.some((l) => e.matches(l))) continue;
+      if (e.children.length && !drawn && !lists.some((l) => e.matches(l)) && !e.matches(".pf-blend-slot")) continue;
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height || r.bottom <= vr.top || r.top >= vr.bottom) continue;
       spans.push([Math.max(r.top, vr.top), Math.min(r.bottom, vr.bottom)]);

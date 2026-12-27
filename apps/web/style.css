@@ -5583,6 +5583,8 @@ input[type="range"]::-moz-range-thumb {
 .face-slot.face-evolve .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .pf-well[data-mode="xy"] .pf-faces,
 .pf-well[data-mode="how"] .pf-faces { opacity: 0.22; pointer-events: none; }
+/* The offer's words don't show through what is read or played over them. */
+.pf-well:is([data-mode="xy"], [data-mode="how"]) :is(.pf-offer-label, .pf-offer-body) { opacity: 0; }
 /* B: its label over its face, and under its floor what changed, on one line
    that runs to the left past its column where it is long (the whole is in
    B's title), then where it grew from and how to hear it. The vessel is 0.46
