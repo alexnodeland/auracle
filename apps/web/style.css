@@ -6036,6 +6036,12 @@ body.model-view .pf-knob.leaning .pf-k-leanw { display: block; }
 @media (pointer: coarse) {
   .pf-how-list { gap: var(--s1); margin-left: calc(-1 * var(--s2)); }
   .pf-how-list > .btn.text { padding: 0 var(--s1); }
+  /* Closer on a narrow phone: six names are whole at 375 px, clear of the ×'s
+     own finger room, with their letters up to 5 % wider, as Linux sets them. */
+  @container pf-well (max-width: 370px) {
+    .pf-how-list { gap: 2px; margin-left: calc(-1 * var(--s1) - 3px); }
+    .pf-how-list > .btn.text { padding: 0 3px; }
+  }
 }
 .pf-how-one { color: var(--silk); margin-bottom: var(--s4); }
 .pf-how-one p + p { margin-top: var(--s1); }
