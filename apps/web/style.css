@@ -6342,13 +6342,18 @@ body[data-level="perform"] .guide { top: var(--s2); bottom: auto; left: var(--ed
    every element added or taken away anywhere in it, so each of ⌘K's letters
    restyled more of the page, and slower (#513). */
 body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { bottom: calc(var(--s7) + var(--s2)); padding-bottom: 0; }
-/* The pill waits, the drawing away: with the keys up on a phone on its side, and
-   where the XY pad or How it works has its place; with them up on a small phone
-   held upright, whose drawing is hardly taller than the pill; and on both while
-   Arrange is open, whose sheet comes up over it. Off the screen, not out of the page: its step is still a status, so a screen reader
-   hears one that comes up then. */
-#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
-#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide button { visibility: hidden; }
+/* PERFORM's pill waits while something else has its place, at every size: the XY
+   pad or How it works (which stay open under PATCH, whose pill has a row of its
+   own), the strip that says what is wrong (`alarmed`, main.js) and booth mode's
+   band (`attract`, booth.js). And, the drawing small or away: with the keys up
+   on a phone on its side, and on a small one held upright; and on both while
+   Arrange is open, whose sheet comes up over it. Off the screen, not out of the
+   page: its step is still a status, so a screen reader hears one that comes up
+   then. */
+body[data-level="perform"] #view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide,
+html:is(.alarmed, .attract) body[data-level="perform"] .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+body[data-level="perform"] #view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide button,
+html:is(.alarmed, .attract) body[data-level="perform"] .guide button { visibility: hidden; }
 @media (max-width: 999px) and (min-height: 501px) and (max-height: 599px), (max-height: 500px) and (max-width: 999px) {
   body.keys-open[data-level="perform"] .guide,
   #view-perform[data-arrange] ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
@@ -7739,6 +7744,8 @@ body:not(.model-view) .pt-read.open .pr-more { grid-template-columns: minmax(150
   .kp-row { flex-wrap: wrap; }
 
   .guide { left: var(--s3); right: var(--s3); bottom: var(--s3); max-width: none; }
+  /* Over the drawing it is as wide as its words: beside it, a press is the drawing's. */
+  body[data-level="perform"] .guide { right: auto; max-width: calc(100% - 2 * var(--edge)); }
   .model-tag { max-width: calc(100vw - 2 * var(--s4)); }
 }
 

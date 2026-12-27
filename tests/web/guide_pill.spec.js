@@ -8,9 +8,10 @@
 //   view up), and after the last says what the loop was, then goes.
 // - It shows each level's own steps (Plan-008 C2a): PERFORM's at the top of the
 //   sound's drawing, at its left, over no control, and out of sight, still a
-//   status, while the XY pad or How it works has the drawing's place, and on a
-//   phone on its side while a toast stands there; PATCH's bottom left, under the
-//   well.
+//   status, while the XY pad or How it works has the drawing's place, the strip
+//   that says what is wrong stands over it (booth mode's band: booth.spec.js),
+//   and on a phone on its side while a toast does; PATCH's bottom left, under
+//   the well, whatever is open on PERFORM. Beside it, a press is the drawing's.
 // - × stops it, and a reload keeps it stopped (`auracle-guide`).
 // - The first steps' ticks kept before the pill (`auracle-perform-steps`)
 //   carry over: the pill opens at the next step, and the old key is gone.
@@ -25,7 +26,7 @@
 //   window turns or the keys come up: the keys' button by its sign until the
 //   keys are up, and for the model view … and its row held upright, MODEL's dot
 //   on its side.
-const { test, expect, goLevel, setKeys, modelView, more, leaveWell, SEED } = require("./fixtures");
+const { test, expect, goLevel, setKeys, modelView, more, leaveWell, runCommand, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
 // reach ("0 of 6 controls reach this patch"). They are rare: since the draws
@@ -95,14 +96,17 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   await k.focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press(/half-hi/.test(await k.getAttribute("class")) ? "ArrowDown" : "ArrowUp");
   await expect(page.locator("#guide .pf-step.now")).toContainText("Press Offer");
-  // PATCH shows its own steps (its first, play it, done by the note above);
-  // back on PERFORM, PERFORM's.
+  // PATCH shows its own steps (its first, play it, done by the note above), and
+  // How it works still open on PERFORM hides none of them; back on PERFORM,
+  // PERFORM's.
+  await more(page, "How it works");
   await goLevel(page, "patch");
   await expect(page.locator("#guide .pf-step.now")).toContainText(/^(Drag a knob|Tap a module)/);
   await expect(pips(page)).toHaveCount(4);
   await expect(page.locator("#guide .pips i.done")).toHaveCount(1);
   expect(await stands(), "on PATCH").toEqual({ seen: true, top: false, left: true, foot: true });
   await goLevel(page, "perform");
+  await leaveWell(page);
   await expect(pill(page)).toBeVisible();
   await expect(page.locator("#guide .pf-step.now")).toContainText("Press Offer");
   // An offer asked for: step 4, the zoom out to TASTE, done by going there.
@@ -265,6 +269,25 @@ test("a first visit that starts on PATCH is asked to play before anything else, 
 
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, viewport: { width: 402, height: 725 } });
+
+  test("the pill waits under the strip that asks, and a press beside it is the drawing's", async ({ page, app }) => {
+    await boot(app);
+    const stop = pill(page).getByRole("button"), strip = page.locator("#alarm");
+    // What takes a press in the last of the row the pill is in.
+    const beside = () => page.evaluate(() => {
+      const g = document.getElementById("guide").getBoundingClientRect();
+      return document.elementFromPoint(innerWidth - 20, (g.top + g.bottom) / 2).closest("#guide, #view-perform")?.id;
+    });
+    await expect(stop).toHaveCount(1);
+    await expect.poll(beside, "beside the pill").toBe("view-perform");
+    await runCommand(page, "Reset your taste…");
+    await expect(strip).toContainText("Reset your taste?");
+    await expect(stop, "under the strip").toHaveCount(0);
+    await expect(pill(page).getByRole("status"), "under the strip").toContainText("then play the keybed");
+    await strip.getByRole("button", { name: "keep it" }).tap();
+    await expect(strip).toBeHidden();
+    await expect(stop, "the strip gone").toHaveCount(1);
+  });
 
   test("a step names the button this screen has for it, held upright and on its side, the keys down and up", async ({ page, app }) => {
     const step = page.locator("#guide .pf-step.now"), sign = (q) => step.locator(q);

@@ -5174,13 +5174,10 @@ function alarm(text, action, { stays = false, own = false, tag = null } = {}) {
   // `alarm(null)`.
   delete el.dataset.tag;
   if (tag) el.dataset.tag = tag;
-  if (!text) {
-    el.classList.add("hidden");
-    el.innerHTML = "";
-    return;
-  }
-  el.classList.remove("hidden");
-  el.innerHTML = `<span class="al-icon">⚠</span><span class="al-msg"></span>`;
+  el.classList.toggle("hidden", !text);
+  document.documentElement.classList.toggle("alarmed", !!text); // PERFORM's first steps wait under it (style.css)
+  el.innerHTML = text ? `<span class="al-icon">⚠</span><span class="al-msg"></span>` : "";
+  if (!text) return;
   el.querySelector(".al-msg").textContent = saveBlocked && !own ? `${text} ${SAVING_OFF}.` : text;
   if (action) {
     const b = document.createElement("button");
@@ -6025,7 +6022,7 @@ async function bootPerform() {
   });
   guide.add(shell.modelStep);
   bootExplain(); // on its own: PERFORM shows whether or not it comes
-  // Booth attract's band lives in PERFORM's marquee row, over the first steps.
+  // Booth attract's band lives in PERFORM's marquee row, where the first steps wait for it.
   if (perform.marquee) perform.marquee.append($("booth-attract"));
   if (liveTreeJson) perform.patchChanged(liveTreeJson, liveMakeup);
   // The shell opened at PERFORM before PERFORM was built (the level at rest,
