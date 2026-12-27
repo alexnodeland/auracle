@@ -204,7 +204,9 @@ export function createHow(host) {
         row.append(el("span", "", rowName(name)), " ", what);
         list.append(row);
       }
-      offered.append(el("div", "pf-how-head", "On offer"), list);
+      offered.append(el("div", "pf-how-head", "On offer"));
+      if (o.aim) offered.append(el("p", "pf-how-aim", o.aim)); // seen where the line over the dials is not
+      offered.append(list);
     }
     // One that lands or goes while the rest is read moves none of it.
     scrollTo(whyBody.scrollTop + rest.offsetTop - under);

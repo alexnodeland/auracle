@@ -5714,6 +5714,7 @@ input[type="range"]::-moz-range-thumb {
   .pf-moves { font-size: var(--t-label); } /* the longest it says is then one line, where two would touch the dials */
   body:not(.keys-open) .pf-moves { align-items: flex-end; position: absolute; inset: auto 0 calc(100% + var(--s1)); }
   body:not(.keys-open) .pf-well.offered ~ .pf-right .pf-moves { visibility: hidden; }
+  body:not(.keys-open) .pf-how-aim { display: block; }
 }
 /* Unreachable by this patch's knobs: amber, and the gesture asks for an offer. */
 .pf-knob.search .pf-k-arc { stroke: var(--phos-b); }
@@ -6016,6 +6017,9 @@ body.model-view .pf-knob.leaning .pf-k-leanw { display: block; }
   list-style: none;
   color: var(--silk);
 }
+/* How far an aimed offer went is the line's over the dials, and said here only
+   where an offer leaves that line no room. */
+.pf-how-aim { display: none; margin: 0 0 var(--s1); color: var(--phos-b); }
 .pf-how-changes li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
 .pf-how-changes span + span { color: var(--silk-dim); }
 .pf-how-changes .mono { font-size: var(--t-value); }

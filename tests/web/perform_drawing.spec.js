@@ -370,7 +370,7 @@ test.describe("an offer, and its words", () => {
       await expect(offer.locator("li").first(), `${here}: a name starts its row`).toHaveText(/^[A-Z]/);
       // How far it went is the line's over the dials; that and where it grew
       // from are in the tooltip, and read with the offer.
-      await expect(offer, here).not.toContainText(/σ|grown/);
+      await expect(offer, here).not.toContainText(/σ|grown/, { useInnerText: true });
       await expect(offer, here).toHaveAttribute("title", "grittier by 1.8σ\ngrown before it has learned your taste\nswitch over or hold B to play it");
       await expect(page.locator(".pf-offer-label"), here).toHaveText("Offer, grittier");
       await expect(page.locator(".pf-offer-aim"), here).toHaveText("grittier by 1.8σ");
@@ -380,6 +380,12 @@ test.describe("an offer, and its words", () => {
       expect(await offer.locator("ul").evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
       await leaveWell(page);
     }
+    // On its side under 660 px the line gives its place to the offer, so it is said here.
+    await page.setViewportSize({ width: 640, height: 360 });
+    await expect(page.locator("#view-perform .pf-moves"), "the line, at 640 × 360").toBeHidden();
+    await more(page, "How it works");
+    await expect(offer.getByText("grittier by 1.8σ"), "how far it went, at 640 × 360").toBeInViewport({ ratio: 1 });
+    await leaveWell(page);
     await page.setViewportSize({ width: 1280, height: 789 });
     await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
     await more(page, "How it works");
