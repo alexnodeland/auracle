@@ -45,7 +45,7 @@
 // - The plate's square draws the input's live face (against the bank's
 //   faces) while it plays, and nothing, level included, once it is gone.
 //
-// - In Safari the page says that it records before it asks for an input, and
+// - An iPhone is told that the page records before it asks for an input, and
 //   that it only plays once none is open (wake.js `listening`).
 //
 // What it does not claim: anything about a real microphone, the latency of
@@ -629,10 +629,9 @@ test("MONITOR ends when the last AUDIO IN leaves the sound you're playing", asyn
   expect(await loudest(page, 440, 1200)).toBeLessThan(-100);
 });
 
-test("in Safari the page says that it records before it asks for an input, and only plays once none is open", async ({ page, app }) => {
-  // The session, where the browser has none: an iPhone gives no input to a
-  // page that says it only plays (#860).
-  await page.addInitScript(() => { if (!navigator.audioSession) Object.defineProperty(navigator, "audioSession", { value: { type: "auto" }, configurable: true }); });
+test("an iPhone is told that the page records before it asks for an input, and that it only plays once none is open", async ({ page, app }) => {
+  // It gives no input to a page that says it only plays (#860).
+  await app.asIphone();
   await boot(page, app);
   const says = () => page.evaluate(() => navigator.audioSession.type);
   await openPreset(page, app, "Glass Pad");

@@ -1258,6 +1258,16 @@ class App {
     }, reset);
   }
 
+  /** The page is told that it is in an iPhone's Safari: by name, and with an
+   *  audio session where the browser has none. Before `boot`. */
+  asIphone() {
+    return this.page.addInitScript(() => {
+      Object.defineProperty(navigator, "platform", { get: () => "iPhone", configurable: true });
+      Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15", configurable: true });
+      if (!navigator.audioSession) Object.defineProperty(navigator, "audioSession", { value: { type: "auto" }, configurable: true });
+    });
+  }
+
   /** The audio context's own state. */
   audioIs() {
     return this.page.evaluate(() => window.__aur.audioCtx.state);
@@ -1284,7 +1294,8 @@ class App {
   /** The audio stopped as a phone stops it, which Playwright cannot make: the
    *  context still says "running", and its clock stands still until it is
    *  suspended and then resumed. `audioStarts` says whether it still stands,
-   *  and how often it was started that way. Asked for again, it stops again. */
+   *  and how often it was suspended and resumed since, stopped or not. Asked
+   *  for again, it stops again. */
   audioStops() {
     return this.page.evaluate(() => {
       const ctx = window.__aur.audioCtx;
@@ -1295,9 +1306,9 @@ class App {
       Object.defineProperty(ctx, "state", { get: () => (phone.suspended ? "suspended" : "running"), configurable: true });
       ctx.suspend = async () => { phone.suspended = true; };
       ctx.resume = async () => {
-        if (phone.suspended && phone.stopped) phone.starts++;
-        if (phone.suspended) phone.stopped = false;
-        phone.suspended = false;
+        if (!phone.suspended) return;
+        phone.starts++;
+        phone.stopped = phone.suspended = false;
       };
     });
   }

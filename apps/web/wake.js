@@ -13,26 +13,33 @@
 //   `resume` of a running context does nothing (WebKit 263627, 276687, 291892).
 //   Stopped and started again it plays. So on a phone the context is stopped as
 //   the app is left and started as it is opened again, and in any Safari a press
-//   asks whether the audio clock moves (`check`), and starts it again if not.
-// - **A `resume` that never answers** (WebKit 281566): the same check, the same
-//   cure.
+//   asks whether the audio clock still moves (`check`), and starts it again if
+//   not.
+// - **A `resume` that never answers** (WebKit 281566): a start that a press asked
+//   for and that has not come in `START_MS` is given up at the next press, and
+//   asked for anew. Not sooner: a slow start (Bluetooth) stopped and asked for
+//   again at every press would never come.
 // - **The first tap.** What wakes the audio is the finger's lift, and the audio
 //   takes about 90 ms more: the tapped key was already let go, and its press and
-//   its release reached the voices together. So a key struck while the audio is
-//   asleep is let go once it has been heard (`firstTap`).
+//   its release reached the voices together. So a key struck before the audio
+//   runs is let go once it has been heard (`firstTap`).
 //
-// tests/wake.test.mjs has the rules, on a context and a clock made by hand.
+// The audio runs when its clock moves, not when its state says so: the state
+// comes first. tests/wake.test.mjs has the rules, on a context and a clock made
+// by hand.
 
-/** How long after a press the audio clock must have moved. */
+/** How long after a press the clock of audio that ran must have moved. */
 export const CLOCK_MS = 250;
+/** How long a start may take. A key tapped longer ago than this, into
+ *  silence, is not played when the audio comes. */
+export const START_MS = 1500;
+/** How often a start is looked at. */
+export const LOOK_MS = 20;
 /** How long a stop may take before the start is asked for all the same. */
 export const STOP_MS = 120;
 /** A key that woke the audio sounds for as long as it was held, between
  *  these. */
 export const TAP_MS = { least: 150, most: 600 };
-/** …but not if the audio took longer than this to wake: a key tapped into
- *  silence a while ago is not played now. */
-export const LATE_MS = 1000;
 
 /** An iPhone or an iPad, which says it is a Mac, but no Mac has a touch
  *  screen. */
@@ -42,9 +49,10 @@ export const isApplePhone = (nav) => /iP(hone|ad|od)/.test(nav.userAgent || "") 
 export function createWake({ make, nav = navigator, doc = document, win = window, now = () => performance.now(), later = setTimeout }) {
   const session = nav.audioSession;
   const phone = isApplePhone(nav);
-  /** Is an input open? Then the page records as well as plays. */
+  /** Is an input open? Then the page records as well as plays. Only a phone is
+   *  told: no Mac has a silent switch. */
   function listening(on) {
-    if (!session) return;
+    if (!session || !phone) return;
     const type = on ? "play-and-record" : "playback";
     try {
       if (session.type !== type) session.type = type;
@@ -56,13 +64,15 @@ export function createWake({ make, nav = navigator, doc = document, win = window
   const ctx = make();
 
   let left = false; // the app went out of sight, and the context was stopped for it
+  let start = null; // a start on its way: when it was asked for, and whether by a press
+  let ranFrom = null; // when the clock began to move; null while it doesn't run
   let checking = false;
-  let awakeAt = null; // when the audio last began
-  ctx.addEventListener?.("statechange", () => {
-    awakeAt = ctx.state === "running" ? now() : null;
-  });
+  let restarting = false;
 
   const asleep = () => ctx.state !== "running" && ctx.state !== "closed";
+  const runs = () => !asleep() && ranFrom != null;
+  /** Nothing on its way: none was asked for, or it should have come by now. */
+  const idle = () => !start || now() - start.at >= START_MS;
   /** Refused outside a gesture: the next one asks again. */
   const ask = (what) => {
     try {
@@ -71,41 +81,72 @@ export function createWake({ make, nav = navigator, doc = document, win = window
       return Promise.resolve();
     }
   };
+  /** A start is on its way: look until the clock moves. */
+  function starting(byPress) {
+    const mine = (start = { at: now(), byPress });
+    const was = ctx.currentTime;
+    (function look() {
+      if (start !== mine) return;
+      if (ctx.currentTime !== was) {
+        start = null;
+        ranFrom = now();
+      } else if (now() - mine.at < START_MS) later(look, LOOK_MS);
+    })();
+  }
+  ctx.addEventListener?.("statechange", () => {
+    if (ctx.state !== "running") ranFrom = null;
+    else if (idle() && !restarting && ranFrom == null) starting(false); // the browser's own doing
+  });
 
+  /** Something is about to sound. */
   function wake() {
-    if (asleep()) ask("resume");
+    if (left || !asleep()) return;
+    if (idle()) starting(false);
+    ask("resume");
   }
   async function restart() {
+    if (restarting) return;
+    restarting = true;
+    start = ranFrom = null;
     await Promise.race([ask("suspend"), new Promise((done) => later(done, STOP_MS))]);
-    if (!left) await ask("resume");
+    restarting = false;
+    if (left) return;
+    starting(true);
+    ask("resume");
   }
-  /** Did the audio clock move since? If not, start the audio again. */
+  /** It ran: does its clock still move? */
   function check() {
     if (!session || checking) return;
     checking = true;
     const was = ctx.currentTime;
     later(() => {
       checking = false;
-      if (!left && ctx.state !== "closed" && ctx.currentTime === was) restart();
+      if (!left && idle() && !asleep() && ctx.currentTime === was) restart();
     }, CLOCK_MS);
+  }
+  function press() {
+    if (doc.visibilityState !== "visible") return; // the lift of the swipe that left the app
+    left = false;
+    if (restarting) return;
+    if (session && start?.byPress && idle()) return void restart();
+    if (asleep()) {
+      if (!start?.byPress || idle()) starting(true);
+      ask("resume");
+    } else if (idle()) check();
   }
 
   // The gestures that may start audio: a touch's pointerdown is not one (the
   // HTML spec's activation events are its pointerup and touchend).
-  for (const type of ["pointerup", "touchend", "click", "keydown"]) {
-    doc.addEventListener(type, () => {
-      wake();
-      check();
-    }, { capture: true, passive: true });
-  }
+  for (const type of ["pointerup", "touchend", "click", "keydown"]) doc.addEventListener(type, press, { capture: true, passive: true });
   function seen() {
     if (doc.visibilityState !== "visible") {
       if (!phone) return; // a desktop's tab plays on
       left = true;
+      start = ranFrom = null;
       ask("suspend");
     } else if (left) {
       left = false;
-      restart().then(check);
+      restart();
     } else wake();
   }
   doc.addEventListener("visibilitychange", seen);
@@ -116,12 +157,15 @@ export function createWake({ make, nav = navigator, doc = document, win = window
   /** The live voices, with a key that woke the audio let go once heard. */
   function firstTap(live) {
     const { noteOn, noteOff, allOff } = live;
-    const struck = new Map(); // note → when, for one struck while asleep
+    const struck = new Map(); // note → when, for one struck before the audio ran
     const ringing = new Map(); // note → the mark of its late release
     live.noteOn = (note, vel) => {
       ringing.delete(note);
-      if (asleep()) struck.set(note, now());
-      else struck.delete(note);
+      // A finger that slides along the keys before the audio runs plays the key
+      // it is on, not all it went over.
+      if (!runs()) for (const [n] of ringing) if (ringing.delete(n)) noteOff(n);
+      if (runs()) struck.delete(note);
+      else struck.set(note, now());
       noteOn(note, vel);
     };
     live.noteOff = (note) => {
@@ -134,7 +178,7 @@ export function createWake({ make, nav = navigator, doc = document, win = window
       ringing.set(note, mine);
       (function release() {
         if (ringing.get(note) !== mine) return; // struck again, or all let go
-        const wait = asleep() ? (now() - up < LATE_MS ? 20 : 0) : (awakeAt ?? up) + length - now();
+        const wait = runs() ? ranFrom + length - now() : now() - up < START_MS ? LOOK_MS : 0;
         if (wait > 0) return later(release, wait);
         ringing.delete(note);
         noteOff(note);

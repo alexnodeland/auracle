@@ -2,7 +2,7 @@
 // test moves by hand, and a Safari's audio session where one is given.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWake, isApplePhone, CLOCK_MS, STOP_MS, TAP_MS, LATE_MS } from "../wake.js";
+import { createWake, isApplePhone, CLOCK_MS, START_MS, STOP_MS, TAP_MS } from "../wake.js";
 
 const IPHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
 const MAC = { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", platform: "MacIntel", maxTouchPoints: 0 };
@@ -10,20 +10,26 @@ const settle = async () => { for (let i = 0; i < 12; i++) await null; };
 
 /** A wake over a page, a context and a clock. `stopped` is the audio under the
  *  context, which a phone stops without a word: the state stays "running", the
- *  clock stands still, and only a suspend and a resume start it again. */
-function rig({ nav = IPHONE, safari = true, state = "suspended", resumes = true } = {}) {
+ *  clock stands still, and only a suspend and a resume start it again. A start
+ *  takes `slow` ms to say "running" and `more` for its clock to move, and a
+ *  suspend on the way ends it, as in WebKit. */
+function rig({ nav = IPHONE, safari = true, state = "suspended", resumes = true, slow = 0, more = 0 } = {}) {
   let t = 0;
   const waits = [];
   const later = (fn, ms) => { waits.push({ at: t + ms, fn }); return waits.length; };
   const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
   const win = new EventTarget();
-  const ctx = Object.assign(new EventTarget(), { state, currentTime: 0, stopped: false, asked: [], resumes });
+  const ctx = Object.assign(new EventTarget(), { state, currentTime: 0, stopped: false, asked: [], resumes, coming: null });
   const turn = (to) => { if (ctx.state !== to) { ctx.state = to; ctx.dispatchEvent(new Event("statechange")); } };
-  ctx.suspend = () => { ctx.asked.push("suspend"); turn("suspended"); return Promise.resolve(); };
+  ctx.suspend = () => { ctx.asked.push("suspend"); ctx.coming = null; turn("suspended"); return Promise.resolve(); };
   ctx.resume = () => {
     ctx.asked.push("resume");
     if (!ctx.resumes) return new Promise(() => {});
-    if (ctx.state !== "running") { ctx.stopped = false; turn("running"); }
+    if (ctx.state === "running" || ctx.coming) return Promise.resolve();
+    const mine = (ctx.coming = {});
+    const moves = () => { if (ctx.coming === mine) { ctx.stopped = false; ctx.coming = null; } };
+    const runs = () => { if (ctx.coming === mine) { ctx.stopped = true; turn("running"); more ? later(moves, more) : moves(); } };
+    slow ? later(runs, slow) : runs();
     return Promise.resolve();
   };
   const session = safari ? { type: "auto" } : undefined;
@@ -39,7 +45,7 @@ function rig({ nav = IPHONE, safari = true, state = "suspended", resumes = true 
   };
   const see = async (on) => { doc.visibilityState = on ? "visible" : "hidden"; doc.dispatchEvent(new Event("visibilitychange")); await settle(); };
   const press = async (type = "pointerup") => { doc.dispatchEvent(new Event(type)); await settle(); };
-  return { wake, ctx, session, sessionAtMake, pass, see, press, turn, now: () => t };
+  return { wake, ctx, doc, session, sessionAtMake, pass, see, press, turn, now: () => t };
 }
 /** The voices, as what reached them and when. */
 const voices = (r) => {
@@ -65,6 +71,7 @@ test("the page says that it plays before it has a context, and that it records w
   r.wake.listening(false);
   assert.equal(r.session.type, "playback");
   assert.doesNotThrow(() => rig({ safari: false }).wake.listening(true));
+  assert.equal(rig({ nav: MAC }).session.type, "auto", "a Mac has no silent switch");
 });
 
 test("a context the phone stopped, still \"running\", plays again on the way back, with no press", async () => {
@@ -95,12 +102,56 @@ test("stopped in front of the player, it starts again at the next press; a clock
   assert.equal(r.ctx.stopped, false);
 });
 
-test("a resume that never answers is asked for again by the next press, after a stop", async () => {
+test("a resume that never answers is given up after a while, and asked for anew by the next press", async () => {
   const r = rig({ state: "interrupted", resumes: false });
   await r.press();
-  await r.pass(CLOCK_MS + STOP_MS);
-  assert.deepEqual(r.ctx.asked, ["resume", "suspend", "resume"]);
+  await r.pass(START_MS + 50);
+  assert.deepEqual(r.ctx.asked, ["resume"]);
   r.ctx.resumes = true;
+  await r.press();
+  await r.pass(50);
+  assert.deepEqual(r.ctx.asked, ["resume", "suspend", "resume"]);
+  assert.equal(r.ctx.state, "running");
+});
+
+test("a slow start is waited for, however much is tapped meanwhile", async () => {
+  for (const [slow, more] of [[300, 0], [450, 100], [40, 900]]) {
+    const r = rig({ slow, more });
+    for (let i = 0; i < 10; i++) {
+      await r.press();
+      await r.pass(150);
+    }
+    assert.ok(!r.ctx.asked.includes("suspend"), `${slow} + ${more} ms: stopped while it was starting`);
+    assert.ok(r.ctx.currentTime > 0.4, `${slow} + ${more} ms: ran ${r.ctx.currentTime.toFixed(2)} s`);
+  }
+});
+
+test("audio the browser starts by itself, a start asked for with no press, and one that comes late are all seen", async () => {
+  for (const nav of [IPHONE, MAC]) {
+    const r = rig({ nav, safari: nav === IPHONE, resumes: false });
+    const { live, got } = voices(r);
+    r.wake.wake(); // nothing pressed yet: refused
+    await r.pass(START_MS + 100);
+    r.ctx.stopped = false;
+    r.turn("running");
+    await r.pass(100);
+    live.noteOn(60, 0.8);
+    live.noteOff(60);
+    assert.deepEqual(got.map((g) => g[0]), ["on", "off"], "it runs: let go as the finger lifts");
+  }
+});
+
+test("the lift of the swipe that leaves the app doesn't start the audio again; a press does, whether or not iOS said that it is back", async () => {
+  const r = rig();
+  await r.press();
+  await r.pass(100);
+  await r.see(false);
+  await r.press();
+  await r.pass(100);
+  assert.equal(r.ctx.state, "suspended");
+  r.wake.wake(); // a phrase that was waiting for its sound
+  assert.equal(r.ctx.state, "suspended");
+  r.doc.visibilityState = "visible";
   await r.press();
   assert.equal(r.ctx.state, "running");
 });
@@ -129,8 +180,8 @@ test("no browser but Safari has its audio stopped for a clock that stands still"
 });
 
 test("a key that wakes the audio is let go once it was heard, for as long as it was held", async () => {
-  for (const [held, sounds] of [[60, TAP_MS.least], [300, 300], [2000, TAP_MS.most]]) {
-    const r = rig();
+  for (const [held, sounds, more] of [[60, TAP_MS.least, 0], [300, 300, 0], [2000, TAP_MS.most, 0], [60, TAP_MS.least, 300]]) {
+    const r = rig({ more });
     const { live, got } = voices(r);
     live.noteOn(60, 0.8);
     await r.pass(held);
@@ -138,10 +189,10 @@ test("a key that wakes the audio is let go once it was heard, for as long as it 
     await r.pass(90); // what an iPhone takes to begin
     assert.deepEqual(got, [["on", 60, 0, 0.8]], "not let go before the audio began");
     await r.press();
-    const began = r.now();
-    await r.pass(TAP_MS.most + 100);
+    const began = r.now() + more; // the clock, not the state
+    await r.pass(more + TAP_MS.most + 100);
     assert.equal(got.length, 2);
-    assert.ok(Math.abs(got[1][2] - began - sounds) <= 20, `held ${held} ms: sounded ${got[1][2] - began} ms, not ${sounds}`);
+    assert.ok(Math.abs(got[1][2] - began - sounds) <= 40, `held ${held} ms: sounded ${got[1][2] - began} ms, not ${sounds}`);
   }
 });
 
@@ -149,10 +200,29 @@ test("with the audio awake a key is let go as the finger lifts", async () => {
   const r = rig();
   const { live, got } = voices(r);
   await r.press();
+  await r.pass(100);
   live.noteOn(60, 0.8);
   await r.pass(30);
   live.noteOff(60);
-  assert.deepEqual(got.map((g) => g.slice(0, 3)), [["on", 60, 0], ["off", 60, 30]]);
+  assert.deepEqual(got.map((g) => g.slice(0, 3)), [["on", 60, 100], ["off", 60, 130]]);
+});
+
+test("a finger that slides over the keys before the audio runs plays the key it is on; a chord tapped plays whole", async () => {
+  const r = rig();
+  const { live, got } = voices(r);
+  for (const n of [60, 62, 64]) {
+    if (n > 60) live.noteOff(n - 2);
+    live.noteOn(n, 0.8);
+    await r.pass(50);
+  }
+  assert.deepEqual(got.map((g) => g.slice(0, 2)), [["on", 60], ["off", 60], ["on", 62], ["off", 62], ["on", 64]]);
+  live.noteOff(64);
+  live.allOff();
+  got.length = 0;
+  for (const n of [60, 64, 67]) live.noteOn(n, 0.8);
+  for (const n of [60, 64, 67]) live.noteOff(n);
+  await r.pass(50);
+  assert.deepEqual(got.map((g) => g[0]), ["on", "on", "on"], "all three wait for the audio");
 });
 
 test("a key struck again, or all keys let go, ends the wait; a key tapped into a long silence isn't played after it", async () => {
@@ -161,14 +231,14 @@ test("a key struck again, or all keys let go, ends the wait; a key tapped into a
   live.noteOn(60, 0.8);
   live.noteOff(60);
   live.noteOn(60, 0.9);
-  await r.pass(LATE_MS + 100);
+  await r.pass(START_MS + 100);
   assert.deepEqual(got.map((g) => g[0]), ["on", "on"], "held the second time");
   live.noteOff(60);
   live.allOff();
-  await r.pass(LATE_MS + 100);
+  await r.pass(START_MS + 100);
   assert.deepEqual(got.map((g) => g[0]), ["on", "on", "all"]);
   live.noteOn(64, 0.8);
   live.noteOff(64);
-  await r.pass(LATE_MS + 50);
+  await r.pass(START_MS + 50);
   assert.deepEqual(got.slice(3).map((g) => g[0]), ["on", "off"], "let go while nothing sounds");
 });

@@ -25,14 +25,6 @@
 // has: what the page says of itself is read (`navigator.audioSession`).
 const { test, expect } = require("./fixtures");
 
-/** An iPhone's Safari to the page: its name, and an audio session where the
- *  browser has none. */
-const IPHONE = `(() => {
-  Object.defineProperty(navigator, "platform", { get: () => "iPhone", configurable: true });
-  Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15", configurable: true });
-  if (!navigator.audioSession) Object.defineProperty(navigator, "audioSession", { value: { type: "auto" }, configurable: true });
-})()`;
-
 /** The app put away, or opened again, as the page is told. */
 const inSight = (page, on) => page.evaluate((seen) => {
   Object.defineProperty(document, "visibilityState", { get: () => (seen ? "visible" : "hidden"), configurable: true });
@@ -74,8 +66,8 @@ test("the tap that wakes the audio is heard, however short", async ({ page, app 
 });
 
 test.describe("an iPhone's audio, stopped under the app", () => {
-  test.beforeEach(async ({ page, app }) => {
-    await page.addInitScript(IPHONE);
+  test.beforeEach(async ({ app }) => {
+    await app.asIphone();
     await app.boot();
   });
 

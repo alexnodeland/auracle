@@ -21,9 +21,10 @@ Check in this order:
    Check both.
 
 On an iPhone or iPad, Auracle plays whether or not the phone is on silent, as a
-music app does, so turn it down with the volume buttons. When it starts to play,
-music from another app stops. Leaving Auracle, or locking the screen, silences
-it; come back, and it plays again.
+music app does, so turn it down with the volume buttons. Music from another app
+stops when you first press something in Auracle, and each time you come back to
+it. Leaving Auracle, or locking the screen, silences it; come back, and it plays
+again.
 
 ## On a phone, the bank and the keys are missing
 

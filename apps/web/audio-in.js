@@ -84,6 +84,7 @@ export function createAudioIn(host) {
   // unsupported: no mediaDevices at all.
   let perm = md && md.getUserMedia ? "unknown" : "unsupported";
   let permQueried = false;
+  let asking = false;              // our own ask, until its stream is filed or dropped
   let list = load();               // slot → {id, label}
   let present = new Map();         // device id → label, from enumerateDevices
   let groups = new Map();          // device id → groupId, the same listing
@@ -240,6 +241,7 @@ export function createAudioIn(host) {
       return paint();
     }
     perm = "asking";
+    asking = true;
     host.ensureAudio();
     hears();
     paint();
@@ -258,6 +260,7 @@ export function createAudioIn(host) {
       perm = name === "NotAllowedError" || name === "SecurityError" ? "refused"
         : name === "NotFoundError" || name === "OverconstrainedError" ? "missing" : "failed";
       host.note(W.INPUT_SAID[perm], { urgent: true, replace: "audio-in" });
+      asking = false;
       hears();
       return paint();
     }
@@ -286,6 +289,7 @@ export function createAudioIn(host) {
         stream.getTracks().forEach((t) => t.stop());
       }
     }
+    asking = false;
     // Every other input the browser lists takes the next number.
     for (const [rid, l] of present) if (l) adoptDevice(rid, l);
     reconcile();
@@ -359,7 +363,7 @@ export function createAudioIn(host) {
   /** An input is open or being asked for, or none is: iOS has to know which
    *  before it opens one (wake.js `listening`). */
   function hears() {
-    host.listening?.(perm === "asking" || opening.size > 0 || streams.size > 0);
+    host.listening?.(asking || opening.size > 0 || streams.size > 0);
   }
 
   async function open(id) {

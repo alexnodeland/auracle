@@ -2,8 +2,8 @@
 
 - **It plays with the phone on silent.** iOS muted Auracle with the switch on
   the side, because the app never said that it is something you listen to. Now
-  it does, as a music app would. Music from another app stops when Auracle
-  starts to play.
+  it does, as a music app would. Music from another app stops at your first
+  press in Auracle, and each time you come back to it.
 - **It plays after you have been away.** Back from another app or the lock
   screen, iOS could leave the audio stopped while telling Auracle that it was
   running, and no tap brought it back. Auracle now starts it again as you
