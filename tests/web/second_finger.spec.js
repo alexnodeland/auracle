@@ -81,11 +81,12 @@ async function open(page, app, level, { keys = true } = {}) {
   });
   const cdp = await page.context().newCDPSession(page), on = new Map();
   const send = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
-  // Of all it names, the first a finger on its middle would touch.
+  // Of all it names, the first a finger on its middle would touch, once the
+  // sheet it is in has risen: a press where it was on the way up misses it.
   const middle = async (what, down = 0.5) => {
     const find = () => what.evaluateAll((all, down) => all.map((el) => {
       const r = el.getBoundingClientRect(), at = { x: r.x + r.width / 2, y: r.y + r.height * down };
-      return el.contains(document.elementFromPoint(at.x, at.y)) && at;
+      return !el.closest("dialog")?.getAnimations().length && el.contains(document.elementFromPoint(at.x, at.y)) && at;
     }).find(Boolean), down);
     await expect.poll(find, `${what} is in reach`).toBeTruthy();
     return find();
