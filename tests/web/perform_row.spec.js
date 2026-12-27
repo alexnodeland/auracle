@@ -222,7 +222,7 @@ test("Enter held down on the main button asks for one offer and takes none", asy
   await expect(main).toHaveText("Offer");
 });
 
-test("a button that goes from under the keyboard leaves it on the row, where Enter again presses nothing", async ({ page, app }) => {
+test("a button that goes from under the keyboard leaves it on the row, where Enter again presses nothing", async ({ page, app, browserName }) => {
   await boot(page, app);
   const main = page.locator(".pf-main");
   await turn(page);
@@ -250,7 +250,8 @@ test("a button that goes from under the keyboard leaves it on the row, where Ent
   await expect(main).toHaveText("Offer");
   await expect(row).toBeFocused();
   await expect.poll(scrolled, "how far PERFORM is scrolled, and whether it can be").toEqual([0, true]);
-  await page.keyboard.press("Tab");
+  // Safari's plain Tab passes buttons by.
+  await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
   await expect(main, "the next Tab").toBeFocused();
 });
 

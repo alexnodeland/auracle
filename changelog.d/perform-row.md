@@ -13,8 +13,8 @@
   They were small words by the sound’s name.
 - **<kbd>⌘Z</kbd> in Perform goes back to the last sound you kept**, as
   <kbd>⇧⌫</kbd> does. A pick or a cut you can still take back goes first, as
-  everywhere, and so does an offer you have just passed on or taken: it used to
-  need the button in its message.
+  everywhere, and so does a **Pass**, or a take that counted as a pick, which
+  needed the button in its message.
 
 ### Fixed: Perform’s buttons are never under the keys or the bar
 
