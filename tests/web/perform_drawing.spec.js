@@ -353,6 +353,10 @@ test.describe("an offer, and its words", () => {
     await expect(page.locator("#view-perform .pf-moves"), "its knobs are not the model's").not.toHaveCSS("color", "rgb(184, 130, 60)");
     await page.mouse.up();
     await expect(line(page), "let go").toHaveText("grittier by 1.8σ");
+    // Where the dials are in one row under the drawings, too.
+    await page.setViewportSize({ width: 640, height: 360 });
+    await expect(line(page), "at 640 × 360").toBeVisible();
+    await expect(line(page), "at 640 × 360").toHaveText("grittier by 1.8σ");
     await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
     await expect(line(page)).toHaveText("");
   });

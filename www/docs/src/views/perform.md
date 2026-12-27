@@ -522,7 +522,7 @@ When it arrives, the line over the dials says how far it went, in amber:
 *grittier by 1.8σ*. σ is the spread of the sounds in your session, so *by 1σ* is
 about as far as a working control moves the sound at a full turn. When the walk
 didn’t get there, it says so: *not grittier: this walk found no way there. Turn
-it again to try another*. [How it works](#how-it-works) says it too.
+it again to try another*.
 
 ```admonish info collapsible=true title="How it works: an aimed offer"
 The offer is a variant grown from where you are, on the same walk breeding
@@ -594,7 +594,8 @@ To see what one control does to this sound, [ask it](#ask-what-it-does).
 **How it works**, in **⋯**, opens in the face’s place, on the
 control you last touched, with every control on the panel a tap away in its top
 row (slide the row sideways for more than fit). The controls stay in reach
-beside it, and turning one brings its words up.
+beside it (under it, a scroll away, on a phone on its side under 660 pixels
+wide), and turning one brings its words up.
 **×** or <kbd>Esc</kbd> puts the face back.
 
 While there is an offer, it starts with **On offer**: what the walk changed, a
