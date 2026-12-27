@@ -98,9 +98,9 @@ const WORDS_WRONG = async () => {
   const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
   const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((q) => q.width > 1); };
   const at = () => tiles.map((t) => { const r = t.querySelector("svg").getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)}`; }).join(" ");
-  // The pads are over them where the screen scrolls to what is under.
-  const scrolls = [root, root.querySelector(".pf-right")].some((e) => e.scrollHeight > e.clientHeight + 1);
-  const below = scrolls ? [] : [...root.querySelectorAll(".pf-pads .btn")];
+  // The pads are over them where the screen scrolls to what is under, as it may
+  // once the words are these.
+  const below = () => ([root, root.querySelector(".pf-right")].some((e) => e.scrollHeight > e.clientHeight + 1) ? [] : [...root.querySelectorAll(".pf-pads .btn")]);
   // The room for them, as the app keeps it for its own (OWN_WORDS_MOVE holds
   // it to that), put back after.
   const kept = tiles.map((t) => { const l = t.querySelector(".pf-k-line"), { ends: e, toward: w } = l.dataset; Object.assign(l.dataset, { ends, toward }); return () => { for (const [k, v] of [["ends", e], ["toward", w]]) { if (v == null) delete l.dataset[k]; else l.dataset[k] = v; } }; });
@@ -117,7 +117,7 @@ const WORDS_WRONG = async () => {
       if (q && Math.abs(q.top - r.top) < 4 && q.left - r.right < near) bad.push(`${kind} "${text}" is ${(q.left - r.right).toFixed(1)} px from the next dial's`);
       for (const l of lines(w)) {
         // The next row's rings, and the pads.
-        for (const o of [...tiles.map((x) => x.querySelector(".pf-k-half")), ...below]) {
+        for (const o of [...tiles.map((x) => x.querySelector(".pf-k-half")), ...below()]) {
           const b = o.getBoundingClientRect();
           if (l.bottom - 3 > b.top && l.top + 3 < b.bottom && l.right > b.left && l.left < b.right && b.top > t.top + 8) bad.push(`${kind} "${text}" runs ${(l.bottom - b.top).toFixed(0)} px into what is under it`);
         }
@@ -198,7 +198,7 @@ test.describe("a tablet's window, resized", () => {
 const PLACES = () => [...document.querySelectorAll("#view-perform :is(.pf-ctlhead, .pf-moves, .pf-deck, .pf-knob, .pf-knob svg, .pf-k-name, .pf-hood, .pf-pads, .pf-pads .btn)")]
   .filter((e) => e.getClientRects().length)
   .map((e) => {
-    const r = e.getBoundingClientRect(), of = e.closest(".pf-knob")?.getAttribute("aria-label") || e.dataset.pad || "";
+    const r = e.getBoundingClientRect(), of = e.closest(".pf-knob")?.getAttribute("aria-label") || (e.matches(".pf-main") ? "main" : e.dataset.pad) || "";
     return `${of} ${(e.getAttribute("class") || "").split(" ")[0]} ${[r.left, r.top, r.width, r.height].map((n) => Math.round(n * 2) / 2).join(" ")}`;
   });
 

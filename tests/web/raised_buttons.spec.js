@@ -1,5 +1,5 @@
-// The buttons that were raised or boxed: PLAY and PICK, OFFER, TAKE and PASS,
-// EVOLVE FROM THIS and EVOLVE POOL, KEEP and BACK, a message's UNDO, the
+// The buttons that were raised or boxed: PLAY and PICK, PERFORM's row,
+// EVOLVE FROM THIS and EVOLVE POOL, a message's UNDO, the
 // keys' row, and those of the panels over a level.
 //
 // What this claims, at the sizes Safari leaves a phone, on a tablet and on a
@@ -75,18 +75,18 @@ for (const [device, [width, height], use] of sizes) {
       await goLevel(page, "perform");
       await app.reached();
       await look("PERFORM", "Offer");
-      expect(await page.locator(".pf-pads .btn:disabled").evaluateAll((all) => all.map((e) => `${e.textContent} ${getComputedStyle(e).borderTopStyle}`)), "waiting for an offer").toEqual(["Take dashed", "Pass dashed"]);
       const ms = await app.offerBudget({ waits: 1 });
-      await page.locator(".pf-pads button", { hasText: /^Offer$/ }).dispatchEvent("pointerdown");
+      await page.locator("[data-pad=offer]").click();
+      await page.mouse.move(0, 0); // off it: a pointer over a filled button lightens it
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: ms });
       const knob = page.locator(".pf-deck .pf-knob:not(.search):not(.pending):not(.half-hi)").first();
       await knob.focus();
       for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowUp");
       await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
-      await look("PERFORM, an offer up and the sound moved", "Next");
+      await look("PERFORM, an offer up and the sound moved", "Take it");
       await keysPanel(page, phone, true);
       await press("#hold-btn");
-      await look("how the keys play", await page.evaluate(() => { const b = document.querySelector(".pf-pads .btn.go"), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) ? "Next" : "");
+      await look("how the keys play", await page.evaluate(() => { const b = document.querySelector(".pf-pads .btn.go"), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) ? "Take it" : "");
       expect(await page.locator("#hold-btn").evaluate((e) => getComputedStyle(e, "::before").borderTopStyle), "the line under what is on").toBe("solid");
       await press("#keys-btn");
       expect(await page.locator("#keys-btn").evaluate((e) => getComputedStyle(e, "::before").borderTopStyle), "the line under KEYS ⋯, shut, while HOLD is on").toBe("solid");

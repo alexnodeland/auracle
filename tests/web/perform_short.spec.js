@@ -2,8 +2,8 @@
 // 130 px: 402 × 725 is a current iPhone held upright and 375 × 547 an iPhone
 // SE; on their sides, 874 × 330 and 667 × 331. At each, with the keys up and
 // down and the first steps' pill up and gone:
-// - every pad (OFFER, TAKE, PASS) is whole on the screen, and a
-//   press at its middle reaches it;
+// - every pad that shows is whole on the screen, and a press at its middle
+//   reaches it (perform_row.spec.js has the four of them up, at every size);
 // - the pill stands over no control, and the well not over the tabs under it;
 // - every control, WANDER with them, can be brought whole into sight, dial and
 //   name, and a press
@@ -13,11 +13,8 @@
 // - with the keys down, the well holds a face to look at, and with the pill
 //   gone too nothing scrolls.
 // On its side, the model view's words under the six controls stand clear of
-// each other, of the names and of the pads, whichever way each leans. And on
-// either, the bar that says the sound moved (KEEP, BACK) is whole on the
-// name's line, over neither a long name nor SHARE; a name as long as Glass Pad
-// stays whole as it comes up and SHARE stays where it was (a longer name is
-// shortened, SHARE beside it).
+// each other, of the names and of the pads, whichever way each leans. A name as
+// long as Glass Pad is whole there.
 // The same at 360 × 612 and 375 × 629, between those and 360 × 640, from which
 // PERFORM held upright stands still: nothing in it scrolls, the keys up or
 // down, the pill up or gone.
@@ -28,8 +25,8 @@
 // On its side with a notch (844 × 390 with 47 px of it a side, 852 × 393 with
 // 59, 874 × 330 with 62: Chromium's, by CDP) the same again, though the notch
 // leaves PERFORM's columns as narrow as a window 750 px wide does: the names
-// over the controls whole in their column and the controls' own apart, Glass
-// Pad's name whole beside KEEP and BACK, and SHARE where it was.
+// over the controls whole in their column and the controls' own apart, and Glass
+// Pad's name whole.
 // And with the keys up on its side at 874 × 330, where the pill waits off the
 // screen, a step that changes is still a status a screen reader hears, and
 // its × takes no focus.
@@ -64,7 +61,8 @@ const WRONG = () => {
   const { __shown: shown, __meets: meets, __hit: hit } = window;
   const says = (e) => e.getAttribute("aria-label") || e.textContent.trim();
   const out = [];
-  for (const pad of document.querySelectorAll(".pf-pads > button")) {
+  for (const pad of document.querySelectorAll(".pf-pads [data-pad]")) {
+    if (!pad.checkVisibility({ visibilityProperty: true })) continue;
     const r = pad.getBoundingClientRect();
     const b = shown(pad);
     if (!b || b.bottom < r.bottom - 1 || b.top > r.top + 1) out.push(`${says(pad)} is cut: ${b ? Math.round(b.bottom - b.top) : 0} of ${Math.round(r.height)} px`);
@@ -175,8 +173,6 @@ for (const { width, height, minWell, minFace } of [
       await expect(pill, "the first steps' pill").toBeVisible();
       await expect.poll(() => page.evaluate(WRONG), "the keys down, the pill up").toEqual([]);
       expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach, the pill up").toEqual([]);
-      // Off the screen under 600 px tall, and still said.
-      await expect(page.locator(".pf-pads [data-pad=offer]")).toHaveAccessibleDescription(/then take or pass/);
       const { well, face } = await page.evaluate(FACE);
       expect(well, "the well's height, the pill up").toBeGreaterThanOrEqual(minWell);
       expect(face, "the face's height, the pill up").toBeGreaterThanOrEqual(minFace);
@@ -210,8 +206,9 @@ test.describe("360 × 640", () => {
     await open(page, app);
     const pill = page.locator("#guide");
     const keys = page.locator("#keys-toggle");
-    // Each part's px past its room, and whether a finger could scroll it.
-    const moves = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).filter((e) => e.scrollHeight - e.clientHeight > 1 || getComputedStyle(e).overflowY !== "hidden").map((e) => `${e.className}: ${e.scrollHeight} in ${e.clientHeight}`));
+    // Each part's px past its room, and whether a finger could scroll PERFORM
+    // (its column may where a home bar takes its 34 px: perform_row.spec.js).
+    const moves = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).filter((e) => e.scrollHeight - e.clientHeight > 1 || (e.id && getComputedStyle(e).overflowY !== "hidden")).map((e) => `${e.className}: ${e.scrollHeight} in ${e.clientHeight}`));
     const still = async (when) => {
       await expect.poll(moves, `what scrolls, ${when}`).toEqual([]);
       await expect.poll(() => page.evaluate(WRONG), when).toEqual([]);
@@ -267,35 +264,8 @@ test.describe("under the hood in what a browser's bars leave", () => {
   });
 });
 
-/** Glass Pad's name and SHARE on the head's line: the px of the name cut, and
- *  where SHARE starts. */
-const LINE = () => {
-  const name = document.querySelector(".pf-name");
-  return { cut: name.scrollWidth - name.clientWidth, share: document.querySelector(".pf-share").getBoundingClientRect().left };
-};
-
-/** What is wrong with KEEP and BACK beside a long name. */
-const BAR_WRONG = () => {
-  const { __shown: shown, __meets: meets, __hit: hit } = window;
-  const name = document.querySelector(".pf-name");
-  const was = name.textContent;
-  name.textContent = "Nine Against Four, Once More";
-  const r = (e) => e.getBoundingClientRect();
-  const share = r(document.querySelector(".pf-share"));
-  const line = r(document.querySelector(".pf-left"));
-  const bar = [...document.querySelectorAll(".pf-moved > *")].filter(shown);
-  const out = bar.flatMap((b) => [
-    ...(r(b).right > line.right + 0.5 || (b.matches("button") && !hit(b, r(b))) ? [`${b.textContent.trim()} is not whole`] : []),
-    ...(meets(r(b), r(name)) ? [`${b.textContent.trim()} over the name`] : []),
-    ...(meets(r(b), share) ? [`${b.textContent.trim()} over SHARE`] : []),
-  ]);
-  name.textContent = was;
-  const there = bar.filter((b) => b.matches("button")).length;
-  return there === 2 ? out : [...out, `${there} of KEEP and BACK on the screen`];
-};
-
-/** The names over the controls (the tabs, ARRANGE, HOW IT WORKS) past their
- *  column or cut, and the controls' own names closer than 4 px. */
+/** The sound's name cut, the names over the controls (the tabs, ARRANGE, HOW IT
+ *  WORKS) past their column or cut, and the controls' own names closer than 4 px. */
 const NAMES_WRONG = () => {
   const text = (e) => {
     const range = document.createRange();
@@ -305,46 +275,23 @@ const NAMES_WRONG = () => {
   const col = document.querySelector(".pf-right").getBoundingClientRect();
   const heads = [...document.querySelectorAll(".pf-ctlhead [role=tab], .pf-actions .btn")].filter((e) => e.getClientRects().length);
   const names = [...document.querySelectorAll(".pf-deck .pf-k-name")].map((e) => ({ says: e.textContent, box: text(e) }));
+  const name = document.querySelector(".pf-name");
   return [
+    ...(name.scrollWidth > name.clientWidth ? [`${name.textContent} is cut`] : []),
     ...(heads.length === 4 ? [] : [`${heads.length} names over the controls`]),
     ...heads.filter((e) => text(e).right > col.right + 0.5 || e.scrollWidth > e.clientWidth + 1).map((e) => `${e.textContent.trim()} is cut, ${Math.round(text(e).right - col.right)} px past the column`),
     ...names.slice(1).filter((n, i) => n.box.top < names[i].box.bottom && n.box.left - names[i].box.right < 4).map((n) => `${n.says} is under 4 px from the name before it`),
   ];
 };
 
-/** BRIGHT turned: KEEP and BACK come up on the name's line and move neither
- *  the name nor SHARE. What is wrong with the two (`BAR_WRONG`). */
-async function movedBar(page) {
-  const still = await page.evaluate(LINE);
-  expect(still.cut, "the name's px cut at rest").toBe(0);
+/** BRIGHT turned a step: the sound has moved, so Back and Keep are up. */
+async function turned(page) {
   await page.getByRole("slider", { name: "Bright", exact: true }).focus();
   await page.keyboard.press("ArrowUp");
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
-  await expect.poll(() => page.evaluate(LINE), "the name's line once the sound has moved, against before").toEqual(still);
-  return page.evaluate(BAR_WRONG);
 }
 
-for (const { width, height, side } of [
-  { width: 874, height: 330, side: true },
-  { width: 667, height: 331, side: true },
-  { width: 844, height: 390, side: true },
-  { width: 667, height: 375, side: true },
-  { width: 402, height: 725, side: false },
-  { width: 375, height: 547, side: false },
-]) {
-  test.describe(`${width} × ${height}, a sound that moved`, () => {
-    test.use({ viewport: { width, height } });
-
-    test(`KEEP and BACK are whole on the name's line, over neither a long name nor SHARE, and move neither, at ${width} × ${height}`, async ({ page, app }) => {
-      await open(page, app);
-      // On its side a message stands over them for its seconds (#782).
-      await expect(page.locator("#toasts > *"), "the messages gone").toHaveCount(0, { timeout: 15_000 });
-      expect(await movedBar(page), "what is wrong with KEEP and BACK").toEqual([]);
-    });
-  });
-
-  if (!side) continue;
-
+for (const [width, height] of [[874, 330], [667, 331], [844, 390], [667, 375]]) {
   test.describe(`on its side, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height } });
 
@@ -364,7 +311,7 @@ for (const [width, height, px] of [[844, 390, 47], [852, 393, 59], [874, 330, 62
   test.describe(`on its side with a notch, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height } });
 
-    test(`with a ${px} px notch at ${width} × ${height} PERFORM's names and pads are whole, and KEEP and BACK move neither the name nor SHARE`, async ({ page, app, browserName }) => {
+    test(`with a ${px} px notch at ${width} × ${height} PERFORM's names and pads are whole, a control turned or not`, async ({ page, app, browserName }) => {
       // eslint-disable-next-line playwright/no-skipped-test -- a notch is Chromium's safe-area override (CDP), and no other browser has one
       test.skip(browserName !== "chromium", "a notch is Chromium's safe-area override (CDP)");
       await open(page, app);
@@ -373,7 +320,8 @@ for (const [width, height, px] of [[844, 390, 47], [852, 393, 59], [874, 330, 62
       expect(await page.evaluate(OUT_OF_REACH), "the controls out of reach").toEqual([]);
       expect(await page.evaluate(NAMES_WRONG), "the names, the keys down").toEqual([]);
       for (const lean of [-1, 1]) expect(await page.evaluate(LEANS_MEET, lean), "the model view's words, the keys down").toEqual([]);
-      expect(await movedBar(page), "what is wrong with KEEP and BACK").toEqual([]);
+      await turned(page);
+      await expect.poll(() => page.evaluate(WRONG), "the keys down, Back and Keep up").toEqual([]);
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("body")).toHaveClass(/\bkeys-open\b/);
       await expect.poll(() => page.evaluate(WRONG), "the keys up, the pill up").toEqual([]);

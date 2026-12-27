@@ -34,12 +34,9 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await boot(page, app);
   // Glass Pad, whose BRIGHT turns both ways: the XY pad's first axis moves.
   await glassPad(page, app);
-  // No printed key on a pad or in the moved bar under a finger.
-  const keyShown = await page.evaluate(() => ({
-    pads: [...document.querySelectorAll(".pf-pads [data-key]")].some((b) => getComputedStyle(b, "::after").content !== '""'),
-    bar: [...document.querySelectorAll(".pf-moved [data-key]")].some((b) => getComputedStyle(b, "::after").content !== '""'),
-  }));
-  expect(keyShown, "no printed key on a pad or in the moved bar").toEqual({ pads: false, bar: false });
+  // No printed key on a pad under a finger.
+  const keyShown = await page.evaluate(() => [...document.querySelectorAll(".pf-pads [data-key]")].map((b) => getComputedStyle(b, "::after").content));
+  expect(keyShown, "no printed key on a pad").toEqual(['""', '""', '""']);
   // The first-steps pill's × is a finger's size.
   expect(Math.min(...(await pressed(page, "#guide .x"))), "the pill's × answers across, in px").toBeGreaterThanOrEqual(44);
   // Wander: a tap freezes it, another lets it go.
@@ -49,7 +46,7 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await wander.tap();
   await expect(wander).toHaveAttribute("data-frozen", "false");
   // XY in the well: a tap on its field moves its two controls, and the sound
-  // has moved, so the bar offers KEEP, which answers a tap.
+  // has moved, so Keep is there, which answers a tap.
   await page.locator(".pf-xy-btn").tap();
   await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "xy");
   // A control that turns one way only stops at the center on the other, so
@@ -67,12 +64,12 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
   await page.locator(".pf-xy-btn").tap();
   await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "face");
-  // KEEP and BACK are a finger's size, and BACK answers a tap: the sound
-  // glides home, and the bar goes.
+  // Keep and Back are a finger's size, and Back answers a tap: the sound
+  // glides home, and they go.
   for (const q of [".pf-keep", ".pf-back"]) expect(Math.min(...(await pressed(page, q))), `${q} answers across, in px`).toBeGreaterThanOrEqual(44);
   await page.locator(".pf-moved .pf-back").tap();
   await expect(page.locator(".pf-moved")).not.toHaveClass(/\bon\b/, { timeout: 10_000 });
-  // Moved again from the same corner, KEEP answers a tap.
+  // Moved again from the same corner, Keep answers a tap.
   await page.locator(".pf-xy-btn").tap();
   await page.touchscreen.tap(f.x + f.width * corner[0], f.y + f.height * corner[1]);
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
@@ -112,7 +109,7 @@ test("on a touch screen EVOLVE's corner and what each generation did answer a ta
 });
 
 // A finger's tap on the switch's Offer end, with a note sounding. B was heard,
-// so PASS counts it as a pick for what you had.
+// so Pass counts it as a pick for what you had.
 test("on a touch screen a tap on the switch plays B", { tag: "@slow" }, async ({ page, app }) => {
   test.setTimeout(110_000); // about 41 to 50 s on CI: an offer grown
   await boot(page, app);

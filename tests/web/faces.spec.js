@@ -109,11 +109,7 @@ test("a face appears on every row, card and chip once its render lands", async (
   await app.engine((timeout) => expect(page.locator(".pf-faces > .pf-face img.face")).toHaveCount(1, { timeout }), { ms: 60_000 });
   await expect(page.locator(".pf-offer .pf-face img.face")).toHaveCount(0);
   await app.reached();
-  await page.evaluate(() => {
-    const pad = document.querySelector("[data-pad=offer]");
-    pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1 }));
-    pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1 }));
-  });
+  await page.locator("[data-pad=offer]").click();
   await app.engine((timeout) => expect(page.locator(".pf-offer.ready")).toHaveCount(1, { timeout }), { ms: 120_000 });
   await app.engine((timeout) => expect(page.locator(".pf-offer .pf-face img.face")).toHaveCount(1, { timeout }), { ms: 30_000 });
   // The offer's face is its own render's, not the sound in hand's.

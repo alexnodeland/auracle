@@ -84,7 +84,7 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   const k = page.locator(".pf-deck .pf-knob:not(.search):not(.pending)").first();
   await k.focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press(/half-hi/.test(await k.getAttribute("class")) ? "ArrowDown" : "ArrowUp");
-  await expect(page.locator("#guide .pf-step.now")).toContainText("Press OFFER");
+  await expect(page.locator("#guide .pf-step.now")).toContainText("Press Offer");
   // PATCH shows its own steps (its first, play it, done by the note above);
   // back on PERFORM, PERFORM's.
   await goLevel(page, "patch");
@@ -93,7 +93,7 @@ test("the pill shows one step at a time and ticks each off as it happens", async
   await expect(page.locator("#guide .pips i.done")).toHaveCount(1);
   await goLevel(page, "perform");
   await expect(pill(page)).toBeVisible();
-  await expect(page.locator("#guide .pf-step.now")).toContainText("Press OFFER");
+  await expect(page.locator("#guide .pf-step.now")).toContainText("Press Offer");
   // An offer asked for: step 4, the zoom out to TASTE, done by going there.
   await page.locator("[data-pad]", { hasText: /^Offer$/ }).click();
   await expect(page.locator("#guide .pf-step.now")).toContainText(/^Press (⌥|Alt) ?↑ to zoom out to Taste/);
@@ -189,7 +189,7 @@ test("on a sound none of the controls reach, the pill leaves the turn out, and o
   await expect(now).toContainText("Play a key");
   await expect(pips(page)).toHaveCount(4);
   await page.keyboard.press("a");
-  await expect(now, "after the note, the offer: no turn asked for").toContainText("Press OFFER");
+  await expect(now, "after the note, the offer: no turn asked for").toContainText("Press Offer");
   await expect(pips(page)).toHaveCount(4);
   await expect(done).toHaveCount(1);
   // The other three (by the rail to TASTE, as the walk above goes): the

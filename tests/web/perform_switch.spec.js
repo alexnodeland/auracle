@@ -397,13 +397,14 @@ const REACHED = (off) => {
   return [[r.left + 8, y], [r.left + r.width / 2, y - off], [r.left + r.width / 2, y], [r.left + r.width / 2, y + off], [r.right - 8, y]].map(([x, y]) => +e.contains(document.elementFromPoint(x, y)));
 };
 /** Every box on PERFORM but the two faces, their words and the switch, and but
- *  what changes inside the hood and the line under OFFER by itself. */
+ *  what changes inside the hood by itself. Pass comes with the offer, in room
+ *  kept for it. */
 const BOXES = () => {
   const out = {};
   for (const e of document.querySelectorAll("#view-perform *")) {
-    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || e.parentElement.closest(".pf-hood, .pf-pad-hint") || !e.checkVisibility()) continue;
+    if (e.closest(".blend, .pf-blend-slot, .pf-faces, .pf-scope, svg") || e.parentElement.closest(".pf-hood") || !e.checkVisibility()) continue;
     const r = e.getBoundingClientRect();
-    if (r.width) out[`${e.tagName} ${e.dataset.pad || e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
+    if (r.width) out[`${e.tagName} ${e.id || [...e.classList].filter((c) => /^pf-/.test(c)).join(".")} ${e.dataset.i ?? ""}`] = [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2);
   }
   return out;
 };
@@ -466,11 +467,8 @@ for (const [what, { use, sizes }] of Object.entries(SCREENS)) {
   });
 }
 
-// Opened from its Home Screen a phone has no browser round the page. (402 × 815
-// with the pill up and KEEP and BACK on the name's line is not held: the well is
-// then at its least, 60 px, until the pill goes; #806 moves both.)
+// Opened from its Home Screen a phone has no browser round the page.
 const HOME = [[430, 873], [440, 897], [402, 815], [393, 793]];
-const PILL_AND_TURNED = [[430, 873], [440, 897], [393, 793]];
 
 test.describe("a tall phone, opened from its Home Screen", () => {
   test.use(TOUCH);
@@ -487,12 +485,12 @@ test.describe("a tall phone, opened from its Home Screen", () => {
     const turn = async () => {
       await page.locator(".pf-deck .pf-knob").first().focus();
       await page.keyboard.press("ArrowUp");
-      await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/); // KEEP and BACK
+      await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
     };
     const pillAway = () => page.getByRole("button", { name: "Stop showing these" }).click();
-    for (const [when, act, sizes] of [["the first steps' pill up", async () => {}, HOME], ["and a control turned", turn, PILL_AND_TURNED], ["and the pill gone", pillAway, HOME]]) {
+    for (const [when, act] of [["the first steps' pill up", async () => {}], ["and a control turned", turn], ["and the pill gone", pillAway]]) {
       await act();
-      for (const [width, height] of sizes) {
+      for (const [width, height] of HOME) {
         await page.setViewportSize({ width, height });
         await atRest(page);
         await expect.poll(() => page.evaluate(SEEN), `${width} × ${height}, ${when}: px of a face over the switch`).toBeGreaterThanOrEqual(24);
@@ -516,7 +514,7 @@ test.describe("a tall phone, opened from its Home Screen", () => {
       await expect(moved, `${width} × ${height}: a touch turns two controls`).toHaveClass(/\bon\b/);
       await atRest(page);
       expect(await pad.boundingBox(), `${width} × ${height}: the pad after the touch`).toEqual(box);
-      await page.keyboard.press("Shift+Backspace"); // BACK, for the next size
+      await page.keyboard.press("Shift+Backspace"); // Back, for the next size
     }
   });
 });

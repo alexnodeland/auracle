@@ -24,7 +24,7 @@
 //   Firefox, made focus a script gives count as the keyboard's: the ring
 //   came up under the mouse). A dial reached with Tab still shows it, and
 //   its arrows still turn it.
-// - B held and TAKE pressed (by its key: the pad waits, dashed) while an
+// - B held and TAKE pressed (by its key: there is no button for it yet) while an
 //   offer grows say it is still growing, not "Nothing offered yet", and the
 //   toasts go as it lands. B held until the offer lands plays it at once,
 //   all of B; TAKE pressed while it grew takes nothing. Every offer is kept
@@ -311,7 +311,7 @@ test("B held and TAKE pressed while an offer grows say it is growing until it la
   const b = page.locator(".pf-offer");
   await expect(b).toContainText("growing an offer…");
   const t0 = await app.toastMark();
-  // B held, then TAKE (by its key: the pad waits, dashed).
+  // B held, then TAKE (by its key: there is no button for it yet).
   await page.keyboard.down("b");
   await app.toast("Still growing an offer. Keep holding B to hear it as it lands.", { since: t0 });
   await page.keyboard.press("Shift+Enter");

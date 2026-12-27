@@ -8,8 +8,8 @@
 // said "Offer", the pass was recorded at once with no undo, and a B passed on
 // unheard vanished without a word.
 //
-// Now a spare grows while B holds an offer, the pad reads NEXT with "passes on
-// B" under it, a heard pass waits out a seven-second window with UNDO (B comes
+// Now a spare grows while B holds an offer, N passes on it and brings the next
+// (the main button is Take it then, and passes on nothing), a heard pass waits out a seven-second window with UNDO (B comes
 // back and nothing is recorded), and an unheard pass says it was not counted.
 //
 // The worker's replies are read through the fixture's tap, to know when a
@@ -19,19 +19,17 @@
 const { test, expect, PERFORM_SEED } = require("./fixtures");
 const { hearOffer } = require("./offer_page");
 
-/** Press the Offer/Next pad. Returns `sync`: whether B held an offer by the
+/** Ask for an offer with N, or for the next. Returns `sync`: whether B held an offer by the
  *  end of the press's own task; `asked`: how many offers the press asked the
  *  engine to grow (the player's, not `bg`) before B held one; and `ms`, how
  *  long that took in the page's own clock. */
 async function pressOffer(page) {
   return page.evaluate(async () => {
-    const pad = document.querySelector("[data-pad=offer]");
     const sent = window.__tap.sent;
     const n0 = sent.length;
     const asked = () => sent.slice(n0).filter((q) => q.type === "perform_offer" && !q.m.bg).length;
     const t0 = performance.now();
-    pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1 }));
-    pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1 }));
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "n", bubbles: true, cancelable: true }));
     const sync = !!document.querySelector(".pf-offer.ready");
     for (;;) {
       if (document.querySelector(".pf-offer.ready")) return { sync, asked: asked(), ms: performance.now() - t0 };
@@ -67,10 +65,7 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   await expect.poll(() => spares(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(1);
   const first = await pressOffer(page);
   expectHandedOver(app, first, "the first offer");
-  await expect(page.locator("[data-pad=offer]")).toHaveText("Next");
-  // What NEXT does beyond its name, on the line under the pads that is its
-  // description.
-  await expect(page.locator("[data-pad=offer]")).toHaveAccessibleDescription("passes on the offer");
+  await expect(page.locator(".pf-main")).toHaveText("Take it");
   const bFirst = await page.locator(".pf-offer-body").textContent();
 
   // Heard, and a second spare grows while B holds the first.
@@ -78,8 +73,8 @@ test("the second offer is as fast as the first, and a pass says what it did and 
   await expect.poll(() => spares(app), { timeout: OFFER_MS }).toBeGreaterThanOrEqual(2);
   const p0 = await picks();
   const second = await pressOffer(page);
-  console.log(`offer → B: first ${first.ms.toFixed(0)} ms, NEXT ${second.ms.toFixed(0)} ms`);
-  expectHandedOver(app, second, "NEXT, with the spare grown while B was full");
+  console.log(`offer → B: first ${first.ms.toFixed(0)} ms, the next ${second.ms.toFixed(0)} ms`);
+  expectHandedOver(app, second, "the next, with the spare grown while B was full");
   const toast = page.locator(".toast", { hasText: "Passed on the offer. That counts as a pick." });
   await expect(toast).toBeVisible({ timeout: 5_000 });
   await expect(toast.locator(".toast-undo")).toHaveText("undo");
@@ -99,7 +94,7 @@ test("the second offer is as fast as the first, and a pass says what it did and 
 
   // An unheard B passed on says it was not counted, and can come back.
   const bUnheard = await page.locator(".pf-offer-body").textContent();
-  await page.locator("[data-pad]", { hasText: "Next" }).click();
+  await page.keyboard.press("n");
   const skipped = page.locator(".toast", { hasText: "Passed on the offer. Not counted: you hadn’t heard it." });
   await expect(skipped).toBeVisible({ timeout: 5_000 });
   await skipped.locator(".toast-undo").click();

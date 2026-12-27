@@ -21,6 +21,7 @@
 // `wirestat` message (its export, when it started and how long it took), so
 // the run says what the worker did until the measurement landed.
 const { test, expect, PERFORM_SEED, stopOf, bankTab } = require("./fixtures");
+const { takeIt } = require("./offer_page");
 
 const SLOW = Number(process.env.WIRE_SLOW || 0);
 const TAKES = Number(process.env.WIRE_TAKES || 3);
@@ -407,12 +408,12 @@ test("a Take from a sound on a guess carries the guess over as a guess", { tag: 
   await app.level("perform");
   await app.stalled();
   await expect(page.locator(".pf-knob.guess").first(), "it plays on its guess").toBeAttached();
-  await page.locator("[data-pad]", { hasText: /^(Offer|Next)$/ }).click();
+  await page.locator("[data-pad=offer]").click();
   await app.engine((timeout) => expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout }));
   // The taken sound's measurement is kept too.
   await app.stall("perform_wire");
   const takenAt = await app.now();
-  await page.locator("[data-pad]", { hasText: "Take" }).click();
+  await takeIt(page);
   await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: takenAt })).length, { timeout, message: "the taken sound's measurement was asked for" }).toBeGreaterThan(0));
   await expect(page.locator(".pf-knob.guess").first(), "carried over as a guess").toBeAttached();
   await expect(page.locator(".pf-knob.guess").first()).toHaveAttribute("aria-description", "not measured yet");

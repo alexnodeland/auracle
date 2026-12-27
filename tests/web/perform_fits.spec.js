@@ -6,15 +6,13 @@
 // (phones on their side), 1024 × 768 (a touch tablet), 1280 × 800 and
 // 1440 × 900:
 //
-// - The pads (OFFER, TAKE, PASS) share one height, their names stand
-//   on one baseline (±1 px) and each pad's words are whole in it. OFFER's hint is under the row, as OFFER's description (its
-//   description alone at 375 × 547: perform_short.spec.js holds that size's
-//   well, pads and reach).
+// - The pads (the row's four buttons) share one height, their names stand on
+//   one baseline (±1 px) and each pad's words are whole in it. (At 375 × 547
+//   perform_short.spec.js holds the well, the pads and their reach.)
 // - On a phone held upright shorter than 760 px (375 × 667, 390 × 664), with
 //   the guide pill up, what to do stays on screen: the line over the
 //   controls (*… controls reach this patch · turn an amber one to ask for
-//   it*, on two lines at most) and OFFER's hint (*then take or
-//   pass*), each whole; the well keeps what is left, 80 px or more with a
+//   it*, on two lines at most), whole; the well keeps what is left, 80 px or more with a
 //   face 48 px or more tall (88 and 54 at 375 × 667 here: it was a 2 px
 //   strip before #520) and its XY and stage buttons inside it, whole. At
 //   390 × 844, 100 px of well or more and a face 64 px or more.
@@ -59,7 +57,7 @@
 //   at its first word.
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
 //   its top and its height from before OFFER is pressed, as the offer
-//   lands, as NEXT passes on it and the next grows and lands, and as TAKE
+//   lands, as N passes on it and the next grows and lands, and as Take it
 //   empties B, and B's box has the same top and height: the face makes room
 //   beside it and never shrinks (it stood 20 px tall beside B at 375 × 667,
 //   against 46 alone).
@@ -92,7 +90,7 @@
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
 const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
-const { holdOffers, landOffer } = require("./offer_page");
+const { holdOffers, landOffer, pressMain, takeIt } = require("./offer_page");
 const { SCREENS } = require("./screens");
 
 const PHONE = { hasTouch: true, isMobile: true };
@@ -164,11 +162,6 @@ const PADS = () => {
   const bs = pads.map(base);
   if (Math.max(...bs) - Math.min(...bs) > 1) out.push(`pads' baselines ${bs.map(Math.round).join(", ")}`);
   for (const p of pads) if (p.scrollWidth > p.clientWidth) out.push(`${p.textContent} is ${p.scrollWidth} in ${p.clientWidth}`);
-  const offer = document.querySelector("[data-pad=offer]");
-  const hint = document.getElementById(offer.getAttribute("aria-describedby"));
-  if (!hint || !/then take or pass|passes on the offer/.test(hint.textContent)) out.push("OFFER's hint is not its description");
-  // (A short phone's is read by a screen reader only.)
-  if (hint && getComputedStyle(hint).clipPath === "none" && rect(hint).top < rect(offer).bottom) out.push("OFFER's hint is not under the pads");
   return out;
 };
 
@@ -186,7 +179,6 @@ const WELL = ({ minWell, minFace, short }) => {
       if (lines > 2 && e.textContent.trim()) out.push(`${q} takes ${lines} lines`);
     };
     said(".pf-status", /controls reach this patch/);
-    said(".pf-pad-hint", /^then take or pass$/);
   }
   const well = document.querySelector(".pf-well").getBoundingClientRect();
   const face = document.querySelector(".pf-faces > .pf-face img.face, .pf-faces > .pf-face canvas");
@@ -340,7 +332,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
     test(`PERFORM's pads share a height and a baseline, and nothing in PERFORM moves on its own at boot, at ${width} × ${height}`, async ({ page, app, browserName }) => {
       await page.addInitScript(SHIFTS);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
-      await expect(page.locator(".pf-pads [data-pad]").first()).toBeVisible();
+      await expect(page.locator("[data-pad=offer]")).toBeVisible();
       const first = await page.evaluate(COLUMN);
       // The measurement lands and fills the hood.
       await app.reached();
@@ -357,7 +349,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
       const OFFER_MS = await app.offerBudget({ waits: 1 });
       const before = await page.evaluate(COLUMN);
       const t0 = await now(page);
-      await page.locator("[data-pad=offer]").dispatchEvent("pointerdown");
+      await pressMain(page);
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column with B full, against before the press").toEqual(before);
       expect(await shiftIn(page, browserName, t0), "PERFORM's layout shift on an offer").toBeLessThan(0.01);
@@ -474,13 +466,11 @@ const CHANGE_CUT = () => {
   return out;
 };
 
-/** B's pads by their names, pressed as a finger does. */
-const pressPad = (page, name) => page.locator("[data-pad]", { hasText: name }).first().dispatchEvent("pointerdown");
-/** NEXT, on an offer not heard: B passed on, and its toast (*Passed on
+/** N, on an offer not heard: B passed on, and its toast (*Passed on
  *  the offer. Not counted: …*) on screen. */
 async function passOn(page, app) {
   const since = (await app.toasts()).length;
-  await pressPad(page, /^Next/);
+  await page.keyboard.press("n");
   await app.toast("Passed on the offer.", { since });
 }
 
@@ -555,8 +545,8 @@ test.describe("an aimed offer's label on a phone", () => {
 });
 
 // On a phone the sound in hand's face keeps its height and its floor from
-// before OFFER is pressed, through the offer landing, NEXT passing on it
-// while the next one grows and lands, to TAKE: it makes room for B beside
+// before Offer is pressed, through the offer landing, N passing on it
+// while the next one grows and lands, to Take it: it makes room for B beside
 // it, and B stands level with it.
 for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
   test.describe(`${width} × ${height}, B`, () => {
@@ -569,13 +559,13 @@ for (const { width, height, touch } of SIZES.filter((s) => s.phone)) {
       const offer = page.locator(".pf-offer");
       const { a } = await page.evaluate(FACES);
       expect(a, "the sound in hand's face").not.toBeNull();
-      await pressPad(page, /^Offer/);
+      await pressMain(page);
       await expect(offer).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(FACES), "the two faces' tops and heights with B full, against the one's before the press").toEqual({ a, b: a });
       await passOn(page, app);
       await expect(offer).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(FACES), "the two faces with the next offer in B").toEqual({ a, b: a });
-      await pressPad(page, /^Take/);
+      await takeIt(page);
       await expect(offer).toHaveClass(/\bempty\b/);
       await expect.poll(() => page.evaluate(FACES), "the face with B taken").toEqual({ a, b: null });
     });
@@ -592,7 +582,7 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, heig
       const OFFER_MS = await app.offerBudget({ waits: 1 });
       await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
       await expect(page.locator("#guide")).toBeHidden();
-      await pressPad(page, /^Offer/);
+      await pressMain(page);
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(CHANGE_CUT), "what is wrong with B's line").toEqual([]);
     });
