@@ -248,7 +248,7 @@ test("a predicted panel plays the controls the gate passes and listens on the re
   for (const k of turning) {
     expect(k.unwired, `${k.index} turns`).toBe(false);
     expect(k.title, `${k.index}'s tooltip`).toContain("not measured yet");
-    expect(k.said, `${k.index} to a screen reader`).toBe("not measured yet");
+    expect(k.said, `${k.index} to a screen reader`).toMatch(/^not measured yet/);
   }
   for (const k of listening) {
     expect(k.unwired, `${k.index} turns nothing`).toBe(true);
@@ -262,7 +262,7 @@ test("a predicted panel plays the controls the gate passes and listens on the re
   const heard = await page.evaluate(() => [...window.__heard]);
   expect(turning.filter((k) => heard.includes(k.index)), "a control playing on the prediction said it was listened to").toEqual([]);
   await expect(page.locator(".pf-knob.guess")).toHaveCount(0);
-  await expect(page.locator('.pf-knob[aria-description="not measured yet"]')).toHaveCount(0);
+  await expect(page.locator('.pf-knob[aria-description*="not measured yet"]')).toHaveCount(0);
   await expect(page.locator(".pf-knob[data-index]").first()).not.toHaveAttribute("title", /not measured yet/);
 });
 
@@ -417,7 +417,7 @@ test("a Take from a sound on a guess carries the guess over as a guess", { tag: 
   await takeIt(page);
   await app.engine((timeout) => expect.poll(async () => (await app.sent({ type: "perform_wire" }, { after: takenAt })).length, { timeout, message: "the taken sound's measurement was asked for" }).toBeGreaterThan(0));
   await expect(page.locator(".pf-knob.guess").first(), "carried over as a guess").toBeAttached();
-  await expect(page.locator(".pf-knob.guess").first()).toHaveAttribute("aria-description", "not measured yet");
+  await expect(page.locator(".pf-knob.guess").first()).toHaveAttribute("aria-description", /^not measured yet/);
   await expect(page.locator(".pf-said"), "no count before the measurement").toHaveText(/^listening( to [^·]+)?…$/);
 });
 

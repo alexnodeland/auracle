@@ -5597,8 +5597,8 @@ input[type="range"]::-moz-range-thumb {
 .pf-offer-label,
 .pf-ghost-label {
   position: absolute;
-  right: calc(-1 * var(--s1));
-  min-width: calc(100% + 2 * var(--s1));
+  right: 0;
+  min-width: 100%;
   white-space: nowrap;
   top: max(calc(33% - var(--s5)), 0px);
   font-family: var(--font-silk);

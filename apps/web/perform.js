@@ -420,7 +420,7 @@ export function createPerform(host) {
     keeping: null,
     measuring: false,
     // The words for the last measurement of this patch that failed ("couldn’t
-    // measure this patch"), said on the status line until another lands or
+    // measure this patch"), said on the line over the dials until another lands or
     // the patch changes; null when none has.
     wireError: null,
     // The engine crashed (main's `engineCrashed`, or a fatal `engine_error`):
@@ -428,7 +428,7 @@ export function createPerform(host) {
     // nothing asks by itself (a spare, Wander), until the page is reloaded.
     engineDown: null,
     // The last walk whose failure is on screen ({req, where, said}: B, or
-    // the status line, and the words), so a crash that turns out to have
+    // the line over the dials, and the words), so a crash that turns out to have
     // caused it can be said there instead (see `requestFailed`).
     failedWalk: null,
     // What the line over the dials says while none is in the hand
@@ -448,7 +448,7 @@ export function createPerform(host) {
     // control's arrow keys: the hand that holds a wiring back (`handsBusy`).
     // Never the pads or their keys, and never touched at all until one is.
     controlTouch: -Infinity,
-    // Whether a hand held the controls when the status line was last drawn:
+    // Whether a hand held the controls when its waiting was last said:
     // the quarter-second tick says a wait again when that changes
     // (`waitWords`).
     waitHeld: false,
@@ -624,8 +624,8 @@ export function createPerform(host) {
       const pending = !w || !!w.pending;
       const listening = w ? !!w.pending : state.measuring;
       // Listened to now: a measurement that will wire this control is being
-      // made. One that waits (for the hand, or its turn) is the status line's
-      // and the title's to say.
+      // made. One that waits (for the hand, or its turn) is the line's over
+      // the dials and the title's to say.
       const waiting = pending && listensTo(k.spec.index);
       k.wrap.classList.toggle("waiting", waiting);
       k.wrap.classList.toggle("search", search);
@@ -846,7 +846,7 @@ export function createPerform(host) {
   // Wander waits HANDS_OFF_MS after any touch, and says so for that long
   // ("paused 3 s"). That is Wander's own state, and it is said on Wander, in
   // its title and its value's words, with a thin arc counting down to the next
-  // move (see `wanderState`). The status line keeps to the patch: it used to carry
+  // move (see `wanderState`). The line over the dials keeps to the sound: it used to carry
   // "wander: drift" and "paused — your hands are on it" beside the
   // measurement, in the least-read place on the screen.
   function touch() {
@@ -2809,7 +2809,7 @@ export function createPerform(host) {
       }
       if (!m.drift || !m.drift.tree) {
         // Staying is Wander's news, said on Wander; a walk that cannot start
-        // from this patch at all is the patch's, and goes on the status line.
+        // from this patch at all is the sound's, and goes on the line over the dials.
         if (m.error || (m.drift && m.drift.reason === "outside_support")) {
           const said = whyNot(m, m.drift, "");
           renderStatus(said);
@@ -3407,10 +3407,10 @@ export function createPerform(host) {
     if (mode === "how") renderHow();
     if (mode === "xy") paintXY();
   }
-  /** The XY pad or How it works, with the keyboard on it: its arrows turn the
-   *  one and scroll the other. Where a phone's keys leave it too little height
-   *  to use (or, on its side, none) they go down first. */
   const WELL_LEAST = 150; // px
+  /** The XY pad or How it works, with the keyboard on it: its arrows turn the
+   *  one and scroll the other. Where a phone's keys leave it less height than
+   *  `WELL_LEAST` (on its side, none) they go down first. */
   function openWell(mode) {
     if (!well.contains(document.activeElement)) wellFrom = document.activeElement;
     const again = wellMode === mode;

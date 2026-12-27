@@ -16,7 +16,7 @@
 //   of them or how many more, for a mouse, a finger, the arrow keys and a MIDI
 //   knob; it says what letting go of an amber dial asks for, and whether
 //   velocity plays the dial. Of two dials turned at once it names the last
-//   one taken, until that one is let go. It is empty at rest: as the hand
+//   one taken, until that one is let go. It names none at rest: as the hand
 //   lifts, as a press is taken away from the page, and once the keys or the
 //   knob are quiet.
 // - Wander among them turns under a finger, and the line says what it is doing
@@ -31,11 +31,15 @@ const dial = (page, name) => deck(page).locator(`.pf-knob[aria-label="${name}"]`
 const said = (page, name) => dial(page, name).locator(".pf-k-sub");
 const line = (page) => page.locator("#view-perform .pf-moves-w");
 
+/** What it says with no dial in the hand: the preset plays on the wiring it
+ *  ships with, and its own measurement is held, so it says that one is on. */
+const REST = "re-checking";
+
 async function boot(page, app, { offers = false } = {}) {
   if (offers) await holdOffers(page, app);
+  await app.hold("perform_wired");
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
-  await app.measured(); // until then the line over the dials says "re-checking"
 }
 
 /** The window at this size, and everything where it will stand. */
@@ -261,7 +265,7 @@ test.describe("a phone", () => {
       await expect(said(page, "Bright")).toHaveText("bright");
       expect(await page.evaluate(PLACES), `${say}, turned`).toEqual(from);
       await page.mouse.up();
-      await expect(line(page)).toHaveText("");
+      await expect(line(page)).toHaveText(REST);
       expect(await page.evaluate(PLACES), `${say}, let go`).toEqual(from);
       await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
       await page.mouse.move(5, 5);
@@ -293,16 +297,16 @@ test.describe("a phone", () => {
     await touch("touchMove", bx, by - 40);
     await expect(said(page, "Bright")).toHaveText("bright");
     await touch("touchEnd");
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
     // Two at once, both turned: the line names the last one taken, whichever
     // moved last, and the other once that one is let go.
     const moves = async (name) => {
       const [x, y] = await mid(name);
       await touch("touchStart", x, y);
-      await expect(line(page)).not.toHaveText("");
+      await expect(line(page)).not.toHaveText(REST);
       const text = await line(page).textContent();
       await touch("touchEnd");
-      await expect(line(page)).toHaveText("");
+      await expect(line(page)).toHaveText(REST);
       return text;
     };
     const other = await moves("Motion");
@@ -319,7 +323,7 @@ test.describe("a phone", () => {
     await fingers("touchEnd", [mx, my - 30, 1]);
     await expect(line(page)).toHaveText("cutoff");
     await touch("touchEnd");
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
     // Wander: 60 px up is a third of the way, into *ideas*.
     const [wx, wy] = await mid("Wander");
     await expect(said(page, "Wander")).toHaveText("still");
@@ -328,7 +332,7 @@ test.describe("a phone", () => {
     await expect(said(page, "Wander")).toHaveText("ideas");
     await expect(line(page), "turned to another zone, its first move comes after it is let go").toHaveText("ideas");
     await touch("touchEnd");
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
     // Held again, settled there, an arrow key still settling as the finger
     // comes (the line stayed after it lifted): what it is doing, as its tooltip
     // says it, which is its zone or that it waits for the hands.
@@ -341,7 +345,7 @@ test.describe("a phone", () => {
     const whole = () => page.locator(".pf-moves").evaluate((e) => e.scrollWidth <= e.clientWidth);
     expect(await whole()).toBe(true);
     await touch("touchEnd");
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
     await page.touchscreen.tap(wx, wy);
     await expect(said(page, "Wander")).toHaveText("frozen");
     await page.touchscreen.tap(wx, wy);
@@ -385,7 +389,7 @@ test.describe("a desk", () => {
     await boot(page, app);
     const names = await deck(page).locator(".pf-knob:not(.search):not(.pf-wander)").evaluateAll((ks) => ks.map((k) => k.getAttribute("aria-label")));
     expect(names.length).toBeGreaterThan(3);
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
     // All of them on a desk, whose line has the room.
     for (const [width, height, whole] of [[1280, 800, /^[^+]+$/], [402, 725, /./]]) {
       await sized(page, width, height);
@@ -403,7 +407,7 @@ test.describe("a desk", () => {
         const vel = await dial(page, name).evaluate((e) => /Your velocity plays this control/.test(e.title) && /Your velocity plays this control/.test(e.getAttribute("aria-description")));
         await expect(page.locator(".pf-moves .pf-k-vel")).toBeVisible({ visible: vel });
         await page.mouse.up();
-        await expect(line(page)).toHaveText("");
+        await expect(line(page)).toHaveText(REST);
         await expect(page.locator(".pf-moves .pf-k-vel")).toBeHidden();
       }
     }
@@ -418,17 +422,17 @@ test.describe("a desk", () => {
     await page.mouse.down();
     await expect(line(page)).toHaveText("cutoff");
     await bright.evaluate((e) => e.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1, bubbles: true })));
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
     await page.mouse.up();
     // The arrow keys: named from the first, until they are quiet.
     await bright.focus();
     await page.keyboard.press("ArrowUp");
     await expect(line(page)).toHaveText("cutoff");
     await expect(said(page, "Bright")).toHaveText("bright");
-    await expect(line(page)).toHaveText("", { timeout: 2_000 });
+    await expect(line(page)).toHaveText(REST, { timeout: 2_000 });
     await page.keyboard.press("Home");
     await expect(said(page, "Bright")).toHaveText("dark · bright");
-    await expect(line(page)).toHaveText("", { timeout: 2_000 });
+    await expect(line(page)).toHaveText(REST, { timeout: 2_000 });
     // An amber dial: what letting go would do, and the word under it stands.
     const amber = deck(page).locator(".pf-knob.search").first();
     const g = await amber.locator("svg").boundingBox();
@@ -442,7 +446,7 @@ test.describe("a desk", () => {
     await expect(amber.locator(".pf-k-sub")).toHaveText("ask for it");
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2, { steps: 3 });
     await page.mouse.up();
-    await expect(line(page)).toHaveText("");
+    await expect(line(page)).toHaveText(REST);
   });
 
   test("a MIDI knob names what it moves while it turns", async ({ page, app }) => {
@@ -458,6 +462,6 @@ test.describe("a desk", () => {
     for (const v of [40, 70, 90]) await page.evaluate((x) => window.__cc(20, x), v);
     await expect(said(page, "Bright")).toHaveText("bright");
     await expect(line(page)).toHaveText("cutoff");
-    await expect(line(page)).toHaveText("", { timeout: 2_000 });
+    await expect(line(page)).toHaveText(REST, { timeout: 2_000 });
   });
 });

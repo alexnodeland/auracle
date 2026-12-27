@@ -203,9 +203,13 @@ test.describe("360 × 640", () => {
     await open(page, app);
     const pill = page.locator("#guide");
     const keys = page.locator("#keys-toggle");
-    // Each part's px past its room, and whether a finger could scroll PERFORM
-    // (its column may where a home bar takes its 34 px: perform_row.spec.js).
-    const moves = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).filter((e) => e.scrollHeight - e.clientHeight > 1 || (e.id && getComputedStyle(e).overflowY !== "hidden")).map((e) => `${e.className}: ${e.scrollHeight} in ${e.clientHeight}`));
+    // Each part's px past its room, and whether PERFORM moves when scrolled.
+    const moves = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).filter((e) => {
+      e.scrollTop = 40;
+      const by = e.scrollTop;
+      e.scrollTop = 0;
+      return by > 0 || e.scrollHeight - e.clientHeight > 1;
+    }).map((e) => `${e.className}: ${e.scrollHeight} in ${e.clientHeight}`));
     const still = async (when) => {
       await expect.poll(moves, `what scrolls, ${when}`).toEqual([]);
       await expect.poll(() => page.evaluate(WRONG), when).toEqual([]);

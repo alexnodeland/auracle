@@ -9,7 +9,7 @@ const { PALETTE, onThisSound } = await import(`./words.js${new URL(import.meta.u
 // What UNDER THE HOOD says where it has no rows (#526: it was blank, without
 // even its heading): none of the controls turns any of the sound's knobs, or
 // they are still listening to it, or the engine couldn't measure it (the
-// status line's words). Null: nothing to say, not even the heading.
+// words on the line over the dials). Null: nothing to say, not even the heading.
 export function hoodNone({ rows, cur, wire, measuring, wireError }) {
   if (rows) return "";
   if (!cur) return null;

@@ -380,8 +380,9 @@ test.describe("with two real fingers", () => {
     await still("a dial held, back");
     // A key held.
     await setKeys(page, "up");
-    await expect(blendOf(page)).toBeVisible();
-    await finger.down(1, await at(page.locator("#piano .pkey").nth(1), 0.5, 0.85));
+    const key = page.locator("#piano .pkey").nth(1);
+    await key.click({ trial: true }); // once the keys have risen
+    await finger.down(1, await at(key, 0.5, 0.85));
     await finger.down(2, await at(blendOf(page), 0.1));
     await finger.move(2, 330, 0);
     await expect(saysOf(page)).toHaveText("Offer");

@@ -228,8 +228,9 @@ test("a button that goes from under the keyboard leaves it on the row, where Ent
   await boot(page, app);
   const main = page.locator(".pf-main");
   await turn(page);
-  // On a short phone with the pill up, whose screen scrolls: it stays put.
-  await stand(page, [320, 501, "down"]);
+  // On the shortest phone with its keys up, whose screen scrolls: it stays put.
+  await stand(page, [320, 501, "there"]);
+  await page.locator("#keys-toggle").click();
   const scrolled = () => page.evaluate(() => { const v = document.querySelector("#view-perform"); return [v.scrollTop, v.scrollHeight > v.clientHeight]; });
   const on = (q) => page.locator(q).evaluate((b) => b.focus({ preventScroll: true }));
   await on(".pf-back");

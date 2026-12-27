@@ -1373,7 +1373,7 @@ class App {
    *  checked again (what it says to a screen reader, and on the line over the
    *  dials): an engine wait. */
   measured({ ms = 30_000 } = {}) {
-    const still = () => !/listening|re-checking/.test([".pf-said", ".pf-moves-w"].map((q) => document.querySelector(`#view-perform ${q}`)?.textContent || "re-checking").join(" "));
+    const still = () => !/listening|re-checking/.test([".pf-said", ".pf-moves-w"].map((q) => document.querySelector(`#view-perform ${q}`)?.textContent ?? "re-checking").join(" "));
     return this.engine((timeout) => this.page.waitForFunction(still, null, { timeout }), { ms });
   }
 }
