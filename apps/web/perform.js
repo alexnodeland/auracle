@@ -2118,8 +2118,11 @@ export function createPerform(host) {
   // The answer waiting out its window (see holdAnswer): its clock starts when
   // its toast reaches the screen, and it is counted when the window ends or
   // when the toast leaves the screen early (a later word on the offer took
-  // its place, so its undo is gone). A toast that never gets on screen at all
-  // is counted after a generous wait rather than held for ever.
+  // its place, so its undo is gone). One a refusal only covers (B held with
+  // nothing on offer) comes back with its undo and a fresh window, and so does
+  // the answer's: counted under it, it had an undo that did nothing. A toast
+  // that never gets on screen at all is counted after a generous wait rather
+  // than held for ever.
   function watchAnswer() {
     const pt = state.answerWait;
     if (!pt || pt.sent || pt.dropped) return;
@@ -2131,7 +2134,11 @@ export function createPerform(host) {
       } else if (performance.now() - pt.at > 30_000) commitAnswer();
       return;
     }
-    if (!onScreen) commitAnswer();
+    if (onScreen) return;
+    if (!host.noteWaits?.(pt.toast)) return commitAnswer();
+    clearTimeout(pt.timer);
+    pt.shownAt = 0;
+    pt.at = performance.now();
   }
   function commitAnswer() {
     const pt = state.answerWait;

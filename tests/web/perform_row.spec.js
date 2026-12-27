@@ -304,12 +304,22 @@ test("⌘Z takes back a pass or a counted take before it goes back", async ({ pa
     await expect(moved).toHaveClass(/\bon\b/);
     await expect(bright).toHaveAttribute("aria-valuenow", turned);
   }
+  // A refusal covers the pass's message, which comes back with its undo.
+  await page.locator(".pf-pass").click();
+  await expect(toasts).toContainText("That counts as a pick.");
+  await page.keyboard.press("b");
+  await expect(toasts).toContainText("Nothing offered yet");
+  await expect(toasts).toContainText("That counts as a pick.", { timeout: 12_000 });
+  await undo();
+  await expect(main).toHaveText("Take it");
+  await expect(bright, "the dial as it was turned").toHaveAttribute("aria-valuenow", turned);
   // Taken: it isn't counted, and stays your sound. The next ⌘Z is Back's.
   await takeIt(page);
   await expect(toasts).toContainText("That counts as a pick over what you had.");
   await undo();
   await expect(toasts).not.toContainText("That counts as a pick");
   await expect(toasts).not.toContainText("Nothing to go back to");
+  await expect(page.locator(".pf-name"), "the taken sound in hand").toContainText("taken offer");
   await undo();
   await app.toast("Nothing to go back to: this sound is home.");
 });

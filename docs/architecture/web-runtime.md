@@ -3345,7 +3345,7 @@ toast's element, its undo's button and its place on the line are
 A teaching act with an undo window (a pick from EVOLVE or PATCH's TEACH, a
 cut, a heard offer taken or passed on in PERFORM) registers how to take itself
 back (`holdTakeBack` in `main.js`; PERFORM's through `noteUndo`) and
-leaves when its window closes. A pass on an offer not heard teaches nothing,
+leaves when its window closes (PERFORM's is passed over then). A pass on an offer not heard teaches nothing,
 and registers for PERFORM only. ⌘Z takes back the newest one at any level; only
 with none left does it reach the bench's edit undo, and only in PATCH, or what
 PERFORM's Back does, and only there (`perform.undo`, for the key and not for

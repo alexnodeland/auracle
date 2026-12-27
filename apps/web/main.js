@@ -5104,7 +5104,7 @@ function firstNotePlayed() {
 // `note(text, opts)` says something in a toast (toast-view.js). When it has
 // its turn is the queue's, by the rules at the top of toasts.js: read them
 // before adding one.
-const { note, dropToast, retireToast, retireToastUndo } = createToastView({ boothQuiet: () => boothQuiet, stretch });
+const { note, noteWaits, dropToast, retireToast, retireToastUndo } = createToastView({ boothQuiet: () => boothQuiet, stretch });
 
 // ---------- the model view's tag ----------
 // What the view believes, in its own voice, and the place it stands in while
@@ -5915,7 +5915,7 @@ async function bootPerform() {
       return result;
     },
     locks: () => [...lockedAddrs()],
-    note, holdTakeBack, releaseTakeBack,
+    note, noteWaits, holdTakeBack, releaseTakeBack,
     // A toast whose claim stopped being true (B was growing an offer, and it
     // landed): off the lane now, on screen or waiting.
     dropNote: (el) => dropToast(el),
