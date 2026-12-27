@@ -795,11 +795,12 @@ its words are what a press does now:
 |---|---|---|
 | **Offer** | <kbd>N</kbd> | Grows a variant of this sound. The first is usually there at once, grown ahead once the sound has been steady for a few seconds and your hands have been off it for two (while the sound is running short on a slower computer, not while you play) |
 | **Growing…** | | An offer is on its way. A press does nothing |
-| **Take it** | <kbd>⇧↵</kbd> | Makes the offer your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured, and the line over the dials says *re-checking* until it is |
+| **Take it** | <kbd>⇧↵</kbd> | Makes the offer your sound. It becomes home, with *(taken offer)* after its name. The controls play on while the taken sound is measured |
 
 **Pass** stands beside it while there is an offer: the offer goes, and you
 hear your own sound at once, with an UNDO in the message. <kbd>N</kbd> passes
-too, and brings the next, which has been growing meanwhile.
+too, and brings the next, which has been growing meanwhile; your sound stays
+where it is until that one lands beside it.
 
 The button acts when you let go of it, on what it said when you pressed. For a
 third of a second after an offer lands it takes no press, so a double tap on

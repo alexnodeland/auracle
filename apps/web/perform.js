@@ -435,6 +435,7 @@ export function createPerform(host) {
     // What the line over the dials says while none is in the hand
     // (`renderStatus`).
     says: "",
+    roomFor: "", // B's room, kept for the next offer: "asked", then "growing"
     offerSays: "", // what came of an offer asked for (`renderOffer`)
     // A measurement not started because another patch is on its way to the
     // bench (see `heldForOpen`): "measure" or "revalidate", or null.
@@ -2298,8 +2299,9 @@ export function createPerform(host) {
     moment("folded");
     const gh = ghost("folded");
     if (!gh) return;
-    // B leaving gives the face the middle of the well, so where that stands is
-    // read a frame later, once it is done: the copy folds into the face there.
+    // B leaving gives the face the middle of the well, unless the next one is on
+    // its way, so where that stands is read a frame later, once it is done: the
+    // copy folds into the face there.
     requestAnimationFrame(() => {
       if (!gh.g.isConnected) return;
       const back = gh.g.animate(
@@ -2399,7 +2401,13 @@ export function createPerform(host) {
 
   function requestOffer(why, aim) {
     if (!state.cur) return;
-    if (state.offer) passOffer();
+    if (state.offer) {
+      // Passed on for the next one, which is about to be asked for: B keeps its
+      // room, and the sound in hand stays put, until that lands or doesn't.
+      state.roomFor = "asked";
+      passOffer();
+      state.roomFor = "growing";
+    }
     if (aim) return requestAimed(why, aim);
     // One growing under other locks is no answer to this press.
     for (const [req, q] of state.pending) {
@@ -3335,7 +3343,8 @@ export function createPerform(host) {
 
   // B, in the well beside the sound in hand: its face, in the model's amber.
   // With nothing in it, one growing or not, it takes no room and the sound
-  // stands alone; the sound makes room once, as an offer lands. What B is in
+  // stands alone; the sound makes room once, as an offer lands, and keeps it
+  // from one passed on for the next to that one (`roomFor`). What B is in
   // words (`offerWords`) is read under How it works and is B's title, and is in
   // the page beside its face for a screen reader. `msg`: why no offer came,
   // for the line over the dials, which also says how far an aimed one went.
@@ -3347,10 +3356,13 @@ export function createPerform(host) {
       for (const [cls, text] of [["what", words.what], ["aim", words.aim], ["how", `${words.from} · on offer · ${words.hear}`]]) if (text) body.append(el("span", `pf-offer-${cls}`, text), " ");
       offerCard.title = [words.what, words.aim, `${words.from} · ${words.hear}`].filter(Boolean).join(" · ");
     } else offerCard.removeAttribute("title");
-    const room = well.classList.contains("offered") !== !!words && state.visible ? heldFace.getBoundingClientRect() : null;
+    const aside = !!words || state.roomFor === "asked" || (state.roomFor === "growing" && !!growingOffer(state.pending, state.gen));
+    if (words || !aside) state.roomFor = "";
+    const room = well.classList.contains("aside") !== aside && state.visible ? heldFace.getBoundingClientRect() : null;
     offerCard.classList.toggle("ready", !!words);
     offerCard.classList.toggle("empty", !words);
     well.classList.toggle("offered", !!words);
+    well.classList.toggle("aside", aside);
     host.face?.(offerFace, "wellb", words ? state.offer.json : null);
     offerCard.replaceChildren(lab, offerFace, body);
     if (room) slideFace(room);

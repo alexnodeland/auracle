@@ -21,14 +21,15 @@ async function holdOffers(page, app) {
   await app.holdRequests("perform_offer");
 }
 
-/** Every offer asked for and not answered yet lands, as `name`'s own tree. */
+/** Every offer asked for and not answered yet lands, as `name`'s own tree; or,
+ *  `more` null, comes to nothing. */
 async function answerOffers(app, name = "Glass Pad", more = {}) {
   const preset = WIRINGS.presets.find((p) => p.name === name);
   app.__answered ||= new Set();
   const out = (await app.sent({ type: "perform_offer" })).filter((m) => !app.__answered.has(m.rid));
   for (const m of out) {
     app.__answered.add(m.rid);
-    await app.inject({ type: "perform_offered", req: m.req, re: m.rid, offer: { tree: JSON.parse(preset.tree), makeup: preset.makeup, taste: false, diff: [], ...more } });
+    await app.inject({ type: "perform_offered", req: m.req, re: m.rid, offer: more && { tree: JSON.parse(preset.tree), makeup: preset.makeup, taste: false, diff: [], ...more } });
   }
   return out.length;
 }

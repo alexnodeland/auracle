@@ -33,7 +33,7 @@
 // The drawing is measured by its pixels, not by its box: the picture is larger
 // than what is drawn in it, with room for its glow and its reflection.
 const { test, expect, PERFORM_SEED, bankTab, setKeys, more, leaveWell } = require("./fixtures");
-const { holdOffers, landOffer, BOXES, atRest } = require("./offer_page");
+const { holdOffers, answerOffers, landOffer, BOXES, atRest } = require("./offer_page");
 const { SCREENS } = require("./screens");
 
 const ALSO = {
@@ -277,6 +277,30 @@ test.describe("an offer, and its words", () => {
       await page.locator("#view-perform").getByRole("button", { name: "Pass" }).click();
       await expect.poll(() => face(page), `${here}: passed on`).toEqual(alone);
     }
+  });
+
+  test("passed on for the next one, your sound stays where it is until that lands, and takes the middle back when none comes", async ({ page, app }) => {
+    await boot(page, app);
+    const alone = await face(page);
+    await landOffer(page, app, "Choirboy");
+    await expect.poll(async () => alone.x - (await face(page)).x, "room made, in px").toBeGreaterThan(40);
+    // To the end of its glide, whose last frames move it under a pixel.
+    await page.locator(".pf-faces > .pf-face").evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)).then(() => {}));
+    const aside = await face(page);
+    await page.keyboard.press("n");
+    await expect(main(page)).toHaveText("Growing…");
+    await expect(page.locator(".pf-offer")).toBeHidden();
+    await app.quiet(400); // longer than the drawing takes to glide
+    expect(await face(page), "the next one growing").toEqual(aside);
+    await answerOffers(app, "Acid Line");
+    await expect(main(page)).toHaveText("Take it");
+    expect(await face(page), "the next one here").toEqual(aside);
+    // And with nothing found for the one after.
+    await page.keyboard.press("n");
+    await expect(main(page)).toHaveText("Growing…");
+    await answerOffers(app, "Acid Line", null);
+    await expect(line(page)).toHaveText("the walk came back unchanged: try again, or loosen a lock");
+    await expect.poll(() => face(page), "none came").toEqual(alone);
   });
 
   test("a walk that finds no offer moves nothing, and says why on the line over the dials", async ({ page, app }) => {

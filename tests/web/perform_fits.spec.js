@@ -20,7 +20,8 @@
 // - With B holding an offer (a test of its own, @slow: it waits on the
 //   engine growing one), the line over the dials, the dials and the pads keep
 //   their boxes from before the press, with the layout shift under 0.01 in
-//   Chromium, and a screen reader reads what changed, where it grew from and how
+//   Chromium of all but the two drawings (the sound's glides aside once, as
+//   the offer lands), and a screen reader reads what changed, where it grew from and how
 //   to hear it, none of which is on the screen (perform_drawing.spec.js).
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
 //   its top and its height from before OFFER is pressed, as the offer
@@ -75,18 +76,21 @@ const SHIFTS = `(() => {
     new PerformanceObserver((l) => {
       for (const e of l.getEntries()) {
         if (e.hadRecentInput) continue;
-        if (!(e.sources || []).some((s) => s.node && s.node.closest && s.node.closest(".pf-right, .pf-well") && moved(s))) continue;
-        window.__pfShifts.push({ t: e.startTime, v: e.value });
+        const went = (e.sources || []).filter((s) => s.node && s.node.closest && s.node.closest(".pf-right, .pf-well") && moved(s));
+        if (!went.length) continue;
+        window.__pfShifts.push({ t: e.startTime, v: e.value, drawings: went.every((s) => s.node.closest(".pf-faces")) });
       }
     }).observe({ type: "layout-shift", buffered: true });
   } catch (_) {}
 })();`;
-const shifted = (page, from = 0) => page.evaluate((t) => (window.__pfShifts || []).filter((e) => e.t >= t).reduce((s, e) => s + e.v, 0), from);
+const shifted = (page, from, but) => page.evaluate(([t, less]) => (window.__pfShifts || []).filter((e) => e.t >= t && !(less && e.drawings)).reduce((s, e) => s + e.v, 0), [from, but]);
 /** The layout shift since `from` where the browser records one (Chromium);
  *  elsewhere 0, and the test's annotations say it was not measured (Firefox
- *  records no layout-shift entries: its boxes, COLUMN, are still held). */
-async function shiftIn(page, browserName, from = 0) {
-  if (browserName === "chromium") return shifted(page, from);
+ *  records no layout-shift entries: its boxes, COLUMN, are still held).
+ *  `butDrawings`: less what moved the two drawings and nothing else (the
+ *  sound's glides aside when an offer lands). */
+async function shiftIn(page, browserName, from = 0, { butDrawings = false } = {}) {
+  if (browserName === "chromium") return shifted(page, from, butDrawings);
   test.info().annotations.push({ type: "not measured", description: `the layout shift: ${browserName} records no layout-shift entries` });
   return 0;
 }
@@ -185,7 +189,7 @@ for (const { width, height, touch, phone } of SIZES) {
       await pressMain(page);
       await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column with B full, against before the press").toEqual(before);
-      expect(await shiftIn(page, browserName, t0), "PERFORM's layout shift on an offer").toBeLessThan(0.01);
+      expect(await shiftIn(page, browserName, t0, { butDrawings: true }), "PERFORM's layout shift on an offer, less the drawings making room").toBeLessThan(0.01);
       await expect(page.locator(".pf-offer")).toMatchAriaSnapshot("- text: /Offer .*(→|\\+|−|no visible change).* grown (toward|before) .* on offer · switch over/");
     });
   });

@@ -5579,7 +5579,7 @@ input[type="range"]::-moz-range-thumb {
   gap: var(--s4);
   cursor: pointer;
 }
-.pf-well.offered .pf-faces { grid-template-columns: minmax(0, 1fr) minmax(0, 0.84fr); }
+.pf-well.aside .pf-faces { grid-template-columns: minmax(0, 1fr) minmax(0, 0.84fr); }
 .pf-faces > .pf-face,
 .pf-offer > .pf-face { position: absolute; left: calc(50% - var(--tall) / 4); width: calc(var(--tall) / 2); height: 100%; }
 .pf-faces > .pf-face { position: relative; left: 0; justify-self: center; }

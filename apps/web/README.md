@@ -311,7 +311,7 @@ to a pinned `role="alert"` strip that stays until resolved.
   (`releaseRequest`: `editInFlight`, `fitting`, `dealing`, the evolve buttons,
   a preview slot, …). PERFORM's requests are named by their `req`, and
   `perform.requestFailed` answers that one as an empty reply carrying the
-  error, so a measurement stops saying *listening…* or *re-checking* and the
+  error, so a measurement stops saying *listening…* and the
   status says it couldn't measure (or re-check) the patch. A request that
   arrives before the engine has booted is answered `not_ready`, never run,
   and named the same way (`request`, `req`, `re`); main lets a PERFORM one

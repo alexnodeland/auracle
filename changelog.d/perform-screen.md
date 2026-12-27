@@ -21,7 +21,8 @@
   there.
 - **Nothing moves until there is something to see.** While an offer grows, the
   button says *Growing…* and your sound stays in the middle; it makes room once,
-  as the offer lands. It is as tall alone as beside an offer, and the dials and the
+  as the offer lands, and stays there while you go from one to the next with
+  **N**. It is as tall alone as beside an offer, and the dials and the
   buttons stay where they are, as you hold a dial and as **Back** and **Keep**
   appear too.
 - **A sound you open no longer says *re-checking*.** Its dials work at once while

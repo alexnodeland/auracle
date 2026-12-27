@@ -74,7 +74,10 @@ function boxOf(transform, at) {
   return { left: at.left + dx, top: at.top + dy, width: at.width * sx, height: at.height * sy };
 }
 const near = (a, b, px = 2) => ["left", "top", "width", "height"].every((k) => Math.abs(a[k] - b[k]) <= px);
-const faceBox = (page) => page.locator(".pf-faces > .pf-face").evaluate((e) => {
+// Where the sound's face comes to rest: it glides aside as an offer lands, and
+// back to the middle as one goes.
+const faceBox = (page) => page.locator(".pf-faces > .pf-face").evaluate(async (e) => {
+  await Promise.all(e.getAnimations().map((a) => a.finished.catch(() => {})));
   const r = e.getBoundingClientRect();
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 });
@@ -104,7 +107,7 @@ test("an offer grows from the sound in hand, fills when taken, and folds back wh
   await page.keyboard.press("n");
   await expect(page.locator("#toasts")).toContainText("Passed on the offer.", { timeout: 10_000 });
   // The copy folds a frame after the press, into the face as it stands once
-  // the well has reflowed (N keeps B's room while the next grows).
+  // the well has reflowed (the face keeps where it is while the next grows).
   const foldOf = (from) => expect.poll(async () => (await anims(page)).slice(from).find((a) => /ghost/.test(a.cls) && a.moment === "folded") || null, { timeout: 5_000 }).not.toBeNull();
   await foldOf(n0);
   const folded = (await anims(page)).slice(n0).find((a) => /ghost/.test(a.cls) && a.moment === "folded");
