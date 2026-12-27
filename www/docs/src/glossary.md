@@ -119,7 +119,8 @@ foot of a window held upright) and its switch, **Find or do anything ⌘K**, the
 one list of every command and every sound ([one
 space](./levels.md#k-find-anything)), and **⋯**. The sound’s name opens its
 sheet: your stars for it, and **Save**. **⋯** says where you are and
-holds what belongs there: **Find or do anything**, **The model view**, the
+holds what belongs there: **Find or do anything**, in Perform [five rows of its
+own](./views/perform.md#more-in-perform), **The model view**, the
 film of it once it’s out, and [**Taught**](#taught). On a tablet, and
 on a phone on its side, **MODEL** is a button of its own beside **⋯** (a small
 phone has no room for it, so it stays in **⋯**), and on
@@ -242,7 +243,7 @@ offer](./views/perform.md#your-sound-and-the-offer).
 
 Perform’s **palette** is the eighteen controls the instrument can measure, in
 six families. Your **panel** is the ones you place on Perform, up to eight, in
-your order; **ARRANGE** places, hides, and orders them. See [the
+your order; **Arrange your controls**, in **⋯**, places, hides, and orders them. See [the
 palette](./views/perform.md#the-palette).
 
 ### Pair
@@ -342,7 +343,7 @@ shelf you drag it back from, and the catalog lists it first.
 
 ### Stage mode
 
-<kbd>⇧F</kbd> in Perform (or **⇧F** in the well’s corner): the sound you’re
+<kbd>⇧F</kbd> in Perform (or **Stage mode** in **⋯**): the sound you’re
 playing on the whole screen, drawn from what you hear. See [stage mode](./views/perform.md#stage-mode).
 
 ### Standardizer

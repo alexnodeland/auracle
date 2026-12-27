@@ -54,7 +54,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // each waited on its predecessor's reply, and the engine's worker (below) did
 // not start until the last had come. Each is pure or a factory, so the order
 // they arrive in is no order at all, and the browser fetches them side by side.
-//  - dom.js: `$`, `esc` and the maker of an SVG element (`svgEl`);
+//  - dom.js: `$`, `esc`, `focusPanel` and the maker of an SVG element (`svgEl`);
 //    ink.js: the design tokens for what a script paints or moves (`tok`,
 //    `INK`, `motionMs`); num.js: small arithmetic (`clamp`).
 //  - modules.js: every module a patch can be made of (`MODULES`), and what
@@ -128,7 +128,7 @@ const BUILD = window.__aurBuild || await (async () => {
 const engineIn = Promise.resolve(window.__aurWasm).catch(() => {});
 for (const m of ["live-audio", "perform"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
+  { $, SVG_NS, esc, focusPanel, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
   { KNOB_R, arcPath, silkLabel, stepCount, addrLabel, knobUnit, hoodKnob, heardUnit, enumDisplay, enumShown },
   { audioInkStops, MOD_TAB_H, modTab, wirePathD, cableRate, modCableText, cableSpeaksFor },
@@ -4998,6 +4998,7 @@ const header = createHeader({
   say: (words) => note(words, { urgent: true, replace: "hand-no" }),
   place: () => shell.where(),
   film: () => levelFilm(),
+  rows: () => shell.rows(),
   find: (how) => shell.openCommands(how),
   modelView: () => shell.modelView(),
   setModelView: (on) => shell.setModelView(on),
@@ -5884,8 +5885,8 @@ async function bootPerform() {
     // and the engine is not asked to guess one.
     family: () => presetOfId(livePatchId)?.category || "",
     blurb: () => presetOfId(livePatchId)?.blurb || "",
-    // Share: the sound's card, as a picture (the picture panel, on its card).
-    share: () => openSoundCard(),
+    // On a phone the well isn't drawn while the keys are up.
+    keysDown: () => shell.setKeys(false),
     // The first steps, in the guide pill.
     guide,
     // A modal dialog showing keeps the pad keys, as it keeps the level keys.
@@ -21782,7 +21783,7 @@ function toggleScopePanel() {
   if (!panel) return;
   closeImagePanel();
   const shut = panel.classList.toggle("hidden");
-  if (!shut) $("sp-mode").focus();
+  if (!shut) focusPanel(panel, $("sp-mode"));
 }
 
 function scopePanelInit() {
@@ -23598,7 +23599,7 @@ function openSoundCard() {
   $("scope-panel")?.classList.add("hidden");
   panel.classList.remove("hidden");
   imageSync();
-  $("ix-scope").focus();
+  focusPanel(panel, $("ix-scope"));
 }
 function imageSync() {
   const panel = $("image-panel");
@@ -23713,7 +23714,7 @@ function toggleImagePanel() {
   if (!panel) return;
   closeScopePanel();
   const shut = panel.classList.toggle("hidden");
-  if (!shut) { imageSync(); $("ix-scope").focus(); }
+  if (!shut) { imageSync(); focusPanel(panel, $("ix-scope")); }
 }
 
 function imagePanelInit() {
@@ -23731,10 +23732,11 @@ function imagePanelInit() {
   bind("ix-bg", (e) => { e.value = imageState.bg; }, (e) => { imageState.bg = e.value; });
   bind("ix-fmt", (e) => { e.value = imageState.fmt; }, (e) => { imageState.fmt = e.value; });
   const close = closeImagePanel;
-  // Focus goes back to ⌘K's button, which this panel hangs off: the row of
-  // the list that opened it is gone with the list. (Esc does the same, in
-  // main's Esc chain, for this panel and the scope's.)
-  const dismiss = () => { close(); $("cmdk-btn")?.focus(); };
+  // From a key, focus goes back to Find, which this panel hangs off: the row
+  // that opened it is gone with its list. (Esc does the same, in main's Esc
+  // chain, for this panel and the scope's.) A press leaves it on nothing, so
+  // Space plays.
+  const dismiss = (e) => { close(); if (e.detail === 0) header.home().focus(); };
   $("image-close").onclick = dismiss;
   $("ix-go").onclick = runImageExport;
   // The same dismissals every other popover in the header honours.
@@ -24826,7 +24828,6 @@ shell.cmd({
 
 // PERFORM: its pads (ADR-018) and what its buttons open, through perform.js.
 const performHas = (sel) => usable(document.querySelector(`#view-perform ${sel}`));
-const performPress = (sel) => () => document.querySelector(`#view-perform ${sel}`)?.click();
 shell.cmd({ id: "pf-offer", level: "perform", label: "Offer: grow a variant of this sound", key: "N", when: () => !!perform, run: () => perform.pad("offer") });
 shell.cmd({ id: "pf-take", level: "perform", label: "Take the offer", key: "⇧↵", when: () => !!perform, run: () => perform.pad("take") });
 shell.cmd({ id: "pf-pass", level: "perform", label: "Pass on the offer", when: () => !!perform, run: () => perform.pad("pass") });
@@ -24834,11 +24835,12 @@ shell.cmd({ id: "pf-keep", level: "perform", label: "Keep: make the sound home",
 shell.cmd({ id: "pf-back", level: "perform", label: "Back: glide back to the last sound you kept", key: "⇧⌫", when: () => !!perform && perform.moved(), run: () => perform.pad("back") });
 // Wander freezes on a tap or Enter, not on a click (perform.js): its `hold`.
 shell.cmd({ id: "pf-wander", level: "perform", label: "Freeze Wander", hint: () => (document.querySelector("#view-perform .pf-wander")?.dataset.frozen === "true" ? "frozen" : ""), when: () => !!perform && performHas(".pf-wander"), run: () => perform.pad("hold") });
-shell.cmd({ id: "pf-arrange", level: "perform", label: "Arrange your controls", when: () => !!perform, run: () => perform.openPalette() });
-shell.cmd({ id: "pf-how", level: "perform", label: "How it works", when: () => performHas(".pf-why-btn"), run: performPress(".pf-why-btn") });
-shell.cmd({ id: "pf-xy", level: "perform", label: "XY pad: two controls under one finger", when: () => performHas(".pf-xy-btn"), run: performPress(".pf-xy-btn") });
-shell.cmd({ id: "pf-stage", level: "perform", label: "Stage mode", key: "⇧F", when: () => !!perform, run: () => perform.openStage() });
-shell.cmd({ id: "pf-share", level: "perform", label: "Share this sound as a picture", when: () => performHas(".pf-share"), run: performPress(".pf-share") });
+// What it does now and then: its rows in … (`more`), in this order.
+shell.cmd({ id: "pf-share", level: "perform", more: "Share", label: "Share this sound as a picture", when: () => !!perform, run: () => openSoundCard() });
+shell.cmd({ id: "pf-xy", level: "perform", more: "XY pad", label: "XY pad: two controls under one finger", when: () => !!perform, run: () => perform.openWell("xy") });
+shell.cmd({ id: "pf-arrange", level: "perform", more: "Arrange your controls", label: "Arrange your controls", when: () => !!perform, run: () => perform.openPalette() });
+shell.cmd({ id: "pf-how", level: "perform", more: "How it works", label: "How it works", when: () => !!perform, run: () => perform.openWell("how") });
+shell.cmd({ id: "pf-stage", level: "perform", more: "Stage mode", label: "Stage mode", key: "⇧F", when: () => !!perform, run: () => perform.openStage() });
 
 // PATCH: its head, its edit bar and its camera, each the button it names.
 const patchCmd = (id, label, el, more = {}) =>

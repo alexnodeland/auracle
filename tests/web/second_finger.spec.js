@@ -81,11 +81,12 @@ async function open(page, app, level, { keys = true } = {}) {
   });
   const cdp = await page.context().newCDPSession(page), on = new Map();
   const send = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
-  // Of all it names, the first a finger on its middle would touch.
+  // Of all it names, the first a finger on its middle would touch, once the
+  // sheet it is in has risen: a press where it was on the way up misses it.
   const middle = async (what, down = 0.5) => {
     const find = () => what.evaluateAll((all, down) => all.map((el) => {
       const r = el.getBoundingClientRect(), at = { x: r.x + r.width / 2, y: r.y + r.height * down };
-      return el.contains(document.elementFromPoint(at.x, at.y)) && at;
+      return !el.closest("dialog")?.getAnimations().length && el.contains(document.elementFromPoint(at.x, at.y)) && at;
     }).find(Boolean), down);
     await expect.poll(find, `${what} is in reach`).toBeTruthy();
     return find();
@@ -130,18 +131,23 @@ for (const [size, viewport] of SIZES) {
     // eslint-disable-next-line playwright/no-skipped-test -- a browser that cannot make the gesture, not a test turned off
     test.skip(({ browserName }) => browserName !== "chromium", "two fingers at once are the browser's own touches (CDP, Chromium)");
 
-    // Each level's own, and what says it answered.
+    // Each level's own, and what says it answered. (A sheet's own × puts it
+    // away, a press more, so that ▲ octave is in reach.)
     const OWN = {
-      perform: ["how it works", (p) => p.locator(".pf-why-btn"), (p) => expect(p.locator(".pf-why-btn")).toHaveAttribute("aria-expanded", "true")],
+      perform: ["the place's …", (p) => p.locator("#more-btn"), async (p, s) => {
+        await expect(p.locator("#more-rows .row")).toHaveCount(5);
+        await s.finger.tap(2, p.locator("#more-sheet .btn.close"));
+        await expect(p.locator("#more-sheet")).toBeHidden();
+      }, 4],
       patch: ["a module's ⋯", (p) => p.locator(".mod-menu-btn"), (p) => expect(p.locator(".ctx-menu")).toBeVisible()],
       evolve: ["the other sound's card", (p) => p.locator("#face-b"), (p) => expect(p.locator("#duel-b")).toHaveClass(/live-sel/)],
     };
-    for (const [level, [what, where, answered]] of Object.entries(OWN)) {
+    for (const [level, [what, where, answered, presses = 3]] of Object.entries(OWN)) {
       test(`with a key held on ${size}, ▲ octave and ${what} answer a second finger, and the note is heard throughout: ${level}`, async ({ page, app }) => {
         const s = await open(page, app, level);
         await s.hold();
         await s.finger.tap(2, where(page));
-        await answered(page);
+        await answered(page, s);
         await s.finger.tap(2, page.locator("#oct-up"));
         await expect(page.locator("#oct-label")).toHaveText("C5");
         expect(await s.quietest()).toBeGreaterThan(HEARD);
@@ -151,7 +157,7 @@ for (const [size, viewport] of SIZES) {
         await s.finger.tap(2, page.locator("#oct-down"));
         await expect(page.locator("#oct-label")).toHaveText("C4");
         await expect(page.locator(".ctx-menu"), "a menu closes on a press elsewhere").toBeHidden();
-        await expect.poll(s.clicks).toEqual(["ours", "ours", "ours"]);
+        await expect.poll(s.clicks).toEqual(Array(presses).fill("ours"));
         await s.finger.up(1);
         await s.silent();
       });

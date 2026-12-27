@@ -29,7 +29,7 @@
 // connects to the destination, as patch_audible.spec.js does. What it does
 // not claim: which phrase plays (patch_audible.spec.js holds that it is the
 // sound as edited, in every view).
-const { test, expect, goLevel, bankTab, budget } = require("./fixtures");
+const { test, expect, goLevel, bankTab, budget, more } = require("./fixtures");
 
 const INIT = `(() => {
   // When the app stops a sound it started (\`stop()\` on a source): a phrase
@@ -216,8 +216,8 @@ test("in PERFORM, Space plays after a drag on a control, a click on the XY pad, 
   console.log(`[space_after_a_click] a PERFORM control dragged: focus on ${await focused(page)}`);
   await spacePlays(page, "after a drag on a PERFORM control");
 
-  // The XY pad (a mode of the well, from its corner), clicked.
-  await page.locator("#view-perform .pf-xy-btn").click();
+  // The XY pad (a mode of the well, from …), clicked.
+  await more(page, "XY pad");
   const xy = page.locator("#view-perform .pf-xy-field");
   const xbox = await xy.boundingBox();
   await page.mouse.click(xbox.x + xbox.width * 0.6, xbox.y + xbox.height * 0.4);

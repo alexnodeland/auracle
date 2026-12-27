@@ -24,7 +24,7 @@
 
 // The palette's words (names, end words, what each does), with this module's
 // own build stamp so a new build fetches both together.
-const { PALETTE, FAMILIES, onThisSound, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobLine, dialWord, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
+const { PALETTE, FAMILIES, panelCount, platformKeys, leanWord, knobLabel, knobName, knobNames, knobLine, dialWord, DIAL_TURNED, rackKnobNames } = await import(`./words.js${new URL(import.meta.url).search}`);
 // The model view's lean on each control is the guess mark LEARNING's weights
 // and PATCH's θ cell draw (`pullMark`), laid on the dial (`leanMarks`).
 const { leanMarks } = await import(`./taste-geom.js${new URL(import.meta.url).search}`);
@@ -39,6 +39,9 @@ const { createBlend, hearsOffer } = await import(`./blend.js${new URL(import.met
 const { ASK_AT, LEAN_R, WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM, angleOf, arcAt, arcPath, createDeck, polar, radial, wanderZone } = await import(`./deck.js${new URL(import.meta.url).search}`);
 const { el, pointerFocus } = await import(`./dom.js${new URL(import.meta.url).search}`);
 const { createRow } = await import(`./row.js${new URL(import.meta.url).search}`);
+const { onDoublePress } = await import(`./taps.js${new URL(import.meta.url).search}`);
+const { createHow } = await import(`./how.js${new URL(import.meta.url).search}`);
+const { closeSheet, onSheet } = await import(`./parts.js${new URL(import.meta.url).search}`);
 
 const KNOB_MAX = 1 - 1e-6;
 // The panel: which of the palette's eighteen controls sit on PERFORM, in the
@@ -287,25 +290,6 @@ export function predictedOf(first) {
   if (p.z && p.z.length) return p;
   return { ...p, wiring: p.wiring.map((w) => ({ ...w, position: null })) };
 }
-// What UNDER THE HOOD says where it has no rows (#526: on a phone the pane
-// was blank, without even its heading): none of the controls turns any of
-// the sound's knobs, or they are still listening to it, or the engine
-// couldn't measure it (the status line's words). `words` null: nothing to
-// say, not even the heading. `echo`: the status line over the controls says
-// it already, so the hood says it only where that line is out of sight (a
-// phone's hood pane, the stylesheet's `.pf-hood.echo`), never twice.
-export function hoodNone({ rows, cur, wire, measuring, wireError }) {
-  if (rows) return { words: "", echo: false };
-  if (!cur) return { words: null, echo: false };
-  if (wire) {
-    return wire.some((w) => w && w.pending)
-      ? { words: "listening to this sound…", echo: true }
-      : { words: "None of the controls turns a knob on this sound.", echo: false };
-  }
-  if (measuring) return { words: "listening to this sound…", echo: true };
-  return wireError ? { words: wireError, echo: true } : { words: null, echo: false };
-}
-
 // Seconds between autonomous moves, and walk length, by dial position. Drift
 // aims at one audible change per phrase; Roam at one per bar or two.
 function wanderPace(w) {
@@ -539,10 +523,14 @@ export function createPerform(host) {
     growing: () => !!growingOffer(state.pending, state.gen),
     requestOffer: () => requestOffer(),
   });
+  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow } = createHow({
+    state, row, turns, rangeOf, knobOf, knobWord, liveValue,
+    knobRoom: host.knobRoom, knobInfo: host.knobInfo, showKnob: host.showKnob,
+  });
   // To the specimen (Plan-008 PR C1, `a-perform-doors.png`): on the left the
   // sound itself (its family, its name at the display size, its blurb, and
   // the well holding its face); on the right what the player turns (the
-  // controls, the knobs they move, and the pad row). The well has three
+  // controls and the pad row). The well has three
   // modes (`wellMode`): the face, the XY pad (`pf-xy`) and How it works
   // (`pf-why-body`), one at a time.
   const grid = el("div", "pf-grid");
@@ -554,15 +542,7 @@ export function createPerform(host) {
   const capEl = el("span", "pf-cap", "in hand");
   const titleRow = el("div", "pf-title");
   const nameEl = el("div", "pf-name", "·");
-  // Share: the sound's card as a picture (⋯ › Download as a picture, the
-  // card), the one share the app has.
-  const shareBtn = el("button", "pf-share");
-  shareBtn.type = "button";
-  shareBtn.setAttribute("aria-label", "Share this sound as a picture");
-  shareBtn.title = "Share: download the sound’s card as a picture";
-  shareBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6h14v-6"/></svg>';
-  shareBtn.onclick = () => host.share?.();
-  titleRow.append(nameEl, shareBtn);
+  titleRow.append(nameEl);
   const blurbEl = el("div", "pf-blurb", "");
   const statusEl = el("div", "pf-status mono", "");
   // What PERFORM is doing with the sound is announced politely, by a quiet
@@ -575,8 +555,7 @@ export function createPerform(host) {
   // The visible line is for the eye; its twin is what is read, once.
   statusEl.setAttribute("aria-hidden", "true");
   head.append(capEl, titleRow, blurbEl, statusSaid);
-  // The live output's trace, small in the well's corner (it was beside the
-  // name): what sounds now, while the face is the render.
+  // The live output's trace, small at the well's top left: what sounds now, while the face is the render.
   const scope = el("canvas", "pf-scope");
   scope.width = 160;
   scope.height = 40;
@@ -602,11 +581,6 @@ export function createPerform(host) {
   const touchRow = el("div", "pf-touch mono");
   const offerCard = el("div", "pf-offer");
   faces.append(heldFace, offerCard);
-  // Under the hood: the real knobs the controls and Wander are moving, live.
-  // The named controls are a *view* onto these; this is where that becomes
-  // visible, and each one opens its module in PATCH. The strip between the
-  // controls and the pads, as the specimen sets it.
-  const hood = el("div", "pf-hood");
   // The XY pad: two named controls under one finger, the gesture a
   // performer reaches for first. A mode of the well: the face dims behind
   // it, and the knobs it moves stay in sight on the right.
@@ -633,33 +607,12 @@ export function createPerform(host) {
     const inRow = !well.offsetParent || !!getComputedStyle(row.pads).getPropertyValue("--switch");
     if (inRow !== (blendSlot.parentElement === row.pads)) (inRow ? row.pads.firstChild.after(blendSlot) : well.append(blendSlot));
   };
-  // The well's corner: stage mode and the XY pad.
-  const corner = el("div", "pf-corner");
   // The marquee: in booth mode the attract band is laid over the top of the
   // well (main.js moves it in), so attract hides nothing it is showing off.
   const marquee = el("div", "pf-marquee");
-  well.append(faces, xy, blendSlot, scope, marquee, corner);
+  well.append(faces, xy, blendSlot, scope, marquee);
   left.append(head, well);
-  const ctlHead = el("div", "pf-ctlhead");
-  const ctlCap = el("span", "pf-ctlcap", "controls");
-  const ctlActs = el("div", "pf-actions");
-  // On a phone (#134) the controls and what is under the hood are two panes
-  // of one screen, chosen by these tabs (shell.js, the level's `data-pane`);
-  // elsewhere the tabs are not drawn and both are on the screen.
-  const panes = el("div", "lv-panes");
-  panes.setAttribute("role", "tablist");
-  panes.setAttribute("aria-label", "Perform");
-  for (const [key, words] of [["controls", "controls"], ["hood", "under the hood"]]) {
-    const t = el("button", "", words);
-    t.type = "button";
-    t.setAttribute("role", "tab");
-    t.dataset.pane = key;
-    t.setAttribute("aria-selected", String(key === "controls"));
-    panes.append(t);
-  }
-  root.dataset.pane = "controls";
-  ctlHead.append(ctlCap, panes, ctlActs);
-  right.append(ctlHead, statusEl, movesLine, deck, hood, row.pads);
+  right.append(statusEl, movesLine, deck, row.pads);
   grid.append(left, right);
   root.append(grid);
   // First steps live in the guide pill (guide.js): the whole loop in three
@@ -735,8 +688,8 @@ export function createPerform(host) {
         const dotSays = `The amber dot is where this sound measures on ${w.name}, compared with the sounds in your session.`;
         where.querySelector("title").textContent = dotSays;
         // A sentence a player can read, not the measurement: addresses,
-        // purity and σ are the engineer's, and live in the docs and the
-        // under-the-hood strip, not on the knob.
+        // purity and σ are the engineer's, and live in the docs and in the
+        // list under the hood, not on the knob.
         const toward = halfLo ? ` It only turns toward ${w.high} on this patch.` : halfHi ? ` It only turns toward ${w.low} on this patch.` : "";
         k.wrap.title = search
           ? `${w.name}: nothing in this patch makes it ${w.high} without changing something else. Turn it and it grows a variant that can.`
@@ -1313,7 +1266,7 @@ export function createPerform(host) {
   // (`knobLabel`), never the site it is addressed by ("cut"). Each source
   // numbers two modules of one title (LFO 1, LFO 2: words.js `placeTitle`,
   // #526), so a module has one number in the line over the dials, a control's
-  // tooltip, a toast, HOW IT WORKS and the hood (the line may leave the module
+  // tooltip, a toast, How it works and the hood (the line may leave the module
   // out: `knobNames`).
   function knobOf(addr) {
     const json = state.cur && state.cur.json;
@@ -1359,10 +1312,7 @@ export function createPerform(host) {
     if (k.spec.kind === "named") {
       state.c[k.i] = k.value;
       // How it works opens on the control last touched.
-      if (howAt !== state.panel[k.i]) {
-        howAt = state.panel[k.i];
-        renderHow();
-      }
+      howTouched(state.panel[k.i]);
       const w = state.wire && state.wire[k.i];
       if (turns(w)) {
         push();
@@ -3184,144 +3134,7 @@ export function createPerform(host) {
     requestAnimationFrame(stepGlide);
   }
 
-  // ---------- under the hood ----------
-  // Which knobs to show: every knob a reachable control moves, then any knob
-  // Wander has carried away from home — at most HOOD_MAX, in that order.
-  const HOOD_MAX = 10;
-  let hoodRows = new Map(); // addr -> {fill, home, val}
-  let hoodKey = "";
-  // The rows' scroller and the heading's count, while the hood has rows.
-  let hoodGrid = null;
-  let hoodCount = null;
-  const hoodSeen = new ResizeObserver(() => paintHoodScroll());
-  function hoodAddrs() {
-    const out = [];
-    const add = (a) => {
-      if (!out.includes(a) && state.cur && state.cur.knobs.has(a) && out.length < HOOD_MAX) out.push(a);
-    };
-    (state.wire || []).forEach((w) => {
-      if (turns(w)) w.knobs.forEach(([a]) => add(a));
-    });
-    if (state.home && state.home.knobs && state.cur) {
-      for (const [a, v] of state.cur.knobs) {
-        const h = state.home.knobs.get(a);
-        if (h != null && Math.abs(v - h) > 0.02) add(a);
-      }
-    }
-    return out;
-  }
-  function renderHood() {
-    row.paintMoved();
-    const addrs = hoodAddrs();
-    // The names are part of the key: a sound with no names sent with its
-    // tree reaches PERFORM before the bench's rack names its modules, so rows
-    // built then read the knobs' labels alone and are rebuilt once the
-    // modules arrive (`knobOf`: two of one title numbered, LFO 1 and LFO 2,
-    // as the line over the dials and their tooltips name them, #526).
-    const info = knobOf;
-    // With no rows, what is true instead (`hoodNone`). "-": nothing to say.
-    const said = hoodNone({ rows: addrs.length, cur: state.cur, wire: state.wire, measuring: state.measuring, wireError: state.wireError });
-    const none = said.words == null ? "-" : said.words;
-    hood.classList.toggle("echo", said.echo);
-    // And how long each value can get (`knobRoom`), which only a new knob, a
-    // filter of another kind or SYNC changes: its length, not its words,
-    // which follow the tempo while SYNC is on.
-    const room = (a) => (host.knobRoom ? host.knobRoom(a) : "100%");
-    const key = addrs.length ? addrs.map((a) => `${a}=${info(a).module} ${info(a).label} ${room(a).length}`).join("|") : `none:${none}`;
-    if (key === hoodKey) return paintHood();
-    hoodKey = key;
-    hood.innerHTML = "";
-    hoodRows = new Map();
-    hoodGrid = null;
-    hoodCount = null;
-    hoodSeen.disconnect();
-    hood.classList.remove("scrolls", "cut-top", "cut-bottom");
-    if (none === "-") return;
-    const h = el("div", "pf-hood-h");
-    h.append(el("span", "", "under the hood"), (hoodCount = el("span", "pf-hood-n", "")));
-    h.title =
-      "The patch’s own knobs these controls are turning now. Click one to open it in Patch, which shows the kept sound until you press Keep.";
-    hood.append(h);
-    if (none) return hood.append(el("div", "pf-hood-none", none));
-    const grid = el("div", "pf-hood-grid");
-    for (const a of addrs) {
-      const { module, label } = info(a);
-      const row = el("button", "pf-hood-row");
-      row.type = "button";
-      row.title = `${module} ${label}: open in Patch (it shows the kept value until you Keep)`;
-      // Drawn unseen in the value's place (style.css): the column is as wide
-      // as the longest value it can show, whatever it shows now.
-      row.dataset.room = room(a);
-      const name = el("span", "pf-hood-name");
-      name.append(el("span", "pf-hood-mod", module), document.createTextNode(` ${label}`));
-      const track = el("span", "pf-hood-track");
-      const fill = el("span", "pf-hood-fill");
-      const home = el("span", "pf-hood-home");
-      track.append(fill, home);
-      const val = el("span", "pf-hood-val mono", "");
-      row.append(name, track, val);
-      row.onclick = () => host.showKnob && host.showKnob(a);
-      // Pressed, from the press to the lift: a scroll that takes the finger
-      // (pointercancel) or a finger that leaves takes it off.
-      row.addEventListener("pointerdown", () => row.classList.add("down"));
-      for (const t of ["pointerup", "pointercancel", "pointerleave"]) row.addEventListener(t, () => row.classList.remove("down"));
-      grid.append(row);
-      hoodRows.set(a, { row, fill, home, val });
-    }
-    grid.addEventListener("scroll", paintHoodScroll, { passive: true });
-    hoodGrid = grid;
-    hood.append(grid);
-    hoodSeen.observe(grid);
-    paintHood();
-    paintHoodScroll();
-  }
-  // A hood whose rows don't all fit says so: how many are in sight of how
-  // many ("3 of 7"), and a fade at each edge that cuts one (#526). Read off
-  // the rows where they are, on a scroll, a new list and a resize.
-  function paintHoodScroll() {
-    const g = hoodGrid;
-    if (!g || !g.isConnected) return;
-    const top = g.scrollTop;
-    const scrolls = g.scrollHeight > g.clientHeight + 1;
-    hood.classList.toggle("scrolls", scrolls);
-    hood.classList.toggle("cut-top", scrolls && top > 1);
-    hood.classList.toggle("cut-bottom", scrolls && top + g.clientHeight < g.scrollHeight - 1);
-    if (!hoodCount) return;
-    const box = g.getBoundingClientRect();
-    const rows = [...g.children];
-    const seen = rows.filter((r) => {
-      const b = r.getBoundingClientRect();
-      return b.top + b.height / 2 >= box.top && b.top + b.height / 2 <= box.bottom;
-    }).length;
-    const words = scrolls ? `${seen} of ${rows.length}` : "";
-    if (hoodCount.textContent !== words) hoodCount.textContent = words;
-  }
-  function paintHood() {
-    if (!state.cur) return;
-    for (const [a, r] of hoodRows) {
-      const v = liveValue(a);
-      if (v == null) continue;
-      r.fill.style.width = `${(v * 100).toFixed(1)}%`;
-      const h = state.home && state.home.knobs ? state.home.knobs.get(a) : null;
-      r.home.style.left = h == null ? "-10px" : `${(h * 100).toFixed(1)}%`;
-      const text = host.knobInfo ? host.knobInfo(a, v).text : `${Math.round(v * 100)}%`;
-      // A value longer than its knob should show ("⚠ out of range") widens
-      // its room for good rather than being cut.
-      if (text.length > r.row.dataset.room.length) r.row.dataset.room = text;
-      r.val.textContent = text;
-    }
-  }
-  let hoodQueued = false;
   let rackQueued = false;
-  function paintHoodSoon() {
-    if (hoodQueued || !state.visible) return;
-    hoodQueued = true;
-    requestAnimationFrame(() => {
-      hoodQueued = false;
-      renderHood();
-    });
-  }
-
   // Has any knob left the neighbourhood the wiring was measured in?
   function outsideTrust() {
     if (!state.wiredAt || !state.wire) return true;
@@ -3564,10 +3377,7 @@ export function createPerform(host) {
   function renderOffer(msg, how) {
     offerCard.innerHTML = "";
     const aim = state.offer && state.offer.aim;
-    // Where its column is narrow an aimed offer's is the aim word alone on the
-    // screen (style.css), whole to a screen reader.
-    const lab = el("div", "pf-offer-label mono", aim ? "" : "Offer");
-    if (aim) lab.append(el("span", "pf-offer-lead", "Offer · "), aim.word);
+    const lab = el("div", "pf-offer-label mono", aim ? `Offer · ${aim.word}` : "Offer");
     const body = el("div", "pf-offer-body");
     const touchOnly = !!window.matchMedia?.("(pointer: coarse)").matches;
     if (msg) body.textContent = msg;
@@ -3599,112 +3409,58 @@ export function createPerform(host) {
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
   }
-  // ---------- how it works ----------
-  // Every control on the panel, a tap apart, opened on the one you last
-  // touched: what you hear it do, what it listens to, and what it turns on
-  // this sound, read from this sound's wiring (`perform_wire`'s entry for it,
-  // found by its palette index). Then how the deck works, for every control
-  // at once. Closed at rest; nothing here is drawn as motion. Opened from
-  // CONTROLS' head, it is a mode of the well (`setWellMode`): the knobs it
-  // describes stay in reach on the right.
-  const whyBtn = el("button", "pf-why-btn btn text caps fold", "how it works");
-  whyBtn.type = "button";
-  whyBtn.setAttribute("aria-controls", "pf-why-body");
-  const whyBody = el("div", "pf-why-body hidden");
-  whyBody.id = "pf-why-body";
-  whyBody.setAttribute("role", "region");
-  whyBody.setAttribute("aria-label", "How it works");
-  const whyX = el("button", "btn close pf-why-x");
-  whyX.type = "button";
-  whyX.setAttribute("aria-label", "Close how it works");
-  whyX.title = "Close · Esc";
-  whyX.onclick = () => setWellMode("face");
-  const howList = el("div", "pf-how-list");
-  howList.setAttribute("role", "group");
-  howList.setAttribute("aria-label", "Your controls");
-  const howOne = el("div", "pf-how-one");
-  const howAll = el("div", "pf-how-all");
-  howAll.innerHTML =
-    "<p>Each control is a direction in what the instrument can hear. When a sound opens, the instrument nudges every knob once and measures how the sound responds; each control is then wired to the few knobs that move the sound most purely in its direction, and each half is checked on real renders. Hover a control to see which knobs and how purely.</p>" +
-    "<p>The amber dot on a control’s ring is where this sound measures on it, compared with the sounds in your session. A control that turns only one way on this sound says so under its name (<i>toward far</i>): its ring is solid on that side, and it stops at the center on the other. One that reads <i>listening…</i> hasn’t been measured on this sound yet, and does nothing until it has.</p>" +
-    "<p>A control drawn in amber can’t be reached by this patch’s knobs (a patch with no drive can’t get grittier by turning a filter). Turn it past the notch and let go, and it adds what is missing or asks for a variant that can, aimed the way you turned it, which arrives on offer, saying how far it went (<i>grittier by 1.8σ</i>, σ being the spread of your session’s sounds) or that it didn’t get there. Short of the notch it springs back and asks nothing.</p>" +
-    "<p><b>Wander</b> sets how alive the sound is: <b>still</b>, <b>ideas</b> (variants appear on offer), <b>drift</b> (knob-only steps of the taste walk, glided, about one per phrase), <b>roam</b> (bigger, faster). Its ticks mark where each begins. Let go of it in a new zone and it answers in a second and a half; the thin arc inside its ring fills toward its next move. Structure never changes on its own. Tap Wander to freeze it; touching any other control pauses it for a few seconds.</p>";
-  whyBody.append(whyX, howList, howOne, howAll);
-  // Which control How it works opens on: the one last touched (a palette
-  // index), else the panel's first.
-  let howAt = null;
-  function howFocus() {
-    return howAt != null && state.panel.includes(howAt) ? howAt : state.panel[0];
-  }
-  function renderHow() {
-    if (whyBody.classList.contains("hidden")) return;
-    const at = howFocus();
-    const keep = howList.contains(document.activeElement) ? document.activeElement.dataset.index : null;
-    howList.innerHTML = "";
-    state.panel.forEach((k) => {
-      const c = PALETTE[k];
-      const b = el("button", "pf-how-tab", c.name);
-      b.type = "button";
-      b.dataset.index = String(k);
-      b.setAttribute("aria-pressed", String(k === at));
-      b.onclick = () => {
-        howAt = k;
-        renderHow();
-      };
-      howList.append(b);
-      if (keep === String(k)) queueMicrotask(() => b.focus({ preventScroll: true }));
-    });
-    const i = state.panel.indexOf(at);
-    const c = PALETTE[at];
-    const w = state.wire && state.wire[i];
-    const [lo, hi] = rangeOf(w);
-    const on = onThisSound(c.name, {
-      pending: !w || !!w.pending,
-      search: !!(w && w.search),
-      knobs: turns(w) ? w.knobs.map(([a]) => knobWord(a, true)) : [],
-      only: turns(w) && lo === 0 && hi > 0 ? c.high : turns(w) && hi === 0 && lo < 0 ? c.low : "",
-    });
-    howOne.innerHTML = "";
-    const h = el("div", "pf-how-h");
-    h.append(el("span", "pf-how-name", c.name), el("span", "pf-how-ends mono", `${c.low} · ${c.high}`));
-    howOne.append(h, el("p", "pf-how-hear", c.hear), el("p", "pf-how-how", c.how), el("p", "pf-how-here", on));
-  }
-  whyBtn.onclick = () => setWellMode(wellMode === "how" ? "face" : "how");
-  whyBtn.setAttribute("aria-expanded", "false");
-  well.append(whyBody);
 
   // ---------- the well's modes ----------
-  // The face (at rest), the XY pad or How it works, one at a time. The
-  // face stays drawn, dimmed, behind the other two. Esc while PERFORM shows,
-  // or the mode's own button again, puts the face back.
+  // The face (at rest), the XY pad or How it works (how.js), one at a time,
+  // opened from … and from ⌘K's list. The face stays drawn, dimmed, behind the
+  // other two. Their ×, which is one button in one place, puts it back, and so
+  // does Esc while PERFORM shows.
   let wellMode = "face";
-  const xyBtn = el("button", "pf-xy-btn", "XY");
-  xyBtn.type = "button";
-  xyBtn.title = "XY pad: two controls under one finger";
-  xyBtn.setAttribute("aria-pressed", "false");
-  xyBtn.setAttribute("aria-controls", "pf-xy");
+  let wellFrom = null; // what had the keyboard as the mode came up
   xy.id = "pf-xy";
-  xyBtn.onclick = () => setWellMode(wellMode === "xy" ? "face" : "xy");
+  const leaveBtn = el("button", "btn close pf-leave hidden");
+  leaveBtn.type = "button";
+  leaveBtn.title = "Close · Esc";
+  leaveBtn.onclick = (e) => {
+    setWellMode("face");
+    if (e.detail) document.activeElement?.blur();
+  };
+  well.append(leaveBtn, whyBody);
   function setWellMode(mode) {
-    const was = wellMode;
+    // Whoever had the keyboard as the mode came up has it back.
+    if (mode === "face" && well.contains(document.activeElement)) giveBack(wellFrom);
     wellMode = mode;
     well.dataset.mode = mode;
     xy.classList.toggle("hidden", mode !== "xy");
     whyBody.classList.toggle("hidden", mode !== "how");
-    xyBtn.setAttribute("aria-pressed", String(mode === "xy"));
-    whyBtn.setAttribute("aria-expanded", String(mode === "how"));
+    leaveBtn.classList.toggle("hidden", mode === "face");
+    leaveBtn.setAttribute("aria-label", mode === "xy" ? "Close the XY pad" : "Close how it works");
     if (mode === "how") renderHow();
-    if (mode === "xy") {
-      paintXY();
-      if (was !== "xy") xyField.focus({ preventScroll: true });
-    }
-    // Focus left inside a mode that closed goes to the button that opens it.
-    if (was !== mode && was !== "face" && well.contains(document.activeElement) && !document.activeElement.closest(".pf-corner")) {
-      (was === "xy" ? xyBtn : whyBtn).focus({ preventScroll: true });
-    }
+    if (mode === "xy") paintXY();
   }
-  // Esc puts the face back while PERFORM shows, wherever the focus is (a
-  // press on HOW IT WORKS leaves none: Space plays everywhere, ADR-016; an
+  /** The XY pad or How it works, with the keyboard on it: its arrows turn the
+   *  one and scroll the other. Where the well isn't drawn (a small phone's
+   *  keys up) the keys go down first. */
+  function openWell(mode) {
+    if (!well.offsetParent) host.keysDown?.();
+    if (!well.contains(document.activeElement)) wellFrom = document.activeElement;
+    const again = wellMode === mode;
+    setWellMode(mode);
+    if (!again) whyBody.scrollTop = 0; // from the top, however far it was read last time
+    giveKeys(mode === "xy" ? xyField : whyBody, wellFrom);
+  }
+  /** The keyboard, on what has come up; with no ring if a press brought it. */
+  function giveKeys(node, from) {
+    if (from && from !== document.body) node.focus({ preventScroll: true });
+    else pointerFocus(node);
+  }
+  /** The keyboard, back to what had it: … for what a key opened there, and
+   *  nothing for what a press did, so that Space plays (ADR-016). */
+  function giveBack(to) {
+    if (to && to !== document.body && to.isConnected) to.focus({ preventScroll: true });
+    else document.activeElement?.blur();
+  }
+  // Esc puts the face back while PERFORM shows, wherever the focus is (an
   // axis's drop-down keeps it after a choice), unless something nearer took
   // the press first (`defaultPrevented`: a menu, a dialog, a bank row's ★; a
   // text field keeps its own Esc). A closed drop-down has no Esc of its own,
@@ -3734,39 +3490,36 @@ export function createPerform(host) {
   // control not on the panel is not measured, so it carries no mark.
   // Marks sit in a cell every row reserves, left of the name: a name never
   // moves for a mark, and is never cut short by one.
-  const arrangeBtn = el("button", "pf-arrange btn text caps fold", "arrange");
-  arrangeBtn.type = "button";
-  arrangeBtn.title = "Place, hide and order your controls";
-  arrangeBtn.setAttribute("aria-haspopup", "dialog");
-  arrangeBtn.setAttribute("aria-expanded", "false");
+  let palFrom = null; // what had the keyboard as it opened
   const pal = el("div", "pp hidden");
   pal.setAttribute("role", "dialog");
   pal.setAttribute("aria-label", "Your controls");
   document.body.append(pal);
   const palOpen = () => !pal.classList.contains("hidden");
   function openPalette() {
+    if (!pal.contains(document.activeElement)) palFrom = document.activeElement;
     pal.classList.remove("hidden");
-    arrangeBtn.setAttribute("aria-expanded", "true");
     renderPalette();
     placePalette();
-    pal.querySelector(".pp-x")?.focus({ preventScroll: true });
+    giveKeys(pal.querySelector(".pp-x"), palFrom);
   }
   function closePalette(back = true) {
     if (!palOpen()) return;
+    if (back && pal.contains(document.activeElement)) giveBack(palFrom);
     pal.classList.add("hidden");
-    arrangeBtn.setAttribute("aria-expanded", "false");
-    if (back && state.visible) arrangeBtn.focus({ preventScroll: true });
   }
-  arrangeBtn.onclick = () => (palOpen() ? closePalette() : openPalette());
-  // Over the deck it arranges, as wide as it needs, and no further to the right
-  // than the deck goes, so its Close is clear of the screen's edge; on a narrow
-  // screen, a sheet along the bottom (style.css).
+  // One sheet at a time: on a phone it stands where the header's do.
+  onSheet((sheet) => sheet && closePalette(false));
+  // Over the deck it arranges, as wide as it needs, no further to the right than
+  // the deck goes, so its Close is clear of the screen's edge, and whole in the
+  // window however low the deck stands; on a narrow screen, a sheet along the
+  // bottom (style.css).
   function placePalette() {
     if (!palOpen()) return;
     const r = deck.getBoundingClientRect();
     if (!r.width) return;
     pal.style.left = `${Math.round(Math.max(0, Math.min(r.left, r.right - pal.offsetWidth)))}px`;
-    pal.style.top = `${Math.round(r.top)}px`;
+    pal.style.top = `${Math.round(Math.max(0, Math.min(r.top, innerHeight - pal.offsetHeight - 8)))}px`;
   }
   window.addEventListener("resize", placePalette);
   // PERFORM's view scrolls on a short screen: the palette stays over the deck.
@@ -3861,7 +3614,10 @@ export function createPerform(host) {
     x.type = "button";
     x.setAttribute("aria-label", "Close");
     x.title = "Close · Esc";
-    x.onclick = () => closePalette();
+    x.onclick = (e) => {
+      closePalette();
+      if (e.detail) document.activeElement?.blur();
+    };
     head.append(words, x);
     const body = el("div", "pp-body");
     const on = el("div", "pp-sec");
@@ -3917,26 +3673,7 @@ export function createPerform(host) {
   // in the vessel's own coordinates, left to fade like phosphor (`stageDraw`).
   // Nothing moves without sound. Space plays and the keys play, as
   // everywhere; ⇧F or Esc leaves. Not a modal: it asks nothing.
-  const stageBtn = el("button", "pf-stage-btn");
-  stageBtn.type = "button";
-  stageBtn.title = platformKeys("Stage mode · ⇧F");
-  stageBtn.setAttribute("aria-label", platformKeys("Stage mode (⇧F)"));
-  stageBtn.setAttribute("aria-keyshortcuts", "Shift+F");
-  stageBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M9 20h6"/></svg>';
-  stageBtn.append(el("kbd", "pf-kbd", platformKeys("⇧F")));
-  stageBtn.onclick = () => openStage();
-  // CONTROLS' head: Arrange and How it works. The well's corner: the XY
-  // pad and stage mode.
-  ctlActs.append(arrangeBtn, whyBtn);
-  corner.append(xyBtn, stageBtn);
-  // The faces keep clear of the corner by its own width (style.css,
-  // `--pf-corner-w`), which its words set: stage mode's key is ⇧F on a Mac
-  // and Shift F elsewhere, 33 px wider. The observer answers before the frame
-  // is painted, so nothing is seen to move.
-  new ResizeObserver(() => {
-    if (corner.offsetWidth) well.style.setProperty("--pf-corner-w", `${corner.offsetWidth}px`);
-  }).observe(corner);
-  // …and tells of the well shown or not, as a phone's keys come up.
+  // The switch's place follows the well, shown or not (a phone's keys come up).
   new ResizeObserver(standSwitch).observe(well);
   let stageOn = null; // {root, cv, trail, name, raf, entered, back, …}
   const fullScreen = stageScreen(document, () => closeStage());
@@ -4085,6 +3822,7 @@ export function createPerform(host) {
       if (shiftF && (stageOn || state.visible)) {
         e.preventDefault();
         e.stopPropagation();
+        closeSheet(); // … says the key beside its row
         if (!e.repeat) (stageOn ? closeStage : openStage)();
       }
     },
@@ -4110,7 +3848,8 @@ export function createPerform(host) {
   }
   const nothingFocused = () => {
     const a = document.activeElement;
-    return !a || a === document.body || a === document.documentElement || a === root;
+    // How it works has it to scroll, which leaves Enter free.
+    return !a || a === document.body || a === document.documentElement || a === root || a === whyBody;
   };
   let peekKey = false;
   document.addEventListener("keydown", (e) => {
@@ -4461,7 +4200,7 @@ export function createPerform(host) {
   xyField.addEventListener("pointerup", xyEnd);
   xyField.addEventListener("pointercancel", xyEnd);
   // Home is a double-tap away.
-  xyField.addEventListener("dblclick", () => setXY(0.5, 0.5));
+  onDoublePress(xyField, () => setXY(0.5, 0.5));
   xyField.addEventListener("keydown", (e) => {
     const step = e.shiftKey ? 0.01 : 0.05;
     const cx = (knobs[XY.x].value + 1) / 2, cy = (knobs[XY.y].value + 1) / 2;
@@ -4890,6 +4629,7 @@ export function createPerform(host) {
     wanders: () => !state.wanderOff,
     setPanel,
     openPalette,
+    openWell,
     stage: () => !!stageOn,
     openStage,
     closeStage,
@@ -4938,9 +4678,14 @@ export function createPerform(host) {
     followTree,
     setQuiet(on) {
       state.quiet = !!on;
-      // Attract plays the instrument by itself: an answer or a lesson a
-      // visitor left open is put away (explain.js).
-      if (on) host.attractStarted?.();
+      // Attract plays the instrument by itself: an answer or a lesson a visitor
+      // left open is put away (explain.js), and so is what … opened.
+      if (on) {
+        host.attractStarted?.();
+        closeSheet();
+        closePalette(false);
+        setWellMode("face");
+      }
       // Whatever attract blended in was heard by nobody in particular: an
       // offer it leaves behind starts unheard for the visitor.
       if (!on && state.offer) state.offer.heardMs = 0;

@@ -9,7 +9,7 @@
 // its end. On a phone held upright that box comes out of the end of the
 // sound's name, which no control is in.
 const stamp = new URL(import.meta.url).search;
-const { $ } = await import(`./dom.js${stamp}`);
+const { $, el } = await import(`./dom.js${stamp}`);
 const { closeSheet, createSlot, openSheet, refuse, wireSlot } = await import(`./parts.js${stamp}`);
 
 /** The words of a job its box has room for: all of them, a word or two, or the
@@ -56,8 +56,9 @@ export function stretch() {
  *  - `hand()`: the sound in hand, `{id, name, stars, saved, no}`; `no` is why
  *    it can't be rated or saved, if it can't;
  *  - `rate(stars, id)`, `save(on, id)`, `say(words)`;
- *  - `place()`: where you are, `[name, line]`; `film()`: its film, `{label,
- *    length, href}`, or null;
+ *  - `place()`: where you are, `[name]`; `film()`: its film, `{label,
+ *    length, href}`, or null; `rows()`: what this place alone does, `[{name,
+ *    key, run}]`;
  *  - `find(opts)`, `modelView()`, `setModelView(on)`. */
 export function createHeader(host) {
   const line = $("header");
@@ -193,13 +194,32 @@ export function createHeader(host) {
   });
   opens($("sound-btn"), soundSheet, paintSound);
 
-  const moreSheet = $("more-sheet"), film = $("film-row"), model = $("more-model");
+  const moreBtn = $("more-btn"), moreSheet = $("more-sheet"), film = $("film-row"), model = $("more-model");
+  /** The place's own rows. A press puts the sheet away, then acts, with the
+   *  keyboard back on … if it came by a key and on nothing if it didn't: what
+   *  the row opens gives it back there. */
+  const placeRow = ({ name, key, run }) => {
+    const row = el("button", "row", name);
+    row.type = "button";
+    if (key) {
+      const end = el("span", "end");
+      end.append(el("kbd", "", key));
+      row.append(" ", end);
+    }
+    row.addEventListener("click", (e) => {
+      closeSheet();
+      if (e.detail) moreBtn.blur();
+      run();
+    });
+    return row;
+  };
   /** The place's …: its name, and what belongs to it. */
   function paintMore(opening = false) {
     if (!opening && !moreSheet.open) return;
-    const [name, what] = host.place();
+    // As it opens and never while it is up: a row isn't made again under a press.
+    if (opening) $("more-rows").replaceChildren(...host.rows().map(placeRow));
+    const [name] = host.place();
     $("more-name").textContent = name;
-    $("more-line").textContent = what;
     const on = host.modelView();
     model.setAttribute("aria-pressed", String(on));
     $("more-model-on").textContent = on ? "on" : "";
@@ -211,7 +231,7 @@ export function createHeader(host) {
       $("film-row-len").textContent = f.length;
     }
   }
-  opens($("more-btn"), moreSheet, paintMore);
+  opens(moreBtn, moreSheet, paintMore);
   $("more-find").addEventListener("click", (e) => { closeSheet(); host.find({ pointer: e.detail > 0 }); });
   model.addEventListener("click", () => { closeSheet(); host.setModelView(!host.modelView()); });
   film.addEventListener("click", () => closeSheet());

@@ -38,7 +38,7 @@
 //   that comes in a header's sheet is in that sheet, where a screen reader
 //   hears it (the sheet is modal).
 // - A finger's swipe up puts it away; on a phone on its side, where it stands
-//   over PERFORM's share, share takes the next tap. (It is never over PERFORM's
+//   over PATCH's ⚡, ⚡ takes the next tap. (It is never over PERFORM's
 //   row of buttons: perform_row.spec.js.)
 //
 // What it does not claim: the queue's order and its count (toasts.test.mjs),
@@ -376,29 +376,31 @@ test.describe("a phone, 402 × 725", () => {
 for (const size of SIZES.filter((s) => s.side)) {
   const { width, height } = size;
 
-  test.describe(`over PERFORM's share, ${width} × ${height}`, () => {
+  test.describe(`over PATCH's ⚡, ${width} × ${height}`, () => {
     test.use(sized(size));
 
-    test(`at ${width} × ${height} a toast that stands over PERFORM's share goes with a finger's swipe up, and the next tap is share's`, async ({ page, app, browserName }) => {
+    test(`at ${width} × ${height} a toast that stands over PATCH's ⚡ goes with a finger's swipe up, and the next tap is ⚡'s`, async ({ page, app, browserName }) => {
       // eslint-disable-next-line playwright/no-skipped-test -- a finger of the browser's own is Chromium's (CDP)
       test.skip(browserName !== "chromium", "a finger of the browser's own is Chromium's (CDP)");
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await page.locator("#bank-btn").tap();
       await app.openOnPerform("Glass Pad");
+      await goLevel(page, "patch");
       await expect(page.locator("#toasts .toast"), "the toasts of opening it gone").toHaveCount(0, { timeout: 60_000 });
-      const share = page.locator(".pf-share");
-      /** Whose a press at share's middle is. */
-      const whose = () => share.evaluate((el) => {
+      const evolve = page.locator("#rack-evolve");
+      await evolve.evaluate((el) => el.addEventListener("click", () => { window.__pressed = true; }));
+      /** Whose a press at its middle is. */
+      const whose = () => evolve.evaluate((el) => {
         const r = el.getBoundingClientRect();
-        return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest(".pf-share, .toast")?.classList[0];
+        return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest("#rack-evolve, .toast")?.matches(".toast") ? "the toast's" : "its own";
       });
       await say(app, LONGEST);
-      await expect.poll(whose, "a press on share, under the toast").toBe("toast");
+      await expect.poll(whose, "a press on ⚡, under the toast").toBe("the toast's");
       const left = await swipeUp(page, page.locator("#toasts .toast:not(.out)", { hasText: SAID }));
       await expect.poll(left, { message: "the toast, swiped up", timeout: 2_000 }).toEqual(SWIPED);
-      expect(await whose(), "a press on share, the toast gone").toBe("pf-share");
-      await share.tap();
-      await expect(page.locator("#image-panel"), "the picture of the sound's card").toBeVisible();
+      expect(await whose(), "a press on ⚡, the toast gone").toBe("its own");
+      await evolve.tap();
+      await expect.poll(() => page.evaluate(() => window.__pressed), "the tap reached ⚡").toBe(true);
     });
   });
 }

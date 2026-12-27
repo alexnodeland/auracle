@@ -3,7 +3,7 @@
 // That a browser really sends none there is second_finger.spec.js's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eatTapClick, pressBesideFingers, pressedOn, presses } from "../taps.js";
+import { eatSecondTap, eatTapClick, onDoublePress, pressBesideFingers, pressedOn, presses } from "../taps.js";
 
 const finger = (over = {}) => ({ beside: new Set(), control: "a button", pinched: false, moved: false, answered: false, ms: 60, taken: () => false, ...over });
 const taken = () => true;
@@ -41,8 +41,8 @@ function screen() {
     document: { elementFromPoint: () => under },
     PointerEvent: class extends Event { constructor(type, init) { super(type, init); Object.assign(this, { detail: init.detail, clientX: init.clientX, clientY: init.clientY, pointerType: init.pointerType }); } },
     setTimeout: (fn, ms) => timers.push([ms, fn]),
-    // Node's own takes no plain `true` for the capture phase here, as a page does.
-    removeEventListener: (type, fn, capture) => EventTarget.prototype.removeEventListener.call(win, type, fn, { capture }),
+    // Node's own takes no plain `true` for the capture phase here, as a page does (a signal's end hands it an object).
+    removeEventListener: (type, fn, capture) => EventTarget.prototype.removeEventListener.call(win, type, fn, { capture: capture?.capture ?? capture }),
   });
   const thing = (name, { disabled = false, plain = false } = {}) => {
     const el = {
@@ -65,7 +65,7 @@ function screen() {
   const touches = () => [...on.values()];
   const page = {
     at: 0, // when the next events say they happened, in ms; 0 is now
-    win, clicks, timers, thing,
+    win, clicks, timers, thing, send,
     down(id, el, { takes = "" } = {}) {
       const t = { identifier: id, target: el, clientX: id * 100, clientY: 50 };
       on.set(id, t);
@@ -99,6 +99,9 @@ test("a tap by itself is left to the browser, after two fingers too, and after o
   s.down(1, s.thing("key"), TAKES); s.lost(1);
   s.down(4, b); s.up(4);
   assert.deepEqual(s.names(), ["octave"]);
+  s.down(5, s.thing("a row its press takes away")); s.lost(5);
+  s.down(5, b); s.up(5);
+  assert.deepEqual(s.names(), ["octave"], "nor when the next finger has the same number, as Android's do");
 });
 
 test("the first finger's own tap is pressed when another came down before it lifted", () => {
@@ -186,4 +189,40 @@ test("a click the browser sends for that tap after all is stopped, once, there, 
   assert.equal(ms, 800);
   end();
   assert.equal(s.click(200, 50).defaultPrevented, false, "and so does the time");
+});
+
+test("the second tap of a double tap is taken whole, there and in time, and nothing else is", () => {
+  const TAP = ["pointerdown", "pointerup", "click", "dblclick"], s = screen();
+  /** What of a press at `x` gets past the window, to what is under it. */
+  const past = (x, detail = 1, types = TAP) => types.map((t) => s.send(t, { clientX: x, clientY: 50, detail })).filter((e) => !e.cancelBubble).map((e) => e.type);
+  const again = (then) => { eatSecondTap(200, 50, s.win); then?.(); return past(210); };
+  assert.deepEqual(again(), []);
+  assert.deepEqual(past(210), TAP, "a third is a press of its own");
+  assert.deepEqual(again(() => assert.deepEqual(past(0, 0, ["click"]), ["click"], "a key's click")), [], "which does not end it");
+  assert.deepEqual(again(() => assert.deepEqual(past(260), TAP, "one elsewhere")), TAP, "which ends it");
+  eatSecondTap(200, 50, s.win);
+  assert.deepEqual(past(210, 2, ["pointerup", "click"]), [], "the rest of one that came down before the first was answered");
+  past(260);
+  const late = s.timers.length;
+  assert.deepEqual(again(() => { assert.equal(s.timers[late][0], 500); s.timers[late][1](); }), TAP, "one that comes later");
+  // Down in time and held: it is still the second tap's as it lifts.
+  const held = s.timers.length;
+  eatSecondTap(200, 50, s.win);
+  assert.deepEqual(past(200, 1, ["pointerdown"]), []);
+  s.timers[held][1]();
+  assert.deepEqual(past(200, 1, ["pointerup", "click"]), []);
+  // Safari sends no click for a tap taken at its press: the next press is still its own.
+  eatSecondTap(200, 50, s.win);
+  assert.deepEqual(past(200, 1, ["pointerdown", "pointerup"]), []);
+  assert.deepEqual(past(200), TAP);
+});
+
+test("a double click counts only where both of its presses were", () => {
+  const dial = new EventTarget(), did = [];
+  const hear = (type, at) => { const e = new Event(type); Object.defineProperty(e, "timeStamp", { value: at }); dial.dispatchEvent(e); };
+  onDoublePress(dial, () => did.push("reset"));
+  hear("pointerdown", 0); hear("dblclick", 20);
+  assert.deepEqual(did, [], "the first was on what stood over it");
+  hear("pointerdown", 5000); hear("pointerdown", 5200); hear("dblclick", 5220);
+  assert.deepEqual(did, ["reset"]);
 });

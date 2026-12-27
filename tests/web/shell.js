@@ -74,6 +74,18 @@ async function openMore(page) {
   if (await sheet.isHidden()) await page.locator("#more-btn").click();
   await expect(sheet).toBeVisible();
 }
+/** Press a row of the place's …, by its name, as a player does: PERFORM's Share,
+ *  XY pad, Arrange your controls, How it works and Stage mode. */
+async function more(page, row) {
+  await openMore(page);
+  await page.locator("#more-rows .row").filter({ hasText: new RegExp(`^${row}\\b`) }).click();
+  await expect(page.locator("#more-sheet")).toBeHidden();
+}
+/** Leave PERFORM's XY pad or How it works by the × they share. */
+async function leaveWell(page) {
+  await page.locator(".pf-leave").click();
+  await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "face");
+}
 async function openSound(page) {
   const sheet = page.locator("#sound-sheet");
   if (await sheet.isHidden()) await page.locator("#sound-btn").click();
@@ -161,4 +173,4 @@ async function notch(page, px) {
   await expect(page.locator(".app")).toHaveCSS("padding-right", `${px}px`);
 }
 
-module.exports = { goLevel, atLevel, landed, stopOf, youAreAt, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };
+module.exports = { goLevel, atLevel, landed, stopOf, youAreAt, STOPS, STOP_NAMES, setKeys, openKeys, bankTab, modelView, pressModel, openMore, more, leaveWell, openSound, stopUp, openCatalog, commandRow, openFind, runCommand, listWhole, notch };

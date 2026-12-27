@@ -24,8 +24,8 @@
   you play moves them too. Hold **WANDER** and it says what Wander is doing
   (*drift · next in 9 s*). With two dials held, it is about the last one you
   took. Its room is always there, so nothing moves under your hand. The
-  smallest phones have no room for it: there the knobs are under **under the
-  hood**, and a finger held on a dial opens its figure, which says what it
+  smallest phones have no room for it: there the knobs are in **How it
+  works**, and a finger held on a dial opens its figure, which says what it
   turns.
 
 ### Fixed: Perform's controls name their knobs in words, and a drag draws no focus ring

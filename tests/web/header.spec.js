@@ -438,6 +438,7 @@ test.describe("a desk, 1440 × 900", () => {
 
   test("Tab goes along the header in the order it is drawn", async ({ page, app, browserName }) => {
     await app.boot();
+    await expect(page.locator("#inhand-play"), "a stop once there is a sound to play").toBeEnabled();
     await page.evaluate(() => document.activeElement.blur());
     const went = [];
     for (let i = 0; i < 10; i++) {

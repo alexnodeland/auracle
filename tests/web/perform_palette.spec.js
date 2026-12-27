@@ -11,7 +11,7 @@
 //
 // The page's requests to the engine worker and its replies are read through
 // the fixture's tap.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 
 // Watch the page every frame for what `probe` (a function's source, run in
 // the page) reports, keeping every distinct answer: a state that lasts a
@@ -64,7 +64,7 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   await app.openOnPerform("Glass Pad");
   expect(await deckNames(page)).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space"]);
 
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   const pal = page.locator(".pp");
   await expect(pal).toBeVisible();
   await expect(pal.locator(".pp-sub")).toHaveText("6 of 8 on the panel");
@@ -126,7 +126,7 @@ test("the palette places, hides and orders up to eight controls, and the panel c
   // tree text along, `followTree`).
   await app.reply("bench", { where: { edited: true }, after: turned, timeout: 30_000 });
   await app.level("perform");
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   const asked = () => app.sentCount("perform_wire");
   await measured(app);
   const before = await asked();
@@ -159,7 +159,7 @@ test("Wander comes off the panel in Arrange, still, stays off through a reload, 
   await expect(wander.locator(".pf-k-sub")).toHaveText("frozen");
 
   // The keyboard stays on Wander's button as its row moves.
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await row(page, "Wander", true).getByRole("button", { name: "Hide Wander" }).click();
   await expect(wander).toHaveCount(0);
   await expect(dials).toHaveCount(6);
@@ -178,7 +178,7 @@ test("Wander comes off the panel in Arrange, still, stays off through a reload, 
   await expect.poll(() => deckNames(page), { timeout: 30_000 }).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Bite"]);
   await expect(wander).toHaveCount(0);
 
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await row(page, "Wander", false).getByRole("button", { name: "Place Wander" }).click();
   await expect(dials.last()).toHaveAttribute("aria-label", "Wander");
   await expect(wander.locator(".pf-k-sub"), "back as it left: still, not frozen").toHaveText("still");
@@ -192,7 +192,7 @@ test("a placed control is measured with the panel's set, keyed by that set, and 
   // From a settled sound: the six's background re-check is done first.
   await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout }), { ms: 120_000 });
   const base = await app.now();
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   const seen = await watch(page, () => {
     const k = document.querySelector('.pf-knob[data-index="16"]');
     const r = document.querySelector('.pp-row.on[data-index="16"]');
@@ -274,7 +274,7 @@ test("a control is named back by its palette index, on a panel in another order"
     return p.name;
   });
   await app.openOnPerform(name);
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   // Bite placed, then Bite and Grit moved to the front: the panel reads
   // Grit, Bite, Bright, …, which is not the order a measurement wires them
   // in (palette order), so a position is never a control's index.
@@ -322,10 +322,10 @@ test("a control is named back by its palette index, on a panel in another order"
 test("How it works lists every placed control, and explains the one last touched", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
-  await page.locator(".pf-why-btn").click();
+  await more(page, "How it works");
   const tabs = page.locator(".pf-how-tab");
   await expect(tabs).toHaveText(["Bright", "Snap", "Motion", "Body", "Grit", "Space"]);
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await row(page, "Round", false).locator(".pp-place").click();
   await row(page, "Lo-fi", false).locator(".pp-place").click();
   await page.keyboard.press("Escape");
@@ -348,7 +348,7 @@ test("a row's mark never moves its name: every name starts at the same x", { tag
   await app.openOnPerform("Glass Pad");
   // From a settled sound: the six's background re-check is done first.
   await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout }), { ms: 120_000 });
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   // While Haze is listened to, the palette holds every kind of row: a
   // control that turns, one that can't (a search control), one listening,
   // and the unplaced, with no mark. Read in the frame it shows.

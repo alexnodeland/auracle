@@ -2,13 +2,13 @@
 // layout moved is a tap away on a touch screen, and no printed key shows.
 //
 // - Wander freezes on a tap; XY opens in the well, a tap on its field moves
-//   its two controls, and the moved bar's KEEP answers a tap; HOW IT WORKS and
-//   ARRANGE (with what velocity plays) open; stage mode says a tap plays and
+//   its two controls, and the moved bar's KEEP answers a tap; How it works and
+//   Arrange (with what velocity plays) open; stage mode says a tap plays and
 //   its × leaves.
 // - EVOLVE's corner (⇄ circuit) and what each generation did answer a tap.
 // - KEEP, BACK and the pill's × are a finger's size; BACK answers a tap.
 // - The switch at Offer under a finger plays B (heard, so a pass counts it).
-const { test, expect, PERFORM_SEED, bankTab } = require("./fixtures");
+const { test, expect, PERFORM_SEED, bankTab, more, leaveWell } = require("./fixtures");
 const { HEARD_MS, blendOf, saysOf } = require("./offer_page");
 const { pressed } = require("./pressed");
 
@@ -47,7 +47,7 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await expect(wander).toHaveAttribute("data-frozen", "false");
   // XY in the well: a tap on its field moves its two controls, and the sound
   // has moved, so Keep is there, which answers a tap.
-  await page.locator(".pf-xy-btn").tap();
+  await more(page, "XY pad");
   await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "xy");
   // A control that turns one way only stops at the center on the other, so
   // the corners are tried until one moves the sound.
@@ -62,7 +62,7 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
     }
   }
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
-  await page.locator(".pf-xy-btn").tap();
+  await leaveWell(page);
   await expect(page.locator(".pf-well")).toHaveAttribute("data-mode", "face");
   // Keep and Back are a finger's size, and Back answers a tap: the sound
   // glides home, and they go.
@@ -70,24 +70,24 @@ test("on a touch screen every PERFORM function the layout moved is a tap away, w
   await page.locator(".pf-moved .pf-back").tap();
   await expect(page.locator(".pf-moved")).not.toHaveClass(/\bon\b/, { timeout: 10_000 });
   // Moved again from the same corner, Keep answers a tap.
-  await page.locator(".pf-xy-btn").tap();
+  await more(page, "XY pad");
   await page.touchscreen.tap(f.x + f.width * corner[0], f.y + f.height * corner[1]);
   await expect(page.locator(".pf-moved")).toHaveClass(/\bon\b/);
-  await page.locator(".pf-xy-btn").tap();
+  await leaveWell(page);
   await page.locator(".pf-moved .pf-keep").tap();
   await app.engine((timeout) => expect(page.locator("#toasts")).toContainText("Kept: this is home now.", { timeout }), { ms: 15_000 });
-  // HOW IT WORKS opens in the well.
-  await page.locator(".pf-why-btn").tap();
+  // How it works opens in the well.
+  await more(page, "How it works");
   await expect(page.locator(".pf-why-body")).toBeVisible();
-  await page.locator(".pf-why-x").tap();
+  await leaveWell(page);
   await expect(page.locator(".pf-why-body")).toBeHidden();
-  // ARRANGE holds what velocity plays.
-  await page.locator(".pf-arrange").tap();
+  // Arrange holds what velocity plays.
+  await more(page, "Arrange your controls");
   await expect(page.locator(".pp .pp-vel #pf-touch-sel")).toBeVisible();
   await expect(page.locator(".pp .pp-vel #pf-touch-depth")).toBeVisible();
   await page.locator(".pp-x").tap();
   // Stage mode: a tap plays, and × leaves.
-  await page.locator(".pf-stage-btn").tap();
+  await more(page, "Stage mode");
   await expect(page.locator(".st-stage")).toBeVisible();
   await expect(page.locator(".st-hint")).toHaveText("tap to play the sound · × leaves");
   await page.locator(".st-leave").tap();

@@ -11,11 +11,9 @@
 //   past its screen, and nothing in it scrolls (an element that scrolls and
 //   has more than it shows): the screen stands still, as an app's does. A
 //   list scrolls, as a phone's own do, and is the one exception, named in
-//   LISTS (the bank's, the catalog's, the rows under the hood, what
-//   LEARNING weighs). A list is as long as what it lists, so its box counts
-//   as filled for the band below (UNDER THE HOOD lists up to ten knobs, by
-//   the sound: a short list ends where its rows do, and the pane keeps its
-//   size, or the tabs above it would move when a measurement lands).
+//   LISTS (the bank's, the catalog's, How it works, what LEARNING weighs).
+//   A list is as long as what it lists, so its box counts as filled for the
+//   band below.
 // - What the level is for is on the screen without a scroll, above the bar
 //   along the bottom: PERFORM's controls (every one of them clear of a toast;
 //   the first in sight), EVOLVE's PLAY and PICK for
@@ -51,8 +49,8 @@
 //   no text in a level is cut with an ellipsis; EVOLVE's card holds its
 //   corner's two buttons, neither past its edge.
 //
-// - The same of PERFORM's other pane, under the hood, every value whole,
-//   judged on Glass Pad as soon as its rows are drawn (it has rows on
+// - The same of How it works, every value under the hood whole, judged on
+//   Glass Pad as soon as its rows are drawn (it has rows on
 //   every seed, from its shipped wiring at once, where the session's own
 //   sound may reach no knob and an empty hood checks no row); of the well
 //   in XY; and of LEARNING's other two panes (what it weighs, its
@@ -68,8 +66,7 @@
 //   (the right edge pressed once, to have a lit socket clear of it)
 //   reaches a lit socket the same way, past the rack's pan.
 // - A touch tablet (768 × 1024, 1024 × 768): UNDER THE HOOD's rows, on
-//   Glass Pad, are 44 px, each on the screen or in the hood's own scroll,
-//   and the hood shows its heading and at least two of them.
+//   Glass Pad, are 44 px, each on the screen or in How it works' own scroll.
 // - Nothing in a level is out of reach: every control in it is on the
 //   screen, or inside something that scrolls to it.
 // - On a smaller phone (568 × 320, 667 × 375 on their sides, and 667 × 331,
@@ -86,15 +83,15 @@
 // seconds it is up (toasts_keep_clear.spec.js holds that, with a pick's
 // receipt at each level), or that the guide pill never does (a covered
 // control is skipped, as a finger could not press it either), anything of
-// the hood pane for a sound whose controls turn no knob (it has no rows
+// How it works for a sound whose controls turn no knob (it has no rows
 // then), or anything at a tablet's size
 // (shell_phone.spec.js and perform_layout.spec.js hold those).
-const { test, expect, goLevel, landed, STOPS, STOP_NAMES, openKeys } = require("./fixtures");
+const { test, expect, goLevel, landed, STOPS, STOP_NAMES, openKeys, more, leaveWell } = require("./fixtures");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
 
 const PHONE = { hasTouch: true, isMobile: true };
 // The lists a finger scrolls (a phone's own lists do): nothing else may.
-const LISTS = ["#bank-list", ".nb-body", "#nb-groups", ".pf-hood-grid", ".md-weighs", "#cmdk-list"];
+const LISTS = ["#bank-list", ".nb-body", "#nb-groups", ".pf-why-body", ".md-weighs", "#cmdk-list"];
 const LEVELS = ["perform", "patch", "evolve", "taste", "learning"];
 // With the keys up, what a level keeps for the hands (PERFORM's controls,
 // EVOLVE's PLAY and PICK, the rack, the maps); what is for looking at gives
@@ -239,11 +236,9 @@ const MISFITS = ({ primary, fits = true, lists = [], stops }) => {
     if (!reachable(e) || getComputedStyle(e).textOverflow !== "ellipsis") continue;
     if (e.scrollWidth > e.clientWidth) out.push(`${name(e)} is cut: ${e.scrollWidth} in ${e.clientWidth}`);
   }
-  // …nor by its box, where a label is clipped rather than cut (PERFORM's
-  // tab's words ran past it unseen, "under the hood" 80 px in 78 at 375 px;
-  // EVOLVE's ⇄ CIRCUIT 63 in 62 at 360), nor a value or a name under the
+  // …nor by its box, where a label is clipped rather than cut (EVOLVE's ⇄ CIRCUIT 63 in 62 at 360), nor a value or a name under the
   // hood, each whole in its column (#520, #526).
-  for (const e of view.querySelectorAll("#view-perform [role=tab], .duel-corner button, .pf-hood-val, .pf-hood-name")) {
+  for (const e of view.querySelectorAll(".duel-corner button, .pf-hood-val, .pf-hood-name")) {
     if (reachable(e) && e.scrollWidth > e.clientWidth) out.push(`${name(e)} runs past its box: ${e.scrollWidth} in ${e.clientWidth}`);
   }
   // …nor out of its card's corner: the two buttons each as wide as their
@@ -337,10 +332,10 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
       // PERFORM's XY pad.
       await goLevel(page, "perform");
       await landed(page);
-      await page.locator(".pf-xy-btn").tap();
+      await more(page, "XY pad");
       await expect(page.locator(".pf-xy")).toBeVisible();
       await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit in XY").toEqual([]);
-      await page.locator(".pf-xy-btn").tap();
+      await leaveWell(page);
       // LEARNING's other panes.
       await goLevel(page, "learning");
       await landed(page);
@@ -353,20 +348,17 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 664], [390, 844], [
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeVisible();
       await eachLevelFits(page, true);
-      // The keys down, and PERFORM's other pane, last. UNDER THE HOOD lists
+      // The keys down, and How it works, last. UNDER THE HOOD, in it, lists
       // the knobs the sound's controls turn, so the session's own sound,
-      // which may reach none, can leave it with no rows to judge, or two or
-      // three on a guess (#504, #505, #506, when a short list's end was
-      // taken for a dead band). Glass Pad's are drawn at once, from its
-      // shipped wiring, and judged then: its measurement may land while
-      // they are, and the hood fills its pane whichever wiring its rows
-      // are from (LISTS), each value a knob's own.
+      // which may reach none, can leave it with no rows to judge. Glass Pad's
+      // are drawn at once, from its shipped wiring, and judged then, whichever
+      // wiring its rows are from, each value a knob's own.
       await page.locator("#keys-toggle").tap();
       await expect(page.locator("#keybar")).toBeHidden();
       await glassPadOnPerform(page, app);
-      await page.locator('.lv-panes [data-pane="hood"]').tap();
+      await more(page, "How it works");
       await expect(page.locator(".pf-hood-row").first()).toBeVisible();
-      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit under the hood").toEqual([]);
+      await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), "what does not fit in How it works").toEqual([]);
     });
 
     test(`the bank's sheet and the keys' drawer are a finger's size at ${width} × ${height}`, async ({ page, app }) => {
@@ -477,10 +469,10 @@ test.describe("a phone's longest knob names, from 360 × 640", () => {
       await page.setViewportSize({ width, height });
       await expect.poll(() => page.evaluate(MISFITS, { primary: PRIMARY.perform, lists: LISTS, stops: ON_THE_WAY }), `what does not fit at ${width} × ${height}`).toEqual([]);
       await held(`${width} × ${height}`);
-      await page.locator(".pf-xy-btn").tap();
+      await more(page, "XY pad");
       await expect(page.locator(".pf-xy")).toBeVisible();
       await expect.poll(() => page.evaluate(MISFITS, { primary: [], lists: LISTS, stops: ON_THE_WAY }), `what does not fit in XY at ${width} × ${height}`).toEqual([]);
-      await page.locator(".pf-xy-btn").tap();
+      await leaveWell(page);
       await expect(page.locator(".pf-xy")).toBeHidden();
     }
     // A 390 px phone with its text at 125%: the level may scroll there.
@@ -679,18 +671,14 @@ for (const [width, height] of [[768, 1024], [1024, 768]]) {
     test(`UNDER THE HOOD's rows are a finger's size at ${width} × ${height}, every one in reach`, async ({ page, app }) => {
       await app.boot();
       // On a sound with rows: the session's own may reach no knob, and then
-      // the hood has none. What is held here (each row's height and reach,
-      // the hood's own) is the same whichever wiring Glass Pad's rows are
-      // from.
+      // the hood has none. What is held here (each row's height and reach) is
+      // the same whichever wiring Glass Pad's rows are from.
       await glassPadOnPerform(page, app);
+      await more(page, "How it works");
       await expect(page.locator(".pf-hood-row").first()).toBeVisible();
       await expect.poll(() => page.evaluate(MISFITS, { primary: [], fits: false, stops: ON_THE_WAY })).toEqual([]);
       const rows = await page.locator(".pf-hood-row").evaluateAll((rs) => rs.map((r) => Math.round(r.getBoundingClientRect().height)));
       expect(rows.filter((h) => h < 44), "rows under 44 px").toEqual([]);
-      // The hood shows its heading and at least two rows, never squeezed to
-      // one by the column (1024 × 768's short-screen floor once did).
-      const hood = await page.locator(".pf-hood").evaluate((h) => ({ shown: h.clientHeight, head: h.querySelector(".pf-hood-h")?.getBoundingClientRect().height || 0 }));
-      expect(hood.shown, "the hood's height in sight").toBeGreaterThanOrEqual(hood.head + 2 * 44);
     });
   });
 }

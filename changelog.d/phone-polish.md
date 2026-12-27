@@ -11,7 +11,7 @@
 - **Buttons, tabs and fields are at least 44 px on a touch screen.** Many
   were 20 to 34 px: the bank's tabs, search and row buttons, the menu bar's
   ▶ and **MODEL**, Evolve's **PLAY**, **PICK**, *circuit* and *patch*, the
-  catalog's chips and rows, Perform's **XY** and stage buttons, the keys'
+  catalog's chips and rows, the keys'
   octave and volume, and the stops at the right edge of a tablet.
 - **Labels no longer break one word to a line.** Evolve's *⇄ circuit* and
   *↓ patch*, Patch's acts (the last one sat alone on a second line) and
@@ -24,8 +24,7 @@
   socket goes into it when it plainly means that socket: within 22 px of
   its middle, and no other lit socket within one and a half times as far.
   A cable let go within 12 px of one, by the same rule, goes in too.
-- **UNDER THE HOOD's rows are a finger's size on a tablet**, three in
-  sight and the hood scrolling to the rest.
+- **UNDER THE HOOD's rows are a finger's size on a tablet.**
 - **On the narrowest phones (312 px)** every name in the bar along
   the bottom is whole, and the sound in hand keeps its
   picture beside its ▶. Short captions that take two lines take two of a

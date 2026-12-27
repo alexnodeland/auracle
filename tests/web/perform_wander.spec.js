@@ -16,7 +16,7 @@
 // tooltip; the status line keeps to the patch.
 //
 // PERFORM's requests to the engine are read through the fixture's tap.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 
 test("Wander answers a second and a half after it is let go, and says what it is doing on itself", { tag: "@slow" }, async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
@@ -105,7 +105,7 @@ test("Wander's tooltip and how it works say a tap freezes it", async ({ page, ap
   const wander = page.locator('.pf-knob[data-i="7"]');
   await expect(wander).toHaveAttribute("title", /Tap to freeze it\./);
   await expect(wander).not.toHaveAttribute("title", /hold it/);
-  await page.locator(".pf-why-btn").click();
+  await more(page, "How it works");
   const body = page.locator(".pf-why-body");
   await expect(body).toContainText("Tap Wander to freeze it;");
   await expect(body).not.toContainText("to hold it");
@@ -144,7 +144,7 @@ test("a tap on Wander stops its glide where it is", async ({ page, app }) => {
 
 test("a walk still out when Wander comes off the panel moves nothing", async ({ page, app }) => {
   const { wander, land } = await walking(page, app);
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await page.getByRole("button", { name: "Hide Wander" }).click();
   await expect(wander).toHaveCount(0);
   await app.countLiveWrites();
