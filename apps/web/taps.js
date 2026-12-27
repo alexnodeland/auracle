@@ -215,7 +215,8 @@ const TAP = ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblcl
  *  nothing.
  *  Its touch events go by, for who counts the fingers down (above), and for a
  *  scroll begun there. The next press ends it, wherever it is, and so does one
- *  elsewhere first; a key's click is its own. */
+ *  elsewhere first, or anything typed between them (Find opened, a name put in
+ *  and its row pressed is no double tap); a key's click is its own. */
 export function eatSecondTap(x, y, win = window) {
   const over = new AbortController();
   let down = false; // it has come down
@@ -231,6 +232,7 @@ export function eatSecondTap(x, y, win = window) {
     e.preventDefault();
   };
   for (const t of TAP) win.addEventListener(t, eat, { capture: true, signal: over.signal });
+  win.addEventListener("input", () => { if (!down) over.abort(); }, { capture: true, signal: over.signal });
   win.setTimeout(() => { if (!down) over.abort(); }, AGAIN_MS);
   win.setTimeout(() => over.abort(), AGAIN_MS + LONGEST_MS);
 }
