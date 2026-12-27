@@ -17,6 +17,7 @@ const STUB = `(() => {
   const granted0 = (() => { try { return sessionStorage.getItem("__pwMicGranted") === "1"; } catch (_) { return false; } })();
   const mic = (window.__pwMic = {
     calls: [],
+    said: [], // what the page said it does (Safari's audio session) at each ask
     refuse: false,
     hold: null,
     granted: granted0,
@@ -72,6 +73,7 @@ const STUB = `(() => {
   const md = navigator.mediaDevices;
   md.getUserMedia = async (c) => {
     mic.calls.push(JSON.parse(JSON.stringify(c || {})));
+    mic.said.push(navigator.audioSession ? navigator.audioSession.type : null);
     if (mic.hold) await mic.hold;
     if (mic.refuse) throw new DOMException("Permission denied", "NotAllowedError");
     mic.granted = true;

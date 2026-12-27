@@ -84,6 +84,7 @@ export function createAudioIn(host) {
   // unsupported: no mediaDevices at all.
   let perm = md && md.getUserMedia ? "unknown" : "unsupported";
   let permQueried = false;
+  let asking = false;              // our own ask, until its stream is filed or dropped
   let list = load();               // slot → {id, label}
   let present = new Map();         // device id → label, from enumerateDevices
   let groups = new Map();          // device id → groupId, the same listing
@@ -240,7 +241,9 @@ export function createAudioIn(host) {
       return paint();
     }
     perm = "asking";
+    asking = true;
     host.ensureAudio();
+    hears();
     paint();
     // Said while the browser's question is on screen, which is the only time
     // it is true: it jumps the queue rather than wait behind a remark about
@@ -257,6 +260,8 @@ export function createAudioIn(host) {
       perm = name === "NotAllowedError" || name === "SecurityError" ? "refused"
         : name === "NotFoundError" || name === "OverconstrainedError" ? "missing" : "failed";
       host.note(W.INPUT_SAID[perm], { urgent: true, replace: "audio-in" });
+      asking = false;
+      hears();
       return paint();
     }
     perm = "granted";
@@ -284,6 +289,7 @@ export function createAudioIn(host) {
         stream.getTracks().forEach((t) => t.stop());
       }
     }
+    asking = false;
     // Every other input the browser lists takes the next number.
     for (const [rid, l] of present) if (l) adoptDevice(rid, l);
     reconcile();
@@ -349,13 +355,21 @@ export function createAudioIn(host) {
     recordId = rec && streams.has(rec.id) ? rec.id : null;
     connectRecord();
     armAll();
+    hears();
     paint();
     loop();
+  }
+
+  /** An input is open or being asked for, or none is: iOS has to know which
+   *  before it opens one (wake.js `listening`). */
+  function hears() {
+    host.listening?.(asking || opening.size > 0 || streams.size > 0);
   }
 
   async function open(id) {
     if (opening.has(id) || streams.has(id)) return;
     opening.add(id);
+    hears();
     let stream = null;
     try {
       stream = await md.getUserMedia(constraints(id));
@@ -365,12 +379,12 @@ export function createAudioIn(host) {
       else openFailed.add(id);
     }
     opening.delete(id);
-    if (!stream) return paint();
+    if (!stream) return hears(), paint();
     // The bench moved on while the browser answered.
     const still = want.some((w) => entry(w.slot)?.id === id) || lent.some((slot) => entry(slot)?.id === id);
     if (!still || streams.has(id)) {
       stream.getTracks().forEach((t) => t.stop());
-      return;
+      return hears();
     }
     adopt(id, stream);
     reconcile();
@@ -416,6 +430,7 @@ export function createAudioIn(host) {
   function closeAll() {
     for (const id of [...streams.keys()]) close(id);
     connectVoices();
+    hears();
   }
 
   /** A device in use went away: its track ended, or it left the list. */
