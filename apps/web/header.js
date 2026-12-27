@@ -56,7 +56,7 @@ export function stretch() {
  *  - `hand()`: the sound in hand, `{id, name, stars, saved, no}`; `no` is why
  *    it can't be rated or saved, if it can't;
  *  - `rate(stars, id)`, `save(on, id)`, `say(words)`;
- *  - `place()`: where you are, `[name, line]`; `film()`: its film, `{label,
+ *  - `place()`: where you are, `[name]`; `film()`: its film, `{label,
  *    length, href}`, or null; `rows()`: what this place alone does, `[{name,
  *    key, run}]`;
  *  - `find(opts)`, `modelView()`, `setModelView(on)`. */
@@ -218,9 +218,8 @@ export function createHeader(host) {
     if (!opening && !moreSheet.open) return;
     // As it opens and never while it is up: a row isn't made again under a press.
     if (opening) $("more-rows").replaceChildren(...host.rows().map(placeRow));
-    const [name, what] = host.place();
+    const [name] = host.place();
     $("more-name").textContent = name;
-    $("more-line").textContent = what;
     const on = host.modelView();
     model.setAttribute("aria-pressed", String(on));
     $("more-model-on").textContent = on ? "on" : "";

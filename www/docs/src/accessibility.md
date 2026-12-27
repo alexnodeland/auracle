@@ -312,8 +312,8 @@ TALL** leaves them one row there, so Perform's pads above them stay in reach:
 it says *Taller keys need a taller screen*, and keeps the choice for one. A phone
 held upright under 640 px tall says the same, and on a taller one TALL keys are
 as tall as leaves those pads in reach. Each
-place and half is one screen there too, Perform and Learning with the same tabs
-(Learning's beside its title, on all but the smallest). Evolve's cards,
+place and half is one screen there too, Learning with the same tabs (beside its
+title, on all but the smallest). Evolve's cards,
 Taste's map and Learning's panel are never squeezed too short to read or
 press: under 390 px tall (a small phone, or a large one with the browser's
 bars showing) each scrolls to what does not fit. With the keys up, Evolve's
@@ -366,10 +366,9 @@ way over the rack around them: a tap there within 22 px of either, plainly
 meaning it, opens the menu or locks the module, as a tap on it does. A tap
 anywhere else on a module's panel, or on its name, opens its settings, and
 one on a knob or a socket is that one's. An input that is not lit keeps its drawn size:
-a tap there does nothing, and a drag from it pulls its cable out. UNDER THE
-HOOD's rows are 44 px too, the hood showing three and scrolling on its own
-to the rest, its heading saying how many are in sight (*3 of 9*); a row
-under your finger shows it.
+a tap there does nothing, and a drag from it pulls its cable out. The rows
+of UNDER THE HOOD, in Perform's **How it works**, are 44 px too, and scroll
+with the rest of it; a row under your finger shows it.
 
 ## Color and contrast
 

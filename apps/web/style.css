@@ -739,7 +739,6 @@ body:is(.model-arming, .model-view) #more-btn .led { display: block; }
 #sound-stars .lit, #sound-stars [aria-pressed="true"] { color: var(--phos-b); }
 #sound-stars .lit svg { fill: currentColor; }
 #sound-stars [aria-pressed="true"] { border-color: var(--phos-b-dim); }
-#more-line { padding-bottom: var(--s2); }
 .sheet a.row { text-decoration: none; }
 .taught { display: flex; align-items: baseline; gap: var(--s2); padding: var(--s1) var(--s3); font-size: var(--t-control); }
 .taught #duel-count { color: var(--phos-b); font-variant-numeric: tabular-nums; }

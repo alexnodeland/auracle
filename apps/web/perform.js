@@ -3443,8 +3443,15 @@ export function createPerform(host) {
   function openWell(mode) {
     if (!well.offsetParent) host.keysDown?.();
     if (!well.contains(document.activeElement)) wellFrom = document.activeElement;
+    const again = wellMode === mode;
     setWellMode(mode);
-    (mode === "xy" ? xyField : whyBody).focus({ preventScroll: true });
+    if (!again) whyBody.scrollTop = 0; // from the top, however far it was read last time
+    giveKeys(mode === "xy" ? xyField : whyBody, wellFrom);
+  }
+  /** The keyboard, on what has come up; with no ring if a press brought it. */
+  function giveKeys(node, from) {
+    if (from && from !== document.body) node.focus({ preventScroll: true });
+    else pointerFocus(node);
   }
   /** The keyboard, back to what had it: … for what a key opened there, and
    *  nothing for what a press did, so that Space plays (ADR-016). */
@@ -3493,7 +3500,7 @@ export function createPerform(host) {
     pal.classList.remove("hidden");
     renderPalette();
     placePalette();
-    pal.querySelector(".pp-x")?.focus({ preventScroll: true });
+    giveKeys(pal.querySelector(".pp-x"), palFrom);
   }
   function closePalette(back = true) {
     if (!palOpen()) return;
@@ -3814,6 +3821,7 @@ export function createPerform(host) {
       if (shiftF && (stageOn || state.visible)) {
         e.preventDefault();
         e.stopPropagation();
+        closeSheet(); // … says the key beside its row
         if (!e.repeat) (stageOn ? closeStage : openStage)();
       }
     },
@@ -3839,7 +3847,8 @@ export function createPerform(host) {
   }
   const nothingFocused = () => {
     const a = document.activeElement;
-    return !a || a === document.body || a === document.documentElement || a === root;
+    // How it works has it to scroll, which leaves Enter free.
+    return !a || a === document.body || a === document.documentElement || a === root || a === whyBody;
   };
   let peekKey = false;
   document.addEventListener("keydown", (e) => {
