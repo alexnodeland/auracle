@@ -30,6 +30,7 @@ function setup(t, { booth = false, line = DESK, tall = () => 36 } = {}) {
   const lane = page.el("toasts");
   page.el("alarm", { cls: "hidden" });
   const tag = page.el("model-tag");
+  page.el("guide");
   page.el("cmdk", { cls: "hidden" });
   const at = { booth, line, tall, measured: 0, read: 0 };
   const width = () => parseFloat(lane.style.width);
@@ -159,11 +160,11 @@ const SIDE = { from: 92, left: 56, name: 180, slot: { left: 188, right: 246 }, s
 test("on a phone on its side a toast stands under the line from the capsule's own edge, as wide as its words, and covers nothing on it", async (t) => {
   const v = setup(t, { line: SIDE, tall: () => 60 });
   const el = v.note("Picked Glass Pad over Soft Wash.", { undo() {} });
-  const marks = () => [v.lane, v.header, v.page.getElementById("model-tag")].map((e) => ({ ...e.dataset }));
+  const marks = () => [v.lane, v.page.getElementById("guide"), v.header, v.page.getElementById("model-tag")].map((e) => ({ ...e.dataset }));
   assert.deepEqual([v.stands(), v.lane.style["--least"]], [[56, 56 + 560], "0px"]);
-  assert.deepEqual(marks(), [{ said: "under" }, {}, {}]);
+  assert.deepEqual(marks(), [{ said: "under" }, { said: "under" }, {}, {}], "the first steps know it, whose place it is");
   v.wait(HOLD_MS);
-  assert.deepEqual(marks(), [{ said: "under", over: "" }, {}, {}], "its presses are its own, and the line's are the line's");
+  assert.deepEqual(marks(), [{ said: "under", over: "" }, { said: "under", over: "" }, {}, {}], "its presses are its own, and the line's are the line's");
   // The strip a condition stands in is under the line too: a toast is on it then.
   const alarm = v.page.getElementById("alarm");
   alarm.classList.remove("hidden");
@@ -171,7 +172,7 @@ test("on a phone on its side a toast stands under the line from the capsule's ow
   assert.equal(v.over().said, "line");
   alarm.classList.add("hidden");
   v.page.changed();
-  assert.deepEqual(marks()[1], {});
+  assert.deepEqual(marks()[2], {});
   // Over the bank's sheet, which has its own controls there, it is on the line.
   v.page.body.classList.add("bank-open");
   v.page.changed();
@@ -180,7 +181,7 @@ test("on a phone on its side a toast stands under the line from the capsule's ow
   v.page.changed();
   v.dropToast(el);
   await null;
-  assert.deepEqual(marks(), [{}, {}, {}]);
+  assert.deepEqual(marks(), [{}, {}, {}, {}]);
   assert.deepEqual(placesOn({ ...SIDE, end: 400 }).map((p) => [p.from, p.to]), [[56, 400]], "a small one");
 });
 

@@ -6344,16 +6344,19 @@ body[data-level="perform"] .guide { top: var(--s2); bottom: auto; left: var(--ed
 body[data-level="patch"] :where(.stage):has(> #guide:not(.hidden)) > #view-patch { bottom: calc(var(--s7) + var(--s2)); padding-bottom: 0; }
 /* The pill waits, the drawing away: with the keys up on a phone on its side, and
    where the XY pad or How it works has its place; with them up on a small phone
-   held upright, whose drawing is hardly taller than the pill; and while Arrange
-   is open, whose sheet comes up over it on a small phone on its side. Off the
-   screen, not out of the page: its step is still a status, so a screen reader
+   held upright, whose drawing is hardly taller than the pill; and on both while
+   Arrange is open, whose sheet comes up over it. Off the screen, not out of the page: its step is still a status, so a screen reader
    hears one that comes up then. */
-#view-perform:is([data-well="xy"], [data-well="how"], [data-arrange]) ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
-#view-perform:is([data-well="xy"], [data-well="how"], [data-arrange]) ~ .guide button { visibility: hidden; }
+#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+#view-perform:is([data-well="xy"], [data-well="how"]) ~ .guide button { visibility: hidden; }
 @media (max-width: 999px) and (min-height: 501px) and (max-height: 599px), (max-height: 500px) and (max-width: 999px) {
-  body.keys-open[data-level="perform"] .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
-  body.keys-open[data-level="perform"] .guide button { visibility: hidden; }
+  body.keys-open[data-level="perform"] .guide,
+  #view-perform[data-arrange] ~ .guide { right: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+  body.keys-open[data-level="perform"] .guide button,
+  #view-perform[data-arrange] ~ .guide button { visibility: hidden; }
 }
+/* A toast stands there on a phone on its side, for its seconds (toast-view.js). */
+@media (max-height: 500px) { body[data-level="perform"] .guide[data-said="under"] { opacity: 0; pointer-events: none; } }
 .guide .next {
   display: inline-flex;
   align-items: center;

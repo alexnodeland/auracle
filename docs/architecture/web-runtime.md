@@ -1250,10 +1250,11 @@ PATCH is the specimen's canvas (Plan-008 C2a) over the same SVG rack
   once it is on the screen at that level. It is not with another level up, where
   PERFORM has no drawing for it to stand on (the XY pad or How it works open,
   `#view-perform[data-well]`; a phone on its side with the keys up) or hardly
-  any (one under 600 px tall held upright with them up), or while Arrange is
-  open (`[data-arrange]`: its sheet comes up over it on a small phone on its
-  side), clipped to a pixel there and only read, or behind the boot veil (`up`),
-  where a reload puts it. × drops what is owed with the steps, and the line goes
+  any (one under 600 px tall held upright with them up), or, on such phones,
+  while Arrange is open (`[data-arrange]`: its sheet comes up over it), clipped
+  to a pixel there and only read, or behind the boot veil (`up`), where a reload
+  puts it. On a phone on its side it is unseen under a toast
+  (`#guide[data-said="under"]`, toast-view.js). × drops what is owed with the steps, and the line goes
   with its level when that is left.
   PATCH's four tick in `playBench` and `firstNotePlayed` (play it),
   `sendEdit`, `setLock` and `startEvolveFrom`; a dismissed bench tour
@@ -3334,7 +3335,7 @@ model view's tag (`data-said`), and the stylesheet draws the line for it (on
 | `name` | 600 px and wider | The sound's face and name. As wide as its words, from the capsule's width up to 560 px or Find |
 | `job` | While something runs, and first on a phone held upright | The words of what runs too, to Stop; on a phone held upright with nothing running, the sound's name alone |
 | `line` | A phone held upright | To the line's end, over the switch and … too, which make way for its seconds. While something runs the toast's words stand round Stop (`data-round`) |
-| `under` | A phone on its side (the stylesheet's `--stands` on `#toasts`) | Nothing of the line's, which isn't marked: the top of the level, from the capsule's left edge, as wide as its words up to 560 px. While the alarm's strip is up, which stands there, or a sheet is over the line, it is on the line as on a phone held upright |
+| `under` | A phone on its side (the stylesheet's `--stands` on `#toasts`) | Nothing of the line's, which isn't marked: the top of the level, from the capsule's left edge, as wide as its words up to 560 px (PERFORM's first steps, which stand there, are unseen meanwhile). While the alarm's strip is up, which stands there, or a sheet is over the line, it is on the line as on a phone held upright |
 | `under` | A header of two rows, under 350 px wide (`--stands: second`) | The switch, whose row it takes from end to end. Beside ▶ there is no room there for both Stop and an action. The rest of the line isn't covered or marked, and with a sheet over the line it is on the first row, to its end |
 
 - **▶ and Stop are never under it.** Each is a button of its own while the

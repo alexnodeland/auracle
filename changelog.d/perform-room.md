@@ -6,8 +6,8 @@
   the picture you share.
 - **The first steps stand over the drawing, at its top left.** They had a strip
   of their own at the foot of the screen, which a phone's drawing now has. They
-  cover no button, nothing moves when you close them, and they wait while the XY
-  pad, **How it works** or **Arrange your controls** is open.
+  cover no button, nothing moves when you close them, and they wait while
+  something else has their place.
 - **The drawing has the room nobody used.** It stands right over the switch and
   the dials, where there was a gap, and as tall as that leaves: 301 pixels on an
   iPhone in Safari, from 181 on a first visit; 129 on an iPhone SE, from 68; 636

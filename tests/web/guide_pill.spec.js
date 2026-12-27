@@ -8,8 +8,9 @@
 //   view up), and after the last says what the loop was, then goes.
 // - It shows each level's own steps (Plan-008 C2a): PERFORM's at the top of the
 //   sound's drawing, at its left, over no control, and out of sight, still a
-//   status, while the XY pad or How it works has the drawing's place or Arrange
-//   is open; PATCH's bottom left, under the well.
+//   status, while the XY pad or How it works has the drawing's place, and on a
+//   phone on its side while a toast stands there; PATCH's bottom left, under the
+//   well.
 // - × stops it, and a reload keeps it stopped (`auracle-guide`).
 // - The first steps' ticks kept before the pill (`auracle-perform-steps`)
 //   carry over: the pill opens at the next step, and the old key is gone.
@@ -24,7 +25,7 @@
 //   window turns or the keys come up: the keys' button by its sign until the
 //   keys are up, and for the model view … and its row held upright, MODEL's dot
 //   on its side.
-const { test, expect, goLevel, setKeys, modelView, more, SEED } = require("./fixtures");
+const { test, expect, goLevel, setKeys, modelView, more, leaveWell, SEED } = require("./fixtures");
 
 // A first visit whose sound in hand, once measured, none of the six controls
 // reach ("0 of 6 controls reach this patch"). They are rare: since the draws
@@ -77,13 +78,13 @@ test("the pill shows one step at a time and ticks each off as it happens", async
     return { seen: g.width > 1, top: g.top - s.top < 20, left: g.left - s.left < 40, foot: s.bottom - g.bottom < 20 };
   });
   expect(await stands(), "on PERFORM").toEqual({ seen: true, top: true, left: true, foot: false });
-  for (const mode of ["XY pad", "How it works", "Arrange your controls"]) {
+  for (const mode of ["XY pad", "How it works"]) {
     await more(page, mode);
     expect(await stands(), `under ${mode}`).toMatchObject({ seen: false });
     await expect(pill(page).getByRole("status"), `under ${mode}`).toContainText("Play a key");
     await expect(pill(page).getByRole("button"), `under ${mode}`).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await expect.poll(stands, `${mode} closed`).toMatchObject({ seen: true });
+    await leaveWell(page);
+    expect(await stands(), `${mode} closed`).toMatchObject({ seen: true });
   }
   // A note: step 2, which names a control that turns here.
   await page.keyboard.press("a");
@@ -290,6 +291,13 @@ test.describe("on a phone", () => {
     await page.setViewportSize({ width: 874, height: 330 });
     await expect(step).toHaveText("Hold MODEL to see what the model believes");
     await expect(sign(".led"), "MODEL's dot").toBeVisible();
+    // A toast stands there on a phone on its side: the pill makes way, and is back.
+    await expect(page.locator("#toasts .toast")).toHaveCount(0, { timeout: 30_000 });
+    await expect(pill(page)).toHaveCSS("opacity", "1");
+    await app.inject({ type: "engine_error", request: "a test", message: "nothing changed" });
+    await expect(page.locator("#toasts .toast:not(.out)")).toBeVisible();
+    await expect(pill(page), "under a toast").toHaveCSS("opacity", "0");
+    await expect(pill(page), "the toast gone").toHaveCSS("opacity", "1", { timeout: 12_000 });
     await page.setViewportSize({ width: 402, height: 725 });
     await expect(step).toHaveText("Tap More, then The model view");
     await page.locator("#more-btn").tap();

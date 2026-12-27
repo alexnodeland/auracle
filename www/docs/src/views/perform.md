@@ -48,10 +48,10 @@ showing. The pill steps aside for the model view’s tag, while the tag says
 what the model believes and the line over the dials says what a dial in your
 hand moves (or has no room for it, or is scrolled out of sight in a low
 window), unless the pill is saying its last line. It waits, out of sight, while
-[the XY pad](#the-xy-pad), [How it works](#how-it-works) or *Arrange your
-controls* is open, and where the keys are up and leave the drawing no room or
-hardly any: on a phone on its side, or on one held upright under 600 pixels
-tall.
+[the XY pad](#the-xy-pad) or [How it works](#how-it-works) is open. On a phone
+on its side, or on one held upright under 600 pixels tall, it waits while the
+keys are up or you arrange your controls, too, and on its side while a message
+stands there.
 
 ## What you see
 

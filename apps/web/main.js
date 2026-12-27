@@ -1535,7 +1535,7 @@ function bootLiveFaces() {
   liveFaces.add({ place: (p, n) => currentView === "learning" && markPlace(p, "learning", learnMap, n) });
   // The meter's first run, while the page is idle rather than in the frame
   // of the first key; and the idle probe, a frame of the largest face (PERFORM's
-  // well, at the size it is drawn, which its well scales: 458 × 499 at a
+  // well, at the size it is drawn, which its well scales: 424 × 707 at a
   // 1440 × 900 window) painted here and timed, which decides before the first
   // key whether the faces are painted here or by their painter (live-face.js).
   const [w, h] = FACE_SIZE.well;

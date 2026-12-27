@@ -40,7 +40,8 @@ async function grow(page, ms) {
 const asked = async (app) => (await app.sent({ type: "perform_offer", bg: false })).length;
 const records = async (app) => (await app.sent({ type: "perform_record" })).map((m) => ({ took: !!m.took }));
 
-for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
+// How large a dial is at the least, where its column leaves it 96 px and where not.
+for (const [width, height, dial] of [[1000, 760, 72], [1280, 800, 95], [1440, 900, 95]]) {
   test.describe(`a ${width} px window`, () => {
     test.use({ viewport: { width, height } });
     test(`PERFORM is a well and a panel at ${width} px, its pads above the keybed and whole, and the hood's values whole`, async ({ page, app }) => {
@@ -57,7 +58,7 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
         const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
-        return { well: r(".pf-well"), right: r(".pf-right"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut };
+        return { well: r(".pf-well"), right: r(".pf-right"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut, dial: r(".pf-deck .pf-knob svg"), name: parseFloat(getComputedStyle(document.querySelector(".pf-deck .pf-k-name")).fontSize), main: r(".pf-main"), face: r(".pf-faces > .pf-face") };
       });
       // Two columns: the sound on the left, what you turn on the right.
       expect(box.right.left, "the panel is right of the sound").toBeGreaterThanOrEqual(box.well.right - 1);
@@ -69,6 +70,11 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
       expect(box.order).toEqual(["Bright", "Snap", "Motion", "Body", "Grit", "Space", "Wander", "Offer"]);
       expect(box.pads.bottom, "the pads are above the keybed").toBeLessThanOrEqual(box.keybar.top + 1);
       expect(box.cut, "words past their edge").toEqual([]);
+      // The dials and their names are as large as their half lets them be, and the
+      // buttons stand on the drawing's foot, 0.03 of its picture over the picture's.
+      expect(box.dial.width, "a dial").toBeGreaterThanOrEqual(dial);
+      expect(box.name, "its name").toBeGreaterThan(14);
+      expect(Math.abs(box.face.bottom - 0.03 * box.face.height - box.main.bottom), "from the drawing's foot to the main button's").toBeLessThan(4);
       // Under the hood, every value whole, in its own units.
       // (Cut by a pixel is cut: 56 px in 55 read "1.78 k…".)
       await more(page, "How it works");
