@@ -97,6 +97,8 @@ export const MODULES = {
   "apps/web/live-audio.js": ["smoke", "patch_audible", "audio_in", "perform_struggling_audio", "live_faces"],
   // Whether the audio is struggling: the protections main switches on.
   "apps/web/strain.js": ["perform_struggling_audio"],
+  // The audio context, woken by a press and on the way back to the app.
+  "apps/web/wake.js": ["keys_wake_audio", "audio_in", "smoke"],
   // The profile's spec hands a farm worker of its own its boot, phrase and
   // job, as main and the engine do.
   "apps/web/farm.js": ["faces", "farm_close", "evolve_breeds_beside_you", "evolve_generation_timing", "reference_profile", "evolve_refit"],

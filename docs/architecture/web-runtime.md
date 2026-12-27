@@ -2883,6 +2883,20 @@ synchronous compile inside the worklet. A patch swap compiles one voice per
 quantum while that node is muted. Levels follow one policy
 (`auracle-wasm/src/level.rs`) for auditions and live play.
 
+The context is made by `wake.js` (`createWake`) and kept awake there. A press
+resumes it (a touch's lift, since its `pointerdown` may not start audio). On an
+iPhone or iPad it is suspended as the app is left, and suspended and resumed as
+it is back: WebKit may call a context "running" whose audio iOS has stopped, and
+`resume()` alone does nothing then (WebKit 276687). In any Safari a press also
+asks, 250 ms later, whether the clock of audio that ran has moved, and restarts
+it if not; a start on its way has 1.5 s, and is given up at the next press after
+that. The audio runs when its clock moves, which is a little after the state
+says "running". A key struck before then is let go only once it has sounded
+(`firstTap`), since its press and release would otherwise reach the voices
+before their first quantum. On a phone the page's audio session says "playback",
+which the silent switch leaves alone, and "play-and-record" while AUDIO IN has an
+input open or asks for one (#860).
+
 What the worklet renders each quantum (`process` in `live-audio.js`):
 
 - **A**, the sound in hand: one `LivePoly` of four voices (and the open voice

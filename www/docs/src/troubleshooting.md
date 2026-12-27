@@ -20,6 +20,12 @@ Check in this order:
 7. **The tab is muted**, or your computer is sending sound somewhere else.
    Check both.
 
+On an iPhone or iPad, Auracle plays whether or not the phone is on silent, as a
+music app does, so turn it down with the volume buttons. Music from another app
+stops when you first press something in Auracle, and each time you come back to
+it. Leaving Auracle, or locking the screen, silences it; come back, and it plays
+again.
+
 ## On a phone, the bank and the keys are missing
 
 They are a press away. The button of three lines opens the bank, and the one with a small keybed
