@@ -97,8 +97,8 @@ offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear
 (*40% offer*). Its
 thumb’s place and its word say the same as its color, and where motion is
 reduced it is there at once. What an offer changed, where it grew from and
-how to hear it are read with its face at every size; to the eye they are in
-**How it works**. What Perform is doing with the
+how to hear it are read with its face at every size; to the eye what it changed
+is in **How it works**, and the rest in its tooltip there. What Perform is doing with the
 sound is a status, read once as it changes, at every size and with a phone's
 keys up: that it is opening, that it is listened to and which controls still
 are, how many of the controls reach it, that it couldn't be measured, or what came of

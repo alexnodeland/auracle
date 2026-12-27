@@ -897,14 +897,14 @@ still only land on sounds that pass the [vetting gate](../glossary.md#vetting).
 Perform says which you’re hearing:
 
 ```text
-drift · gliding · no taste yet
+drift, gliding, no taste yet
 grown before it has learned your taste
 ```
 
 The first is in Wander’s tooltip, and in the line above the dials while you
-hold it; the second is in [How it works](#how-it-works), under what an offer
-changed. Once the model has
-been fitted, the first loses *· no taste yet*, and the second reads *grown
+hold it; the second is in [How it works](#how-it-works), in the tooltip of what
+an offer changed. Once the model has
+been fitted, the first loses *, no taste yet*, and the second reads *grown
 toward your taste*.
 
 ## What Perform teaches the model
