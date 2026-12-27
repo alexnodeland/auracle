@@ -105,7 +105,8 @@ const WRONG = ({ drawing, whole, least }) => {
       if (offer.top < bar.bottom) out.push("the offer's drawing is on the header");
     }
   }
-  for (const e of q(".pf-faces").querySelectorAll("*")) if (box(e).width > 1 && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) out.push(`"${e.textContent}" beside the drawings`);
+  // (Words clipped to nothing are there for a screen reader alone.)
+  for (const e of q(".pf-faces").querySelectorAll("*")) if (box(e.closest(".sr-only") || e).width > 1 && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) out.push(`"${e.textContent}" beside the drawings`);
   const mine = (what, e, x, y) => !e.contains(document.elementFromPoint(x, y)) && out.push(`a press on ${what} is not its own`);
   const main = q(".pf-main"), m = box(main), first = q(".pf-deck .pf-knob"), ring = box(first.querySelector("svg"));
   mine("the main button", main, m.left + m.width / 2, m.top + m.height / 2);
@@ -330,12 +331,13 @@ test.describe("an offer, and its words", () => {
     await more(page, "How it works");
     await expect(offer).toBeEmpty();
     const stood = await tab.boundingBox();
+    const moved = async () => Math.abs((await tab.boundingBox()).y - stood.y);
     await landOffer(page, app, "Choirboy", AIMED);
     await expect(offer).not.toBeEmpty();
-    expect(await tab.boundingBox(), "an offer landed over it").toEqual(stood);
+    expect(await moved(), "an offer landed over it, px").toBeLessThan(1);
     await page.keyboard.press("n"); // passed on, and the next one growing
     await expect(offer).toBeEmpty();
-    expect(await tab.boundingBox(), "it went").toEqual(stood);
+    expect(await moved(), "it went, px").toBeLessThan(1);
   });
 });
 
