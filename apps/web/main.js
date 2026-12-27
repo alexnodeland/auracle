@@ -5915,7 +5915,7 @@ async function bootPerform() {
       return result;
     },
     locks: () => [...lockedAddrs()],
-    note,
+    note, holdTakeBack, releaseTakeBack,
     // A toast whose claim stopped being true (B was growing an offer, and it
     // landed): off the lane now, on screen or waiting.
     dropNote: (el) => dropToast(el),

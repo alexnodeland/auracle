@@ -16,12 +16,13 @@
 // - on a phone on its side with its keys up, and at 568 × 320 with them down
 //   too, the switch stands in the row, between Keep and Pass;
 // - Enter held down on the main button asks for one offer and takes none, and a
-//   button that goes from under the keyboard leaves it on the main one, with
-//   nothing scrolled;
-// - ⌘Z takes back a cut first, then goes back to the last sound you kept, as
-//   Back does; at home, or in a text field, it changes nothing.
+//   button that goes from under the keyboard leaves it on the row, where a
+//   second Enter presses nothing, with nothing scrolled;
+// - ⌘Z takes back a cut, a pass or a counted take first, then goes back to the
+//   last sound you kept, as Back does; at home, or in a text field, it changes
+//   nothing.
 const { test, expect, PERFORM_SEED, setKeys, openKeys, bankTab } = require("./fixtures");
-const { answerOffers, blendOf, holdOffers, landOffer, mainOf } = require("./offer_page");
+const { answerOffers, blendOf, hearOffer, holdOffers, landOffer, mainOf, takeIt } = require("./offer_page");
 const { SCREENS, TOUCH } = require("./screens");
 
 test.use({ viewport: { width: 1280, height: 789 }, hasTouch: false, isMobile: false });
@@ -221,7 +222,7 @@ test("Enter held down on the main button asks for one offer and takes none", asy
   await expect(main).toHaveText("Offer");
 });
 
-test("a button that goes from under the keyboard leaves it on the main one", async ({ page, app }) => {
+test("a button that goes from under the keyboard leaves it on the row, where Enter again presses nothing", async ({ page, app }) => {
   await boot(page, app);
   const main = page.locator(".pf-main");
   await turn(page);
@@ -232,13 +233,25 @@ test("a button that goes from under the keyboard leaves it on the main one", asy
   await on(".pf-back");
   await page.keyboard.press("Enter");
   await expect(page.locator(".pf-moved")).not.toHaveClass(/\bon\b/, { timeout: 10_000 });
-  await expect(main).toBeFocused();
+  const row = page.locator(".pf-pads");
+  await expect(row).toBeFocused();
+  // Keep, with an offer up: Enter twice took it, unheard.
   await landOffer(page, app);
+  await turn(page);
+  await on(".pf-keep");
+  await page.keyboard.press("Enter");
+  await expect(row).toBeFocused();
+  await mainOf(page, "Take it");
+  await page.keyboard.press("Enter");
+  await app.quiet();
+  await expect(main).toHaveText("Take it");
   await on(".pf-pass");
   await page.keyboard.press("Enter");
   await expect(main).toHaveText("Offer");
-  await expect(main).toBeFocused();
+  await expect(row).toBeFocused();
   await expect.poll(scrolled, "how far PERFORM is scrolled, and whether it can be").toEqual([0, true]);
+  await page.keyboard.press("Tab");
+  await expect(main, "the next Tab").toBeFocused();
 });
 
 test("⌘Z takes back a cut first, then goes back to the last sound kept, and at home or in a text field changes nothing", async ({ page, app }) => {
@@ -265,6 +278,37 @@ test("⌘Z takes back a cut first, then goes back to the last sound kept, and at
   await expect(moved).not.toHaveClass(/\bon\b/, { timeout: 10_000 });
   await expect(page.getByRole("slider", { name: "Bright", exact: true })).toHaveAttribute("aria-valuenow", "0.00");
   // And at home, what Back says there.
+  await undo();
+  await app.toast("Nothing to go back to: this sound is home.");
+});
+
+test("⌘Z takes back a pass or a counted take before it goes back", async ({ page, app }) => {
+  await boot(page, app);
+  const main = page.locator(".pf-main"), moved = page.locator(".pf-moved"), toasts = page.locator("#toasts");
+  const undo = () => page.keyboard.press("ControlOrMeta+z");
+  const bright = page.getByRole("slider", { name: "Bright", exact: true });
+  await turn(page);
+  const turned = await bright.getAttribute("aria-valuenow");
+  await landOffer(page, app, "First Bass");
+  await page.keyboard.down("a"); // an offer is heard while a note sounds
+  // Unheard, then heard: the offer comes back, and the sound stays as turned.
+  for (const [hear, said] of [[async () => {}, "Passed on the offer. Not counted"], [() => hearOffer(page, app), "Passed on the offer. That counts as a pick."]]) {
+    await hear();
+    await page.locator(".pf-pass").click();
+    await expect(main).toHaveText("Offer");
+    await expect(toasts).toContainText(said);
+    await undo();
+    await expect(main).toHaveText("Take it");
+    await expect(toasts).not.toContainText("Passed on the offer");
+    await expect(moved).toHaveClass(/\bon\b/);
+    await expect(bright).toHaveAttribute("aria-valuenow", turned);
+  }
+  // Taken: it isn't counted, and stays your sound. The next ⌘Z is Back's.
+  await takeIt(page);
+  await expect(toasts).toContainText("That counts as a pick over what you had.");
+  await undo();
+  await expect(toasts).not.toContainText("That counts as a pick");
+  await expect(toasts).not.toContainText("Nothing to go back to");
   await undo();
   await app.toast("Nothing to go back to: this sound is home.");
 });

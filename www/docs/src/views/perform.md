@@ -848,7 +848,7 @@ place is always kept, so nothing moves when they come or go.
 
 | | Key | What it does |
 |---|---|---|
-| **Back** | <kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd> once no pick or cut waits to be taken back | Glides back to home: the last sound you kept or opened |
+| **Back** | <kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd> once no pick, cut or **Pass** waits to be taken back | Glides back to home: the last sound you kept or opened |
 | **Keep** | <kbd>↵</kbd>, with nothing focused | Makes the sound you hear home: *Kept: this is home now. Back returns here.* The controls’ positions are written into the patch as one undo step, so Patch shows it, and the controls re-center on it |
 
 With a control you reached with <kbd>Tab</kbd> focused, <kbd>↵</kbd> is that
@@ -961,7 +961,7 @@ heard it.*, a pass *Passed on the offer. Not counted: you hadn’t heard it.*
 Each answer can be taken back while its toast is up. A take carries **DON’T
 COUNT IT** for eight seconds, since taking a sound to hear it in place isn’t
 always a verdict. A pass carries **UNDO** for seven, which brings the offer
-back and records nothing.
+back and records nothing. <kbd>⌘Z</kbd> does what the button does.
 
 Keep, Back, control turns, and Wander are logged with your session, and they
 don’t teach the model. A Keep might mean *this is the one* or *hold on a

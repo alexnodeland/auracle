@@ -83,7 +83,7 @@ you choose, unless you are stepping through them with the arrow keys.
 | <kbd>[</kbd> / <kbd>]</kbd> | Step through the bank |
 | <kbd>1</kbd>–<kbd>5</kbd> | Rate the sound you’re on |
 | <kbd>m</kbd> | Save the sound you’re on |
-| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, wherever you are. Otherwise, in Patch, undo an edit, and in Perform go **Back** to the last sound you kept; elsewhere it changes nothing and says *Nothing to undo here. Edits undo in Patch.* |
+| <kbd>⌘Z</kbd> | Take back your last pick or cut while its seven seconds last, wherever you are; an offer you heard and then took or passed on is a pick. Otherwise, in Patch, undo an edit, and in Perform go **Back** to the last sound you kept; elsewhere it changes nothing and says *Nothing to undo here. Edits undo in Patch.* |
 | <kbd>⇧⌘Z</kbd> | In Patch, redo an edit |
 | <kbd>⌘K</kbd> | [The one list](./levels.md#k-find-anything): every command, with its key, and every sound, found by typing. <kbd>⌘K</kbd> again or <kbd>Esc</kbd> closes it |
 | <kbd>?</kbd> | What the Perform control under the pointer, or in focus, does (its figure); anywhere else, ⌘K’s list |
@@ -222,7 +222,7 @@ The pads’ keys, printed on each pad:
 | Hold <kbd>b</kbd> | Hear all of the offer while the key is down; let go, and you hear what the switch under the two faces is at |
 | <kbd>⇧↵</kbd> | **Take it**: make the offer your sound. Not from a focused button, link or drop-down, where Enter is theirs |
 | <kbd>↵</kbd> | **Keep**: make the sound home, once it has moved. Only with nothing focused: a control you reached with <kbd>Tab</kbd> keeps its own Enter. A turn with the mouse or a finger leaves nothing focused, so ↵ keeps straight after it |
-| <kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd> | **Back**: glide back to the last sound you kept, once it has moved (<kbd>⌘Z</kbd> takes back a pick or a cut first, while there is one to take back) |
+| <kbd>⇧⌫</kbd>, or <kbd>⌘Z</kbd> | **Back**: glide back to the last sound you kept, once it has moved (<kbd>⌘Z</kbd> takes back a pick, a cut or a **Pass** first, while there is one to take back) |
 | <kbd>⇧F</kbd> | Stage mode: the sound you’re playing on the whole screen. <kbd>⇧F</kbd> again or <kbd>Esc</kbd> leaves. It takes the place of F’s accent here; <kbd>F</kbd> on its own is still a note, and everywhere else <kbd>⇧F</kbd> is the accented F |
 
 None of them acts while you type in a field, while a dialog is open (the

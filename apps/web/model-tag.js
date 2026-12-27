@@ -8,9 +8,8 @@
 // TAG_LINES showing. The line is unseen while the tag says its words there
 // (`.under-tag`: nothing moves, and it is still a screen reader's to read)
 // and back once it has: the view down, or a tapped view's words settled
-// away. So two texts never share a place. On PERFORM on a small phone, with
-// the keys up or KEEP and BACK on the name's row, no line is left, and the
-// first steps' pill makes way (the maintainer's call of 2026-11-01).
+// away. So two texts never share a place. On PERFORM on a small phone with
+// the keys up no line is left, and the first steps' pill makes way (the maintainer's call of 2026-11-01).
 //
 // A message stands on the header's line (toast-view.js), and over the tag
 // there: the tag is unseen until the message goes (`.in-bar`, style.css), its

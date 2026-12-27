@@ -2077,27 +2077,41 @@ export function createPerform(host) {
     state.answerWait = pt;
     watchAnswer();
   }
+  // What has just been done with an offer, said with its Undo, which ⌘Z presses
+  // too (main's `takeBacks`, the newest pick, cut or this first) while `open`.
+  // One stands at a time, as its message does.
+  function noteUndo(words, open, run, undoLabel = "undo") {
+    host.releaseTakeBack?.(state.offerBack);
+    const undo = () => { host.releaseTakeBack?.(state.offerBack); run(); };
+    const toast = host.note(words, { undo, undoLabel, replace: "pf-offer" });
+    state.offerBack = host.holdTakeBack?.(() => {
+      if (!open()) return false;
+      host.dropNote(toast);
+      run();
+    });
+    return toast;
+  }
+  const stillOpen = (pt) => () => !pt.sent && !pt.dropped;
   function answerOffer(took) {
     const pt = holdAnswer(took);
     if (!pt) {
       // Unheard: B is your sound now, but nothing is recorded, and the take
       // says so as an unheard pass does.
-      if (!state.quiet && state.offer) host.note("Took the offer. Not counted: you hadn’t heard it.", { replace: "pf-offer" });
+      if (!state.quiet && state.offer) {
+        host.releaseTakeBack?.(state.offerBack); // the pass before it, whose message this replaces
+        host.note("Took the offer. Not counted: you hadn’t heard it.", { replace: "pf-offer" });
+      }
       return;
     }
-    pt.toast = host.note("Took the offer. That counts as a pick over what you had.", {
-      undo: () => {
-        if (pt.sent) {
-          host.note("Already counted: that Take’s window had closed.", { urgent: true });
-          return;
-        }
-        pt.dropped = true;
-        clearTimeout(pt.timer);
-        if (state.answerWait === pt) state.answerWait = null;
-      },
-      undoLabel: "don’t count it",
-      replace: "pf-offer",
-    });
+    pt.toast = noteUndo("Took the offer. That counts as a pick over what you had.", stillOpen(pt), () => {
+      if (pt.sent) {
+        host.note("Already counted: that Take’s window had closed.", { urgent: true });
+        return;
+      }
+      pt.dropped = true;
+      clearTimeout(pt.timer);
+      if (state.answerWait === pt) state.answerWait = null;
+    }, "don’t count it");
     waitAnswer(pt);
   }
 
@@ -2388,26 +2402,21 @@ export function createPerform(host) {
     knobs.forEach(paintKnob);
     if (!o || state.quiet) return;
     if (!pt) {
-      host.note("Passed on the offer. Not counted: you hadn’t heard it.", {
-        undo: () => restoreOffer(o, gen),
-        undoLabel: "undo",
-        replace: "pf-offer",
-      });
+      // No pick, so ⌘Z brings it back only here, where the offer is.
+      const until = performance.now() + PASS_WINDOW_MS;
+      const toast = noteUndo("Passed on the offer. Not counted: you hadn’t heard it.",
+        () => state.visible && (toast.isConnected || performance.now() < until), () => restoreOffer(o, gen));
       return;
     }
-    pt.toast = host.note("Passed on the offer. That counts as a pick.", {
-      undo: () => {
-        if (pt.sent) {
-          host.note("Already counted: that pass’s window had closed.", { urgent: true });
-          return;
-        }
-        pt.dropped = true;
-        clearTimeout(pt.timer);
-        if (state.answerWait === pt) state.answerWait = null;
-        restoreOffer(o, gen);
-      },
-      undoLabel: "undo",
-      replace: "pf-offer",
+    pt.toast = noteUndo("Passed on the offer. That counts as a pick.", stillOpen(pt), () => {
+      if (pt.sent) {
+        host.note("Already counted: that pass’s window had closed.", { urgent: true });
+        return;
+      }
+      pt.dropped = true;
+      clearTimeout(pt.timer);
+      if (state.answerWait === pt) state.answerWait = null;
+      restoreOffer(o, gen);
     });
     waitAnswer(pt);
   }

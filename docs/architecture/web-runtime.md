@@ -237,8 +237,7 @@ so nothing moves and it stays in the accessibility tree; a link or a button in
 it is hidden, so nothing unseen can be tabbed to. It returns only as the tag's
 fade ends (`.tag-line`), so the two are never read through each other. On
 PERFORM no line is left with a small phone's keys up, at 320 × 568, 375 × 547
-and 667 × 331 with KEEP and BACK up (its status line is not drawn there, and
-they stand on the name's row), or scrolled in a low window until its lines are
+and 667 × 331 (its status line is not drawn there), or scrolled in a low window until its lines are
 out of sight, and the guide pill makes way instead; not while the pill says its
 closing line, which it says once ever: holding MODEL is its last step, so the
 two come up together. A toast on the header's line stands over the tag there,
@@ -3344,8 +3343,10 @@ toast's element, its undo's button and its place on the line are
 ## ⌘Z
 
 A teaching act with an undo window (a pick from EVOLVE or PATCH's TEACH, a
-cut) registers how to take itself back (`holdTakeBack` in `main.js`) and
-leaves when its window closes. ⌘Z takes back the newest one at any level; only
+cut, a heard offer taken or passed on in PERFORM) registers how to take itself
+back (`holdTakeBack` in `main.js`; PERFORM's through `noteUndo`) and
+leaves when its window closes. A pass on an offer not heard teaches nothing,
+and registers for PERFORM only. ⌘Z takes back the newest one at any level; only
 with none left does it reach the bench's edit undo, and only in PATCH, or what
 PERFORM's Back does, and only there (`perform.undo`, for the key and not for
 ⌘K's *Take back your last pick or cut*). Elsewhere it changes nothing and says

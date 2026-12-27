@@ -1396,7 +1396,7 @@ judges: `live_cost.mjs --sweep-only --gate`, the audio thread's
   2 s on a CI runner. The budget is the longer of a floor (240 s on CI, 90 s
   elsewhere) and 120 steps measured on the machine at the start of the test,
   and it grows the test's timeout by one budget per wait. What must not wait
-  for an offer (a pick, a Keep, NEXT) keeps its own bound from a measured step.
+  for an offer (a pick, a Keep, a Pass) keeps its own bound from a measured step.
   The fixture's `app.boot` also applies `AURACLE_CPU_THROTTLE` to the page
   (CDP, in Chromium) and to the engine worker's wasm calls (`perform_budget.js`
   `SLOW_ENGINE`), which CDP's throttling does not reach: with

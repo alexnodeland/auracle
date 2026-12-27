@@ -23,13 +23,20 @@ export function createRow(host) {
     box.setAttribute("aria-label", name);
   }
   pads.append(movedBar, ask);
+  pads.addEventListener("blur", () => pads.removeAttribute("tabindex"));
 
   // Shown and hidden in place, its room kept, so nothing moves as it comes or
-  // goes. A key's focus goes from what is gone to the main button.
+  // goes. A key's focus goes from what is gone to the row, from where Tab finds
+  // the main button: on that button itself, a second Enter would press it. The
+  // row takes focus only for that: always focusable, it would have it from a
+  // click in Safari, which gives a button none, and Enter would no longer keep.
   function there(box, on, buttons) {
     box.classList.toggle("on", on);
     for (const b of buttons) {
-      if (!on && document.activeElement === b) main.focus({ preventScroll: true });
+      if (!on && document.activeElement === b) {
+        pads.tabIndex = -1;
+        pads.focus({ preventScroll: true });
+      }
       b.disabled = !on;
     }
   }
