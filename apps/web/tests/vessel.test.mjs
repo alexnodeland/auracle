@@ -49,16 +49,15 @@ test("a row's face: ten loud slices as layers, then the outline, no glow", () =>
   assert.ok(ctx.ops.some((o) => o[0] === "=" && o[1] === "fillStyle" && /^rgba\(142, 240, 177, /.test(o[2])), "in the color given");
 });
 
-test("stage size: the glow, the layers and the floor's reflection, by the same drawing", () => {
+test("stage size: the glow and the layers, on nothing, by the same drawing", () => {
   const box = { x: 500, y: 60, w: 410, h: 684 };
   const ctx = recorder();
-  drawVessel(ctx, bank[1], stats, { box, color: GREEN, glow: 30, reflection: true, line: 2.2 });
+  drawVessel(ctx, bank[1], stats, { box, color: GREEN, glow: 30, line: 2.2 });
   const ops = ctx.ops;
   assert.equal(count(ops, "fill"), 10);
-  assert.equal(count(ops, "stroke"), 2, "the reflection's outline and the vessel's");
+  assert.equal(count(ops, "stroke"), 1, "one outline");
   assert.ok(ops.some((o) => o[0] === "=" && o[1] === "shadowBlur" && o[2] === 30), "the glow");
-  assert.ok(ops.some((o) => o[0] === "scale" && o[1] === 1 && o[2] === -1), "mirrored in the floor");
-  assert.ok(ops.some((o) => o[0] === "fillRect" && o[2] === box.y + box.h + 2 && o[4] === 1), "a line of light at the floor");
+  assert.equal(count(ops, "scale") + count(ops, "fillRect"), 0, "no reflection and no floor (ADR-027)");
   // The same face at the two sizes is the same shape, scaled: the outline's
   // first point sits at the same fraction of the box.
   const first = (o) => o.find((x) => x[0] === "quadraticCurveTo");

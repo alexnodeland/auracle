@@ -130,7 +130,7 @@ and **Taught** still count. On Perform the line is the one over the dials.
 While that says what a dial in your hand moves, or has no room for the tag (on
 the smallest phone on its side, or scrolled out of sight in a low window), the
 tag takes the place of the first steps’ pill, unless the pill is saying its
-last line, or it already stands over a control. A toast that comes where it is
+last line. A toast that comes where it is
 stands over it for its seconds. Where the header has no room and nothing there
 can make way, the tag isn’t shown, as on Patch while the belief line is up, on
 Learning on the smallest phone on its side, and on Perform while you hold a

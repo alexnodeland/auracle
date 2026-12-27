@@ -99,7 +99,9 @@ const TAG = () => {
   const pictures = ".duel-card, #ev-map, .ts-well, .md-panel, .pf-faces, .pf-xy, .pf-why-body, #rack-scroll, .inhand-face";
   const name = (e) => `${e.id ? `#${e.id}` : `.${[...e.classList].join(".")}`} "${(e.getAttribute("aria-label") || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 28)}"`;
   for (const e of document.querySelectorAll(controls)) if (visible(e)) under(`the control ${name(e)}`, e, e.getBoundingClientRect());
-  for (const e of document.querySelectorAll(pictures)) if (visible(e)) under(`the picture ${name(e)}`, e, e.getBoundingClientRect());
+  // (The first steps' pill lies over PERFORM's drawing, and so does the tag in its place.)
+  const lent = document.querySelector("#guide.under-tag") ? ".pf-faces" : "none";
+  for (const e of document.querySelectorAll(pictures)) if (visible(e) && !e.matches(lent)) under(`the picture ${name(e)}`, e, e.getBoundingClientRect());
   if (t.left < 0 || t.right > innerWidth) covers.push("the window's edge");
   const bar = document.getElementById("header").getBoundingClientRect();
   const lines = { "EVOLVE's line": "#duel-mid .teach", "TASTE's line": "#taste-sub", "TASTE's title": "#view-taste .lv-title", "LEARNING's line": "#md-sub", "LEARNING's title": "#view-learning .lv-title", "PERFORM's line": ".pf-moves", "the pill": "#guide", "PATCH's name": "#rack-subject" };

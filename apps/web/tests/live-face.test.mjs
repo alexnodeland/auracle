@@ -23,6 +23,7 @@ import {
   LIVE_PAINT_BUDGET_MS,
   LIVE_PAINT_WINDOW,
   LIVE_PROBE_RUNS,
+  LIVE_PIXELS,
 } from "../live-face.js";
 import { paintFrame } from "../live-paint.js";
 
@@ -234,14 +235,14 @@ function loop(opts) {
     },
   };
 }
-function face(host, hears, { inHand = true, on = () => true } = {}) {
+function face(host, hears, { inHand = true, on = () => true, box = BOX } = {}) {
   return {
     place(p) {
       if (!on()) return false;
       p.host = host;
       p.hw = 300;
       p.hh = 600;
-      Object.assign(p.box, BOX);
+      Object.assign(p.box, box);
       p.face = bank[1];
       p.stats = stats;
       p.color = GREEN;
@@ -278,6 +279,21 @@ test("each signal is read once a frame and each sound measured once, however man
   assert.ok(L.step());
   assert.equal(voices.reads, 2);
   assert.equal(L.lf.counts.measures, 4);
+});
+
+test("a large face's layer has no more pixels than a frame can be painted in, and its glow is as wide on the page", () => {
+  const { doc, made, host } = page();
+  const L = loop({ signals: [() => analyser(0.3)], doc, held: () => true, dpr: () => 2 });
+  L.lf.add(face(host(), 1));
+  L.lf.add(face(host(), 1, { box: { x: 20, y: 30, w: 480, h: 800 } }));
+  L.lf.wake();
+  L.step();
+  const [small, large] = made, k = large.width / 300;
+  assert.equal(small.width, 600, "the screen's own");
+  assert.ok(k < 2 && k * k * 480 * 800 < LIVE_PIXELS * 1.01, `${k} to the CSS px`);
+  assert.equal(large.height, Math.round(600 * k));
+  const glow = (cv, h) => sets(cv.ctx.ops, "shadowBlur").at(-1) / (cv.width / 300) / traceScale(h);
+  assert.ok(Math.abs(glow(large, 800) - glow(small, 400)) < 0.1, "its glow, in CSS px, for its size");
 });
 
 test("a face off screen is not drawn, and a signal nobody on screen hears is not read", () => {

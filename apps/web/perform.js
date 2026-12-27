@@ -546,8 +546,8 @@ export function createPerform(host) {
   saidEl.setAttribute("role", "status");
   // The faces of the sound in hand and of B (Plan-005 task 3): the engine's
   // picture of each one's render, drawn by main.js (`host.face`) into a slot
-  // that is always there. In the well, large, with its glow and the floor's
-  // reflection; B's in amber beside it (the model's offer).
+  // that is always there. In the well, large, with its glow; B's in amber
+  // beside it (the model's offer).
   const well = el("div", "pf-well");
   well.setAttribute("role", "group");
   well.setAttribute("aria-label", "The sound in hand");
@@ -3419,7 +3419,7 @@ export function createPerform(host) {
     // Whoever had the keyboard as the mode came up has it back.
     if (mode === "face" && well.contains(document.activeElement)) giveBack(wellFrom);
     wellMode = mode;
-    well.dataset.mode = mode;
+    well.dataset.mode = root.dataset.well = mode; // the view's is the first steps' pill's to ask (style.css)
     xy.classList.toggle("hidden", mode !== "xy");
     whyBody.classList.toggle("hidden", mode !== "how");
     leaveBtn.classList.toggle("hidden", mode === "face");
@@ -3490,6 +3490,7 @@ export function createPerform(host) {
   function openPalette() {
     if (!pal.contains(document.activeElement)) palFrom = document.activeElement;
     pal.classList.remove("hidden");
+    root.dataset.arrange = ""; // the first steps' pill waits (style.css)
     renderPalette();
     placePalette();
     giveKeys(pal.querySelector(".pp-x"), palFrom);
@@ -3498,6 +3499,7 @@ export function createPerform(host) {
     if (!palOpen()) return;
     if (back && pal.contains(document.activeElement)) giveBack(palFrom);
     pal.classList.add("hidden");
+    delete root.dataset.arrange;
   }
   // One sheet at a time: on a phone it stands where the header's do.
   onSheet((sheet) => sheet && closePalette(false));
@@ -3932,10 +3934,9 @@ export function createPerform(host) {
   // As the mock's stage draws it (docs/notes/vision-2026-09/prototype/
   // stage.js, `drawBase` and `frame`), two layers in one box (`stageBox`):
   // - still: the sound in hand's face (`auracle_features::face`, by vessel.js
-  //   `drawVessel`), large, with its glow and the floor's reflection. It is a
-  //   picture of the sound's render, so it stands whether or not anything
-  //   sounds, and is drawn again only when the face, the bank or the size
-  //   changes;
+  //   `drawVessel`), large, with its glow. It is a picture of the sound's
+  //   render, so it stands whether or not anything sounds, and is drawn again
+  //   only when the face, the bank or the size changes;
   // - moving: what sounds now (the output's analyser), in the face's own
   //   bands and against the same bank, so it is drawn in the vessel's
   //   coordinates, over it: the vessel's outline lit by how loud it is, and
@@ -3975,7 +3976,7 @@ export function createPerform(host) {
       pool.addColorStop(1, tint(green, 0));
       g.fillStyle = pool;
       g.fillRect(0, 0, W, H);
-      if (f) drawVessel(g, f.face, f.stats, { box, color: f.color, glow: 30, line: 2.2, reflection: true, dim: 0.92 });
+      if (f) drawVessel(g, f.face, f.stats, { box, color: f.color, glow: 30, line: 2.2, dim: 0.92 });
     }
     // The frequency axis, beside the vessel: where 100 Hz, 1 kHz and 10 kHz
     // sit in the face's bands, so a lit band can be read. Words on the page,

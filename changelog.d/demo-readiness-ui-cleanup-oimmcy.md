@@ -2,7 +2,7 @@
 
 - **A first visit has one guide, not two.** A bubble used to sit over the
   keys until you played a note (*Press A–L, or tap a key: you’re already
-  holding a synth*), saying what the guide at the bottom left already
+  holding a synth*), saying what the guide already
   says. It showed everywhere but in Perform, and was already up behind
   the first-visit cards. The guide's first step asks for the
   first note in Perform and in Patch, and it is now the only thing that
