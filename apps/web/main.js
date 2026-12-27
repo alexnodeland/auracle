@@ -54,7 +54,7 @@ const BUILD = window.__aurBuild || await (async () => {
 // each waited on its predecessor's reply, and the engine's worker (below) did
 // not start until the last had come. Each is pure or a factory, so the order
 // they arrive in is no order at all, and the browser fetches them side by side.
-//  - dom.js: `$`, `esc` and the maker of an SVG element (`svgEl`);
+//  - dom.js: `$`, `esc`, `focusPanel` and the maker of an SVG element (`svgEl`);
 //    ink.js: the design tokens for what a script paints or moves (`tok`,
 //    `INK`, `motionMs`); num.js: small arithmetic (`clamp`).
 //  - modules.js: every module a patch can be made of (`MODULES`), and what
@@ -128,7 +128,7 @@ const BUILD = window.__aurBuild || await (async () => {
 const engineIn = Promise.resolve(window.__aurWasm).catch(() => {});
 for (const m of ["live-audio", "perform"]) import(`./${m}.js?v=${BUILD}`).catch(() => {});
 const [
-  { $, SVG_NS, esc, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
+  { $, SVG_NS, esc, focusPanel, svgEl }, { tok, INK, canvasFont, motionMs, inkAlpha, inkMix, inkHsl }, { clamp, sq },
   { SEED_VCO, MODULES, MOD_BY_KIND, MOD_BY_TAG, SOURCE_TAGS, NB_GROUPS, SOURCE_KINDS, kindName, kindModTarget },
   { KNOB_R, arcPath, silkLabel, stepCount, addrLabel, knobUnit, hoodKnob, heardUnit, enumDisplay, enumShown },
   { audioInkStops, MOD_TAB_H, modTab, wirePathD, cableRate, modCableText, cableSpeaksFor },
@@ -21777,7 +21777,7 @@ function toggleScopePanel() {
   if (!panel) return;
   closeImagePanel();
   const shut = panel.classList.toggle("hidden");
-  if (!shut) $("sp-mode").focus();
+  if (!shut) focusPanel(panel, $("sp-mode"));
 }
 
 function scopePanelInit() {
@@ -23593,7 +23593,7 @@ function openSoundCard() {
   $("scope-panel")?.classList.add("hidden");
   panel.classList.remove("hidden");
   imageSync();
-  $("ix-scope").focus();
+  focusPanel(panel, $("ix-scope"));
 }
 function imageSync() {
   const panel = $("image-panel");
@@ -23708,7 +23708,7 @@ function toggleImagePanel() {
   if (!panel) return;
   closeScopePanel();
   const shut = panel.classList.toggle("hidden");
-  if (!shut) { imageSync(); $("ix-scope").focus(); }
+  if (!shut) { imageSync(); focusPanel(panel, $("ix-scope")); }
 }
 
 function imagePanelInit() {

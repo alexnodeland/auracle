@@ -21,10 +21,10 @@ line under its word marks the place you’re at, and the half.
 | [Patch](./views/play.md) | Zoomed in | What the sound is made of |
 | [Evolve](./views/evolve.md) | Beside Perform | What it could become |
 
-**⋯** at the end of the header names where you are, over its line from the
-table, and in Perform holds [what you do there now and
-then](./views/perform.md#more-in-perform). The app opens at Perform, or where you were last time, and a link that
-ends in a name (`…/play/#taste`) opens there.
+**⋯** at the end of the header names where you are, and in Perform holds [what
+you do there now and then](./views/perform.md#more-in-perform). The app opens
+at Perform, or where you were last time, and a link that ends in a name
+(`…/play/#taste`) opens there.
 
 ## Move between them
 

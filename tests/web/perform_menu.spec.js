@@ -11,8 +11,14 @@
 //   be brought whole into the sheet, over the home bar.
 // - Each does what it says, and leaves nothing behind: the picture panel, the
 //   XY pad and How it works by the × they share, Arrange by its own, and stage
-//   mode by its. Pressed again while it is up, a row leaves it up. One sheet at
-//   a time: … puts Arrange away.
+//   mode by its. Pressed again while it is up, the XY pad and How it works stay
+//   up. One sheet at a time: … puts Arrange away.
+// - A double tap on a row is one tap: its second half presses nothing of what
+//   the first brought up, wherever along the row it lands.
+// - Share gives the keyboard to the picture panel's first list with a mouse, and
+//   to the panel by touch, where iOS opens a list that is given it.
+// - How it works opens at its top, however far it was read last time, and leaves
+//   ↵ to Keep. ⇧F puts … away as stage mode comes up.
 // - A press leaves the keyboard on no button, so Space plays after each of
 //   them; from the keyboard, Esc gives it back to … (the picture panel's to
 //   Find, as from ⌘K's list).
@@ -88,17 +94,64 @@ for (const { size, use, tall, keys } of [
         await expect(play).not.toHaveClass(/\bplaying\b/);
       }
       // Pressed again while it is up, a row leaves it up.
-      for (const row of ["XY pad", "How it works", "Arrange your controls"]) {
+      for (const row of ["XY pad", "How it works"]) {
         await more(page, row);
         await more(page, row);
         await expect(OPENS[row].up(page), `${row}, pressed twice`).toBeVisible();
       }
       // One sheet at a time.
+      await more(page, "Arrange your controls");
       await openMore(page);
       await expect(page.locator(".pp")).toBeHidden();
     });
   });
 }
+
+test.describe("on a phone, with a hasty finger", () => {
+  test.use({ ...TOUCH, viewport: { width: 402, height: 725 } });
+
+  test("a double tap on a row of … does what one tap does", async ({ page, app }) => {
+    await open(page, app);
+    const panel = () => page.locator(".pf-deck [role=slider]").evaluateAll((all) => all.map((d) => d.getAttribute("aria-label")));
+    const before = await panel();
+    const frozen = page.locator('.pf-wander[data-frozen="true"]');
+    for (const row of ROWS) {
+      const { up, leave } = OPENS[row];
+      for (const along of [0.3, 0.62, 0.92]) {
+        await openMore(page);
+        const it = page.locator("#more-rows .row", { hasText: new RegExp(`^${row}\\b`) });
+        await it.tap({ trial: true }); // once the sheet has risen
+        const r = await it.boundingBox();
+        const at = [r.x + r.width * along, r.y + r.height / 2];
+        await page.touchscreen.tap(...at);
+        await page.touchscreen.tap(...at);
+        await expect(up(page), `${row}, tapped twice ${along} along: up`).toBeInViewport({ ratio: 0.99 });
+        expect(await panel(), `${row}, tapped twice ${along} along: the controls`).toEqual(before);
+        await expect(frozen).toHaveCount(0);
+        await app.quiet(520); // the double tap's time is over: the next is a press of its own
+        await leave(page);
+        await expect(up(page)).toBeHidden();
+      }
+    }
+  });
+
+  test("Share's panel has the keyboard by touch, and none of its lists", async ({ page, app }) => {
+    await open(page, app);
+    await more(page, "Share");
+    await expect(page.locator("#image-panel")).toBeFocused();
+  });
+
+  test("How it works opens at its top each time", async ({ page, app }) => {
+    await open(page, app);
+    await more(page, "How it works");
+    const body = page.locator(".pf-why-body");
+    await body.evaluate((b) => { b.scrollTop = 200; });
+    await expect.poll(() => body.evaluate((b) => b.scrollTop), "read some way down").toBeGreaterThan(100);
+    await leaveWell(page);
+    await more(page, "How it works");
+    await expect.poll(() => body.evaluate((b) => b.scrollTop)).toBe(0);
+  });
+});
 
 for (const [width, height] of [[320, 568], [568, 320]]) {
   test.describe(`on the smallest phone, ${width} × ${height}`, () => {
@@ -109,7 +162,7 @@ for (const [width, height] of [[320, 568], [568, 320]]) {
       await openMore(page);
       for (const row of await page.locator("#more-sheet :is(.row, .taught):visible").all()) {
         await row.scrollIntoViewIfNeeded();
-        await expect(row).toBeInViewport({ ratio: 1 });
+        await expect(row).toBeInViewport({ ratio: 0.98 }); // whole, but for a scroll that ends between pixels
       }
     });
 
@@ -144,6 +197,26 @@ test.describe("on a desk", () => {
       await expect(OPENS[row].up(page), `${row}: gone`).toBeHidden();
       await expect(page.locator("#more-btn"), `the keyboard, after ${row}`).toBeFocused();
     }
+  });
+
+  test("with How it works opened by a click ↵ still keeps, Share's first list has the keyboard, and ⇧F puts … away", async ({ page, app }) => {
+    await open(page, app);
+    const keep = page.locator(".pf-keep");
+    await page.getByRole("slider", { name: "Bright", exact: true }).press("ArrowUp");
+    await expect(keep).toBeVisible();
+    await more(page, "How it works");
+    await page.keyboard.press("Enter");
+    await expect(keep, "kept").toBeHidden();
+    await leaveWell(page);
+    await more(page, "Share");
+    await expect(page.locator("#ix-scope")).toBeFocused();
+    await page.locator("#image-close").click();
+    await openMore(page);
+    await page.keyboard.press("Shift+F");
+    await expect(page.locator(".st-stage")).toBeVisible();
+    await expect(page.locator("#more-sheet")).toBeHidden();
+    await page.locator(".st-leave").click();
+    await expect(page.locator(".st-stage")).toBeHidden();
   });
 
   test("under the hood is live in How it works with a dial held, keeps its place as another control is touched, and a row opens its knob in PATCH", async ({ page, app }) => {

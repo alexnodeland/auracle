@@ -48,3 +48,12 @@ export function pointerFocus(node) {
   if (document.activeElement === node) node.blur();
   node.focus({ preventScroll: true, focusVisible: false });
 }
+
+// The keyboard, on a panel that has just come up: on its first setting, or,
+// on a touch screen, on the panel itself, since iOS opens a list that is given
+// the keyboard, over the panel it is in.
+export function focusPanel(panel, first) {
+  if (!matchMedia("(pointer: coarse)").matches) return first.focus();
+  panel.tabIndex = -1;
+  pointerFocus(panel);
+}

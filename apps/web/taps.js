@@ -9,7 +9,8 @@
 // and holds a button that may change under its press to one click for each.
 // The one place for all three: main.js starts the first and asks the second,
 // parts.js's main action is held by the third, and `eatTapClick` stops what a
-// press leaves behind it for all of them. tests/taps.test.mjs has the rules.
+// press leaves behind it for all of them. `eatSecondTap` stops the other half of
+// a double tap, on what the first half put there. tests/taps.test.mjs has the rules.
 
 /** A finger that has gone this far is drawing, scrolling or turning. */
 const SLOP_PX = 10;
@@ -54,6 +55,7 @@ export function pressBesideFingers(win = window) {
   win.addEventListener("pointerdown", (e) => pointer.set(e.target, e), on);
   win.addEventListener("touchstart", (e) => {
     drop(e);
+    for (const t of e.changedTouches) down.delete(t.identifier); // a number used again is a new finger's
     for (const t of e.changedTouches) {
       const by = [pointer.get(t.target), e];
       const f = {
@@ -201,4 +203,34 @@ export function eatTapClick(x, y, win = window) {
   win.addEventListener("pointerdown", done, true);
   win.setTimeout(done, 800);
   return done;
+}
+
+/** How soon a second tap is still the first one's, and how near. */
+const AGAIN_MS = 500;
+const AGAIN_PX = 24;
+const TAP = ["pointerdown", "mousedown", "pointerup", "mouseup", "click"];
+
+/** The second tap of a double tap at (x, y), when the first has put something
+ *  else there: taken whole, from its press to its click, so it presses nothing.
+ *  Its touch events go by, for who counts the fingers down (above), and for a
+ *  scroll begun there. A press elsewhere first ends it, and a key's click is its
+ *  own. */
+export function eatSecondTap(x, y, win = window) {
+  const over = new AbortController();
+  let down = false; // it has come down
+  const eat = (e) => {
+    if (e.type === "click" && !e.detail) return;
+    const near = Math.hypot(e.clientX - x, e.clientY - y) <= AGAIN_PX;
+    if (e.type === "pointerdown") {
+      if (down || !near) return over.abort(); // a third, or one elsewhere: a press of its own
+      down = true;
+    }
+    if (!near) return; // with no press heard, it came down before the first was answered (a slow page)
+    e.stopPropagation();
+    e.preventDefault();
+    if (e.type === "click" && down) over.abort();
+  };
+  for (const t of TAP) win.addEventListener(t, eat, { capture: true, signal: over.signal });
+  win.setTimeout(() => { if (!down) over.abort(); }, AGAIN_MS);
+  win.setTimeout(() => over.abort(), AGAIN_MS + LONGEST_MS);
 }

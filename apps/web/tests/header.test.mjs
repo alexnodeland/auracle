@@ -37,7 +37,7 @@ function header(t, { room = 400, letters = 100 } = {}) {
   const soundSheet = page.el("sound-sheet"), moreSheet = page.el("more-sheet");
   for (const id of ["sound-name", "sound-job", "sound-job-words", "sound-job-says", "sound-stars", "sound-save", "sound-save-w"]) page.el(id, { in: soundSheet });
   for (let n = 1; n <= 5; n++) page.el("", { tag: "button", in: $("sound-stars") }).dataset.stars = String(n);
-  for (const id of ["more-name", "more-line", "more-find", "more-rows", "more-model", "more-model-on", "film-row", "film-row-w", "film-row-len"]) page.el(id, { in: moreSheet });
+  for (const id of ["more-name", "more-find", "more-rows", "more-model", "more-model-on", "film-row", "film-row-w", "film-row-len"]) page.el(id, { in: moreSheet });
   const part = createHeader({
     slotJob: () => at.job,
     stopSlotJob: () => at.did.push(`stop ${at.job.kind}`),
@@ -198,7 +198,7 @@ test("with no sound to rate, the stars and Save stay and say why", (t) => {
 test("… says where you are, and its rows open Find, keep the model view up, and link the level's film where there is one", (t) => {
   const h = header(t);
   h.press(h.$("more-btn"));
-  assert.deepEqual([h.$("more-name").textContent, h.$("more-line").textContent, h.$("film-row").classList.contains("hidden")], ["Evolve", "two sounds, one question", true]);
+  assert.deepEqual([h.$("more-name").textContent, h.$("film-row").classList.contains("hidden")], ["Evolve", true]);
   h.press(h.$("more-find"));
   h.press(h.$("more-btn"));
   h.press(h.$("more-model"));

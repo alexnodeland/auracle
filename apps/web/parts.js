@@ -4,9 +4,10 @@
 //   taps.js), and a button that changed by itself takes no new press for a
 //   moment (`createSlot`);
 // - what is refused stays a button and says why (`refuse`);
-// - one sheet at a time, put back where it came from (`openSheet`).
+// - one sheet at a time, put back where it came from (`openSheet`), and a
+//   double tap on what closes it presses nothing under it.
 // Nothing here draws or names a screen's own controls.
-const { eatTapClick, pressedOn } = await import(`./taps.js${new URL(import.meta.url).search}`);
+const { eatSecondTap, eatTapClick, pressedOn } = await import(`./taps.js${new URL(import.meta.url).search}`);
 
 /** How long a button that changed by itself takes no new press. Long enough
  *  for a finger already on its way to land, short enough to miss. */
@@ -119,9 +120,15 @@ export function openSheet(dialog, from) {
   /** The button, or the first control in the nearest thing left that held it. */
   const home = () => (shown(from) ? from : around.flatMap((e) => [...e.querySelectorAll("button, a[href], input, select, textarea")]).find((e) => shown(e) && !e.disabled));
 
+  let pressed = null; // the pointer's click being answered now
+  dialog.addEventListener("click", (e) => {
+    pressed = e.detail ? e : null;
+    setTimeout(() => { pressed = null; }); // a microtask would run before the row hears it
+  }, { capture: true, signal: stop.signal });
   const shut = () => {
     if (stop.signal.aborted) return;
     stop.abort();
+    if (pressed) eatSecondTap(pressed.clientX, pressed.clientY);
     if (dialog.open) dialog.close();
     tell(null);
     dialog.style.transform = "";
