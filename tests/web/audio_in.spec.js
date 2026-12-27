@@ -45,6 +45,9 @@
 // - The plate's square draws the input's live face (against the bank's
 //   faces) while it plays, and nothing, level included, once it is gone.
 //
+// - In Safari the page says that it records before it asks for an input, and
+//   that it only plays once none is open (wake.js `listening`).
+//
 // What it does not claim: anything about a real microphone, the latency of
 // the worklet path, or what the clip does to a sound's ratings (the engine's
 // tests hold that).
@@ -624,6 +627,28 @@ test("MONITOR ends when the last AUDIO IN leaves the sound you're playing", asyn
   await expect(lane(page).locator(".ain-monitor")).toHaveAttribute("aria-pressed", "false");
   await app.quiet();
   expect(await loudest(page, 440, 1200)).toBeLessThan(-100);
+});
+
+test("in Safari the page says that it records before it asks for an input, and only plays once none is open", async ({ page, app }) => {
+  // The session, where the browser has none: an iPhone gives no input to a
+  // page that says it only plays (#860).
+  await page.addInitScript(() => { if (!navigator.audioSession) Object.defineProperty(navigator, "audioSession", { value: { type: "auto" }, configurable: true }); });
+  await boot(page, app);
+  const says = () => page.evaluate(() => navigator.audioSession.type);
+  await openPreset(page, app, "Glass Pad");
+  expect(await says()).toBe("playback");
+  await page.evaluate(() => { window.__pwMic.refuse = true; });
+  await placeAudioIn(page);
+  await app.engine((timeout) => expect(lane(page)).toHaveAttribute("data-state", "refused", { timeout }), { ms: 30_000 });
+  await expect.poll(says, "refused, it only plays").toBe("playback");
+  await page.evaluate(() => { window.__pwMic.refuse = false; });
+  await lane(page).locator(".ain-ask").click();
+  await laneLive(app);
+  await expect.poll(says, "an input is open").toBe("play-and-record");
+  expect(await page.evaluate(() => window.__pwMic.said)).toEqual(["play-and-record", "play-and-record"]);
+  await page.locator(".bank-item", { hasText: "Glass Pad" }).first().click();
+  await app.engine((timeout) => expect(page.locator("#rack-svg .ain-lane")).toHaveCount(0, { timeout }), { ms: 30_000 });
+  await expect.poll(says, { message: "no input open any more", timeout: 20_000 }).toBe("playback");
 });
 
 test("a mono input with no channel count in its settings is captured as one channel", async ({ page, app }) => {
