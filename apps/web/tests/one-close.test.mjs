@@ -13,8 +13,8 @@ const OLD = /\b(pt-act|pt-cam|pt-ed-btn|pf-disclose|ev-lineage-btn|md-disclose|c
 // What each of the parts' buttons may be told by its screen: where it stands,
 // how its words wrap, when it is there. Never how it is painted.
 const PAINT = /(?:^|[;{\s])(background|border|border-radius|box-shadow|height|min-height|font|font-family|font-size|text-transform|opacity)\s*:/;
-const CLOSES = /(#(fc-close|nb-collapse|pd-fold|lineage-x|compare-x|scope-close|image-close)|\.(fc-close|pick-chip-x|t-x|xp-x|ms-x|pf-why-x|pp-x|st-leave|gr-back)|\.guide \.x)\b/;
-const TEXTS = /(#(pt-add|pt-how|patch-new-btn|patch-clear|patch-back|pt-fit|pt-zoom-in|pt-zoom-out|rack-map-btn|rack-layout|tray-chip|pt-teach|rack-commit|pt-revert|lineage-btn|md-more|md-math-btn)|\.(pf-why-btn|pf-arrange)|\.(pf-actions|pt-foot|pt-headacts) \.btn)$/;
+const CLOSES = /(#(fc-close|nb-collapse|pd-fold|lineage-x|compare-x|scope-close|image-close)|\.(fc-close|pick-chip-x|t-x|xp-x|ms-x|pf-leave|pp-x|st-leave|gr-back)|\.guide \.x)\b/;
+const TEXTS = /(#(pt-add|pt-how|patch-new-btn|patch-clear|patch-back|pt-fit|pt-zoom-in|pt-zoom-out|rack-map-btn|rack-layout|tray-chip|pt-teach|rack-commit|pt-revert|lineage-btn|md-more|md-math-btn)|\.(pt-foot|pt-headacts) \.btn)$/;
 
 test("no old text button's or Close's class is named anywhere", () => {
   for (const f of ["style.css", ...FILES]) {
@@ -36,7 +36,7 @@ test("style.css says where the parts' buttons stand, and never how they are pain
 });
 
 test("a × is drawn by the one Close, and typed on no button but those a later step takes", () => {
-  // PERFORM's ARRANGE rows hide a control beside ↑ and ↓ (step 3), and the bank's rows cut a sound (step 1e).
+  // PERFORM's Arrange rows hide a control beside ↑ and ↓ (step 3), and the bank's rows cut a sound (step 1e).
   const LEFT = /pp-hide|bi-kill/;
   for (const f of FILES) {
     read(f).split("\n").forEach((l, i) => {

@@ -5885,7 +5885,6 @@ async function bootPerform() {
     // and the engine is not asked to guess one.
     family: () => presetOfId(livePatchId)?.category || "",
     blurb: () => presetOfId(livePatchId)?.blurb || "",
-    share: () => openSoundCard(),
     // On a phone the well isn't drawn while the keys are up.
     keysDown: () => shell.setKeys(false),
     // The first steps, in the guide pill.
@@ -23733,10 +23732,11 @@ function imagePanelInit() {
   bind("ix-bg", (e) => { e.value = imageState.bg; }, (e) => { imageState.bg = e.value; });
   bind("ix-fmt", (e) => { e.value = imageState.fmt; }, (e) => { imageState.fmt = e.value; });
   const close = closeImagePanel;
-  // Focus goes back to ⌘K's button, which this panel hangs off: the row of
-  // the list that opened it is gone with the list. (Esc does the same, in
-  // main's Esc chain, for this panel and the scope's.)
-  const dismiss = () => { close(); $("cmdk-btn")?.focus(); };
+  // From a key, focus goes back to Find, which this panel hangs off: the row
+  // that opened it is gone with its list. (Esc does the same, in main's Esc
+  // chain, for this panel and the scope's.) A press leaves it on nothing, so
+  // Space plays.
+  const dismiss = (e) => { close(); if (e.detail === 0) header.home().focus(); };
   $("image-close").onclick = dismiss;
   $("ix-go").onclick = runImageExport;
   // The same dismissals every other popover in the header honours.

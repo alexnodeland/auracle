@@ -17,7 +17,7 @@
 //
 // A MIDI device is stood in for by replacing navigator.requestMIDIAccess
 // before the app runs, with one input the spec sends control changes from.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 const { holdOffers, landOffer, saysOf, takeIt } = require("./offer_page");
 
 const FAKE_MIDI = `(() => {
@@ -183,7 +183,7 @@ const HANDS = {
     async aim(page) {
       const turning = await page.locator(KNOB).evaluateAll((ks) => ks.map((k) => [k.dataset.i, k.classList.contains("half-hi")]));
       if (turning.length < 2) throw new Error(`two controls turn for the pad's axes, not ${turning.length}`);
-      await page.locator(".pf-xy-btn").click();
+      await more(page, "XY pad");
       await page.getByLabel("XY pad x axis").selectOption(turning[0][0]);
       await page.getByLabel("XY pad y axis").selectOption(turning[1][0]);
       const b = await page.locator(".pf-xy-field").boundingBox();

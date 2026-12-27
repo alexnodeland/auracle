@@ -32,7 +32,7 @@ what a generation is and what evolving costs.
 
 - **PERFORM** — the sound under your hands: up to eight named controls from
   a palette of eighteen (Bright, Snap, Motion, Body, Grit, Space to start),
-  placed, hidden and ordered with ARRANGE and wired onto this patch's knobs
+  placed, hidden and ordered with Arrange (in …) and wired onto this patch's knobs
   by its own measured response (every preset's six ship measured), a Wander
   dial (still → ideas → drift → roam), pads to Keep, go Back, grow an Offer
   into a second slot and Take it or Pass, one switch from your sound to the

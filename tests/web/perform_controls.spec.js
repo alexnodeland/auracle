@@ -9,7 +9,7 @@
 //
 // An XY axis set to a control the patch cannot move strikes its end words
 // through, as the guide promises, rather than only dimming them.
-const { test, expect, PERFORM_SEED } = require("./fixtures");
+const { test, expect, PERFORM_SEED, more } = require("./fixtures");
 
 test("a half-closed control stops at the centre on its closed side", async ({ page, app }) => {
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
@@ -54,8 +54,8 @@ test("an XY axis the patch can't move strikes its end words through", async ({ p
     [0, 1, 2, 3, 4, 5].find((k) => document.querySelector(`.pf-knob[data-i="${k}"]`)?.classList.contains("search")),
   );
   expect(i, "Glass Pad has a search control").not.toBeUndefined();
-  // The XY pad is a mode of the well, opened from its corner.
-  await page.locator(".pf-xy-btn").click();
+  // The XY pad is a mode of the well, opened from ….
+  await more(page, "XY pad");
   const sels = page.locator(".pf-xy select");
   await expect(sels).toHaveCount(2);
   await sels.nth(1).selectOption(String(i));

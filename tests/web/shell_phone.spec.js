@@ -53,7 +53,7 @@
 // - A phone on its side (844 × 390): Keys, on the line at the top, opens the
 //   keys' drawer, and EVOLVE's PICK is on the screen with no scroll (each
 //   level is one screen: phone_fits.spec.js).
-const { test, expect, goLevel, atLevel, STOPS, landed, setKeys, runCommand } = require("./fixtures");
+const { test, expect, goLevel, atLevel, STOPS, landed, setKeys, runCommand, more } = require("./fixtures");
 const { UNDER_A_FINGER } = require("./button_sizes");
 const { rackAtRest, walkRightEdge } = require("./patch_page");
 const { generation, BAR_WORDS } = require("./evolve_page");
@@ -146,7 +146,7 @@ test.describe("a phone held upright, the sheet and the drawer", () => {
     await expect(btn).toHaveAttribute("aria-expanded", "false");
     // Esc takes the sheet, not what is behind it: PERFORM's XY pad stays.
     const well = page.locator(".pf-well");
-    await page.locator(".pf-xy-btn").click();
+    await more(page, "XY pad");
     await expect(well).toHaveAttribute("data-mode", "xy");
     await btn.click();
     await expect(bank).toBeVisible();

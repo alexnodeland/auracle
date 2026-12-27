@@ -4,7 +4,7 @@
 // down and the first steps' pill up and gone:
 // - every pad that shows is whole on the screen, and a press at its middle
 //   reaches it (perform_row.spec.js has the four of them up, at every size);
-// - the pill stands over no control, and the well not over the tabs under it;
+// - the pill stands over no control, and the well not over the controls;
 // - every control, WANDER with them, can be brought whole into sight, dial and
 //   name, and a press
 //   at its middle reaches it: where they do not all fit, the level scrolls
@@ -18,20 +18,17 @@
 // The same at 360 × 612 and 375 × 629, between those and 360 × 640, from which
 // PERFORM held upright stands still: nothing in it scrolls, the keys up or
 // down, the pill up or gone.
-// Under the hood, the other of PERFORM's two tabs, every phone held upright
-// shows as many of the rows whole as it did before PERFORM was made to fit
-// (three from 600 px tall, 360 × 600 too), the pill up or gone, and nothing
-// in it scrolls but the rows.
+// How it works, on every phone held upright, is read to its last line in the
+// well, a row under the hood whole in it, and nothing else in PERFORM scrolls.
 // On its side with a notch (844 × 390 with 47 px of it a side, 852 × 393 with
 // 59, 874 × 330 with 62: Chromium's, by CDP) the same again, though the notch
-// leaves PERFORM's columns as narrow as a window 750 px wide does: the names
-// over the controls whole in their column and the controls' own apart, and Glass
-// Pad's name whole.
+// leaves PERFORM's columns as narrow as a window 750 px wide does: the
+// controls' names apart, and Glass Pad's name whole.
 // And with the keys up on its side at 874 × 330, where the pill waits off the
 // screen, a step that changes is still a status a screen reader hears, and
 // its × takes no focus.
 // Glass Pad on the wiring it ships with, whatever the seed deals.
-const { test, expect, PERFORM_SEED, goLevel, landed, notch } = require("./fixtures");
+const { test, expect, PERFORM_SEED, goLevel, landed, notch, more } = require("./fixtures");
 
 test.use({ hasTouch: true, isMobile: true });
 
@@ -74,8 +71,8 @@ const WRONG = () => {
     if (pill && b && meets(pill, b)) out.push(`the pill is over ${says(c)}`);
   }
   const well = shown(document.querySelector(".pf-well"));
-  const tabs = document.querySelector(".pf-ctlhead").getBoundingClientRect();
-  if (well && meets(well, tabs)) out.push(`the well is over the tabs by ${Math.round(well.bottom - tabs.top)} px`);
+  const deck = shown(document.querySelector(".pf-deck"));
+  if (well && deck && meets(well, deck)) out.push(`the well is over the controls by ${Math.round(well.bottom - deck.top)} px`);
   const col = document.querySelector(".pf-right");
   if (col.scrollWidth > col.clientWidth && getComputedStyle(col).overflowX !== "hidden") out.push(`the controls' column scrolls ${col.scrollWidth - col.clientWidth} px sideways`);
   if (document.documentElement.scrollWidth > innerWidth) out.push(`${document.documentElement.scrollWidth - innerWidth} px off the side`);
@@ -227,59 +224,45 @@ test.describe("360 × 640", () => {
   });
 });
 
-/** Under the hood: how many of the rows are whole on the screen, how tall the
- *  well is, and how far PERFORM itself scrolls. */
-const HOOD = () => {
-  const { __shown: shown, __hit: hit } = window;
-  const whole = [...document.querySelectorAll(".pf-hood-row")].filter((e) => {
-    const r = e.getBoundingClientRect();
-    const b = shown(e);
-    return b && b.top <= r.top + 1 && b.bottom >= r.bottom - 1 && hit(e, r);
-  });
-  const past = ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).map((e) => e.scrollHeight - e.clientHeight);
-  return { rows: whole.length, well: document.querySelector(".pf-well").getBoundingClientRect().height, scrolls: Math.max(...past) };
-};
-
-test.describe("under the hood in what a browser's bars leave", () => {
+test.describe("How it works in what a browser's bars leave", () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  test("under the hood a short phone held upright shows its rows whole, as many as a taller one, and only they scroll", async ({ page, app }) => {
+  test("on a short phone held upright How it works is read to its end in the well, a row under the hood whole in it, and nothing else scrolls", async ({ page, app }) => {
     await open(page, app);
-    const holds = async (pill, sizes) => {
-      for (const [width, height, rows] of sizes) {
+    await more(page, "How it works");
+    const row = page.locator(".pf-hood-row").last(), end = page.locator(".pf-how-all p").last();
+    const holds = async (pill) => {
+      for (const [width, height] of [[375, 547], [360, 600], [360, 612], [375, 629], [360, 640], [402, 725]]) {
         await page.setViewportSize({ width, height });
         const at = `at ${width} × ${height}, the pill ${pill}`;
-        await expect.poll(async () => (await page.evaluate(HOOD)).rows, `the rows whole ${at}`).toBeGreaterThanOrEqual(rows);
-        const { well, scrolls } = await page.evaluate(HOOD);
-        expect(well, `the well's height ${at}`).toBeGreaterThanOrEqual(60);
-        expect(scrolls, `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(1);
+        await row.scrollIntoViewIfNeeded();
+        await expect(row, `the last row ${at}`).toBeInViewport({ ratio: 1 });
+        const past = await page.locator(".pf-why-body").evaluate((b) => {
+          b.scrollTo(0, b.scrollHeight);
+          return ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).map((e) => e.scrollHeight - e.clientHeight);
+        });
+        await expect(end, `its last words ${at}`).toBeInViewport();
+        expect(Math.max(...past), `how far PERFORM scrolls ${at}`).toBeLessThanOrEqual(1);
       }
     };
-    await page.getByRole("tab", { name: "under the hood" }).tap();
-    const tall = [[360, 600, 3], [360, 612, 3], [375, 629, 3], [360, 640, 3], [402, 725, 4]];
-    await holds("up", [[375, 547, 2], ...tall]);
+    await holds("up");
     await page.locator("#guide").getByRole("button", { name: "Stop showing these" }).tap();
     await expect(page.locator("#guide")).toBeHidden();
-    await holds("gone", [[375, 547, 3], ...tall]);
+    await holds("gone");
   });
 });
 
-/** The sound's name cut, the names over the controls (the tabs, ARRANGE, HOW IT
- *  WORKS) past their column or cut, and the controls' own names closer than 4 px. */
+/** The sound's name cut, and the controls' names closer than 4 px. */
 const NAMES_WRONG = () => {
   const text = (e) => {
     const range = document.createRange();
     range.selectNodeContents(e);
     return range.getBoundingClientRect();
   };
-  const col = document.querySelector(".pf-right").getBoundingClientRect();
-  const heads = [...document.querySelectorAll(".pf-ctlhead [role=tab], .pf-actions .btn")].filter((e) => e.getClientRects().length);
   const names = [...document.querySelectorAll(".pf-deck .pf-k-name")].map((e) => ({ says: e.textContent, box: text(e) }));
   const name = document.querySelector(".pf-name");
   return [
     ...(name.scrollWidth > name.clientWidth ? [`${name.textContent} is cut`] : []),
-    ...(heads.length === 4 ? [] : [`${heads.length} names over the controls`]),
-    ...heads.filter((e) => text(e).right > col.right + 0.5 || e.scrollWidth > e.clientWidth + 1).map((e) => `${e.textContent.trim()} is cut, ${Math.round(text(e).right - col.right)} px past the column`),
     ...names.slice(1).filter((n, i) => n.box.top < names[i].box.bottom && n.box.left - names[i].box.right < 4).map((n) => `${n.says} is under 4 px from the name before it`),
   ];
 };

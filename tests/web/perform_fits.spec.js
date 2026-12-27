@@ -13,32 +13,24 @@
 //   the guide pill up, what to do stays on screen: the line over the
 //   controls (*… controls reach this patch · turn an amber one to ask for
 //   it*, on two lines at most), whole; the well keeps what is left, 80 px or more with a
-//   face 48 px or more tall (88 and 54 at 375 × 667 here: it was a 2 px
-//   strip before #520) and its XY and stage buttons inside it, whole. At
+//   face 48 px or more tall (it was a 2 px strip before #520). At
 //   390 × 844, 100 px of well or more and a face 64 px or more.
-// - On a phone on its side the row over the controls shows its names whole:
-//   the two tabs, ARRANGE and HOW IT WORKS (its last letter was cut at
-//   844 × 390, and at 667 × 375 it read "HC"). The controls' own names stand
-//   4 px or more apart, inside the column (*SNAP* and *MOTION* overlapped at
-//   667 × 375). At 800 × 360 too, where HOW IT WORKS was 2 px past the
-//   column. (The word under each control, the longest it can say of every
+// - On a phone on its side the controls' names stand 4 px or more apart,
+//   inside the column (*SNAP* and *MOTION* overlapped at 667 × 375). (The word under each control, the longest it can say of every
 //   kind, is held at these sizes by perform_deck.spec.js.)
 // - Nothing in PERFORM moves on its own at boot: from the pads' first
-//   frame to the hood filled with the measurement, the status line, the
-//   controls, the hood and the pads keep their boxes (±0.5 px), and in
-//   Chromium the layout shift of PERFORM's column and well is under 0.01
-//   (the head's share button is not counted, which moves aside for the sound's
-//   name as it first lands; Firefox records no layout shift, and the test
-//   says so in its annotations).
+//   frame to the measurement landed, the status line, the controls and the
+//   pads keep their boxes (±0.5 px), and in Chromium the layout shift of
+//   PERFORM's column and well is under 0.01 (Firefox records no layout shift,
+//   and the test says so in its annotations).
 // - The tick saying velocity plays
 //   BRIGHT stands clear of its dial's ring (2 px or more), on Glass Pad,
 //   where it plays it: on a sound where BRIGHT turns one way there is none.
 // - With B holding an offer (a test of its own, @slow: it waits on the
-//   engine growing one): B's label stands under none of the well's
-//   controls (XY, stage mode, the switch), B's words stand clear of the switch, and
-//   the status line, the controls, the hood and the pads keep their boxes
+//   engine growing one): B's label and its words stand clear of the switch, and
+//   the status line, the controls and the pads keep their boxes
 //   from before the press, with the layout shift under 0.01 in Chromium.
-//   B's label is one line, clear of those controls, inside the well and off
+//   B's label is one line, clear of the switch, inside the well and off
 //   the sound's own face, in every word an offer can be aimed by (*B · more
 //   restless* took two, over B's face; *Offer · more restless* ran 25 px over
 //   the sound's at 320 × 568), and in a narrow column the aim's word stands
@@ -51,8 +43,7 @@
 //   was left out, B's column being under 200 px. A phone shows what changed
 //   alone, or with the guide pill up in a short well neither, and at every
 //   size a screen reader reads both.
-// - On a phone on its side with the guide pill gone (@slow), where the two
-//   faces stand under the corner, B's line holds a module and what it became
+// - On a phone on its side with the guide pill gone (@slow) B's line holds a module and what it became
 //   (*chorus → wavefolder*), inside the well and clear of the switch: it was cut
 //   at its first word.
 // - On a phone (a test of its own, @slow) the sound in hand's face keeps
@@ -61,35 +52,28 @@
 //   empties B, and B's box has the same top and height: the face makes room
 //   beside it and never shrinks (it stood 20 px tall beside B at 375 × 667,
 //   against 46 alone).
-// - Under the hood, from 701 × 900 to 2560 × 1300 with a mouse and on five
-//   touch tablets, at least as many of Glass Pad's knobs are in sight as
-//   before #526, and every name and value is whole. On Two Minds no bar
+// - Under the hood, in How it works, from 701 × 900 to 2560 × 1300 with a
+//   mouse and on five touch tablets, every one of Glass Pad's knobs can be
+//   scrolled to, whole, its name and its value whole. On Two Minds no bar
 //   moves while BRIGHT turns, though the cutoff's reading changes length
 //   (893 Hz, 1.06 kHz: nine bars moved 6.6 px).
-// - In a narrow window with a mouse (600 × 800, a phone's layout) the well's
-//   two buttons are whole, the stage's glyph and its key both in it, and the
-//   sound's face stands clear of them.
 // - The scope's trace is hidden at rest, shows while a note sounds, and
 //   goes again when the sound has stopped.
 // - Under the hood, on Two Minds (two LFOs) and on Long Way Down with BODY
 //   turned down until its balance reads ten characters: every value is whole
 //   with its unit and every name is whole (wrapped where it must), the two
-//   LFOs read LFO 1 and LFO 2, a hood that scrolls says how many of its rows
-//   are in sight ("3 of 9") and fades the edge it cuts, at either end, and a
-//   row pressed shows it is.
+//   LFOs read LFO 1 and LFO 2, and a row pressed shows it is.
 // - On a phone, a sound none of whose controls turns a knob shows under the
 //   hood its heading and says so, where the pane was blank.
 //
 // What it does not claim: that the sound's face holds still sideways when
-// B fills (it makes room), or, on a tablet or a desk, up and down (on a touch screen the two faces step down under
-// the corner's row, a layout shift of the well under 0.01, and in a well
-// under 486 px wide they stand two lines higher); B's second line on a
-// phone's screen (a screen reader reads it); on its side under 660 px, HOW
-// IT WORKS, whose end is still cut, and at 568 × 320 the two longest aims,
+// B fills (it makes room), or, on a tablet or a desk, up and down (in a well
+// under 486 px wide the two stand two lines higher); B's second line on a
+// phone's screen (a screen reader reads it); at 568 × 320 the two longest aims,
 // which reach the sound's face by up to 13 px; or the synced
 // sequencer's rate (no preset puts one under the hood), whose value the same
 // column holds.
-const { test, expect, PERFORM_SEED, goLevel, landed } = require("./fixtures");
+const { test, expect, PERFORM_SEED, goLevel, landed, more } = require("./fixtures");
 const { holdOffers, landOffer, pressMain, takeIt } = require("./offer_page");
 const { SCREENS } = require("./screens");
 
@@ -142,7 +126,7 @@ const COLUMN = () => {
     const r = e && e.getBoundingClientRect();
     return r && r.height ? [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 2) / 2) : null;
   };
-  return { status: box(".pf-status"), deck: box(".pf-deck"), hood: box(".pf-hood"), pads: box(".pf-pads") };
+  return { status: box(".pf-status"), deck: box(".pf-deck"), pads: box(".pf-pads") };
 };
 
 /** What is wrong with the pad row: an empty list when nothing. */
@@ -185,10 +169,6 @@ const WELL = ({ minWell, minFace, short }) => {
   const f = face ? face.getBoundingClientRect() : { height: 0 };
   if (well.height < minWell) out.push(`the well is ${Math.round(well.height)} px`);
   if (f.height < minFace) out.push(`the face is ${Math.round(f.height)} px`);
-  for (const b of document.querySelectorAll(".pf-corner button")) {
-    const r = b.getBoundingClientRect();
-    if (r.top < well.top || r.bottom > well.bottom || r.left < well.left || r.right > well.right) out.push(`${b.className} is cut by the well`);
-  }
   if (!document.querySelector("#guide:not(.hidden)")) out.push("the guide pill is not up");
   return out;
 };
@@ -224,27 +204,9 @@ const NAMES_MEET = () => {
   return names.length < 7 ? [`${names.length} dials`] : out;
 };
 
-/** The names in the row over PERFORM's controls (its two tabs, ARRANGE and
- *  HOW IT WORKS) that are cut: by their own box, or by the column's edge. The
- *  words are measured, not what scrolls: that counts a small button's touch
- *  area, which is past its box by design (parts.css). A line stands 2 px or more
- *  taller than its capitals. */
-const HEAD_CUT = () => {
-  const edge = document.querySelector(".pf-right").getBoundingClientRect().right;
-  const out = [];
-  for (const b of document.querySelectorAll(".pf-ctlhead button")) {
-    if (!b.getClientRects().length) continue;
-    const box = b.getBoundingClientRect(), words = document.createRange();
-    words.selectNodeContents(b);
-    const w = words.getBoundingClientRect();
-    if (w.left < box.left - 0.5 || w.right > box.right + 0.5 || w.height > box.height + 2 || w.right > edge + 0.5) out.push(`${b.textContent}: ${Math.round(w.width)} × ${Math.round(w.height)} in ${Math.round(box.width)} × ${Math.round(box.height)}, to ${Math.round(w.right)} of ${Math.round(edge)}`);
-  }
-  return out;
-};
-
 /** B's label in each word an offer can be aimed by (*Offer · more restless*, or
  *  in a narrow column the aim alone; the page's own list): those that take two
- *  lines, or stand under one of the well's controls, past its edge, or on the
+ *  lines, or stand under the switch, past the well's edge, or on the
  *  sound in hand's own face as it is drawn. */
 const AIMED_LABELS = async () => {
   const { PALETTE } = await import("/words.js");
@@ -268,7 +230,7 @@ const AIMED_LABELS = async () => {
     return at.left + far;
   };
   const well = document.querySelector(".pf-well").getBoundingClientRect();
-  const ctls = [...document.querySelectorAll(".pf-corner button, .pf-blend-slot")].map((e) => e.getBoundingClientRect());
+  const ctls = [...document.querySelectorAll(".pf-blend-slot")].map((e) => e.getBoundingClientRect());
   const out = PALETTE.flatMap((c) => c.aim).flatMap((word) => {
     label.replaceChildren(lead, word);
     const words = document.createRange();
@@ -334,15 +296,14 @@ for (const { width, height, touch, phone, says } of SIZES) {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await expect(page.locator("[data-pad=offer]")).toBeVisible();
       const first = await page.evaluate(COLUMN);
-      // The measurement lands and fills the hood.
+      // The measurement lands.
       await app.reached();
-      await expect.poll(() => page.locator(".pf-hood-row").count()).toBeGreaterThan(0);
       await expect.poll(() => page.evaluate(COLUMN), "PERFORM's column, filled, against its first frame").toEqual(first);
       expect(await shiftIn(page, browserName), "PERFORM's layout shift on boot").toBeLessThan(0.01);
       await expect.poll(() => page.evaluate(PADS), "what is wrong with the pad row").toEqual([]);
     });
 
-    test(`B's label stands under none of the well's controls, B says all its words on a desk, and nothing moves when B fills, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app, browserName }) => {
+    test(`B's label stands clear of the switch, B says all its words on a desk, and nothing moves when B fills, at ${width} × ${height}`, { tag: "@slow" }, async ({ page, app, browserName }) => {
       await page.addInitScript(SHIFTS);
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", phone);
@@ -358,7 +319,7 @@ for (const { width, height, touch, phone, says } of SIZES) {
         const meets = (a, b) => a.width && b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         const label = r(document.querySelector(".pf-offer-label"));
         const words = document.querySelector(".pf-offer-body");
-        const ctls = [...document.querySelectorAll(".pf-corner button, .pf-blend-slot")];
+        const ctls = [...document.querySelectorAll(".pf-blend-slot")];
         return [
           ...ctls.filter((c) => meets(label, r(c))).map((c) => `B's label under ${c.className}`),
           ...(words.getClientRects().length ? ctls.filter((c) => meets(r(words), r(c))).map((c) => `B's words under ${c.className}`) : []),
@@ -396,40 +357,29 @@ for (const { width, height, touch, phone } of SIZES) {
   });
 }
 
-/** The hood's rows in sight: those whose middle is, in the hood and in the
- *  controls' column, which scrolls itself on a touch tablet on its side. */
-const ROWS_IN_SIGHT = () => {
-  const [hood, column] = [".pf-hood-grid", ".pf-right"].map((q) => document.querySelector(q).getBoundingClientRect());
-  const [top, foot] = [Math.max(hood.top, column.top), Math.min(hood.bottom, column.bottom)];
-  return [...document.querySelectorAll(".pf-hood-row")]
-    .map((r) => r.getBoundingClientRect())
-    .filter((b) => b.height && (b.top + b.bottom) / 2 >= top && (b.top + b.bottom) / 2 <= foot).length;
-};
-// How many of Glass Pad's ten knobs were in sight before #526 at each size, at
-// rest or with B full, whichever was more: two side by side from 376 px of
-// hood, their names cut. (A touch tablet's as measured with its keys on two
-// lines, #654: at 1024 × 768 the third is below the column's fold.) Counted in
-// Chromium; a fourth number is Firefox's, where it showed fewer: a row is
-// 21 px there, not 20. No size shows fewer now, and none is cut.
-const ROWS_BEFORE = [
-  { of: "a desk", touch: {}, sizes: [[701, 900, 5, 4], [1024, 768, 3], [1180, 700, 2], [1181, 720, 2], [1280, 720, 4], [1280, 800, 6], [1366, 768, 6], [1400, 900, 9], [1440, 900, 9], [1536, 730, 6], [1536, 864, 9], [1600, 900, 9], [1920, 950, 9], [2560, 1300, 9]] },
-  { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768, 2], [1180, 820, 3], [1366, 1024, 6], [768, 1024, 3], [820, 1180, 3]] },
-];
-/** What a size showed before, in this browser. */
-const rowsBefore = (browserName, [, , chromium, firefox = chromium]) => (browserName === "firefox" ? firefox : chromium);
-for (const { of, touch, sizes } of ROWS_BEFORE) {
+// Under the hood, in How it works: a list of what the controls turn, in its
+// scroll. (With the hood under the controls each of these showed 2 to 9 of
+// Glass Pad's ten knobs, #526.)
+for (const { of, touch, sizes } of [
+  { of: "a desk", touch: {}, sizes: [[701, 900], [1024, 768], [1180, 700], [1280, 720], [1440, 900], [1920, 950], [2560, 1300]] },
+  { of: "a touch tablet", touch: { hasTouch: true }, sizes: [[1024, 768], [1180, 820], [1366, 1024], [768, 1024], [820, 1180]] },
+]) {
   test.describe(`under the hood on ${of}`, () => {
     test.use({ viewport: { width: 1024, height: 768 }, ...touch });
 
-    test(`no window of ${of} shows fewer of the knobs under the hood than it did, each value and name whole`, async ({ page, app, browserName }) => {
+    test(`in every window of ${of} each knob under the hood can be scrolled to, its value and its name whole`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await asShipped(app);
       await app.openOnPerform("Glass Pad");
-      await app.engine((timeout) => expect(page.locator(".pf-hood-row").nth(8), "Glass Pad's knobs").toBeAttached({ timeout }), { ms: 60_000 });
-      for (const size of sizes) {
-        const [width, height] = size;
+      await more(page, "How it works");
+      const rows = page.locator(".pf-hood-row");
+      await app.engine((timeout) => expect(rows, "Glass Pad's knobs").toHaveCount(10, { timeout }), { ms: 60_000 });
+      for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
-        await expect.poll(() => page.evaluate(ROWS_IN_SIGHT), `rows in sight at ${width} × ${height}`).toBeGreaterThanOrEqual(rowsBefore(browserName, size));
+        for (const row of await rows.all()) {
+          await row.scrollIntoViewIfNeeded();
+          await expect(row, `at ${width} × ${height}`).toBeInViewport({ ratio: 1 });
+        }
         expect(await page.evaluate(WHOLE), `what is cut under the hood at ${width} × ${height}`).toEqual([]);
       }
     });
@@ -587,11 +537,10 @@ for (const { width, height } of [{ width: 667, height: 375 }, { width: 800, heig
       await expect.poll(() => page.evaluate(CHANGE_CUT), "what is wrong with B's line").toEqual([]);
     });
 
-    test(`the names over the controls and under them are whole, at ${width} × ${height}`, async ({ page, app }) => {
+    test(`the controls' names are whole and apart, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await asShipped(app);
       await openOnPerform(page, app, "Glass Pad", true);
-      expect(await page.evaluate(HEAD_CUT), "the names over the controls that are cut").toEqual([]);
       expect(await page.evaluate(NAMES_MEET), "the controls' names that touch or leave the column").toEqual([]);
     });
   });
@@ -605,43 +554,13 @@ for (const { width, height, at } of [{ width: 375, height: 667, at: SHORT_WELL }
   test.describe(`a phone, ${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, ...PHONE });
 
-    test(`the well keeps a face to read and its corner whole, and a short phone keeps what to do on screen, at ${width} × ${height}`, async ({ page, app }) => {
+    test(`the well keeps a face to read, and a short phone keeps what to do on screen, at ${width} × ${height}`, async ({ page, app }) => {
       await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
       await openOnPerform(page, app, "Glass Pad", true);
       await expect.poll(() => page.evaluate(WELL, at), "what is wrong with the well or the words").toEqual([]);
     });
   });
 }
-
-test.describe("a narrow window with a mouse, 600 × 800", () => {
-  test.use({ viewport: { width: 600, height: 800 } });
-
-  // Stage mode's button carries its key, written for the platform: "Shift F"
-  // is 33 px wider than the Mac's, and at a width reserved for the Mac's the
-  // face ran under XY everywhere else. (The platform is set as in
-  // keys_for_the_platform.spec.js, so any machine holds both.)
-  for (const [where, platform, uaPlatform, key] of [["a Mac's keys", "MacIntel", "macOS", "⇧F"], ["another computer's", "Win32", "Windows", "Shift F"]]) test(`the well's two buttons are whole, and the sound's face stands clear of them, with ${where}`, async ({ page, app }) => {
-    await page.addInitScript(([p, ua]) => {
-      Object.defineProperty(Navigator.prototype, "platform", { configurable: true, get: () => p });
-      Object.defineProperty(Navigator.prototype, "userAgentData", { configurable: true, get: () => ({ platform: ua, mobile: false, brands: [] }) });
-    }, [platform, uaPlatform]);
-    await app.boot();
-    await expect(page.locator(".pf-corner")).toBeVisible();
-    await expect(page.locator(".pf-stage-btn kbd")).toHaveText(key);
-    await expect(page.locator(".pf-faces > .pf-face")).toBeVisible();
-    const wrong = await page.evaluate(() => {
-      const r = (e) => e.getBoundingClientRect();
-      const btns = [...document.querySelectorAll(".pf-corner button")];
-      const parts = (b) => [...b.children].filter((e) => e.getClientRects().length).map(r);
-      const face = r(document.querySelector(".pf-faces > .pf-face"));
-      return [
-        ...btns.filter((b) => b.scrollWidth > b.clientWidth || parts(b).some((p) => !p.width || p.left < r(b).left || p.right > r(b).right)).map((b) => `${b.className} is cut`),
-        ...btns.filter((b) => face.right > r(b).left && face.bottom > r(b).top && face.top < r(b).bottom).map((b) => `the face under ${b.className}`),
-      ];
-    });
-    expect(wrong, "what is wrong with the well's corner").toEqual([]);
-  });
-});
 
 test.describe("a laptop, 1280 × 800", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -662,6 +581,7 @@ test.describe("a laptop, 1280 × 800", () => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
     await asShipped(app);
     await app.openOnPerform("Two Minds");
+    await more(page, "How it works");
     const bars = () => page.locator(".pf-hood-track").evaluateAll((ts) => ts.map((t) => [t.getBoundingClientRect().left, t.getBoundingClientRect().width]));
     const cutoff = () => page.locator(".pf-hood-row", { hasText: /^filter cutoff/ }).locator(".pf-hood-val").textContent();
     await expect(page.locator(".pf-hood-row", { hasText: /^filter cutoff/ })).toHaveCount(1);
@@ -686,33 +606,20 @@ test.describe("a laptop, 1280 × 800", () => {
     expect(Math.max(...moved), "px the farthest bar moved").toBeLessThanOrEqual(0.1);
   });
 
-  test("under the hood every value and name is whole, two LFOs say which is which, and a hood that scrolls says so", async ({ page, app }) => {
+  test("under the hood every value and name is whole, and two LFOs say which is which", async ({ page, app }) => {
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
     await asShipped(app);
     await app.openOnPerform("Two Minds");
-    const hood = page.locator(".pf-hood");
+    await more(page, "How it works");
     await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
     await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
     await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood").toEqual([]);
-    // Every knob is in sight here. In a shorter window it scrolls: the count
-    // is of the rows in sight, and the cut edge fades.
-    await page.setViewportSize({ width: 1024, height: 700 });
-    await expect.poll(() => page.evaluate(WHOLE), "what is cut under the hood at 1024 × 700").toEqual([]);
-    await expect(hood).toHaveClass(/\bscrolls\b/);
-    await expect(hood).toHaveClass(/\bcut-bottom\b/);
-    await expect(hood).not.toHaveClass(/\bcut-top\b/);
-    await expect.poll(() => page.evaluate(COUNT)).toEqual({ said: true, right: true });
-    await page.locator(".pf-hood-grid").evaluate((g) => g.scrollTo(0, g.scrollHeight));
-    await expect(hood).toHaveClass(/\bcut-top\b/);
-    await expect(hood).not.toHaveClass(/\bcut-bottom\b/);
-    await expect.poll(() => page.evaluate(COUNT)).toEqual({ said: true, right: true });
     // Pressed, a row shows it is, until it is let go.
     const row = page.locator(".pf-hood-row").last();
     await row.dispatchEvent("pointerdown");
     await expect(row).toHaveClass(/\bdown\b/);
     await row.dispatchEvent("pointercancel");
     await expect(row).not.toHaveClass(/\bdown\b/);
-    await page.setViewportSize({ width: 1280, height: 800 });
 
     // The balance toward its far ends is ten characters ("a +12.8 dB"),
     // one more than the old column held: BODY turned down takes Long Way
@@ -732,18 +639,6 @@ test.describe("a laptop, 1280 × 800", () => {
 const WHOLE = () => [...document.querySelectorAll(".pf-hood-val, .pf-hood-name")]
   .filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth)
   .map((e) => `${e.textContent}: ${e.scrollWidth} in ${e.clientWidth}`);
-// The heading's count: said, and the rows whose middle is in sight of all.
-const COUNT = () => {
-  const g = document.querySelector(".pf-hood-grid");
-  const box = g.getBoundingClientRect();
-  const rows = [...g.children];
-  const seen = rows.filter((r) => {
-    const b = r.getBoundingClientRect();
-    return b.top + b.height / 2 >= box.top && b.top + b.height / 2 <= box.bottom;
-  }).length;
-  const n = document.querySelector(".pf-hood-n");
-  return { said: getComputedStyle(n).visibility === "visible", right: n.textContent === `${seen} of ${rows.length}` };
-};
 
 test.describe("a phone, 390 × 844, its hood", () => {
   test.use({ viewport: { width: 390, height: 844 }, ...PHONE });
@@ -753,7 +648,7 @@ test.describe("a phone, 390 × 844, its hood", () => {
     await app.amend({ type: "perform_wired" }, Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`data.wiring.${i}.search`, true])));
     await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
     await app.engine((timeout) => expect(page.locator(".pf-status")).toContainText("0 of 6 controls reach", { timeout }), { ms: 60_000 });
-    await page.locator('.lv-panes [data-pane="hood"]').tap();
+    await more(page, "How it works");
     await expect(page.locator(".pf-hood-h")).toContainText("under the hood");
     await expect(page.locator(".pf-hood-none")).toHaveText("None of the controls turns a knob on this sound.");
     await expect(page.locator(".pf-hood-row")).toHaveCount(0);

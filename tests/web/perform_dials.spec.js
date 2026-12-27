@@ -32,7 +32,7 @@
 //   land first) and B's is answered by the spec.
 const { readFileSync } = require("fs");
 const path = require("path");
-const { test, expect, goLevel, bankTab, PERFORM_SEED } = require("./fixtures");
+const { test, expect, goLevel, bankTab, PERFORM_SEED, more, leaveWell } = require("./fixtures");
 
 // The sites a control printed in the gap where the rack's labels belong:
 // none is a word of a knob's name. On the app before the fix a preset's
@@ -259,7 +259,7 @@ test("a dial or the XY pad pressed with the mouse shows no focus ring, and a dia
 
   // The XY pad, the same: pressed after a key, it keeps the focus (its
   // arrows), with no ring.
-  await page.locator(".pf-xy-btn").click();
+  await more(page, "XY pad");
   const field = page.locator(".pf-xy-field");
   await expect(field).toBeVisible();
   await page.keyboard.press("Tab");
@@ -271,7 +271,7 @@ test("a dial or the XY pad pressed with the mouse shows no focus ring, and a dia
   await expect(field).toHaveCSS("outline-style", "none");
   await page.mouse.up();
   await expect(field).toHaveCSS("outline-style", "none");
-  await page.locator(".pf-xy-btn").click();
+  await leaveWell(page);
   await expect(field).toBeHidden();
 
   // Reached with the keyboard (Shift+Tab back from the next dial), the ring

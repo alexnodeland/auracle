@@ -40,6 +40,7 @@ const { ASK_AT, LEAN_R, WANDER_IDEAS, WANDER_DRIFT, WANDER_ROAM, angleOf, arcAt,
 const { el, pointerFocus } = await import(`./dom.js${new URL(import.meta.url).search}`);
 const { createRow } = await import(`./row.js${new URL(import.meta.url).search}`);
 const { createHow } = await import(`./how.js${new URL(import.meta.url).search}`);
+const { closeSheet, onSheet } = await import(`./parts.js${new URL(import.meta.url).search}`);
 
 const KNOB_MAX = 1 - 1e-6;
 // The panel: which of the palette's eighteen controls sit on PERFORM, in the
@@ -521,14 +522,14 @@ export function createPerform(host) {
     growing: () => !!growingOffer(state.pending, state.gen),
     requestOffer: () => requestOffer(),
   });
-  const { hood, whyBody, renderHood, paintHoodSoon, howTouched, renderHow } = createHow({
-    state, row, turns, rangeOf, knobOf, knobWord, liveValue, setWellMode,
+  const { whyBody, renderHood, paintHoodSoon, howTouched, renderHow } = createHow({
+    state, row, turns, rangeOf, knobOf, knobWord, liveValue,
     knobRoom: host.knobRoom, knobInfo: host.knobInfo, showKnob: host.showKnob,
   });
   // To the specimen (Plan-008 PR C1, `a-perform-doors.png`): on the left the
   // sound itself (its family, its name at the display size, its blurb, and
   // the well holding its face); on the right what the player turns (the
-  // controls, the knobs they move, and the pad row). The well has three
+  // controls and the pad row). The well has three
   // modes (`wellMode`): the face, the XY pad (`pf-xy`) and How it works
   // (`pf-why-body`), one at a time.
   const grid = el("div", "pf-grid");
@@ -540,15 +541,7 @@ export function createPerform(host) {
   const capEl = el("span", "pf-cap", "in hand");
   const titleRow = el("div", "pf-title");
   const nameEl = el("div", "pf-name", "·");
-  // Share: the sound's card as a picture (⋯ › Download as a picture, the
-  // card), the one share the app has.
-  const shareBtn = el("button", "pf-share");
-  shareBtn.type = "button";
-  shareBtn.setAttribute("aria-label", "Share this sound as a picture");
-  shareBtn.title = "Share: download the sound’s card as a picture";
-  shareBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6h14v-6"/></svg>';
-  shareBtn.onclick = () => host.share?.();
-  titleRow.append(nameEl, shareBtn);
+  titleRow.append(nameEl);
   const blurbEl = el("div", "pf-blurb", "");
   const statusEl = el("div", "pf-status mono", "");
   // What PERFORM is doing with the sound is announced politely, by a quiet
@@ -561,8 +554,7 @@ export function createPerform(host) {
   // The visible line is for the eye; its twin is what is read, once.
   statusEl.setAttribute("aria-hidden", "true");
   head.append(capEl, titleRow, blurbEl, statusSaid);
-  // The live output's trace, small in the well's corner (it was beside the
-  // name): what sounds now, while the face is the render.
+  // The live output's trace, small at the well's top left: what sounds now, while the face is the render.
   const scope = el("canvas", "pf-scope");
   scope.width = 160;
   scope.height = 40;
@@ -614,33 +606,12 @@ export function createPerform(host) {
     const inRow = !well.offsetParent || !!getComputedStyle(row.pads).getPropertyValue("--switch");
     if (inRow !== (blendSlot.parentElement === row.pads)) (inRow ? row.pads.firstChild.after(blendSlot) : well.append(blendSlot));
   };
-  // The well's corner: stage mode and the XY pad.
-  const corner = el("div", "pf-corner");
   // The marquee: in booth mode the attract band is laid over the top of the
   // well (main.js moves it in), so attract hides nothing it is showing off.
   const marquee = el("div", "pf-marquee");
-  well.append(faces, xy, blendSlot, scope, marquee, corner);
+  well.append(faces, xy, blendSlot, scope, marquee);
   left.append(head, well);
-  const ctlHead = el("div", "pf-ctlhead");
-  const ctlCap = el("span", "pf-ctlcap", "controls");
-  const ctlActs = el("div", "pf-actions");
-  // On a phone (#134) the controls and what is under the hood are two panes
-  // of one screen, chosen by these tabs (shell.js, the level's `data-pane`);
-  // elsewhere the tabs are not drawn and both are on the screen.
-  const panes = el("div", "lv-panes");
-  panes.setAttribute("role", "tablist");
-  panes.setAttribute("aria-label", "Perform");
-  for (const [key, words] of [["controls", "controls"], ["hood", "under the hood"]]) {
-    const t = el("button", "", words);
-    t.type = "button";
-    t.setAttribute("role", "tab");
-    t.dataset.pane = key;
-    t.setAttribute("aria-selected", String(key === "controls"));
-    panes.append(t);
-  }
-  root.dataset.pane = "controls";
-  ctlHead.append(ctlCap, panes, ctlActs);
-  right.append(ctlHead, statusEl, movesLine, deck, hood, row.pads);
+  right.append(statusEl, movesLine, deck, row.pads);
   grid.append(left, right);
   root.append(grid);
   // First steps live in the guide pill (guide.js): the whole loop in three
@@ -1294,7 +1265,7 @@ export function createPerform(host) {
   // (`knobLabel`), never the site it is addressed by ("cut"). Each source
   // numbers two modules of one title (LFO 1, LFO 2: words.js `placeTitle`,
   // #526), so a module has one number in the line over the dials, a control's
-  // tooltip, a toast, HOW IT WORKS and the hood (the line may leave the module
+  // tooltip, a toast, How it works and the hood (the line may leave the module
   // out: `knobNames`).
   function knobOf(addr) {
     const json = state.cur && state.cur.json;
@@ -3440,52 +3411,51 @@ export function createPerform(host) {
     // B no longer growing: a toast still saying it is goes now.
     dropGrowingNotes();
   }
-  // ---------- how it works ----------
-  const whyBtn = el("button", "pf-why-btn btn text caps fold", "how it works");
-  whyBtn.type = "button";
-  whyBtn.setAttribute("aria-controls", "pf-why-body");
-  whyBtn.onclick = () => setWellMode(wellMode === "how" ? "face" : "how");
-  whyBtn.setAttribute("aria-expanded", "false");
-  well.append(whyBody);
 
   // ---------- the well's modes ----------
-  // The face (at rest), the XY pad or How it works, one at a time. The
-  // face stays drawn, dimmed, behind the other two. Esc while PERFORM shows,
-  // or the mode's own button again, puts the face back.
+  // The face (at rest), the XY pad or How it works (how.js), one at a time,
+  // opened from … and from ⌘K's list. The face stays drawn, dimmed, behind the
+  // other two. Their ×, which is one button in one place, puts it back, and so
+  // does Esc while PERFORM shows.
   let wellMode = "face";
-  const xyBtn = el("button", "pf-xy-btn", "XY");
-  xyBtn.type = "button";
-  xyBtn.title = "XY pad: two controls under one finger";
-  xyBtn.setAttribute("aria-pressed", "false");
-  xyBtn.setAttribute("aria-controls", "pf-xy");
+  let wellFrom = null; // what had the keyboard as the mode came up
   xy.id = "pf-xy";
-  xyBtn.onclick = () => setWellMode(wellMode === "xy" ? "face" : "xy");
+  const leaveBtn = el("button", "btn close pf-leave hidden");
+  leaveBtn.type = "button";
+  leaveBtn.title = "Close · Esc";
+  leaveBtn.onclick = (e) => {
+    setWellMode("face");
+    if (e.detail) document.activeElement?.blur();
+  };
+  well.append(leaveBtn, whyBody);
   function setWellMode(mode) {
-    const was = wellMode;
+    // Whoever had the keyboard as the mode came up has it back.
+    if (mode === "face" && well.contains(document.activeElement)) giveBack(wellFrom);
     wellMode = mode;
     well.dataset.mode = mode;
     xy.classList.toggle("hidden", mode !== "xy");
     whyBody.classList.toggle("hidden", mode !== "how");
-    xyBtn.setAttribute("aria-pressed", String(mode === "xy"));
-    whyBtn.setAttribute("aria-expanded", String(mode === "how"));
+    leaveBtn.classList.toggle("hidden", mode === "face");
+    leaveBtn.setAttribute("aria-label", mode === "xy" ? "Close the XY pad" : "Close how it works");
     if (mode === "how") renderHow();
-    if (mode === "xy") {
-      paintXY();
-      if (was !== "xy") xyField.focus({ preventScroll: true });
-    }
-    // Focus left inside a mode that closed goes to the button that opens it.
-    if (was !== mode && was !== "face" && well.contains(document.activeElement) && !document.activeElement.closest(".pf-corner")) {
-      (was === "xy" ? xyBtn : whyBtn).focus({ preventScroll: true });
-    }
+    if (mode === "xy") paintXY();
   }
-  /** The XY pad or How it works, from … or ⌘K's list. Where the well isn't
-   *  drawn (a small phone's keys up) the keys go down first. */
+  /** The XY pad or How it works, with the keyboard on it: its arrows turn the
+   *  one and scroll the other. Where the well isn't drawn (a small phone's
+   *  keys up) the keys go down first. */
   function openWell(mode) {
     if (!well.offsetParent) host.keysDown?.();
+    if (!well.contains(document.activeElement)) wellFrom = document.activeElement;
     setWellMode(mode);
+    (mode === "xy" ? xyField : whyBody).focus({ preventScroll: true });
   }
-  // Esc puts the face back while PERFORM shows, wherever the focus is (a
-  // press on HOW IT WORKS leaves none: Space plays everywhere, ADR-016; an
+  /** The keyboard, back to what had it: … for what a key opened there, and
+   *  nothing for what a press did, so that Space plays (ADR-016). */
+  function giveBack(to) {
+    if (to && to !== document.body && to.isConnected) to.focus({ preventScroll: true });
+    else document.activeElement?.blur();
+  }
+  // Esc puts the face back while PERFORM shows, wherever the focus is (an
   // axis's drop-down keeps it after a choice), unless something nearer took
   // the press first (`defaultPrevented`: a menu, a dialog, a bank row's ★; a
   // text field keeps its own Esc). A closed drop-down has no Esc of its own,
@@ -3515,30 +3485,26 @@ export function createPerform(host) {
   // control not on the panel is not measured, so it carries no mark.
   // Marks sit in a cell every row reserves, left of the name: a name never
   // moves for a mark, and is never cut short by one.
-  const arrangeBtn = el("button", "pf-arrange btn text caps fold", "arrange");
-  arrangeBtn.type = "button";
-  arrangeBtn.title = "Place, hide and order your controls";
-  arrangeBtn.setAttribute("aria-haspopup", "dialog");
-  arrangeBtn.setAttribute("aria-expanded", "false");
+  let palFrom = null; // what had the keyboard as it opened
   const pal = el("div", "pp hidden");
   pal.setAttribute("role", "dialog");
   pal.setAttribute("aria-label", "Your controls");
   document.body.append(pal);
   const palOpen = () => !pal.classList.contains("hidden");
   function openPalette() {
+    if (!pal.contains(document.activeElement)) palFrom = document.activeElement;
     pal.classList.remove("hidden");
-    arrangeBtn.setAttribute("aria-expanded", "true");
     renderPalette();
     placePalette();
     pal.querySelector(".pp-x")?.focus({ preventScroll: true });
   }
   function closePalette(back = true) {
     if (!palOpen()) return;
+    if (back && pal.contains(document.activeElement)) giveBack(palFrom);
     pal.classList.add("hidden");
-    arrangeBtn.setAttribute("aria-expanded", "false");
-    if (back && state.visible) arrangeBtn.focus({ preventScroll: true });
   }
-  arrangeBtn.onclick = () => (palOpen() ? closePalette() : openPalette());
+  // One sheet at a time: on a phone it stands where the header's do.
+  onSheet((sheet) => sheet && closePalette(false));
   // Over the deck it arranges, as wide as it needs, and no further to the right
   // than the deck goes, so its Close is clear of the screen's edge; on a narrow
   // screen, a sheet along the bottom (style.css).
@@ -3642,7 +3608,10 @@ export function createPerform(host) {
     x.type = "button";
     x.setAttribute("aria-label", "Close");
     x.title = "Close · Esc";
-    x.onclick = () => closePalette();
+    x.onclick = (e) => {
+      closePalette();
+      if (e.detail) document.activeElement?.blur();
+    };
     head.append(words, x);
     const body = el("div", "pp-body");
     const on = el("div", "pp-sec");
@@ -3698,26 +3667,7 @@ export function createPerform(host) {
   // in the vessel's own coordinates, left to fade like phosphor (`stageDraw`).
   // Nothing moves without sound. Space plays and the keys play, as
   // everywhere; ⇧F or Esc leaves. Not a modal: it asks nothing.
-  const stageBtn = el("button", "pf-stage-btn");
-  stageBtn.type = "button";
-  stageBtn.title = platformKeys("Stage mode · ⇧F");
-  stageBtn.setAttribute("aria-label", platformKeys("Stage mode (⇧F)"));
-  stageBtn.setAttribute("aria-keyshortcuts", "Shift+F");
-  stageBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M9 20h6"/></svg>';
-  stageBtn.append(el("kbd", "pf-kbd", platformKeys("⇧F")));
-  stageBtn.onclick = () => openStage();
-  // CONTROLS' head: Arrange and How it works. The well's corner: the XY
-  // pad and stage mode.
-  ctlActs.append(arrangeBtn, whyBtn);
-  corner.append(xyBtn, stageBtn);
-  // The faces keep clear of the corner by its own width (style.css,
-  // `--pf-corner-w`), which its words set: stage mode's key is ⇧F on a Mac
-  // and Shift F elsewhere, 33 px wider. The observer answers before the frame
-  // is painted, so nothing is seen to move.
-  new ResizeObserver(() => {
-    if (corner.offsetWidth) well.style.setProperty("--pf-corner-w", `${corner.offsetWidth}px`);
-  }).observe(corner);
-  // …and tells of the well shown or not, as a phone's keys come up.
+  // The switch's place follows the well, shown or not (a phone's keys come up).
   new ResizeObserver(standSwitch).observe(well);
   let stageOn = null; // {root, cv, trail, name, raf, entered, back, …}
   const fullScreen = stageScreen(document, () => closeStage());
@@ -4720,9 +4670,14 @@ export function createPerform(host) {
     followTree,
     setQuiet(on) {
       state.quiet = !!on;
-      // Attract plays the instrument by itself: an answer or a lesson a
-      // visitor left open is put away (explain.js).
-      if (on) host.attractStarted?.();
+      // Attract plays the instrument by itself: an answer or a lesson a visitor
+      // left open is put away (explain.js), and so is what … opened.
+      if (on) {
+        host.attractStarted?.();
+        closeSheet();
+        closePalette(false);
+        setWellMode("face");
+      }
       // Whatever attract blended in was heard by nobody in particular: an
       // offer it leaves behind starts unheard for the visitor.
       if (!on && state.offer) state.offer.heardMs = 0;

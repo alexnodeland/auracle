@@ -22,7 +22,7 @@
 // - Wander among them turns under a finger, and the line says what it is doing
 //   while it is held, as its tooltip does; it freezes on a tap, goes by the
 //   arrow keys, and is left alone by a wheel (no dial answers one).
-const { test, expect, PERFORM_SEED, setKeys, openKeys } = require("./fixtures");
+const { test, expect, PERFORM_SEED, setKeys, openKeys, more } = require("./fixtures");
 const { SCREENS, TOUCH } = require("./screens");
 const { holdOffers, landOffer } = require("./offer_page");
 
@@ -52,7 +52,7 @@ async function sized(page, width, height, keys) {
 
 /** The palette's two longest words, put on the panel after the six. */
 async function eight(page) {
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   for (const name of ["Throb", "Distance"]) {
     await page.locator(".pp .pp-row:not(.on)", { has: page.locator(".pp-name", { hasText: new RegExp(`^${name}$`, "i") }) }).locator(".pp-place").click();
   }
@@ -195,7 +195,7 @@ test.describe("a tablet's window, resized", () => {
 });
 
 /** Where everything a hand is on or near stands. */
-const PLACES = () => [...document.querySelectorAll("#view-perform :is(.pf-ctlhead, .pf-moves, .pf-deck, .pf-knob, .pf-knob svg, .pf-k-name, .pf-hood, .pf-pads, .pf-pads .btn)")]
+const PLACES = () => [...document.querySelectorAll("#view-perform :is(.pf-moves, .pf-deck, .pf-knob, .pf-knob svg, .pf-k-name, .pf-pads, .pf-pads .btn)")]
   .filter((e) => e.getClientRects().length)
   .map((e) => {
     const r = e.getBoundingClientRect(), of = e.closest(".pf-knob")?.getAttribute("aria-label") || (e.matches(".pf-main") ? "main" : e.dataset.pad) || "";

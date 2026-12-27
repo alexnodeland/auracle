@@ -329,7 +329,7 @@ export function createShell(host = {}) {
     });
   }
   // A level's panes on a phone (#134): where a level holds more than one
-  // screen (PERFORM's controls and what is under the hood; LEARNING's map,
+  // screen (LEARNING's map,
   // what it weighs and its forecasts), a row of tabs (`.lv-panes`, shown by
   // the stylesheet only on a phone) says which is on the screen, as the
   // level's `data-pane`; the stylesheet shows that one. Elsewhere every

@@ -20,7 +20,7 @@
 // every call into the wasm that takes over 5 ms is posted to main as a
 // `wirestat` message (its export, when it started and how long it took), so
 // the run says what the worker did until the measurement landed.
-const { test, expect, PERFORM_SEED, stopOf, bankTab } = require("./fixtures");
+const { test, expect, PERFORM_SEED, stopOf, bankTab, more } = require("./fixtures");
 const { takeIt } = require("./offer_page");
 
 const SLOW = Number(process.env.WIRE_SLOW || 0);
@@ -506,7 +506,7 @@ test("a pool sound opened after a panel change plays the guess for that panel, n
   // Main is sent no tree from now on, so the one it holds stays the old
   // panel's; then the panel changes: Bite placed.
   await page.evaluate(() => { window.__stripTrees = true; });
-  await page.locator(".pf-arrange").click();
+  await more(page, "Arrange your controls");
   await page.locator(".pp-row:not(.on)", { has: page.locator(".pp-name", { hasText: /^Bite$/ }) }).locator(".pp-place").click();
   await expect(page.locator(".pp-sub")).toHaveText("7 of 8 on the panel");
   await page.keyboard.press("Escape");
@@ -545,7 +545,7 @@ const FIRST_HANDS = {
     listening: (page, i) => page.locator(`.pf-knob.unwired[data-i="${i}"]`),
   },
   "XY pad": {
-    open: (page) => page.locator(".pf-xy-btn").click(),
+    open: (page) => more(page, "XY pad"),
     at: (page) => page.locator(".pf-xy-field"),
     shown: (page) => page.locator(".pf-xy-field").getAttribute("aria-valuetext"),
     // Its axes play on the opening's guess; the controls it could not cover
