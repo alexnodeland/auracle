@@ -1417,19 +1417,27 @@ class App {
     await page.locator(".bank-item", { hasText: name }).first().click();
     await this.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 90_000 });
     await this.level("perform");
-    await this.engine((timeout) => expect(page.locator(".pf-name")).toHaveText(name, { timeout }), { ms: 30_000 });
+    await this.engine((timeout) => expect(page.locator("#live-label")).toHaveText(name, { timeout }), { ms: 30_000 });
     if (reach) await this.reached({ wired });
   }
 
-  /** PERFORM's controls reach the patch it shows (the status line's
-   *  "controls reach"), and with `wired`, at the same moment, none of the
+  /** PERFORM's controls reach the patch it shows (what it says to a screen
+   *  reader, "controls reach"), and with `wired`, at the same moment, none of the
    *  panel's six is unwired: an engine wait (a measurement, or a kept one
    *  read back). */
   reached({ wired = false, ms = 120_000 } = {}) {
     const live = (all) =>
-      /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+      /controls reach/.test(document.querySelector(".pf-said")?.textContent || "") &&
       (!all || ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired")));
     return this.engine((timeout) => this.page.waitForFunction(live, wired, { timeout }), { ms });
+  }
+
+  /** PERFORM's measurement of the sound is in: nothing is listening, nor being
+   *  checked again behind the dials (which nothing on the screen says: the
+   *  level's `data-checking`): an engine wait. */
+  measured({ ms = 30_000 } = {}) {
+    const still = () => !document.querySelector("#view-perform[data-checking]") && !/listening/.test(document.querySelector("#view-perform .pf-said")?.textContent ?? "listening");
+    return this.engine((timeout) => this.page.waitForFunction(still, null, { timeout }), { ms });
   }
 }
 

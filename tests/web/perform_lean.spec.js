@@ -81,7 +81,7 @@ test("under the model view each of PERFORM's controls carries its lean, a guess 
   await expect(bright.locator(".pf-k-leanw")).toBeVisible();
   await expect(bright.locator(".pf-k-sub")).toBeHidden();
   await expect(bright.locator(".pf-k-lean-bar")).toHaveCSS("stroke-dasharray", "none");
-  await expect(bright).toHaveAttribute("aria-description", "it leans brighter");
+  await expect(bright).toHaveAttribute("aria-description", /(^| · )it leans brighter$/); // after its velocity's
   const dot = (k) => knob(page, k).locator(".pf-k-lean-at").evaluate((c) => Number(c.getAttribute("cx")));
   expect(await dot(0), "toward bright, the dial's right").toBeGreaterThan(0);
   // Body leans down, settled: counter-clockwise, toward thin.
@@ -129,7 +129,7 @@ test("under the model view each of PERFORM's controls carries its lean, a guess 
   await expect(bright.locator(".pf-k-lean")).toBeHidden();
   await expect(bright.locator(".pf-k-leanw")).toBeHidden();
   await expect(bright.locator(".pf-k-sub")).toBeVisible();
-  await expect(bright).not.toHaveAttribute("aria-description");
+  await expect(bright).not.toHaveAttribute("aria-description", /leans/);
 });
 
 test("a taste file opened over PERFORM takes the leans away with the posterior it replaces", async ({ page, app }) => {
@@ -157,7 +157,7 @@ test("a taste file opened over PERFORM takes the leans away with the posterior i
   await expect(page.locator(".pf-knob.leaning")).toHaveCount(0);
   const bright = knob(page, 0);
   await expect(bright.locator(".pf-k-leanw")).toBeHidden();
-  await expect(bright).not.toHaveAttribute("aria-description");
+  await expect(bright).not.toHaveAttribute("aria-description", /leans/);
 
   // Down and up again: nothing comes back, and nothing more is asked.
   const asked = await app.sentCount("perform_lean");
@@ -190,7 +190,7 @@ test("a new audition clip asks again for the lean of a sound in hand that listen
   await page.locator("#patch-import-input").setInputFiles(file);
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText("One Ear", { timeout }), { ms: 60_000 });
   await app.level("perform");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("One Ear", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("One Ear", { timeout }), { ms: 30_000 });
   const t0 = await app.now();
   await modelView(page, true);
   const first = await leanAfter(app, t0);

@@ -50,9 +50,8 @@ test("a re-centred control glides home with a fading ghost, and a background re-
   // Two background re-checks are waited for below, each a measurement
   // (about thirty renders) that may wait behind a spare.
   const RECHECK_MS = await app.offerBudget({ waits: 2 });
-  const status = page.locator(".pf-status");
   // The shipped wiring's background re-check, done.
-  await expect(status).not.toContainText("re-checking", { timeout: RECHECK_MS });
+  await app.measured({ ms: RECHECK_MS });
   const bright = page.locator('.pf-knob[data-i="0"]');
   await drag(page, bright, -150);
   expect(Number(await bright.getAttribute("aria-valuenow"))).toBeGreaterThan(0.5);
@@ -109,7 +108,7 @@ test("a re-centred control glides home with a fading ghost, and a background re-
   expect(Number(set)).toBeGreaterThan(0.3);
   await app.engine((timeout) => expect.poll(async () => (await app.held()).length, { timeout, message: "the Keep's re-check landed" }).toBeGreaterThan(0), { ms: RECHECK_MS });
   await app.release();
-  await expect(status).not.toContainText("re-checking", { timeout: RECHECK_MS });
+  await app.measured({ ms: RECHECK_MS });
   // Watched past the pause a re-check waits for.
   await app.quiet(2_500);
   if ((await knobsOf()) === before) {
@@ -278,7 +277,7 @@ for (const [name, hand] of Object.entries(HANDS)) {
     await boot(page, app);
     await app.openOnPerform("Glass Pad");
     const OFFER_MS = await app.offerBudget({ waits: 2 });
-    await expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout: OFFER_MS });
+    await app.measured({ ms: OFFER_MS });
     await page.locator("[data-pad]", { hasText: "Offer" }).click();
     await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
     // The taken sound's measurement is held from main; it plays meanwhile
@@ -300,14 +299,14 @@ for (const [name, hand] of Object.entries(HANDS)) {
 // sound's kept wiring plays at once. Built on the pads' own touch, Glass
 // Pad's shipped wiring, opened 1.5 s after a pad press or less, listened
 // until 1.5 s had passed. Read on the page: from the press until the app's
-// own `perform-wired` mark, the status line never says it waits.
+// own `perform-wired` mark, PERFORM never says it waits.
 test("a sound opened just after a pad press plays its kept wiring at once", { tag: "@slow" }, async ({ page, app }) => {
   await holdOffers(page, app); // the pad is OFFER: what it asks for is not this's
   await boot(page, app);
   await app.openOnPerform("First Bass");
   await page.locator(".bank-item", { hasText: "Glass Pad" }).first().waitFor();
   const pressed = await page.evaluate(() => {
-    const status = document.querySelector(".pf-status");
+    const status = document.querySelector(".pf-said");
     window.__said = [];
     new MutationObserver(() => window.__said.push(status.textContent)).observe(status, { childList: true, subtree: true, characterData: true });
     const b = [...document.querySelectorAll("[data-pad]")].find((p) => /Offer/.test(p.textContent));
@@ -317,7 +316,7 @@ test("a sound opened just after a pad press plays its kept wiring at once", { ta
     [...document.querySelectorAll(".bank-item")].find((r) => /Glass Pad/.test(r.textContent)).click();
     return t;
   });
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad", { timeout }), { ms: 30_000 });
   const wired = () => app.marks("perform-wired", { after: pressed }).then((ms) => ms.find((m) => m.detail?.name === "Glass Pad"));
   await app.engine((timeout) => expect.poll(wired, { timeout, message: "Glass Pad is wired" }).toBeTruthy());
   expect(["shipped", "cached"], "played on its kept wiring").toContain((await wired()).detail.how);
@@ -328,7 +327,7 @@ test("a sound opened just after a pad press plays its kept wiring at once", { ta
 // is touched, nothing holds a wiring back. Glass Pad opened on PERFORM, the
 // page loaded again until the sound it reopens is measured, and once more:
 // that sound is wired from its kept wiring,
-// and the status line never says it waits, from the first script the page
+// and PERFORM never says it waits, from the first script the page
 // runs until the app's own `perform-wired` mark. Built on a touch time that
 // started at 0, it waited out the page's first 1.5 s.
 test("a sound in hand after a reload plays its kept wiring at once", { tag: "@slow" }, async ({ page, app }) => {
@@ -338,11 +337,11 @@ test("a sound in hand after a reload plays its kept wiring at once", { tag: "@sl
   await app.visit("/", { seed: PERFORM_SEED });
   await app.reached();
   await app.engine((timeout) => expect(page.locator(".pf-knob.guess")).toHaveCount(0, { timeout }), { ms: await app.offerBudget({ waits: 2 }) });
-  await expect(page.locator(".pf-status")).not.toContainText("re-checking", { timeout: await app.offerBudget({ waits: 2 }) });
+  await app.measured({ ms: await app.offerBudget({ waits: 2 }) });
   await page.addInitScript(() => {
     window.__said = [];
     new MutationObserver(() => {
-      const s = document.querySelector(".pf-status");
+      const s = document.querySelector(".pf-said");
       if (s) window.__said.push(s.textContent);
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });

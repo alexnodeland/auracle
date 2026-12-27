@@ -95,9 +95,13 @@ offer*: its value reads *Yours*, *Offer*, or how much of the offer you hear
 (*40% offer*). Its
 thumb’s place and its word say the same as its color, and where motion is
 reduced it is there at once. What an offer changed, where it grew from and
-how to hear it are read with its face at every size, though a phone shows only the
-first of them, and in a short well none. **XY pad** and **How it works**, in **⋯**,
-each fill the well and take the focus; <kbd>Esc</kbd> or the **×** in its corner
+how to hear it are read with its face at every size; to the eye they are in
+**How it works**. What Perform is doing with the
+sound is a status, read once as it changes, at every size and with a phone's
+keys up: that it is opening, that it is listened to and which controls still
+are, how many of the controls reach it, that it couldn't be measured, or what came of
+an offer you asked a control for. **XY pad** and **How it works**, in **⋯**,
+each open over the sound's face and take the focus; <kbd>Esc</kbd> or the **×** in its corner
 (*Close the XY pad*, *Close how it works*) hands it back to **⋯** where you came
 from it by a key.
 Back and Keep leave the tab order while the sound is home, and Pass while there
@@ -261,9 +265,9 @@ On a phone held upright:
   controls, Evolve's **PLAY** and **PICK**, the rack, the maps) is in sight.
   What says again what the bar says (the place's name over it) is left off,
   and with the keys up what is for looking at gives its room to what is for
-  the hands: Perform's name (on a phone under 900 px tall) and its well
-  (under 800), Evolve's map and the row under the pair, until the keys go
-  down. Where one
+  the hands, until the keys go down: Perform's drawing of your sound is smaller
+  (on a phone on its side it is away), and Evolve's map and the row under the
+  pair are away. Where one
   holds more than a screen, a row of tabs under its head shows one
   part at a time: Learning's **where liking rises**, **what it weighs** or **its
   forecasts**. A list scrolls, as a phone's own lists do: the bank's, the
@@ -325,7 +329,7 @@ Taste has it, a tap away. On any touch screen every place and half answers a
 finger over 44 px. On a tablet held upright the bar is at the foot of the
 stage, over the keys, which have a row of their own, and on its side at the
 top. Perform keeps its controls wide enough that each dial's two ends (*dark ·
-bright*) read on one line, its well taking the rest.
+bright*) read on one line, the drawing taking the rest.
 
 A toast is in one spot wherever you are: at the top of the screen, beside
 **▶**, in the place of the sound’s name, for four seconds, or seven with an
@@ -333,8 +337,8 @@ undo. The name is back when it goes. It covers no other control, but on a
 phone, for its seconds: held upright it takes the rest of its line, the switch
 and **⋯** (on one under 350 px wide it takes the switch’s own line and nothing
 else), and on its side, where the line holds the places, it stands just
-under the line, over what comes first below it (the name in Perform, never its
-dials or pads; **⚡** in Patch), and never over Evolve’s **PLAY** and **PICK**. **▶**
+under the line, over what comes first below it (the drawing or the line over the
+dials in Perform, never its dials or pads; **⚡** in Patch), and never over Evolve’s **PLAY** and **PICK**. **▶**
 stays in reach beside it, and so does **Stop** while something runs. A press
 on its way to that line as it comes still does what you meant. Its words are
 one or two lines, and a longer one grows down over what is under it for

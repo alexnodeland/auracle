@@ -8,8 +8,10 @@
 // TAG_LINES showing. The line is unseen while the tag says its words there
 // (`.under-tag`: nothing moves, and it is still a screen reader's to read)
 // and back once it has: the view down, or a tapped view's words settled
-// away. So two texts never share a place. On PERFORM on a small phone with
-// the keys up no line is left, and the first steps' pill makes way (the maintainer's call of 2026-11-01).
+// away. So two texts never share a place. PERFORM's is the line over its
+// dials, but not while it says what a dial in the hand moves; then, or where it
+// has no room, the first steps' pill makes way (the maintainer's call of
+// 2026-11-01).
 //
 // A message stands on the header's line (toast-view.js), and over the tag
 // there: the tag is unseen until the message goes (`.in-bar`, style.css), its
@@ -40,7 +42,7 @@ const TAG_LINES = {
   evolve: ["#view-evolve .teach"],
   taste: ["#taste-sub", "#view-taste .lv-title"],
   learning: ["#md-sub", "#view-learning .lv-title"],
-  perform: [".pf-blurb", ".pf-status", ".pf-title", "#guide"],
+  perform: [".pf-moves", "#guide"],
   patch: ["#rack-subject"],
 };
 // What it keeps clear of: every control, but those drawn on TASTE's map and
@@ -48,11 +50,11 @@ const TAG_LINES = {
 // pictures; and the panels that open over the stage or beside it.
 const TAG_CONTROLS = "button, a[href], input:not([type=hidden]), select, textarea, label, [role=slider], [role=tab], [role=button], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [role=application], [tabindex='0']";
 const TAG_SURFACES = "#taste-crt, #rack-svg";
-const TAG_PICTURES = [".pf-well", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel", "#ev-map"];
+const TAG_PICTURES = [".pf-faces", ".pf-xy", ".pf-why-body", ".duel-well", "#rack-scroll", ".ts-well", ".md-panel", "#ev-map"];
 const TAG_PANELS = ["#nodebank", "#nb-tour", "#bank-tour", "#midi-panel", "#keys-pop"];
 // What can grow, come or go near its lines with the view up.
 const TAG_WATCH = [
-  ".pf-offer", ".pf-offer-body", ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-pads", ".pf-deck", ".guide",
+  ".pf-moves-w", ".pf-offer", ".pf-well", ".pf-blend-slot", ".pf-xy", ".pf-why-body", ".pf-pads", ".pf-deck", ".guide",
   ".ev-foot", "#evolve-wrap", "#duel-rule", "#duel-pred", ".duel-row", "#play-duel", "#duel-mid", ".duel-controls", ".lineage-strip",
   "#pt-foot", ".pt-edge", "#tray", ".md-foot", "#taste-foot", "#taste-time",
   ...TAG_PANELS, ...Object.values(TAG_LINES).flat(), "#belief", ".stage", "#header > *", "#model-tag",
@@ -125,7 +127,8 @@ export function createModelTag(host) {
   }
 
   /** The lines the tag may take now, the one the player needs least first:
-   *  none where PATCH's belief line speaks, and not the first steps' pill
+   *  none where PATCH's belief line speaks, not PERFORM's while a dial is in
+   *  the hand, and not the first steps' pill
    *  while it says its closing line, which is said once ever and is up seven
    *  seconds: holding MODEL, the last step, brings it up with the view. */
   function tagLines() {
@@ -133,7 +136,7 @@ export function createModelTag(host) {
     if (host.level() === "patch" && shown($("belief")) && $("belief").textContent.trim()) return [];
     return (TAG_LINES[host.level()] || [])
       .map((s) => document.querySelector(s))
-      .filter((el) => shown(el) && !el.contains(document.activeElement) && !(el.id === "guide" && el.querySelector(".pf-step.all")));
+      .filter((el) => shown(el) && !el.contains(document.activeElement) && !el.classList.contains("in-hand") && !(el.id === "guide" && el.querySelector(".pf-step.all")));
   }
 
   /** In the header, in the gap between two of its parts nearest its middle, the

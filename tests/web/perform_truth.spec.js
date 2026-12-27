@@ -151,8 +151,8 @@ test("a control still being listened to does nothing, and never looks or acts li
   await boot(page, app, { shipped: false });
   await app.openOnPerform("Glass Pad", { reach: false });
   // A fresh profile has no wiring cached: the first measurement takes seconds.
-  await app.engine((timeout) => expect(page.locator(".pf-status")).toContainText("listening to this sound", { timeout }), { ms: 30_000 });
-  expect(await page.locator(".pf-status").textContent()).not.toMatch(/measuring/);
+  await app.engine((timeout) => expect(page.locator(".pf-said")).toContainText("listening to this sound", { timeout }), { ms: 30_000 });
+  expect(await page.locator(".pf-said").textContent()).not.toMatch(/measuring/);
   await app.engine((timeout) => expect(page.locator(".pf-knob.waiting"), "the engine began it").toHaveCount(6, { timeout }), { ms: 30_000 });
 
   const look = await page.evaluate(() => {
@@ -178,7 +178,7 @@ test("a control still being listened to does nothing, and never looks or acts li
   const grit = page.locator('.pf-knob[data-i="4"]');
   const before = await app.now();
   await drag(page, grit, -120);
-  expect(await page.locator(".pf-status").textContent(), "still listening when it was turned").toContain("listening to this sound");
+  expect(await page.locator(".pf-said").textContent(), "still listening when it was turned").toContain("listening to this sound");
   await expect(grit).toHaveAttribute("aria-valuenow", "0.00");
   await app.quiet();
   const asked = [...(await app.sent({ type: "perform_graft" }, { after: before })), ...(await app.sent({ type: "perform_offer", bg: false }, { after: before }))];
@@ -201,8 +201,8 @@ test("a control says listening… only while its sound is being measured, and it
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.locator(".bank-item", { hasText: "Acid Line" }).first().dispatchEvent("click");
-  await expect(page.locator(".pf-name")).toHaveText("Acid Line");
-  await expect(page.locator(".pf-status")).toContainText("heard: the controls turn after you let go");
+  await expect(page.locator("#live-label")).toHaveText("Acid Line");
+  await expect(page.locator(".pf-said")).toContainText("heard: the controls turn after you let go");
   await expect.poll(() => words(page), "nothing is being measured").toEqual(ENDS);
   await expect(motion).toHaveAttribute("title", /this sound is heard/);
   // Dragged meanwhile it turns nothing, and names no end.
@@ -219,7 +219,7 @@ test("a control says listening… only while its sound is being measured, and it
   await page.locator('.pp-row:not(.on)[data-index="16"] .pp-place').click();
   const bite = page.locator('.pf-knob[data-index="16"]');
   await expect(bite).toHaveClass(/\bpending\b/);
-  await expect(page.locator(".pf-status")).toContainText("listening to Bite…");
+  await expect(page.locator(".pf-said")).toContainText("listening to Bite…");
   await expect(bite.locator(".pf-k-sub")).toHaveText("mild · biting");
   await expect(page.locator('.pp-row.on[data-index="16"] .pp-wait')).toHaveText("");
 });
@@ -293,7 +293,7 @@ test("a search control springs back when let go, and says what letting go will d
   // dials says nothing; the one over the controls, that turning it asks.
   await expect(sub).toHaveText("ask for it");
   await expect(line).toHaveText("");
-  await expect(page.locator(".pf-status")).toContainText("turn an amber one to ask for it");
+  await expect(page.locator(".pf-said")).toContainText("turn an amber one to ask for it");
   expect(await page.locator("#toasts").textContent()).not.toMatch(/growing an offer/);
 
   // Past it: the line says what letting go asks for, and letting go asks.
@@ -329,11 +329,14 @@ test("a drift is not a new patch: the status never says listening, and its re-ch
   // A drift waits behind the shipped wiring's background re-check, then
   // walks twelve renders: engine growth, bounded by the budget.
   const DRIFT_MS = await app.offerBudget({ waits: 1 });
-  // Every status line from here on.
+  // All that PERFORM says from here on, to a screen reader and on the line.
   await page.evaluate(() => {
-    const s = document.querySelector(".pf-status");
-    window.__statuses = [s.textContent];
-    new MutationObserver(() => window.__statuses.push(s.textContent)).observe(s, { childList: true, characterData: true, subtree: true });
+    window.__statuses = [];
+    for (const s of document.querySelectorAll("#view-perform :is(.pf-said, .pf-moves-w)")) {
+      const say = () => window.__statuses.push(s.textContent);
+      say();
+      new MutationObserver(say).observe(s, { childList: true, characterData: true, subtree: true });
+    }
     // Wander says what it is doing in its value's words.
     const w = document.querySelector('.pf-knob[data-i="7"]'), says = () => w.getAttribute("aria-valuetext");
     window.__wander = [says()];
@@ -354,10 +357,9 @@ test("a drift is not a new patch: the status never says listening, and its re-ch
   await app.quiet();
   const seen = await page.evaluate(() => window.__statuses);
   expect(seen.filter((t) => /listening|measuring/.test(t)), "the dials never went back to waiting").toEqual([]);
-  expect(await page.locator(".pf-name").textContent(), "the drift did not arrive as a new patch").toBe("Glass Pad");
+  expect(await page.locator("#live-label").textContent(), "the drift did not arrive as a new patch").toBe("Glass Pad");
   const wires = (await app.sent({ type: "perform_wire" }, { after: from })).map((m) => ({ bg: !!m.bg }));
   for (const w of wires) expect(w.bg, "a re-check after a drift is background work").toBe(true);
-  if (wires.length) expect(seen.some((t) => /re-checking/.test(t)), "a re-check says so").toBe(true);
   // Keep: the sound did not move, so there is nothing to measure in front of
   // the player's next request.
   const k0 = await app.now();
@@ -394,19 +396,21 @@ const lastWire = async (app, bg) => {
   return w.length ? w[w.length - 1].req : null;
 };
 
-test("a re-check the engine never answers is let go: the status leaves re-checking and says it couldn't", async ({ page, app }) => {
+test("a re-check the engine never answers is let go, and the line over the dials says it couldn't", async ({ page, app }) => {
   // Slowed, so Glass Pad's re-check of its shipped wiring is still out.
   await boot(page, app, { slow: 4 });
   await app.openOnPerform("Glass Pad", { reach: false });
-  const status = page.locator(".pf-status");
-  await app.engine((timeout) => expect(status).toContainText("re-checking", { timeout }), { ms: 30_000 });
+  const line = page.locator("#view-perform .pf-moves-w");
+  const checking = page.locator("#view-perform[data-checking]");
+  await app.engine((timeout) => expect(checking).toHaveCount(1, { timeout }), { ms: 30_000 });
   const req = await lastWire(app, true);
   expect(req, "the re-check was asked for").not.toBeNull();
   await failMeasurement(app, req);
   await sawToast(app, "The engine couldn’t finish");
-  await expect(status).not.toContainText("re-checking", { timeout: 5_000 });
+  await expect(line).toHaveText("couldn’t re-check this patch", { timeout: 5_000 });
+  await expect(checking).toHaveCount(0);
   // The shipped wiring still plays; it just wasn't re-checked.
-  await expect(status).toContainText("controls reach this patch · couldn’t re-check this patch");
+  await expect(page.locator(".pf-said")).toContainText("controls reach this patch · couldn’t re-check this patch");
 });
 
 test("a first measurement a crashed engine never answers is let go: the status stops listening and says it couldn't", async ({ page, app }) => {
@@ -414,7 +418,7 @@ test("a first measurement a crashed engine never answers is let go: the status s
   // still running.
   await boot(page, app, { shipped: false, slow: 4 });
   await app.openOnPerform("Glass Pad", { reach: false });
-  const status = page.locator(".pf-status");
+  const status = page.locator(".pf-said");
   await app.engine((timeout) => expect(status).toContainText("listening to this sound", { timeout }), { ms: 30_000 });
   const req = await lastWire(app, false);
   expect(req, "the measurement was asked for").not.toBeNull();
@@ -422,6 +426,7 @@ test("a first measurement a crashed engine never answers is let go: the status s
   await failMeasurement(app, req, { fatal: true });
   await expect(page.locator("#alarm")).toContainText(/engine crashed/i, { timeout: 5_000 });
   await expect(status).toHaveText("couldn’t measure this patch", { timeout: 5_000 });
+  await expect(page.locator("#view-perform .pf-moves-w")).toHaveText("couldn’t measure this patch");
   expect(await page.locator(".pf-knob.waiting").count(), "no control still says listening…").toBe(0);
 });
 
@@ -448,7 +453,7 @@ test("a measurement asked before the engine has booted is let go: the status sto
   const answer = await app.replyTo(asked, { timeout: 30_000 });
   expect(answer, "the worker's answer names PERFORM's question").toMatchObject({ type: "not_ready", request: "perform_wire", req: asked.req });
   // Let go: it said "listening to this sound…" for good.
-  await expect(page.locator(".pf-status")).toHaveText("couldn’t measure this patch");
+  await expect(page.locator(".pf-said")).toHaveText("couldn’t measure this patch");
   await expect(page.locator(".pf-knob.waiting"), "no control still says listening…").toHaveCount(0);
 });
 
@@ -459,7 +464,7 @@ test("after the engine crashes, PERFORM asks it nothing more: no spare grows, an
   await boot(page, app);
   await app.openOnPerform("Glass Pad", { reach: false });
   const openedAt = await app.now();
-  const status = page.locator(".pf-status");
+  const status = page.locator(".pf-said");
   await app.engine((timeout) => expect(status).toContainText("controls reach", { timeout }), { ms: 30_000 });
   // The crash, during Glass Pad's re-check, and the engine poisoned from then
   // on: every PERFORM request answered as a poisoned worker answers it, with
@@ -483,9 +488,9 @@ test("after the engine crashes, PERFORM asks it nothing more: no spare grows, an
   const quietUntil = Math.max(openedAt + 9_000, crashAt + 3_000);
   await app.quiet(Math.max(0, quietUntil - (await app.now())));
   expect(await walks(), "a spare asked of the crashed engine").toBe(0);
-  // Asked for, an offer is not sent either, and B says why.
+  // Asked for, an offer is not sent either, and the line over the dials says why.
   await page.locator("[data-pad]", { hasText: "Offer" }).click();
-  await expect(page.locator(".pf-offer")).toContainText("the engine crashed: reload to continue", { timeout: 5_000 });
+  await expect(page.locator("#view-perform .pf-moves-w")).toHaveText("the engine crashed: reload to continue", { timeout: 5_000 });
   expect(await walks(), "an offer sent to the crashed engine").toBe(0);
 });
 
@@ -519,7 +524,7 @@ test("a module the engine fails to add is said to have failed, and no offer grow
 // A walk that traps answers with the crash alone now (worker.js, unit-tested
 // in apps/web/tests/worker-perform-replies.test.mjs). A worker from before
 // answered the walk first, empty with the error, and the crash second, by
-// then about a request no longer pending: B said "try again" under the
+// then about a request no longer pending: it said "try again" under the
 // alarm. Both replies are dispatched here, in that order.
 test("an offer whose walk crashed the engine says the engine crashed, even answered before the crash", async ({ page, app }) => {
   // Slowed, so the offer is still growing when its replies are dispatched.
@@ -537,7 +542,5 @@ test("an offer whose walk crashed the engine says the engine crashed, even answe
     window.__tap.inject({ type: "engine_error", request: "perform_offer", id: null, req: r, message: "RuntimeError: unreachable", fatal: true });
   }, req);
   await expect(page.locator("#alarm")).toContainText(/engine crashed/i, { timeout: 5_000 });
-  const b = page.locator(".pf-offer");
-  await expect(b).toContainText("the engine crashed: reload to continue", { timeout: 5_000 });
-  await expect(b).not.toContainText("try again");
+  await expect(page.locator("#view-perform .pf-moves-w")).toHaveText("the engine crashed: reload to continue", { timeout: 5_000 });
 });

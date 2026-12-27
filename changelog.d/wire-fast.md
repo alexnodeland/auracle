@@ -9,9 +9,8 @@
   and pools of sounds. That second kind plays only the controls it gets
   right well more often than not (**Bright**, **Snap** and **Space** among
   the six today); the rest say *listening…* while the sound is measured.
-  The status line says *listening…* while the sound is measured, naming
-  the controls still waiting, and counts the controls that reach the sound
-  once it is measured; the controls that play are drawn with a thin, dim
+  A screen reader is told which controls are still waiting, and, once the
+  sound is measured, how many reach it; the controls that play are drawn with a thin, dim
   travel and say *not measured yet* until then. When the measurement lands,
   the controls settle on what the sound really does, without moving what
   you hear, and never while you hold one.

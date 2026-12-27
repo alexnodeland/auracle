@@ -54,9 +54,9 @@ preset is found by that preset’s too. Typing in the field plays no notes.
 
 1. Click a row to open it as the sound you’re playing. You stay where you
    are, and its face flies from the row at once to where the sound is shown
-   there (Perform’s well, its mark on Taste’s map), or to the sound in
+   there (large on Perform, its mark on Taste’s map), or to the sound in
    hand in the header (from Evolve, and from Patch, whose rack follows once
-   the sound has opened). The well keeps the face it had until the new one
+   the sound has opened). Perform keeps the face it had until the new one
    lands; with reduced motion set, the new face is simply there.
 2. Point at a row (or put the bank’s cursor on it) and its actions appear on
    the line under its name (on a touch screen they are always there): **▶**

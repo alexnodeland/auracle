@@ -95,9 +95,11 @@ export function createDeck(host) {
       k.took = inHand(k) ? k.took || ++taken : 0;
       if (k.took > (last ? last.took : 0)) last = k;
     }
-    const [text, vel] = (last && host.moves(last, room)) || ["", false];
+    const [text, vel] = last ? host.moves(last, room) : [host.says(), false];
     if (words.textContent !== text) words.textContent = text;
     line.classList.toggle("vel", vel);
+    line.classList.toggle("of-offer", !last && host.saysOffer());
+    line.classList.toggle("in-hand", !!last); // the model view's tag leaves it alone (model-tag.js)
   }
   // The word under a dial (words.js `dialWord`).
   function sayWord(k, [text, kind]) {
@@ -176,12 +178,6 @@ export function createDeck(host) {
       [under.dataset.ends, under.dataset.toward] = [dialWord({ low, high })[0], dialWord({ low, high, only: toward })[0]];
     }
     wrap.append(s, name, under);
-    if (spec.kind === "named") {
-      // Velocity plays this control (Arrange): a tick over the ring's corner.
-      const vel = el("span", "pf-k-vel mono", "vel");
-      vel.title = "Your velocity plays this control (Arrange › Velocity plays)";
-      wrap.append(vel);
-    }
     if (spec.kind === "named") wrap.dataset.index = String(spec.index);
     wrap.tabIndex = 0;
     wrap.setAttribute("role", "slider");

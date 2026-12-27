@@ -228,17 +228,16 @@ parts nearest its middle with the bar's own gap on each side, where one is
 wide enough (every level at 1440 × 900 and on a phone on its side at 874 ×
 330); else in the place of the level's own line, the first of `TAG_LINES`
 showing (EVOLVE's pips and question, TASTE's and LEARNING's count or, with a
-phone's keys up, their title, PERFORM's blurb, its status line or, on a narrow
-phone on its side at a sound with no blurb, its name, PATCH's
+phone's keys up, their title, the line over PERFORM's dials, PATCH's
 name). The line takes `.under-tag` while the tag says its words there and
 gives it up once it has (the view down, or a tapped view's words settled away:
 shell.js's `host.modelTagSettled`). It is unseen by opacity, not `visibility`,
 so nothing moves and it stays in the accessibility tree; a link or a button in
 it is hidden, so nothing unseen can be tabbed to. It returns only as the tag's
 fade ends (`.tag-line`), so the two are never read through each other. On
-PERFORM no line is left with a small phone's keys up, at 320 × 568, 375 × 547
-and 667 × 331 (its status line is not drawn there), or scrolled in a low window until its lines are
-out of sight, and the guide pill makes way instead; not while the pill says its
+PERFORM the line says what a dial in the hand moves (`.in-hand`, deck.js), has no
+room for it at 568 × 320, or is scrolled out of sight in a low window, and the
+guide pill makes way instead; not while the pill says its
 closing line, which it says once ever: holding MODEL is its last step, so the
 two come up together. A toast on the header's line stands over the tag there,
 and the tag is unseen until it goes (`.in-bar`).
@@ -250,13 +249,12 @@ the level but the line's own). With no place, or no line wide enough, it
 stands aside (`.aside`), unseen and still a status: over PATCH wherever the
 belief line shows, which only this view shows and which says what the model
 makes of the sound; over PERFORM, where no line is left, once the pill has
-gone, or where it stands over the pads (a phone 320 px wide with the keys up)
-or is narrower than the tag (568 × 320); over LEARNING on a phone on its side
+gone, or where it is off the screen (a small phone with the keys up) or
+narrower than the tag; over LEARNING on a phone on its side
 667 px wide, whose title and line have 246 px beside the three tabs and the
 tag needs 261; while the focus is in the line (EVOLVE's *see what changed ▸*);
 and between two levels. Where a line is just too narrow for it, its LED and
-some of its padding go first (`.snug`, 23 px: at 667 × 331 PERFORM's lines
-have 1.4 px to spare for a Mac's text, and 3.5 too few for Linux's). Where its
+some of its padding go first (`.snug`, 23 px). Where its
 words don't fit whole it leaves the stars and the cuts out (`.brief`,
 `words.modelTagParts`), kept in the status for a screen reader. It is placed
 as the view comes up, as a level is left and as the next lands, as the pill's
@@ -607,8 +605,7 @@ like `measure` does, with these rules:
   did.
 
 What this does not do is shorten an offer: a pressed Offer still takes its
-renders, and on a slow machine that is a wait the player sees (B counts the
-seconds). It stops the wait being everyone's.
+renders, and on a slow machine that is a wait the player sees (*Growing…*). It stops the wait being everyone's.
 
 **Determinism** ([ADR-001](../decisions/001-one-random-stream-per-consumer.md)).
 A job takes one draw of the session's PERFORM stream when it begins and walks
@@ -808,7 +805,7 @@ number:
   (`notReady` in `main.js`): the preset list is asked again, a face when a
   slot next wants it, and a PERFORM question is answered as one the engine
   could not run (`perform.requestFailed`, through `releaseRequest`), so a
-  measurement's "listening…" or "re-checking" and an offer growing are let
+  measurement's "listening…" or re-check and an offer growing are let
   go. Nothing failed, so no toast says so.
 
 Never answered, by design: `log_edit`, `log_event`, `duel_shown`,
@@ -1386,7 +1383,7 @@ bands × 12 slices (`auracle_features::face`), drawn against the bank.
   2× at most and in a cache of their own (`faceWellCache`, 24), apart from the
   bank's 400 thumbnails. B's
   is drawn in the model's amber, smaller, on the same floor line as the held
-  face's, so the two stand side by side in the well.
+  face's, so the two stand side by side.
 - **Stage mode** (`stageDraw` in `perform.js`) draws the sound in hand's
   face (`host.faceOf(tree)`: the face and the bank) with `drawVessel` at full
   height, with its glow and reflection, on a still layer drawn again only
@@ -1912,7 +1909,7 @@ muted if the bench's last vet failed.
 
 `perform.js` asks the worker to measure the patch (`perform_wire`), caches
 wirings by tree text (`wireKey`), keeps the old wiring working while a new one
-is measured ("re-checking"), and compares trees by text to tell a new
+is measured (which nothing on the screen says: the level's `data-checking`), and compares trees by text to tell a new
 structure from new knob values. That comparison is why trees must serialize in
 one key order ([ADR-002](../decisions/002-trees-serialize-in-declaration-order.md)).
 A kept wiring is stamped with the standardizer the session's φ lives under
@@ -1947,7 +1944,7 @@ their travel wears the not-measured look (thin and dim, never the dashed
 amber of a search control: ADR-012's dashed amber for a guess is, in PERFORM,
 already a search control's *can't*, so #297's D2 is applied there with the
 not-measured look), their tooltip and `aria-description` say *not measured
-yet*, the status line says *listening…* (naming the controls still waiting)
+yet*, `.pf-said` says *listening…* (naming the controls still waiting)
 with no count of the controls that reach the sound until the measurement
 lands, and the measurement is asked for in `soon`. A borrowed wiring lends
 only how the relative's controls turn its knobs (`relativeOf`): a control
@@ -2044,8 +2041,8 @@ knobs and re-centres through `applyWired` when it does not, or when it
 replaces a wiring a Take carried over. Until then a control already playing
 keeps its wiring and its place, and one with nothing to turn says its two
 ends, with nothing being measured. What it waits for (`waitWords`) is said by
-the status line, its tooltip, the XY pad's note and, while it is held, the
-line over the dials: *after you let go* while a hand holds a control or
+its tooltip, the XY pad's note and the line over the dials, of the one held while
+one is: *after you let go* while a hand holds a control or
 the XY pad (`handHolding`, not a sweep), *in a moment* when none does and
 only a sweep or the 1.5 s after a touch is left. The quarter-second tick
 draws the words again when a hand takes or lets go (`state.waitHeld`).
@@ -2163,11 +2160,30 @@ live 2 to 6 ms after it):
 Traced over 8 more runs after, the first pick was a memo hit in each, and
 *teach it* reached the worker when the call in progress ended.
 
-**The layout** (Plan-008 C1) is the specimen's well and panel: `.pf-left`
-(the head, and the well with the held face, B, the switch between the two, XY
-and How it works)
-and `.pf-right` (the status line, the line above the dials, the deck, the
-[row of buttons](#performs-row-of-buttons)). What it does now and then is
+**The layout** (#806) is the sound's drawing, free on the page, and what you
+turn: `.pf-well` (the held face, B, the switch between the two, XY and How it
+works: no frame and no ground of its own) and `.pf-right` (the line over the
+dials, the deck, the [row of buttons](#performs-row-of-buttons)). The sound's
+name is the header's. The view is a size container (`perform`), and there are
+three layouts, each said once in style.css: one column under 1000 px wide; two
+over that and on a phone on its side; and one row of dials there with the keys
+up or under 660 px wide. Two numbers do the fitting: `--dial`, the dials' size,
+and `--tall`, the faces' pictures, both from the room the container has once the
+header, the keys and the pill have theirs. The picture is larger than what is
+drawn in it (its glow, its reflection), so it runs past `.pf-faces`' box while the
+drawing stays inside: the sum is over the rule, and `perform_drawing.spec.js`
+measures the drawing's own pixels.
+
+**What it is doing with the sound** is worked out in one place (`renderStatus`)
+and said twice. All of it goes to `.pf-said`, a visually hidden polite live
+region that is the level's own child, so no part a small screen puts away takes
+it along (#852). On screen each thing is said once: under the dials, that they
+are listening or there to ask for; and what no dial says (a sound opening, a
+measurement waiting for the hand, one run again, one that failed, why a walk
+found nothing) on the line over them (`state.says`), which a dial in the hand
+speaks over. How many controls reach the sound is `.pf-said`'s alone.
+
+What PERFORM does now and then is
 [in the header's …](#its-two-sheets). How it works is a part,
 `how.js` (`createHow`), and the hood is in it, between the words about one
 control and the page's own: its bars follow the voices in the next frame
@@ -2179,7 +2195,7 @@ knob can show, drawn unseen in the same cell (`data-room`, from main's
 control moves no bar and lays out no row but its own. The rows stand in two
 columns from 400 px of hood and three from 720. The well has one
 mode at a time (`setWellMode`: face, xy, how), opened by `openWell`, which puts
-a phone's keys down first where they have taken the well, and left by Esc or the
+a phone's keys down where they leave it under `WELL_LEAST` (150 px), and left by Esc or the
 one × (`.pf-leave`). `wellFrom` is what had the keyboard as it opened, and gets
 it back (`giveBack`): … when a key opened it, nothing when a press did, so Space
 plays. Arrange does the same (`palFrom`), and goes as a sheet comes up
@@ -2262,10 +2278,10 @@ from end to end is about 10 ms of crossfade and no click, with a key held too;
 and leaving an offer (a pass, another sound opened) clears B through the same
 fade. `perform_switch.spec.js` reads the page's own output for both.
 
-It stands at the well's foot. Where there is no well (a phone's keys up) or the
-stylesheet says so (`--switch` on the row: a phone on its side under 660 px
-wide), it stands in the row of buttons (`standSwitch`, a `ResizeObserver` on the
-well), in room the stylesheet keeps whether an offer is up or not, so an offer
+It stands under the two faces, in a band of its own (`--band`). Where the
+stylesheet says so (`--switch` on the row: a phone on its side with its keys up,
+or under 660 px wide), it stands in the row of buttons (`standSwitch`, a
+`ResizeObserver` on the well), in room the stylesheet keeps whether an offer is up or not, so an offer
 moves nothing.
 
 ## What a start asks for, and when

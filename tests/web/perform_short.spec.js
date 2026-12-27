@@ -13,8 +13,7 @@
 // - with the keys down, the well holds a face to look at, and with the pill
 //   gone too nothing scrolls.
 // On its side, the model view's words under the six controls stand clear of
-// each other, of the names and of the pads, whichever way each leans. A name as
-// long as Glass Pad is whole there.
+// each other, of the names and of the pads, whichever way each leans.
 // The same at 360 × 612 and 375 × 629, between those and 360 × 640, from which
 // PERFORM held upright stands still: nothing in it scrolls, the keys up or
 // down, the pill up or gone.
@@ -24,7 +23,7 @@
 // On its side with a notch (844 × 390 with 47 px of it a side, 852 × 393 with
 // 59, 874 × 330 with 62: Chromium's, by CDP) the same again, though the notch
 // leaves PERFORM's columns as narrow as a window 750 px wide does: the
-// controls' names apart, and Glass Pad's name whole.
+// controls' names apart.
 // And with the keys up on its side at 874 × 330, where the pill waits off the
 // screen, a step that changes is still a status a screen reader hears, and
 // its × takes no focus.
@@ -204,9 +203,13 @@ test.describe("360 × 640", () => {
     await open(page, app);
     const pill = page.locator("#guide");
     const keys = page.locator("#keys-toggle");
-    // Each part's px past its room, and whether a finger could scroll PERFORM
-    // (its column may where a home bar takes its 34 px: perform_row.spec.js).
-    const moves = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).filter((e) => e.scrollHeight - e.clientHeight > 1 || (e.id && getComputedStyle(e).overflowY !== "hidden")).map((e) => `${e.className}: ${e.scrollHeight} in ${e.clientHeight}`));
+    // Each part's px past its room, and whether PERFORM moves when scrolled.
+    const moves = () => page.evaluate(() => ["#view-perform", ".pf-right"].map((q) => document.querySelector(q)).filter((e) => {
+      e.scrollTop = 40;
+      const by = e.scrollTop;
+      e.scrollTop = 0;
+      return by > 0 || e.scrollHeight - e.clientHeight > 1;
+    }).map((e) => `${e.className}: ${e.scrollHeight} in ${e.clientHeight}`));
     const still = async (when) => {
       await expect.poll(moves, `what scrolls, ${when}`).toEqual([]);
       await expect.poll(() => page.evaluate(WRONG), when).toEqual([]);
@@ -255,7 +258,7 @@ test.describe("How it works in what a browser's bars leave", () => {
   });
 });
 
-/** The sound's name cut, and the controls' names closer than 4 px. */
+/** The controls' names closer than 4 px. */
 const NAMES_WRONG = () => {
   const text = (e) => {
     const range = document.createRange();
@@ -263,11 +266,7 @@ const NAMES_WRONG = () => {
     return range.getBoundingClientRect();
   };
   const names = [...document.querySelectorAll(".pf-deck .pf-k-name")].map((e) => ({ says: e.textContent, box: text(e) }));
-  const name = document.querySelector(".pf-name");
-  return [
-    ...(name.scrollWidth > name.clientWidth ? [`${name.textContent} is cut`] : []),
-    ...names.slice(1).filter((n, i) => n.box.top < names[i].box.bottom && n.box.left - names[i].box.right < 4).map((n) => `${n.says} is under 4 px from the name before it`),
-  ];
+  return names.slice(1).filter((n, i) => n.box.top < names[i].box.bottom && n.box.left - names[i].box.right < 4).map((n) => `${n.says} is under 4 px from the name before it`);
 };
 
 /** BRIGHT turned a step: the sound has moved, so Back and Keep are up. */

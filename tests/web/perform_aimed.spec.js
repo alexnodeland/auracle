@@ -1,20 +1,20 @@
-// A search control's offer is aimed the way the control was turned, and B
-// says how far it went (ADR-008).
+// A search control's offer is aimed the way the control was turned, and the
+// line over the dials says how far it went (ADR-008).
 //
 // Pinned in a real browser against the real engine, on Glass Pad, where Grit
 // is a search control in the seeded runs (nothing in it is rough to turn):
 //
 // - Turning Grit up past its notch and letting go asks the engine for an offer
-//   carrying the control and the way it was turned, says so ("growing a
-//   grittier offer"), and B counts while it grows.
-// - When it lands, B's strip says how far it moved that way, in the model's
-//   amber: "grittier by 0.8σ", or plainly "not grittier: …".
+//   carrying the control and the way it was turned, and says so ("a grittier
+//   offer is growing"); the main button says *Growing…* meanwhile.
+// - When it lands, the line over the dials says how far it moved that way, in
+//   the model's amber: "grittier by 0.8σ", or plainly "not grittier: …".
 // - The Offer button's offer is not aimed: its request carries no control,
-//   and its B strip says nothing about a direction.
+//   and that line says nothing.
 //
 // What it does not claim: that this particular offer did get grittier. The
 // engine's test (`an_aimed_offer_moves_the_way_it_was_turned`) and the census
-// (`make offer-census`) measure that over seeds; here the strip must say
+// (`make offer-census`) measure that over seeds; here the line must say
 // whichever is true.
 //
 // What PERFORM asks the engine for is read through the fixture's tap.
@@ -31,7 +31,7 @@ async function drag(page, loc, dy) {
   await page.mouse.up();
 }
 
-test("a search control's offer is aimed the way it was turned, and B says how far it went", async ({ page, app }) => {
+test("a search control's offer is aimed the way it was turned, and the line over the dials says how far it went", async ({ page, app }) => {
   test.setTimeout(100_000); // about 43 to 46 s on CI: an aimed offer and a plain one grown
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad", { wired: true });
@@ -53,12 +53,11 @@ test("a search control's offer is aimed the way it was turned, and B says how fa
   await expect.poll(async () => (await offers(turned)).some((p) => p.control === 4), { timeout: 5_000 }).toBe(true);
   const asked = (await offers(turned)).filter((p) => p.control != null);
   expect(asked).toEqual([{ control: 4, sign: 1, bg: false }]);
-  // B says what it is growing, and counts once it takes a while.
-  await expect(strip).toContainText(/growing a grittier offer…|grittier by|not grittier/, { timeout: 5_000 });
+  await expect(page.locator(".pf-main")).toHaveText(/^(Growing…|Take it)$/);
 
-  // Landed: B reports the move along Grit, in amber, in one of two sentences.
+  // Landed: the line reports the move along Grit, in amber, in one of two sentences.
   await expect(strip).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  const aim = strip.locator(".pf-offer-aim");
+  const aim = page.locator("#view-perform .pf-moves-w");
   await expect(aim).toHaveText(/^(grittier by \d+\.\dσ|not grittier: this walk found no way there\. Turn it again to try another)$/);
   const colour = await aim.evaluate((e) => getComputedStyle(e).color);
   const amber = await page.evaluate(() => {
@@ -74,11 +73,11 @@ test("a search control's offer is aimed the way it was turned, and B says how fa
   if (said.startsWith("grittier by")) expect(Number(said.match(/by (\d+\.\d)σ/)[1])).toBeGreaterThan(0);
 
   // N passes on it and asks undirected: no control on the
-  // request, no direction in B.
+  // request, no direction on the line.
   const pressed = await app.now();
   await page.keyboard.press("n");
   await expect(strip).toHaveClass(/\bready\b/, { timeout: OFFER_MS });
-  await expect(strip.locator(".pf-offer-aim")).toHaveCount(0);
+  await expect(aim).toHaveText("");
   const plain = await offers(pressed);
   expect(plain.every((p) => p.control == null && p.sign == null)).toBe(true);
 });

@@ -43,7 +43,7 @@ at Perform, or where you were last time, and a link that ends in a name
 5. On a touch screen, spread two fingers to zoom in and pinch to zoom out.
 
 As you move, the face of the sound you’re playing flies from where it was
-drawn to where it is drawn next: Perform’s well, the face at **OUT** in
+drawn to where it is drawn next: large on Perform, the face at **OUT** in
 Patch, its mark on Taste’s map, its ring on Learning’s, and the card in
 Evolve that holds it, if one does. Where it isn’t drawn, the face fades
 instead of flying. Played as it flies, the face keeps drawing what you

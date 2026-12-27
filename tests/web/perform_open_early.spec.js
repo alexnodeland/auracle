@@ -83,7 +83,7 @@ test("a Keep while a patch is still opening is refused and says why, and the pre
   await app.holdRequests();
   await page.evaluate(clickRow, "Acid Line");
   await app.level("perform");
-  await expect(page.locator(".pf-name")).toHaveText("Acid Line");
+  await expect(page.locator("#live-label")).toHaveText("Acid Line");
   // Keep is there once the sound has left home: a control
   // turned on the patch PERFORM already plays (its shipped wiring) moves it.
   const turned = page.locator('.pf-deck .pf-knob:not(.search):not(.pending):not(.half-hi)').first();
@@ -101,7 +101,6 @@ test("a Keep while a patch is still opening is refused and says why, and the pre
   // Another preset before the first has landed: the voices take it now.
   await page.evaluate(clickRow, "Glass Pad");
   await expect(page.locator("#live-label")).toHaveText("Glass Pad");
-  await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
   await app.releaseRequests();
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toHaveText(/^Glass Pad/, { timeout }), { ms: 60_000 });
   await app.engine((timeout) => expect(page.locator("#rack-meta")).not.toHaveText(/opening/, { timeout }), { ms: 60_000 });
@@ -109,7 +108,6 @@ test("a Keep while a patch is still opening is refused and says why, and the pre
   await app.quiet();
   await expect(page.locator("#rack-subject")).toHaveText(/^Glass Pad/);
   await expect(page.locator("#live-label")).toHaveText("Glass Pad");
-  await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
   // Now it has landed, Keep is Keep: the pad lights when it is made. (Its
   // toast can queue behind the open's own news, so the pad is what is read.)
   // A control turned on Glass Pad moves it, and Keep is there again.
@@ -150,7 +148,5 @@ test("an open that cannot complete puts the voices back on the rack", async ({ p
   });
   await expect.poll(same, { timeout: 10_000 }).toBe("same");
   await app.level("perform");
-  await expect.poll(() => page.evaluate(() =>
-    document.querySelector(".pf-name").textContent === document.getElementById("live-label").textContent ? "same" : "differ"), { timeout: 10_000 }).toBe("same");
-  await expect(page.locator(".pf-name")).not.toHaveText("Acid Line");
+  await expect(page.locator("#live-label")).not.toHaveText("Acid Line");
 });

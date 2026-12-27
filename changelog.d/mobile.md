@@ -13,8 +13,8 @@
   from the left, or on a phone from the bottom with a handle
   to pull it down. A sound chosen in it opens and the sheet goes; a tap beside
   it or <kbd>Esc</kbd> puts it away too.
-- **Each place is one column on a phone, and scrolls.** Perform's sound and
-  well come first, then its controls and pads; Evolve's cards keep
+- **Each place is one column on a phone, and scrolls.** Perform's sound
+  comes first, then its controls and pads; Evolve's cards keep
   **PLAY** and **PICK** under each name; Patch's head stacks over the well;
   nothing scrolls sideways. On a phone on its side the places and the keys'
   button are on the line at the top.
@@ -28,8 +28,7 @@
 - **The amber controls no longer each say *turn to ask for it*.** A search
   control (amber, a dashed ring: this patch’s knobs can’t make that change)
   carried the same line under it as every other one, and on a phone the deck
-  was mostly that line. Its ring marks it, and the line over the controls
-  says *turn an amber one to ask for it* once, while one is on the panel.
+  was mostly that line. Its ring marks it, and *ask for it* under it.
   Turned, it still says what letting go will ask for (*let go to ask for
   rough*) (`perform_truth.spec.js`).
 

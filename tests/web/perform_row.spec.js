@@ -38,12 +38,6 @@ const ROW = () => Object.fromEntries([...document.querySelectorAll("#view-perfor
   b.style.width = set;
   return [b.textContent, over.length ? `under ${over[0]?.className || over[0]?.id || "the screen's edge"}` : asks > right - left ? `${asks} px of words and key in ${right - left}` : "whole"];
 }));
-/** How far the well's words run past its foot, in px. */
-const PAST = () => {
-  const words = document.createRange(), well = document.querySelector(".pf-well");
-  words.selectNodeContents(document.querySelector(".pf-offer-body"));
-  return well.checkVisibility() ? Math.max(0, Math.round(words.getBoundingClientRect().bottom - well.getBoundingClientRect().bottom)) : 0;
-};
 /** Where the main button stands. */
 const mainAt = (page) => page.locator(".pf-main").boundingBox();
 const whole = (...names) => Object.fromEntries(names.map((n) => [n, "whole"]));
@@ -122,9 +116,7 @@ for (const { what, use, phone, all, places } of GROUPS) {
         await stand(page, [1280, 789, "there"]);
         await turn(page);
         await page.locator("[data-pad=offer]").click();
-        await holds(page, places, at, "an offer growing", ["Back", "Keep", "Growing…"], async () => {
-          await expect.poll(() => page.evaluate(PAST), "the well's words, past its foot").toBe(0);
-        });
+        await holds(page, places, at, "an offer growing", ["Back", "Keep", "Growing…"]);
         await answerOffers(app);
         await expect(page.locator(".pf-main")).toHaveText("Take it");
         // ⇧⌘Z has nothing to redo here, and says so over whatever is up.
@@ -218,7 +210,7 @@ test("Enter held down on the main button asks for one offer and takes none", asy
   await page.keyboard.up("Enter");
   await app.quiet();
   await expect(main, "nothing taken").toHaveText("Take it");
-  await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
+  await expect(page.locator("#live-label")).toHaveText("Glass Pad");
   // A press of its own takes it.
   await (await mainOf(page, "Take it")).press("Enter");
   await expect(main).toHaveText("Offer");
@@ -228,8 +220,9 @@ test("a button that goes from under the keyboard leaves it on the row, where Ent
   await boot(page, app);
   const main = page.locator(".pf-main");
   await turn(page);
-  // On a short phone with the pill up, whose screen scrolls: it stays put.
-  await stand(page, [320, 501, "down"]);
+  // On the shortest phone with its keys up, whose screen scrolls: it stays put.
+  await stand(page, [320, 501, "there"]);
+  await page.locator("#keys-toggle").click();
   const scrolled = () => page.evaluate(() => { const v = document.querySelector("#view-perform"); return [v.scrollTop, v.scrollHeight > v.clientHeight]; });
   const on = (q) => page.locator(q).evaluate((b) => b.focus({ preventScroll: true }));
   await on(".pf-back");
@@ -321,7 +314,7 @@ test("⌘Z takes back a pass or a counted take before it goes back", async ({ pa
   await undo();
   await expect(toasts).not.toContainText("That counts as a pick");
   await expect(toasts).not.toContainText("Nothing to go back to");
-  await expect(page.locator(".pf-name"), "the taken sound in hand").toContainText("taken offer");
+  await expect(page.locator("#live-label"), "the taken sound in hand").toContainText("taken offer");
   await undo();
   await app.toast("Nothing to go back to: this sound is home.");
 });

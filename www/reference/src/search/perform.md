@@ -823,7 +823,7 @@ alternative (grow several undirected offers and keep the one that moved most)
 would have done.
 
 The reply carries `moved` $= \hat e^\top\big(z(\text{offer}) - z(\text{home})\big)$
-(`Engine::moved_along`), and the words under the offer say $s \cdot$ `moved` in amber:
+(`Engine::moved_along`), and the line over the dials says $s \cdot$ `moved` in amber:
 *grittier by 1.8σ*. Below half of `REACH_FLOOR` (`AIM_SAID`, in `perform.js`:
 the line a verified half must clear to be said to turn that way), it says the
 walk did not get there, *not grittier: this walk found no way there*, and

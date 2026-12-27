@@ -46,8 +46,8 @@ test("a patch measured once is playable at once, even after a reload", { tag: "@
     const ms = await app.engine(() =>
       page.evaluate(async ([name, go]) => {
         const live = () =>
-          document.querySelector(".pf-name")?.textContent === name &&
-          /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+          document.querySelector("#live-label")?.textContent === name &&
+          /controls reach/.test(document.querySelector(".pf-said")?.textContent || "") &&
           ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"));
         const t0 = performance.now();
         document.querySelector(go).click();
@@ -130,8 +130,8 @@ test("a preset opened before plays at once after a reload, however busy the engi
     document.querySelector(go).click();
     const live = () =>
       document.getElementById("live-label")?.textContent === "Acid Line" &&
-      document.querySelector(".pf-name")?.textContent === "Acid Line" &&
-      /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+      document.querySelector("#live-label")?.textContent === "Acid Line" &&
+      /controls reach/.test(document.querySelector(".pf-said")?.textContent || "") &&
       ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"));
     while (!live() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 2));
     return { ms: performance.now() - t0, live: live() };
@@ -146,8 +146,8 @@ test("a preset opened before plays at once after a reload, however busy the engi
   await app.engine((timeout) => expect(page.locator("#rack-subject")).toHaveText(/^Acid Line/, { timeout }), { ms: 60_000 });
   await app.engine((timeout) => expect(page.locator("#rack-meta")).not.toHaveText(/opening/, { timeout }), { ms: 60_000 });
   await app.level("perform");
-  await expect(page.locator(".pf-name")).toHaveText("Acid Line");
-  await app.engine((timeout) => expect(page.locator(".pf-status")).toHaveText(/controls reach/, { timeout }), { ms: 30_000 });
+  await expect(page.locator("#live-label")).toHaveText("Acid Line");
+  await app.engine((timeout) => expect(page.locator(".pf-said")).toHaveText(/controls reach/, { timeout }), { ms: 30_000 });
 });
 
 // Both of the page's own memories (a preset's tree and makeup, and PERFORM's
@@ -175,8 +175,8 @@ test("a preset opened, or a patch measured, just before a reload is remembered a
         const live = () =>
           document.getElementById("live-label")?.textContent === name &&
           (!perform ||
-            (document.querySelector(".pf-name")?.textContent === name &&
-              /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+            (document.querySelector("#live-label")?.textContent === name &&
+              /controls reach/.test(document.querySelector(".pf-said")?.textContent || "") &&
               ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"))));
         while (!live() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 2));
         return { ms: Math.round(performance.now() - t0), live: live() };
@@ -208,12 +208,12 @@ test("a preset opened, or a patch measured, just before a reload is remembered a
 
   // 2. A patch measured, then a reload at once.
   await app.level("perform");
-  await expect(page.locator(".pf-name")).toHaveText("Acid Line");
+  await expect(page.locator("#live-label")).toHaveText("Acid Line");
   await app.engine(
     (timeout) =>
       page.waitForFunction(
         () =>
-          /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+          /controls reach/.test(document.querySelector(".pf-said")?.textContent || "") &&
           ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired")),
         null,
         { timeout, polling: 10 },
@@ -271,7 +271,7 @@ test("an offer grown ahead lands the moment Offer is pressed", { tag: "@slow" },
 // A kept wiring holds φ (`z`), and a new DSP or featurizer measures the same
 // patch differently: after an update that moved the render namespace (quiver
 // 0.4.0 did), a wiring from the player's cache is still played at once, but
-// the status line says *re-checking* until it is measured again and replaced,
+// it is measured again behind the dials (`data-checking`) and replaced,
 // never trusted as current. The entry seeded here is stamped the way builds
 // before the namespace joined the tag stamped one: a bare observation count,
 // which no stamp today matches.
@@ -294,8 +294,8 @@ test("a kept wiring from another build's DSP plays at once and is re-measured", 
   const shown = await app.now();
   const { ms, live } = await page.evaluate(async ([limit, go]) => {
     const live = () =>
-      document.querySelector(".pf-name")?.textContent === "Acid Line" &&
-      /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+      document.querySelector("#live-label")?.textContent === "Acid Line" &&
+      /controls reach/.test(document.querySelector(".pf-said")?.textContent || "") &&
       ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector(`.pf-knob[data-i="${i}"]`)?.classList.contains("unwired"));
     const t0 = performance.now();
     document.querySelector(go).click();
@@ -309,12 +309,12 @@ test("a kept wiring from another build's DSP plays at once and is re-measured", 
   // The re-measurement is engine work (about thirty renders, in the
   // background): two waits on it below, bounded by the budget.
   const RECHECK_MS = await app.offerBudget({ waits: 2 });
-  // …and the player is told it is being measured again, under this build,
-  // until the new measurement lands.
-  const status = page.locator(".pf-status");
-  await app.engine((timeout) => expect(status, "the status line says the wiring is re-checked").toHaveText(/re-checking/, { timeout }), { ms: 60_000 });
-  await expect(status, "the re-check lands").not.toHaveText(/re-checking/, { timeout: RECHECK_MS });
-  await expect(status).toHaveText(/controls reach/);
+  // …and it is being measured again, under this build, until the new
+  // measurement lands.
+  const checking = page.locator("#view-perform[data-checking]");
+  await app.engine((timeout) => expect(checking, "the wiring is re-checked").toHaveCount(1, { timeout }), { ms: 60_000 });
+  await expect(checking, "the re-check lands").toHaveCount(0, { timeout: RECHECK_MS });
+  await expect(page.locator(".pf-said")).toHaveText(/controls reach/);
   // Secondary, internal: the measurement was asked of the engine, and the
   // re-measured wiring replaced the old one, stamped with a standardizer's
   // fingerprint (the status's `std_rev` when it was asked for: during the

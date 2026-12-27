@@ -57,14 +57,14 @@ const livePeakDb = (page) =>
 async function wirePerform(app, name) {
   const { page } = app;
   await goLevel(page, "perform");
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText(name, { timeout }), { ms: 30_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText(name, { timeout }), { ms: 30_000 });
   await app.engine((timeout) => page.waitForFunction(
-    () => /controls reach/.test(document.querySelector(".pf-status")?.textContent || ""),
+    () => /controls reach/.test(document.querySelector(".pf-said")?.textContent || ""),
     null,
     { timeout },
   ), { ms: 90_000 });
   await app.answered({ types: ["perform_wire"] });
-  await app.engine((timeout) => expect(page.locator(".pf-status")).not.toContainText(/re-checking|listening/, { timeout }), { ms: 30_000 });
+  await app.measured();
 }
 
 /** A rack knob's centre on screen, and what it says. */

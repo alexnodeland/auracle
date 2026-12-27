@@ -30,15 +30,13 @@ async function poolInHand(page, app) {
   });
 }
 
-// In the page: watch `#live-label` and `.pf-name` and keep every text they
-// show that is not `want` (`window.__strayed`).
+// In the page: watch the name of the sound in hand and keep every text it
+// shows that is not `want` (`window.__strayed`).
 const WATCH_KEYS = (want) => `(() => {
   window.__strayed = [];
   const look = () => {
-    for (const sel of ["#live-label", ".pf-name"]) {
-      const t = document.querySelector(sel)?.textContent;
-      if (t && t !== ${JSON.stringify(want)}) window.__strayed.push(sel + ": " + t);
-    }
+    const t = document.getElementById("live-label").textContent;
+    if (t && t !== ${JSON.stringify(want)}) window.__strayed.push(t);
   };
   new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true });
 })()`;
@@ -52,8 +50,8 @@ test("asking again for the sound in hand while another opens puts the keys back 
   const away = await page.evaluate(`(() => { ${row(other.id)}; return document.getElementById("live-label").textContent; })()`);
   expect(away, "the keys take the sound clicked, in its click's task").toBe(other.name);
   // Back to the sound on the bench: read in the click's own task.
-  const back = await page.evaluate(`(() => { ${row(subject)}; return [document.getElementById("live-label").textContent, document.querySelector(".pf-name")?.textContent]; })()`);
-  expect(back, "the keys and PERFORM are back on the sound in hand, in the click's task").toEqual([here.name, here.name]);
+  const back = await page.evaluate(`(() => { ${row(subject)}; return document.getElementById("live-label").textContent; })()`);
+  expect(back, "the keys are back on the sound in hand, in the click's task").toBe(here.name);
   // The engine catches up: the abandoned open's bench lands first, then the
   // one asked for. The keys never leave the sound in hand.
   await page.evaluate(WATCH_KEYS(here.name));

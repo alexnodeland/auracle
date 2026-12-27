@@ -200,6 +200,7 @@ test("the second tap of a double tap is taken whole, there and in time, and noth
   assert.deepEqual(past(210), TAP, "a third is a press of its own");
   assert.deepEqual(again(() => assert.deepEqual(past(0, 0, ["click"]), ["click"], "a key's click")), [], "which does not end it");
   assert.deepEqual(again(() => assert.deepEqual(past(260), TAP, "one elsewhere")), TAP, "which ends it");
+  assert.deepEqual(again(() => s.send("input", {})), TAP, "something typed between them ends it too");
   eatSecondTap(200, 50, s.win);
   assert.deepEqual(past(210, 2, ["pointerup", "click"]), [], "the rest of one that came down before the first was answered");
   past(260);

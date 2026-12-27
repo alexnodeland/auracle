@@ -6,11 +6,8 @@
   across when you have placed eight controls, and all in one row on a phone
   on its side with the keys up. The buttons have the row
   under them to themselves. On a tablet on its side every dial is in sight
-  at once, where reaching **WANDER** took a scroll, and the sound's face has
-  more room on a phone from 780 pixels tall. On most phones
-  held upright the dials are larger; they are a little smaller on a desk (76
-  pixels across, from 84) and on a phone on its side with a browser's bars
-  showing (34, from 44) (`perform_deck.spec.js`, #806).
+  at once, where reaching **WANDER** took a scroll. They are a little smaller on
+  a desk (76 pixels across, from 84) (`perform_deck.spec.js`, #806).
 - **Under each dial is one plain word or two.** There were up to three lines:
   a control's two ends, the knobs it turns, and what state it was in. Now it
   says what turning it does: *dark · bright*, or *toward bloom* when it turns
@@ -23,10 +20,7 @@
   names them (*mod depth · lfo rate*), with *vel* after them when how hard
   you play moves them too. Hold **WANDER** and it says what Wander is doing
   (*drift · next in 9 s*). With two dials held, it is about the last one you
-  took. Its room is always there, so nothing moves under your hand. The
-  smallest phones have no room for it: there the knobs are in **How it
-  works**, and a finger held on a dial opens its figure, which says what it
-  turns.
+  took. Its room is always there, so nothing moves under your hand.
 
 ### Fixed: Perform's controls name their knobs in words, and a drag draws no focus ring
 

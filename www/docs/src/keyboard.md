@@ -41,7 +41,7 @@ with <kbd>Tab</kbd>, <kbd>←</kbd> and <kbd>→</kbd> walk it, and <kbd>Home</k
 and <kbd>End</kbd> go to its ends.
 
 A move carries the face of the sound you’re playing from where it was
-drawn to where it is drawn next: Perform’s well, the face at **OUT** in
+drawn to where it is drawn next: large on Perform, the face at **OUT** in
 Patch, its mark on Taste’s map, its ring on Learning’s, and the card in
 Evolve that holds it, if one does. Where it isn’t drawn (an edited
 sound has no mark on the map), the face fades instead of flying, and while

@@ -19,7 +19,7 @@
 //   N's pass is (`perform_record`, took false) after its window, and its
 //   UNDO brings B back.
 const { test, expect, PERFORM_SEED, more } = require("./fixtures");
-const { hearOffer } = require("./offer_page");
+const { blendOf, hearOffer } = require("./offer_page");
 
 /** A control that turns up on this patch, focused. */
 async function turnUp(page, presses = 8) {
@@ -54,13 +54,13 @@ for (const [width, height] of [[1000, 760], [1280, 800], [1440, 900]]) {
         };
         // The dials, then the row's pads that show.
         const pads = [...document.querySelectorAll(".pf-deck > .pf-knob, .pf-pads [data-pad]")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getAttribute("aria-label") || e.textContent.trim());
-        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name, .pf-cap")]
+        const cut = [...document.querySelectorAll(".pf-pads [data-pad], .pf-pads .pf-k-name")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent.trim());
-        return { left: r(".pf-left"), right: r(".pf-right"), well: r(".pf-well"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut };
+        return { well: r(".pf-well"), right: r(".pf-right"), deck: r(".pf-deck"), pads: r(".pf-pads"), keybar: r(".keybar"), order: pads, cut };
       });
       // Two columns: the sound on the left, what you turn on the right.
-      expect(box.right.left, "the panel is right of the sound").toBeGreaterThanOrEqual(box.left.right - 1);
+      expect(box.right.left, "the panel is right of the sound").toBeGreaterThanOrEqual(box.well.right - 1);
       expect(box.well.width).toBeGreaterThan(200);
       expect(box.well.height).toBeGreaterThan(200);
       expect(box.deck.left).toBeGreaterThanOrEqual(box.right.left - 1);
@@ -150,13 +150,13 @@ test("the switch shows only while there is an offer, and Pass passes on it witho
   await app.boot({ seed: PERFORM_SEED, random: PERFORM_SEED });
   await app.openOnPerform("Glass Pad");
   const OFFER_MS = await app.offerBudget({ waits: 2 });
-  const slot = page.locator(".pf-blend-slot");
+  const blend = blendOf(page);
   const pass = page.locator("[data-pad=pass]");
-  await expect(slot).toBeHidden();
+  await expect(blend).toBeHidden();
   await expect(pass).toBeDisabled();
   // An offer: the switch under the two faces, and Pass there.
   await grow(page, OFFER_MS);
-  await expect(slot).toBeVisible();
+  await expect(blend).toBeVisible();
   await expect(page.locator(".pf-well")).toHaveClass(/\boffered\b/);
   await expect(pass).toBeEnabled();
   // Heard (a note sounding, over a second at Offer), then passed.
@@ -166,7 +166,7 @@ test("the switch shows only while there is an offer, and Pass passes on it witho
   const before = await asked(app);
   await pass.click();
   await expect(page.locator(".pf-offer")).not.toHaveClass(/\bready\b/);
-  await expect(slot).toBeHidden();
+  await expect(blend).toBeHidden();
   await expect(page.locator("#toasts")).toContainText("Passed on the offer. That counts as a pick.");
   // No offer was asked for: a pass, not another offer (one is asked in the
   // press itself, so none by now is none).
@@ -175,7 +175,7 @@ test("the switch shows only while there is an offer, and Pass passes on it witho
   // UNDO brings B back, heard as it was, and nothing is recorded.
   await page.locator("#toasts .toast-undo", { hasText: "undo" }).last().click();
   await expect(page.locator(".pf-offer")).toHaveClass(/\bready\b/);
-  await expect(slot).toBeVisible();
+  await expect(blend).toBeVisible();
   // Passed again, and left: after its window it is recorded as N's pass
   // is, a pick for what you had.
   await pass.click();

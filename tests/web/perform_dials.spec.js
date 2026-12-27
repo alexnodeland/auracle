@@ -117,7 +117,7 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     window.__named = [];
     const was = new Map();
     const read = () => {
-      const name = document.querySelector(".pf-name")?.textContent || "";
+      const name = document.querySelector("#live-label")?.textContent || "";
       for (const k of document.querySelectorAll(".pf-knob[data-index]")) {
         const i = k.dataset.i;
         const t = [...k.title.split("\n")[0].matchAll(/(?:raises|lowers) (.+?)(?=, (?:raises|lowers) | as you turn)/g)].map((m) => m[1]);
@@ -152,7 +152,7 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     await bankTab(page, "presets");
     await page.locator(".bank-item", { hasText: name }).first().click();
     await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 90_000 });
-    await expect(page.locator(".pf-name")).toHaveText(name);
+    await expect(page.locator("#live-label")).toHaveText(name);
     // The bench's rack has landed, and the frame after it painted.
     await frames();
     await oneEach(name);
@@ -173,7 +173,7 @@ test("a control's tooltip names its knobs in the rack's words from the moment a 
     await app.stall("perform_wire");
     await page.locator(`#bank-list .bank-item[data-id="${id}"]`).click();
     await app.engine((timeout) => expect(page.locator("#rack-subject")).toContainText(name, { timeout }), { ms: 90_000 });
-    await expect(page.locator(".pf-name")).toHaveText(name);
+    await expect(page.locator("#live-label")).toHaveText(name);
     await frames();
     await oneEach(name);
     // The control chosen for it named its first knob's module from the
@@ -221,7 +221,7 @@ test("two modules of one kind are numbered everywhere a knob is named: a control
   // The hood's rows, as before.
   await expect(page.locator(".pf-hood-name", { hasText: /^lfo 1 rate$/ })).toHaveCount(1);
   await expect(page.locator(".pf-hood-name", { hasText: /^lfo 2 rate$/ })).toHaveCount(1);
-  // B's line says what an offer changed in the same words: an offer that
+  // B says what an offer changed in the same words: an offer that
   // moved the second LFO's rate (its diff rewritten to say so, as the engine
   // grows what it grows) reads *lfo 2 rate …*, where it read *lfo rate …*.
   await app.amend({ type: "perform_offered" }, { "offer.diff": [{ addr: "node/m/1#rate", before: "0.58", after: "0.71" }] });
@@ -309,7 +309,7 @@ test("B held and TAKE pressed while an offer grows say it is growing until it la
   await app.openOnPerform("Glass Pad");
   await page.keyboard.press("n");
   const b = page.locator(".pf-offer");
-  await expect(b).toContainText("growing an offer…");
+  await expect(page.locator(".pf-main")).toHaveText("Growing…");
   const t0 = await app.toastMark();
   // B held, then TAKE (by its key: there is no button for it yet).
   await page.keyboard.down("b");
@@ -338,6 +338,6 @@ test("B held and TAKE pressed while an offer grows say it is growing until it la
   await page.keyboard.up("b");
   await expect.poll(lastMix, { message: "let go, it is back at Yours" }).toBe(0);
   // TAKE pressed while it grew took nothing: B is still in B.
-  await expect(page.locator(".pf-name")).toHaveText("Glass Pad");
+  await expect(page.locator("#live-label")).toHaveText("Glass Pad");
   await expect(b).toHaveClass(/\bready\b/);
 });

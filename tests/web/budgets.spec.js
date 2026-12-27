@@ -64,11 +64,11 @@ const until = (cond, limit = 60_000) => `(async () => {
 // Named: PERFORM names the patch as the one under the keys. Live: and its
 // six controls are wired. `window.__named` records when it was first named.
 const LIVE = `() => {
-  const n = document.querySelector(".pf-name");
-  const named = n && n.textContent === window.__want && !n.classList.contains("pending");
+  const said = document.querySelector(".pf-said")?.textContent || "";
+  const named = document.querySelector("#live-label")?.textContent === window.__want && !/^opening/.test(said);
   if (named && window.__named == null) window.__named = performance.now();
   return named &&
-    /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
+    /controls reach/.test(said) &&
     ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector('.pf-knob[data-i="' + i + '"]')?.classList.contains("unwired"));
 }`;
 
@@ -78,15 +78,12 @@ const LIVE = `() => {
 // end of the task that made the change).
 const WATCH_NAMING = `(() => {
   window.__liveAtName = null;
-  const live = () => {
-    const n = document.querySelector(".pf-name");
-    return !!n && n.textContent === window.__want && !n.classList.contains("pending") &&
-      /controls reach/.test(document.querySelector(".pf-status")?.textContent || "") &&
-      ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector('.pf-knob[data-i="' + i + '"]')?.classList.contains("unwired"));
-  };
+  const said = () => document.querySelector(".pf-said")?.textContent || "";
+  const named = () => document.querySelector("#live-label")?.textContent === window.__want && !/^opening/.test(said());
+  const live = () => named() && /controls reach/.test(said()) &&
+    ![0, 1, 2, 3, 4, 5].some((i) => document.querySelector('.pf-knob[data-i="' + i + '"]')?.classList.contains("unwired"));
   const mo = new MutationObserver(() => {
-    const n = document.querySelector(".pf-name");
-    if (!n || n.textContent !== window.__want || n.classList.contains("pending")) return;
+    if (!named()) return;
     window.__liveAtName = live();
     mo.disconnect();
   });
@@ -102,7 +99,7 @@ test("the app marks boot, the veil, first sound, a full pool, PERFORM wired and 
   await page.keyboard.up("a");
   await bankTab(page, "presets");
   await page.locator(".bank-item", { hasText: "Glass Pad" }).first().click();
-  await app.engine((timeout) => expect(page.locator(".pf-name")).toHaveText("Glass Pad", { timeout }), { ms: 60_000 });
+  await app.engine((timeout) => expect(page.locator("#live-label")).toHaveText("Glass Pad", { timeout }), { ms: 60_000 });
   // The pool full is the engine's to reach: an engine wait.
   await app.engine((timeout) => expect.poll(async () => (await page.evaluate(() => window.__aur.marks())).map((m) => m.name), { timeout })
     .toEqual(expect.arrayContaining(["boot-start", "veil-down", "first-sound", "pool-full", "perform-wired", "patch-opened"])), { ms: 200_000 });

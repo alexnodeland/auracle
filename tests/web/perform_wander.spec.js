@@ -13,7 +13,7 @@
 // word under Wander is its zone, or *frozen*, and a thin arc in its ring counts
 // down to the next move; what it is doing ("drift · next in 9 s", "paused
 // 3 s") is its value's words for a screen reader and the last line of its
-// tooltip; the status line keeps to the patch.
+// tooltip; what PERFORM says to a screen reader keeps to the sound.
 //
 // PERFORM's requests to the engine are read through the fixture's tap.
 const { test, expect, PERFORM_SEED, more } = require("./fixtures");
@@ -29,7 +29,8 @@ test("Wander answers a second and a half after it is let go, and says what it is
     expect(await wander.evaluate((e) => e.title.split("\n").includes(e.getAttribute("aria-valuetext"))), "its tooltip says the same").toBe(true);
   };
   await page.evaluate(() => {
-    const s = document.querySelector(".pf-status");
+    // What PERFORM says of the sound, to a screen reader.
+    const s = document.querySelector(".pf-said");
     window.__statuses = [s.textContent];
     new MutationObserver(() => window.__statuses.push(s.textContent)).observe(s, { childList: true, characterData: true, subtree: true });
     const w = document.querySelector('.pf-knob[data-i="7"]'), says = () => [performance.now(), w.getAttribute("aria-valuetext"), w.querySelector(".pf-k-sub").textContent];
@@ -89,7 +90,7 @@ test("Wander answers a second and a half after it is let go, and says what it is
   await wander.click();
 
   const statuses = await page.evaluate(() => window.__statuses);
-  expect(statuses.filter((t) => /wander|paused|drifting|gliding|walking/.test(t)), "the status line keeps to the patch").toEqual([]);
+  expect(statuses.filter((t) => /wander|paused|drifting|gliding|walking/.test(t)), "what it says keeps to the sound").toEqual([]);
   const said = await page.evaluate(() => window.__wander);
   const whileTurned = said.filter(([t]) => t >= grabbed && t <= released).map(([, w]) => w);
   expect(whileTurned.filter((w) => /paused/.test(w)), "turning Wander is not a touch").toEqual([]);
