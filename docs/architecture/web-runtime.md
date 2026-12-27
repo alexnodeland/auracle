@@ -2192,7 +2192,11 @@ frame (`paintHoodSoon`), and its rows stay where they are as another control's
 words come up: every placed control's are there, all but one's unseen, so the
 room is the longest's (`.pf-how-stack`). What an offer brings over them, or takes
 away, the scroll moves by, with room at the pane's foot where it holds too
-little to scroll (`scrollTo`). A hood row's
+little to scroll (`scrollTo`). It stands in the drawing's place, which is unseen
+meanwhile (`opacity: 0`, so a screen reader still has the offer there). The first
+row, *On offer* or the controls' names, is on a line with the × and stays at the
+top while the rest scrolls under it (`.pf-how-head`, sticky, one for each half);
+names past its room scroll sideways, the chosen one brought whole into it. A hood row's
 value is out of the layout (`contain: size layout`) over the longest text its
 knob can show, drawn unseen in the same cell (`data-room`, from main's
 `knobRoom`, words.js `longestOf`): so a value changing length under a turning

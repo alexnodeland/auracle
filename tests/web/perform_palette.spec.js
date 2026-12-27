@@ -346,6 +346,15 @@ test("How it works lists every placed control, and explains the one last touched
   await expect(open).toHaveText("Snap");
   await expect(listens, "what Snap listens to").not.toHaveText(round);
   await expect(tabs.filter({ hasText: "Snap" })).toHaveAttribute("aria-pressed", "true");
+  // On a phone eight names are more than its row holds: the one chosen is
+  // brought into it, whole.
+  await page.setViewportSize({ width: 375, height: 700 });
+  for (const name of ["Lo-fi", "Bright"]) {
+    await page.getByRole("slider", { name, exact: true }).focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(open).toHaveText(name);
+    await expect(open).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("a row's mark never moves its name: every name starts at the same x", { tag: "@slow" }, async ({ page, app }) => {

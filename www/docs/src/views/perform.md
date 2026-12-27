@@ -93,8 +93,8 @@ it, for the pad is given room to play in.
   [your sound and the offer](#your-sound-and-the-offer)), and each face answers
   what you hear of its own sound; a click on the offer’s face plays nothing, since
   an offer is heard with the switch or by holding <kbd>B</kbd>. [The XY
-  pad](#the-xy-pad) and [How it works](#how-it-works) open over it, each with
-  **×** in the top left corner.
+  pad](#the-xy-pad) opens over it and [How it works](#how-it-works) in its place,
+  each with **×** in the top right corner.
 - **The line over the dials**, empty until there is something to say. While you
   hold a dial (by finger, mouse, arrow keys or MIDI) it names the knobs that
   dial moves, the one it moves most first, or one and how many more where they
@@ -143,7 +143,7 @@ has five more rows, between **Find or do anything** and **The model view**:
 | **Share** | Opens **Download a picture** on *the sound’s card*: its face, its name and its patch in one picture |
 | **XY pad** | Puts [two controls under one finger](#the-xy-pad), over the drawing |
 | **Arrange your controls** | Opens [the palette](#the-palette), and [what velocity plays](#what-velocity-plays) |
-| **How it works** | Says what an offer changed, while there is one, and what each control does to this sound, with [the knobs under the hood](#under-the-hood), over the drawing |
+| **How it works** | Says what an offer changed, while there is one, and what each control does to this sound, with [the knobs under the hood](#under-the-hood), in the drawing’s place |
 | **Stage mode** | Puts the sound on [the whole screen](#stage-mode) (<kbd>⇧F</kbd>) |
 
 Each opens what it names and never closes it: **×** or <kbd>Esc</kbd> does.
@@ -592,9 +592,10 @@ turning a control doesn’t redraw it.
 ## How it works
 
 To see what one control does to this sound, [ask it](#ask-what-it-does).
-**How it works**, in **⋯**, opens over the dimmed face, on the
-control you last touched, with every control on the panel a tap away; the
-controls stay in reach beside it, and turning one brings its words up.
+**How it works**, in **⋯**, opens in the face’s place, on the
+control you last touched, with every control on the panel a tap away in its top
+row (slide the row sideways for more than fit). The controls stay in reach
+beside it, and turning one brings its words up.
 **×** or <kbd>Esc</kbd> puts the face back.
 
 While there is an offer, it starts with **On offer**: what the walk changed, a
@@ -626,8 +627,9 @@ Click one to open its module in [Patch](./play.md), pulsing where it is. On a
 sound whose controls turn none of its knobs, it says so: *None of the controls
 turns a knob on this sound.*
 
-It all scrolls as one, and the knobs stay where they are as you go from control
-to control, however long the words above them.
+It all scrolls as one under the controls’ names, which stay at the top, and the
+knobs stay where they are as you go from control to control, however long the
+words above them.
 
 ## Opening the circuit
 

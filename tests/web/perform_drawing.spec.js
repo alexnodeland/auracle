@@ -338,6 +338,25 @@ test.describe("an offer, and its words", () => {
     await expect(line(page)).toHaveText("");
   });
 
+  /** What is out of place in How it works: its first row and the × on one line,
+   *  everything in it from one left edge, the controls' names on one line clear
+   *  of the ×, no drawing behind it, and the switch under it, a gap away. */
+  const HOW_LAID = () => {
+    const q = (s) => document.querySelector(`#view-perform ${s}`), box = (e) => e.getBoundingClientRect(), wrong = [];
+    const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    const middle = (r) => (r.top + r.bottom) / 2;
+    const [pane, close, tabs] = [q(".pf-why-body"), q(".pf-leave"), [...document.querySelectorAll("#view-perform .pf-how-tab")]];
+    const firsts = [".pf-how-head", ".pf-how-changes span", ".pf-how-tab", ".pf-how-hear", ".pf-how-here", ".pf-hood-h", ".pf-hood-name"].map((s) => [s, words(q(s)).left]);
+    if (Math.abs(middle(words(q(".pf-how-head"))) - middle(box(close))) > 1.5) wrong.push("the first row and the × are on two lines");
+    for (const [s, left] of firsts) if (Math.abs(left - firsts[1][1]) > 1.5) wrong.push(`${s} starts ${(left - firsts[1][1]).toFixed(1)} px in`);
+    if (new Set(tabs.map((t) => Math.round(box(t).top))).size > 1) wrong.push("the names take two lines");
+    if (words(tabs.at(-1)).right > box(close).left) wrong.push("the last name is under the ×");
+    if (getComputedStyle(q(".pf-faces")).opacity !== "0") wrong.push("the drawing shows through");
+    const gap = box(q(".blend")).top - box(pane).bottom;
+    if (gap < 7 || gap > 9) wrong.push(`${gap.toFixed(1)} px over the switch`);
+    return wrong;
+  };
+
   test("How it works says first what an offer changed, and one that lands or goes while it is read moves none of it", async ({ page, app }) => {
     await boot(page, app);
     const how = page.locator(".pf-why-body"), offer = how.locator(".pf-how-offer"), tab = how.getByRole("button", { name: "Bright" });
@@ -346,7 +365,7 @@ test.describe("an offer, and its words", () => {
       await page.setViewportSize({ width, height });
       await more(page, "How it works");
       const here = `${width} × ${height}`;
-      await expect(offer.locator(".pf-hood-h"), here).toHaveText("On offer");
+      await expect(offer.locator(".pf-how-head"), here).toHaveText("On offer");
       await expect(offer.locator("li"), here).toHaveText([/rate \S.* → \S/, /attack \S.* → \S/, /decay \S.* → \S/, /cutoff \S.* → \S/i, /resonance \S.* → \S/i]); // all five, a row each
       await expect(offer.locator("li").first(), `${here}: a name starts its row`).toHaveText(/^[A-Z]/);
       // How far it went is the line's over the dials; that and where it grew
@@ -357,7 +376,8 @@ test.describe("an offer, and its words", () => {
       await expect(page.locator(".pf-offer-aim"), here).toHaveText("grittier by 1.8σ");
       await expect(page.locator(".pf-offer-how"), here).toHaveText("grown before it has learned your taste, on offer: switch over or hold B to play it");
       await expect(offer, `${here}: on the screen, whole`).toBeInViewport({ ratio: 1 });
-      expect(await offer.evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
+      await expect.poll(() => page.evaluate(HOW_LAID), `${here}: how it is laid out`).toEqual([]);
+      expect(await offer.locator("ul").evaluate((e) => e.scrollWidth - e.clientWidth), `${here}: px cut`).toBeLessThanOrEqual(0);
       await leaveWell(page);
     }
     await page.setViewportSize({ width: 1280, height: 789 });

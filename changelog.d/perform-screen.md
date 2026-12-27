@@ -27,8 +27,8 @@
   appear too.
 - **A sound you open no longer says *re-checking*.** Its dials work at once while
   Auracle measures them again, so there was nothing for you to wait for.
-- **The XY pad and How it works stand in a frame of their own**, over the dimmed
-  drawing. On a phone whose keys leave one of them too little room, opening it
+- **The XY pad and How it works stand in a frame of their own**, the pad over the
+  dimmed drawing and How it works in its place. On a phone whose keys leave one of them too little room, opening it
   puts the keys down.
 
 ### Fixed: a screen reader hears what Perform is doing on every phone

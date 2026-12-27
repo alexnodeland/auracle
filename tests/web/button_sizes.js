@@ -14,14 +14,18 @@ const SMALL = () => {
   const middle = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   /** The panel it is in: what floats over the page, or the page. */
   const panel = (e) => { let p = e.parentElement; while (p && !["fixed", "absolute"].includes(getComputedStyle(p).position)) p = p.parentElement; return p; };
-  /** Whether what it stands in is scrolled past part of it: it is to be scrolled
-   *  to first, and looked at there. */
+  /** Whether what it stands in is scrolled past part of it, or part of it is
+   *  under a head that stays at the top there (which says how much it covers by
+   *  its `scroll-padding`): it is to be scrolled to first, and looked at there. */
   const scrolledPast = (e) => {
     const r = e.getBoundingClientRect();
+    let stays = false;
     for (let p = e.parentElement; p; p = p.parentElement) {
+      stays ||= getComputedStyle(p).position === "sticky";
       if (p.scrollHeight <= p.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
       const q = p.getBoundingClientRect();
-      if (r.bottom > q.bottom + 0.5 || r.top < q.top - 0.5) return true;
+      const head = stays ? 0 : parseFloat(getComputedStyle(p).scrollPaddingTop) || 0;
+      if (r.bottom > q.bottom + 0.5 || r.top < q.top + head - 0.5) return true;
     }
     return false;
   };

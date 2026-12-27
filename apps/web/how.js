@@ -147,6 +147,8 @@ export function createHow(host) {
   const howList = el("div", "pf-how-list");
   howList.setAttribute("role", "group");
   howList.setAttribute("aria-label", "Your controls");
+  const howHead = el("div", "pf-how-head");
+  howHead.append(howList);
   const howOne = el("div", "pf-how-one pf-how-stack");
   // What the control listens to, and then what is true of them all.
   const howAll = el("div", "pf-how-all");
@@ -183,11 +185,13 @@ export function createHow(host) {
   // control went is on the line over the dials: that, where it grew from and
   // how to hear it are the block's title.
   const offered = el("div", "pf-how-offer");
-  whyBody.append(offered, howList, howOne, hood, moreBtn, howAll, foot);
+  const rest = el("div");
+  rest.append(howHead, howOne, hood, moreBtn, howAll, foot);
+  whyBody.append(offered, rest);
   showMore(false);
   function renderOffered() {
     const o = host.offered();
-    const under = howList.offsetTop;
+    const under = rest.offsetTop;
     offered.replaceChildren();
     offered.title = o ? o.came : "";
     if (o) {
@@ -200,10 +204,10 @@ export function createHow(host) {
         row.append(el("span", "", rowName(name)), " ", what);
         list.append(row);
       }
-      offered.append(el("div", "pf-hood-h", "On offer"), list);
+      offered.append(el("div", "pf-how-head", "On offer"), list);
     }
     // One that lands or goes while the rest is read moves none of it.
-    scrollTo(whyBody.scrollTop + howList.offsetTop - under);
+    scrollTo(whyBody.scrollTop + rest.offsetTop - under);
   }
   // Which control How it works opens on: the one last touched (a palette
   // index), else the panel's first.
@@ -220,21 +224,26 @@ export function createHow(host) {
     if (whyBody.classList.contains("hidden")) return;
     const at = howFocus();
     const under = hood.offsetTop;
-    const keep = howList.contains(document.activeElement) ? document.activeElement.dataset.index : null;
-    howList.innerHTML = "";
-    host.state.panel.forEach((k) => {
-      const c = PALETTE[k];
-      const b = el("button", "btn text pf-how-tab", c.name);
-      b.type = "button";
-      b.dataset.index = String(k);
-      b.setAttribute("aria-pressed", String(k === at));
-      b.onclick = () => {
-        howAt = k;
-        renderHow();
-      };
-      howList.append(b);
-      if (keep === String(k)) queueMicrotask(() => b.focus({ preventScroll: true }));
-    });
+    const panel = host.state.panel.join();
+    if (howList.dataset.panel !== panel) {
+      howList.dataset.panel = panel;
+      howList.replaceChildren(...host.state.panel.map((k) => {
+        const b = el("button", "btn text pf-how-tab", PALETTE[k].name);
+        b.type = "button";
+        b.dataset.index = String(k);
+        b.onclick = () => {
+          howAt = k;
+          renderHow();
+        };
+        return b;
+      }));
+    }
+    // More names than fit scroll sideways: the one chosen is whole.
+    for (const b of howList.children) {
+      const on = b.dataset.index === String(at);
+      b.setAttribute("aria-pressed", String(on));
+      if (on) howList.scrollLeft = Math.max(Math.min(howList.scrollLeft, b.offsetLeft), b.offsetLeft + b.offsetWidth - howList.clientWidth);
+    }
     // One control's words over the others', which are there unseen: the room is
     // the longest's, so another control's words move nothing under them.
     howOne.replaceChildren();
