@@ -487,7 +487,8 @@ test("the lesson's cutoff is heard as it moves: the live filter is set in the mo
     .poll(() => page.evaluate(() => window.__xlLive.level), { message: "the measured render in, the live filter out" })
     .toEqual({ live: 0, measured: 1 });
   await expect.poll(() => inked(page, filter, "--phos-b"), { message: "the guess gone" }).toBe(0);
-  expect(await inked(page, filter, "--phos-a")).toBeGreaterThan(20);
+  // It fades in as the guess fades out, so it is whole a moment later.
+  await expect.poll(() => inked(page, filter, "--phos-a"), { message: "the measured curve drawn" }).toBeGreaterThan(20);
   await sounds(page, "the measured render plays in the live filter's place");
 });
 
